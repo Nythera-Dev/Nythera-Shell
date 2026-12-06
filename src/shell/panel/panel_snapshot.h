@@ -36,5 +36,5 @@ private:
 
 // Trim occupied bar strips out of a capture. The backdrop sampler extends the
 // remaining clean edge pixels into any neck, avoiding self-capture ghosts.
-LogicalRect panelSnapshotRegion(LogicalRect body, int outputWidth, int outputHeight,
-                               const ScreenFrameContour& frame = {});
+LogicalRect
+panelSnapshotRegion(LogicalRect body, int outputWidth, int outputHeight, const ScreenFrameContour& frame = {});

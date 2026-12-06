@@ -123,7 +123,7 @@ public:
   void togglePanel(const std::string& panelId, const PanelOpenRequest& request);
   // Opens the panel on the request's context, like togglePanel, but never closes
   // it: an open panel just switches context. For prompts that must reach the user.
-  void showPanel(const std::string& panelId, PanelOpenRequest request);
+  void showPanel(const std::string& panelId, const PanelOpenRequest& request);
   // IPC-friendly overload: asks CompositorPlatform for preferred interactive output.
   void togglePanel(const std::string& panelId);
 

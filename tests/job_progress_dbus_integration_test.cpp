@@ -96,8 +96,9 @@ namespace {
   bool waitFor(const std::function<bool()>& predicate) {
     const auto deadline = std::chrono::steady_clock::now() + 2s;
     while (std::chrono::steady_clock::now() < deadline) {
-      if (predicate())
+      if (predicate()) {
         return true;
+      }
       std::this_thread::sleep_for(10ms);
     }
     return predicate();
@@ -156,8 +157,9 @@ int main() {
     std::string latestSummary;
     std::string latestBody;
     notifications.addEventCallback([&](const Notification& notification, NotificationEvent event) {
-      if (event != NotificationEvent::Added)
+      if (event != NotificationEvent::Added) {
         return;
+      }
       addedNotifications.fetch_add(1);
       if (notification.appName == "org.nythera.FileManager") {
         std::lock_guard lock(notificationMutex);
@@ -357,8 +359,9 @@ int main() {
     TEST_CHECK(jobs.jobs().front().titleGlyphTone == "error");
     std::uint32_t latestNotificationId = 0;
     const int captureToken = notifications.addEventCallback([&](const Notification& n, NotificationEvent event) {
-      if (event == NotificationEvent::Added)
+      if (event == NotificationEvent::Added) {
         latestNotificationId = n.id;
+      }
     });
     terminate(*adminClient, adminPath, 0, "1 file copied to /root");
     TEST_CHECK(waitFor([&] { return jobs.jobs().empty() && latestNotificationId != 0; }));

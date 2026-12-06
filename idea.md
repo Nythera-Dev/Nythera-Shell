@@ -19,6 +19,7 @@ These are the **six areas we actually talked about**, not six mandatory projects
 Research into the existing launcher showed that Noctalia already implements categories, providers, keyboard navigation, recent/pinned apps, configurable size and layouts, theming, and much more. **Do not replace the launcher or merge it with the Control Centre.**
 
 Agreed design decisions:
+
 - Compact, responsive branding header using the *actual Nythera SVG* and *Nythera Display font* for the NYTHERA wordmark only, with Off / Glyph only / Glyph + wordmark visibility options.
 - Thin, understated, theme-derived diagonal header accent.
 - Keep existing Recent, Pinned (when present), All, Categories and Providers navigation and controls. Active tab gets a subtle tint and a thin accent underline that slides between tabs.
@@ -65,6 +66,7 @@ Explore a more cinematic Alt+Tab experience with depth, focus transitions and us
 These are additional directions worth keeping around, but they are **not the main six discussion topics** and are not approved work. Some may already exist in Nythera/Noctalia; verify first.
 
 ### Unified command interface
+
 - Keyboard-first search across applications, open windows, shell actions, settings and configurable commands.
 - Contextual results with fuzzy matching, recent actions and pinned commands.
 - Optional calculator, unit conversions and clipboard-history providers.
@@ -73,27 +75,32 @@ These are additional directions worth keeping around, but they are **not the mai
 - **Guardrail:** never execute arbitrary shell commands from untrusted search results.
 
 ### Workspace / window intelligence
+
 - Umbriel-aware overview of windows and workspaces with quick navigation.
 - Recently focused windows, per-workspace labels and configurable jump actions.
 - Optional session snapshots to record window/app layouts and reopen applications where feasible.
 - **Investigate:** compositor protocol/API support before promising positioning or restoration.
 
 ### Context-aware status and alerts
+
 - Consolidate actionable events (network loss, low battery, failed background jobs, updates) into a quiet event centre.
 - Priority tiers, snooze, history and user-configurable rules.
 - Keep informational events separate from urgent notifications.
 
 ### Automation / macros
+
 - User-defined actions such as toggling a performance profile, opening a work setup, or launching groups of applications.
 - Command-interface integration and optional shortcuts.
 - Confirm destructive operations and make executed commands clear.
 
 ### Plugin-style widgets and data sources
+
 - A documented interface for small Nythera modules (hardware sensors, media, network status, homelab health).
 - Configurable refresh rates and graceful failure/offline states.
 - Avoid expensive polling across four monitors; favour event-driven updates.
 
 ### Theme / profile modes
+
 - Named visual and behaviour profiles (work, gaming, focus).
 - Switch notification policy, animation intensity, layout preferences and optional quick actions together.
 - Keep manual overrides and a simple reset path.
@@ -123,4 +130,5 @@ These are additional directions worth keeping around, but they are **not the mai
 - Which animation patterns should be shared shell-wide, including the existing Umbriel glitch effect?
 
 ---
-_Updated 8 November 2026. Discussion document, not a committed work queue._
+
+*Updated 8 November 2026. Discussion document, not a committed work queue.*

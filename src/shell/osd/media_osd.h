@@ -18,13 +18,16 @@ struct MediaPlaybackStartState {
   bool pending = false;
 
   bool observe(std::string_view status, bool titled, bool active) {
-    if (!previous.empty() && previous != "Playing" && status == "Playing")
+    if (!previous.empty() && previous != "Playing" && status == "Playing") {
       pending = true;
+    }
     previous = status;
-    if (status != "Playing" || !active)
+    if (status != "Playing" || !active) {
       pending = false;
-    if (!pending || !titled)
+    }
+    if (!pending || !titled) {
       return false;
+    }
     pending = false;
     return true;
   }

@@ -1,7 +1,7 @@
 #include "shell/bar/widgets/notification_widget.h"
 
-#include "notification/notification_manager.h"
 #include "notification/job_progress.h"
+#include "notification/notification_manager.h"
 #include "render/scene/input_area.h"
 #include "render/scene/node.h"
 #include "shell/panel/panel_manager.h"
@@ -15,7 +15,9 @@ namespace {
   constexpr float kDotBaseSize = 6.0F;
 } // namespace
 
-NotificationWidget::NotificationWidget(NotificationManager* manager, JobProgressManager* jobs, wl_output* /*output*/, Options options)
+NotificationWidget::NotificationWidget(
+    NotificationManager* manager, JobProgressManager* jobs, wl_output* /*output*/, Options options
+)
     : m_manager(manager), m_jobs(jobs), m_hideWhenNoUnread(options.hideWhenNoUnread) {}
 
 void NotificationWidget::create() {

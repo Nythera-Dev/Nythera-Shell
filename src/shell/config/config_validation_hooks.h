@@ -5,4 +5,4 @@
 namespace nythera::config::shell {
   [[nodiscard]] ConfigService::MergedConfigValidator validator();
   [[nodiscard]] ConfigService::OverrideEffectivenessChecker overrideEffectivenessChecker();
-}
+} // namespace nythera::config::shell

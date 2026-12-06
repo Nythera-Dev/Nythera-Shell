@@ -221,8 +221,9 @@ void WindowInspectorPanel::create() {
            .controlHeight = scaled(Style::controlHeightSm),
            .surfaceOpacity = panelCardOpacity(),
            .onSelectionChanged = [this](std::size_t index, std::string_view) {
-             if (index < m_workspaces.size())
+             if (index < m_workspaces.size()) {
                m_destinationId = m_workspaces[index].id;
+             }
              PanelManager::instance().requestUpdateOnly();
              PanelManager::instance().requestLayout();
            }}
@@ -340,69 +341,83 @@ void WindowInspectorPanel::onOpen(std::string_view context) {
 }
 
 std::optional<ToplevelInfo> WindowInspectorPanel::resolveTarget() const {
-  if (!m_target || m_gone)
+  if (!m_target || m_gone) {
     return std::nullopt;
+  }
   const auto windows = m_target->appId.empty()
       ? m_platform.enrichedWindowsWithoutAppId()
       : m_platform.enrichedWindowsForApp(StringUtils::toLower(m_target->appId), "");
-  for (const auto& window : windows)
-    if (window_inspector::sameTarget(*m_target, window))
+  for (const auto& window : windows) {
+    if (window_inspector::sameTarget(*m_target, window)) {
       return window;
+    }
+  }
   return std::nullopt;
 }
 
 void WindowInspectorPanel::refreshSnapshot(bool oneShot) {
   const auto window = resolveTarget();
-  if (!window || m_capture.busy() || (!m_live && !oneShot))
+  if (!window || m_capture.busy() || (!m_live && !oneShot)) {
     return;
+  }
   const auto minimized = m_platform.windowMinimizeState(*window);
-  if (minimized && minimized->minimized)
+  if (minimized && minimized->minimized) {
     return;
+  }
   auto* handle = window->extHandle;
-  if (handle == nullptr && window->exactIdentity)
+  if (handle == nullptr && window->exactIdentity) {
     handle = m_platform.extHandleForCompositorWindowId(window->identifier);
-  if (handle == nullptr || !m_capture.available())
+  }
+  if (handle == nullptr || !m_capture.available()) {
     return;
+  }
   auto onFrame = [this](std::optional<ScreencopyImage> image, const std::string& error) {
-    if (!m_open)
+    if (!m_open) {
       return;
+    }
     if (image) {
       m_pendingImage = std::move(image);
       m_imageDirty = true;
     }
-    if (!error.empty())
+    if (!error.empty()) {
       m_live = false;
+    }
     PanelManager::instance().requestUpdateOnly();
   };
-  if (oneShot)
+  if (oneShot) {
     m_capture.capture(handle, 900, 450, std::move(onFrame));
-  else
+  } else {
     m_capture.startLive(handle, 900, 450, std::chrono::milliseconds(125), std::move(onFrame));
+  }
 }
 
 void WindowInspectorPanel::toggleLive() {
   m_live = !m_live;
-  if (m_live)
+  if (m_live) {
     refreshSnapshot();
-  else
+  } else {
     m_capture.cancelInFlight();
+  }
   PanelManager::instance().requestUpdateOnly();
   PanelManager::instance().requestLayout();
 }
 
 void WindowInspectorPanel::syncWorkspaceChoices(const std::optional<InspectorWindowDetails>& details) {
   auto workspaces = m_platform.inspectorWorkspaces();
-  if (workspaces == m_workspaces && !m_workspaces.empty())
+  if (workspaces == m_workspaces && !m_workspaces.empty()) {
     return;
+  }
   m_workspaces = std::move(workspaces);
   std::vector<std::string> labels;
   labels.reserve(m_workspaces.size());
-  for (const auto& workspace : m_workspaces)
+  for (const auto& workspace : m_workspaces) {
     labels.push_back(workspace.name + " · " + workspace.output);
+  }
   m_workspaceSelect->setOptions(std::move(labels));
   auto choice = std::ranges::find(m_workspaces, m_destinationId, &InspectorWorkspace::id);
-  if (choice == m_workspaces.end() && details)
+  if (choice == m_workspaces.end() && details) {
     choice = std::ranges::find(m_workspaces, details->workspaceId, &InspectorWorkspace::id);
+  }
   if (choice != m_workspaces.end()) {
     m_destinationId = choice->id;
     m_workspaceSelect->setSelectedIndexSilently(static_cast<std::size_t>(choice - m_workspaces.begin()));
@@ -413,8 +428,9 @@ void WindowInspectorPanel::syncWorkspaceChoices(const std::optional<InspectorWin
 }
 
 void WindowInspectorPanel::doUpdate(Renderer& renderer) {
-  if (!m_open || m_layout == nullptr)
+  if (!m_open || m_layout == nullptr) {
     return;
+  }
   bool layoutChanged = false;
   const auto setLabel = [&](Label* label, const std::string& text) {
     if (label->text() != text) {
@@ -438,10 +454,11 @@ void WindowInspectorPanel::doUpdate(Renderer& renderer) {
     m_killArmed = false;
   }
   const auto state = window ? m_platform.windowMinimizeState(*window) : std::nullopt;
-  if (state && state->minimized)
+  if (state && state->minimized) {
     m_capture.cancelInFlight();
-  else if (m_live && window && !m_capture.busy())
+  } else if (m_live && window && !m_capture.busy()) {
     refreshSnapshot();
+  }
   if (m_imageDirty) {
     if (m_pendingImage && window) {
       if (m_previewSourceWidth != m_pendingImage->width || m_previewSourceHeight != m_pendingImage->height) {
@@ -502,8 +519,9 @@ void WindowInspectorPanel::doUpdate(Renderer& renderer) {
   };
   std::string text;
   const auto line = [&](const std::string& label, const std::string& content) {
-    if (!text.empty())
+    if (!text.empty()) {
       text += '\n';
+    }
     text += label;
     text += ": ";
     text += content.empty() ? unknown : content;
@@ -515,11 +533,12 @@ void WindowInspectorPanel::doUpdate(Renderer& renderer) {
   std::string size = unknown;
   if (details) {
     workspace = details->workspaceId;
-    for (const auto& candidate : m_platform.inspectorWorkspaces())
+    for (const auto& candidate : m_platform.inspectorWorkspaces()) {
       if (candidate.id == workspace) {
         workspace = candidate.name;
         break;
       }
+    }
     output = details->output.empty() ? unknown : details->output;
     size = value(details->width) + " × " + value(details->height);
     line(i18n::tr("window-inspector.position"), value(details->x) + ", " + value(details->y));
@@ -527,25 +546,30 @@ void WindowInspectorPanel::doUpdate(Renderer& renderer) {
     line(i18n::tr("window-inspector.xwayland"), flag(details->xwayland));
     line(i18n::tr("window-inspector.minimized"), state ? flag(state->minimized) : unknown);
     line(i18n::tr("window-inspector.visible"), flag(details->visible));
-    if (!details->scratchpad.empty())
+    if (!details->scratchpad.empty()) {
       line(i18n::tr("window-inspector.scratchpad"), details->scratchpad);
-    if (!details->parent.empty())
+    }
+    if (!details->parent.empty()) {
       line(i18n::tr("window-inspector.parent"), details->parent);
-    if (!details->region.empty())
+    }
+    if (!details->region.empty()) {
       line(i18n::tr("window-inspector.region"), details->region);
-    if (details->column && *details->column >= 0)
+    }
+    if (details->column && *details->column >= 0) {
       line(i18n::tr("window-inspector.column-row"), value(details->column) + ", " + value(details->row));
+    }
     if (details->tabbed.value_or(false)) {
       line(i18n::tr("window-inspector.tab"), value(details->tabIndex));
       line(i18n::tr("window-inspector.tab-hidden"), flag(details->tabHidden));
     }
   } else {
-    for (const auto& assignment : m_platform.workspaceWindowAssignments())
+    for (const auto& assignment : m_platform.workspaceWindowAssignments()) {
       if (window && assignment.windowId == window->identifier) {
         workspace = assignment.workspaceKey;
         line(i18n::tr("window-inspector.position"), std::to_string(assignment.x) + ", " + std::to_string(assignment.y));
         break;
       }
+    }
   }
   setLabel(m_workspaceValue, workspace);
   setLabel(m_outputValue, output);
@@ -593,14 +617,16 @@ void WindowInspectorPanel::doUpdate(Renderer& renderer) {
   setLabel(m_actionStatus, m_actionMessage);
   visibility(m_actionStatus, !m_actionMessage.empty());
   visibility(m_killConfirmation, m_killArmed);
-  if (layoutChanged)
+  if (layoutChanged) {
     PanelManager::instance().requestLayout();
+  }
 }
 
 void WindowInspectorPanel::runAction(InspectorWindowAction action) {
   const auto window = resolveTarget();
-  if (!window || !window->exactIdentity || (action == InspectorWindowAction::Kill && !m_killArmed))
+  if (!window || !window->exactIdentity || (action == InspectorWindowAction::Kill && !m_killArmed)) {
     return;
+  }
   const bool success = m_platform.runInspectorWindowAction(window->identifier, action, m_destinationId);
   m_killArmed = false;
   m_actionMessage = i18n::tr(success ? "window-inspector.action-sent" : "window-inspector.action-failed");
@@ -613,14 +639,16 @@ void WindowInspectorPanel::runAction(InspectorWindowAction action) {
 
 void WindowInspectorPanel::act(bool minimize, bool close) {
   const auto window = resolveTarget();
-  if (!window)
+  if (!window) {
     return;
+  }
   if (minimize) {
-    if (!m_platform.minimizeToplevelInfo(*window))
+    if (!m_platform.minimizeToplevelInfo(*window)) {
       return;
-  } else if (close)
+    }
+  } else if (close) {
     m_platform.closeToplevelInfo(*window);
-  else {
+  } else {
     PanelManager::instance().closePanel(false);
     m_platform.activateToplevelInfo(*window);
     return;
@@ -649,8 +677,9 @@ void WindowInspectorPanel::prepareContentLayout(Renderer& renderer, float width)
     key->setMinWidth(keyWidth);
     key->setMaxWidth(keyWidth);
   }
-  for (auto* value : {m_workspaceValue, m_outputValue, m_sizeValue})
+  for (auto* value : {m_workspaceValue, m_outputValue, m_sizeValue}) {
     value->setMaxWidth(std::max(1.0F, consoleWidth - keyWidth - scaled(Style::spaceSm)));
+  }
   const float moveWidth = m_move->measure(renderer, {}).width;
   const auto destination = m_workspaceSelect->selectedText();
   const auto destinationLabel = destination.empty() ? i18n::tr("window-inspector.workspace") : std::string(destination);
@@ -684,8 +713,9 @@ void WindowInspectorPanel::prepareContentLayout(Renderer& renderer, float width)
 }
 
 float WindowInspectorPanel::measureContentHeight(Renderer& renderer, float contentWidth) {
-  if (m_layout == nullptr)
+  if (m_layout == nullptr) {
     return 0.0F;
+  }
   prepareContentLayout(renderer, contentWidth);
   m_header->setSize(contentWidth, 0.0F);
   m_layout->setSize(contentWidth, 0.0F);
@@ -698,33 +728,39 @@ float WindowInspectorPanel::measureContentHeight(Renderer& renderer, float conte
 }
 
 bool WindowInspectorPanel::dismissTransientUi() {
-  if (!m_killArmed)
+  if (!m_killArmed) {
     return false;
+  }
   m_killArmed = false;
   PanelManager::instance().requestUpdateOnly();
   return true;
 }
 
 void WindowInspectorPanel::doLayout(Renderer& renderer, float width, float height) {
-  if (m_layout == nullptr)
+  if (m_layout == nullptr) {
     return;
+  }
   prepareContentLayout(renderer, width);
   m_header->setSize(width, 0.0F);
   // The flex viewport receives remaining height only at arrangement time.
   // At intrinsic measurement time its height is unconstrained.
   m_layout->setSize(width, height);
   m_layout->layout(renderer);
-  for (auto* button : m_buttons)
+  for (auto* button : m_buttons) {
     button->updateInputArea();
+  }
 }
 
 void WindowInspectorPanel::onPanelCardOpacityChanged(float opacity) {
-  if (m_killConfirmation)
+  if (m_killConfirmation) {
     m_killConfirmation->setCardStyle(contentScale(), opacity);
-  if (m_workspaceSelect)
+  }
+  if (m_workspaceSelect) {
     m_workspaceSelect->setSurfaceOpacity(opacity);
-  for (auto* button : m_buttons)
+  }
+  for (auto* button : m_buttons) {
     button->setSurfaceOpacity(opacity);
+  }
 }
 
 void WindowInspectorPanel::onClose() {

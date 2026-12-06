@@ -8,8 +8,9 @@ namespace {
 
   template <typename T> bool read(const std::map<std::string, sdbus::Variant>& props, const char* key, T& out) {
     const auto it = props.find(key);
-    if (it == props.end())
+    if (it == props.end()) {
       return true;
+    }
     try {
       out = it->second.get<T>();
     } catch (...) {
@@ -19,8 +20,9 @@ namespace {
   }
 
   bool readText(const std::map<std::string, sdbus::Variant>& props, const char* key, std::string& out) {
-    if (!read(props, key, out))
+    if (!read(props, key, out)) {
       return false;
+    }
     return out.size() <= kMaxText;
   }
 
@@ -28,8 +30,9 @@ namespace {
   readCount(const std::map<std::string, sdbus::Variant>& props, const char* key, std::optional<std::uint64_t>& out) {
     std::uint64_t value = 0;
     const auto it = props.find(key);
-    if (it == props.end())
+    if (it == props.end()) {
       return true;
+    }
     try {
       value = it->second.get<std::uint64_t>();
     } catch (...) {
@@ -38,8 +41,9 @@ namespace {
       } catch (...) {
         try {
           const auto signedValue = it->second.get<std::int64_t>();
-          if (signedValue < 0)
+          if (signedValue < 0) {
             return false;
+          }
           value = static_cast<std::uint64_t>(signedValue);
         } catch (...) {
           return false;
@@ -52,10 +56,12 @@ namespace {
 } // namespace
 
 std::optional<float> JobProgress::fraction() const {
-  if (percent)
+  if (percent) {
     return static_cast<float>(*percent) / 100.0F;
-  if (processedBytes && totalBytes && *totalBytes > 0)
+  }
+  if (processedBytes && totalBytes && *totalBytes > 0) {
     return std::clamp(static_cast<float>(*processedBytes) / static_cast<float>(*totalBytes), 0.0F, 1.0F);
+  }
   return std::nullopt;
 }
 
@@ -72,8 +78,9 @@ const JobProgress* JobProgressManager::find(std::uint32_t id) const {
 std::uint32_t JobProgressManager::add(std::string owner, std::string desktopEntry, std::uint32_t capabilities) {
   JobProgress job;
   job.id = m_nextId++;
-  if (job.id == 0)
+  if (job.id == 0) {
     job.id = m_nextId++;
+  }
   job.owner = std::move(owner);
   job.desktopEntry = std::move(desktopEntry);
   job.capabilities = capabilities & 0x3U;
@@ -84,8 +91,9 @@ std::uint32_t JobProgressManager::add(std::string owner, std::string desktopEntr
 
 bool JobProgressManager::update(std::uint32_t id, const std::map<std::string, sdbus::Variant>& p) {
   JobProgress* current = find(id);
-  if (current == nullptr || current->terminated || p.size() > 64)
+  if (current == nullptr || current->terminated || p.size() > 64) {
     return false;
+  }
   JobProgress next = *current;
   std::uint32_t percent = next.percent.value_or(0);
   bool suspended = next.suspended;
@@ -113,19 +121,24 @@ bool JobProgressManager::update(std::uint32_t id, const std::map<std::string, sd
       || !readCount(p, "speed", next.speed)
       || !readCount(p, "elapsedTime", next.elapsedTime)
       || !readCount(p, "displaySpeed", next.displaySpeed)
-      || !readCount(p, "etaSpeed", next.etaSpeed))
+      || !readCount(p, "etaSpeed", next.etaSpeed)) {
     return false;
-  if (percent > 100)
+  }
+  if (percent > 100) {
     return false;
-  if (p.contains("percent"))
+  }
+  if (p.contains("percent")) {
     next.percent = percent;
+  }
   next.suspended = suspended;
-  if (p.contains("suspended"))
+  if (p.contains("suspended")) {
     next.suspensionPending.reset();
+  }
   if (p.contains("speed") && next.speed) {
     constexpr std::size_t kMaxSpeedSamples = 60;
-    if (next.speedHistory.size() == kMaxSpeedSamples)
+    if (next.speedHistory.size() == kMaxSpeedSamples) {
       next.speedHistory.erase(next.speedHistory.begin());
+    }
     next.speedHistory.push_back(*next.speed);
   }
   *current = std::move(next);
@@ -135,8 +148,9 @@ bool JobProgressManager::update(std::uint32_t id, const std::map<std::string, sd
 
 bool JobProgressManager::finish(std::uint32_t id, std::uint32_t errorCode, std::string errorMessage) {
   JobProgress* job = find(id);
-  if (job == nullptr || job->terminated || errorMessage.size() > kMaxText)
+  if (job == nullptr || job->terminated || errorMessage.size() > kMaxText) {
     return false;
+  }
   job->terminated = true;
   job->errorCode = errorCode;
   job->errorMessage = std::move(errorMessage);
@@ -146,8 +160,9 @@ bool JobProgressManager::finish(std::uint32_t id, std::uint32_t errorCode, std::
 
 bool JobProgressManager::remove(std::uint32_t id) {
   const auto it = std::ranges::find(m_jobs, id, &JobProgress::id);
-  if (it == m_jobs.end())
+  if (it == m_jobs.end()) {
     return false;
+  }
   const auto removed = std::move(*it);
   m_jobs.erase(it);
   emit(removed, JobProgressEvent::Removed);
@@ -155,31 +170,37 @@ bool JobProgressManager::remove(std::uint32_t id) {
 }
 
 void JobProgressManager::removeOwner(const std::string& owner) {
-  for (std::size_t i = m_jobs.size(); i > 0; --i)
-    if (m_jobs[i - 1].owner == owner)
+  for (std::size_t i = m_jobs.size(); i > 0; --i) {
+    if (m_jobs[i - 1].owner == owner) {
       remove(m_jobs[i - 1].id);
+    }
+  }
 }
 
 void JobProgressManager::emit(const JobProgress& job, JobProgressEvent event) {
   m_changeSerial++;
-  if (m_callback != nullptr)
+  if (m_callback != nullptr) {
     m_callback(m_context, job, event);
+  }
 }
 
 void JobProgressManager::request(std::uint32_t id, JobProgressControl control) {
   JobProgress* job = find(id);
-  if (job == nullptr || job->terminated || m_controlCallback == nullptr)
+  if (job == nullptr || job->terminated || m_controlCallback == nullptr) {
     return;
+  }
   if ((control == JobProgressControl::Cancel && (job->capabilities & 1U) == 0)
-      || (control != JobProgressControl::Cancel && (job->capabilities & 2U) == 0))
+      || (control != JobProgressControl::Cancel && (job->capabilities & 2U) == 0)) {
     return;
+  }
   if (control == JobProgressControl::Cancel) {
     m_controlCallback(m_controlContext, id, control);
     return;
   }
   const bool desired = control == JobProgressControl::Suspend;
-  if (job->suspended == desired || job->suspensionPending)
+  if (job->suspended == desired || job->suspensionPending) {
     return;
+  }
   job->suspensionPending = desired;
   emit(*job, JobProgressEvent::Updated);
   m_controlCallback(m_controlContext, id, control);

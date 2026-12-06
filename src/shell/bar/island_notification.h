@@ -24,17 +24,20 @@ inline IslandNotificationGlyph islandNotificationGlyph(const std::optional<Notif
 }
 
 inline IslandNotificationTransition islandNotificationTransition(bool call, bool queued, bool storedCall) {
-  if (call && queued)
+  if (call && queued) {
     return IslandNotificationTransition::ToCall;
-  if (!call && storedCall)
+  }
+  if (!call && storedCall) {
     return IslandNotificationTransition::ToNotice;
+  }
   return IslandNotificationTransition::None;
 }
 
 inline bool isIslandCall(const Notification& n) {
   const auto category = n.category.value_or("");
-  if (category == "call.incoming" || category == "call.ongoing")
+  if (category == "call.incoming" || category == "call.ongoing") {
     return true;
+  }
   auto app = n.appName + " " + n.desktopEntry.value_or("");
   auto text = n.summary + " " + n.body;
   auto lower = [](std::string& s) {
@@ -44,8 +47,9 @@ inline bool isIslandCall(const Notification& n) {
   lower(text);
   const bool discord = app.contains("discord") || app.contains("vesktop");
   const bool kde = app.contains("kdeconnect") || app.contains("kde connect");
-  if (kde && category == "callReceived")
+  if (kde && category == "callReceived") {
     return true;
+  }
   return (discord || kde)
       && (text.contains("incoming call") || text.contains("incoming voice call") || text.contains("is calling you"));
 }

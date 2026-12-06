@@ -1,10 +1,10 @@
-#include "theme/theme_service.h"
-
-#include "config/config_service.h"
-#include "ipc/ipc_service.h"
 #include "cli/schema_msg.h"
-#include "util/string_utils.h"
+#include "config/config_service.h"
 #include "config/config_types.h"
+#include "ipc/ipc_service.h"
+#include "theme/theme_service.h"
+#include "util/string_utils.h"
+
 #include <string_view>
 #include <vector>
 
@@ -13,10 +13,14 @@ namespace nythera::theme {
   namespace {
     std::string colorSchemeValue(const ThemeConfig& theme) {
       switch (theme.source) {
-      case PaletteSource::Builtin: return theme.builtinPalette;
-      case PaletteSource::Wallpaper: return theme.wallpaperScheme;
-      case PaletteSource::Community: return theme.communityPalette;
-      case PaletteSource::Custom: return theme.customPalette;
+      case PaletteSource::Builtin:
+        return theme.builtinPalette;
+      case PaletteSource::Wallpaper:
+        return theme.wallpaperScheme;
+      case PaletteSource::Community:
+        return theme.communityPalette;
+      case PaletteSource::Custom:
+        return theme.customPalette;
       }
       return theme.builtinPalette;
     }
@@ -29,18 +33,36 @@ namespace nythera::theme {
       return out;
     }
 
-    bool parseColorSchemeSetArgs(std::string_view args, PaletteSource& sourceOut, std::string& valueOut, std::string& errorOut) {
+    bool parseColorSchemeSetArgs(
+        std::string_view args, PaletteSource& sourceOut, std::string& valueOut, std::string& errorOut
+    ) {
       const auto tokens = StringUtils::splitWhitespace(args);
-      if (tokens.size() < 2) { errorOut = "error: expected <builtin|wallpaper|community|custom> <name-or-scheme>\n"; return false; }
+      if (tokens.size() < 2) {
+        errorOut = "error: expected <builtin|wallpaper|community|custom> <name-or-scheme>\n";
+        return false;
+      }
       const auto source = enumFromKey(kPaletteSources, tokens.front());
-      if (!source) { errorOut = "error: unknown palette source (expected builtin, wallpaper, community, or custom)\n"; return false; }
+      if (!source) {
+        errorOut = "error: unknown palette source (expected builtin, wallpaper, community, or custom)\n";
+        return false;
+      }
       std::string value;
-      for (std::size_t i = 1; i < tokens.size(); ++i) { if (i > 1) value.push_back(' '); value += tokens[i]; }
+      for (std::size_t i = 1; i < tokens.size(); ++i) {
+        if (i > 1) {
+          value.push_back(' ');
+        }
+        value += tokens[i];
+      }
       value = StringUtils::trim(value);
-      if (value.empty()) { errorOut = "error: palette or scheme name required\n"; return false; }
-      sourceOut = *source; valueOut = std::move(value); return true;
+      if (value.empty()) {
+        errorOut = "error: palette or scheme name required\n";
+        return false;
+      }
+      sourceOut = *source;
+      valueOut = std::move(value);
+      return true;
     }
-  }
+  } // namespace
 
   void ThemeService::registerIpc(IpcService& ipc) {
     ipc.bind(nythera::cli::msg::themeModeToggle, [this](const std::string&) -> std::string {

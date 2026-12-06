@@ -35,8 +35,9 @@ struct JobProgress {
   [[nodiscard]] std::optional<std::uint64_t> currentSpeed() const { return displaySpeed ? displaySpeed : speed; }
   [[nodiscard]] std::optional<std::uint64_t> remainingSeconds() const {
     const auto rate = etaSpeed ? etaSpeed : speed;
-    if (suspended || !rate || !*rate || !totalBytes || !processedBytes || *totalBytes <= *processedBytes)
+    if (suspended || !rate || !*rate || !totalBytes || !processedBytes || *totalBytes <= *processedBytes) {
       return std::nullopt;
+    }
     return (*totalBytes - *processedBytes) / *rate;
   }
 };

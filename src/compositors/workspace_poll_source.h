@@ -1,7 +1,7 @@
 #pragma once
 
-#include "compositors/compositor_platform.h"
 #include "app/poll_source.h"
+#include "compositors/compositor_platform.h"
 
 class WorkspacePollSource final : public PollSource {
 public:

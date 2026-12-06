@@ -46,8 +46,7 @@ namespace {
   }
 } // namespace
 
-CalendarTab::CalendarTab(ConfigService* config, CalendarService* calendar, CompositorPlatform* platform)
-    : m_config(config), m_calendar(calendar), m_platform(platform) {}
+CalendarTab::CalendarTab(ConfigService* config, CalendarService* calendar) : m_config(config), m_calendar(calendar) {}
 
 std::unique_ptr<Flex> CalendarTab::create() {
   const float scale = contentScale();

@@ -16,22 +16,28 @@ namespace dynamic_island_style {
   // three sides remain outlined. One extra pixel keeps antialiasing off the join.
   inline RectInsets outlineExtension(std::string_view edge, float stroke) {
     const float extent = stroke > 0 ? stroke + 1.0F : 0;
-    if (edge == "bottom")
+    if (edge == "bottom") {
       return {0, 0, 0, extent};
-    if (edge == "left")
+    }
+    if (edge == "left") {
       return {extent, 0, 0, 0};
-    if (edge == "right")
+    }
+    if (edge == "right") {
       return {0, 0, extent, 0};
+    }
     return {0, extent, 0, 0};
   }
 
   inline Radii panelRadii(std::string_view edge, float radius) {
-    if (edge == "bottom")
+    if (edge == "bottom") {
       return {radius, radius, 0, 0};
-    if (edge == "left")
+    }
+    if (edge == "left") {
       return {0, radius, radius, 0};
-    if (edge == "right")
+    }
+    if (edge == "right") {
       return {radius, 0, 0, radius};
+    }
     return {0, 0, radius, radius};
   }
 } // namespace dynamic_island_style

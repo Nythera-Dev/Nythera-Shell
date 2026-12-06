@@ -3,9 +3,9 @@
 #include "notification/job_progress.h"
 
 #include <memory>
+#include <sdbus-c++/sdbus-c++.h>
 #include <utility>
 #include <vector>
-#include <sdbus-c++/sdbus-c++.h>
 
 class SessionBus;
 class NotificationManager;
@@ -17,6 +17,7 @@ public:
   [[nodiscard]] bool ownsService() const noexcept { return m_owned; }
   void request(std::uint32_t id, const char* signal);
   static void requestThunk(void* context, std::uint32_t id, JobProgressControl control);
+
 private:
   void clientGone(const std::string& name, const std::string& oldOwner, const std::string& newOwner);
   SessionBus& m_bus;

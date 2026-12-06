@@ -219,8 +219,9 @@ struct ToplevelThumbnailCapturePending {
         ext_image_copy_capture_frame_v1_destroy(owner->m_pending->frame);
         owner->m_pending->frame = nullptr;
         owner->m_nextFrame.start(owner->m_liveInterval, [owner] {
-          if (owner->m_pending && !owner->m_pending->receivingConstraints)
+          if (owner->m_pending && !owner->m_pending->receivingConstraints) {
             owner->m_pending->captureFrame();
+          }
         });
         return;
       }
@@ -408,11 +409,13 @@ void ToplevelThumbnailCapture::finish(ScreencopyImage image) {
     // Copy the callback: a consumer may stop or replace this session from it.
     auto onFrame = m_onComplete;
     m_nextFrame.start(m_liveInterval, [this] {
-      if (m_pending && !m_pending->receivingConstraints)
+      if (m_pending && !m_pending->receivingConstraints) {
         m_pending->captureFrame();
+      }
     });
-    if (onFrame)
+    if (onFrame) {
       onFrame(std::move(image), {});
+    }
     return;
   }
   auto onComplete = std::exchange(m_onComplete, {});

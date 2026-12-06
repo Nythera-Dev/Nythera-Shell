@@ -431,7 +431,7 @@ void WallpaperTile::refreshThumbnail(Renderer& renderer) {
     if (m_thumbTargetPx > 0) {
       m_thumbnails->release(m_thumbPath, m_thumbTargetPx);
     }
-    m_thumbnails->acquire(m_thumbPath, targetPx);
+    (void)m_thumbnails->acquire(m_thumbPath, targetPx);
     m_thumbTargetPx = targetPx;
   }
   if (m_thumbTargetPx <= 0) {

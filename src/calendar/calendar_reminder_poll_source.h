@@ -1,7 +1,7 @@
 #pragma once
 
-#include "calendar/calendar_reminder_monitor.h"
 #include "app/poll_source.h"
+#include "calendar/calendar_reminder_monitor.h"
 
 class CalendarReminderPollSource final : public PollSource {
 public:

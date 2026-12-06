@@ -368,7 +368,7 @@ struct ScreenWrap::Shared {
       }
       ScreenFrameBand band;
       band.name = c.name;
-      band.edge = screen_wrap::edgeIndex(c.position);
+      band.edge = static_cast<int>(screen_wrap::edgeIndex(c.position));
       band.outer = static_cast<float>(c.marginEdge);
       band.depth = band.outer + b.depth;
       band.radius = rounding;

@@ -546,8 +546,9 @@ namespace security {
         g_error_free(error);
         return false;
       }
-      if (present)
+      if (present) {
         continue;
+      }
       attributes.application = "noctalia";
       auto oldAttributes = makeAttributes(attributes);
       SecretValuePtr value(
@@ -558,16 +559,18 @@ namespace security {
         g_error_free(error);
         return false;
       }
-      if (!value)
+      if (!value) {
         continue;
+      }
       const gboolean stored = secret_password_storev_binary_sync(
           &schema(), target.get(), SECRET_COLLECTION_DEFAULT, "Nythera migrated credential", value.get(), nullptr,
           &error
       );
       if (!stored || error) {
         log("Cannot copy legacy credential; original unchanged");
-        if (error)
+        if (error) {
           g_error_free(error);
+        }
         return false;
       }
       log("Copied a legacy credential into Nythera keyring attributes");

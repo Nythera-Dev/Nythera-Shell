@@ -1,7 +1,6 @@
-#include "system/hardware_info.h"
-
 #include "compositors/compositor_detect.h"
 #include "i18n/i18n.h"
+#include "system/hardware_info.h"
 
 #include <cstdlib>
 #include <string>

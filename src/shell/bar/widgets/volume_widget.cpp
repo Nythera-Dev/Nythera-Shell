@@ -95,7 +95,8 @@ void VolumeWidget::syncState(Renderer& renderer) {
   }
 
   const auto* node = m_target == VolumeWidgetTarget::Input ? m_audio->defaultSource() : m_audio->defaultSink();
-  const std::optional<std::string> deviceLabel = node != nullptr ? std::optional{audioDeviceLabel(*node)} : std::nullopt;
+  const std::optional<std::string> deviceLabel =
+      node != nullptr ? std::optional{audioDeviceLabel(*node)} : std::nullopt;
   float volume = node != nullptr ? node->volume : 0.0F;
   bool muted = node != nullptr ? node->muted : false;
   const auto kind =

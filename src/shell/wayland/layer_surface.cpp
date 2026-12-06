@@ -65,7 +65,7 @@ LayerSurface::LayerSurface(WaylandConnection& connection, LayerSurfaceConfig con
   if (name.starts_with("nythera-bar")
       || name == "nythera-screen-corner"
       || name.starts_with("hot_corner_")
-      || name.find("click-shield") != std::string::npos
+      || name.contains("click-shield")
       || name == "nythera-wallpaper"
       || name == "nythera-backdrop"
       || name == "nythera-overview-launcher") {

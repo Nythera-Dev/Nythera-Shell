@@ -1,7 +1,7 @@
 # Stage 4.4 — Development Environment Reconciliation Report
 
-**Date:** 2026-11-24  
-**Branches active:** `dev` across `nythera-lib`, `nythera-shell`, and `nythera-files` (Stage 4.4 approved; committing & pushing on `dev`)  
+**Date:** 2026-11-24\
+**Branches active:** `dev` across `nythera-lib`, `nythera-shell`, and `nythera-files` (Stage 4.4 approved; committing & pushing on `dev`)\
 **Scope:** Development installation convention docs (`D4`, `D11`), targeted Shell test fixes (`i18n_supported_languages`, `plugin_bindings`), `debugoptimized` build alignment, coordinated `nythera-lib` -> `nythera-shell` & `nythera-files` rebuilds and library install, Polkit reconciliation verification, full regression test runs, shared visual identity migration & visual regression remediation (Section 11), authorised application restarts, removal of the temporary compatibility bundle, and final live `en-GB` lock-screen acceptance.
 
 > [!IMPORTANT]
@@ -36,14 +36,11 @@
 Documented under `## Building & Installation` -> `### Installation conventions (development, packaged, and unprivileged)` in `/mnt/Vegita/git-repos/nythera-files/README.md`:
 
 - **NytheraLib development prefix:** `$HOME/.local/opt/nythera-lib` with `--libdir=lib` (`just install debug`), automatically discovered by Shell and Files `just` recipes when `nythera-lib` is not already in system `pkg-config` or an explicit `PKG_CONFIG_PATH`.
-- **Nythera Files privileged development installation (`/usr/local`, D4):** Default `just configure` uses `--prefix /usr/local` (`libexecdir=libexec`), installing `nythera-admin-helper` and `nythera-properties-helper` under `/usr/local/libexec/` and Polkit policies under `/usr/share/polkit-1/actions/` (resolved from `polkit-gobject-1`'s `policydir`). Recommended helper-only install command:
-  `sudo meson install --no-rebuild -C build-debug --tags admin-helper,properties-helper`
+- **Nythera Files privileged development installation (`/usr/local`, D4):** Default `just configure` uses `--prefix /usr/local` (`libexecdir=libexec`), installing `nythera-admin-helper` and `nythera-properties-helper` under `/usr/local/libexec/` and Polkit policies under `/usr/share/polkit-1/actions/` (resolved from `polkit-gobject-1`'s `policydir`). Recommended helper-only install command: `sudo meson install --no-rebuild -C build-debug --tags admin-helper,properties-helper`
 - **Package-managed installation (`packaging/arch/PKGBUILD`, D4):** `arch-meson` sets `--prefix=/usr --libexecdir=lib`, installing helpers under `/usr/lib/` while writing `dev.nythera.Files.*.policy` to the same `/usr/share/polkit-1/actions/` directory. Because helper paths are compiled into both the binaries and the policy XML, `/usr/local/libexec/` and `/usr/lib/` helper installations must never be mixed on the same host; obsolete helpers and policies from the unused prefix must be removed before switching.
 - **Unprivileged user-prefix and staged installs (D11):**
-  - Application and assets only (no root or Polkit policy writes):
-    `just configure debug "$HOME/.local" && just build && meson install --no-rebuild -C build-debug --tags files,files-assets`
-  - Complete staged inspection tree without mutating host directories:
-    `DESTDIR=/path/to/stage meson install --no-rebuild -C build-debug`
+  - Application and assets only (no root or Polkit policy writes): `just configure debug "$HOME/.local" && just build && meson install --no-rebuild -C build-debug --tags files,files-assets`
+  - Complete staged inspection tree without mutating host directories: `DESTDIR=/path/to/stage meson install --no-rebuild -C build-debug`
   - Polkit root-ownership/ancestor checks (`verifyInstalledPolkitFile`) keep elevated Properties and Administrator Mode disabled in unprivileged or staged installs.
 
 ---
@@ -70,11 +67,11 @@ Documented under `## Building & Installation` -> `### Installation conventions (
 
 ### Development build options preserved
 
-| Repository | `buildtype` before | `buildtype` after | `optimization` | `debug` | `b_ndebug` | Preserved flags (`build.ninja`) |
-| --- | --- | --- | --- | --- | --- | --- |
-| `nythera-lib` | `debug` | `debugoptimized` | `2` | `true` | `if-release` | `-D_GLIBCXX_ASSERTIONS`, `-gsplit-dwarf`, `-gz=zstd`, `-fuse-ld=lld`, `-Wl,--compress-debug-sections=zstd` |
-| `nythera-shell` | `debug` | `debugoptimized` | `2` | `true` | `if-release` | `-D_GLIBCXX_ASSERTIONS`, `-gsplit-dwarf`, `-gz=zstd`, `-fuse-ld=lld`, `-Wl,--compress-debug-sections=zstd` |
-| `nythera-files` | `debugoptimized` | `debugoptimized` | `2` | `true` | `if-release` | `-D_GLIBCXX_ASSERTIONS`, `-gsplit-dwarf`, `-gz=zstd`, `-fuse-ld=lld`, `-Wl,--compress-debug-sections=zstd` |
+| Repository      | `buildtype` before | `buildtype` after | `optimization` | `debug` | `b_ndebug`   | Preserved flags (`build.ninja`)                                                                            |
+| --------------- | ------------------ | ----------------- | -------------- | ------- | ------------ | ---------------------------------------------------------------------------------------------------------- |
+| `nythera-lib`   | `debug`            | `debugoptimized`  | `2`            | `true`  | `if-release` | `-D_GLIBCXX_ASSERTIONS`, `-gsplit-dwarf`, `-gz=zstd`, `-fuse-ld=lld`, `-Wl,--compress-debug-sections=zstd` |
+| `nythera-shell` | `debug`            | `debugoptimized`  | `2`            | `true`  | `if-release` | `-D_GLIBCXX_ASSERTIONS`, `-gsplit-dwarf`, `-gz=zstd`, `-fuse-ld=lld`, `-Wl,--compress-debug-sections=zstd` |
+| `nythera-files` | `debugoptimized`   | `debugoptimized`  | `2`            | `true`  | `if-release` | `-D_GLIBCXX_ASSERTIONS`, `-gsplit-dwarf`, `-gz=zstd`, `-fuse-ld=lld`, `-Wl,--compress-debug-sections=zstd` |
 
 *Note:* Initial `just configure` in `nythera-lib` failed (`ERROR: Unknown option: "tests"`) because `build-debug/meson-private/coredata.dat` predated Stage 4.3 adding `tests` to `meson_options.txt`. Running `meson setup build-debug --reconfigure` refreshed `coredata.dat` non-destructively, after which `just configure` completed cleanly.
 
@@ -98,13 +95,13 @@ Documented under `## Building & Installation` -> `### Installation conventions (
 
 Previously on the host, `/usr/local/libexec/nythera-admin-helper` was stale (`1336976` bytes, `2026-11-23`), while `/usr/local/libexec/nythera-properties-helper` and `/usr/share/polkit-1/actions/dev.nythera.Files.modify-properties.policy` were absent. Following manual execution of `sudo meson install --no-rebuild -C /mnt/Vegita/git-repos/nythera-files/build-debug --tags admin-helper,properties-helper`, all four files are verified byte-identical to `/mnt/Vegita/git-repos/nythera-files/build-debug/`:
 
-| Artifact | Installed path, ownership & mode | Size (`bytes`) | Verified SHA-256 (installed == `build-debug/`) | Status |
-| --- | --- | --- | --- | --- |
-| `nythera-admin-helper` | `/usr/local/libexec/nythera-admin-helper` (`root:root`, `0755`) | `1352408` | `453143b84aa1c44b6bda98b6f1ccaa7f4b1fefe26da0cd93ce906a2831a8ad25` | **Reconciled & verified** |
-| `nythera-properties-helper` | `/usr/local/libexec/nythera-properties-helper` (`root:root`, `0755`) | `248800` | `2c28de5ff7055614e3ef95f439bc932865abf359c6d463f7b15ae0b1c35a9e6e` | **Installed & verified** |
-| `dev.nythera.Files.admin-session.policy` | `/usr/share/polkit-1/actions/dev.nythera.Files.admin-session.policy` (`root:root`, `0644`) | `776` | `7c497ea69cd1a6dcdeb70a1c20e4400fd33609c8d1e69836777e71025eee3a31` | **Verified** (`HELPER_PATH=/usr/local/libexec/nythera-admin-helper`) |
-| `dev.nythera.Files.modify-properties.policy` | `/usr/share/polkit-1/actions/dev.nythera.Files.modify-properties.policy` (`root:root`, `0644`) | `773` | `91c44498b4a208a4c49cbc5f7735573c7168eb88a64e645260d9621b1a1b7deb` | **Installed & verified** (`HELPER_PATH=/usr/local/libexec/nythera-properties-helper`) |
-| `/usr/lib/nythera*` | None present | N/A | N/A | **Clean** — zero Arch package prefix conflicts |
+| Artifact                                     | Installed path, ownership & mode                                                               | Size (`bytes`) | Verified SHA-256 (installed == `build-debug/`)                     | Status                                                                                |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `nythera-admin-helper`                       | `/usr/local/libexec/nythera-admin-helper` (`root:root`, `0755`)                                | `1352408`      | `453143b84aa1c44b6bda98b6f1ccaa7f4b1fefe26da0cd93ce906a2831a8ad25` | **Reconciled & verified**                                                             |
+| `nythera-properties-helper`                  | `/usr/local/libexec/nythera-properties-helper` (`root:root`, `0755`)                           | `248800`       | `2c28de5ff7055614e3ef95f439bc932865abf359c6d463f7b15ae0b1c35a9e6e` | **Installed & verified**                                                              |
+| `dev.nythera.Files.admin-session.policy`     | `/usr/share/polkit-1/actions/dev.nythera.Files.admin-session.policy` (`root:root`, `0644`)     | `776`          | `7c497ea69cd1a6dcdeb70a1c20e4400fd33609c8d1e69836777e71025eee3a31` | **Verified** (`HELPER_PATH=/usr/local/libexec/nythera-admin-helper`)                  |
+| `dev.nythera.Files.modify-properties.policy` | `/usr/share/polkit-1/actions/dev.nythera.Files.modify-properties.policy` (`root:root`, `0644`) | `773`          | `91c44498b4a208a4c49cbc5f7735573c7168eb88a64e645260d9621b1a1b7deb` | **Installed & verified** (`HELPER_PATH=/usr/local/libexec/nythera-properties-helper`) |
+| `/usr/lib/nythera*`                          | None present                                                                                   | N/A            | N/A                                                                | **Clean** — zero Arch package prefix conflicts                                        |
 
 - Verified `build-debug/admin_helper_paths.h` (`NYTHERA_ADMIN_HELPER_PATH "/usr/local/libexec/nythera-admin-helper"`, `NYTHERA_ADMIN_POLICY_PATH "/usr/share/polkit-1/actions/dev.nythera.Files.admin-session.policy"`) and `build-debug/property_helper_paths.h` (`NYTHERA_PROPERTIES_HELPER_PATH "/usr/local/libexec/nythera-properties-helper"`, `NYTHERA_PROPERTIES_POLICY_PATH "/usr/share/polkit-1/actions/dev.nythera.Files.modify-properties.policy"`).
 
@@ -112,12 +109,12 @@ Previously on the host, `/usr/local/libexec/nythera-admin-helper` was stale (`13
 
 ## 6. Full regression test results
 
-| Suite | Command & scope | Result | Specific Stage 4.3 / 4.4 targets & notes |
-| --- | --- | --- | --- |
-| **NytheraLib** | `just test` (53 tests) | **53 / 53 OK** (`0` fail) | Includes all 51 migrated tests + `resource_paths` + `i18n_catalog`. |
-| **Nythera Shell** | `meson test -C build-debug --no-rebuild --num-processes 4 --print-errorlogs` (159 tests) | **158 / 159 OK** (`1` fail) | `51/159 nythera:i18n_supported_languages` **OK** (`0.00s`); `79/159 nythera:plugin_bindings` **OK** (`0.01s`). Single failure: `153/159 nythera:discord_template` (`0.29s`, exit 1) — pre-existing unrelated mismatch explained below. |
-| **Nythera Files** (sandboxed check) | `meson test -C build-debug --no-rebuild --num-processes 4 --print-errorlogs` | `19 / 34 OK`, `15 fail` | 13 exit 127 (`libnythera_lib.so.0` hidden in sandbox), `file_transfer_pause` (`/var/tmp` read-only), `file_operation_manager` (`lchown` supplementary GID unmapped in user-ns). |
-| **Nythera Files** (unsandboxed after verifying `ScopedTestEnv` isolation) | `meson test -C build-debug --no-rebuild --num-processes 4 --print-errorlogs` | **34 / 34 OK** (`0` fail) | `27/34 nythera-files:file_transfer_pause` **OK** (`0.64s`); `33/34 nythera-files:file_operation_manager` **OK** (`1.87s`); all 34 tests pass cleanly on isolated disposable fixtures. |
+| Suite                                                                     | Command & scope                                                                          | Result                      | Specific Stage 4.3 / 4.4 targets & notes                                                                                                                                                                                               |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **NytheraLib**                                                            | `just test` (53 tests)                                                                   | **53 / 53 OK** (`0` fail)   | Includes all 51 migrated tests + `resource_paths` + `i18n_catalog`.                                                                                                                                                                    |
+| **Nythera Shell**                                                         | `meson test -C build-debug --no-rebuild --num-processes 4 --print-errorlogs` (159 tests) | **158 / 159 OK** (`1` fail) | `51/159 nythera:i18n_supported_languages` **OK** (`0.00s`); `79/159 nythera:plugin_bindings` **OK** (`0.01s`). Single failure: `153/159 nythera:discord_template` (`0.29s`, exit 1) — pre-existing unrelated mismatch explained below. |
+| **Nythera Files** (sandboxed check)                                       | `meson test -C build-debug --no-rebuild --num-processes 4 --print-errorlogs`             | `19 / 34 OK`, `15 fail`     | 13 exit 127 (`libnythera_lib.so.0` hidden in sandbox), `file_transfer_pause` (`/var/tmp` read-only), `file_operation_manager` (`lchown` supplementary GID unmapped in user-ns).                                                        |
+| **Nythera Files** (unsandboxed after verifying `ScopedTestEnv` isolation) | `meson test -C build-debug --no-rebuild --num-processes 4 --print-errorlogs`             | **34 / 34 OK** (`0` fail)   | `27/34 nythera-files:file_transfer_pause` **OK** (`0.64s`); `33/34 nythera-files:file_operation_manager` **OK** (`1.87s`); all 34 tests pass cleanly on isolated disposable fixtures.                                                  |
 
 ### Investigation of `153/159 nythera:discord_template` failure
 
@@ -251,17 +248,17 @@ Previously on the host, `/usr/local/libexec/nythera-admin-helper` was stale (`13
 
 ### 11.3 Shared asset and component ownership before and after
 
-| Asset / component category | Ownership before | Ownership after |
-| --- | --- | --- |
-| Nythera Display font & Tabler glyph font/metadata (`NytheraDisplay-Regular.ttf`, `nythera-tabler.ttf`, `tabler.json`, `tabler-icons-license.txt`) | `nythera-lib/assets/fonts/` (Stage 4.3) | `nythera-lib/assets/fonts/` (unchanged) |
-| Shared component translations (`translations/*.json`, 216 keys) | `nythera-lib/assets/translations/` (Stage 4.3) | `nythera-lib/assets/translations/` (unchanged) |
-| Nythera logos & runtime branding (`nythera-logo.svg`, `nythera-logo.png`, `nythera-logo-flat.svg`) | `nythera-shell/assets/` | **`nythera-lib/assets/`** |
-| Nythera glyphs (`nythera-glyph-vector.svg`, `nythera-glyph-simple-vector.svg`) | `nythera-shell/assets/` | **`nythera-lib/assets/`** |
-| Diagonal header accent (`nythera-header-accent.svg`) | `nythera-shell/assets/` | **`nythera-lib/assets/`** |
-| Shared palette resources (`Scarlet-Protocol.json`, `Umbriel-Redline.json`, `palettes/README.md`) | `nythera-shell/assets/palettes/` | **`nythera-lib/assets/palettes/`** |
-| Palette engine & theme service (`builtin_palettes.*`, `fixed_palette*`, `palette.*`, `theme_service.*`) | `nythera-lib/src/{theme,ui}/` | `nythera-lib/src/{theme,ui}/` (unchanged) |
-| Nebula Haze & background effects (`SurfaceHaze`, `SurfaceBlurRegion`, `SurfaceBackground`) | `nythera-lib/src/{render,ui}/` | `nythera-lib/src/{render,ui}/` (unchanged) |
-| Reusable corner & dialog components (`ScreenCorner`, `DialogBackgroundArtwork`, `Button`, `FileEntryRow`, `FileEntryTile`) | `nythera-lib/src/ui/` | `nythera-lib/src/ui/` (unchanged) |
+| Asset / component category                                                                                                                        | Ownership before                               | Ownership after                                |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------- |
+| Nythera Display font & Tabler glyph font/metadata (`NytheraDisplay-Regular.ttf`, `nythera-tabler.ttf`, `tabler.json`, `tabler-icons-license.txt`) | `nythera-lib/assets/fonts/` (Stage 4.3)        | `nythera-lib/assets/fonts/` (unchanged)        |
+| Shared component translations (`translations/*.json`, 216 keys)                                                                                   | `nythera-lib/assets/translations/` (Stage 4.3) | `nythera-lib/assets/translations/` (unchanged) |
+| Nythera logos & runtime branding (`nythera-logo.svg`, `nythera-logo.png`, `nythera-logo-flat.svg`)                                                | `nythera-shell/assets/`                        | **`nythera-lib/assets/`**                      |
+| Nythera glyphs (`nythera-glyph-vector.svg`, `nythera-glyph-simple-vector.svg`)                                                                    | `nythera-shell/assets/`                        | **`nythera-lib/assets/`**                      |
+| Diagonal header accent (`nythera-header-accent.svg`)                                                                                              | `nythera-shell/assets/`                        | **`nythera-lib/assets/`**                      |
+| Shared palette resources (`Scarlet-Protocol.json`, `Umbriel-Redline.json`, `palettes/README.md`)                                                  | `nythera-shell/assets/palettes/`               | **`nythera-lib/assets/palettes/`**             |
+| Palette engine & theme service (`builtin_palettes.*`, `fixed_palette*`, `palette.*`, `theme_service.*`)                                           | `nythera-lib/src/{theme,ui}/`                  | `nythera-lib/src/{theme,ui}/` (unchanged)      |
+| Nebula Haze & background effects (`SurfaceHaze`, `SurfaceBlurRegion`, `SurfaceBackground`)                                                        | `nythera-lib/src/{render,ui}/`                 | `nythera-lib/src/{render,ui}/` (unchanged)     |
+| Reusable corner & dialog components (`ScreenCorner`, `DialogBackgroundArtwork`, `Button`, `FileEntryRow`, `FileEntryTile`)                        | `nythera-lib/src/ui/`                          | `nythera-lib/src/ui/` (unchanged)              |
 
 ### 11.4 Assets and components retained by individual applications
 

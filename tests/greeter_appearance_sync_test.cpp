@@ -1,5 +1,5 @@
-#include "shell/greeter/greeter_appearance_sync.h"
 #include "core/process/process.h"
+#include "shell/greeter/greeter_appearance_sync.h"
 #include "tests/test_check.h"
 
 #include <cstdio>

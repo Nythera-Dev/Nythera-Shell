@@ -901,7 +901,7 @@ void TrayMenu::buildScene(MenuInstance& inst, uint32_t width, uint32_t height) {
   inst.sceneRoot = ui::node({});
   inst.sceneRoot->setSize(w, h);
   if (Style::popupShadowsEnabled()) {
-    popup_chrome::addShadow(
+    (void)popup_chrome::addShadow(
         *inst.sceneRoot, inst.chrome, popupShadowConfig(m_config), Style::scaledRadiusLg(contentScale())
     );
   }
@@ -1245,7 +1245,7 @@ void TrayMenu::buildSubmenuScene(std::size_t levelIndex, MenuInstance& inst, uin
   inst.sceneRoot = ui::node({});
   inst.sceneRoot->setSize(w, h);
   if (Style::popupShadowsEnabled()) {
-    popup_chrome::addShadow(
+    (void)popup_chrome::addShadow(
         *inst.sceneRoot, inst.chrome, popupShadowConfig(m_config), Style::scaledRadiusLg(contentScale())
     );
   }

@@ -109,7 +109,7 @@ namespace {
     style.borderWidth = c.borderWidth;
     ScreenFrameBand band;
     band.name = c.name;
-    band.edge = screen_wrap::edgeIndex(c.position);
+    band.edge = static_cast<int>(screen_wrap::edgeIndex(c.position));
     band.edgeAttached = false;
     band.outer = static_cast<float>(c.marginEdge);
     band.depth = band.outer + static_cast<float>(c.thickness);
@@ -1602,18 +1602,15 @@ namespace {
           const auto spec = computeBarSurfaceSpec(instance.barConfig, shadow);
           float clipX = 0, clipY = 0;
           Node::absolutePosition(instance.islandClip, clipX, clipY);
-          style.offsetX = static_cast<float>(
-                              instance.barConfig.position == "right"
-                                  ? instance.outputLogicalWidth - spec.marginRight - instance.surface->width()
-                                  : spec.marginLeft
-                          )
-              + clipX;
-          style.offsetY = static_cast<float>(
-                              instance.barConfig.position == "bottom"
-                                  ? instance.outputLogicalHeight - spec.marginBottom - instance.surface->height()
-                                  : spec.marginTop
-                          )
-              + clipY;
+          const auto originX = instance.barConfig.position == "right"
+              ? static_cast<std::uint32_t>(instance.outputLogicalWidth - spec.marginRight) - instance.surface->width()
+              : static_cast<std::uint32_t>(spec.marginLeft);
+          const auto originY = instance.barConfig.position == "bottom"
+              ? static_cast<std::uint32_t>(instance.outputLogicalHeight - spec.marginBottom)
+                  - instance.surface->height()
+              : static_cast<std::uint32_t>(spec.marginTop);
+          style.offsetX = static_cast<float>(originX) + clipX;
+          style.offsetY = static_cast<float>(originY) + clipY;
           instance.attachedIslandFrame->setSize(instance.islandClip->width(), instance.islandClip->height());
           instance.attachedIslandFrame->setStyle(style);
           instance.surface->setHazeProfile(style.hazeProfile);

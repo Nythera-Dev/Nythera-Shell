@@ -28,6 +28,7 @@
 #include "compositors/workspace_alert_service.h"
 #include "core/deferred_call.h"
 #include "core/log.h"
+#include "core/process/process.h"
 #include "shell/wayland/compositor_globals.h"
 #include "shell/wayland/foreign_toplevels.h"
 #include "shell/wayland/hyprland/focus_grab_service.h"
@@ -35,7 +36,6 @@
 #include "shell/wayland/output_power_globals.h"
 #include "shell/wayland/output_probe.h"
 #include "shell/wayland/shell_globals.h"
-#include "core/process/process.h"
 #include "util/string_utils.h"
 #include "wayland/wayland_connection.h"
 
@@ -1634,9 +1634,12 @@ std::vector<WorkspaceWindowAssignment> CompositorPlatform::workspaceWindowAssign
 
 bool CompositorPlatform::hasVisibleLeftUnderlap(wl_output* output, int reservedLeft, int reservedRight) const {
   const auto* info = findOutputByWl(output);
-  return info && m_workspaceMetadataBackend && m_workspaceMetadataBackend->hasVisibleLeftUnderlap(
-      connectorNameForOutput(output), info->logicalX + reservedLeft,
-      info->effectiveLogicalWidth() - reservedLeft - reservedRight, info->logicalX);
+  return info
+      && m_workspaceMetadataBackend
+      && m_workspaceMetadataBackend->hasVisibleLeftUnderlap(
+          connectorNameForOutput(output), info->logicalX + reservedLeft,
+          info->effectiveLogicalWidth() - reservedLeft - reservedRight, info->logicalX
+      );
 }
 
 std::vector<std::string> CompositorPlatform::openOverlayWorkspaceKeys(wl_output* outputFilter) const {
@@ -2075,8 +2078,9 @@ bool CompositorPlatform::sameWorkspaceModelSnapshot(
 
 std::optional<OutputWorkArea> CompositorPlatform::outputWorkArea(wl_output* output) const {
   const auto* info = findOutputByWl(output);
-  if (!info || !compositors::isUmbriel())
+  if (!info || !compositors::isUmbriel()) {
     return std::nullopt;
+  }
   return compositors::umbriel::outputWorkArea(umbrielRuntime(), info->connectorName);
 }
 

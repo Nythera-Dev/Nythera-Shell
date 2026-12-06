@@ -48,7 +48,9 @@ namespace screen_wrap {
     int top = 0, left = 0;
     int topThickness = 0, leftThickness = 0;
     for (const auto& bar : bars) {
-      if (!bar.enabled || !bar.screenWrap) continue;
+      if (!bar.enabled || !bar.screenWrap) {
+        continue;
+      }
       const int depth = bar.marginEdge + bar.thickness;
       if (bar.position == "top") {
         top = std::max(top, depth);
@@ -78,13 +80,17 @@ namespace screen_wrap {
       const bool reachesCorner = std::ranges::any_of(band.spans, [](const ScreenFrameSpan& span) {
         return span.begin <= 0.0F && span.end > 0.0F;
       });
-      if (band.edge == 0) top |= reachesCorner;
-      if (band.edge == 3) left |= reachesCorner;
+      if (band.edge == 0) {
+        top |= reachesCorner;
+      }
+      if (band.edge == 3) {
+        left |= reachesCorner;
+      }
     }
     return top && left;
   }
 
-  inline int edgeIndex(std::string_view edge) {
+  inline std::size_t edgeIndex(std::string_view edge) {
     return edge == "right" ? 1 : edge == "bottom" ? 2 : edge == "left" ? 3 : 0;
   }
 
@@ -101,14 +107,16 @@ namespace screen_wrap {
   inline Tracks tracks(std::span<const BarConfig> bars, std::size_t selected) {
     Tracks result;
     const auto& bar = bars[selected];
-    const int edge = edgeIndex(bar.position);
+    const auto edge = edgeIndex(bar.position);
     for (std::size_t i = 0; i < bars.size(); ++i) {
       const auto& b = bars[i];
-      if (!b.enabled || !b.screenWrap)
+      if (!b.enabled || !b.screenWrap) {
         continue;
-      const int e = edgeIndex(b.position);
-      if (i < selected && e == edge)
+      }
+      const auto e = edgeIndex(b.position);
+      if (i < selected && e == edge) {
         result.offset += b.thickness;
+      }
       result.depth[e] += b.thickness;
     }
     const bool vertical = edge == 1 || edge == 3;
@@ -131,38 +139,49 @@ namespace screen_wrap {
     for (std::size_t i = 0; i < bars.size(); ++i) {
       const auto& b = bars[i];
       rail = std::max(rail, b.wrapWidth);
-      if (requests[i] <= 0)
+      if (requests[i] <= 0) {
         continue;
+      }
       reserving = true;
       clearance = std::max(clearance, b.wrapClearance);
-      result[edgeIndex(b.position)] = std::max(result[edgeIndex(b.position)], requests[i]);
+      const auto edge = edgeIndex(b.position);
+      result[edge] = std::max(result[edge], requests[i]);
     }
     for (auto& edge : result) {
-      if (reserving)
+      if (reserving) {
         edge = std::max(edge, rail) + clearance;
+      }
     }
     return result;
   }
   inline std::array<int, 4> boundedReservations(std::array<int, 4> zones, int width, int height) {
-    for (const auto axis : {std::array<int, 3>{3, 1, width}, std::array<int, 3>{0, 2, height}}) {
-      const int limit = std::max(0, axis[2] - 1);
-      const int sum = zones[axis[0]] + zones[axis[1]];
+    const auto boundAxis = [&zones](std::size_t first, std::size_t second, int extent) {
+      const int limit = std::max(0, extent - 1);
+      const int sum = zones[first] + zones[second];
       if (sum > limit) {
-        zones[axis[0]] = static_cast<int>(static_cast<long long>(zones[axis[0]]) * limit / sum);
-        zones[axis[1]] = limit - zones[axis[0]];
+        zones[first] = static_cast<int>(static_cast<long long>(zones[first]) * limit / sum);
+        zones[second] = limit - zones[first];
       }
-    }
+    };
+    boundAxis(3, 1, width);
+    boundAxis(0, 2, height);
     return zones;
   }
 
   // Opaque wallpaper covers only stable bar tracks, never an expanded panel or
   // animated island footprint. Split corners once to avoid overlapping alpha.
   inline std::array<Rect, 4> wallpaperBackingRects(int width, int height, std::array<int, 4> depths) {
-    for (auto& depth : depths) depth = std::max(0, depth);
+    for (auto& depth : depths) {
+      depth = std::max(0, depth);
+    }
     depths = boundedReservations(depths, width, height);
     const auto [top, right, bottom, left] = depths;
     const int middle = std::max(0, height - top - bottom);
-    return {{{0, 0, width, top}, {width - right, top, right, middle},
-             {0, height - bottom, width, bottom}, {0, top, left, middle}}};
+    return {
+        {{0, 0, width, top},
+         {width - right, top, right, middle},
+         {0, height - bottom, width, bottom},
+         {0, top, left, middle}}
+    };
   }
 } // namespace screen_wrap

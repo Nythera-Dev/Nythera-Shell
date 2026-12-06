@@ -24,7 +24,8 @@ std::string WorkspaceMapPanel::outputStateKey(std::string_view output, std::stri
   // Byte encoding preserves distinct connector names without lossy sanitizing.
   constexpr char digits[] = "0123456789abcdef";
   std::string key = "output_";
-  for (const unsigned char value : output) {
+  for (const char byte : output) {
+    const auto value = static_cast<unsigned char>(byte);
     key += digits[value >> 4];
     key += digits[value & 15];
   }
@@ -35,12 +36,14 @@ std::pair<float, float> WorkspaceMapPanel::preferredOutputSize() const {
   // PanelManager sets this context before asking for the surface size. onOpen
   // runs later, so using m_output alone would size for the previous monitor.
   const std::string outputName(pendingOpenContext().empty() ? std::string_view(m_output) : pendingOpenContext());
-  if (const auto found = m_outputSizes.find(outputName); found != m_outputSizes.end())
+  if (const auto found = m_outputSizes.find(outputName); found != m_outputSizes.end()) {
     return found->second;
+  }
   std::pair<float, float> size{960.0F, 640.0F};
   for (const auto& output : m_platform.outputs()) {
-    if (output.connectorName != outputName)
+    if (output.connectorName != outputName) {
       continue;
+    }
     if (m_expanded) {
       size = {
           static_cast<float>(output.effectiveLogicalWidth()) * 0.9F / contentScale(),
@@ -51,8 +54,9 @@ std::pair<float, float> WorkspaceMapPanel::preferredOutputSize() const {
     std::unordered_set<std::string> occupied;
     for (const auto& window : m_platform.workspaceWindowAssignments(output.output)) {
       if (const auto details = m_platform.inspectorWindowDetails(window.windowId);
-          details && includesWindow(*details, outputName))
+          details && includesWindow(*details, outputName)) {
         occupied.insert(details->workspaceId);
+      }
     }
     const auto visible = m_platform.workspaces(output.output);
     const LayoutRect bounds{
@@ -62,8 +66,9 @@ std::pair<float, float> WorkspaceMapPanel::preferredOutputSize() const {
     float contentHeight = 0;
     std::size_t count = 0;
     for (const auto& workspace : m_platform.inspectorWorkspaces()) {
-      if (workspace.output != outputName)
+      if (workspace.output != outputName) {
         continue;
+      }
       const bool active = std::ranges::any_of(visible, [&](const Workspace& current) {
         return current.id == workspace.id && current.active;
       });
@@ -71,8 +76,9 @@ std::pair<float, float> WorkspaceMapPanel::preferredOutputSize() const {
       contentHeight = portrait ? std::max(contentHeight, extent) : contentHeight + extent;
       ++count;
     }
-    if (count > 1 && !portrait)
+    if (count > 1 && !portrait) {
       contentHeight += static_cast<float>(count - 1) * Style::spaceXs;
+    }
     size = initialPanelSize(bounds.width / contentScale(), bounds.height / contentScale(), contentHeight + 100);
     break;
   }
@@ -81,8 +87,9 @@ std::pair<float, float> WorkspaceMapPanel::preferredOutputSize() const {
       const auto saved = m_config->stateString(
           m_expanded ? "workspace_map_expanded" : "workspace_map", outputStateKey(outputName, suffix)
       );
-      if (!saved)
+      if (!saved) {
         return fallback;
+      }
       int value = 0;
       const auto [end, error] = std::from_chars(saved->data(), saved->data() + saved->size(), value);
       return error == std::errc{} && end == saved->data() + saved->size() && value >= 280 && value <= 16384
@@ -97,8 +104,9 @@ std::pair<float, float> WorkspaceMapPanel::preferredOutputSize() const {
 
 std::pair<float, float>
 WorkspaceMapPanel::initialPanelSize(float outputWidth, float outputHeight, float contentHeight) {
-  if (outputWidth <= 0 || outputHeight <= 0)
+  if (outputWidth <= 0 || outputHeight <= 0) {
     return {960, 640};
+  }
   const float aspect = outputWidth / outputHeight;
   float height = std::max(320.0F, contentHeight);
   float width = height * aspect;
@@ -116,8 +124,9 @@ float WorkspaceMapPanel::preferredHeight() const { return scaled(preferredOutput
 float WorkspaceMapPanel::monitorMapHeight(const LayoutRect& output, float scale) {
   // A height-based miniature makes portrait windows tiny. Give portrait
   // monitors a readable 240px width while keeping one uniform spatial scale.
-  if (output.width > 0 && output.height > output.width)
+  if (output.width > 0 && output.height > output.width) {
     return 240.0F * scale * output.height / output.width + 6.0F * scale;
+  }
   return 148.0F * scale;
 }
 
@@ -128,8 +137,9 @@ PanelPlacement WorkspaceMapPanel::panelPlacement() const noexcept {
 }
 
 void WorkspaceMapPanel::onResizeFinished(float width, float height) {
-  if (m_output.empty())
+  if (m_output.empty()) {
     return;
+  }
   const std::pair size{width / contentScale(), height / contentScale()};
   m_outputSizes[m_output] = size;
   if (m_config) {
@@ -145,24 +155,27 @@ void WorkspaceMapPanel::onResizeFinished(float width, float height) {
 }
 
 void WorkspaceMapPanel::dismiss() {
-  if (m_closeWindow)
+  if (m_closeWindow) {
     m_closeWindow();
-  else
+  } else {
     PanelManager::instance().closePanel(false);
+  }
 }
 
 void WorkspaceMapPanel::requestRefresh() {
-  if (m_refreshWindow)
+  if (m_refreshWindow) {
     m_refreshWindow();
-  else if (auto* manager = PanelManager::current())
+  } else if (auto* manager = PanelManager::current()) {
     manager->refreshPanel("workspace-map");
+  }
 }
 
 void WorkspaceMapPanel::bindPan(InputArea* area) {
   area->setCursorShape(WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_GRAB);
   area->setOnPress([this](const InputArea::PointerData& data) {
-    if (data.button != BTN_LEFT)
+    if (data.button != BTN_LEFT) {
       return;
+    }
     if (data.pressed) {
       m_pan = {
           .active = true,
@@ -173,23 +186,27 @@ void WorkspaceMapPanel::bindPan(InputArea* area) {
       };
     } else {
       m_pan.active = false;
-      if (!m_pendingCloses.empty() || m_livePreviews)
+      if (!m_pendingCloses.empty() || m_livePreviews) {
         requestRefresh();
+      }
     }
   });
   area->setOnCancel([this] {
     m_pan = {};
-    if (m_snapshotOpen && m_livePreviews)
+    if (m_snapshotOpen && m_livePreviews) {
       requestRefresh();
+    }
   });
   area->setOnMotion([this, area](const InputArea::PointerData& data) {
-    if (!m_pan.active)
+    if (!m_pan.active) {
       return;
+    }
     float x = 0, y = 0;
     Node::mapToScene(area, data.localX, data.localY, x, y);
     const float dx = x - m_pan.x, dy = y - m_pan.y;
-    if (!m_pan.moved && std::hypot(dx, dy) < scaled(5.0F))
+    if (!m_pan.moved && std::hypot(dx, dy) < scaled(5.0F)) {
       return;
+    }
     m_pan.moved = true;
     m_horizontal->setScrollOffset(m_pan.horizontal - dx);
     m_scroll->setScrollOffset(m_pan.vertical - dy);
@@ -211,16 +228,18 @@ bool WorkspaceMapPanel::storeSnapshot(const std::string& id, ScreencopyImage ima
   auto& snapshot = m_snapshots[id];
   const auto previousBytes = snapshot.image ? snapshot.image->rgba.size() : 0;
   const auto retainedBytes = m_snapshotBytes - previousBytes;
-  if (image.rgba.size() > kSnapshotBudget - retainedBytes)
+  if (image.rgba.size() > kSnapshotBudget - retainedBytes) {
     return false;
+  }
   m_snapshotBytes = retainedBytes + image.rgba.size();
   snapshot.image = std::move(image);
   return true;
 }
 
 std::chrono::milliseconds WorkspaceMapPanel::previewDelay(std::chrono::milliseconds elapsed, bool initialFill) {
-  if (initialFill)
+  if (initialFill) {
     return std::chrono::milliseconds::zero();
+  }
   return std::max(std::chrono::milliseconds(250), elapsed * 3);
 }
 
@@ -232,13 +251,15 @@ void WorkspaceMapPanel::schedulePreview(std::chrono::milliseconds delay) {
 }
 
 bool WorkspaceMapPanel::hasVisibleSnapshotGap() const {
-  if (m_scroll == nullptr)
+  if (m_scroll == nullptr) {
     return false;
+  }
   for (const auto& workspace : m_workspaces) {
     for (const auto& tile : workspace.tiles) {
       const auto snapshot = m_snapshots.find(tile.id);
-      if (snapshotVisible(tile) && (snapshot == m_snapshots.end() || !snapshot->second.image))
+      if (snapshotVisible(tile) && (snapshot == m_snapshots.end() || !snapshot->second.image)) {
         return true;
+      }
     }
   }
   return false;
@@ -258,15 +279,17 @@ bool WorkspaceMapPanel::previewReady(std::chrono::steady_clock::time_point now) 
 }
 
 void WorkspaceMapPanel::setPreviewSuspended(bool suspended) {
-  if (m_previewSuspended == suspended)
+  if (m_previewSuspended == suspended) {
     return;
+  }
   m_previewSuspended = suspended;
   ++m_snapshotGeneration;
   m_previewTimer.stop();
   m_nextPreviewCapture = {};
   m_capture.cancelInFlight();
-  if (!suspended && m_snapshotOpen)
+  if (!suspended && m_snapshotOpen) {
     requestRefresh();
+  }
 }
 
 void WorkspaceMapPanel::toggleLivePreviews() {
@@ -284,8 +307,9 @@ void WorkspaceMapPanel::toggleLivePreviews() {
 }
 
 bool WorkspaceMapPanel::snapshotVisible(const Tile& tile) const {
-  if (!tile.area || tile.frame.width < scaled(32.0F) || tile.frame.height < scaled(56.0F))
+  if (!tile.area || tile.frame.width < scaled(32.0F) || tile.frame.height < scaled(56.0F)) {
     return false;
+  }
   float left = 0, top = 0, right = 0, bottom = 0;
   float viewLeft = 0, viewTop = 0, viewRight = 0, viewBottom = 0;
   Node::transformedBounds(tile.area, left, top, right, bottom);
@@ -298,20 +322,24 @@ void WorkspaceMapPanel::captureNextSnapshot() {
   constexpr std::size_t budget = kSnapshotBudget;
   constexpr std::size_t maxThumbnailBytes = 320U * 200U * 4U;
   const auto now = std::chrono::steady_clock::now();
-  if (!previewReady(now) || !m_capture.available())
+  if (!previewReady(now) || !m_capture.available()) {
     return;
+  }
   Tile* candidate = nullptr;
   ext_foreign_toplevel_handle_v1* candidateHandle = nullptr;
   auto retryAt = std::chrono::steady_clock::time_point::max();
   for (auto& workspace : m_workspaces) {
     for (auto& tile : workspace.tiles) {
-      if (!snapshotVisible(tile))
+      if (!snapshotVisible(tile)) {
         continue;
+      }
       auto& snapshot = m_snapshots[tile.id];
-      if (!m_livePreviews && snapshot.image)
+      if (!m_livePreviews && snapshot.image) {
         continue;
-      if (!snapshot.image && m_snapshotBytes + maxThumbnailBytes > budget)
+      }
+      if (!snapshot.image && m_snapshotBytes + maxThumbnailBytes > budget) {
         continue;
+      }
       if (snapshot.retryAt > now) {
         retryAt = std::min(retryAt, snapshot.retryAt);
         continue;
@@ -330,8 +358,9 @@ void WorkspaceMapPanel::captureNextSnapshot() {
     }
   }
   if (!candidate) {
-    if (retryAt != std::chrono::steady_clock::time_point::max())
+    if (retryAt != std::chrono::steady_clock::time_point::max()) {
       schedulePreview(std::chrono::ceil<std::chrono::milliseconds>(retryAt - now));
+    }
     return;
   }
   auto& snapshot = m_snapshots[candidate->id];
@@ -340,8 +369,9 @@ void WorkspaceMapPanel::captureNextSnapshot() {
   m_capture.capture(
       candidateHandle, 320, 200,
       [this, id = candidate->id, generation, started = now](std::optional<ScreencopyImage> image, const std::string&) {
-        if (!m_snapshotOpen || generation != m_snapshotGeneration)
+        if (!m_snapshotOpen || generation != m_snapshotGeneration) {
           return;
+        }
         bool changed = false;
         if (image && m_platform.inspectorWindowDetails(id)) {
           auto& cached = m_snapshots[id];
@@ -354,10 +384,13 @@ void WorkspaceMapPanel::captureNextSnapshot() {
           } else if (storeSnapshot(id, std::move(*image))) {
             cached.retryAt = {};
             changed = true;
-            for (auto& workspace : m_workspaces)
-              for (auto& tile : workspace.tiles)
-                if (tile.id == id)
+            for (auto& workspace : m_workspaces) {
+              for (auto& tile : workspace.tiles) {
+                if (tile.id == id) {
                   tile.previewUploadAttempted = false;
+                }
+              }
+            }
           } else {
             cached.retryAt = std::chrono::steady_clock::now() + std::chrono::seconds(5);
           }
@@ -368,32 +401,39 @@ void WorkspaceMapPanel::captureNextSnapshot() {
         const auto elapsed =
             std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started);
         schedulePreview(previewDelay(elapsed, hasVisibleSnapshotGap()));
-        if (changed)
+        if (changed) {
           requestRefresh();
+        }
       }
   );
 }
 
 void WorkspaceMapPanel::closeWindow(const std::string& id) {
-  if (m_pan.moved || !m_platform.inspectorWindowDetails(id))
+  if (m_pan.moved || !m_platform.inspectorWindowDetails(id)) {
     return;
+  }
   m_platform.closeToplevelInfo(ToplevelInfo{.identifier = id, .exactIdentity = true});
-  if (std::ranges::find(m_pendingCloses, id) == m_pendingCloses.end())
+  if (std::ranges::find(m_pendingCloses, id) == m_pendingCloses.end()) {
     m_pendingCloses.push_back(id);
+  }
 }
 
 void WorkspaceMapPanel::doUpdate(Renderer&) {
-  if (m_pendingCloses.empty() || m_pan.active)
+  if (m_pendingCloses.empty() || m_pan.active) {
     return;
+  }
   bool changed = false;
   std::erase_if(m_pendingCloses, [this, &changed](const std::string& id) {
-    if (m_platform.inspectorWindowDetails(id))
+    if (m_platform.inspectorWindowDetails(id)) {
       return false; // A normal close may wait for the application's confirmation dialog.
-    for (auto& workspace : m_workspaces)
+    }
+    for (auto& workspace : m_workspaces) {
       changed |= std::erase_if(workspace.tiles, [&](const Tile& tile) { return tile.id == id; }) > 0;
+    }
     if (const auto snapshot = m_snapshots.find(id); snapshot != m_snapshots.end()) {
-      if (snapshot->second.image)
+      if (snapshot->second.image) {
         m_snapshotBytes -= snapshot->second.image->rgba.size();
+      }
       m_snapshots.erase(snapshot);
     }
     return true;
@@ -425,8 +465,9 @@ void WorkspaceMapPanel::onOpen(std::string_view context) {
   // Geometry and identity are optional backend metadata. Unsupported compositors
   // get an empty state; the UI never talks directly to Umbriel IPC.
   for (const auto& output : m_platform.outputs()) {
-    if (output.connectorName != m_output)
+    if (output.connectorName != m_output) {
       continue;
+    }
     m_outputBounds = {
         static_cast<float>(output.logicalX), static_cast<float>(output.logicalY),
         static_cast<float>(output.effectiveLogicalWidth()), static_cast<float>(output.effectiveLogicalHeight())
@@ -439,20 +480,23 @@ void WorkspaceMapPanel::onOpen(std::string_view context) {
     }
     // Keep the compositor's workspace order, including empty workspaces.
     for (const auto& workspace : m_platform.inspectorWorkspaces()) {
-      if (workspace.output == m_output)
+      if (workspace.output == m_output) {
         ensureWorkspace(workspace.id, workspace.name);
+      }
     }
     const auto focused = m_platform.focusedCompositorWindowId();
     const auto& entries = desktopEntries();
     for (const auto& window : m_platform.workspaceWindowAssignments(output.output)) {
       const auto details = m_platform.inspectorWindowDetails(window.windowId);
-      if (window.windowId.empty() || !details || !includesWindow(*details, m_output))
+      if (window.windowId.empty() || !details || !includesWindow(*details, m_output)) {
         continue;
+      }
       const auto app = app_identity::resolveRunningDesktopEntry(window.appId, entries);
       const std::string appName = app.name.empty() ? i18n::tr("window-inspector.application") : app.name;
       std::string iconPath = m_iconResolver.resolve(app.icon.empty() ? window.appId : app.icon);
-      if (iconPath.empty())
+      if (iconPath.empty()) {
         iconPath = m_iconResolver.resolve("application-x-executable");
+      }
       ensureWorkspace(details->workspaceId)
           .tiles.push_back({
               .id = window.windowId,
@@ -474,8 +518,9 @@ void WorkspaceMapPanel::onOpen(std::string_view context) {
     }
     break;
   }
-  if (root())
+  if (root()) {
     root()->markLayoutDirty();
+  }
 }
 
 void WorkspaceMapPanel::create() {
@@ -503,8 +548,9 @@ void WorkspaceMapPanel::create() {
             .onClick = [this] {
               const std::string outputName = m_output;
               DeferredCall::callLater([this, outputName] {
-                if (m_expand)
+                if (m_expand) {
                   m_expand(outputName);
+                }
               });
             },
         })
@@ -594,10 +640,11 @@ void WorkspaceMapPanel::create() {
   );
   grip->setOnPress([this](const InputArea::PointerData& data) {
     if (data.pressed && data.button == BTN_LEFT) {
-      if (m_resizeWindow)
+      if (m_resizeWindow) {
         m_resizeWindow(data.serial);
-      else
+      } else {
         PanelManager::instance().beginPanelResize(data.sceneX, data.sceneY);
+      }
     }
   });
   root->addChild(std::move(grip));
@@ -620,8 +667,9 @@ bool WorkspaceMapPanel::includesWindow(const InspectorWindowDetails& details, st
 
 WorkspaceMapPanel::WorkspaceMap& WorkspaceMapPanel::ensureWorkspace(std::string_view id, std::string_view name) {
   const auto found = std::ranges::find(m_workspaces, id, &WorkspaceMap::id);
-  if (found != m_workspaces.end())
+  if (found != m_workspaces.end()) {
     return *found;
+  }
   m_workspaces.push_back({.id = std::string(id), .name = std::string(name.empty() ? id : name)});
   return m_workspaces.back();
 }
@@ -629,8 +677,9 @@ WorkspaceMapPanel::WorkspaceMap& WorkspaceMapPanel::ensureWorkspace(std::string_
 void WorkspaceMapPanel::rebuildMap() {
   m_heading->setText(i18n::tr("workspace-map.title") + " · " + m_output);
   auto* content = m_horizontal->content();
-  while (!content->children().empty())
+  while (!content->children().empty()) {
     content->removeChild(content->children().back().get());
+  }
   m_scroll->setScrollOffset(0);
   m_centerPending = true;
   if (m_workspaces.empty()) {
@@ -665,8 +714,9 @@ void WorkspaceMapPanel::rebuildMap() {
       });
       bindPan(area.get());
       area->setOnClick([this, id = tile.id](const InputArea::PointerData&) {
-        if (m_pan.moved || !m_platform.inspectorWindowDetails(id))
+        if (m_pan.moved || !m_platform.inspectorWindowDetails(id)) {
           return;
+        }
         dismiss();
         m_platform.focusCompositorWindow(id);
       });
@@ -790,8 +840,9 @@ void WorkspaceMapPanel::doLayout(Renderer& renderer, float width, float height) 
   // that identical transform for every row, including empty workspaces.
   std::vector<Tile> projectedTiles;
   for (const auto& workspace : m_workspaces) {
-    for (const auto& tile : workspace.tiles)
+    for (const auto& tile : workspace.tiles) {
       projectedTiles.push_back({.x = tile.x, .y = tile.y, .width = tile.width, .height = tile.height});
+    }
   }
   if (projectedTiles.empty()) {
     projectedTiles.push_back(
@@ -825,10 +876,11 @@ void WorkspaceMapPanel::doLayout(Renderer& renderer, float width, float height) 
   const float panPaddingX = sectionWidth * 0.5F;
   const float panPaddingY = mapHeight * 0.5F;
   m_canvasWidth = workspaceCanvasWidth + panPaddingX * 2;
-  if (m_centerPending)
+  if (m_centerPending) {
     m_scroll->requestScrollToOffset(panPaddingY);
-  else if (std::abs(panPaddingY - m_verticalPanPadding) > 0.5F)
+  } else if (std::abs(panPaddingY - m_verticalPanPadding) > 0.5F) {
     m_scroll->requestScrollToOffset(m_scroll->scrollOffset() + panPaddingY - m_verticalPanPadding);
+  }
   m_verticalPanPadding = panPaddingY;
   m_horizontal->content()->setDirection(portrait ? FlexDirection::Horizontal : FlexDirection::Vertical);
   m_horizontal->content()->setAlign(portrait ? FlexAlign::Start : FlexAlign::Stretch);
@@ -839,8 +891,9 @@ void WorkspaceMapPanel::doLayout(Renderer& renderer, float width, float height) 
     workspace.scene->setFrameSize(portrait ? workspaceWidth : workspaceCanvasWidth, rowHeight);
     contentHeight = portrait ? std::max(contentHeight, rowHeight) : contentHeight + rowHeight;
   }
-  if (m_workspaces.size() > 1 && !portrait)
+  if (m_workspaces.size() > 1 && !portrait) {
     contentHeight += static_cast<float>(m_workspaces.size() - 1) * gutter;
+  }
   contentHeight = std::max(contentHeight, scaled(Style::controlHeightSm));
   contentHeight += panPaddingY * 2;
   m_horizontal->content()->setFrameSize(m_canvasWidth, contentHeight);
@@ -951,8 +1004,9 @@ LayoutRect WorkspaceMapPanel::normalizeTiles(
     std::vector<Tile>& tiles, const LayoutRect& outputBounds, float width, float height, float padding,
     bool scrollCanvas
 ) {
-  if (tiles.empty())
+  if (tiles.empty()) {
     return {};
+  }
   double left = tiles.front().x, upper = tiles.front().y;
   double right = left + tiles.front().width, bottom = upper + tiles.front().height;
   for (const auto& tile : tiles) {

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "core/deferred_call.h"
 #include "app/poll_source.h"
+#include "core/deferred_call.h"
 
 #include <poll.h>
 #include <vector>

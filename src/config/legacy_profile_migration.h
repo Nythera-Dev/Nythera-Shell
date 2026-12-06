@@ -16,8 +16,9 @@ namespace nythera::config::legacy_profile {
   using Log = std::function<void(const std::string&)>;
 
   inline void replaceAll(std::string& value, const std::string& from, const std::string& to) {
-    if (from.empty())
+    if (from.empty()) {
       return;
+    }
     std::size_t pos = 0;
     while ((pos = value.find(from, pos)) != std::string::npos) {
       value.replace(pos, from.size(), to);
@@ -53,7 +54,9 @@ namespace nythera::config::legacy_profile {
       const auto target = fs::weakly_canonical(tree.target, ec);
       const auto relative = target.lexically_relative(source);
       const auto sourceRelative = source.lexically_relative(target);
-      if (ec || source == target || (!relative.empty() && *relative.begin() != "..")
+      if (ec
+          || source == target
+          || (!relative.empty() && *relative.begin() != "..")
           || (!sourceRelative.empty() && *sourceRelative.begin() != "..")) {
         ++result.failed;
         log("Refusing overlapping migration paths");
@@ -70,8 +73,9 @@ namespace nythera::config::legacy_profile {
         const auto rel = it->path().lexically_relative(source);
         const auto destination = target / rel;
         const auto status = it->symlink_status(ec);
-        if (ec)
+        if (ec) {
           break;
+        }
         // Do not traverse or import symlinks into another installation. Report
         // them so a user can deliberately recreate external asset links.
         if (fs::is_symlink(status)) {
@@ -93,8 +97,9 @@ namespace nythera::config::legacy_profile {
           ec.clear();
           ++result.failed;
           log("Refusing destination symlink: " + rel.string());
-          if (fs::is_directory(status))
+          if (fs::is_directory(status)) {
             it.disable_recursion_pending();
+          }
           continue;
         }
         ec.clear();
@@ -108,8 +113,9 @@ namespace nythera::config::legacy_profile {
           }
           continue;
         }
-        if (!fs::is_regular_file(status))
+        if (!fs::is_regular_file(status)) {
           continue;
+        }
         if (fs::exists(destination, ec)) {
           ++result.preserved;
           continue;
@@ -127,8 +133,9 @@ namespace nythera::config::legacy_profile {
         if (destination.extension() == ".toml") {
           std::ifstream in(destination, std::ios::binary);
           std::string text((std::istreambuf_iterator<char>(in)), {});
-          for (const auto& mapping : trees)
+          for (const auto& mapping : trees) {
             replaceAll(text, mapping.source.string(), mapping.target.string());
+          }
           replaceAll(text, "noctalia_state", "nythera_state");
           replaceAll(text, "noctalia:", "nythera:");
           replaceAll(text, "noctalia msg", "nythera msg");

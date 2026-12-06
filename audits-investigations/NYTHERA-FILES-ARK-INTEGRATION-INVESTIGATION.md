@@ -2,7 +2,7 @@
 
 - **Repository:** `Kangy1103/Nythera`
 - **Branch:** `dev` (`1636655f9`)
-- **Related issue:** https://github.com/Kangy1103/Nythera/issues/25
+- **Related issue:** <https://github.com/Kangy1103/Nythera/issues/25>
 - **Environment:** Ark `26.08.3`, KF6, `libarchive` `3.8.11`
 
 **Scope:** Investigation only. No application code was modified, no dependencies were installed, and the workspace remains clean. All empirical checks were performed in disposable `/tmp` directories against the installed **Ark 26.08.3**, **KF6**, and **libarchive 3.8.11** packages.
@@ -29,17 +29,20 @@ Inspection of Ark's upstream architecture and isolated experiments against insta
 ### 1.1 Command-Line Interface (`app/main.cpp`, `app/batchextract.cpp`, `kerfuffle/addtoarchive.cpp`, `ark(1)`)
 
 Upstream references:
+
 - `invent.kde.org/utilities/ark/-/blob/master/app/main.cpp`
 - `invent.kde.org/utilities/ark/-/blob/master/app/batchextract.cpp`
 - `invent.kde.org/utilities/ark/-/blob/master/kerfuffle/addtoarchive.cpp`
 - Installed `ark(1)` and `ark 26.08.3 --help`
 
 The CLI is Ark's **only public cross-toolkit interface**:
+
 - **Extraction:** `-b/--batch`, `-o/--destination <dir>`, `-a/--autosubfolder`, `-e/--autodestination`, `-d/--dialog`, `-O/--opendestination`.
 - **Creation:** `-c/--add`, `-t/--add-to <filename>`, `-p/--changetofirstpath`, `-f/--autofilename <suffix>`, `-d/--dialog`.
 - **Discovery:** `-m/--mimetypes` (prints 42 MIME types on this host, mixing read-only formats like `application/vnd.debian.binary-package`, `application/x-rpm`, `application/vnd.ms-cab-compressed` with writable ones).
 
 **Critical runtime behaviours verified on Ark 26.08.3:**
+
 - **Mandatory GUI/Qt startup:** `app/main.cpp` constructs `QApplication` before parsing options. Even `ark --version` and `ark --mimetypes` abort (`SIGABRT`, exit 134) without a Wayland/X11 display unless `QT_QPA_PLATFORM=offscreen` is forced, and hang under `offscreen` if the platform theme/D-Bus session is unreachable.
 - **No non-interactive mode:** There is no `--no-dialog`, `--overwrite`, `--skip`, `--password`, `--compression-level`, or `--method` flag.
 - **Unreliable exit status:** `app/main.cpp` connects `KJob::result` to `QCoreApplication::quit()` and returns `QApplication::exec()`. In our mid-job D-Bus cancellation experiment (`ark --changetofirstpath --add-to out.tar.gz`), Ark terminated the job with `JobViewV3.terminate(errorCode=1)` and deleted the partial archive, **yet exited with process status `0`**.
@@ -56,6 +59,7 @@ The CLI is Ark's **only public cross-toolkit interface**:
 ### 1.3 KJob & KDE Job Reporting (`KIO::getJobTracker`, `KDynamicJobTracker`, `KUiServerV2JobTracker`)
 
 Upstream references:
+
 - `invent.kde.org/frameworks/kio` (`src/widgets/kdynamicjobtracker.cpp`)
 - `invent.kde.org/frameworks/kjobwidgets` (`/usr/include/KF6/KJobWidgets/kuiserverv2jobtracker.h`)
 - Symbols verified via `readelf -Ws /usr/bin/ark /usr/lib/libkerfuffle.so.26.08.3`
@@ -63,6 +67,7 @@ Upstream references:
 Both `BatchExtract` and `AddToArchive` register their `KJob` with `KIO::getJobTracker()` (`KDynamicJobTracker`), and attach `KIO::createDefaultJobUiDelegate()`.
 
 **Key empirical discovery on `KDynamicJobTracker` protocol:**
+
 1. `KDynamicJobTracker` first probes **`org.kde.kuiserver`** at `/JobViewServer` (`org.kde.kuiserver.requiresJobTracker()`).
 2. If `org.kde.kuiserver` is **not owned**—which is true in standalone environments *and* under current Nythera Shell, since [job_progress_service.cpp](../src/dbus/notification/job_progress_service.cpp#L13-L16) only claims `org.kde.JobViewServer`—`KDynamicJobTracker` logs:
    ```text
@@ -85,18 +90,24 @@ Both `BatchExtract` and `AddToArchive` register their `KJob` with `KIO::getJobTr
 ### 1.4 Dolphin Integration, `libkerfuffle`, Plugins, and Service Menus
 
 Upstream references:
+
 - `invent.kde.org/utilities/ark/-/blob/master/kerfuffle/CMakeLists.txt`
+
 - `invent.kde.org/utilities/ark/-/blob/master/app/compressfileitemaction.cpp`
+
 - `invent.kde.org/utilities/ark/-/blob/master/app/extractfileitemaction.cpp`
 
 - **No KIO `.desktop` service menus:** Modern KF6 Ark installs zero files in `/usr/share/kio/servicemenus/`.
+
 - **How Dolphin actually integrates:** `pacman -Ql ark` and `readelf -d`/`readelf -Ws` on `/usr/lib/qt6/plugins/kf6/kfileitemaction/{compress,extract}fileitemaction.so` confirm Dolphin loads these two `KAbstractFileItemActionPlugin` Qt6 plugins **in-process**, linking directly to `libkerfuffle.so.26` (`Kerfuffle::AddToArchive`, `Kerfuffle::Archive::batchExtract`, `Kerfuffle::PluginManager`, `Kerfuffle::ExtractionDialog`). Dolphin does **not** spawn `ark` via CLI.
+
 - **`libkerfuffle` is strictly internal/private:** Upstream `kerfuffle/CMakeLists.txt` explicitly builds it with:
   ```cmake
   set_target_properties(kerfuffle PROPERTIES VERSION ${KERFUFFLE_VERSION} SOVERSION ${KERFUFFLE_SOVERSION})
   install(TARGETS kerfuffle ${KDE_INSTALL_TARGETS_DEFAULT_ARGS} LIBRARY NAMELINK_SKIP)
   ```
   Verified via `pacman -Ql ark`: no headers under `/usr/include`, no `libkerfuffle.so` namelink, no `.pc`/CMake config, `SONAME = libkerfuffle.so.26` (changes every KDE Gear year), and links `libQt6Widgets`, `libKF6KIOFileWidgets`, `libKF6KIOWidgets`, `libKF6WidgetsAddons`, etc.
+
 - **Kerfuffle plugins (`/usr/lib/qt6/plugins/kerfuffle/*.so`)** are internal Qt6 plugins wrapping:
   - `libarchive` (`kerfuffle_libarchive.so`, `kerfuffle_libarchive_readonly.so`)
   - `libzip` (`kerfuffle_libzip.so`)
@@ -106,20 +117,20 @@ Upstream references:
 
 ## 2. Capability Comparison of Candidate Approaches
 
-| Capability | A. Ark CLI (`--batch` / `--add-to`) | B. Ark CLI + Private D-Bus `JobViewServer` Shim | C. `libkerfuffle` / KF6 Plugins (In-Process) | D. Native `libarchive` (+ Optional `7z`/`unrar` Fallback + Optional "Open in Ark") |
-| --- | --- | --- | --- | --- |
-| **Archive creation & extraction** | Yes (delegated to Ark plugins) | Yes | Yes | Yes (`libarchive` covers `.zip`, `.tar.*`, `.7z`, `.rar` read, `.iso`, `.deb`, `.cab`, `.cpio`, etc.; optional `7z`/`unrar` covers encrypted `.7z`/`.rar`) |
-| **Format & MIME discovery** | Partial: `ark --mimetypes` mixes read-only & writable; needs Qt QPA init | Same as A | Yes (`PluginManager`), private ABI | Full & exact: deterministic built-in read/write format table + runtime capability check for optional CLI tools |
-| **Multiple selected files & folders** | Yes (`-p --add-to <file> -- <paths...>`) | Yes | Yes | Yes (explicit relative root calculation + multi-archive extraction) |
-| **Custom archive names & destinations** | Yes (`--add-to`, `-o`); note `-a` is conditional, not forced subfolder | Yes | Yes | Full control (including deterministic *Extract Here* vs *Extract to Subfolder* vs *Extract To…*) |
-| **Compression options (level, method, encryption)** | **No** (zero CLI flags; only in Qt `CreateDialog`) | **No** | Yes (private C++/Qt API) | **Yes** (`libarchive` options for level, method, ZIP AES-256/ZipCrypto; `7z` for encrypted 7z) |
-| **Real progress (bytes / percent / speed)** | **No** in `nythera-file-manager` (sent to session `JobViewServer`, never bytes/speed) | Coarse `percent` only (jumps/0 ticks on `7z`/`tar.xz`, no bytes/speed) | Coarse `percent` only (`ReadOnlyArchiveInterface::progress(double)`) | **Yes**: exact `processedBytes`, `totalBytes`, `processedFiles`, `totalFiles`, live transfer speed via `TransferRates` + `FileTransferPauseState` pause/resume |
-| **Cancellation & reliable cleanup** | **Poor**: `SIGTERM` orphans `7z` child; D-Bus cancel returns `rc=0`; partial extracted files remain | D-Bus `cancelRequested` works for `libarchive`/`libzip`, still needs `kill(-pgid)` fallback | Qt/KJob cancellation; still leaves extracted files | **Full**: `GCancellable` checked per I/O chunk, zero orphan processes for `libarchive`, `setpgid`/`kill(-pgid)` for optional CLI, staged archive temp file deleted on cancel |
-| **Success / failure / partial completion reporting** | **Unreliable**: `rc=0` on cancel; errors block on `KMessageBox` | `JobViewV3.terminate` codes, but fatal errors still block on `KMessageBox` | `KJob::error()` / `errorString()` | **Exact**: structured result counts (`extracted`, `skipped`, `failed`), error text, `mutated` flag matching `FileOperationManager` |
-| **Password-protected archives** | **Blocks** on Ark's Qt `KPasswordDialog` (cannot pass or prompt natively) | **Blocks** on Ark's Qt `KPasswordDialog` | Custom `Query` handler possible, private API | **Full native**: `archive_read_add_passphrase()` / `archive_write_set_passphrase()` driven by `ModalDialogHost::textPrompt(..., password=true)` |
-| **Overwrite & conflict handling** | **Blocks** on Ark's Qt `KIO::RenameDialog` / `KMessageBox` (both extract & existing `--add-to`) | **Blocks** on Ark's Qt dialogs | Custom `OverwriteQuery` possible, private API | **Full native**: routes directly through existing `ModalDialogHost::makeConflictResolver()` (F-07 cards, Replace/Skip/Rename/Merge/Apply-to-All) |
-| **Suppress Ark's own dialogs & progress UI** | **Impossible** | Only suppresses `KWidgetJobTracker`; **cannot** suppress `KMessageBox`, `RenameDialog`, `PasswordDialog` | Still links Qt6Widgets & KF6 UI libs | **100% native**: zero external dialogs or Qt windows ever spawned |
-| **Suitability for non-Qt C++23 Wayland app** | Low (violates native UI & reliability goals) | Low (fragile private `dbus-daemon`, still pops Qt dialogs) | **Disqualified** (private ABI, Qt6Widgets + 12 KF6 libs, Qt event loop) | **High**: pure C `libarchive`, zero Qt/KDE/GTK deps, clean GLib/`GTask` integration |
+| Capability                                           | A. Ark CLI (`--batch` / `--add-to`)                                                                 | B. Ark CLI + Private D-Bus `JobViewServer` Shim                                                          | C. `libkerfuffle` / KF6 Plugins (In-Process)                            | D. Native `libarchive` (+ Optional `7z`/`unrar` Fallback + Optional "Open in Ark")                                                                                           |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Archive creation & extraction**                    | Yes (delegated to Ark plugins)                                                                      | Yes                                                                                                      | Yes                                                                     | Yes (`libarchive` covers `.zip`, `.tar.*`, `.7z`, `.rar` read, `.iso`, `.deb`, `.cab`, `.cpio`, etc.; optional `7z`/`unrar` covers encrypted `.7z`/`.rar`)                   |
+| **Format & MIME discovery**                          | Partial: `ark --mimetypes` mixes read-only & writable; needs Qt QPA init                            | Same as A                                                                                                | Yes (`PluginManager`), private ABI                                      | Full & exact: deterministic built-in read/write format table + runtime capability check for optional CLI tools                                                               |
+| **Multiple selected files & folders**                | Yes (`-p --add-to <file> -- <paths...>`)                                                            | Yes                                                                                                      | Yes                                                                     | Yes (explicit relative root calculation + multi-archive extraction)                                                                                                          |
+| **Custom archive names & destinations**              | Yes (`--add-to`, `-o`); note `-a` is conditional, not forced subfolder                              | Yes                                                                                                      | Yes                                                                     | Full control (including deterministic *Extract Here* vs *Extract to Subfolder* vs *Extract To…*)                                                                             |
+| **Compression options (level, method, encryption)**  | **No** (zero CLI flags; only in Qt `CreateDialog`)                                                  | **No**                                                                                                   | Yes (private C++/Qt API)                                                | **Yes** (`libarchive` options for level, method, ZIP AES-256/ZipCrypto; `7z` for encrypted 7z)                                                                               |
+| **Real progress (bytes / percent / speed)**          | **No** in `nythera-file-manager` (sent to session `JobViewServer`, never bytes/speed)               | Coarse `percent` only (jumps/0 ticks on `7z`/`tar.xz`, no bytes/speed)                                   | Coarse `percent` only (`ReadOnlyArchiveInterface::progress(double)`)    | **Yes**: exact `processedBytes`, `totalBytes`, `processedFiles`, `totalFiles`, live transfer speed via `TransferRates` + `FileTransferPauseState` pause/resume               |
+| **Cancellation & reliable cleanup**                  | **Poor**: `SIGTERM` orphans `7z` child; D-Bus cancel returns `rc=0`; partial extracted files remain | D-Bus `cancelRequested` works for `libarchive`/`libzip`, still needs `kill(-pgid)` fallback              | Qt/KJob cancellation; still leaves extracted files                      | **Full**: `GCancellable` checked per I/O chunk, zero orphan processes for `libarchive`, `setpgid`/`kill(-pgid)` for optional CLI, staged archive temp file deleted on cancel |
+| **Success / failure / partial completion reporting** | **Unreliable**: `rc=0` on cancel; errors block on `KMessageBox`                                     | `JobViewV3.terminate` codes, but fatal errors still block on `KMessageBox`                               | `KJob::error()` / `errorString()`                                       | **Exact**: structured result counts (`extracted`, `skipped`, `failed`), error text, `mutated` flag matching `FileOperationManager`                                           |
+| **Password-protected archives**                      | **Blocks** on Ark's Qt `KPasswordDialog` (cannot pass or prompt natively)                           | **Blocks** on Ark's Qt `KPasswordDialog`                                                                 | Custom `Query` handler possible, private API                            | **Full native**: `archive_read_add_passphrase()` / `archive_write_set_passphrase()` driven by `ModalDialogHost::textPrompt(..., password=true)`                              |
+| **Overwrite & conflict handling**                    | **Blocks** on Ark's Qt `KIO::RenameDialog` / `KMessageBox` (both extract & existing `--add-to`)     | **Blocks** on Ark's Qt dialogs                                                                           | Custom `OverwriteQuery` possible, private API                           | **Full native**: routes directly through existing `ModalDialogHost::makeConflictResolver()` (F-07 cards, Replace/Skip/Rename/Merge/Apply-to-All)                             |
+| **Suppress Ark's own dialogs & progress UI**         | **Impossible**                                                                                      | Only suppresses `KWidgetJobTracker`; **cannot** suppress `KMessageBox`, `RenameDialog`, `PasswordDialog` | Still links Qt6Widgets & KF6 UI libs                                    | **100% native**: zero external dialogs or Qt windows ever spawned                                                                                                            |
+| **Suitability for non-Qt C++23 Wayland app**         | Low (violates native UI & reliability goals)                                                        | Low (fragile private `dbus-daemon`, still pops Qt dialogs)                                               | **Disqualified** (private ABI, Qt6Widgets + 12 KF6 libs, Qt event loop) | **High**: pure C `libarchive`, zero Qt/KDE/GTK deps, clean GLib/`GTask` integration                                                                                          |
 
 ---
 
@@ -147,16 +158,16 @@ Upstream references:
 
 ## 4. Requirements Ark Cannot Satisfy Reliably (Empirical Evidence) & Alternatives
 
-| Requirement | Empirical Ark 26.08.3 Failure Mode | Realistic Alternative |
-| --- | --- | --- |
-| **Suppress Ark's own dialogs & progress UI** | Blocked indefinitely (`timed_out=True`) on overwrite conflicts (`KIO::RenameDialog`), existing `--add-to` target (`KMessageBox::warningTwoActions`), passwords (`KPasswordDialog`), corrupt/missing archives (`KMessageBox::error`), and symlink/traversal errors. Spawns `KWidgetJobTracker` whenever `org.kde.kuiserver` is absent or returns `requiresJobTracker() == true`. | In-process `libarchive` driving Nythera's `ModalDialogHost`, `ProgressWindow`, and `FileOperationManager` D-Bus job reporting. |
-| **Native conflict & overwrite handling** | Cannot disable `OverwriteQuery` or query Nythera's resolver; `--add-to` on an existing archive blocks on overwrite confirmation rather than letting Nythera apply Replace/Skip/Rename. | Per-entry conflict check in `libarchive` extraction + destination check in creation, wired directly into `ModalDialogHost::makeConflictResolver()`. |
-| **Native password handling** | Encrypted `.zip`, `.7z`, and header-encrypted `.7z` all hung waiting for Qt `KPasswordDialog`. No CLI password input mechanism exists. | `libarchive` `archive_read_add_passphrase()` / `archive_write_set_passphrase()` + `ModalDialogHost::textPrompt(..., password=true)` (using the same worker-thread `std::promise`/`g_idle_add` pattern as `makeConflictResolver()`). |
-| **Compression options** | Zero CLI flags for level, method, encryption, or split volumes. | Native *Compress to…* modal dialog (`ModalDialogHost::CustomContent`) passing structured `ArchiveCreateOptions` to `libarchive`. |
-| **Real byte/speed progress** | `JobViewV3` never sends `processedBytes`/`totalBytes`/`speed`; `7z`/`tar.xz` emit zero intermediate percentages; `nythera-file-manager` cannot own session `org.kde.JobViewServer`. | `libarchive` chunk callbacks feeding `FileOperationManager::updateProgress()` & `TransferRates`. |
-| **Reliable exit/cancellation status & process cleanup** | D-Bus-cancelled `ark --add-to` returned `rc = 0`. `SIGTERM` killed `ark` while leaving `/usr/lib/7zip/7z` alive as an orphan still writing `term.7z`. | `GCancellable` inside `FileOperationManager`'s `GTask` worker (zero child processes for `libarchive`; `setpgid` + `kill(-pgid)` for any optional CLI adapter). |
-| **Distinguishing read-only vs writable formats** | `ark --mimetypes` returns one undifferentiated flat list including `.deb`, `.rpm`, `.iso`, `.cab`, `.msi`. | Explicit format registry in `archive_formats.{h,cpp}` separating extractable MIME types/extensions from creatable formats and their supported options (level/encryption). |
-| **No dangling unsafe symlinks on malicious archives** | In isolated tests (`sym_abs.tar`, `sym_rel.tar`, `sym_abs.zip`), Ark blocked writes outside the destination (`outside=[]`), **but left the malicious symlink (`esc -> /tmp/.../outside`) created inside the destination folder** and hung on a Qt error dialog. | Pre-validate every symlink/hardlink target against the canonical extraction root before creating it (reject or strip escaping symlinks up front). |
+| Requirement                                             | Empirical Ark 26.08.3 Failure Mode                                                                                                                                                                                                                                                                                                                                              | Realistic Alternative                                                                                                                                                                                                               |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Suppress Ark's own dialogs & progress UI**            | Blocked indefinitely (`timed_out=True`) on overwrite conflicts (`KIO::RenameDialog`), existing `--add-to` target (`KMessageBox::warningTwoActions`), passwords (`KPasswordDialog`), corrupt/missing archives (`KMessageBox::error`), and symlink/traversal errors. Spawns `KWidgetJobTracker` whenever `org.kde.kuiserver` is absent or returns `requiresJobTracker() == true`. | In-process `libarchive` driving Nythera's `ModalDialogHost`, `ProgressWindow`, and `FileOperationManager` D-Bus job reporting.                                                                                                      |
+| **Native conflict & overwrite handling**                | Cannot disable `OverwriteQuery` or query Nythera's resolver; `--add-to` on an existing archive blocks on overwrite confirmation rather than letting Nythera apply Replace/Skip/Rename.                                                                                                                                                                                          | Per-entry conflict check in `libarchive` extraction + destination check in creation, wired directly into `ModalDialogHost::makeConflictResolver()`.                                                                                 |
+| **Native password handling**                            | Encrypted `.zip`, `.7z`, and header-encrypted `.7z` all hung waiting for Qt `KPasswordDialog`. No CLI password input mechanism exists.                                                                                                                                                                                                                                          | `libarchive` `archive_read_add_passphrase()` / `archive_write_set_passphrase()` + `ModalDialogHost::textPrompt(..., password=true)` (using the same worker-thread `std::promise`/`g_idle_add` pattern as `makeConflictResolver()`). |
+| **Compression options**                                 | Zero CLI flags for level, method, encryption, or split volumes.                                                                                                                                                                                                                                                                                                                 | Native *Compress to…* modal dialog (`ModalDialogHost::CustomContent`) passing structured `ArchiveCreateOptions` to `libarchive`.                                                                                                    |
+| **Real byte/speed progress**                            | `JobViewV3` never sends `processedBytes`/`totalBytes`/`speed`; `7z`/`tar.xz` emit zero intermediate percentages; `nythera-file-manager` cannot own session `org.kde.JobViewServer`.                                                                                                                                                                                             | `libarchive` chunk callbacks feeding `FileOperationManager::updateProgress()` & `TransferRates`.                                                                                                                                    |
+| **Reliable exit/cancellation status & process cleanup** | D-Bus-cancelled `ark --add-to` returned `rc = 0`. `SIGTERM` killed `ark` while leaving `/usr/lib/7zip/7z` alive as an orphan still writing `term.7z`.                                                                                                                                                                                                                           | `GCancellable` inside `FileOperationManager`'s `GTask` worker (zero child processes for `libarchive`; `setpgid` + `kill(-pgid)` for any optional CLI adapter).                                                                      |
+| **Distinguishing read-only vs writable formats**        | `ark --mimetypes` returns one undifferentiated flat list including `.deb`, `.rpm`, `.iso`, `.cab`, `.msi`.                                                                                                                                                                                                                                                                      | Explicit format registry in `archive_formats.{h,cpp}` separating extractable MIME types/extensions from creatable formats and their supported options (level/encryption).                                                           |
+| **No dangling unsafe symlinks on malicious archives**   | In isolated tests (`sym_abs.tar`, `sym_rel.tar`, `sym_abs.zip`), Ark blocked writes outside the destination (`outside=[]`), **but left the malicious symlink (`esc -> /tmp/.../outside`) created inside the destination folder** and hung on a Qt error dialog.                                                                                                                 | Pre-validate every symlink/hardlink target against the canonical extraction root before creating it (reject or strip escaping symlinks up front).                                                                                   |
 
 ---
 
@@ -269,11 +280,11 @@ src/filemanager/
 
 ### Required & Optional Dependencies
 
-| Dependency | Kind | Scope | Notes |
-| --- | --- | --- | --- |
-| **`libarchive`** (`dependency('libarchive', required: get_option('archives'))`) | Optional compile-time C library (`feature`, default `auto`) | Files archive backend only | Pure C (`-larchive`). Pulls only standard compression/crypto C libs (`zlib`, `zstd`, `lzma`, `bz2`, `lz4`, `libcrypto`, `libxml2`—most already transitively present). **Zero Qt, KDE, or GTK dependencies.** |
-| **`7zz` / `7z`**, **`unrar`** | Optional runtime executables (Phase 2) | Encrypted `.7z`/`.rar` fallback only | Discovered lazily on `PATH` when needed; zero build-time dependency. |
-| **KDE Ark** (`org.kde.ark.desktop`) | Optional runtime desktop app | *"Open in Ark"* interactive browsing/editing only | Zero build-time dependency, zero Qt/KF6 linkage. Discovered via `GDesktopAppInfo` like existing `external_tools.h`. |
+| Dependency                                                                      | Kind                                                        | Scope                                             | Notes                                                                                                                                                                                                        |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **`libarchive`** (`dependency('libarchive', required: get_option('archives'))`) | Optional compile-time C library (`feature`, default `auto`) | Files archive backend only                        | Pure C (`-larchive`). Pulls only standard compression/crypto C libs (`zlib`, `zstd`, `lzma`, `bz2`, `lz4`, `libcrypto`, `libxml2`—most already transitively present). **Zero Qt, KDE, or GTK dependencies.** |
+| **`7zz` / `7z`**, **`unrar`**                                                   | Optional runtime executables (Phase 2)                      | Encrypted `.7z`/`.rar` fallback only              | Discovered lazily on `PATH` when needed; zero build-time dependency.                                                                                                                                         |
+| **KDE Ark** (`org.kde.ark.desktop`)                                             | Optional runtime desktop app                                | *"Open in Ark"* interactive browsing/editing only | Zero build-time dependency, zero Qt/KF6 linkage. Discovered via `GDesktopAppInfo` like existing `external_tools.h`.                                                                                          |
 
 ### Implications for Eventual Standalone Separation of `nythera-file-manager`
 
@@ -336,6 +347,7 @@ src/filemanager/
 ## Key Open Decisions for Review
 
 Before implementation begins, please confirm:
+
 1. **Backend direction:** Confirm adopting **`libarchive` as primary native backend** (with optional Ark purely for *"Open in Ark"* interactive browsing) vs. relaxing native-UI requirements to delegate interactively to Ark.
 2. **Encrypted `.7z` / `.rar` priority:** Defer Stage 4 (`7z`/`unrar` subprocess adapter) until after Stages 1–3 land, or include it in the initial milestone?
 3. **Default *Extract Here* vs *Extract to Subfolder* behaviour:** Confirm whether *Extract Here* extracts directly into the current directory (always, using native conflict prompts on collision) while *Extract to Subfolder* always creates a dedicated `<archive-stem>/` directory (distinct from Ark's conditional `--autosubfolder`), or whether *Extract Here* should mirror Ark's auto-subfolder heuristic for multi-root archives.

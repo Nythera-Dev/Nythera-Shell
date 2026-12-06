@@ -1,7 +1,7 @@
 #pragma once
 
-#include "compositors/compositor_detect.h"
 #include "app/poll_source.h"
+#include "compositors/compositor_detect.h"
 
 #include <chrono>
 #include <cstdint>

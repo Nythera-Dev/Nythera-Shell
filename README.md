@@ -72,8 +72,6 @@ I've also been experimenting with custom branding, typography and a matching Dis
 
 ## What I'm Working Towards
 
-
-
 - **More Flexible Islands** — Greater freedom over positioning, connecting and merging bar sections.
 - **Screen Wrap Refinements** — Better edge geometry, configurable spacing and more natural integration with windows.
 - **Dynamic Island Improvements** — Making its content and interactions feel more like a proper dynamic island rather than a conventional popup.

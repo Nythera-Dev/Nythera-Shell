@@ -31,8 +31,9 @@ namespace nythera::test {
         : m_fn(std::move(other.m_fn)), m_active(std::exchange(other.m_active, false)) {}
     ScopeExit& operator=(ScopeExit&&) = delete;
     ~ScopeExit() noexcept {
-      if (m_active)
+      if (m_active) {
         m_fn();
+      }
     }
     void release() noexcept { m_active = false; }
 
@@ -47,19 +48,23 @@ namespace nythera::test {
 
   [[nodiscard]] inline bool
   isPathWithinRoot(const std::filesystem::path& candidate, const std::filesystem::path& root) {
-    if (candidate.empty() || root.empty())
+    if (candidate.empty() || root.empty()) {
       return false;
+    }
     const auto normCandidate = candidate.lexically_normal();
     const auto normRoot = root.lexically_normal();
     auto rootIt = normRoot.begin();
     auto candIt = normCandidate.begin();
     for (; rootIt != normRoot.end(); ++rootIt, ++candIt) {
-      if (rootIt->empty() || *rootIt == ".")
+      if (rootIt->empty() || *rootIt == ".") {
         continue;
-      while (candIt != normCandidate.end() && (candIt->empty() || *candIt == "."))
+      }
+      while (candIt != normCandidate.end() && (candIt->empty() || *candIt == ".")) {
         ++candIt;
-      if (candIt == normCandidate.end() || *rootIt != *candIt)
+      }
+      if (candIt == normCandidate.end() || *rootIt != *candIt) {
         return false;
+      }
     }
     return true;
   }
@@ -76,12 +81,14 @@ namespace nythera::test {
   public:
     ScopedEnvVar(const char* name, const char* value) : m_name(name != nullptr ? name : "") {
       TEST_CHECK(!m_name.empty());
-      if (const char* existing = std::getenv(m_name.c_str()); existing != nullptr)
+      if (const char* existing = std::getenv(m_name.c_str()); existing != nullptr) {
         m_previous = std::string(existing);
-      if (value != nullptr)
+      }
+      if (value != nullptr) {
         TEST_CHECK(::setenv(m_name.c_str(), value, 1) == 0);
-      else
+      } else {
         TEST_CHECK(::unsetenv(m_name.c_str()) == 0);
+      }
     }
 
     explicit ScopedEnvVar(const char* name, const std::string& value) : ScopedEnvVar(name, value.c_str()) {}
@@ -96,12 +103,14 @@ namespace nythera::test {
     ScopedEnvVar& operator=(ScopedEnvVar&&) = delete;
 
     ~ScopedEnvVar() noexcept {
-      if (!m_active || m_name.empty())
+      if (!m_active || m_name.empty()) {
         return;
-      if (m_previous.has_value())
+      }
+      if (m_previous.has_value()) {
         ::setenv(m_name.c_str(), m_previous->c_str(), 1);
-      else
+      } else {
         ::unsetenv(m_name.c_str());
+      }
     }
 
   private:
@@ -115,8 +124,9 @@ namespace nythera::test {
     ScopedCurrentPath() {
       std::error_code ec;
       m_previous = std::filesystem::current_path(ec);
-      if (ec)
+      if (ec) {
         m_previous.clear();
+      }
     }
     ScopedCurrentPath(const ScopedCurrentPath&) = delete;
     ScopedCurrentPath& operator=(const ScopedCurrentPath&) = delete;
@@ -134,16 +144,20 @@ namespace nythera::test {
   namespace detail {
 
     inline void restoreOwnedDirPermissions(const std::filesystem::path& dir, const std::filesystem::path& fixtureRoot) {
-      if (!isPathWithinRoot(dir, fixtureRoot))
+      if (!isPathWithinRoot(dir, fixtureRoot)) {
         return;
+      }
       struct stat st{};
-      if (::lstat(dir.c_str(), &st) != 0 || !S_ISDIR(st.st_mode) || st.st_uid != ::geteuid())
+      if (::lstat(dir.c_str(), &st) != 0 || !S_ISDIR(st.st_mode) || st.st_uid != ::geteuid()) {
         return;
-      if ((st.st_mode & 0700U) != 0700U)
+      }
+      if ((st.st_mode & 0700U) != 0700U) {
         ::chmod(dir.c_str(), 0700);
+      }
       const int fd = ::open(dir.c_str(), O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
-      if (fd < 0)
+      if (fd < 0) {
         return;
+      }
       struct stat openedStat{};
       if (::fstat(fd, &openedStat) != 0 || openedStat.st_dev != st.st_dev || openedStat.st_ino != st.st_ino) {
         ::close(fd);
@@ -155,23 +169,27 @@ namespace nythera::test {
         return;
       }
       while (const dirent* entry = ::readdir(stream)) {
-        if (std::strcmp(entry->d_name, ".") == 0 || std::strcmp(entry->d_name, "..") == 0)
+        if (std::strcmp(entry->d_name, ".") == 0 || std::strcmp(entry->d_name, "..") == 0) {
           continue;
+        }
         const auto child = dir / entry->d_name;
         struct stat childStat{};
-        if (::lstat(child.c_str(), &childStat) == 0 && S_ISDIR(childStat.st_mode) && childStat.st_uid == ::geteuid())
+        if (::lstat(child.c_str(), &childStat) == 0 && S_ISDIR(childStat.st_mode) && childStat.st_uid == ::geteuid()) {
           restoreOwnedDirPermissions(child, fixtureRoot);
+        }
       }
       ::closedir(stream);
     }
 
     inline void removeOwnedTree(const std::filesystem::path& path) noexcept {
-      if (path.empty() || path == "/")
+      if (path.empty() || path == "/") {
         return;
+      }
       std::error_code ec;
       std::filesystem::remove_all(path, ec);
-      if (!ec)
+      if (!ec) {
         return;
+      }
       restoreOwnedDirPermissions(path, path);
       ec.clear();
       std::filesystem::remove_all(path, ec);
@@ -278,8 +296,9 @@ namespace nythera::test {
       m_runtime = m_root.path() / "runtime";
       m_work = m_root.path() / "work";
 
-      for (const auto* dir : {&m_home, &m_config, &m_state, &m_data, &m_cache, &m_runtime, &m_work})
+      for (const auto* dir : {&m_home, &m_config, &m_state, &m_data, &m_cache, &m_runtime, &m_work}) {
         TEST_CHECK(std::filesystem::create_directory(*dir));
+      }
       TEST_CHECK(::chmod(m_runtime.c_str(), 0700) == 0);
 
       m_env.emplace_back("HOME", m_home.string());

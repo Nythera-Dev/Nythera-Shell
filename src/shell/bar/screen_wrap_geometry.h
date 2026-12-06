@@ -25,14 +25,15 @@ namespace screen_wrap {
     if (full) {
       const bool vertical = edge == "left" || edge == "right";
       const int depth = std::clamp(thickness, rail, std::max(rail, (vertical ? width : height) - rail - 2));
-      if (edge == "left")
+      if (edge == "left") {
         g.left = depth;
-      else if (edge == "right")
+      } else if (edge == "right") {
         g.right = depth;
-      else if (edge == "bottom")
+      } else if (edge == "bottom") {
         g.bottom = depth;
-      else
+      } else {
         g.top = depth;
+      }
     }
     g.radius =
         std::clamp(radius, 0, std::max(0, std::min(width - g.left - g.right, height - g.top - g.bottom) / 2 - 1));
@@ -59,7 +60,7 @@ namespace screen_wrap {
       const int other = g.strips[top ? 1 : 0].height;
       strip.height = std::max(strip.height, std::min(depth, g.height - other - 1));
       strip.y = top ? 0 : g.height - strip.height;
-      for (int i : {2, 3}) {
+      for (auto i : {2U, 3U}) {
         g.strips[i].y = g.strips[0].height;
         g.strips[i].height = g.height - g.strips[0].height - g.strips[1].height;
       }
@@ -81,7 +82,7 @@ namespace screen_wrap {
     auto& left = g.strips[2];
     const int leftWidth = std::max(left.width, std::min(minimumWidth, g.width - 1));
     left = {0, 0, leftWidth, g.height};
-    for (int i : {0, 1}) {
+    for (auto i : {0U, 1U}) {
       g.strips[i].x = leftWidth;
       g.strips[i].width = g.width - leftWidth;
     }

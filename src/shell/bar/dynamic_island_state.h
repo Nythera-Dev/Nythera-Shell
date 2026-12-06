@@ -23,8 +23,9 @@ enum class IslandEvent : std::uint8_t {
 class DynamicIslandState {
 public:
   void push(IslandEvent kind, std::int64_t now, std::int64_t dwell) {
-    if (kind == IslandEvent::Resting)
+    if (kind == IslandEvent::Resting) {
       return;
+    }
     m_entries[static_cast<unsigned>(kind)] = {now + dwell, ++m_serial};
   }
   void hold(IslandEvent kind) { m_entries[static_cast<unsigned>(kind)] = {0, ++m_serial, true}; }
@@ -34,8 +35,9 @@ public:
     for (unsigned i = 1; i < m_entries.size(); ++i) {
       const auto kind = static_cast<IslandEvent>(i);
       const auto& e = m_entries[i];
-      if (!e.serial || (e.expires <= now && !e.persistent && kind != hold))
+      if (!e.serial || (e.expires <= now && !e.persistent && kind != hold)) {
         continue;
+      }
       if (priority(kind) > priority(best) || (priority(kind) == priority(best) && e.serial > serial)) {
         best = kind;
         serial = e.serial;

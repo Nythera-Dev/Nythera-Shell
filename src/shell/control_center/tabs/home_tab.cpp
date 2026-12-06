@@ -1149,7 +1149,7 @@ void HomeTab::ensureWallpaperThumbnail(const std::string& path, int targetPx) {
     m_thumbnails->release(m_loadedWallpaperPath, m_loadedWallpaperSize);
   }
   if (!path.empty() && targetPx > 0) {
-    m_thumbnails->acquire(path, targetPx);
+    (void)m_thumbnails->acquire(path, targetPx);
   }
   m_loadedWallpaperPath = path;
   m_loadedWallpaperSize = targetPx;
@@ -1207,7 +1207,7 @@ void HomeTab::syncWallpaperBackground(Renderer& renderer) {
     return;
   }
 
-  m_thumbnails->uploadPending(renderer.textureManager());
+  (void)m_thumbnails->uploadPending(renderer.textureManager());
   const TextureHandle crisp = m_thumbnails->peek(path, targetPx);
   if (!crisp.valid()) {
     // Still decoding: keep the placeholder; fade the crisp layer in once it lands.

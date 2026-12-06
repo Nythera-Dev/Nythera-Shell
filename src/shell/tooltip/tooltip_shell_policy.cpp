@@ -1,6 +1,5 @@
-#include "ui/tooltip/tooltip_manager.h"
-
 #include "render/scene/input_area.h"
+#include "ui/tooltip/tooltip_manager.h"
 
 void TooltipManager::onBarHoverChange(InputArea* area, zwlr_layer_surface_v1* parentLayerSurface, wl_output* output) {
   if (!m_suppressedBarTooltipPanels.empty()) {
@@ -20,4 +19,3 @@ void TooltipManager::suppressBarTooltipsForPanel(std::string_view panelId) {
 void TooltipManager::restoreBarTooltipsForPanel(std::string_view panelId) {
   m_suppressedBarTooltipPanels.erase(std::string(panelId));
 }
-

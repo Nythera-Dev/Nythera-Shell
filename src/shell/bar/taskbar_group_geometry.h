@@ -18,13 +18,13 @@ namespace nythera::bar {
     float opacity = 1.0F;
   };
 
-  [[nodiscard]] inline TaskbarLayoutFrame interpolateTaskbarFrame(
-      const TaskbarLayoutFrame& from, const TaskbarLayoutFrame& to, float progress
-  ) {
+  [[nodiscard]] inline TaskbarLayoutFrame
+  interpolateTaskbarFrame(const TaskbarLayoutFrame& from, const TaskbarLayoutFrame& to, float progress) {
     progress = std::clamp(progress, 0.0F, 1.0F);
-    return {std::lerp(from.x, to.x, progress), std::lerp(from.y, to.y, progress),
-            std::lerp(from.width, to.width, progress), std::lerp(from.height, to.height, progress),
-            std::lerp(from.opacity, to.opacity, progress)};
+    return {
+        std::lerp(from.x, to.x, progress), std::lerp(from.y, to.y, progress), std::lerp(from.width, to.width, progress),
+        std::lerp(from.height, to.height, progress), std::lerp(from.opacity, to.opacity, progress)
+    };
   }
 
   [[nodiscard]] inline std::string taskbarWorkspaceLabel(std::string_view text, std::size_t maxChars) {

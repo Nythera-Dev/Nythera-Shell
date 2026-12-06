@@ -31,13 +31,15 @@ void WorkspaceMapWindow::open(const std::string& outputName) {
   destroy();
   m_outputName = outputName;
   auto& wayland = m_platform.wayland();
-  if (!wayland.hasXdgShell())
+  if (!wayland.hasXdgShell()) {
     return;
+  }
   const auto output = std::ranges::find_if(m_platform.outputs(), [&](const WaylandOutput& info) {
     return info.connectorName == outputName;
   });
-  if (output == m_platform.outputs().end())
+  if (output == m_platform.outputs().end()) {
     return;
+  }
   TooltipManager::instance().forceDestroy();
   m_map = std::make_unique<WorkspaceMapPanel>(m_platform, &m_config, true);
   m_map->setContentScale(std::max(0.1F, m_config.config().accessibility.uiScale));
@@ -46,8 +48,9 @@ void WorkspaceMapWindow::open(const std::string& outputName) {
   m_map->setWindowCallbacks(
       [this] { close(); }, [this] { refresh(); },
       [this](std::uint32_t serial) {
-        if (m_surface)
+        if (m_surface) {
           m_surface->beginResize(serial);
+        }
       }
   );
   m_map->onOpen(outputName);
@@ -58,8 +61,9 @@ void WorkspaceMapWindow::open(const std::string& outputName) {
   m_surface->setAnimationManager(&m_animations);
   m_surface->setClosedCallback([this] { close(); });
   m_surface->setSuspendedCallback([this](bool suspended) {
-    if (m_map)
+    if (m_map) {
       m_map->setPreviewSuspended(suspended);
+    }
   });
   m_surface->setConfigureCallback([this](std::uint32_t, std::uint32_t) { refresh(); });
   m_surface->setPrepareFrameCallback([this](bool update, bool layout) { prepareFrame(update, layout); });
@@ -72,15 +76,17 @@ void WorkspaceMapWindow::open(const std::string& outputName) {
       .title = i18n::tr("workspace-map.title") + " · " + outputName,
       .appId = "dev.nythera.Nythera",
   };
-  if (!m_surface->initialize(output->output, surfaceConfig))
+  if (!m_surface->initialize(output->output, surfaceConfig)) {
     destroy();
+  }
 }
 
 void WorkspaceMapWindow::close() {
   const auto generation = ++m_generation;
   DeferredCall::callLater([this, generation] {
-    if (m_generation == generation)
+    if (m_generation == generation) {
       destroy();
+    }
   });
 }
 
@@ -90,11 +96,13 @@ void WorkspaceMapWindow::destroy() {
     m_map->onResizeFinished(static_cast<float>(m_surface->width()), static_cast<float>(m_surface->height()));
     m_map->onClose();
   }
-  if (m_surface)
+  if (m_surface) {
     TooltipManager::instance().forceDestroy();
+  }
   m_input.setSceneRoot(nullptr);
-  if (m_surface)
+  if (m_surface) {
     m_surface->setSceneRoot(nullptr);
+  }
   m_scene.reset();
   m_map.reset();
   m_surface.reset();
@@ -103,13 +111,15 @@ void WorkspaceMapWindow::destroy() {
 }
 
 void WorkspaceMapWindow::refresh() {
-  if (m_surface)
+  if (m_surface) {
     m_surface->requestUpdate();
+  }
 }
 
 void WorkspaceMapWindow::prepareFrame(bool update, bool layout) {
-  if (!m_surface || !m_map)
+  if (!m_surface || !m_map) {
     return;
+  }
   m_renderContext.makeCurrent(m_surface->renderTarget());
   auto& renderer = m_surface->renderTarget().renderer();
   if (!m_scene) {
@@ -128,10 +138,11 @@ void WorkspaceMapWindow::prepareFrame(bool update, bool layout) {
       m_platform.wayland().setCursorShape(serial, shape);
     });
     m_input.setHoverChangeCallback([this](InputArea*, InputArea* next) {
-      if (m_surface)
+      if (m_surface) {
         TooltipManager::instance().onHoverChange(
             next, m_surface->xdgSurface(), m_platform.wayland().outputForSurface(m_surface->wlSurface())
         );
+      }
     });
     m_surface->setSceneRoot(m_scene.get());
     layout = update = true;
@@ -142,8 +153,9 @@ void WorkspaceMapWindow::prepareFrame(bool update, bool layout) {
         )
       : 1.0F;
   m_background->setFill(colorSpecFromRole(ColorRole::Surface, backingOpacity));
-  if (update)
+  if (update) {
     m_map->update(renderer);
+  }
   if (layout || m_scene->layoutDirty()) {
     UiPhaseScope phase(UiPhase::Layout);
     const float scale = std::max(0.1F, m_config.config().accessibility.uiScale);
@@ -159,8 +171,9 @@ void WorkspaceMapWindow::prepareFrame(bool update, bool layout) {
 }
 
 bool WorkspaceMapWindow::onPointerEvent(const PointerEvent& event) {
-  if (!m_surface || event.surface != m_surface->wlSurface())
+  if (!m_surface || event.surface != m_surface->wlSurface()) {
     return false;
+  }
   const auto x = static_cast<float>(event.sx), y = static_cast<float>(event.sy);
   switch (event.type) {
   case PointerEvent::Type::Enter:
@@ -190,20 +203,23 @@ bool WorkspaceMapWindow::onPointerEvent(const PointerEvent& event) {
     break;
   }
   if (m_scene) {
-    if (m_scene->layoutDirty())
+    if (m_scene->layoutDirty()) {
       m_surface->requestLayout();
-    else if (m_scene->paintDirty())
+    } else if (m_scene->paintDirty()) {
       m_surface->requestRedraw();
+    }
   }
   return true;
 }
 
 bool WorkspaceMapWindow::onKeyboardEvent(const KeyboardEvent& event) {
-  if (!m_surface || m_platform.wayland().lastKeyboardSurface() != m_surface->wlSurface())
+  if (!m_surface || m_platform.wayland().lastKeyboardSurface() != m_surface->wlSurface()) {
     return false;
-  if (event.pressed && event.sym == XKB_KEY_Escape)
+  }
+  if (event.pressed && event.sym == XKB_KEY_Escape) {
     close();
-  else
+  } else {
     m_input.keyEvent(event.sym, event.utf32, event.modifiers, event.pressed, event.preedit);
+  }
   return true;
 }

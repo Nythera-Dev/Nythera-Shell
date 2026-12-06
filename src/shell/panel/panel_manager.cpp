@@ -1993,7 +1993,7 @@ void PanelManager::togglePanel(const std::string& panelId, const PanelOpenReques
   }
 }
 
-void PanelManager::showPanel(const std::string& panelId, PanelOpenRequest request) {
+void PanelManager::showPanel(const std::string& panelId, const PanelOpenRequest& request) {
   if (m_persistentHost.hasPanel(panelId)) {
     if (!m_persistentHost.isOpen(panelId)) {
       openPanel(panelId, request);
@@ -2718,8 +2718,8 @@ void PanelManager::applyAttachedReveal(float progress) {
   }
   std::optional<attached_panel::IslandRevealBounds> chamferedReveal;
   if (m_fullWidthIslandReveal && m_attachedRevealContentNode != nullptr) {
-    const float insetX = static_cast<float>(m_panelInsetX);
-    const float insetY = static_cast<float>(m_panelInsetY);
+    const auto insetX = static_cast<float>(m_panelInsetX);
+    const auto insetY = static_cast<float>(m_panelInsetY);
     const float origin = side ? m_islandSurfaceY : m_islandSurfaceX;
     if (usesChamferedIslandReveal()) {
       const float panelStart = origin + (side ? insetY : insetX);
@@ -3096,11 +3096,11 @@ void PanelManager::publishAttachedPanelGeometry(
         const float begin = geometry.islandToolSpan[0], end = geometry.islandToolSpan[1];
         const float depth = static_cast<float>(m_islandBar.marginEdge) + geometry.islandDepth;
         float shoulder = static_cast<float>(m_islandBar.radius) * 2;
-        float outer = static_cast<float>(m_islandBar.marginEdge);
+        auto outer = static_cast<float>(m_islandBar.marginEdge);
         if (reveal) {
           // The snapshot also reveals from the seam, so it cannot tint the
           // closed shoulder independently of the incoming body.
-          const float thickness = static_cast<float>(m_islandBar.thickness);
+          const auto thickness = static_cast<float>(m_islandBar.thickness);
           const float fullDepth =
               vertical ? static_cast<float>(m_panelVisualWidth) : static_cast<float>(m_panelVisualHeight);
           const float overlap = std::min(thickness, fullDepth);

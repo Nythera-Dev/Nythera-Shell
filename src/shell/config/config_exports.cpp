@@ -37,10 +37,12 @@ namespace {
   }
   void seedLegacyDockAllowListEnabled(toml::table& sidecar, const toml::table& baseConfig) {
     auto* dock = sidecar["dock"].as_table();
-    if (dock == nullptr || (*dock)["monitors"].as_array() == nullptr || dock->contains("enabled"))
+    if (dock == nullptr || (*dock)["monitors"].as_array() == nullptr || dock->contains("enabled")) {
       return;
-    if (baseConfig["dock"]["enabled"].value_or(false))
+    }
+    if (baseConfig["dock"]["enabled"].value_or(false)) {
       dock->insert("enabled", true);
+    }
   }
 
   struct MergedUserConfigSources {

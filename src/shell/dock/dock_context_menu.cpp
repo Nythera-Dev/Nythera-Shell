@@ -394,7 +394,7 @@ namespace shell::dock {
       menuPtr->sceneRoot = ui::node({});
       menuPtr->sceneRoot->setSize(fw, fh);
       if (Style::popupShadowsEnabled()) {
-        popup_chrome::addShadow(
+        (void)popup_chrome::addShadow(
             *menuPtr->sceneRoot, menuPtr->chrome, config.config().shell.shadow, Style::scaledRadiusLg()
         );
       }

@@ -32,10 +32,11 @@ JobProgressService::JobProgressService(SessionBus& bus, JobProgressManager& mana
                 if (desktopEntry.empty()
                     || desktopEntry.size() > 256
                     || capabilities < 0
-                    || registrationHints.size() > 64)
+                    || registrationHints.size() > 64) {
                   throw sdbus::Error(
                       sdbus::Error::Name{"org.freedesktop.DBus.Error.InvalidArgs"}, "invalid job registration"
                   );
+                }
                 const auto id = m_manager.add(sender, desktopEntry, static_cast<std::uint32_t>(capabilities));
                 if (!registrationHints.empty() && !m_manager.update(id, registrationHints)) {
                   m_manager.remove(id);
@@ -58,10 +59,11 @@ JobProgressService::JobProgressService(SessionBus& bus, JobProgressManager& mana
                               if (job == nullptr
                                   || viewObject == nullptr
                                   || viewObject->getCurrentlyProcessedMessage().getSender() != job->owner
-                                  || !m_manager.update(id, properties))
+                                  || !m_manager.update(id, properties)) {
                                 throw sdbus::Error(
                                     sdbus::Error::Name{"org.freedesktop.DBus.Error.AccessDenied"}, "invalid job update"
                                 );
+                              }
                             }),
                         sdbus::registerMethod("terminate")
                             .withInputParamNames("errorCode", "errorMessage", "hints")
@@ -75,13 +77,15 @@ JobProgressService::JobProgressService(SessionBus& bus, JobProgressManager& mana
                                   || viewObject == nullptr
                                   || viewObject->getCurrentlyProcessedMessage().getSender() != job->owner
                                   || message.size() > 4096
-                                  || finalHints.size() > 64)
+                                  || finalHints.size() > 64) {
                                 throw sdbus::Error(
                                     sdbus::Error::Name{"org.freedesktop.DBus.Error.AccessDenied"},
                                     "invalid job termination"
                                 );
-                              if (!m_manager.finish(id, code, message))
+                              }
+                              if (!m_manager.finish(id, code, message)) {
                                 return;
+                              }
                               const auto* finished = m_manager.find(id);
                               // The application may already have delivered an actionable completion notification.
                               const auto suppress = finalHints.find("suppressNotification");
@@ -172,11 +176,13 @@ JobProgressService::~JobProgressService() {
   m_manager.setControlCallback(nullptr, nullptr);
   for (auto& [id, view] : m_views) {
     (void)id;
-    if (view)
+    if (view) {
       view->unregister();
+    }
   }
-  if (m_server)
+  if (m_server) {
     m_server->unregister();
+  }
   if (m_owned) {
     try {
       m_bus.connection().releaseName(sdbus::ServiceName{kService});
@@ -188,11 +194,13 @@ JobProgressService::~JobProgressService() {
 
 void JobProgressService::request(std::uint32_t id, const char* signal) {
   const JobProgress* job = m_manager.find(id);
-  if (job == nullptr || !m_owned)
+  if (job == nullptr || !m_owned) {
     return;
+  }
   auto it = std::ranges::find_if(m_views, [id](const auto& entry) { return entry.first == id; });
-  if (it == m_views.end())
+  if (it == m_views.end()) {
     return;
+  }
   const std::string name(signal);
   it->second->emitSignal(name).onInterface(kViewInterface);
 }
@@ -205,8 +213,9 @@ void JobProgressService::requestThunk(void* context, std::uint32_t id, JobProgre
 }
 
 void JobProgressService::clientGone(const std::string& name, const std::string& oldOwner, const std::string& newOwner) {
-  if (!name.starts_with(':') || oldOwner.empty() || !newOwner.empty())
+  if (!name.starts_with(':') || oldOwner.empty() || !newOwner.empty()) {
     return;
+  }
   m_manager.removeOwner(name);
   std::erase_if(m_views, [this](const auto& entry) { return m_manager.find(entry.first) == nullptr; });
 }

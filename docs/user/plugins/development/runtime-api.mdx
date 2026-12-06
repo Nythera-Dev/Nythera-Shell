@@ -12,11 +12,11 @@ Most `nythera.*` functions are synchronous. Methods that start subprocesses, HTT
 
 ## Runtime and settings
 
-| Method                           | Returns                | Description                                                                                                                                                                                                                               |
-| -------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Method                          | Returns                | Description                                                                                                                                                                                                                               |
+| ------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `nythera.setUpdateInterval(ms)` | nothing                | Sets how often this entry's `update()` function runs. Values below 16 ms are clamped.                                                                                                                                                     |
-| `nythera.log(msg)`              | nothing                | Writes a message to Nythera's log with this plugin's script context.                                                                                                                                                                     |
-| `nythera.isDarkMode()`          | bool                   | Returns whether the palette Nythera renders with is dark, so it tracks [`[theme].shell_mode`](/nythera/theming/#shell_mode) when that is pinned.                                                                                        |
+| `nythera.log(msg)`              | nothing                | Writes a message to Nythera's log with this plugin's script context.                                                                                                                                                                      |
+| `nythera.isDarkMode()`          | bool                   | Returns whether the palette Nythera renders with is dark, so it tracks [`[theme].shell_mode`](/nythera/theming/#shell_mode) when that is pinned.                                                                                          |
 | `nythera.getColor(role)`        | hex string or `nil`    | Returns the active theme palette's `#RRGGBB` hex color for a role name (for example `"primary"`, `"surface"`, `"on_surface"`). Returns `nil` for unknown role names. Requires <PluginApiBadge feature="get-color" />.                     |
 | `nythera.getSetting(path)`      | config value or `nil`  | Reads any effective shell config value by TOML dotted path. Tables and arrays become Luau tables; array indices in paths are zero-based. Missing paths log a warning and return `nil`. Requires <PluginApiBadge feature="get-setting" />. |
 | `nythera.focusedOutputName()`   | string or `nil`        | Returns the focused output's connector name, falling back to the preferred interactive output when needed.                                                                                                                                |
@@ -30,10 +30,10 @@ When a value an entry read through `getSetting` changes, the entry's `onConfigCh
 
 ## Outputs, wallpaper, and panels
 
-| Method                                                          | Returns         | Description                                                                                                                                            |
-| --------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Method                                                         | Returns         | Description                                                                                                                                            |
+| -------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `nythera.outputs()`                                            | array           | Returns connected outputs as `{ name, description, width, height, x, y, scale, focused }` tables.                                                      |
-| `nythera.setWallpaperEnabled(connector, enabled)`              | nothing         | Enables or disables Nythera's own wallpaper surface on one output. This is runtime-only and clears on restart.                                        |
+| `nythera.setWallpaperEnabled(connector, enabled)`              | nothing         | Enables or disables Nythera's own wallpaper surface on one output. This is runtime-only and clears on restart.                                         |
 | `nythera.setWallpaper(path)`                                   | nothing         | Applies and persists a wallpaper image on every output.                                                                                                |
 | `nythera.setWallpaper(connector, path)`                        | nothing         | Applies and persists a wallpaper image on one output.                                                                                                  |
 | `nythera.wallpaperDirectory()`                                 | string or `nil` | Returns the resolved wallpaper folder for the current theme mode, or `nil` when unset.                                                                 |
@@ -55,8 +55,8 @@ Wallpaper masks use the wallpaper source's intrinsic pixel dimensions and Nyther
 
 ## Dialogs
 
-| Method                                            | Returns | Description                                                                                                                                   |
-| ------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Method                                           | Returns | Description                                                                                                                                   |
+| ------------------------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `nythera.openColorPicker(initialColor, onClose)` | bool    | Opens the color picker with a `#RRGGBB` initial color. The callback receives the selected canonical `#RRGGBB` value, or `nil` when cancelled. |
 
 The return value says whether the request was accepted. An entry can have one color picker callback pending at a time.
@@ -87,9 +87,9 @@ The returned path plugs straight into a `ui.image` `path` prop. Resolution scans
 
 ## Time, notifications, and clipboard
 
-| Method                                                | Returns         | Description                                                                                                                                                                                                                       |
-| ----------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `nythera.formatTime(pattern)`                        | string          | Formats the current local time with the same tokens as Nythera clock and filename settings.                                                                                                                                      |
+| Method                                               | Returns         | Description                                                                                                                                                                                                                       |
+| ---------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nythera.formatTime(pattern)`                        | string          | Formats the current local time with the same tokens as Nythera clock and filename settings.                                                                                                                                       |
 | `nythera.formatTime(pattern, unixSeconds)`           | string          | Formats a specific Unix timestamp in local time.                                                                                                                                                                                  |
 | `nythera.formatTime(pattern, unixSeconds, timezone)` | string          | Formats a Unix timestamp in an IANA timezone (for example `"Europe/Berlin"`). Omit or pass `nil` for `unixSeconds` to use now. Invalid zones fall back to local time. Requires <PluginApiBadge feature="format-time-timezone" />. |
 | `nythera.timeFormat()`                               | string          | Current `[shell].time_format` (for example `"{:%H:%M}"`). Requires <PluginApiBadge feature="format-time-timezone" />.                                                                                                             |
@@ -207,8 +207,8 @@ end
 
 ## System stats
 
-| Method                     | Returns        | Description                                                                                                                                                          |
-| -------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Method                    | Returns        | Description                                                                                                                                                          |
+| ------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `nythera.systemStats()`   | table or `nil` | Snapshot of the host's system monitor. `nil` when `[system.monitor]` is disabled. Requires <PluginApiBadge feature="system-stats" />.                                |
 | `nythera.cpuCores()`      | array or `nil` | Per-core CPU usage percentages. `nil` when the monitor is disabled or no sample is ready yet. Requires <PluginApiBadge feature="system-stats" />.                    |
 | `nythera.diskMounts()`    | array          | Physical block-device-backed filesystems available to `diskStats()`. Requires <PluginApiBadge feature="extended-system-stats" />.                                    |
@@ -337,8 +337,8 @@ Shell operators such as pipes, redirections, variable expansion, and command sub
 
 ## Filesystem
 
-| Method                              | Returns               | Description                                                                                                                          |
-| ----------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Method                             | Returns               | Description                                                                                                                          |
+| ---------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `nythera.readFile(path)`           | string, or `nil, err` | Reads a file as bytes.                                                                                                               |
 | `nythera.readFileAsync(path, cb)`  | bool                  | Queues a read and calls `cb(contents, nil)` or `cb(nil, err)`. Returns `false` if the bounded queue is full. Requires plugin API 23. |
 | `nythera.writeFile(path, content)` | bool, optional error  | Writes a file, replacing existing contents. New files are created owner-only (`0600`); an existing file keeps its mode.              |
@@ -376,8 +376,8 @@ if raw then myTable = nythera.json.decode(raw) end
 
 ## Sound
 
-| Method                                                                                           | Returns | Description                                                                                                          |
-| ------------------------------------------------------------------------------------------------ | ------- | -------------------------------------------------------------------------------------------------------------------- |
+| Method                                                                                          | Returns | Description                                                                                                          |
+| ----------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------- |
 | `nythera.sound.load(name: string, path: string, onLoaded: (ok: boolean, error: string?) -> ())` | boolean | Accepts an asynchronous sound load and calls `onLoaded` after decoding. Requires <PluginApiBadge feature="sound" />. |
 | `nythera.sound.play(name: string)`                                                              | nothing | Plays a loaded sound from this runtime's sound bank. Requires <PluginApiBadge feature="sound" />.                    |
 
@@ -404,8 +404,8 @@ Sound names are scoped to one runtime instance. Reloading or stopping it cancels
 
 ## Idle
 
-| Method                                                                                                            | Returns | Description                                                                                                                                                              |
-| ----------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Method                                                                                                           | Returns | Description                                                                                                                                                              |
+| ---------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `nythera.idle.watch(seconds: number, callback: (idle: boolean) -> (), options: { ignoreInhibitors: boolean? }?)` | number  | Calls `callback(true)` after `seconds` without user input and `callback(false)` on the next input. Returns a watch id. Requires <PluginApiBadge feature="idle-watch" />. |
 | `nythera.idle.unwatch(id: number)`                                                                               | boolean | Removes a watch. Returns `false` for an unknown id. Requires <PluginApiBadge feature="idle-watch" />.                                                                    |
 
@@ -482,8 +482,8 @@ end)
 
 ## Umbriel
 
-| Method                                                                                    | Returns | Description                                                                                                                   |
-| ----------------------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Method                                                                                   | Returns | Description                                                                                                                   |
+| ---------------------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `nythera.umbriel.action(request: table, callback: ((ok: boolean, err: string?) -> ())?)` | boolean | Sends one action to the running Umbriel compositor over its IPC socket. Requires <PluginApiBadge feature="umbriel-action" />. |
 
 `request` is the typed action request from Umbriel's [IPC reference](/umbriel/ipc/) without `cmd`: an `action` name plus one field per argument. Nythera adds `cmd = "action"`; a table that sets `cmd` itself, or has no non-empty `action` string, is a Lua error. Umbriel validates the fields and rejects unknown, missing, or mistyped ones.
@@ -552,8 +552,8 @@ end
 
 ## Layers
 
-| Method                                                         | Returns | Description                                                                                                                         |
-| -------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Method                                                        | Returns | Description                                                                                                                         |
+| ------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `nythera.layer.show(entryId: string)`                         | nothing | Shows one of this plugin's `[[layer]]` entries. Requires <PluginApiBadge feature="layer-entry" />.                                  |
 | `nythera.layer.hide(entryId: string)`                         | nothing | Hides the layer and destroys its surfaces and runtimes. Requires <PluginApiBadge feature="layer-entry" />.                          |
 | `nythera.layer.configure(entryId: string, props: LayerProps)` | nothing | Changes layer properties on every live instance immediately and on future shows. Requires <PluginApiBadge feature="layer-entry" />. |
@@ -564,8 +564,8 @@ end
 
 ## OSD
 
-| Method                                                          | Returns | Description                                                           |
-| --------------------------------------------------------------- | ------- | --------------------------------------------------------------------- |
+| Method                                                         | Returns | Description                                                           |
+| -------------------------------------------------------------- | ------- | --------------------------------------------------------------------- |
 | `nythera.osd.show(icon: string, value: string?, opts: table?)` | nothing | Shows the shell OSD popup. Requires <PluginApiBadge feature="osd" />. |
 
 `icon` is a glyph name, the same names `ui.glyph` accepts, and must not be empty. `value` is the text shown next to the icon; it defaults to empty. `opts` is an optional table:
@@ -586,8 +586,8 @@ A wrong `opts` type, or a wrong `progress` or `inactive` type, raises an error a
 
 ## HTTP and downloads
 
-| Method                                          | Returns         | Description                                                                          |
-| ----------------------------------------------- | --------------- | ------------------------------------------------------------------------------------ |
+| Method                                         | Returns         | Description                                                                          |
+| ---------------------------------------------- | --------------- | ------------------------------------------------------------------------------------ |
 | `nythera.http(request, cb)`                    | bool            | Starts an async HTTP request and calls `cb(response)`.                               |
 | `nythera.httpStream(request, onLine, onClose)` | handle or `nil` | Starts a long-lived streaming request (e.g. SSE) and delivers each line to `onLine`. |
 | `nythera.download(url, dest, cb)`              | bool            | Downloads a URL to a file and calls `cb(ok)` with a boolean.                         |
@@ -645,8 +645,8 @@ It returns a handle with a `stop()` function, or `nil` when the stream could not
 
 ## Translations and data helpers
 
-| Method                               | Returns               | Description                                                                            |
-| ------------------------------------ | --------------------- | -------------------------------------------------------------------------------------- |
+| Method                              | Returns               | Description                                                                            |
+| ----------------------------------- | --------------------- | -------------------------------------------------------------------------------------- |
 | `nythera.tr(key)`                   | string                | Looks up a translated string from `translations/<lang>.json`, falling back to the key. |
 | `nythera.tr(key, subst)`            | string                | Looks up a string and replaces `{name}` placeholders from a table.                     |
 | `nythera.trp(key, count)`           | string                | Plural translation helper; prefers `<key>.one` or `<key>.other`, then the bare key.    |
@@ -657,7 +657,7 @@ It returns a handle with a `stop()` function, or `nil` when the stream could not
 | `nythera.string.trim(str)`          | string                | Trims leading and trailing whitespace.                                                 |
 | `nythera.string.urlEncode(str)`     | string                | Percent-encodes a string for use in URLs.                                              |
 | `nythera.string.urlDecode(str)`     | string                | Decodes percent-encoded URL text.                                                      |
-| `nythera.fuzzyScore(pattern, text)` | number or `nil`       | Scores a fuzzy match with Nythera's native matcher. `nil` means no match.             |
+| `nythera.fuzzyScore(pattern, text)` | number or `nil`       | Scores a fuzzy match with Nythera's native matcher. `nil` means no match.              |
 
 `json.*` and `string.*` are synchronous pure transforms. Prefer `string.urlEncode()` when building query strings for `http()` or `download()`.
 
@@ -665,8 +665,8 @@ It returns a handle with a `stop()` function, or `nil` when the stream could not
 
 Entries are isolated VMs - they don't share Lua memory. Instead they exchange **plain values** through a per-plugin state channel:
 
-| Method                           | Returns        | Description                                                   |
-| -------------------------------- | -------------- | ------------------------------------------------------------- |
+| Method                          | Returns        | Description                                                   |
+| ------------------------------- | -------------- | ------------------------------------------------------------- |
 | `nythera.state.set(key, value)` | nothing        | Publishes a plain value for other entries in the same plugin. |
 | `nythera.state.get(key)`        | value or `nil` | Reads the latest value for a key.                             |
 | `nythera.state.watch(key, fn)`  | nothing        | Calls `fn(value)` whenever the key changes.                   |

@@ -1735,10 +1735,7 @@ void TrayService::requestProcessNameForItem(const std::string& itemId, const std
         .onInterface(kDbusInterface)
         .withTimeout(std::chrono::milliseconds(200))
         .withArguments(busName)
-        .uponReplyInvoke([this, itemId, busName](
-                             const std::optional<sdbus::Error>& error,
-                             std::uint32_t pid
-                         ) {
+        .uponReplyInvoke([this, itemId, busName](const std::optional<sdbus::Error>& error, std::uint32_t pid) {
           if (error.has_value()) {
             return;
           }
@@ -2032,44 +2029,42 @@ void TrayService::resolvePathOnlyItemProxy(const std::string& itemId) {
                   .onInterface("org.freedesktop.DBus.Properties")
                   .withTimeout(kProbeTimeout)
                   .withArguments(kItemInterface)
-                  .uponReplyInvoke(
-                      [this, itemId, candidate, objectPath, probeNext, probe](
-                          const std::optional<sdbus::Error>& probeError,
+                  .uponReplyInvoke([this, itemId, candidate, objectPath, probeNext, probe](
+                                       const std::optional<sdbus::Error>& probeError,
 
-                          const std::map<std::string, sdbus::Variant>&
-                      ) {
-                        if (probeError.has_value()) {
-                          invokeSharedCallback(probeNext);
-                          return;
-                        }
+                                       const std::map<std::string, sdbus::Variant>&
+                                   ) {
+                    if (probeError.has_value()) {
+                      invokeSharedCallback(probeNext);
+                      return;
+                    }
 
-                        auto resolvedItemIt = m_items.find(itemId);
-                        if (resolvedItemIt == m_items.end()) {
-                          m_pathOnlyResolutionsInFlight.erase(itemId);
-                          *probeNext = nullptr;
-                          return;
-                        }
+                    auto resolvedItemIt = m_items.find(itemId);
+                    if (resolvedItemIt == m_items.end()) {
+                      m_pathOnlyResolutionsInFlight.erase(itemId);
+                      *probeNext = nullptr;
+                      return;
+                    }
 
-                        resolvedItemIt->second.busName = candidate;
-                        auto [proxyIt, inserted] = m_itemProxies.emplace(
-                            itemId,
-                            sdbus::createProxy(
-                                m_bus.connection(), sdbus::ServiceName{candidate}, sdbus::ObjectPath{objectPath}
-                            )
-                        );
-                        if (!inserted) {
-                          proxyIt->second = sdbus::createProxy(
-                              m_bus.connection(), sdbus::ServiceName{candidate}, sdbus::ObjectPath{objectPath}
-                          );
-                        }
+                    resolvedItemIt->second.busName = candidate;
+                    auto [proxyIt, inserted] = m_itemProxies.emplace(
+                        itemId,
+                        sdbus::createProxy(
+                            m_bus.connection(), sdbus::ServiceName{candidate}, sdbus::ObjectPath{objectPath}
+                        )
+                    );
+                    if (!inserted) {
+                      proxyIt->second = sdbus::createProxy(
+                          m_bus.connection(), sdbus::ServiceName{candidate}, sdbus::ObjectPath{objectPath}
+                      );
+                    }
 
-                        attachItemProxySignals(itemId, *proxyIt->second);
-                        m_pathOnlyResolutionsInFlight.erase(itemId);
-                        refreshItemMetadata(itemId);
-                        emitChanged();
-                        *probeNext = nullptr; // break self-cycle on success
-                      }
-                  );
+                    attachItemProxySignals(itemId, *proxyIt->second);
+                    m_pathOnlyResolutionsInFlight.erase(itemId);
+                    refreshItemMetadata(itemId);
+                    emitChanged();
+                    *probeNext = nullptr; // break self-cycle on success
+                  });
             } catch (const sdbus::Error&) {
               invokeSharedCallback(probeNext);
             }

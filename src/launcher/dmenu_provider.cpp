@@ -2,9 +2,9 @@
 
 #include "core/deferred_call.h"
 #include "core/log.h"
-#include "util/fuzzy_match.h"
-#include "shell/wayland/clipboard_service.h"
 #include "core/process/process.h"
+#include "shell/wayland/clipboard_service.h"
+#include "util/fuzzy_match.h"
 #include "util/string_utils.h"
 
 #include <algorithm>

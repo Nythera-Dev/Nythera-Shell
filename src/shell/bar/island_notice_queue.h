@@ -9,16 +9,23 @@
 // interruptions and native-panel interaction do not eat the next notice's dwell.
 template <class Notice> class IslandNoticeQueue {
 public:
-  struct Entry { Notice notice; std::int64_t remaining; };
+  struct Entry {
+    Notice notice;
+    std::int64_t remaining;
+  };
   static constexpr std::size_t capacity = 8;
   bool push(const Notice& notice, std::int64_t dwell) {
     auto it = std::ranges::find_if(m_items, [&](const auto& e) { return e.notice.id == notice.id; });
     if (it != m_items.end()) {
-      if (it == m_items.begin()) m_ticking = false;
+      if (it == m_items.begin()) {
+        m_ticking = false;
+      }
       *it = {notice, dwell};
       return true;
     }
-    if (m_items.size() >= capacity) return false;
+    if (m_items.size() >= capacity) {
+      return false;
+    }
     m_items.push_back({notice, dwell});
     return true;
   }
@@ -38,7 +45,9 @@ public:
     return std::nullopt;
   }
   void erase(std::uint32_t id) {
-    if (!m_items.empty() && m_items.front().notice.id == id) m_ticking = false;
+    if (!m_items.empty() && m_items.front().notice.id == id) {
+      m_ticking = false;
+    }
     std::erase_if(m_items, [&](const auto& e) { return e.notice.id == id; });
   }
   const Entry* front() const { return m_items.empty() ? nullptr : &m_items.front(); }
@@ -46,6 +55,7 @@ public:
     return std::ranges::any_of(m_items, [&](const auto& e) { return e.notice.id == id; });
   }
   std::size_t size() const { return m_items.size(); }
+
 private:
   std::deque<Entry> m_items;
   std::int64_t m_lastTick = 0;

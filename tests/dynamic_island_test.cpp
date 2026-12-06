@@ -41,8 +41,9 @@ int main() {
     assert(queue.front()->notice.id == 2 && queue.front()->remaining == 3500);
     assert(queue.push({2, 99}, 4000) && queue.size() == 1);
     assert(queue.front()->notice.value == 99 && queue.front()->remaining == 4000);
-    for (std::uint32_t id = 3; id <= 9; ++id)
+    for (std::uint32_t id = 3; id <= 9; ++id) {
       assert(queue.push({id, 0}, 3500));
+    }
     assert(!queue.push({10, 0}, 3500)); // caller falls back to its ordinary toast
     assert(queue.contains(2));
     queue.erase(2);

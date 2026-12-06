@@ -60,8 +60,9 @@ public:
     changed.emit();
   }
   bool armAlarm(const std::string& time, void* output) {
-    if (!validTime(time))
+    if (!validTime(time)) {
       return false;
+    }
     auto stamp = static_cast<std::time_t>(now());
     auto date = *std::localtime(&stamp);
     date.tm_hour = std::stoi(time.substr(0, 2));
@@ -113,11 +114,13 @@ public:
       alarmRinging = true;
       ++alarmRevision;
     }
-    if ((timerFired || alarmFired) && alert)
+    if ((timerFired || alarmFired) && alert) {
       alert(timerFired, alarmFired);
+    }
     changed.emit();
-    if (!timerEnd && !alarmAt && !alarmSnoozeEnd)
+    if (!timerEnd && !alarmAt && !alarmSnoozeEnd) {
       m_tick.stop();
+    }
   }
   std::string countdown(std::int64_t at = elapsedNow()) const {
     auto left = std::max<std::int64_t>(0, timerEnd - at);
@@ -128,8 +131,9 @@ public:
 
 private:
   void watch() {
-    if (!m_tick.active())
+    if (!m_tick.active()) {
       m_tick.startRepeating(std::chrono::seconds(1), [this] { tick(); });
+    }
   }
   Timer m_tick;
 };

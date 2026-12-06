@@ -1834,8 +1834,7 @@ void MprisService::addOrRefreshPlayer(const std::string& busName) {
         .onInterface(kPropertiesInterface)
         .withArguments(std::string{kMprisRootInterface})
         .uponReplyInvoke([this, aliveGuard, busName, hadPositionSignal](
-                             const std::optional<sdbus::Error>& rootErr,
-                             std::map<std::string, sdbus::Variant> rootProps
+                             const std::optional<sdbus::Error>& rootErr, std::map<std::string, sdbus::Variant> rootProps
                          ) {
           if (aliveGuard.expired()) {
             return;
@@ -1850,90 +1849,86 @@ void MprisService::addOrRefreshPlayer(const std::string& busName) {
             proxyLookup->second->callMethodAsync("GetAll")
                 .onInterface(kPropertiesInterface)
                 .withArguments(std::string{kMprisPlayerInterface})
-                .uponReplyInvoke(
-                    [this, aliveGuard, busName, hadPositionSignal, rootErr,
-                     rootProps = std::move(rootProps)](
-                        const std::optional<sdbus::Error>& playerErr,
+                .uponReplyInvoke([this, aliveGuard, busName, hadPositionSignal, rootErr,
+                                  rootProps = std::move(rootProps)](
+                                     const std::optional<sdbus::Error>& playerErr,
 
-                        std::map<std::string, sdbus::Variant> playerProps
-                    ) {
-                      if (aliveGuard.expired()) {
-                        return;
+                                     std::map<std::string, sdbus::Variant> playerProps
+                                 ) {
+                  if (aliveGuard.expired()) {
+                    return;
+                  }
+
+                  const bool rootFailed = rootErr.has_value();
+                  const bool playerFailed = playerErr.has_value();
+                  const bool hadFullRefreshFailure = rootFailed && playerFailed;
+
+                  // Track full-properties fetch failures and give up after threshold.
+                  if (hadFullRefreshFailure) {
+                    int& failureCount = m_playerPropertiesFailures[busName];
+                    ++failureCount;
+
+                    if (failureCount == kPlayerPropertiesFailureThreshold) {
+                      kLog.warn("player properties refresh disabled after {} failures name={}", failureCount, busName);
+                      // Cancel the timer to stop polling this player
+                      if (auto it = m_positionResyncTimers.find(busName); it != m_positionResyncTimers.end()) {
+                        TimerManager::instance().cancel(it->second);
+                        m_positionResyncTimers.erase(it);
                       }
-
-                      const bool rootFailed = rootErr.has_value();
-                      const bool playerFailed = playerErr.has_value();
-                      const bool hadFullRefreshFailure = rootFailed && playerFailed;
-
-                      // Track full-properties fetch failures and give up after threshold.
-                      if (hadFullRefreshFailure) {
-                        int& failureCount = m_playerPropertiesFailures[busName];
-                        ++failureCount;
-
-                        if (failureCount == kPlayerPropertiesFailureThreshold) {
-                          kLog.warn(
-                              "player properties refresh disabled after {} failures name={}", failureCount, busName
-                          );
-                          // Cancel the timer to stop polling this player
-                          if (auto it = m_positionResyncTimers.find(busName); it != m_positionResyncTimers.end()) {
-                            TimerManager::instance().cancel(it->second);
-                            m_positionResyncTimers.erase(it);
-                          }
-                          return;
-                        }
-
-                        if (failureCount > kPlayerPropertiesFailureThreshold) {
-                          return;
-                        }
-
-                        if (failureCount > 1) {
-                          // Keep the first failure on the normal retry cadence before backing off.
-                          // Apply exponential backoff
-                          auto& backoff = m_playerPropertiesRefreshBackoffMs[busName];
-                          if (backoff.count() == 0) {
-                            backoff = kPositionRetryInitialBackoff;
-                          } else {
-                            backoff = std::min(backoff * 2, kPositionRetryMaxBackoff);
-                          }
-                          kLog.debug(
-                              "player properties refresh backoff failures={} interval={}ms name={}", failureCount,
-                              backoff.count(), busName
-                          );
-                        }
-                      }
-
-                      if (playerFailed) {
-                        if (rootFailed) {
-                          kLog.warn("player hydration failed (both interfaces) name={}", busName);
-                        } else {
-                          kLog.warn("player hydration failed (player interface) name={}", busName);
-                        }
-                        if (m_players.contains(busName)) {
-                          removePlayerCacheEntry(busName);
-                        }
-                        scheduleRecoveryDiscovery();
-                        return;
-                      }
-
-                      std::map<std::string, sdbus::Variant> effectiveRootProps;
-                      if (!rootFailed) {
-                        effectiveRootProps = rootProps;
-                      }
-
-                      std::map<std::string, sdbus::Variant> effectivePlayerProps;
-                      if (!playerFailed) {
-                        effectivePlayerProps = std::move(playerProps);
-                      }
-
-                      const MprisPlayerInfo info =
-                          readPlayerInfoFromProperties(busName, effectiveRootProps, effectivePlayerProps);
-                      if (!hasStrongNowPlayingMetadata(info)) {
-                        removePlayerCacheEntry(busName);
-                        return;
-                      }
-                      applyPlayerSnapshot(busName, info, hadPositionSignal, hadFullRefreshFailure);
+                      return;
                     }
-                );
+
+                    if (failureCount > kPlayerPropertiesFailureThreshold) {
+                      return;
+                    }
+
+                    if (failureCount > 1) {
+                      // Keep the first failure on the normal retry cadence before backing off.
+                      // Apply exponential backoff
+                      auto& backoff = m_playerPropertiesRefreshBackoffMs[busName];
+                      if (backoff.count() == 0) {
+                        backoff = kPositionRetryInitialBackoff;
+                      } else {
+                        backoff = std::min(backoff * 2, kPositionRetryMaxBackoff);
+                      }
+                      kLog.debug(
+                          "player properties refresh backoff failures={} interval={}ms name={}", failureCount,
+                          backoff.count(), busName
+                      );
+                    }
+                  }
+
+                  if (playerFailed) {
+                    if (rootFailed) {
+                      kLog.warn("player hydration failed (both interfaces) name={}", busName);
+                    } else {
+                      kLog.warn("player hydration failed (player interface) name={}", busName);
+                    }
+                    if (m_players.contains(busName)) {
+                      removePlayerCacheEntry(busName);
+                    }
+                    scheduleRecoveryDiscovery();
+                    return;
+                  }
+
+                  std::map<std::string, sdbus::Variant> effectiveRootProps;
+                  if (!rootFailed) {
+                    effectiveRootProps = rootProps;
+                  }
+
+                  std::map<std::string, sdbus::Variant> effectivePlayerProps;
+                  if (!playerFailed) {
+                    effectivePlayerProps = std::move(playerProps);
+                  }
+
+                  const MprisPlayerInfo info =
+                      readPlayerInfoFromProperties(busName, effectiveRootProps, effectivePlayerProps);
+                  if (!hasStrongNowPlayingMetadata(info)) {
+                    removePlayerCacheEntry(busName);
+                    return;
+                  }
+                  applyPlayerSnapshot(busName, info, hadPositionSignal, hadFullRefreshFailure);
+                });
           } catch (const sdbus::Error& e) {
             kLog.warn("player query failed name={} err={}", busName, e.what());
             scheduleRecoveryDiscovery();
@@ -2506,9 +2501,7 @@ bool MprisService::onPlayPausePlayer(const std::string& busName) {
 
   const bool ok = playPause(busName);
   if (!ok) {
-    throw sdbus::Error(
-        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"}, "player does not support PlayPause"
-    );
+    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"}, "player does not support PlayPause");
   }
   return true;
 }

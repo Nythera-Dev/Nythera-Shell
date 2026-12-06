@@ -1,6 +1,6 @@
-#include "render/core/screen_frame_geometry.h"
 #include "compositors/umbriel/umbriel_runtime.h"
 #include "compositors/umbriel/umbriel_workspace_backend.h"
+#include "render/core/screen_frame_geometry.h"
 #include "shell/bar/dynamic_island_style.h"
 #include "shell/bar/screen_wrap_geometry.h"
 #include "shell/bar/wrap_layout.h"
@@ -68,7 +68,7 @@ int main() {
     const float diagTopV = 0.0F;
     const float diagLowerU = 200.0F - lowerTangent * invSqrtTwo;
     const float diagLowerV = 50.0F - lowerTangent * invSqrtTwo;
-    assert(std::abs(chamfered(150.0F, 0.0F)) < 0.02F); // straight diagonal at the screen edge
+    assert(std::abs(chamfered(150.0F, 0.0F)) < 0.02F);                 // straight diagonal at the screen edge
     assert(std::abs(chamfered(200.0F + lowerTangent, 50.0F)) < 0.02F); // lower horizontal tangent
     assert(std::abs(chamfered((diagTopU + diagLowerU) / 2.0F, (diagTopV + diagLowerV) / 2.0F)) < 0.02F);
     assert(chamfered(140.0F, 0.0F) > 0.0F);
@@ -109,8 +109,9 @@ int main() {
     joined.bands[0].spans[1] = {0.0F, 200.0F};
     auto unjoinedStyle = joined;
     unjoinedStyle.bands[0].softChamfer = false;
-    assert(std::abs(screenFrameDistance(joined, -1.0F, 30.0F)
-                    - screenFrameDistance(unjoinedStyle, -1.0F, 30.0F)) < 0.001F);
+    assert(
+        std::abs(screenFrameDistance(joined, -1.0F, 30.0F) - screenFrameDistance(unjoinedStyle, -1.0F, 30.0F)) < 0.001F
+    );
     ScreenFrameContour panelContour;
     auto panelOwner = wrapped.bands[0];
     appendScreenFrameTool(panelContour, panelOwner, {210.0F, 390.0F}, 90.0F, 1);
@@ -137,9 +138,9 @@ int main() {
     UmbrielWorkspaceBackend backend(runtime);
     int changes = 0;
     backend.setWindowChangeCallback([&] { ++changes; });
-    auto window = nlohmann::json{{"id", "wide"}, {"workspace", "DP-3:1"},
-        {"x", 99}, {"w", 500}, {"visible", true}, {"active", false},
-        {"minimized", false}, {"minimizable", true}};
+    auto window = nlohmann::json{{"id", "wide"},       {"workspace", "DP-3:1"}, {"x", 99},
+                                 {"w", 500},           {"visible", true},       {"active", false},
+                                 {"minimized", false}, {"minimizable", true}};
     const auto underlap = [&] {
       backend.handleEvent("windows", nlohmann::json::array({window}));
       return backend.hasVisibleLeftUnderlap("DP-3", 140, 1000, 100);
@@ -198,8 +199,9 @@ int main() {
     for (int y = 0; y < 600; ++y) {
       for (int x = 0; x < 1000; ++x) {
         int hits = 0;
-        for (const auto& r : tracks)
+        for (const auto& r : tracks) {
           hits += x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height;
+        }
         assert(hits == static_cast<int>(x < 40 || x >= 970 || y < 50 || y >= 580));
       }
     }
@@ -207,8 +209,9 @@ int main() {
     assert(leftOnly[3].width == 40 && leftOnly[3].height == 600);
     assert(leftOnly[0].height == 0 && leftOnly[1].width == 0 && leftOnly[2].height == 0);
     const auto tiny = screen_wrap::wallpaperBackingRects(10, 10, {50, 50, 50, 50});
-    for (const auto& r : tiny)
+    for (const auto& r : tiny) {
       assert(r.x >= 0 && r.y >= 0 && r.x + r.width <= 10 && r.y + r.height <= 10);
+    }
   }
   {
     constexpr int width = 1000;
@@ -247,28 +250,40 @@ int main() {
   }
   {
     BarConfig top, left;
-    top.position = "top"; top.screenWrap = true; top.thickness = 50;
-    left = top; left.position = "left"; left.thickness = 40;
+    top.position = "top";
+    top.screenWrap = true;
+    top.thickness = 50;
+    left = top;
+    left.position = "left";
+    left.thickness = 40;
     std::vector<BarConfig> bars{top, left};
     auto mark = screen_wrap::topLeftBrandingRect(bars);
     assert(mark.x == 0 && mark.y == 0 && mark.width == 60 && mark.height == 60);
-    bars[0].thickness = 100; bars[1].thickness = 80;
+    bars[0].thickness = 100;
+    bars[1].thickness = 80;
     assert(screen_wrap::topLeftBrandingRect(bars).width == 120);
-    bars[0].thickness = 25; bars[1].thickness = 20;
+    bars[0].thickness = 25;
+    bars[1].thickness = 20;
     assert(screen_wrap::topLeftBrandingRect(bars).width == 30);
-    bars[0].thickness = 50; bars[1].thickness = 40;
-    bars[0].marginEdge = 20; bars[1].marginEdge = 10;
+    bars[0].thickness = 50;
+    bars[1].thickness = 40;
+    bars[0].marginEdge = 20;
+    bars[1].marginEdge = 10;
     assert(screen_wrap::topLeftBrandingRect(bars).width == 60);
     bars[1].enabled = false;
     assert(screen_wrap::topLeftBrandingRect(bars).width == 0);
-    bars[1].enabled = true; bars[0].screenWrap = false;
+    bars[1].enabled = true;
+    bars[0].screenWrap = false;
     assert(screen_wrap::topLeftBrandingRect(bars).width == 0);
-    bars[0].screenWrap = true; bars[0].position = "bottom";
+    bars[0].screenWrap = true;
+    bars[0].position = "bottom";
     assert(screen_wrap::topLeftBrandingRect(bars).width == 0);
     ScreenFrameContour contour;
     ScreenFrameBand topBand, leftBand;
-    topBand.edge = 0; topBand.spans[0] = {-40, 100};
-    leftBand.edge = 3; leftBand.spans[0] = {-50, 100};
+    topBand.edge = 0;
+    topBand.spans[0] = {-40, 100};
+    leftBand.edge = 3;
+    leftBand.spans[0] = {-50, 100};
     contour.bands = {topBand, leftBand};
     assert(screen_wrap::hasTopLeftJoin(contour));
     contour.bands[0].spans[0] = {10, 100};
@@ -281,16 +296,25 @@ int main() {
     ScreenFrameContour frame;
     frame.width = frame.height = 1000;
     ScreenFrameBand bar;
-    bar.edge = edge; bar.depth = 50; bar.spans[1] = {200, 800};
+    bar.edge = edge;
+    bar.depth = 50;
+    bar.spans[1] = {200, 800};
     appendScreenFrameTool(frame, bar, {450, 550}, 150, 1);
     assert((bar.spans[1] == ScreenFrameSpan{}));
     assert((frame.bands[0].neckSpan == ScreenFrameSpan{200, 800}));
     frame.bands.push_back(bar);
     const auto at = [&](float u, float v) {
-      return screenFrameDistance(frame, edge == 1 ? 1000-v : edge == 3 ? v : u,
-                                 edge == 2 ? 1000-v : edge == 0 ? v : u);
+      return screenFrameDistance(
+          frame,
+          edge == 1       ? 1000 - v
+              : edge == 3 ? v
+                          : u,
+          edge == 2       ? 1000 - v
+              : edge == 0 ? v
+                          : u
+      );
     };
-    assert(at(250, 25) < 0); // label/visualiser keep their original lane backdrop
+    assert(at(250, 25) < 0);  // label/visualiser keep their original lane backdrop
     assert(at(500, 100) < 0); // small drawer grows below the lane
     assert(at(250, 100) > 0); // do not turn the entire wide lane into a large drawer
     // A drawer aligned to either outer side must not make that side bulge
@@ -301,16 +325,20 @@ int main() {
       appendScreenFrameTool(frame, bar, span, 150, 1);
       frame.bands.push_back(bar);
       const float side = span.begin == 200 ? 200.0F : 800.0F;
-      for (float v : {35.0F, 40.0F, 45.0F, 50.0F, 55.0F, 70.0F, 110.0F})
+      for (float v : {35.0F, 40.0F, 45.0F, 50.0F, 55.0F, 70.0F, 110.0F}) {
         assert(std::abs(at(side, v)) < 0.001F);
+      }
     }
   }
   {
     ScreenFrameContour frame;
-    frame.rail = 6; frame.radius = 20;
+    frame.rail = 6;
+    frame.radius = 20;
     ScreenFrameBand top, left;
-    top.edge = 0; top.depth = 50;
-    left.edge = 3; left.depth = 40;
+    top.edge = 0;
+    top.depth = 50;
+    left.edge = 3;
+    left.depth = 40;
     frame.bands = {top, left};
     const auto crop = panelSnapshotRegion({0, 0, 600, 500}, 1000, 800, frame);
     assert(crop.x == 40 && crop.y == 50 && crop.width == 560 && crop.height == 450);
@@ -325,31 +353,45 @@ int main() {
   assert((joinedPanelFrameSpan({40, 960}, 1000, 0, 50) == ScreenFrameSpan{40, 960}));
   // Expanded native tools replace their island, giving straight shared sides
   // below the curved wrap junction, without a second waist at the old bar edge.
-  for (int edge = 0; edge < 4; ++edge) for (int lane = 0; lane < 3; ++lane) for (bool wrapped : {false, true}) {
-    ScreenFrameContour frame;
-    frame.width = frame.height = 1000;
-    if (!wrapped) frame.rail = -1;
-    ScreenFrameBand bar;
-    bar.edge = edge;
-    bar.edgeAttached = wrapped;
-    bar.depth = 50;
-    bar.spans[lane] = {300, 700};
-    const int sibling = (lane + 1) % 3;
-    bar.spans[sibling] = {40, 80};
-    appendScreenFrameTool(frame, bar, {300, 700}, 500, lane);
-    assert(bar.spans[lane] == ScreenFrameSpan{});
-    assert((bar.spans[sibling] == ScreenFrameSpan{40, 80}));
-    frame.bands.push_back(bar);
-    const auto at = [&](float u, float v) {
-      return screenFrameDistance(frame,
-          edge == 1 ? 1000-v : edge == 3 ? v : u,
-          edge == 2 ? 1000-v : edge == 0 ? v : u);
-    };
-    if (wrapped) assert(at(295, 8) < 0); // concave curve still joins the wrap
-    for (float v : {35.0F, 45.0F, 50.0F, 60.0F, 100.0F, 450.0F}) {
-      assert(std::abs(at(300, v)) < 0.001F);
-      assert(std::abs(at(700, v)) < 0.001F);
-      assert(at(299, v) > 0 && at(301, v) < 0);
+  for (int edge = 0; edge < 4; ++edge) {
+    for (int lane = 0; lane < 3; ++lane) {
+      for (bool wrapped : {false, true}) {
+        ScreenFrameContour frame;
+        frame.width = frame.height = 1000;
+        if (!wrapped) {
+          frame.rail = -1;
+        }
+        ScreenFrameBand bar;
+        bar.edge = edge;
+        bar.edgeAttached = wrapped;
+        bar.depth = 50;
+        bar.spans[lane] = {300, 700};
+        const int sibling = (lane + 1) % 3;
+        bar.spans[sibling] = {40, 80};
+        appendScreenFrameTool(frame, bar, {300, 700}, 500, lane);
+        assert(bar.spans[lane] == ScreenFrameSpan{});
+        assert((bar.spans[sibling] == ScreenFrameSpan{40, 80}));
+        frame.bands.push_back(bar);
+        const auto at = [&](float u, float v) {
+          return screenFrameDistance(
+              frame,
+              edge == 1       ? 1000 - v
+                  : edge == 3 ? v
+                              : u,
+              edge == 2       ? 1000 - v
+                  : edge == 0 ? v
+                              : u
+          );
+        };
+        if (wrapped) {
+          assert(at(295, 8) < 0); // concave curve still joins the wrap
+        }
+        for (float v : {35.0F, 45.0F, 50.0F, 60.0F, 100.0F, 450.0F}) {
+          assert(std::abs(at(300, v)) < 0.001F);
+          assert(std::abs(at(700, v)) < 0.001F);
+          assert(at(299, v) > 0 && at(301, v) < 0);
+        }
+      }
     }
   }
   // Screen Wrap anchors the native panel and its shared contour to the output.
@@ -452,8 +494,9 @@ int main() {
 
   // A full-width native panel slides only into the body region. At zero reveal
   // no controls can leak into the neck, in any orientation.
-  for (auto direction : {AttachedRevealDirection::Down, AttachedRevealDirection::Up,
-                         AttachedRevealDirection::Right, AttachedRevealDirection::Left}) {
+  for (auto direction :
+       {AttachedRevealDirection::Down, AttachedRevealDirection::Up, AttachedRevealDirection::Right,
+        AttachedRevealDirection::Left}) {
     const bool side = direction == AttachedRevealDirection::Right || direction == AttachedRevealDirection::Left;
     const bool forward = direction == AttachedRevealDirection::Down || direction == AttachedRevealDirection::Right;
     const float panelW = 600, panelH = 500;
@@ -549,8 +592,14 @@ int main() {
     left.thickness = 40;
     std::vector<BarConfig> bars{top, left};
     const auto t = screen_wrap::tracks(bars, 0), l = screen_wrap::tracks(bars, 1);
-    assert(t.offset == 0 && l.offset == 0 && t.startInset == 52 && l.startInset == 62
-           && t.endInset == 18 && l.endInset == 18);
+    assert(
+        t.offset == 0
+        && l.offset == 0
+        && t.startInset == 52
+        && l.startInset == 62
+        && t.endInset == 18
+        && l.endInset == 18
+    );
     bars[0].marginEnds = 100; // saved unwrapped margins cannot cap the frame control
     bars[0].wrapJoinedCornerGap = 0;
     bars[0].wrapFreeCornerGap = 0;
@@ -560,7 +609,9 @@ int main() {
     bars[0].wrapFreeCornerGap = 12;
     for (int clearance = 0; clearance <= 7; ++clearance) {
       auto sample = bars;
-      for (auto& bar : sample) bar.wrapClearance = clearance;
+      for (auto& bar : sample) {
+        bar.wrapClearance = clearance;
+      }
       const auto reserved = screen_wrap::reservations(sample, std::array<int, 2>{50, 40});
       assert(reserved[0] == 50 + clearance && reserved[3] == 40 + clearance);
       assert(reserved[1] == 6 + clearance && reserved[2] == 6 + clearance);
@@ -616,8 +667,9 @@ int main() {
     inner.join = 24;
     inner.spans[1] = {250, 350};
     c.bands = {inner};
-    for (int x = 7; x < 95; ++x)
+    for (int x = 7; x < 95; ++x) {
       assert(screenFrameDistance(c, x, 300) < -2);
+    }
     assert(screenFrameDistance(c, 102, 300) > 0);
     for (int edge = 0; edge < 4; ++edge) {
       c.bands[0].edge = edge;
@@ -650,8 +702,9 @@ int main() {
 
   {
     const auto entries = settings::buildSettingsRegistry(config, &bar, nullptr);
-    const auto backing = std::ranges::find(entries,
-        std::vector<std::string>{"shell", "screen_wrap", "wallpaper_backing"}, &settings::SettingEntry::path);
+    const auto backing = std::ranges::find(
+        entries, std::vector<std::string>{"shell", "screen_wrap", "wallpaper_backing"}, &settings::SettingEntry::path
+    );
     assert(backing != entries.end());
     Config visibility;
     assert(!backing->visibleWhen(visibility));
@@ -672,28 +725,39 @@ int main() {
   }
   {
     const auto entries = settings::buildSettingsRegistry(config, &bar, nullptr);
-    for (const auto& entry : entries)
-      if (entry.path.size() > 2 && entry.path[0] == "shell" && entry.path[1] == "screen_wrap")
+    for (const auto& entry : entries) {
+      if (entry.path.size() > 2 && entry.path[0] == "shell" && entry.path[1] == "screen_wrap") {
         assert(entry.path[2] != "monitor");
+      }
+    }
     for (int edge = 0; edge < 4; ++edge) {
       ScreenFrameContour detached;
       detached.width = detached.height = 600;
       detached.rail = -1;
       ScreenFrameBand band;
-      band.edge = edge; band.edgeAttached = false;
-      band.outer = 20; band.depth = 70; band.radius = 12;
+      band.edge = edge;
+      band.edgeAttached = false;
+      band.outer = 20;
+      band.depth = 70;
+      band.radius = 12;
       band.spans[1] = {100, 300};
       detached.bands.push_back(band);
       const auto at = [&](float u, float v) {
-        return screenFrameDistance(detached,
-            edge == 1 ? 600-v : edge == 3 ? v : u,
-            edge == 2 ? 600-v : edge == 0 ? v : u);
+        return screenFrameDistance(
+            detached,
+            edge == 1       ? 600 - v
+                : edge == 3 ? v
+                            : u,
+            edge == 2       ? 600 - v
+                : edge == 0 ? v
+                            : u
+        );
       };
       assert(at(200, 10) > 0); // no rail or fill in the saved unwrapped edge gap
       assert(at(200, 40) < 0);
-      assert(at(400, 40) > 0); // other gaps stay transparent
+      assert(at(400, 40) > 0);       // other gaps stay transparent
       detached.bands[0].depth = 250; // native tool grows out of that island
-      assert(at(200, 70) < -2); // the former bar edge is inside the union, not an outlined seam
+      assert(at(200, 70) < -2);      // the former bar edge is inside the union, not an outlined seam
     }
   }
   // Visibility follows live base/monitor choices, not the config used to build the registry.
@@ -706,9 +770,10 @@ int main() {
         const std::string field = key == "screen_wrap" ? "enabled" : key.substr(5);
         path = perMonitor ? std::vector<std::string>{"shell", "screen_wrap", "monitor", "DP-1", field}
                           : std::vector<std::string>{"shell", "screen_wrap", field};
-      } else
+      } else {
         path = perMonitor ? std::vector<std::string>{"bar", "default", "monitor", "DP-1", key}
                           : std::vector<std::string>{"bar", "default", key};
+      }
       const auto entry = std::ranges::find(entries, path, &settings::SettingEntry::path);
       assert(entry != entries.end());
       return !entry->visibleWhen || entry->visibleWhen(config);
@@ -774,8 +839,9 @@ int main() {
     for (bool full : {false, true}) {
       for (auto size : {std::pair{3440, 1440}, std::pair{1440, 2560}, std::pair{853, 533}}) {
         auto g = screen_wrap::geometry(size.first, size.second, 6, 20, 50, edge, full);
-        if (!full)
+        if (!full) {
           screen_wrap::reserveIslandSpace(g, edge, 75);
+        }
         int area = 0;
         for (std::size_t i = 0; i < g.strips.size(); ++i) {
           const auto& a = g.strips[i];
