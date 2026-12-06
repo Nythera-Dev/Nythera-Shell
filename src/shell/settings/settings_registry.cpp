@@ -2523,6 +2523,248 @@ namespace settings {
       e.visibleWhen = [](const Config& c) { return c.shell.screenshot.pipeToCommand; };
       entries.push_back(std::move(e));
     }
+
+    const auto& recorder = cfg.shell.screenshot.recorder;
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("settings.schema.panels.placement-screen-recorder.label"),
+        tr("settings.schema.panels.placement-screen-recorder.description"),
+        {"shell", "panel", "screen_recorder_placement"},
+        asSegmented(enumSelect(kPanelPlacements, cfg.shell.panel.screenRecorderPlacement)),
+        "screen recorder attached floating bar panel position"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.video_source.label"),
+        tr("screen-recorder.video_source.description"), {"shell", "screenshot", "recorder", "video_source"},
+        enumSelect(kRecorderVideoSourceOptions, recorder.videoSource), "screen recorder video replay"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.region_indicator.label"),
+        tr("screen-recorder.region_indicator.description"), {"shell", "screenshot", "recorder", "region_indicator"},
+        ToggleSetting{recorder.regionIndicator}, "screen recorder video replay"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.directory.label"),
+        tr("screen-recorder.directory.description"), {"shell", "screenshot", "recorder", "directory"},
+        TextSetting{
+            .value = recorder.directory, .browseMode = TextSettingBrowseMode::SelectFolder, .browseFileExtensions = {}
+        },
+        "screen recorder video replay"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.filename_pattern.label"),
+        tr("screen-recorder.filename_pattern.description"), {"shell", "screenshot", "recorder", "filename_pattern"},
+        TextSetting{.value = recorder.filenamePattern, .browseFileExtensions = {}}, "screen recorder video replay"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.frame_rate.label"), {},
+        {"shell", "screenshot", "recorder", "frame_rate"},
+        sliderFor(recorder.frameRate, nythera::config::schema::kRecorderFrameRateRange, true),
+        "screen recorder video replay"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.frame_rate_mode.label"), {},
+        {"shell", "screenshot", "recorder", "frame_rate_mode"},
+        enumSelect(kRecorderFrameRateModeOptions, recorder.frameRateMode), "screen recorder video replay"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.video_codec.label"), {},
+        {"shell", "screenshot", "recorder", "video_codec"}, enumSelect(kRecorderVideoCodecOptions, recorder.videoCodec),
+        "screen recorder video replay"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.video_encoder.label"),
+        tr("screen-recorder.video_encoder.description"), {"shell", "screenshot", "recorder", "video_encoder"},
+        enumSelect(kRecorderVideoEncoderOptions, recorder.videoEncoder), "screen recorder video replay"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.video_bitrate_mode.label"), {},
+        {"shell", "screenshot", "recorder", "video_bitrate_mode"},
+        enumSelect(kRecorderVideoBitrateModeOptions, recorder.videoBitrateMode), "screen recorder video replay"
+    ));
+    {
+      auto entry = makeEntry(
+          SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.video_qp.label"),
+          tr("screen-recorder.video_qp.description"), {"shell", "screenshot", "recorder", "video_qp"},
+          sliderFor(recorder.videoQp, nythera::config::schema::kRecorderVideoQpRange, true),
+          "screen recorder video replay"
+      );
+      entry.visibleWhen = [](const Config& c) {
+        const auto& r = c.shell.screenshot.recorder;
+        return r.videoBitrateMode == RecorderVideoBitrateMode::Qp;
+      };
+      entries.push_back(std::move(entry));
+    }
+    {
+      auto entry = makeEntry(
+          SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.video_quality.label"), {},
+          {"shell", "screenshot", "recorder", "video_quality"},
+          enumSelect(kRecorderVideoQualityOptions, recorder.videoQuality), "screen recorder video replay"
+      );
+      entry.visibleWhen = [](const Config& c) {
+        const auto& r = c.shell.screenshot.recorder;
+        return r.videoBitrateMode == RecorderVideoBitrateMode::Vbr;
+      };
+      entries.push_back(std::move(entry));
+    }
+    {
+      auto entry = makeEntry(
+          SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.video_bitrate.label"),
+          tr("screen-recorder.video_bitrate.description"), {"shell", "screenshot", "recorder", "video_bitrate"},
+          TextSetting{.value = recorder.videoBitrate, .browseFileExtensions = {}}, "screen recorder video replay"
+      );
+      entry.visibleWhen = [](const Config& c) {
+        const auto& r = c.shell.screenshot.recorder;
+        return r.videoBitrateMode == RecorderVideoBitrateMode::Cbr;
+      };
+      entries.push_back(std::move(entry));
+    }
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.resolution.label"),
+        tr("screen-recorder.resolution.description"), {"shell", "screenshot", "recorder", "resolution"},
+        TextSetting{.value = recorder.resolution, .browseFileExtensions = {}}, "screen recorder video replay"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.audio_source.label"), {},
+        {"shell", "screenshot", "recorder", "audio_source"},
+        enumSelect(kRecorderAudioSourceOptions, recorder.audioSource), "screen recorder video replay"
+    ));
+    {
+      auto entry = makeEntry(
+          SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.custom_audio_sources.label"),
+          tr("screen-recorder.custom_audio_sources.description"),
+          {"shell", "screenshot", "recorder", "custom_audio_sources"},
+          TextSetting{.value = recorder.customAudioSources, .browseFileExtensions = {}}, "screen recorder video replay"
+      );
+      entry.visibleWhen = [](const Config& c) {
+        const auto& r = c.shell.screenshot.recorder;
+        return r.audioSource == RecorderAudioSource::Custom;
+      };
+      entries.push_back(std::move(entry));
+    }
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.audio_codec.label"), {},
+        {"shell", "screenshot", "recorder", "audio_codec"}, enumSelect(kRecorderAudioCodecOptions, recorder.audioCodec),
+        "screen recorder video replay"
+    ));
+    {
+      auto entry = makeEntry(
+          SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.audio_bitrate.label"),
+          tr("screen-recorder.audio_bitrate.description"), {"shell", "screenshot", "recorder", "audio_bitrate"},
+          sliderFor(recorder.audioBitrate, nythera::config::schema::kRecorderAudioBitrateRange, true),
+          "screen recorder video replay"
+      );
+      entry.visibleWhen = [](const Config& c) {
+        const auto& r = c.shell.screenshot.recorder;
+        return r.audioSource == RecorderAudioSource::DefaultOutput
+            || r.audioSource == RecorderAudioSource::DefaultInput
+            || r.audioSource == RecorderAudioSource::Both
+            || r.audioSource == RecorderAudioSource::Custom;
+      };
+      entries.push_back(std::move(entry));
+    }
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.show_cursor.label"), {},
+        {"shell", "screenshot", "recorder", "show_cursor"}, ToggleSetting{recorder.showCursor},
+        "screen recorder video replay"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.color_range.label"), {},
+        {"shell", "screenshot", "recorder", "color_range"}, enumSelect(kRecorderColorRangeOptions, recorder.colorRange),
+        "screen recorder video replay"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.copy_to_clipboard.label"), {},
+        {"shell", "screenshot", "recorder", "copy_to_clipboard"}, ToggleSetting{recorder.copyToClipboard},
+        "screen recorder video replay"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.post_save_script.label"),
+        tr("screen-recorder.post_save_script.description"), {"shell", "screenshot", "recorder", "post_save_script"},
+        TextSetting{
+            .value = recorder.postSaveScript, .browseMode = TextSettingBrowseMode::OpenFile, .browseFileExtensions = {}
+        },
+        "screen recorder video replay"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.hide_inactive.label"), {},
+        {"shell", "screenshot", "recorder", "hide_inactive"}, ToggleSetting{recorder.hideInactive},
+        "screen recorder video replay"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.glyph_unavailable.label"),
+        tr("screen-recorder.glyph_unavailable.description"), {"shell", "screenshot", "recorder", "glyph_unavailable"},
+        TextSetting{.value = recorder.glyphUnavailable, .browseFileExtensions = {}}, "screen recorder video replay"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.glyph_idle.label"), {},
+        {"shell", "screenshot", "recorder", "glyph_idle"},
+        TextSetting{.value = recorder.glyphIdle, .browseFileExtensions = {}}, "screen recorder video replay"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.glyph_pending.label"),
+        tr("screen-recorder.glyph_pending.description"), {"shell", "screenshot", "recorder", "glyph_pending"},
+        TextSetting{.value = recorder.glyphPending, .browseFileExtensions = {}}, "screen recorder video replay"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.glyph_recording.label"), {},
+        {"shell", "screenshot", "recorder", "glyph_recording"},
+        TextSetting{.value = recorder.glyphRecording, .browseFileExtensions = {}}, "screen recorder video replay"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.glyph_replaying.label"), {},
+        {"shell", "screenshot", "recorder", "glyph_replaying"},
+        TextSetting{.value = recorder.glyphReplaying, .browseFileExtensions = {}}, "screen recorder video replay"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.replay_enabled.label"), {},
+        {"shell", "screenshot", "recorder", "replay_enabled"}, ToggleSetting{recorder.replayEnabled},
+        "screen recorder video replay"
+    ));
+    {
+      auto entry = makeEntry(
+          SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.replay_duration.label"), {},
+          {"shell", "screenshot", "recorder", "replay_duration"},
+          sliderFor(recorder.replayDuration, nythera::config::schema::kRecorderReplayDurationRange, true),
+          "screen recorder video replay"
+      );
+      entry.visibleWhen = [](const Config& c) {
+        const auto& r = c.shell.screenshot.recorder;
+        return r.replayEnabled;
+      };
+      entries.push_back(std::move(entry));
+    }
+    {
+      auto entry = makeEntry(
+          SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.replay_filename_pattern.label"),
+          tr("screen-recorder.replay_filename_pattern.description"),
+          {"shell", "screenshot", "recorder", "replay_filename_pattern"},
+          TextSetting{.value = recorder.replayFilenamePattern, .browseFileExtensions = {}},
+          "screen recorder video replay"
+      );
+      entry.visibleWhen = [](const Config& c) {
+        const auto& r = c.shell.screenshot.recorder;
+        return r.replayEnabled;
+      };
+      entries.push_back(std::move(entry));
+    }
+    {
+      auto entry = makeEntry(
+          SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.replay_storage.label"), {},
+          {"shell", "screenshot", "recorder", "replay_storage"},
+          enumSelect(kRecorderReplayStorageOptions, recorder.replayStorage), "screen recorder video replay"
+      );
+      entry.visibleWhen = [](const Config& c) {
+        const auto& r = c.shell.screenshot.recorder;
+        return r.replayEnabled;
+      };
+      entries.push_back(std::move(entry));
+    }
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot, "screen-recorder", tr("screen-recorder.restore_portal.label"), {},
+        {"shell", "screenshot", "recorder", "restore_portal"}, ToggleSetting{recorder.restorePortal},
+        "screen recorder video replay", true
+    ));
+
     entries.push_back(makeEntry(
         SettingsSection::Shell, "window-switcher", tr("settings.schema.shell.window-switcher-style.label"),
         tr("settings.schema.shell.window-switcher-style.description"), {"shell", "window_switcher", "style"},

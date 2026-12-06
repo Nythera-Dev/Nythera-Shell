@@ -448,6 +448,12 @@ std::optional<LayerPopupParentContext> SettingsWindow::popupParentContextForSurf
 void SettingsWindow::open(std::string context) {
   TooltipManager::instance().forceDestroy();
 
+  m_pendingRecorderSettings = context == "screenshot/screen-recorder";
+  if (m_pendingRecorderSettings) {
+    context = "screenshot";
+    m_searchQuery.clear();
+    m_showOverriddenOnly = false;
+  }
   if (!context.empty()) {
     m_selectedSection = std::move(context);
   }
@@ -466,6 +472,9 @@ void SettingsWindow::open(std::string context) {
         focusExistingSettingsWindow(*m_platform, *m_wayland, m_surface->wlSurface());
       }
     };
+    if (m_pendingRecorderSettings) {
+      requestSceneRebuild();
+    }
     refocus();
     DeferredCall::callLater(refocus);
     return;

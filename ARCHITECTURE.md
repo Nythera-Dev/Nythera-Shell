@@ -12,6 +12,12 @@ The main loop is poll based (`MainLoop` plus the `PollSource` interface). Every 
 
 A new service implements `PollSource`, is added as an `Application` member, and is returned from `buildPollSources()`. Each application supplies its own stop predicate, poll-source provider and shutdown callback. Shell owns bar shutdown.
 
+## Screen Recording
+
+`Application` owns `ScreenRecorderService` for the Shell session. The recorder widget, Control Centre shortcut and native IPC commands share the service. It uses the existing timer and deferred-call poll sources for backend process checks and asynchronous picker results.
+
+NytheraLib defines the recorder configuration under `[shell.screenshot.recorder]`. The Shell exposes it in Screenshot settings. `gpu-screen-recorder` owns capture, encoding and the portal session. `slurp` selects the region, and the Shell draws a click-through indicator using its native layer surfaces.
+
 ## UI Phases
 
 Each surface runs explicit phases per frame:

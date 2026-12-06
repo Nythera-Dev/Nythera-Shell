@@ -16,6 +16,7 @@ class PowerProfilesService;
 class WeatherService;
 class HttpClient;
 class ClipboardService;
+class ScreenRecorderService;
 
 namespace nythera::theme {
   class ThemeService;
@@ -44,4 +45,5 @@ struct ShortcutServices {
   FileWatcher* fileWatcher = nullptr;
   HttpClient* httpClient = nullptr;
   ClipboardService* clipboard = nullptr;
+  ScreenRecorderService* screenRecorder = nullptr;
 };

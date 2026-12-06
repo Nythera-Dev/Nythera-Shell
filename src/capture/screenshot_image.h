@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <utility>
 
 namespace capture {
 
@@ -19,8 +20,16 @@ namespace capture {
 
     bool canToggleCursor() const noexcept { return cursorStatus == CursorToggleStatus::Available; }
 
-    const ScreencopyImage& imageForCursor(bool visible) const noexcept {
-      return canToggleCursor() && alternative && visible != cursorVisible ? *alternative : image;
+    const ScreencopyImage& imageForCursor(bool visible) const& noexcept {
+      return useAlternative(visible) ? *alternative : image;
+    }
+    ScreencopyImage imageForCursor(bool visible) && noexcept {
+      return useAlternative(visible) ? std::move(*alternative) : std::move(image);
+    }
+
+  private:
+    bool useAlternative(bool visible) const noexcept {
+      return canToggleCursor() && alternative && visible != cursorVisible;
     }
   };
 

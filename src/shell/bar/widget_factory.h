@@ -24,6 +24,7 @@ class EasyEffectsService;
 class ExternalIpService;
 class RenderContext;
 class ScreenshotService;
+class ScreenRecorderService;
 class INetworkService;
 class PipeWireService;
 class PipeWireSpectrum;
@@ -79,6 +80,7 @@ private:
   ClipboardService* m_clipboard;
   FileWatcher* m_fileWatcher;
   ScreenshotService* m_screenshots;
+  ScreenRecorderService* m_screenRecorder;
   RenderContext* m_renderContext = nullptr;
   scripting::ScriptApiContext* m_scriptApi = nullptr;
 };

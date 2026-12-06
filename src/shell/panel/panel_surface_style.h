@@ -16,6 +16,12 @@ namespace shell::panel_surface {
   // so a surface sized to the bleed alone clips its own outermost falloff row.
   inline constexpr std::int32_t kShadowSafetyPadding = 2;
 
+  constexpr std::int32_t
+  clampPanelOffset(float desired, std::int32_t panelSize, std::int32_t outputSize, std::int32_t padding) noexcept {
+    const auto end = std::max(padding, outputSize - panelSize - padding);
+    return static_cast<std::int32_t>(std::clamp(desired, static_cast<float>(padding), static_cast<float>(end)));
+  }
+
   inline shell::surface_shadow::Bleed bleed(bool hasDecoration, const ShellConfig::ShadowConfig& shadow) noexcept {
     auto out = shell::surface_shadow::bleed(hasDecoration, shadow);
     if (shell::surface_shadow::enabled(hasDecoration, shadow)) {

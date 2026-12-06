@@ -1862,7 +1862,7 @@ void ScreenshotService::beginImageAnnotation(
   ensureAnnotationOverlay();
   if (m_annotationOverlay == nullptr) {
     kLog.warn("annotate requested but no render context is available; delivering unannotated");
-    finishDelivery(std::move(image.image), options, std::move(destPath));
+    finishDelivery(std::move(image).imageForCursor(options.showCursor), options, std::move(destPath));
     return;
   }
   m_pendingDelivery = PendingDelivery{.options = options, .destPath = std::move(destPath)};
@@ -2285,7 +2285,7 @@ void ScreenshotService::deliverCaptureResult(
     beginImageAnnotation(std::move(image), options, std::move(destPath));
     return;
   }
-  finishDelivery(std::move(image.image), options, std::move(destPath));
+  finishDelivery(std::move(image).imageForCursor(options.showCursor), options, std::move(destPath));
 }
 
 // The backdrop comes only from the Image-mode editor, which previews and edits it.

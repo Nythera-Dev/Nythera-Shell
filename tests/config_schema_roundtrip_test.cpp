@@ -570,6 +570,7 @@ location = "https://example.invalid/bad"
     c.shell.panel.floatingLayer = "top";
     c.shell.panel.launcherPlacement = PanelPlacement::Floating;
     c.shell.panel.workspaceMapPlacement = PanelPlacement::Floating;
+    c.shell.panel.screenRecorderPlacement = PanelPlacement::Attached;
     c.shell.panel.workspaceMapPosition = "bottom_right";
     c.shell.panel.openNearClickWorkspaceMap = false;
     c.shell.launcher.layout = ShellConfig::LauncherLayout::Simple;
@@ -1372,6 +1373,7 @@ widget_spacing = 8
 
   const Config probe = makeProbe();
   const toml::table serialized = config_export::serialize(probe);
+  TEST_CHECK(serialized["shell"]["panel"]["screen_recorder_placement"].value<std::string_view>() == "attached");
 
   {
     Config pluginMapProbe;

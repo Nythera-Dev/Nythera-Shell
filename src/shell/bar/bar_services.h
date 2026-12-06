@@ -22,6 +22,7 @@ class PipeWireSpectrum;
 class PowerProfilesService;
 class RenderContext;
 class ScreenshotService;
+class ScreenRecorderService;
 class SystemMonitorService;
 class TrayService;
 class UPowerService;
@@ -65,6 +66,7 @@ struct BarServices {
   ClipboardService* clipboard = nullptr;
   FileWatcher* fileWatcher = nullptr;
   ScreenshotService* screenshots = nullptr;
+  ScreenRecorderService* screenRecorder = nullptr;
   Wallpaper* wallpaper = nullptr;
   scripting::ScriptApiContext* scriptApi = nullptr;
 };

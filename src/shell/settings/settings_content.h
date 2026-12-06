@@ -44,6 +44,7 @@ namespace settings {
     float scale = 1.0F;
     std::string_view searchQuery;
     std::string_view selectedSection;
+    std::string_view targetGroup;
     const BarConfig* selectedBar = nullptr;
     std::string_view selectedMonitorOverride;
     bool showAdvanced = false;

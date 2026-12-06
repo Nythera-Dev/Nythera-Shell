@@ -75,6 +75,7 @@ struct ControlCenterServices {
   ClipboardService* clipboard = nullptr;
   AccountsService* accounts = nullptr;
   ThumbnailService* thumbnails = nullptr;
+  ScreenRecorderService* screenRecorder = nullptr;
 
   ShortcutServices shortcutServices() const {
     return {
@@ -96,6 +97,7 @@ struct ControlCenterServices {
         .fileWatcher = fileWatcher,
         .httpClient = httpClient,
         .clipboard = clipboard,
+        .screenRecorder = screenRecorder,
     };
   }
 };

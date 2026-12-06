@@ -1848,6 +1848,7 @@ bool Bar::initialize(const BarServices& services) {
   m_clipboard = services.clipboard;
   m_fileWatcher = services.fileWatcher;
   m_screenshots = services.screenshots;
+  m_screenRecorder = services.screenRecorder;
   m_wallpaper = services.wallpaper;
   m_scriptApi = services.scriptApi;
 
@@ -1910,6 +1911,7 @@ BarServices Bar::services() const {
       .clipboard = m_clipboard,
       .fileWatcher = m_fileWatcher,
       .screenshots = m_screenshots,
+      .screenRecorder = m_screenRecorder,
       .wallpaper = m_wallpaper,
       .scriptApi = m_scriptApi,
   };

@@ -1,6 +1,7 @@
 #include "app/main_loop.h"
 #include "application.h"
 #include "application_internal.h"
+#include "capture/screen_recorder_panel.h"
 #include "compositors/compositor_detect.h"
 #include "config/application_paths.h"
 #include "config/config_types.h"
@@ -687,6 +688,9 @@ void Application::initPanelManagerAndPanels() {
   m_panelManager.registerPanel("clipboard", std::move(clipboardPanel));
   syncClipboardService();
   m_panelManager.registerPanel("session", std::make_unique<SessionPanel>(&m_configService, m_sessionActionRunner));
+  m_panelManager.registerPanel(
+      "screen-recorder", std::make_unique<ScreenRecorderPanel>(m_screenRecorderService, m_configService)
+  );
   m_panelManager.registerPanel("test", std::make_unique<TestPanel>());
   m_panelManager.registerPanel("window-inspector", std::make_unique<WindowInspectorPanel>(m_compositorPlatform));
   m_workspaceMapWindow = std::make_unique<WorkspaceMapWindow>(m_compositorPlatform, m_configService, m_renderContext);
@@ -735,6 +739,7 @@ void Application::initPanelManagerAndPanels() {
       .clipboard = &m_clipboardService,
       .accounts = m_accountsService.get(),
       .thumbnails = &m_thumbnailService,
+      .screenRecorder = &m_screenRecorderService,
   });
   ControlCenterPanel* controlCenterPanelPtr = controlCenterPanel.get();
   m_panelManager.registerPanel("control-center", std::move(controlCenterPanel));
@@ -926,6 +931,13 @@ void Application::initNotificationAndOsd() {
     });
   }
   m_idleGraceOverlay.initialize(m_wayland, &m_renderContext);
+  m_screenRecorderService.initialize(m_wayland, m_renderContext, [this] {
+    m_bar.requestLayout();
+    if (m_panelManager.isOpenPanel("control-center") || m_panelManager.isOpenPanel("screen-recorder")) {
+      m_panelManager.refresh();
+    }
+  });
+  m_configService.addReloadCallback([this] { m_screenRecorderService.onConfigChanged(); });
   m_pluginIdleWatches.initialize(m_wayland);
   m_wayland.extension<ShellGlobals>().setIdleCapabilitiesReadyCallback([this] {
     m_idleManager.reload(m_configService.config().idle);
@@ -1057,6 +1069,7 @@ void Application::initBarDockAndLayout() {
       .clipboard = &m_clipboardService,
       .fileWatcher = &m_fileWatcher,
       .screenshots = &m_screenshotService,
+      .screenRecorder = &m_screenRecorderService,
       .wallpaper = &m_wallpaper,
       .scriptApi = &m_scriptApi,
   });

@@ -931,6 +931,7 @@ settings::SettingsContentContext SettingsWindow::makeContentContext(
       .scale = uiScale(),
       .searchQuery = m_searchQuery,
       .selectedSection = m_selectedSection,
+      .targetGroup = m_pendingRecorderSettings ? "screen-recorder" : "",
       .selectedBar = selectedBar,
       .selectedMonitorOverride = m_selectedSection == "bar" && selectedMonitorOverride != nullptr
           ? std::string_view(selectedMonitorOverride->match)
@@ -955,7 +956,14 @@ settings::SettingsContentContext SettingsWindow::makeContentContext(
       .requestRebuild = requestRebuild,
       .requestContentRebuild = requestContent,
       .resetContentScroll = [this] { m_contentScrollState.offset = 0.0F; },
-      .setScrollTarget = [this](Node* target) { m_pendingContentScrollTarget = target; },
+      .setScrollTarget =
+          [this](Node* target) {
+            m_pendingContentScrollTarget = target;
+            if (m_pendingRecorderSettings) {
+              m_pendingRecorderSettings = false;
+              m_scrollToPendingContentTarget = true;
+            }
+          },
       .scrollContentToTop =
           [this](const Node& target) {
             if (m_contentScrollView != nullptr) {

@@ -902,6 +902,7 @@ void Application::reconcileOutputSurfaces() {
   m_idleInhibitor.onOutputChange();
   m_overviewLauncherCapture.onOutputChange();
   m_screenshotService.onOutputChange();
+  m_screenRecorderService.onOutputChange();
   m_notificationToast.onOutputChange();
   m_osdOverlay.onOutputChange();
   m_windowSwitcher.onOutputChange();

@@ -353,6 +353,7 @@ namespace {
         || panelId == "control-center"
         || panelId == "launcher"
         || panelId == "session"
+        || panelId == "screen-recorder"
         || panelId == "setup-wizard"
         || panelId == "wallpaper";
   }
@@ -406,7 +407,7 @@ namespace {
   }
 
   bool openNearClickEnabled(const Panel* panel, std::string_view panelId, const ConfigService* configService) {
-    if (panelId.contains(':')) {
+    if (panelId.contains(':') || (panel != nullptr && panel->panelOpenNearClick())) {
       if (panel == nullptr) {
         return false;
       }
@@ -752,11 +753,7 @@ void PanelManager::openPanel(const std::string& panelId, PanelOpenRequest reques
   m_islandOutputWidth = outputWidth;
   m_islandOutputHeight = outputHeight;
 
-  const auto clampMargin = [](float desired, std::int32_t panelSize, std::int32_t outputSize,
-                              std::int32_t padding) -> std::int32_t {
-    const std::int32_t maxValue = std::max(padding, outputSize - panelSize - padding);
-    return static_cast<std::int32_t>(std::clamp(desired, static_cast<float>(padding), static_cast<float>(maxValue)));
-  };
+  using shell::panel_surface::clampPanelOffset;
 
   const PanelPlacement activePlacement =
       request.fromDynamicIsland ? PanelPlacement::Attached : m_activePanel->panelPlacement();
@@ -789,6 +786,11 @@ void PanelManager::openPanel(const std::string& panelId, PanelOpenRequest reques
   const bool useFloatingAnchor = !useCenterScreenLayout
       && request.hasAnchorPosition
       && openNearClickEnabled(m_activePanel, m_activePanelId, m_config);
+  const auto crossAxisReservation = [&] {
+    return otherBarsReservedOnEdge(
+        m_config, m_platform, request.output, isLeft || isRight ? "top" : "left", barConfig.name
+    );
+  };
   if (!request.fromDynamicIsland
       && activePlacement == PanelPlacement::Attached
       && !useCenterScreenLayout
@@ -847,11 +849,11 @@ void PanelManager::openPanel(const std::string& panelId, PanelOpenRequest reques
       && multipleBarsOnEdge
       && barConfig.reserveSpace
       && barConfig.thickness > 0;
-  const auto marginLeftFromAnchor = clampMargin(
+  const auto marginLeftFromAnchor = clampPanelOffset(
       request.anchorX - static_cast<float>(panelWidth) * 0.5F, static_cast<std::int32_t>(panelWidth), outputWidth,
       screenPadding
   );
-  const auto marginTopFromAnchor = clampMargin(
+  const auto marginTopFromAnchor = clampPanelOffset(
       request.anchorY - static_cast<float>(panelHeight) * 0.5F, static_cast<std::int32_t>(panelHeight), outputHeight,
       screenPadding
   );
@@ -864,11 +866,11 @@ void PanelManager::openPanel(const std::string& panelId, PanelOpenRequest reques
   if (!useCenterScreenLayout) {
     const std::int32_t barWidth = std::max(0, barRect.right - barRect.left);
     const std::int32_t barHeight = std::max(0, barRect.bottom - barRect.top);
-    const auto centeredAlongBarX = clampMargin(
+    const auto centeredAlongBarX = clampPanelOffset(
         static_cast<float>(barRect.left) + (static_cast<float>(barWidth) - static_cast<float>(panelWidth)) * 0.5F,
         static_cast<std::int32_t>(panelWidth), outputWidth, screenPadding
     );
-    const auto centeredAlongBarY = clampMargin(
+    const auto centeredAlongBarY = clampPanelOffset(
         static_cast<float>(barRect.top) + (static_cast<float>(barHeight) - static_cast<float>(panelHeight)) * 0.5F,
         static_cast<std::int32_t>(panelHeight), outputHeight, screenPadding
     );
@@ -902,25 +904,25 @@ void PanelManager::openPanel(const std::string& panelId, PanelOpenRequest reques
     } else {
       standaloneAnchor = LayerShellAnchor::Top | LayerShellAnchor::Left;
       if (isLeft) {
-        standaloneMarginLeft = clampMargin(
+        standaloneMarginLeft = clampPanelOffset(
             static_cast<float>(barRect.right + panelGap), static_cast<std::int32_t>(panelWidth), outputWidth,
             screenPadding
         );
         standaloneMarginTop = useFloatingAnchor ? marginTopFromAnchor : centeredAlongBarY;
       } else if (isRight) {
-        standaloneMarginLeft = clampMargin(
+        standaloneMarginLeft = clampPanelOffset(
             static_cast<float>(barRect.left - static_cast<std::int32_t>(panelWidth) - panelGap),
             static_cast<std::int32_t>(panelWidth), outputWidth, screenPadding
         );
         standaloneMarginTop = useFloatingAnchor ? marginTopFromAnchor : centeredAlongBarY;
       } else if (isBottom) {
-        standaloneMarginTop = clampMargin(
+        standaloneMarginTop = clampPanelOffset(
             static_cast<float>(barRect.top - static_cast<std::int32_t>(panelHeight) - panelGap),
             static_cast<std::int32_t>(panelHeight), outputHeight, screenPadding
         );
         standaloneMarginLeft = useFloatingAnchor ? marginLeftFromAnchor : centeredAlongBarX;
       } else {
-        standaloneMarginTop = clampMargin(
+        standaloneMarginTop = clampPanelOffset(
             static_cast<float>(barRect.bottom + panelGap), static_cast<std::int32_t>(panelHeight), outputHeight,
             screenPadding
         );
@@ -991,6 +993,12 @@ void PanelManager::openPanel(const std::string& panelId, PanelOpenRequest reques
     } else {
       standaloneMarginTop -= barReserved;
     }
+  }
+  // Click anchors are output-local. Layer-shell adds the start-edge reservation
+  // to the cross-axis margin, so subtract it to preserve the clamped position.
+  if (useFloatingAnchor && !useScreenPosition) {
+    auto& crossMargin = isLeft || isRight ? standaloneMarginTop : standaloneMarginLeft;
+    crossMargin = attached_panel::crossAxisLayerMargin(crossMargin, 0, crossAxisReservation());
   }
 
   // A filled axis dual-anchors the surface with a requested size of 0: the
@@ -1239,7 +1247,10 @@ void PanelManager::openPanel(const std::string& panelId, PanelOpenRequest reques
       const auto centeredY = barTop + (barBottom - barTop - static_cast<std::int32_t>(panelHeight)) / 2;
       const auto desiredY =
           static_cast<std::int32_t>(std::lround(request.anchorY - static_cast<float>(panelHeight) * 0.5F));
-      visualY = alongBar(minY, maxY, centeredY, desiredY);
+      visualY = clampPanelOffset(
+          static_cast<float>(alongBar(minY, maxY, centeredY, desiredY)), static_cast<std::int32_t>(panelHeight),
+          outputHeight, 0
+      );
       visualX = barIsLeft ? barRight - panelOverlap : barLeft - static_cast<std::int32_t>(panelWidth) + panelOverlap;
     } else {
       const auto minX = barLeft + totalStartInset;
@@ -1247,7 +1258,10 @@ void PanelManager::openPanel(const std::string& panelId, PanelOpenRequest reques
       const auto centeredX = barLeft + (barRight - barLeft - static_cast<std::int32_t>(panelWidth)) / 2;
       const auto desiredX =
           static_cast<std::int32_t>(std::lround(request.anchorX - static_cast<float>(panelWidth) * 0.5F));
-      visualX = alongBar(minX, maxX, centeredX, desiredX);
+      visualX = clampPanelOffset(
+          static_cast<float>(alongBar(minX, maxX, centeredX, desiredX)), static_cast<std::int32_t>(panelWidth),
+          outputWidth, 0
+      );
       visualY = barIsBottom ? barTop - static_cast<std::int32_t>(panelHeight) + panelOverlap : barBottom - panelOverlap;
     }
 
@@ -1390,8 +1404,7 @@ void PanelManager::openPanel(const std::string& panelId, PanelOpenRequest reques
     const std::int32_t exclusiveZone = barConfig.screenWrap ? -1 : 0;
     auto& crossMargin = barIsVertical ? attachedMarginTop : attachedMarginLeft;
     crossMargin = attached_panel::crossAxisLayerMargin(
-        crossMargin, exclusiveZone,
-        otherBarsReservedOnEdge(m_config, m_platform, request.output, barIsVertical ? "top" : "left", barConfig.name)
+        crossMargin, exclusiveZone, exclusiveZone == 0 ? crossAxisReservation() : 0
     );
 
     auto attachedConfig = LayerSurfaceConfig{

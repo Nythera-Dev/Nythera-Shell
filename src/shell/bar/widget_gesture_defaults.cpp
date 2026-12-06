@@ -97,7 +97,7 @@ namespace nythera::bar {
     };
     constexpr std::array<GestureBinding, 1> kWeather{{{Gesture::Left, "panel-toggle control-center weather"}}};
 
-    constexpr std::array<TypeDefaults, 24> kTypeDefaults{{
+    constexpr std::array<TypeDefaults, 25> kTypeDefaults{{
         {"battery", kBattery},
         {"bluetooth", kBluetooth},
         {"brightness", kBrightness},
@@ -113,6 +113,7 @@ namespace nythera::bar {
         {"nightlight", kNightlight},
         {"notifications", kNotification},
         {"power_profile", kPowerProfile},
+        {"screen_recorder", {}},
         {"screenshot", kScreenshot},
         {"session", kSession},
         {"settings", kSettings},
@@ -129,7 +130,7 @@ namespace nythera::bar {
       GestureMask gestures;
     };
 
-    const std::array<TypeReserved, 4> kTypeReserved{{
+    const std::array<TypeReserved, 5> kTypeReserved{{
         // Left activates an individual workspace.
         {"workspaces", GestureMask{Gesture::Left}},
         // Left activates a task, middle closes it.
@@ -138,6 +139,7 @@ namespace nythera::bar {
         {"tray", GestureMask{Gesture::Left, Gesture::Right}},
         // Right opens the capture menu, a popup anchored to this widget.
         {"screenshot", GestureMask{Gesture::Right}},
+        {"screen_recorder", GestureMask{Gesture::Right}},
     }};
 
     constexpr Logger kLog("bar.actions");

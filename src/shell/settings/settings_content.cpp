@@ -46,6 +46,14 @@ namespace settings {
       return path.size() == 2 && path[0] == "dock" && path[1] == "launcher_icon";
     }
 
+    bool isScreenRecorderGlyphPath(const std::vector<std::string>& path) {
+      return path.size() == 4
+          && path[0] == "shell"
+          && path[1] == "screenshot"
+          && path[2] == "recorder"
+          && path[3].starts_with("glyph_");
+    }
+
     void addIdleLiveStatusPanel(Flex& section, SettingsContentContext& ctx, float scale) {
       Label* linePtr = nullptr;
       auto line = ui::label({
@@ -1106,7 +1114,7 @@ namespace settings {
             } else if constexpr (std::is_same_v<T, RangeSliderSetting>) {
               return makeRangeSlider(control, entry.path);
             } else if constexpr (std::is_same_v<T, TextSetting>) {
-              if (isDockLauncherIconPath(entry.path)) {
+              if (isDockLauncherIconPath(entry.path) || isScreenRecorderGlyphPath(entry.path)) {
                 return makeGlyphText(control, entry.path);
               }
               if (control.browseMode != TextSettingBrowseMode::None) {
@@ -1270,6 +1278,9 @@ namespace settings {
           pageIt->second.insert(pageGroupKeys.front());
         }
       }
+      if (!ctx.targetGroup.empty()) {
+        pageIt->second.emplace(ctx.targetGroup);
+      }
       expandedGroups = &pageIt->second;
     }
 
@@ -1354,6 +1365,9 @@ namespace settings {
           } else {
             addGroupLabel(*activeSection, groupLabel(entry.group), isFirstGroup);
             activeGroupBody = activeSection;
+          }
+          if (!ctx.targetGroup.empty() && entry.group == ctx.targetGroup && ctx.setScrollTarget) {
+            ctx.setScrollTarget(activeGroupBody);
           }
           if (entry.section == SettingsSection::Power && entry.group == "idle") {
             addIdleLiveStatusPanel(*activeGroupBody, ctx, scale);

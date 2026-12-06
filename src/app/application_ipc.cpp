@@ -750,6 +750,7 @@ void Application::initIpc() {
         }
     );
   }
+  m_screenRecorderService.registerIpc(m_ipcService);
   m_screenshotService.registerIpc(m_ipcService, m_configService);
   m_windowSwitcher.registerIpc(m_ipcService);
   for (const nythera::cli::Command& command : nythera::cli::kMsgCmd.subcommands) {

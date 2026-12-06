@@ -38,6 +38,7 @@ class ClipboardService;
 class EasyEffectsService;
 class ExternalIpService;
 class ScreenshotService;
+class ScreenRecorderService;
 class INetworkService;
 class NotificationManager;
 class PipeWireService;
@@ -213,6 +214,7 @@ private:
   LockKeysService* m_lockKeys = nullptr;
   ClipboardService* m_clipboard = nullptr;
   ScreenshotService* m_screenshots = nullptr;
+  ScreenRecorderService* m_screenRecorder = nullptr;
   Wallpaper* m_wallpaper = nullptr;
   FileWatcher* m_fileWatcher = nullptr;
   scripting::ScriptApiContext* m_scriptApi = nullptr;

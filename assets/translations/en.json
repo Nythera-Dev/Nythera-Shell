@@ -1,4 +1,174 @@
 {
+  "screen-recorder": {
+    "video_source": {
+      "description": "GPU Screen Recorder capture mode; Focused records Noctalia's focused monitor",
+      "label": "Video Source",
+      "focused": "Focused",
+      "portal": "Portal",
+      "region": "Region"
+    },
+    "quick": {
+      "open-settings": "Open Screen Recorder settings",
+      "save-replay": "Save Replay",
+      "start-replay": "Start Replay",
+      "stop-replay": "Stop Replay"
+    },
+    "region_indicator": {
+      "description": "Dims everything outside the picked region while a region recording or replay buffer runs",
+      "label": "Show Region Indicator"
+    },
+    "directory": {
+      "description": "Defaults to ~/Videos/Recordings when empty",
+      "label": "Output Directory"
+    },
+    "filename_pattern": {
+      "description": "Date-format pattern without extension; use %s for Unix timestamp",
+      "label": "Filename Pattern"
+    },
+    "frame_rate": {
+      "label": "Frame Rate"
+    },
+    "frame_rate_mode": {
+      "label": "Frame Rate Mode",
+      "cfr": "Constant (CFR)",
+      "vfr": "Variable (VFR)"
+    },
+    "video_codec": {
+      "label": "Video Codec",
+      "av1": "AV1",
+      "h264": "H.264",
+      "hevc": "HEVC",
+      "vp8": "VP8",
+      "vp9": "VP9"
+    },
+    "video_encoder": {
+      "description": "CPU encoding only supports H264, GPU is hardware-accelerated",
+      "label": "Video Encoder",
+      "cpu": "CPU",
+      "gpu": "GPU"
+    },
+    "video_bitrate_mode": {
+      "label": "Bitrate Mode",
+      "cbr": "Constant Bitrate (CBR)",
+      "qp": "Constant Quality (QP)",
+      "vbr": "Variable Bitrate (VBR)"
+    },
+    "video_qp": {
+      "description": "Lower values produce higher quality and larger files",
+      "label": "Video Quality (QP)"
+    },
+    "video_quality": {
+      "label": "Video Quality",
+      "high": "High",
+      "medium": "Medium",
+      "ultra": "Ultra",
+      "very_high": "Very High"
+    },
+    "video_bitrate": {
+      "description": "Positive integer bitrate in kbps used for CBR mode",
+      "label": "Video Bitrate (kbps)"
+    },
+    "resolution": {
+      "description": "\"original\" or WIDTHxHEIGHT, e.g. 1920x1080",
+      "label": "Resolution"
+    },
+    "audio_source": {
+      "label": "Audio Source",
+      "both": "Output + Microphone",
+      "custom": "Custom",
+      "default_input": "Microphone",
+      "default_output": "System Output",
+      "none": "No Audio"
+    },
+    "custom_audio_sources": {
+      "description": "Comma-separated gpu-screen-recorder audio sources.",
+      "label": "Custom Audio Sources"
+    },
+    "audio_codec": {
+      "label": "Audio Codec",
+      "aac": "AAC",
+      "flac": "FLAC",
+      "opus": "Opus"
+    },
+    "audio_bitrate": {
+      "description": "0 = automatic (128 for Opus/FLAC, 160 for AAC); lower it for smaller files",
+      "label": "Audio Bitrate (kbps)"
+    },
+    "show_cursor": {
+      "label": "Show Cursor"
+    },
+    "color_range": {
+      "label": "Color Range",
+      "full": "Full",
+      "limited": "Limited"
+    },
+    "copy_to_clipboard": {
+      "label": "Copy Path to Clipboard"
+    },
+    "post_save_script": {
+      "description": "Script to run after a recording or replay is saved.",
+      "label": "Post-save Script"
+    },
+    "hide_inactive": {
+      "label": "Hide Widget When Idle"
+    },
+    "glyph_unavailable": {
+      "description": "Shown when gpu-screen-recorder is not installed.",
+      "label": "Glyph: Unavailable"
+    },
+    "glyph_idle": {
+      "label": "Glyph: Idle"
+    },
+    "glyph_pending": {
+      "description": "Shown while a recording or replay buffer is starting.",
+      "label": "Glyph: Starting"
+    },
+    "glyph_recording": {
+      "label": "Glyph: Recording"
+    },
+    "glyph_replaying": {
+      "label": "Glyph: Replay Buffer"
+    },
+    "replay_enabled": {
+      "label": "Enable Replay Buffer"
+    },
+    "replay_duration": {
+      "label": "Replay Seconds"
+    },
+    "replay_filename_pattern": {
+      "description": "Date-format pattern for saved replays without extension; use %s for Unix timestamp",
+      "label": "Replay Filename Pattern"
+    },
+    "replay_storage": {
+      "label": "Replay Storage",
+      "disk": "Disk",
+      "ram": "RAM"
+    },
+    "restore_portal": {
+      "label": "Restore Portal Session"
+    },
+    "notify": {
+      "action-open": "Open",
+      "action-show-in-folder": "Show in folder",
+      "launch-failed": "Could not launch gpu-screen-recorder",
+      "no-monitor": "Could not detect focused monitor",
+      "portal-not-running": "xdg-desktop-portal is not running",
+      "recording-failed": "Recording failed",
+      "recording-saved": "Recording saved",
+      "recording-stopped-early": "gpu-screen-recorder exited without saving. Check the Noctalia log for details.",
+      "region-picker-missing": "Install slurp to capture a region",
+      "replay-active": "Replay buffer active",
+      "replay-failed": "Replay failed",
+      "replay-saved": "Replay saved",
+      "replay-stopped": "Replay buffer stopped"
+    },
+    "shortcut": {
+      "record-screen": "Record Screen",
+      "recording": "Recording",
+      "replay-buffer": "Replay Buffer"
+    },
+    "title": "Screen Recorder"
+  },
   "auth": {
     "fingerprint": {
       "disconnected": "Fingerprint reader disconnected",
@@ -1536,6 +1706,7 @@
         "screenshot": "Screenshot",
         "screenshot-annotation": "Annotation",
         "screenshot-capture": "Capture",
+        "screen-recorder": "Screen Recorder",
         "screenshot-output": "Output",
         "security": "Security",
         "session-panel": "Session Panel",
@@ -3052,6 +3223,10 @@
           "description": "Choose whether the polkit prompt attaches to the bar or floats at a chosen screen position",
           "label": "Placement"
         },
+        "placement-screen-recorder": {
+          "description": "Choose whether the Screen Recorder quick panel attaches to the bar or opens beside it as a floating panel",
+          "label": "Placement"
+        },
         "placement-session": {
           "description": "Choose whether the session panel attaches to the bar or floats at a chosen screen position",
           "label": "Placement"
@@ -4392,6 +4567,38 @@
           "restart": {
             "description": "Restart the running Nythera process",
             "label": "Restart Nythera"
+          },
+          "screen-recorder-start": {
+            "description": "Start a screen recording using the configured or requested capture source",
+            "label": "Start recording"
+          },
+          "screen-recorder-stop": {
+            "description": "Stop an active or pending screen recording",
+            "label": "Stop recording"
+          },
+          "screen-recorder-toggle": {
+            "description": "Start recording or stop the active or pending capture",
+            "label": "Toggle screen recorder"
+          },
+          "screen-recorder-replay-start": {
+            "description": "Start the replay buffer using the configured or requested capture source",
+            "label": "Start replay buffer"
+          },
+          "screen-recorder-replay-stop": {
+            "description": "Stop the active or pending replay buffer",
+            "label": "Stop replay buffer"
+          },
+          "screen-recorder-replay-toggle": {
+            "description": "Start or stop the replay buffer",
+            "label": "Toggle replay buffer"
+          },
+          "screen-recorder-replay-save": {
+            "description": "Save the most recent buffered footage",
+            "label": "Save replay"
+          },
+          "screen-recorder-save-replay": {
+            "description": "Save the most recent buffered footage",
+            "label": "Save replay (alias)"
           },
           "screenshot-annotate": {
             "description": "Freeze the screen and annotate it, then copy or save",

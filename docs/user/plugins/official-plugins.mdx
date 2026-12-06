@@ -40,28 +40,7 @@ A reference plugin that exercises every entry kind: a bar **widget**, a headless
 
 ## Screen Recorder {#screen_recorder}
 
-<PluginMeta icon="video" id="nythera/screen_recorder" />
-
-Screen recording and a replay buffer via [`gpu-screen-recorder`](https://git.dec05eba.com/gpu-screen-recorder/) (must be installed, natively or as the Flatpak). The recording logic lives in a headless **service** that runs for the whole session, so it works with **no bar widget placed** - the widget and control-center shortcut are thin clients. Options (codec, quality, output folder, replay buffer, …) are plugin-level settings, edited under **Settings → Plugins**.
-
-The service is a singleton, so address it with **`all`**:
-
-| Command                                                                            | Effect                         |
-| ---------------------------------------------------------------------------------- | ------------------------------ |
-| <IpcCommand command="plugin nythera/screen_recorder:service all start" />         | start recording                |
-| <IpcCommand command="plugin nythera/screen_recorder:service all stop" />          | stop recording                 |
-| <IpcCommand command="plugin nythera/screen_recorder:service all toggle" />        | start/stop recording           |
-| <IpcCommand command="plugin nythera/screen_recorder:service all replay-start" />  | start the replay buffer        |
-| <IpcCommand command="plugin nythera/screen_recorder:service all replay-stop" />   | stop the replay buffer         |
-| <IpcCommand command="plugin nythera/screen_recorder:service all replay-toggle" /> | start/stop the replay buffer   |
-| <IpcCommand command="plugin nythera/screen_recorder:service all replay-save" />   | save the last buffered seconds |
-
-`start` and `replay-start` take an optional payload - `focused`, `portal`, or `region` - that overrides the `video_source` setting for that capture (any other value falls back to the configured source). The target (`all`) and the capture source are separate fields:
-
-| Command                                                                                  | Effect                                 |
-| ---------------------------------------------------------------------------------------- | -------------------------------------- |
-| <IpcCommand command="plugin nythera/screen_recorder:service all start focused" />       | record the focused output              |
-| <IpcCommand command="plugin nythera/screen_recorder:service all replay-start region" /> | start the replay buffer in region mode |
+Screen Recorder is built into Nythera. See [Screen recording and replay](/nythera/desktop/screenshots/#screen-recording-and-replay) for settings, controls and commands.
 
 ---
 

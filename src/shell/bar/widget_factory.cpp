@@ -47,6 +47,7 @@
 #include "shell/bar/widgets/power_profile_widget.h"
 #include "shell/bar/widgets/privacy_widget.h"
 #include "shell/bar/widgets/privacy_widget_definition.h"
+#include "shell/bar/widgets/screen_recorder_widget.h"
 #include "shell/bar/widgets/screenshot_widget.h"
 #include "shell/bar/widgets/screenshot_widget_definition.h"
 #include "shell/bar/widgets/session_widget.h"
@@ -104,7 +105,8 @@ WidgetFactory::WidgetFactory(const BarServices& services)
       m_audioSpectrum(services.audioSpectrum), m_httpClient(services.httpClient), m_weather(services.weather),
       m_nightLight(services.nightLight), m_themeService(services.theme), m_bluetooth(services.bluetooth),
       m_brightness(services.brightness), m_lockKeys(services.lockKeys), m_clipboard(services.clipboard),
-      m_fileWatcher(services.fileWatcher), m_screenshots(services.screenshots), m_renderContext(services.renderContext),
+      m_fileWatcher(services.fileWatcher), m_screenshots(services.screenshots),
+      m_screenRecorder(services.screenRecorder), m_renderContext(services.renderContext),
       m_scriptApi(services.scriptApi) {
   scripting::PluginRegistry::instance().ensureScanned();
 }
@@ -277,6 +279,10 @@ std::unique_ptr<Widget> WidgetFactory::create(
                 context.contentScale, f.m_audio, &f.m_configService,
                 privacyWidgetDefinition().resolve(context.config, context.settingContext)
             );
+          }},
+      {"screen_recorder", [](const WidgetFactory& f, const BuiltinWidgetContext& context) {
+            return f.m_screenRecorder == nullptr ? std::unique_ptr<Widget>{}
+                : createWidget<ScreenRecorderWidget>(context.contentScale, *f.m_screenRecorder);
           }},
       {"screenshot", [](const WidgetFactory& f, const BuiltinWidgetContext& context) {
             if (f.m_screenshots == nullptr || f.m_renderContext == nullptr

@@ -12,6 +12,8 @@ depends=('nythera-lib-git>=0.1.0' 'nythera-lib-git<0.2.0' libnythera_lib.so
          libsecret libsndfile libsodium libstdc++ libwebp libxkbcommon libxml2
          nlohmann-json pam pango polkit sdbus-cpp tomlplusplus wayland
          wireplumber)
+optdepends=('gpu-screen-recorder: native screen recording and replay buffer'
+            'slurp: region selection for screen recording')
 makedepends=(git meson ninja pkgconf wayland-protocols)
 provides=("${_pkgname}=${pkgver%%.r*}")
 conflicts=("$_pkgname")

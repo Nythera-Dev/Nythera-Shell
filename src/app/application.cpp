@@ -148,6 +148,7 @@ Application::Application()
 }
 
 Application::~Application() {
+  m_screenRecorderService.shutdown();
   m_compositorPlatform.setOutputPowerChangeCallback({});
   ++m_outputPowerRequestGeneration;
   m_lockScreen.cancelOutputPowerOff();

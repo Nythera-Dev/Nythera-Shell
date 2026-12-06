@@ -69,6 +69,7 @@ pipe_command       = ""     # e.g. "swappy -f -"
 - A compositor binding on the same modifier and button (for example Hyprland `bindm = SUPER, mouse:272`) may take the drag first.
 - In the editor, the pointer button or **P** toggles the pointer for region, fullscreen and frozen captures without changing the setting. It is the pointer at capture time, not the current one.
 - If separate cursor capture is unsupported, the pointer button stays visible but disabled, with a tooltip explaining why. In live annotation, press **Z** to freeze before toggling.
+- On Umbriel, a software pointer can already be part of the frame the compositor supplies. Shell applies **Show Cursor** to the capture request and selects the cursor-free version for export when available.
 
 ## Annotation editor
 
@@ -86,3 +87,37 @@ Settings → Screenshot → Annotation holds these.
 - **Capture window** (**Ctrl+W**), in the same popover, captures the window that was focused when the editor opened. If that window is gone, the editor stays open and reports an error.
 - **Backdrop** places the capture on a padded backdrop with gradient, angle, padding, corner radius and shadow controls. **Done**, **Copy** and **Save** include it; it wraps a cropped result, and turning it on for a huge capture can push the preview off screen.
 - `noctalia msg annotate <path>` opens an image from disk in the editor. **Done** applies the output policy and **Save** writes a new file; the source is never overwritten. `screenshot-annotate` also opens the editor.
+
+## Screen recording and replay
+
+Open **Settings → Screenshot → Screen Recorder** for capture source, output directory, filenames, video and audio options, clipboard, post-save script, widget glyphs and replay settings. These settings also use the `[shell.screenshot.recorder]` table. The default source is the portal, the default folder is `~/Videos/Recordings`, and replay controls are disabled by default.
+
+The Shell session owns recording and replay, so key bindings and IPC work with no widget placed. Add **Screen Recorder** as a bar widget or Control Centre shortcut using the `screen_recorder` type.
+
+| Control        | Left click            | Right click                          |
+| -------------- | --------------------- | ------------------------------------ |
+| Bar widget     | Start or stop capture | Open the Screen Recorder quick panel |
+| Control Centre | Start or stop capture | Toggle replay                        |
+
+While recording, the bar widget shows elapsed time and a pulsing recording dot. The quick panel provides capture mode, frame rate, audio source, cursor and replay options, plus buttons to start or stop replay and save a replay. The settings button opens the recorder group in **Settings → Screenshot**.
+
+In **Settings → Screenshot → Screen Recorder**, set **Placement** to **Attached** to join the panel to the bar, or **Floating** to open it beside the bar. Floating is the default. The setting is stored as `screen_recorder_placement` under `[shell.panel]`.
+
+To bind replay to a bar gesture, edit the widget's **Actions** and choose a `screen-recorder-replay-*` command.
+
+Install `gpu-screen-recorder` on `PATH` or install the `com.dec05eba.gpu_screen_recorder` Flatpak. Portal capture uses the desktop session's ScreenCast portal. Region mode requires `slurp`. While a selected region is active, the optional click-through indicator dims the surrounding area and outlines the capture from the outside.
+
+A saved recording notification offers **Open** and **Show in Folder**. If enabled, the recorder copies the file URI to the clipboard. The backend runs the configured post-save script for recording and replay saves.
+
+| Command                                              | Effect                   |
+| ---------------------------------------------------- | ------------------------ |
+| `nythera msg screen-recorder-start [source]`         | Start recording          |
+| `nythera msg screen-recorder-stop`                   | Stop recording           |
+| `nythera msg screen-recorder-toggle [source]`        | Toggle capture           |
+| `nythera msg screen-recorder-replay-start [source]`  | Start the replay buffer  |
+| `nythera msg screen-recorder-replay-stop`            | Stop the replay buffer   |
+| `nythera msg screen-recorder-replay-toggle [source]` | Toggle the replay buffer |
+| `nythera msg screen-recorder-replay-save`            | Save a replay            |
+| `nythera msg screen-recorder-save-replay`            | Alias for replay save    |
+
+Use `focused`, `portal` or `region` to override the source when a command starts capture. An unknown override uses the configured source.

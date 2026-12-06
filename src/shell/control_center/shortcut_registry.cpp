@@ -1,5 +1,6 @@
 #include "shell/control_center/shortcut_registry.h"
 
+#include "capture/screen_recorder_service.h"
 #include "compositors/compositor_platform.h"
 #include "config/config_service.h"
 #include "dbus/bluetooth/bluetooth_service.h"
@@ -35,6 +36,42 @@ namespace {
   }
 
   // ── Toggle shortcuts ────────────────────────────────────────────────────────
+
+  class ScreenRecorderShortcut final : public Shortcut {
+  public:
+    explicit ScreenRecorderShortcut(ScreenRecorderService* recorder) : m_recorder(recorder) {}
+    std::string_view id() const override { return "screen_recorder"; }
+    std::string defaultLabel() const override { return i18n::tr("screen-recorder.shortcut.record-screen"); }
+    std::string displayLabel() const override {
+      if (m_recorder != nullptr && capture::recorder::isRecording(m_recorder->state())) {
+        return i18n::tr("screen-recorder.shortcut.recording");
+      }
+      if (m_recorder != nullptr && capture::recorder::isReplay(m_recorder->state())) {
+        return i18n::tr("screen-recorder.shortcut.replay-buffer");
+      }
+      return defaultLabel();
+    }
+    std::string_view iconOn() const override { return "video"; }
+    std::string_view iconOff() const override { return "video-off"; }
+    bool isToggle() const override { return true; }
+    bool enabled() const override { return m_recorder != nullptr && m_recorder->available(); }
+    bool active() const override {
+      return m_recorder != nullptr && m_recorder->state() != ScreenRecorderService::State::Idle;
+    }
+    void onClick() override {
+      if (enabled()) {
+        m_recorder->execute(ScreenRecorderService::Command::Toggle);
+      }
+    }
+    void onRightClick() override {
+      if (enabled()) {
+        m_recorder->execute(ScreenRecorderService::Command::ReplayToggle);
+      }
+    }
+
+  private:
+    ScreenRecorderService* m_recorder;
+  };
 
   class WifiShortcut final : public Shortcut {
   public:
@@ -555,6 +592,11 @@ namespace {
           .labelKey = "control-center.shortcuts.system",
           .icon = SystemShortcut::kIcon,
           .isAvailable = [](const Config& config) { return config.system.monitor.enabled; },
+      }),
+      builtinShortcut<ScreenRecorderShortcut, &ShortcutServices::screenRecorder>({
+          .type = "screen_recorder",
+          .labelKey = "screen-recorder.title",
+          .icon = "video",
       }),
       builtinShortcut<ScreenTimeShortcut>({
           .type = "screen_time",

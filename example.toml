@@ -48,6 +48,11 @@ circular_avatar       = true         # launcher and Control Center avatars; fals
 [shell.screenshot]
 skip_annotate_on_copy_save = false  # Ctrl+C / Ctrl+S in the region overlay skip the annotation editor
 
+# [shell.screenshot.recorder]
+# video_source = "portal"             # focused | portal | region
+# directory = "~/Videos/Recordings"
+# replay_enabled = false
+
 [shell.privacy]
 mic_filter_regex = ""                # microphone app names to ignore in privacy indicators and OSD
 cam_filter_regex = ""                # camera app names to ignore in privacy indicators and OSD
@@ -70,6 +75,7 @@ shadow                = true        # cast the global [shell.shadow] from panel 
 launcher_placement       = "floating" # attached | floating
 clipboard_placement      = "floating" # attached | floating
 control_center_placement = "attached" # attached | floating
+screen_recorder_placement = "floating" # attached | floating; Settings → Screenshot → Screen Recorder
 wallpaper_placement      = "attached" # attached | floating
 session_placement        = "attached" # attached | floating
 launcher_position        = "center"   # auto | center | top_left | … (floating only)

@@ -6,6 +6,7 @@
 #include "shell/bar/wrap_layout.h"
 #include "shell/panel/attached_panel_context.h"
 #include "shell/panel/panel_snapshot.h"
+#include "shell/panel/panel_surface_style.h"
 #include "shell/settings/settings_registry.h"
 #include "shell/wallpaper/wallpaper.h"
 #include "shell/wallpaper/wallpaper_instance.h"
@@ -357,6 +358,16 @@ int main() {
   static_assert(attached_panel::crossAxisLayerMargin(120, -1, 50) == 120);
   static_assert(attached_panel::crossAxisLayerMargin(240, 0, 40) == 200);
   static_assert(attached_panel::crossAxisLayerMargin(120, 0, 50) == 70);
+
+  // A click near the bottom of a side bar must fit even with a reserved top bar.
+  constexpr auto bottom = shell::panel_surface::clampPanelOffset(710.0F, 324, 720, 8);
+  constexpr auto layerTop = attached_panel::crossAxisLayerMargin(bottom, 0, 50);
+  static_assert(layerTop + 50 + 324 == 720 - 8);
+  // The equivalent horizontal-bar case has the start reservation on the left.
+  constexpr auto right = shell::panel_surface::clampPanelOffset(1260.0F, 336, 1280, 8);
+  constexpr auto layerLeft = attached_panel::crossAxisLayerMargin(right, 0, 40);
+  static_assert(layerLeft + 40 + 336 == 1280 - 8);
+  static_assert(shell::panel_surface::clampPanelOffset(100.0F, 300, 320, 0) == 20);
 
   {
     ScreenFrameContour frame;

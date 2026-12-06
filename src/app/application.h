@@ -6,6 +6,7 @@
 #include "calendar/calendar_reminder_monitor.h"
 #include "calendar/calendar_reminder_poll_source.h"
 #include "calendar/calendar_service.h"
+#include "capture/screen_recorder_service.h"
 #include "capture/screenshot_service.h"
 #include "compositors/compositor_platform.h"
 #include "compositors/keyboard_layout_poll_source.h"
@@ -318,6 +319,9 @@ private:
   HookManager m_hookManager;
   DependencyService m_dependencyService;
   GammaService m_gammaService;
+  ScreenRecorderService m_screenRecorderService{
+      m_compositorPlatform, m_configService, m_notificationManager, m_clipboardService
+  };
   ScreenshotService m_screenshotService{
       m_wayland, m_compositorPlatform, m_configService, m_notificationManager, &m_clipboardService
   };
