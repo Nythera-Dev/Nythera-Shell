@@ -23,9 +23,7 @@ Keep Nythera lightweight, responsive, reliable and maintainable. Prefer proven a
 
 - Do not run `just rebuild`, `just clean`, ASan, release builds, full `just lint`, or full `just test` by default.
 
-- Format **only touched C++ files** under `src/` and `tests/` with the project's configured `clang-format` version (22+). Do not run repo-wide `just format-code` for narrow changes.
-
-- Prefer focused `clang-tidy -p build-debug --warnings-as-errors='*' <touched-files>` when lint is warranted; whole-tree `just lint` is an explicit-request/CI operation.
+- After an implementation has been accepted and before committing, run `just validate-changes`. It applies available Clang fixes to the changed C/C++ files and affected translation units, runs ShellCheck on changed shell scripts, and checks diff hygiene. Resolve any remaining diagnostics before committing and stage the resulting fixes. Use the existing development build metadata for C/C++ checks and continue to run implementation-appropriate targeted builds and tests.
 
 - For docs, use the repository remark formatter or `just format-docs-check` when Markdown structure or syntax changes; note that the docs recipe may install its pinned local npm dependencies.
 
