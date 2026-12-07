@@ -1,0 +1,13 @@
+# Mango
+
+**This template is only compatible with Mango version 0.18.0 or higher.**
+
+The built-in Mango template generates border colours for regular, active, split, and urgent windows, and colours for jump label, and group bar borders, as well as the scratchpad background, root window background, and drop shadow of dragged windows.
+
+## Setup
+
+Enable **Mango** under **Settings → Templates → Compositors**.
+
+Nythera writes the rendered template to `~/.config/mango/nythera.conf` and appends the line `source=~/.config/mango/nythera.conf` to `~/.config/mango/config.conf` when that config already exists and is writable. These paths honor `$XDG_CONFIG_HOME`. If the Mango setting `auto_reload_config` is enabled, Mango reloads both files automatically when they change.
+
+If the primary user config is absent, Nythera leaves it absent and warns that manual setup is required. Add the source line to the config Mango actually loads. Use the resolved absolute path to `nythera.conf` when editing a system or custom config, and edit the managing source for declarative configs. See [Compositor Configuration](../../theming/app-theming.md#compositor-configuration) for setup and recovery instructions.

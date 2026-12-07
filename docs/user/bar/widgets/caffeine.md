@@ -1,0 +1,13 @@
+# caffeine
+
+Shows a coffee glyph and toggles the compositor idle inhibitor on click. Uses the standard Wayland `zwp_idle_inhibit_manager_v1` protocol.
+
+No configurable settings.
+
+**Command-line controls:**
+
+```sh
+nythera msg caffeine-enable
+nythera msg caffeine-disable
+nythera msg caffeine-toggle
+```

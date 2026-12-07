@@ -1,0 +1,126 @@
+- Overview: index.md
+- Getting started:
+    - Installation: getting-started/installation.md
+    - Setup Wizard: getting-started/setup-wizard.md
+    - Running Nythera Shell: getting-started/running-the-shell.md
+    - Uninstalling: getting-started/uninstall.md
+    - FAQ: getting-started/faq.md
+- Configuration:
+    - How configuration works: configuration/index.md
+    - General: configuration/general.md
+    - Appearance: configuration/appearance.md
+    - Panels: configuration/panels.md
+    - Haze / Nebula background: configuration/haze.md
+    - Keybinds: configuration/keybinds.md
+    - Shell: configuration/shell.md
+    - Date format tokens: configuration/date-format-tokens.md
+    - Secret Service: configuration/secret-service.md
+- Compositors:
+    - Umbriel: compositor-settings/umbriel.md
+    - Niri: compositor-settings/niri.md
+    - Hyprland: compositor-settings/hyprland.md
+    - Sway and Scroll: compositor-settings/sway-scroll.md
+    - Labwc: compositor-settings/labwc.md
+    - Mango: compositor-settings/mango.md
+    - KDE Plasma: compositor-settings/kde.md
+    - Systemd service: compositor-settings/systemd-service.md
+- Bar and widgets:
+    - Bars, islands, and Screen Wrap: bar/index.md
+    - Widget actions: bar/actions.md
+    - Widget index: bar/widgets/index.md
+    - Active window: bar/widgets/active-window.md
+    - Audio visualiser: bar/widgets/audio-visualizer.md
+    - Battery: bar/widgets/battery.md
+    - Bluetooth: bar/widgets/bluetooth.md
+    - Brightness: bar/widgets/brightness.md
+    - Caffeine: bar/widgets/caffeine.md
+    - Clipboard: bar/widgets/clipboard.md
+    - Clock: bar/widgets/clock.md
+    - Colour picker: bar/widgets/color-picker.md
+    - Control Centre: bar/widgets/control-center.md
+    - Custom button: bar/widgets/custom-button.md
+    - Keyboard layout: bar/widgets/keyboard-layout.md
+    - Launcher: bar/widgets/launcher.md
+    - Lock keys: bar/widgets/lock-keys.md
+    - Media: bar/widgets/media.md
+    - Network: bar/widgets/network.md
+    - Night light: bar/widgets/nightlight.md
+    - Notifications: bar/widgets/notifications.md
+    - Power profile: bar/widgets/power-profile.md
+    - Privacy: bar/widgets/privacy.md
+    - Screen Recorder: bar/widgets/screen-recorder.md
+    - Screenshot: bar/widgets/screenshot.md
+    - Session: bar/widgets/session.md
+    - Settings: bar/widgets/settings.md
+    - Spacer: bar/widgets/spacer.md
+    - System monitor: bar/widgets/sysmon.md
+    - Taskbar: bar/widgets/taskbar.md
+    - Text: bar/widgets/text.md
+    - Theme mode: bar/widgets/theme-mode.md
+    - System tray: bar/widgets/tray.md
+    - Volume: bar/widgets/volume.md
+    - Wallpaper: bar/widgets/wallpaper.md
+    - Weather: bar/widgets/weather.md
+    - Workspaces: bar/widgets/workspaces.md
+- Control Centre:
+    - Overview: control-center/index.md
+    - Shortcuts: control-center/shortcuts.md
+- Launcher: launcher/index.md
+- Desktop:
+    - Screenshots and screen recording: desktop/screenshots.md
+    - Workspace Map: desktop/workspace-map.md
+    - Window Inspector: desktop/window-inspector.md
+    - Hot Corners: desktop/hot-corners.md
+    - Polkit authentication agent: desktop/polkit.md
+    - OSD: desktop/osd.md
+    - Clipboard: desktop/clipboard.md
+    - Session menu: desktop/session-menu.md
+    - Wallpaper and backdrop: desktop/wallpaper.md
+    - Desktop widgets: desktop/widgets.md
+    - Window switcher: desktop/window-switcher.md
+- Dock: dock/index.md
+- Lock screen:
+    - Overview: lockscreen/index.md
+    - Widgets: lockscreen/widgets.md
+- Theming and templates:
+    - Theme overview: theming/index.md
+    - Palette: theming/palette.md
+    - App theming: theming/app-theming.md
+    - Template reference: theming/templates.md
+    - Discord / Vesktop: templates/official/discord.md
+    - Emacs: templates/official/emacs.md
+    - GTK and Qt: templates/official/gtk-qt.md
+    - Luciole: templates/official/luciole.md
+    - Mango: templates/official/mango.md
+    - Umbriel: templates/official/umbriel.md
+- Services:
+    - Audio: services/audio.md
+    - Battery: services/battery.md
+    - Bluetooth: services/bluetooth.md
+    - Brightness: services/brightness.md
+    - Calendar: services/calendar.md
+    - Idle: services/idle.md
+    - Location: services/location.md
+    - Night light: services/night-light.md
+    - Notifications: services/notifications.md
+    - System monitor: services/system-monitor.md
+    - Weather: services/weather.md
+- Automation: automation/hooks.md
+- IPC:
+    - Overview: ipc/index.md
+    - Shell: ipc/shell.md
+    - Shell and UI: ipc/shell-and-ui.md
+    - Media and UI: ipc/media-and-ui.md
+    - Surfaces: ipc/surfaces.md
+    - System controls: ipc/system-controls.md
+    - Plugins: ipc/plugins.md
+- Plugins:
+    - Overview: plugins/index.md
+    - Official plugins: plugins/official-plugins.md
+    - Plugin development: plugins/development/index.md
+    - Manifest: plugins/development/manifest.md
+    - Entries: plugins/development/entries.md
+    - Declarative UI: plugins/development/declarative-ui.md
+    - Runtime API: plugins/development/runtime-api.md
+    - Plugin API versions: plugins/development/plugin-api.md
+    - Workflow: plugins/development/workflow.md
