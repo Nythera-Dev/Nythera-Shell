@@ -45,7 +45,7 @@ namespace {
           m_display, &ext_foreign_toplevel_image_capture_source_manager_v1_interface, 1, this, bindSource
       ));
       TEST_CHECK(wl_global_create(m_display, &ext_image_copy_capture_manager_v1_interface, 1, this, bindCapture));
-      m_thread = std::jthread([this](std::stop_token stop) {
+      m_thread = std::jthread([this](const std::stop_token& stop) {
         while (!stop.stop_requested()) {
           TEST_CHECK(wl_event_loop_dispatch(wl_display_get_event_loop(m_display), 5) >= 0);
           wl_display_flush_clients(m_display);
@@ -224,7 +224,8 @@ int main() {
   ToplevelThumbnailCapture capture(wayland);
   int received = 0;
   capture.startLive(
-      handle, 10, 10, std::chrono::milliseconds(50), [&](std::optional<ScreencopyImage> image, std::string error) {
+      handle, 10, 10, std::chrono::milliseconds(50),
+      [&](std::optional<ScreencopyImage> image, const std::string& error) {
         TEST_CHECK(error.empty() && image);
         TEST_CHECK(image->rgba[0] == 255 && image->rgba[1] == 0);
         ++received;
@@ -251,7 +252,8 @@ int main() {
   server.rejectNextFrame = true;
   bool retryDone = false;
   capture.startLive(
-      handle, 10, 10, std::chrono::milliseconds(50), [&](std::optional<ScreencopyImage> image, std::string error) {
+      handle, 10, 10, std::chrono::milliseconds(50),
+      [&](std::optional<ScreencopyImage> image, const std::string& error) {
         TEST_CHECK(image && error.empty() && image->width == 4);
         retryDone = true;
         capture.cancelInFlight();
@@ -270,7 +272,8 @@ int main() {
   server.stopNextFrame = true;
   bool stopped = false;
   capture.startLive(
-      handle, 10, 10, std::chrono::milliseconds(50), [&](std::optional<ScreencopyImage> image, std::string error) {
+      handle, 10, 10, std::chrono::milliseconds(50),
+      [&](const std::optional<ScreencopyImage>& image, const std::string& error) {
         TEST_CHECK(!image && !error.empty() && !capture.busy());
         stopped = true;
       }
@@ -282,7 +285,7 @@ int main() {
   TEST_CHECK(wl_display_roundtrip(wayland.display()) >= 0);
   TEST_CHECK(server.sessions == 3 && server.destroyedSessions == 3);
   bool oneShotDone = false;
-  capture.capture(handle, 10, 10, [&](std::optional<ScreencopyImage> image, std::string error) {
+  capture.capture(handle, 10, 10, [&](const std::optional<ScreencopyImage>& image, const std::string& error) {
     TEST_CHECK(image && error.empty() && !capture.busy());
     oneShotDone = true;
   });

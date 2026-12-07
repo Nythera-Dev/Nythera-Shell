@@ -514,7 +514,7 @@ int main() {
       reconciler.reconcile(host, tree, renderer);
       auto* area = dynamic_cast<InputArea*>(host.children().front().get());
       if (area != nullptr) {
-        area->measure(renderer, LayoutConstraints::unconstrained());
+        static_cast<void>(area->measure(renderer, LayoutConstraints::unconstrained()));
         area->dispatchPress(5.0F, 5.0F, BTN_LEFT, true);
         area->dispatchPress(5.0F, 5.0F, BTN_LEFT, false);
       }
@@ -1311,25 +1311,15 @@ int main() {
     auto* row = dynamic_cast<Flex*>(host.children().front().get());
     auto* source = row != nullptr ? dynamic_cast<DragSource*>(row->children()[0].get()) : nullptr;
     auto* zone = row != nullptr ? dynamic_cast<DropZone*>(row->children()[1].get()) : nullptr;
-    TEST_CHECK(source != nullptr && source->enabled(), "valid DragSource enabled");
-    TEST_CHECK(
-        source != nullptr && source->dragType() == "keybind" && source->payload() == "bind:original",
-        "valid DragSource props applied"
-    );
-    TEST_CHECK(
-        source != nullptr && source->inputArea() != nullptr && source->inputArea()->hasTooltip(),
-        "DragSource tooltip applied"
-    );
-    TEST_CHECK(
-        zone != nullptr && zone->enabled() && zone->accepts("keybind") && zone->accepts("todo"),
-        "valid DropZone accepts applied"
-    );
+    TEST_CHECK(source != nullptr && source->enabled());
+    TEST_CHECK(source != nullptr && source->dragType() == "keybind" && source->payload() == "bind:original");
+    TEST_CHECK(source != nullptr && source->inputArea() != nullptr && source->inputArea()->hasTooltip());
+    TEST_CHECK(zone != nullptr && zone->enabled() && zone->accepts("keybind") && zone->accepts("todo"));
     TEST_CHECK(
         zone != nullptr
-            && zone->value() == "category:work"
-            && zone->onDrop() == "onDropItem"
-            && zone->direction() == FlexDirection::Horizontal,
-        "valid DropZone value, callback and direction applied"
+        && zone->value() == "category:work"
+        && zone->onDrop() == "onDropItem"
+        && zone->direction() == FlexDirection::Horizontal
     );
     if (zone != nullptr) {
       const float previousCornerScale = Style::cornerRadiusScale();
@@ -1341,10 +1331,7 @@ int main() {
       });
       const auto* rect =
           background != zone->children().end() ? dynamic_cast<const RectNode*>(background->get()) : nullptr;
-      TEST_CHECK(
-          rect != nullptr && rect->style().radius == Style::scaledRadius(8.0F),
-          "DropZone radius follows Nythera corner roundness"
-      );
+      TEST_CHECK(rect != nullptr && rect->style().radius == Style::scaledRadius(8.0F));
       zone->setDragOver(false);
       Style::setCornerRadiusScale(previousCornerScale);
       (void)reconciler.reconcile(host, tree, renderer);

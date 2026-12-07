@@ -11,6 +11,7 @@
 #include "shell/wallpaper/wallpaper.h"
 #include "shell/wallpaper/wallpaper_instance.h"
 
+#include <algorithm>
 #include <cassert>
 #include <string_view>
 #include <utility>
@@ -62,8 +63,8 @@ int main() {
     };
     assert(std::abs(screenFrameChamferedBandDistance(200.0F, 50.0F, span, 50.0F, 10.0F, true, true, 0.0F)) < 0.02F);
     assert(screenFrameChamferedBandDistance(200.0F, 50.0F, span, 50.0F, 10.0F, true, true, 36.0F) > 0.0F);
-    const float lowerTangent = 28.0F * (std::sqrt(2.0F) - 1.0F); // clamped by the available depth
-    const float invSqrtTwo = 1.0F / std::sqrt(2.0F);
+    const float lowerTangent = 28.0F * (std::numbers::sqrt2_v<float> - 1.0F); // clamped by the available depth
+    const float invSqrtTwo = 1.0F / std::numbers::sqrt2_v<float>;
     const float diagTopU = 150.0F;
     const float diagTopV = 0.0F;
     const float diagLowerU = 200.0F - lowerTangent * invSqrtTwo;
@@ -223,7 +224,7 @@ int main() {
     const auto contains = [](const screen_wrap::Rect& r, int x, int y) {
       return x >= r.x && y >= r.y && x < r.x + r.width && y < r.y + r.height;
     };
-    for (const auto edge : {"top", "bottom", "left", "right"}) {
+    for (const auto* const edge : {"top", "bottom", "left", "right"}) {
       // Open and close, then switch wide to narrow and narrow to wide.
       // Each buffer is independently sufficient while any other strip is stale.
       for (const int panelDepth : {0, 320, 0, 320, 140, 320, 0}) {
@@ -683,7 +684,7 @@ int main() {
   Config config;
   {
     const auto entries = settings::buildSettingsRegistry(config, nullptr, nullptr);
-    const auto it = std::find_if(entries.begin(), entries.end(), [](const auto& entry) {
+    const auto it = std::ranges::find_if(entries, [](const auto& entry) {
       return entry.path == std::vector<std::string>{"shell", "panel", "snapshot_blur_strength"};
     });
     assert(it != entries.end());
@@ -764,7 +765,7 @@ int main() {
   // Hidden values remain stored and reappear when their feature is enabled again.
   {
     const auto entries = settings::buildSettingsRegistry(config, &bar, nullptr);
-    const auto visible = [&](std::string key, bool perMonitor = false) {
+    const auto visible = [&](const std::string& key, bool perMonitor = false) {
       std::vector<std::string> path;
       if (key == "screen_wrap" || key.starts_with("wrap_")) {
         const std::string field = key == "screen_wrap" ? "enabled" : key.substr(5);
@@ -835,7 +836,7 @@ int main() {
     assert(visible("start") && visible("shadow") && !visible("dynamic_media"));
     assert(b.dynamicTimers && !o.dynamicTimers.value());
   }
-  for (auto edge : {"top", "bottom", "left", "right"}) {
+  for (const auto* edge : {"top", "bottom", "left", "right"}) {
     for (bool full : {false, true}) {
       for (auto size : {std::pair{3440, 1440}, std::pair{1440, 2560}, std::pair{853, 533}}) {
         auto g = screen_wrap::geometry(size.first, size.second, 6, 20, 50, edge, full);

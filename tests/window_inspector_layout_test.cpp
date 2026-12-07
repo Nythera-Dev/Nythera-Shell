@@ -138,7 +138,7 @@ namespace {
     const float natural = panel.measureContentHeight(renderer, width);
     panel.layout(renderer, width, natural);
     TEST_CHECK(viewport.maxScrollOffset() <= 0.5F);
-    for (const auto key :
+    for (const auto* const key :
          {"window-inspector.focus", "common.minimize", "window-inspector.close", "window-inspector.floating",
           "window-inspector.pinned", "window-inspector.fullscreen", "window-inspector.maximized"}) {
       const float bottom = buttonBottom(*panel.root(), i18n::tr(key));

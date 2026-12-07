@@ -219,7 +219,7 @@ public:
     input.pointerButton(x + 1, y + 1, BTN_LEFT, false, 8, 8, false);
     TEST_CHECK(focused == 1 && closed == 1);
     // A vanished close target is removed on update, after input dispatch completes.
-    panel.m_pendingCloses.push_back("gone");
+    panel.m_pendingCloses.emplace_back("gone");
     panel.update(renderer);
     TEST_CHECK(panel.m_pendingCloses.empty());
     TEST_CHECK(panel.m_workspaces[0].tiles.empty() && panel.m_workspaces[1].tiles.empty());
@@ -343,7 +343,7 @@ public:
       panel.m_snapshots[id] = {.image = ScreencopyImage{.width = 1, .height = 1, .rgba = {0, 0, 0, 255}}};
     }
     panel.m_snapshotBytes = 8;
-    panel.m_pendingCloses.push_back("near");
+    panel.m_pendingCloses.emplace_back("near");
     panel.update(renderer);
     TEST_CHECK(!panel.m_snapshots.contains("near") && panel.m_snapshots.contains("far"));
     TEST_CHECK(panel.m_snapshotBytes == 4);

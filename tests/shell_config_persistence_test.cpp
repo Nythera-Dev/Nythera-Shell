@@ -354,7 +354,7 @@ enabled = true
 
     ConfigService config{nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()};
     int reloadCount = 0;
-    config.addReloadCallback([&]() { ++reloadCount; }, "structural-test");
+    config.addReloadCallback([&] { ++reloadCount; }, "structural-test");
 
     // Bars & monitor overrides: create, move, rename, delete.
     TEST_CHECK(config.createBarOverride("secondary"));
@@ -534,10 +534,8 @@ enabled = true
       bool sawThemeSource = false;
       if (const auto* srcs = reportTbl["config_sources"].as_array()) {
         for (const auto& entry : *srcs) {
-          if (const auto* tbl = entry.as_table()) {
-            if ((*tbl)["path"].value<std::string>() == themePath.string()) {
-              sawThemeSource = true;
-            }
+          if (const auto* tbl = entry.as_table(); tbl && ((*tbl)["path"].value<std::string>() == themePath.string())) {
+            sawThemeSource = true;
           }
         }
       }
@@ -550,7 +548,7 @@ enabled = true
 
       // External update through theme.toml is detected via watchFd and reloads cleanly.
       int reloadCount = 0;
-      config.addReloadCallback([&]() { ++reloadCount; }, "shared-theme-watch");
+      config.addReloadCallback([&] { ++reloadCount; }, "shared-theme-watch");
       writeFile(realTheme, "[theme]\nmode = \"light\"\npure_black_dark = false\n");
       pollfd pfd{.fd = config.watchFd(), .events = POLLIN, .revents = 0};
       TEST_CHECK(pfd.fd >= 0 && ::poll(&pfd, 1, 500) == 1 && (pfd.revents & POLLIN) != 0);
@@ -614,7 +612,7 @@ enabled = true
       ConfigService config{nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()};
       int wallpaperCallbacks = 0;
       config.addReloadCallback([] {}, "noop");
-      config.setWallpaperChangeCallback([&]() { ++wallpaperCallbacks; });
+      config.setWallpaperChangeCallback([&] { ++wallpaperCallbacks; });
       TEST_CHECK(config.shouldRunSetupWizard());
 
       config.setWallpaperPath(std::nullopt, "/walls/default.png");
@@ -797,7 +795,7 @@ enabled = true
     int appliedReloads = 0;
     int uiRenderedThickness = config.config().bars.front().thickness;
     config.addReloadCallback(
-        [&]() {
+        [&] {
           if (gate.onExternalReload(windowOpen, activeUserEdit)) {
             ++appliedReloads;
             uiRenderedThickness = config.config().bars.front().thickness;

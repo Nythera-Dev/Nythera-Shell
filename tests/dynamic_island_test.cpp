@@ -188,7 +188,7 @@ int main() {
   config.bars = {bar};
   for (bool perMonitor : {false, true}) {
     const auto entries = settings::buildSettingsRegistry(config, &bar, perMonitor ? &monitor : nullptr);
-    for (auto key :
+    for (const auto* key :
          {"dynamic_notifications", "dynamic_timers", "dynamic_alarms", "dynamic_calls", "dynamic_timer_seconds",
           "dynamic_alarm_time", "dynamic_snooze_seconds", "dynamic_media", "dynamic_volume", "dynamic_brightness",
           "dynamic_hover_expand", "dynamic_dwell_ms", "dynamic_clock_format", "dynamic_activity_indicators",
@@ -204,7 +204,7 @@ int main() {
     const auto& options = std::get<settings::SelectSetting>(entry->control).options;
     assert(std::ranges::any_of(options, [](const auto& option) { return option.value == "dynamic"; }));
   }
-  for (auto edge : {"top", "bottom", "left", "right"}) {
+  for (const auto* edge : {"top", "bottom", "left", "right"}) {
     bar.position = edge;
     const auto surface = DynamicIsland::surfaceConfig(bar, 853, 533);
     assert(surface.nameSpace.starts_with("nythera-bar-")); // Matches native bar layer-effect rules.

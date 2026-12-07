@@ -67,26 +67,28 @@ namespace {
 
   sdbus::ObjectPath registerJob(
       sdbus::IConnection& connection, std::int32_t capabilities,
-      std::string desktopEntry = "org.example.JobProgressTest"
+      const std::string& desktopEntry = "org.example.JobProgressTest"
   ) {
     auto server = sdbus::createProxy(connection, sdbus::ServiceName{kService}, sdbus::ObjectPath{"/JobViewServer"});
     sdbus::ObjectPath path;
     server->callMethod("requestView")
         .onInterface("org.kde.JobViewServerV2")
-        .withArguments(std::move(desktopEntry), capabilities, std::map<std::string, sdbus::Variant>{})
+        .withArguments(desktopEntry, capabilities, std::map<std::string, sdbus::Variant>{})
         .storeResultsTo(path);
     return path;
   }
 
   void sendUpdate(
-      sdbus::IConnection& connection, const sdbus::ObjectPath& path, std::map<std::string, sdbus::Variant> properties
+      sdbus::IConnection& connection, const sdbus::ObjectPath& path,
+      const std::map<std::string, sdbus::Variant>& properties
   ) {
     auto view = sdbus::createProxy(connection, sdbus::ServiceName{kService}, path);
     view->callMethod("update").onInterface("org.kde.JobViewV3").withArguments(properties);
   }
 
-  void
-  terminate(sdbus::IConnection& connection, const sdbus::ObjectPath& path, std::uint32_t code, std::string message) {
+  void terminate(
+      sdbus::IConnection& connection, const sdbus::ObjectPath& path, std::uint32_t code, const std::string& message
+  ) {
     auto view = sdbus::createProxy(connection, sdbus::ServiceName{kService}, path);
     view->callMethod("terminate")
         .onInterface("org.kde.JobViewV3")
@@ -133,8 +135,8 @@ int main() {
         sdbus::createProxy(*inspector, sdbus::ServiceName{kService}, sdbus::ObjectPath{"/JobViewServer"});
     std::string xml;
     introspection->callMethod("Introspect").onInterface("org.freedesktop.DBus.Introspectable").storeResultsTo(xml);
-    TEST_CHECK(xml.find("org.kde.JobViewServerV2") != std::string::npos);
-    TEST_CHECK(xml.find("requestView") != std::string::npos);
+    TEST_CHECK(xml.contains("org.kde.JobViewServerV2"));
+    TEST_CHECK(xml.contains("requestView"));
 
     auto client1 = clientConnection();
     auto client2 = clientConnection();
@@ -146,9 +148,9 @@ int main() {
     auto viewInspector = sdbus::createProxy(*inspector, sdbus::ServiceName{kService}, path1);
     std::string viewXml;
     viewInspector->callMethod("Introspect").onInterface("org.freedesktop.DBus.Introspectable").storeResultsTo(viewXml);
-    TEST_CHECK(viewXml.find("org.kde.JobViewV3") != std::string::npos);
-    TEST_CHECK(viewXml.find("cancelRequested") != std::string::npos);
-    TEST_CHECK(viewXml.find("suspendRequested") != std::string::npos);
+    TEST_CHECK(viewXml.contains("org.kde.JobViewV3"));
+    TEST_CHECK(viewXml.contains("cancelRequested"));
+    TEST_CHECK(viewXml.contains("suspendRequested"));
 
     const auto id1 = jobs.jobs()[0].id;
     const auto id2 = jobs.jobs()[1].id;
@@ -162,7 +164,7 @@ int main() {
       }
       addedNotifications.fetch_add(1);
       if (notification.appName == "org.nythera.FileManager") {
-        std::lock_guard lock(notificationMutex);
+        std::scoped_lock lock(notificationMutex);
         latestSummary = notification.summary;
         latestBody = notification.body;
       }
@@ -224,7 +226,7 @@ int main() {
     const auto recordSignal = [&](const char* name) {
       signalProxy->uponSignal(name).onInterface("org.kde.JobViewV3").call([&, name] {
         {
-          std::lock_guard lock(signalMutex);
+          std::scoped_lock lock(signalMutex);
           receivedSignals.emplace_back(name);
         }
         signalCondition.notify_all();
@@ -263,7 +265,7 @@ int main() {
     terminate(*client1, path1, 0, "3 files copied to Documents");
     TEST_CHECK(waitFor([&] { return jobs.find(id1) == nullptr; }));
     {
-      std::lock_guard lock(notificationMutex);
+      std::scoped_lock lock(notificationMutex);
       TEST_CHECK(latestSummary == "Copy completed");
       TEST_CHECK(latestBody == "3 files copied to Documents");
     }
@@ -289,7 +291,7 @@ int main() {
     terminate(*client2, path2, 1, "Transfer to Documents was cancelled");
     TEST_CHECK(waitFor([&] { return jobs.find(id2) == nullptr; }));
     {
-      std::lock_guard lock(notificationMutex);
+      std::scoped_lock lock(notificationMutex);
       TEST_CHECK(latestSummary == "Move cancelled");
       TEST_CHECK(latestBody == "Transfer to Documents was cancelled");
     }
@@ -309,7 +311,7 @@ int main() {
     terminate(*failingClient, failingPath, 500, "Permission denied for \"secret.txt\"");
     TEST_CHECK(waitFor([&] { return jobs.jobs().empty(); }));
     {
-      std::lock_guard lock(notificationMutex);
+      std::scoped_lock lock(notificationMutex);
       TEST_CHECK(latestSummary == "Copy failed");
       TEST_CHECK(latestBody == "Permission denied for \"secret.txt\"");
     }

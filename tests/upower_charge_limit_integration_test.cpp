@@ -43,15 +43,15 @@ namespace {
       object = sdbus::createObject(connection, sdbus::ObjectPath{path});
       object
           ->addVTable(
-              sdbus::registerProperty("NativePath").withGetter([this]() { return this->nativePath; }),
-              sdbus::registerProperty("Vendor").withGetter([]() { return std::string{"Nythera Test"}; }),
-              sdbus::registerProperty("Model").withGetter([this]() { return this->model; }),
-              sdbus::registerProperty("Serial").withGetter([this]() { return this->nativePath; }),
-              sdbus::registerProperty("Type").withGetter([]() { return std::uint32_t{2}; }),
-              sdbus::registerProperty("PowerSupply").withGetter([this]() { return this->powerSupply; }),
-              sdbus::registerProperty("EnergyFull").withGetter([]() { return 50.0; }),
-              sdbus::registerProperty("EnergyFullDesign").withGetter([]() { return 55.0; }),
-              sdbus::registerProperty("Percentage").withGetter([this]() {
+              sdbus::registerProperty("NativePath").withGetter([this] { return this->nativePath; }),
+              sdbus::registerProperty("Vendor").withGetter([] { return std::string{"Nythera Test"}; }),
+              sdbus::registerProperty("Model").withGetter([this] { return this->model; }),
+              sdbus::registerProperty("Serial").withGetter([this] { return this->nativePath; }),
+              sdbus::registerProperty("Type").withGetter([] { return std::uint32_t{2}; }),
+              sdbus::registerProperty("PowerSupply").withGetter([this] { return this->powerSupply; }),
+              sdbus::registerProperty("EnergyFull").withGetter([] { return 50.0; }),
+              sdbus::registerProperty("EnergyFullDesign").withGetter([] { return 55.0; }),
+              sdbus::registerProperty("Percentage").withGetter([this] {
                 std::scoped_lock lock(stateMutex);
                 ++percentageReads;
                 return percentage;
@@ -214,7 +214,7 @@ namespace {
               sdbus::registerProperty("OnBattery").withGetter([] { return false; })
           )
           .forInterface(kManagerInterface);
-      eventLoop = std::jthread([this](std::stop_token stop) {
+      eventLoop = std::jthread([this](const std::stop_token& stop) {
         while (!stop.stop_requested()) {
           if (connection->processPendingEvent()) {
             if (auto callback = std::exchange(afterDispatch, {})) {

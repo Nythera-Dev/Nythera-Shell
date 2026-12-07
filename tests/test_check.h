@@ -24,6 +24,15 @@ namespace nythera::test {
     throw CheckFailure{};
   }
 
+  template <typename T>
+  void
+  check(const T& condition, const char* expression, std::source_location location = std::source_location::current()) {
+    if (condition) {
+      return;
+    }
+    failCheck(expression, location);
+  }
+
   template <typename Actual, typename Expected, typename Tolerance>
   void checkNear(
       const Actual& actual, const Expected& expected, const Tolerance& tolerance, const char* expression,
@@ -62,12 +71,7 @@ namespace nythera::test {
 
 } // namespace nythera::test
 
-#define TEST_CHECK(...)                                                                                                \
-  do {                                                                                                                 \
-    if (!(__VA_ARGS__)) {                                                                                              \
-      ::nythera::test::failCheck(#__VA_ARGS__);                                                                        \
-    }                                                                                                                  \
-  } while (false)
+#define TEST_CHECK(...) ::nythera::test::check(__VA_ARGS__, #__VA_ARGS__)
 
 #define TEST_NEAR(actual, expected, tolerance)                                                                         \
   ::nythera::test::checkNear((actual), (expected), (tolerance), #actual " near " #expected)

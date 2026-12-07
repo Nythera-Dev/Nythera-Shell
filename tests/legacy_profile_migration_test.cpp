@@ -21,10 +21,10 @@ int main() {
   assert(fs::exists(root / "new/nested/data") && !fs::exists(root / "new/link"));
   std::ifstream in(root / "new/config.toml");
   std::string value((std::istreambuf_iterator<char>(in)), {});
-  assert(value.find("nythera msg") != std::string::npos);
+  assert(value.contains("nythera msg"));
   std::ifstream old(root / "legacy/config.toml");
   std::string original((std::istreambuf_iterator<char>(old)), {});
-  assert(original.find("noctalia msg") != std::string::npos);
+  assert(original.contains("noctalia msg"));
   result = migrate({{root / "legacy", root / "new"}}, log);
   assert(result.copied == 0 && result.failed == 0);
   assert(migrate({{root / "legacy", root / "legacy/sub"}}, log).failed == 1);
