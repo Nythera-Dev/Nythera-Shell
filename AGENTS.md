@@ -110,6 +110,33 @@ Keep Nythera lightweight, responsive, reliable and maintainable. Prefer proven a
 - `docs/UPSTREAM-INTEGRATION.md`: required procedure for integrating changes from Noctalia upstream. Do not use the standard narrow-change budget to justify skipping cross-subsystem compatibility checks for a broad update.
 - When changing a documented behaviour or architectural contract, update its owning document without duplicating rules across files.
 
+### User-facing documentation ownership
+
+- `nythera-shell` owns its user-facing documentation in `docs/user/`, screenshots and supporting assets in `docs/assets/`, and plugin API metadata in `docs/plugin-api.json`.
+- `nythera-files` and `nythera-lib` own their respective `docs/user/` and `docs/assets/`.
+- [NytheraDocs](https://github.com/Nythera-Dev/NytheraDocs) synchronises and publishes this content as a unified MkDocs website. [NytheraKnowledgeBase](https://github.com/Nythera-Dev/NytheraKnowledgeBase) retains architectural decisions, rationale and development workflows.
+
+### Automatic documentation maintenance
+
+- Incremental commits and pushes during active development do not trigger documentation updates.
+- When a feature is complete and accepted, or when an accepted change or bug fix alters existing documented behaviour, update the relevant user documentation in `docs/user/` (and `docs/assets/` or `docs/plugin-api.json` where applicable) to describe the finished behaviour, verified against application source.
+- Do not document incomplete features as available, and do not use user documentation to record development progress, temporary implementation states or ongoing work.
+- If a completed change does not affect user-facing documentation, no documentation update is necessary.
+- Documentation maintenance is triggered by completion and acceptance, **not** by individual commits or pushes. Preserve existing Git authorisation requirements.
+
+### Explicit publishing command: Publish NytheraDocs
+
+When the maintainer gives the instruction **Publish NytheraDocs**:
+
+1. Use the existing NytheraDocs synchronisation tooling (`tools/sync-docs.sh`) to synchronise Shell, Files and Lib documentation from their owning repositories.
+2. Preserve unrelated changes in all repositories.
+3. Validate the synchronised content, navigation and assets.
+4. Run the existing strict MkDocs build.
+5. Commit and push the resulting NytheraDocs changes to `main`.
+6. Report what was synchronised, validation results and any outstanding issues.
+
+This instruction explicitly authorises the documentation publishing operation only. It does not authorise application releases, AUR publication, application code changes or unrelated commits. Do not automatically publish NytheraDocs following ordinary development commits or pushes.
+
 ## Upstream integration
 
 - Create a temporary task/integration branch (or separate worktree when warranted) for substantial or risky changes, especially upstream integrations.
