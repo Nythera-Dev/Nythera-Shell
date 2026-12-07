@@ -106,7 +106,7 @@ pam_dep             = cc.find_library('pam')
 sndfile_dep = dependency('sndfile', required: true)
 
 nythera_lib_dep = dependency('nythera-lib', method: 'pkg-config',
-  version: ['>=0.1.0', '<0.2.1'], static: false, allow_fallback: false)
+  version: ['>=0.1.0', '<0.2.2'], static: false, allow_fallback: false)
 wayland_client_dep  = dependency('wayland-client')
 wayland_protos_dep  = dependency('wayland-protocols')
 cairo_dep           = dependency('cairo')
