@@ -51,7 +51,7 @@ No special linker is required. The default linker from the compiler driver is fi
 
 - Build system: [Meson](https://mesonbuild.com/) + Ninja. The repo’s [`justfile`](justfile) is convenience only; packaging can call Meson directly.
 - Language / toolchain: see [Compilers / linkers](#compilers--linkers).
-- Install NytheraLib before configuring. The Arch package declares `nythera-lib>=0.1.0` and `nythera-lib<0.2.0`, matching the Meson constraint.
+- Install NytheraLib before configuring. The Arch package declares `nythera-lib>=0.1.0` and `libnythera_lib.so`, matching the Meson minimum constraint.
 - Recommended: `meson setup build --buildtype=release`, then compile/install.
 - Do **not** enable `-Dnative_optimizations=true` for distro packages (CPU-local codegen; not portable).
 - Tests: `-Dtests=disabled` (or leave `auto`, which skips tests for release).

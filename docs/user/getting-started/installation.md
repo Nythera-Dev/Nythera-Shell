@@ -4,7 +4,7 @@ Nythera Shell (currently `0.1.1`) is a source-built project. Clean-environment A
 
 ## Prerequisites
 
-Nythera Shell links dynamically against **NytheraLib** (`nythera-lib` pkg-config dependency `>=0.1.0, <0.2.1`). Build and install NytheraLib first into `/usr/local` or the local development prefix `~/.local/opt/nythera-lib`.
+Nythera Shell links dynamically against **NytheraLib** (`nythera-lib` pkg-config dependency `>=0.1.0`). Build and install NytheraLib first into `/usr/local` or the local development prefix `~/.local/opt/nythera-lib`.
 
 See [BUILDING.md](https://github.com/Nythera-Dev/Nythera/blob/dev/BUILDING.md) in the Nythera Shell repository for the full dependency list.
 
