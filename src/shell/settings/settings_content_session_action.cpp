@@ -97,6 +97,7 @@ namespace settings {
         .padding = 0.0F,
         .styleRadius = Style::radiusMd,
         .styleRadiusScale = scale,
+        .configure = &Button::useForegroundHover,
     });
 
     Button* clearGlyphBtnPtr = nullptr;
@@ -112,6 +113,7 @@ namespace settings {
         .styleRadiusScale = scale,
         .visible = hasCustomGlyph(),
         .participatesInLayout = hasCustomGlyph(),
+        .configure = &Button::useForegroundHover,
     });
 
     glyphPickBtn->setOnClick([&row, persist, glyphPickBtnPtr, clearGlyphBtnPtr] {
@@ -319,6 +321,7 @@ namespace settings {
           .styleRadius = Style::radiusSm,
           .styleRadiusScale = scale,
           .visible = (row.*member).has_value(),
+          .configure = &Button::useForegroundHover,
       });
       recorderPtr->setOnCommit([&row, member, persist, clearBtnPtr](KeyChord chord) {
         row.*member = chord;

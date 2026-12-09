@@ -168,11 +168,13 @@ namespace settings {
                 .glyphSize = Style::fontSizeBody * scale,
                 .variant = ButtonVariant::Ghost,
                 .tooltip = i18n::tr("settings.plugins.sources.update"),
-                .onClick = [cb = ctx.updateSource, name = source.name] {
-                  if (cb) {
-                    cb(name);
-                  }
-                },
+                .onClick =
+                    [cb = ctx.updateSource, name = source.name] {
+                      if (cb) {
+                        cb(name);
+                      }
+                    },
+                .configure = &Button::useForegroundHover,
             })
         );
       }
@@ -182,11 +184,13 @@ namespace settings {
               .glyphSize = Style::fontSizeBody * scale,
               .variant = ButtonVariant::Ghost,
               .tooltip = i18n::tr("settings.plugins.sources.edit"),
-              .onClick = [cb = ctx.editSource, source] {
-                if (cb) {
-                  cb(source);
-                }
-              },
+              .onClick =
+                  [cb = ctx.editSource, source] {
+                    if (cb) {
+                      cb(source);
+                    }
+                  },
+              .configure = &Button::useForegroundHover,
           })
       );
       r->addChild(
@@ -298,11 +302,13 @@ namespace settings {
                 .glyphSize = Style::fontSizeBody * scale,
                 .variant = ButtonVariant::Ghost,
                 .tooltip = i18n::tr("settings.plugins.store.open-page"),
-                .onClick = [cb = ctx.openBrowserUrl, url = *pageUrl] {
-                  if (cb) {
-                    cb(url);
-                  }
-                },
+                .onClick =
+                    [cb = ctx.openBrowserUrl, url = *pageUrl] {
+                      if (cb) {
+                        cb(url);
+                      }
+                    },
+                .configure = &Button::useForegroundHover,
             })
         );
       }
@@ -315,11 +321,13 @@ namespace settings {
                 .glyphSize = Style::fontSizeBody * scale,
                 .variant = ButtonVariant::Ghost,
                 .tooltip = i18n::tr("settings.plugins.plugins.configure"),
-                .onClick = [cb = ctx.onConfigure, id = plugin.id] {
-                  if (cb) {
-                    cb(id);
-                  }
-                },
+                .onClick =
+                    [cb = ctx.onConfigure, id = plugin.id] {
+                      if (cb) {
+                        cb(id);
+                      }
+                    },
+                .configure = &Button::useForegroundHover,
             })
         );
       }
@@ -336,11 +344,13 @@ namespace settings {
                 .glyphSize = Style::fontSizeBody * scale,
                 .variant = ButtonVariant::Ghost,
                 .tooltip = i18n::tr("settings.plugins.plugins.remove"),
-                .onClick = [cb = ctx.requestDeleteConfirm, id = plugin.id] {
-                  if (cb) {
-                    cb(id);
-                  }
-                },
+                .onClick =
+                    [cb = ctx.requestDeleteConfirm, id = plugin.id] {
+                      if (cb) {
+                        cb(id);
+                      }
+                    },
+                .configure = &Button::useForegroundHover,
             })
         );
       }
@@ -574,19 +584,21 @@ namespace settings {
                 .paddingH = Style::spaceSm * factory.scale(),
                 .styleRadius = Style::radiusMd,
                 .styleRadiusScale = factory.scale(),
-                .onClick = [setOverride = factory.context().setOverride, path, currentValue] {
-                  GlyphPickerDialogOptions options;
-                  if (!currentValue.empty()) {
-                    options.initialGlyph = currentValue;
-                  }
-                  (void)GlyphPickerDialog::open(
-                      std::move(options), [setOverride, path](std::optional<GlyphPickerResult> result) {
-                        if (result.has_value()) {
-                          setOverride(path, result->name);
-                        }
+                .onClick =
+                    [setOverride = factory.context().setOverride, path, currentValue] {
+                      GlyphPickerDialogOptions options;
+                      if (!currentValue.empty()) {
+                        options.initialGlyph = currentValue;
                       }
-                  );
-                },
+                      (void)GlyphPickerDialog::open(
+                          std::move(options), [setOverride, path](std::optional<GlyphPickerResult> result) {
+                            if (result.has_value()) {
+                              setOverride(path, result->name);
+                            }
+                          }
+                      );
+                    },
+                .configure = &Button::useForegroundHover,
             })
         );
       }

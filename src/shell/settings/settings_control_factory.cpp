@@ -939,39 +939,42 @@ namespace settings {
             .paddingH = Style::spaceSm * scale,
             .styleRadius = Style::radiusMd,
             .styleRadiusScale = scale,
-            .onClick = [setOverride = ctx.setOverride, requestRebuild = ctx.requestRebuild, path = std::move(path),
-                        inputPtr, selectFolder, extensions = setting.browseFileExtensions,
-                        fallbackDirectory = setting.browseFallbackDirectory] {
-              FileDialogOptions options;
-              options.mode = selectFolder ? FileDialogMode::SelectFolder : FileDialogMode::Open;
-              options.defaultViewMode = FileDialogViewMode::List;
-              options.title = selectFolder ? i18n::tr("settings.controls.path-browse.folder-title")
-                                           : i18n::tr("settings.controls.path-browse.file-title");
-              if (!selectFolder) {
-                options.extensions = extensions;
-              }
-
-              const std::string currentValue = inputPtr->value();
-              if (!currentValue.empty()) {
-                applyPathDialogStartValue(
-                    options, currentValue, selectFolder ? PathBrowseKind::Folder : PathBrowseKind::File
-                );
-              } else {
-                applyPathDialogStartValue(options, fallbackDirectory, PathBrowseKind::Folder);
-              }
-
-              (void)FileDialog::open(
-                  std::move(options), [setOverride, requestRebuild, path](std::optional<std::filesystem::path> picked) {
-                    if (!picked.has_value()) {
-                      return;
-                    }
-                    setOverride(path, picked->string());
-                    if (requestRebuild) {
-                      requestRebuild();
-                    }
+            .onClick =
+                [setOverride = ctx.setOverride, requestRebuild = ctx.requestRebuild, path = std::move(path), inputPtr,
+                 selectFolder, extensions = setting.browseFileExtensions,
+                 fallbackDirectory = setting.browseFallbackDirectory] {
+                  FileDialogOptions options;
+                  options.mode = selectFolder ? FileDialogMode::SelectFolder : FileDialogMode::Open;
+                  options.defaultViewMode = FileDialogViewMode::List;
+                  options.title = selectFolder ? i18n::tr("settings.controls.path-browse.folder-title")
+                                               : i18n::tr("settings.controls.path-browse.file-title");
+                  if (!selectFolder) {
+                    options.extensions = extensions;
                   }
-              );
-            },
+
+                  const std::string currentValue = inputPtr->value();
+                  if (!currentValue.empty()) {
+                    applyPathDialogStartValue(
+                        options, currentValue, selectFolder ? PathBrowseKind::Folder : PathBrowseKind::File
+                    );
+                  } else {
+                    applyPathDialogStartValue(options, fallbackDirectory, PathBrowseKind::Folder);
+                  }
+
+                  (void)FileDialog::open(
+                      std::move(options),
+                      [setOverride, requestRebuild, path](std::optional<std::filesystem::path> picked) {
+                        if (!picked.has_value()) {
+                          return;
+                        }
+                        setOverride(path, picked->string());
+                        if (requestRebuild) {
+                          requestRebuild();
+                        }
+                      }
+                  );
+                },
+            .configure = &Button::useForegroundHover,
         })
     );
   }
@@ -1410,11 +1413,13 @@ namespace settings {
               .variant = ButtonVariant::Ghost,
               .minWidth = Style::controlHeight * scale,
               .minHeight = Style::controlHeight * scale,
-              .onClick = [removeAndCommit, key, value] {
-                if (!value.empty()) {
-                  removeAndCommit(key);
-                }
-              },
+              .onClick =
+                  [removeAndCommit, key, value] {
+                    if (!value.empty()) {
+                      removeAndCommit(key);
+                    }
+                  },
+              .configure = &Button::useForegroundHover,
           })
       );
       block->addChild(std::move(row));
@@ -1472,6 +1477,7 @@ namespace settings {
               .minWidth = Style::controlHeight * scale,
               .minHeight = Style::controlHeight * scale,
               .onClick = [removeAndCommit, key] { removeAndCommit(key); },
+              .configure = &Button::useForegroundHover,
           })
       );
       block->addChild(std::move(row));
@@ -1524,16 +1530,18 @@ namespace settings {
             .variant = ButtonVariant::Ghost,
             .minWidth = Style::controlHeight * scale,
             .minHeight = Style::controlHeight * scale,
-            .onClick = [keyInput, valueInput, setAndCommit] {
-              if (keyInput == nullptr || valueInput == nullptr) {
-                return;
-              }
-              const std::string key = keyInput->value();
-              const std::string value = valueInput->value();
-              if (!key.empty()) {
-                setAndCommit(key, value);
-              }
-            },
+            .onClick =
+                [keyInput, valueInput, setAndCommit] {
+                  if (keyInput == nullptr || valueInput == nullptr) {
+                    return;
+                  }
+                  const std::string key = keyInput->value();
+                  const std::string value = valueInput->value();
+                  if (!key.empty()) {
+                    setAndCommit(key, value);
+                  }
+                },
+            .configure = &Button::useForegroundHover,
         })
     );
     block->addChild(std::move(addRow));

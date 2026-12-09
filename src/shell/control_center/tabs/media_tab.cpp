@@ -221,17 +221,19 @@ std::unique_ptr<Flex> MediaTab::create() {
           .minWidth = Style::controlHeightSm * scale,
           .minHeight = Style::controlHeightSm * scale,
           .padding = Style::spaceXs * scale,
-          .onClick = [this] {
-            if (m_playerBusNames.empty()) {
-              return;
-            }
-            if (m_playerMenuPopup != nullptr && m_playerMenuPopup->isOpen()) {
-              m_playerMenuPopup->close();
-              PanelManager::instance().clearActivePopup();
-            } else {
-              openPlayerMenu();
-            }
-          },
+          .onClick =
+              [this] {
+                if (m_playerBusNames.empty()) {
+                  return;
+                }
+                if (m_playerMenuPopup != nullptr && m_playerMenuPopup->isOpen()) {
+                  m_playerMenuPopup->close();
+                  PanelManager::instance().clearActivePopup();
+                } else {
+                  openPlayerMenu();
+                }
+              },
+          .configure = &Button::useForegroundHover,
       })
   );
   nowCard->addChild(std::move(nowHeader));
@@ -342,18 +344,20 @@ std::unique_ptr<Flex> MediaTab::create() {
           .padding = Style::spaceSm * scale,
           .styleRadius = Style::radiusLg,
           .styleRadiusScale = scale,
-          .onClick = [this] {
-            const std::weak_ptr<void> aliveGuard = m_aliveGuard;
-            DeferredCall::callLater([this, aliveGuard] {
-              if (aliveGuard.expired() || m_mpris == nullptr) {
-                return;
-              }
-              const auto current = m_mpris->loopStatusActive().value_or("None");
-              const std::string next = current == "None" ? "Playlist" : (current == "Playlist" ? "Track" : "None");
-              m_mpris->setLoopStatusActive(next);
-              PanelManager::instance().refresh();
-            });
-          },
+          .onClick =
+              [this] {
+                const std::weak_ptr<void> aliveGuard = m_aliveGuard;
+                DeferredCall::callLater([this, aliveGuard] {
+                  if (aliveGuard.expired() || m_mpris == nullptr) {
+                    return;
+                  }
+                  const auto current = m_mpris->loopStatusActive().value_or("None");
+                  const std::string next = current == "None" ? "Playlist" : (current == "Playlist" ? "Track" : "None");
+                  m_mpris->setLoopStatusActive(next);
+                  PanelManager::instance().refresh();
+                });
+              },
+          .configure = &Button::useForegroundHover,
       })
   );
 
@@ -367,16 +371,18 @@ std::unique_ptr<Flex> MediaTab::create() {
           .padding = Style::spaceSm * scale,
           .styleRadius = Style::radiusLg,
           .styleRadiusScale = scale,
-          .onClick = [this] {
-            const std::weak_ptr<void> aliveGuard = m_aliveGuard;
-            DeferredCall::callLater([this, aliveGuard] {
-              if (aliveGuard.expired() || m_mpris == nullptr) {
-                return;
-              }
-              m_mpris->previousActive();
-              PanelManager::instance().refresh();
-            });
-          },
+          .onClick =
+              [this] {
+                const std::weak_ptr<void> aliveGuard = m_aliveGuard;
+                DeferredCall::callLater([this, aliveGuard] {
+                  if (aliveGuard.expired() || m_mpris == nullptr) {
+                    return;
+                  }
+                  m_mpris->previousActive();
+                  PanelManager::instance().refresh();
+                });
+              },
+          .configure = &Button::useForegroundHover,
       })
   );
 
@@ -390,16 +396,18 @@ std::unique_ptr<Flex> MediaTab::create() {
           .padding = Style::spaceSm * scale,
           .styleRadius = Style::radiusLg,
           .styleRadiusScale = scale,
-          .onClick = [this] {
-            const std::weak_ptr<void> aliveGuard = m_aliveGuard;
-            DeferredCall::callLater([this, aliveGuard] {
-              if (aliveGuard.expired() || m_mpris == nullptr) {
-                return;
-              }
-              m_mpris->playPauseActive();
-              PanelManager::instance().refresh();
-            });
-          },
+          .onClick =
+              [this] {
+                const std::weak_ptr<void> aliveGuard = m_aliveGuard;
+                DeferredCall::callLater([this, aliveGuard] {
+                  if (aliveGuard.expired() || m_mpris == nullptr) {
+                    return;
+                  }
+                  m_mpris->playPauseActive();
+                  PanelManager::instance().refresh();
+                });
+              },
+          .configure = &Button::useForegroundHover,
       })
   );
 
@@ -413,16 +421,18 @@ std::unique_ptr<Flex> MediaTab::create() {
           .padding = Style::spaceSm * scale,
           .styleRadius = Style::radiusLg,
           .styleRadiusScale = scale,
-          .onClick = [this] {
-            const std::weak_ptr<void> aliveGuard = m_aliveGuard;
-            DeferredCall::callLater([this, aliveGuard] {
-              if (aliveGuard.expired() || m_mpris == nullptr) {
-                return;
-              }
-              m_mpris->nextActive();
-              PanelManager::instance().refresh();
-            });
-          },
+          .onClick =
+              [this] {
+                const std::weak_ptr<void> aliveGuard = m_aliveGuard;
+                DeferredCall::callLater([this, aliveGuard] {
+                  if (aliveGuard.expired() || m_mpris == nullptr) {
+                    return;
+                  }
+                  m_mpris->nextActive();
+                  PanelManager::instance().refresh();
+                });
+              },
+          .configure = &Button::useForegroundHover,
       })
   );
 
@@ -436,17 +446,19 @@ std::unique_ptr<Flex> MediaTab::create() {
           .padding = Style::spaceSm * scale,
           .styleRadius = Style::radiusLg,
           .styleRadiusScale = scale,
-          .onClick = [this] {
-            const std::weak_ptr<void> aliveGuard = m_aliveGuard;
-            DeferredCall::callLater([this, aliveGuard] {
-              if (aliveGuard.expired() || m_mpris == nullptr) {
-                return;
-              }
-              const bool enabled = m_mpris->shuffleActive().value_or(false);
-              m_mpris->setShuffleActive(!enabled);
-              PanelManager::instance().refresh();
-            });
-          },
+          .onClick =
+              [this] {
+                const std::weak_ptr<void> aliveGuard = m_aliveGuard;
+                DeferredCall::callLater([this, aliveGuard] {
+                  if (aliveGuard.expired() || m_mpris == nullptr) {
+                    return;
+                  }
+                  const bool enabled = m_mpris->shuffleActive().value_or(false);
+                  m_mpris->setShuffleActive(!enabled);
+                  PanelManager::instance().refresh();
+                });
+              },
+          .configure = &Button::useForegroundHover,
       })
   );
 

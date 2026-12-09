@@ -545,14 +545,16 @@ void WorkspaceMapPanel::create() {
             .tooltip = i18n::tr("workspace-map.expand"),
             .minWidth = scaled(Style::controlHeightSm),
             .minHeight = scaled(Style::controlHeightSm),
-            .onClick = [this] {
-              const std::string outputName = m_output;
-              DeferredCall::callLater([this, outputName] {
-                if (m_expand) {
-                  m_expand(outputName);
-                }
-              });
-            },
+            .onClick =
+                [this] {
+                  const std::string outputName = m_output;
+                  DeferredCall::callLater([this, outputName] {
+                    if (m_expand) {
+                      m_expand(outputName);
+                    }
+                  });
+                },
+            .configure = &Button::useForegroundHover,
         })
     );
   }
@@ -565,6 +567,7 @@ void WorkspaceMapPanel::create() {
           .minWidth = scaled(Style::controlHeightSm),
           .minHeight = scaled(Style::controlHeightSm),
           .onClick = [this] { toggleLivePreviews(); },
+          .configure = &Button::useForegroundHover,
       })
   );
   header->addChild(
@@ -574,6 +577,7 @@ void WorkspaceMapPanel::create() {
           .minWidth = scaled(Style::controlHeightSm),
           .minHeight = scaled(Style::controlHeightSm),
           .onClick = [this] { dismiss(); },
+          .configure = &Button::useForegroundHover,
       })
   );
   root->addChild(std::move(header));

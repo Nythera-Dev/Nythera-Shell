@@ -104,11 +104,13 @@ WindowSwitcherTile::WindowSwitcherTile(float contentScale) : m_contentScale(cont
           .width = (Style::controlHeightSm - Style::spaceSm) * m_contentScale,
           .height = (Style::controlHeightSm - Style::spaceSm) * m_contentScale,
           .participatesInLayout = false,
-          .onClick = [this] {
-            if (m_onClose) {
-              m_onClose();
-            }
-          },
+          .onClick =
+              [this] {
+                if (m_onClose) {
+                  m_onClose();
+                }
+              },
+          .configure = &Button::useForegroundHover,
       })
   );
   const float closeHitSlop = Style::spaceXs * m_contentScale;

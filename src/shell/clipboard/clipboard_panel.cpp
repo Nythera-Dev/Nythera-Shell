@@ -201,6 +201,7 @@ namespace {
         .visible = visible,
         .participatesInLayout = participatesInLayout,
         .onClick = std::move(onClick),
+        .configure = &Button::useForegroundHover,
     });
   }
 

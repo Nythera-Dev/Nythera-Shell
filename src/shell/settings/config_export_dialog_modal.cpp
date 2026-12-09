@@ -149,14 +149,16 @@ namespace settings {
               .padding = Style::spaceXs * m_scale,
               .styleRadius = Style::radiusMd,
               .styleRadiusScale = m_scale,
-              .onClick = [this] {
-                const std::weak_ptr<void> aliveGuard = m_aliveGuard;
-                DeferredCall::callLater([this, aliveGuard] {
-                  if (!aliveGuard.expired()) {
-                    close();
-                  }
-                });
-              },
+              .onClick =
+                  [this] {
+                    const std::weak_ptr<void> aliveGuard = m_aliveGuard;
+                    DeferredCall::callLater([this, aliveGuard] {
+                      if (!aliveGuard.expired()) {
+                        close();
+                      }
+                    });
+                  },
+              .configure = &Button::useForegroundHover,
           })
       );
     }
@@ -276,6 +278,7 @@ namespace settings {
                         }
                       });
                     },
+                .configure = &Button::useForegroundHover,
             }),
             ui::button({
                 .out = &m_exportButton,

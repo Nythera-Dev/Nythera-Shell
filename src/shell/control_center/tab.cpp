@@ -93,6 +93,7 @@ namespace control_center {
         .styleRadius = Style::radiusSm,
         .styleRadiusScale = scale,
         .onClick = std::move(onClick),
+        .configure = &Button::useForegroundHover,
     });
   }
 

@@ -500,6 +500,7 @@ void WallpaperPanel::create() {
           .styleRadius = Style::radiusMd,
           .styleRadiusScale = scale,
           .onClick = [this] { navigateUp(); },
+          .configure = &Button::useForegroundHover,
       })
   );
 
@@ -568,6 +569,7 @@ void WallpaperPanel::create() {
           .styleRadius = Style::radiusMd,
           .styleRadiusScale = scale,
           .onClick = [this] { applyColorWallpaper(); },
+          .configure = &Button::useForegroundHover,
       })
   );
 
@@ -584,6 +586,7 @@ void WallpaperPanel::create() {
           .styleRadius = Style::radiusMd,
           .styleRadiusScale = scale,
           .onClick = [this] { cycleSortMode(); },
+          .configure = &Button::useForegroundHover,
       })
   );
 
@@ -599,17 +602,19 @@ void WallpaperPanel::create() {
           .padding = Style::spaceXs * scale,
           .styleRadius = Style::radiusMd,
           .styleRadiusScale = scale,
-          .onClick = [this] {
-            if (m_scanner != nullptr) {
-              m_scanner->invalidate();
-            }
-            refreshVisibleEntries();
-            resetSelection();
-            rebindGrid();
-            syncBrowseChrome();
-            m_dirty = true;
-            PanelManager::instance().refresh();
-          },
+          .onClick =
+              [this] {
+                if (m_scanner != nullptr) {
+                  m_scanner->invalidate();
+                }
+                refreshVisibleEntries();
+                resetSelection();
+                rebindGrid();
+                syncBrowseChrome();
+                m_dirty = true;
+                PanelManager::instance().refresh();
+              },
+          .configure = &Button::useForegroundHover,
       })
   );
 
@@ -626,6 +631,7 @@ void WallpaperPanel::create() {
             .styleRadius = Style::radiusMd,
             .styleRadiusScale = scale,
             .onClick = [] { PanelManager::instance().close(); },
+            .configure = &Button::useForegroundHover,
         })
     );
   }
@@ -712,6 +718,7 @@ void WallpaperPanel::create() {
           .styleRadiusScale = scale,
           .visible = false,
           .onClick = [this] { openPalettePicker(); },
+          .configure = &Button::useForegroundHover,
       })
   );
 
@@ -728,6 +735,7 @@ void WallpaperPanel::create() {
           .styleRadius = Style::radiusMd,
           .styleRadiusScale = scale,
           .onClick = [this] { toggleFavoriteForPath(currentWallpaperPathForSelection()); },
+          .configure = &Button::useForegroundHover,
       })
   );
 

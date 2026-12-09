@@ -140,9 +140,13 @@ void ScreenRecorderPanel::create() {
           .glyph = "settings",
           .tooltip = i18n::tr("screen-recorder.quick.open-settings"),
           .minHeight = scaled(Style::controlHeightSm),
-          .onClick = [] {
-            DeferredCall::callLater([] { PanelManager::instance().openSettingsWindow("screenshot/screen-recorder"); });
-          },
+          .onClick =
+              [] {
+                DeferredCall::callLater([] {
+                  PanelManager::instance().openSettingsWindow("screenshot/screen-recorder");
+                });
+              },
+          .configure = &Button::useForegroundHover,
       })
   );
   layout->addChild(std::move(actions));

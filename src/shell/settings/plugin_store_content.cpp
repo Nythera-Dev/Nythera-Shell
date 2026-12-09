@@ -696,10 +696,12 @@ namespace settings {
               .glyphSize = Style::fontSizeCaption * scale,
               .contentAlign = ButtonContentAlign::Start,
               .variant = ButtonVariant::Ghost,
-              .onClick = [this] {
-                m_tagFiltersCollapsed = !m_tagFiltersCollapsed;
-                requestRebuild();
-              },
+              .onClick =
+                  [this] {
+                    m_tagFiltersCollapsed = !m_tagFiltersCollapsed;
+                    requestRebuild();
+                  },
+              .configure = &Button::useForegroundHover,
           })
       );
 
@@ -751,6 +753,7 @@ namespace settings {
             .styleRadius = Style::radiusMd,
             .styleRadiusScale = scale,
             .onClick = [this] { cycleSortMode(); },
+            .configure = &Button::useForegroundHover,
         })
     );
 

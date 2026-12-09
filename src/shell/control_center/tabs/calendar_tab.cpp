@@ -136,6 +136,7 @@ std::unique_ptr<Flex> CalendarTab::create() {
           .minWidth = kCalendarNavButtonSize * scale,
           .minHeight = kCalendarNavButtonSize * scale,
           .onClick = [this] { changeMonthBy(-1); },
+          .configure = &Button::useForegroundHover,
       })
   );
   header->addChild(std::move(previousSlot));
@@ -161,6 +162,7 @@ std::unique_ptr<Flex> CalendarTab::create() {
           .minWidth = kCalendarNavButtonSize * scale,
           .minHeight = kCalendarNavButtonSize * scale,
           .onClick = [this] { changeMonthBy(1); },
+          .configure = &Button::useForegroundHover,
       })
   );
   header->addChild(std::move(nextSlot));

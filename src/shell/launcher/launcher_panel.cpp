@@ -1710,6 +1710,7 @@ void LauncherPanel::create() {
                 },
             .configure =
                 [scale](Button& button) {
+                  button.useForegroundHover();
                   button.setControlHeight(Style::controlHeightSm * scale);
                   button.inputArea()->setTabFocusKey("launcher.sort-by-usage");
                 },
@@ -1737,6 +1738,7 @@ void LauncherPanel::create() {
                 },
             .configure =
                 [scale](Button& button) {
+                  button.useForegroundHover();
                   button.setControlHeight(Style::controlHeightSm * scale);
                   button.inputArea()->setTabFocusKey("launcher.grid-view");
                 },
@@ -1757,6 +1759,7 @@ void LauncherPanel::create() {
               .onClick = [] { PanelManager::instance().openSettingsWindow(); },
               .configure =
                   [scale](Button& button) {
+                    button.useForegroundHover();
                     button.setControlHeight(Style::controlHeightSm * scale);
                     button.inputArea()->setTabFocusKey("launcher.settings");
                   },
@@ -2038,6 +2041,7 @@ void LauncherPanel::create() {
               .onClick = [this] { showSessionActions(); },
               .configure =
                   [toolbarSideWidth](Button& button) {
+                    button.useForegroundHover();
                     button.setControlHeight(toolbarSideWidth);
                     button.inputArea()->setTabFocusKey("launcher.power");
                   },

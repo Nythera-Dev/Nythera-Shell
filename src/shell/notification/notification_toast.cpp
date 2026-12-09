@@ -3603,7 +3603,11 @@ InputArea* NotificationToast::buildCard(
           .onEnter = [this, notificationId = entry.notificationId] { beginPopupHover(notificationId); },
           .onLeave = [this, notificationId = entry.notificationId,
                       totalDuration = entry.displayDurationMs] { endPopupHover(notificationId, totalDuration); },
-          .configure = [](Button& button) { button.setCursorShape(WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_POINTER); },
+          .configure =
+              [](Button& button) {
+                button.useForegroundHover();
+                button.setCursorShape(WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_POINTER);
+              },
       });
 
       inlineReplyRow->addChild(std::move(inlineReplyInput));
@@ -3879,6 +3883,7 @@ InputArea* NotificationToast::buildCard(
                         totalDuration = entry.displayDurationMs] { endPopupHover(notificationId, totalDuration); },
             .configure =
                 [cardW, scale](Button& button) {
+                  button.useForegroundHover();
                   button.setCursorShape(WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_POINTER);
                   button.setPosition(cardW - cardInnerPad(scale) - closeButtonSize(scale), cardInnerPad(scale));
                 },

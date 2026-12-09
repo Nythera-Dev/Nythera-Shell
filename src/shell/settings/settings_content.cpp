@@ -266,20 +266,22 @@ namespace settings {
           .paddingH = Style::spaceSm * scale,
           .styleRadius = Style::radiusMd,
           .styleRadiusScale = scale,
-          .onClick = [setOverride = ctx.setOverride, path, currentValue = setting.value] {
-            GlyphPickerDialogOptions options;
-            if (!currentValue.empty()) {
-              options.initialGlyph = currentValue;
-            }
-            (void)GlyphPickerDialog::open(
-                std::move(options), [setOverride, path](std::optional<GlyphPickerResult> result) {
-                  if (!result.has_value()) {
-                    return;
-                  }
-                  setOverride(path, result->name);
+          .onClick =
+              [setOverride = ctx.setOverride, path, currentValue = setting.value] {
+                GlyphPickerDialogOptions options;
+                if (!currentValue.empty()) {
+                  options.initialGlyph = currentValue;
                 }
-            );
-          },
+                (void)GlyphPickerDialog::open(
+                    std::move(options), [setOverride, path](std::optional<GlyphPickerResult> result) {
+                      if (!result.has_value()) {
+                        return;
+                      }
+                      setOverride(path, result->name);
+                    }
+                );
+              },
+          .configure = &Button::useForegroundHover,
       });
       wrap->addChild(std::move(pickerButton));
       return wrap;
@@ -718,13 +720,15 @@ namespace settings {
             .padding = Style::spaceXs * scale,
             .styleRadius = Style::radiusSm,
             .styleRadiusScale = scale,
-            .onClick = [commitItems, items = keybinds.items, i] mutable {
-              if (i >= items.size()) {
-                return;
-              }
-              items.erase(items.begin() + static_cast<std::ptrdiff_t>(i));
-              commitItems(std::move(items));
-            },
+            .onClick =
+                [commitItems, items = keybinds.items, i] mutable {
+                  if (i >= items.size()) {
+                    return;
+                  }
+                  items.erase(items.begin() + static_cast<std::ptrdiff_t>(i));
+                  commitItems(std::move(items));
+                },
+            .configure = &Button::useForegroundHover,
         });
         row->addChild(std::move(removeBtn));
 
@@ -844,11 +848,13 @@ namespace settings {
             .padding = Style::spaceXs * scale,
             .styleRadius = Style::radiusSm,
             .styleRadiusScale = scale,
-            .onClick = [openEntry = ctx.openSessionActionEntryEditor, rowIndex = idx] {
-              if (openEntry) {
-                openEntry(rowIndex);
-              }
-            },
+            .onClick =
+                [openEntry = ctx.openSessionActionEntryEditor, rowIndex = idx] {
+                  if (openEntry) {
+                    openEntry(rowIndex);
+                  }
+                },
+            .configure = &Button::useForegroundHover,
         });
         row->addChild(std::move(entrySettings));
 
@@ -961,11 +967,13 @@ namespace settings {
             .padding = Style::spaceXs * scale,
             .styleRadius = Style::radiusSm,
             .styleRadiusScale = scale,
-            .onClick = [openEntry = ctx.openIdleBehaviorEntryEditor, rowIndex = idx] {
-              if (openEntry) {
-                openEntry(rowIndex);
-              }
-            },
+            .onClick =
+                [openEntry = ctx.openIdleBehaviorEntryEditor, rowIndex = idx] {
+                  if (openEntry) {
+                    openEntry(rowIndex);
+                  }
+                },
+            .configure = &Button::useForegroundHover,
         });
         row->addChild(std::move(entrySettings));
 
@@ -1050,11 +1058,13 @@ namespace settings {
             .padding = Style::spaceXs * scale,
             .styleRadius = Style::radiusSm,
             .styleRadiusScale = scale,
-            .onClick = [openEntry = ctx.openNotificationFilterEntryEditor, rowIndex = idx] {
-              if (openEntry) {
-                openEntry(rowIndex);
-              }
-            },
+            .onClick =
+                [openEntry = ctx.openNotificationFilterEntryEditor, rowIndex = idx] {
+                  if (openEntry) {
+                    openEntry(rowIndex);
+                  }
+                },
+            .configure = &Button::useForegroundHover,
         });
         row->addChild(std::move(entrySettings));
 

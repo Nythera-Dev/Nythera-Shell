@@ -414,6 +414,7 @@ namespace {
               .styleRadius = Style::radiusSm,
               .styleRadiusScale = scale,
               .onClick = [this] { triggerAction(); },
+              .configure = &Button::useForegroundHover,
           })
       );
 
@@ -625,19 +626,21 @@ std::unique_ptr<Flex> NetworkTab::create() {
           .padding = Style::spaceXs * scale,
           .styleRadius = Style::radiusSm,
           .styleRadiusScale = scale,
-          .onClick = [this] {
-            if (m_network == nullptr || m_actionPending) {
-              return;
-            }
-            const bool wasConnected = m_network->state().connected;
-            if (wasConnected) {
-              m_network->disconnect();
-            } else if (!m_network->activateWiredConnection()) {
-              return;
-            }
-            beginPendingAction(wasConnected);
-            PanelManager::instance().refresh();
-          },
+          .onClick =
+              [this] {
+                if (m_network == nullptr || m_actionPending) {
+                  return;
+                }
+                const bool wasConnected = m_network->state().connected;
+                if (wasConnected) {
+                  m_network->disconnect();
+                } else if (!m_network->activateWiredConnection()) {
+                  return;
+                }
+                beginPendingAction(wasConnected);
+                PanelManager::instance().refresh();
+              },
+          .configure = &Button::useForegroundHover,
       })
   );
   currentCard->addChild(std::move(connRow));
@@ -819,6 +822,7 @@ std::unique_ptr<Flex> NetworkTab::create() {
                   m_passwordRevealButton->setGlyph(revealed ? "eye-off" : "eye");
                 }
               },
+          .configure = &Button::useForegroundHover,
       }),
       ui::button({
           .text = i18n::tr("control-center.network.connect"),
@@ -830,6 +834,7 @@ std::unique_ptr<Flex> NetworkTab::create() {
           .text = i18n::tr("common.actions.cancel"),
           .variant = ButtonVariant::Ghost,
           .onClick = [this] { cancelPasswordPrompt(); },
+          .configure = &Button::useForegroundHover,
       })
   );
 
@@ -1630,11 +1635,13 @@ void NetworkTab::rebuildApList(Renderer& renderer) {
               .padding = Style::spaceXs * scale,
               .styleRadius = Style::radiusSm,
               .styleRadiusScale = scale,
-              .onClick = [this] {
-                if (m_network != nullptr) {
-                  m_network->requestScan();
-                }
-              },
+              .onClick =
+                  [this] {
+                    if (m_network != nullptr) {
+                      m_network->requestScan();
+                    }
+                  },
+              .configure = &Button::useForegroundHover,
           })
       );
 

@@ -105,6 +105,7 @@ namespace settings {
                     .minWidth = 28.0F * scale,
                     .minHeight = 28.0F * scale,
                     .padding = Style::spaceXs * scale,
+                    .configure = &Button::useForegroundHover,
                 })
             )
         );
@@ -127,6 +128,7 @@ namespace settings {
                     .minWidth = 28.0F * scale,
                     .minHeight = 28.0F * scale,
                     .padding = Style::spaceXs * scale,
+                    .configure = &Button::useForegroundHover,
                 })
             )
         );

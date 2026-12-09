@@ -137,6 +137,7 @@ namespace settings {
           .styleRadius = Style::radiusSm,
           .styleRadiusScale = scale,
           .onClick = std::move(onClick),
+          .configure = &Button::useForegroundHover,
       });
     }
 
@@ -268,7 +269,11 @@ namespace settings {
                 .styleRadius = Style::radiusMd,
                 .styleRadiusScale = scale,
                 .onClick = onNewDockMonitorClick,
-                .configure = [](Button& button) { button.setTabStop(false); },
+                .configure =
+                    [](Button& button) {
+                      button.useForegroundHover();
+                      button.setTabStop(false);
+                    },
             }),
             onNewDockMonitorClick
         );
@@ -368,7 +373,11 @@ namespace settings {
               .styleRadius = Style::radiusMd,
               .styleRadiusScale = scale,
               .onClick = onNewMonitorClick,
-              .configure = [](Button& button) { button.setTabStop(false); },
+              .configure =
+                  [](Button& button) {
+                    button.useForegroundHover();
+                    button.setTabStop(false);
+                  },
           }),
           onNewMonitorClick
       );
@@ -398,6 +407,7 @@ namespace settings {
             .onClick = onNewBarClick,
             .configure =
                 [](Button& button) {
+                  button.useForegroundHover();
                   makeButtonLabelBold(button);
                   button.setTabStop(false);
                 },

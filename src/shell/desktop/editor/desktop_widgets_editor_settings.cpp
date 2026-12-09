@@ -348,18 +348,20 @@ namespace {
         .minHeight = Style::controlHeightSm,
         .paddingV = Style::spaceXs,
         .paddingH = Style::spaceSm,
-        .onClick = [editor, key, currentValue = value] {
-          GlyphPickerDialogOptions options;
-          if (!currentValue.empty()) {
-            options.initialGlyph = currentValue;
-          }
-          (void)GlyphPickerDialog::open(std::move(options), [editor, key](std::optional<GlyphPickerResult> result) {
-            if (!result.has_value()) {
-              return;
-            }
-            editor->applySettingChange(key, result->name);
-          });
-        },
+        .onClick =
+            [editor, key, currentValue = value] {
+              GlyphPickerDialogOptions options;
+              if (!currentValue.empty()) {
+                options.initialGlyph = currentValue;
+              }
+              (void)GlyphPickerDialog::open(std::move(options), [editor, key](std::optional<GlyphPickerResult> result) {
+                if (!result.has_value()) {
+                  return;
+                }
+                editor->applySettingChange(key, result->name);
+              });
+            },
+        .configure = &Button::useForegroundHover,
     });
     auto row = ui::row({
         .align = FlexAlign::Center,
@@ -476,10 +478,12 @@ namespace {
               .variant = ButtonVariant::Ghost,
               .minWidth = Style::controlHeightSm,
               .minHeight = Style::controlHeightSm,
-              .onClick = [editor, key, entries, entryKey] mutable {
-                entries.erase(entryKey);
-                editor->applySettingChange(key, entries);
-              },
+              .onClick =
+                  [editor, key, entries, entryKey] mutable {
+                    entries.erase(entryKey);
+                    editor->applySettingChange(key, entries);
+                  },
+              .configure = &Button::useForegroundHover,
           })
       );
       rows->addChild(std::move(row));
@@ -518,16 +522,18 @@ namespace {
             .variant = ButtonVariant::Ghost,
             .minWidth = Style::controlHeightSm,
             .minHeight = Style::controlHeightSm,
-            .onClick = [editor, key, entries = std::move(entries), keyInput, valueInput] mutable {
-              if (keyInput == nullptr
-                  || valueInput == nullptr
-                  || keyInput->value().empty()
-                  || valueInput->value().empty()) {
-                return;
-              }
-              entries.insert_or_assign(keyInput->value(), valueInput->value());
-              editor->applySettingChange(key, entries);
-            },
+            .onClick =
+                [editor, key, entries = std::move(entries), keyInput, valueInput] mutable {
+                  if (keyInput == nullptr
+                      || valueInput == nullptr
+                      || keyInput->value().empty()
+                      || valueInput->value().empty()) {
+                    return;
+                  }
+                  entries.insert_or_assign(keyInput->value(), valueInput->value());
+                  editor->applySettingChange(key, entries);
+                },
+            .configure = &Button::useForegroundHover,
         })
     );
     rows->addChild(std::move(addRow));
@@ -555,26 +561,28 @@ namespace {
         .minHeight = Style::controlHeightSm,
         .paddingV = Style::spaceXs,
         .paddingH = Style::spaceSm,
-        .onClick = [editor, key, inputPtr, kind, selectFolder, extensions = std::move(extensions)] {
-          FileDialogOptions options;
-          options.mode = selectFolder ? FileDialogMode::SelectFolder : FileDialogMode::Open;
-          options.defaultViewMode = FileDialogViewMode::List;
-          options.title = selectFolder ? i18n::tr("settings.controls.path-browse.folder-title")
-                                       : i18n::tr("settings.controls.path-browse.file-title");
-          if (!selectFolder) {
-            options.extensions = extensions;
-          }
-          applyPathDialogStartValue(options, inputPtr->value(), kind);
-          (void)FileDialog::open(
-              std::move(options), [editor, key, inputPtr](std::optional<std::filesystem::path> result) {
-                if (!result.has_value()) {
-                  return;
-                }
-                inputPtr->setValue(result->string());
-                editor->applySettingChange(key, result->string());
+        .onClick =
+            [editor, key, inputPtr, kind, selectFolder, extensions = std::move(extensions)] {
+              FileDialogOptions options;
+              options.mode = selectFolder ? FileDialogMode::SelectFolder : FileDialogMode::Open;
+              options.defaultViewMode = FileDialogViewMode::List;
+              options.title = selectFolder ? i18n::tr("settings.controls.path-browse.folder-title")
+                                           : i18n::tr("settings.controls.path-browse.file-title");
+              if (!selectFolder) {
+                options.extensions = extensions;
               }
-          );
-        },
+              applyPathDialogStartValue(options, inputPtr->value(), kind);
+              (void)FileDialog::open(
+                  std::move(options), [editor, key, inputPtr](std::optional<std::filesystem::path> result) {
+                    if (!result.has_value()) {
+                      return;
+                    }
+                    inputPtr->setValue(result->string());
+                    editor->applySettingChange(key, result->string());
+                  }
+              );
+            },
+        .configure = &Button::useForegroundHover,
     });
     auto control = ui::row({
         .align = FlexAlign::Center,
@@ -839,11 +847,13 @@ namespace {
         ui::button({
             .text = i18n::tr("desktop-widgets.editor.settings.reset-defaults"),
             .variant = ButtonVariant::Ghost,
-            .onClick = [editor, onReset = std::move(onReset)] {
-              if (editor != nullptr) {
-                onReset();
-              }
-            },
+            .onClick =
+                [editor, onReset = std::move(onReset)] {
+                  if (editor != nullptr) {
+                    onReset();
+                  }
+                },
+            .configure = &Button::useForegroundHover,
         })
     );
   }
@@ -1145,6 +1155,7 @@ void DesktopWidgetsEditor::buildInspector(
                       requestLayout();
                     });
                   },
+              .configure = &Button::useForegroundHover,
           })
       ),
       std::move(scrollView)

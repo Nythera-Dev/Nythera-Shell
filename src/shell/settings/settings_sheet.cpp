@@ -95,11 +95,13 @@ namespace settings {
               .padding = Style::spaceXs * m_scale,
               .styleRadius = Style::radiusMd,
               .styleRadiusScale = m_scale,
-              .onClick = [removeAction = m_removeAction] {
-                if (removeAction) {
-                  DeferredCall::callLater(removeAction);
-                }
-              },
+              .onClick =
+                  [removeAction = m_removeAction] {
+                    if (removeAction) {
+                      DeferredCall::callLater(removeAction);
+                    }
+                  },
+              .configure = &Button::useForegroundHover,
           })
       );
     }
@@ -114,13 +116,15 @@ namespace settings {
               .padding = Style::spaceXs * m_scale,
               .styleRadius = Style::radiusMd,
               .styleRadiusScale = m_scale,
-              .onClick = [onCloseRequested = m_onCloseRequested, closeAction = m_closeAction] {
-                // Snapshot the callbacks so the deferred close never depends on
-                // the SettingsSheet still being alive.
-                DeferredCall::callLater([onCloseRequested, closeAction] {
-                  performCloseRequest(onCloseRequested, closeAction);
-                });
-              },
+              .onClick =
+                  [onCloseRequested = m_onCloseRequested, closeAction = m_closeAction] {
+                    // Snapshot the callbacks so the deferred close never depends on
+                    // the SettingsSheet still being alive.
+                    DeferredCall::callLater([onCloseRequested, closeAction] {
+                      performCloseRequest(onCloseRequested, closeAction);
+                    });
+                  },
+              .configure = &Button::useForegroundHover,
           })
       );
     }

@@ -145,7 +145,9 @@ void DynamicIsland::build() {
   m_visualizer->setHitTestVisible(false);
   m_progress = static_cast<ProgressBar*>(m_content->addChild(std::make_unique<ProgressBar>()));
   for (auto& action : m_actions) {
-    action = static_cast<Button*>(m_content->addChild(ui::button({.variant = ButtonVariant::Ghost})));
+    action = static_cast<Button*>(
+        m_content->addChild(ui::button({.variant = ButtonVariant::Ghost, .configure = &Button::useForegroundHover}))
+    );
   }
   m_dispatcher.setSceneRoot(m_root.get());
   m_surface.setSceneRoot(m_root.get());

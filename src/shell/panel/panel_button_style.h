@@ -7,6 +7,7 @@ namespace panel_button_style {
 
   inline void configureHeaderIconButton(Button& button, float scale) {
     button.setVariant(ButtonVariant::Default);
+    button.useForegroundHover();
     button.setGlyphSize(Style::fontSizeBody * scale);
     button.setMinWidth(Style::controlHeightSm * scale);
     button.setMinHeight(Style::controlHeightSm * scale);

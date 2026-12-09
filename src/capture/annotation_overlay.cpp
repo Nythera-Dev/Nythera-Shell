@@ -1478,6 +1478,7 @@ namespace capture {
               .variant = ButtonVariant::Ghost,
               .tooltip = i18n::tr(tooltipKey),
               .onClick = std::move(onClick),
+              .configure = &Button::useForegroundHover,
           })
       ));
     };
@@ -1520,6 +1521,7 @@ namespace capture {
               .variant = ButtonVariant::Ghost,
               .tooltip = i18n::tr(spec.tooltipKey),
               .onClick = [this, tool = spec.tool] { selectTool(tool); },
+              .configure = &Button::useForegroundHover,
           })
       ));
     }
@@ -1573,6 +1575,7 @@ namespace capture {
             .variant = ButtonVariant::Primary,
             .tooltip = i18n::tr("bar.annotate.done"),
             .onClick = [this] { requestExport(AnnotationExport::Done); },
+            .configure = &Button::useForegroundHover,
         })
     ));
 
@@ -3329,6 +3332,7 @@ namespace capture {
             .variant = ButtonVariant::Ghost,
             .tooltip = i18n::tr("bar.annotate.size-decrease"),
             .onClick = [this] { adjustToolWidth(-1.0); },
+            .configure = &Button::useForegroundHover,
         })
     ));
     inst.sizeLabel = static_cast<Label*>(stepper->addChild(
@@ -3345,6 +3349,7 @@ namespace capture {
             .variant = ButtonVariant::Ghost,
             .tooltip = i18n::tr("bar.annotate.size-increase"),
             .onClick = [this] { adjustToolWidth(1.0); },
+            .configure = &Button::useForegroundHover,
         })
     ));
     sizes->addChild(std::move(stepper));
@@ -3470,6 +3475,7 @@ namespace capture {
               .variant = ButtonVariant::Ghost,
               .tooltip = i18n::tr(tooltipKey),
               .onClick = std::move(onClick),
+              .configure = &Button::useForegroundHover,
           })
       );
     };
@@ -3547,6 +3553,7 @@ namespace capture {
               .variant = ButtonVariant::Ghost,
               .tooltip = i18n::tr(tooltipKey),
               .onClick = std::move(onClick),
+              .configure = &Button::useForegroundHover,
           })
       );
     };

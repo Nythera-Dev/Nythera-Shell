@@ -750,6 +750,7 @@ void SettingsWindow::openMonitorOverrideCreateDialog(std::optional<std::string> 
                         m_editorSheetModal->close();
                       }
                     },
+                .configure = &Button::useForegroundHover,
             }),
             ui::button({
                 .text = i18n::tr("settings.entities.monitor-override.create"),
@@ -2532,6 +2533,7 @@ void SettingsWindow::openPluginStore() {
                     .styleRadius = Style::radiusMd,
                     .styleRadiusScale = scale,
                     .onClick = [storeContent] { storeContent->closeDetail(); },
+                    .configure = &Button::useForegroundHover,
                 });
               },
               .createHeaderAction = [this, storeContent, scale] -> std::unique_ptr<Node> {
@@ -2554,6 +2556,7 @@ void SettingsWindow::openPluginStore() {
                           .styleRadius = Style::radiusMd,
                           .styleRadiusScale = scale,
                           .onClick = [this, url = *pageUrl] { openBrowserUrl(url); },
+                          .configure = &Button::useForegroundHover,
                       })
                   );
                 }
@@ -2570,6 +2573,7 @@ void SettingsWindow::openPluginStore() {
                           .styleRadius = Style::radiusMd,
                           .styleRadiusScale = scale,
                           .onClick = [this, url = *sourceUrl] { openBrowserUrl(url); },
+                          .configure = &Button::useForegroundHover,
                       })
                   );
                 }

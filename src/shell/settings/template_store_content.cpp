@@ -410,12 +410,14 @@ namespace settings {
             .glyphSize = Style::fontSizeCaption * scale,
             .contentAlign = ButtonContentAlign::Start,
             .variant = ButtonVariant::Ghost,
-            .onClick = [this] {
-              m_categoryFiltersCollapsed = !m_categoryFiltersCollapsed;
-              if (m_onRebuildNeeded) {
-                m_onRebuildNeeded();
-              }
-            },
+            .onClick =
+                [this] {
+                  m_categoryFiltersCollapsed = !m_categoryFiltersCollapsed;
+                  if (m_onRebuildNeeded) {
+                    m_onRebuildNeeded();
+                  }
+                },
+            .configure = &Button::useForegroundHover,
         })
     );
 
@@ -471,6 +473,7 @@ namespace settings {
             .styleRadius = Style::radiusMd,
             .styleRadiusScale = scale,
             .onClick = [this] { cycleSortMode(); },
+            .configure = &Button::useForegroundHover,
         })
     );
 

@@ -327,7 +327,11 @@ LockSurface::LockSurface(WaylandConnection& connection, ConfigService* config) :
                   requestUpdate();
                 }
               },
-          .configure = [](Button& button) { button.setZIndex(2); },
+          .configure =
+              [](Button& button) {
+                button.useForegroundHover();
+                button.setZIndex(2);
+              },
       })
   );
   m_mediaControls->addChild(
@@ -348,7 +352,11 @@ LockSurface::LockSurface(WaylandConnection& connection, ConfigService* config) :
                   requestUpdate();
                 }
               },
-          .configure = [](Button& button) { button.setZIndex(2); },
+          .configure =
+              [](Button& button) {
+                button.useForegroundHover();
+                button.setZIndex(2);
+              },
       })
   );
   m_mediaControls->addChild(
@@ -369,7 +377,11 @@ LockSurface::LockSurface(WaylandConnection& connection, ConfigService* config) :
                   requestUpdate();
                 }
               },
-          .configure = [](Button& button) { button.setZIndex(2); },
+          .configure =
+              [](Button& button) {
+                button.useForegroundHover();
+                button.setZIndex(2);
+              },
       })
   );
 
@@ -563,7 +575,11 @@ LockSurface::LockSurface(WaylandConnection& connection, ConfigService* config) :
                   m_onCycleLayout();
                 }
               },
-          .configure = [](Button& button) { button.setZIndex(2); },
+          .configure =
+              [](Button& button) {
+                button.useForegroundHover();
+                button.setZIndex(2);
+              },
       })
   );
 
@@ -610,7 +626,11 @@ LockSurface::LockSurface(WaylandConnection& connection, ConfigService* config) :
                   m_passwordRevealButton->setGlyph(revealed ? "eye-off" : "eye");
                 }
               },
-          .configure = [](Button& button) { button.setZIndex(2); },
+          .configure =
+              [](Button& button) {
+                button.useForegroundHover();
+                button.setZIndex(2);
+              },
       })
   );
 
@@ -627,7 +647,11 @@ LockSurface::LockSurface(WaylandConnection& connection, ConfigService* config) :
                   m_onLogin();
                 }
               },
-          .configure = [](Button& button) { button.setZIndex(2); },
+          .configure =
+              [](Button& button) {
+                button.useForegroundHover();
+                button.setZIndex(2);
+              },
       })
   );
 

@@ -446,12 +446,14 @@ std::unique_ptr<Flex> BluetoothTab::create() {
           .out = &m_pairingReject,
           .text = i18n::tr("control-center.bluetooth.reject"),
           .variant = ButtonVariant::Ghost,
-          .onClick = [this] {
-            if (m_agent != nullptr) {
-              m_agent->rejectConfirm();
-            }
-            PanelManager::instance().refresh();
-          },
+          .onClick =
+              [this] {
+                if (m_agent != nullptr) {
+                  m_agent->rejectConfirm();
+                }
+                PanelManager::instance().refresh();
+              },
+          .configure = &Button::useForegroundHover,
       })
   );
   pairingCard->addChild(std::move(pairingButtonRow));
@@ -882,17 +884,19 @@ void BluetoothTab::rebuildDeviceList(Renderer& renderer) {
             .padding = Style::spaceXs * scale,
             .styleRadius = Style::radiusSm,
             .styleRadiusScale = scale,
-            .onClick = [this] {
-              if (m_service == nullptr) {
-                return;
-              }
-              // Repeated clicks renew the scan window instead of restarting discovery.
-              if (m_discoveryLease == DiscoveryLease::None) {
-                m_discoveryLease = DiscoveryLease::Pending;
-                m_service->startDiscovery();
-              }
-              m_discoveryTimer.start(kDiscoveryTimeout, [this] { stopRequestedDiscovery(); });
-            },
+            .onClick =
+                [this] {
+                  if (m_service == nullptr) {
+                    return;
+                  }
+                  // Repeated clicks renew the scan window instead of restarting discovery.
+                  if (m_discoveryLease == DiscoveryLease::None) {
+                    m_discoveryLease = DiscoveryLease::Pending;
+                    m_service->startDiscovery();
+                  }
+                  m_discoveryTimer.start(kDiscoveryTimeout, [this] { stopRequestedDiscovery(); });
+                },
+            .configure = &Button::useForegroundHover,
         })
     );
 

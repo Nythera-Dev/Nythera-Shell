@@ -681,6 +681,7 @@ namespace {
           .padding = Style::spaceXs * scale,
           .styleRadius = Style::radiusMd,
           .styleRadiusScale = scale,
+          .configure = &Button::useForegroundHover,
       });
     }
 

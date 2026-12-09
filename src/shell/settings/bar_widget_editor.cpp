@@ -167,23 +167,25 @@ namespace settings {
               .paddingH = Style::spaceSm * ctx.scale,
               .styleRadius = Style::radiusMd,
               .styleRadiusScale = ctx.scale,
-              .onClick = [setOverride = ctx.setOverride, requestRebuild = ctx.requestRebuild, path = std::move(path),
-                          options = std::move(options), kind, dialogStartValue = std::move(dialogStartValue)] {
-                FileDialogOptions dialogOptions = options;
-                applyPathDialogStartValue(dialogOptions, dialogStartValue, kind);
-                (void)FileDialog::open(
-                    std::move(dialogOptions),
-                    [setOverride, requestRebuild, path](std::optional<std::filesystem::path> picked) {
-                      if (!picked.has_value()) {
-                        return;
-                      }
-                      setOverride(path, picked->string());
-                      if (requestRebuild) {
-                        requestRebuild();
-                      }
-                    }
-                );
-              },
+              .onClick =
+                  [setOverride = ctx.setOverride, requestRebuild = ctx.requestRebuild, path = std::move(path),
+                   options = std::move(options), kind, dialogStartValue = std::move(dialogStartValue)] {
+                    FileDialogOptions dialogOptions = options;
+                    applyPathDialogStartValue(dialogOptions, dialogStartValue, kind);
+                    (void)FileDialog::open(
+                        std::move(dialogOptions),
+                        [setOverride, requestRebuild, path](std::optional<std::filesystem::path> picked) {
+                          if (!picked.has_value()) {
+                            return;
+                          }
+                          setOverride(path, picked->string());
+                          if (requestRebuild) {
+                            requestRebuild();
+                          }
+                        }
+                    );
+                  },
+              .configure = &Button::useForegroundHover,
           })
       );
     }
@@ -1479,25 +1481,27 @@ namespace settings {
                   .paddingH = Style::spaceSm * ctx.scale,
                   .styleRadius = Style::radiusMd,
                   .styleRadiusScale = ctx.scale,
-                  .onClick = [setOverride = ctx.setOverride, requestRebuild = ctx.requestRebuild, path,
-                              currentValue = std::move(currentValue)] {
-                    GlyphPickerDialogOptions options;
-                    if (!currentValue.empty()) {
-                      options.initialGlyph = currentValue;
-                    }
-                    (void)GlyphPickerDialog::open(
-                        std::move(options),
-                        [setOverride, requestRebuild, path](std::optional<GlyphPickerResult> result) {
-                          if (!result.has_value()) {
-                            return;
-                          }
-                          setOverride(path, result->name);
-                          if (requestRebuild) {
-                            requestRebuild();
-                          }
+                  .onClick =
+                      [setOverride = ctx.setOverride, requestRebuild = ctx.requestRebuild, path,
+                       currentValue = std::move(currentValue)] {
+                        GlyphPickerDialogOptions options;
+                        if (!currentValue.empty()) {
+                          options.initialGlyph = currentValue;
                         }
-                    );
-                  },
+                        (void)GlyphPickerDialog::open(
+                            std::move(options),
+                            [setOverride, requestRebuild, path](std::optional<GlyphPickerResult> result) {
+                              if (!result.has_value()) {
+                                return;
+                              }
+                              setOverride(path, result->name);
+                              if (requestRebuild) {
+                                requestRebuild();
+                              }
+                            }
+                        );
+                      },
+                  .configure = &Button::useForegroundHover,
               })
           );
         };
@@ -1820,11 +1824,13 @@ namespace settings {
                   .paddingH = Style::spaceSm * ctx.scale,
                   .styleRadius = Style::radiusSm,
                   .styleRadiusScale = ctx.scale,
-                  .onClick = [openCapsuleGroupInspector = ctx.openCapsuleGroupInspector, laneListPath, editGroupId] {
-                    if (openCapsuleGroupInspector) {
-                      openCapsuleGroupInspector(laneListPath, editGroupId);
-                    }
-                  },
+                  .onClick =
+                      [openCapsuleGroupInspector = ctx.openCapsuleGroupInspector, laneListPath, editGroupId] {
+                        if (openCapsuleGroupInspector) {
+                          openCapsuleGroupInspector(laneListPath, editGroupId);
+                        }
+                      },
+                  .configure = &Button::useForegroundHover,
               })
           );
           body.addChild(std::move(groupRow));
@@ -1859,17 +1865,19 @@ namespace settings {
                     .paddingH = Style::spaceSm * ctx.scale,
                     .styleRadius = Style::radiusSm,
                     .styleRadiusScale = ctx.scale,
-                    .onClick = [&selectedLaneWidgets = ctx.selectedLaneWidgets, setOverrides = ctx.setOverrides,
-                                sourceItems, sourcePath, targetItems, targetPath, widgetName] mutable {
-                      auto it = std::ranges::find(sourceItems, widgetName);
-                      if (it == sourceItems.end()) {
-                        return;
-                      }
-                      sourceItems.erase(it);
-                      targetItems.push_back(widgetName);
-                      selectedLaneWidgets.clear();
-                      setOverrides({{sourcePath, sourceItems}, {targetPath, targetItems}});
-                    },
+                    .onClick =
+                        [&selectedLaneWidgets = ctx.selectedLaneWidgets, setOverrides = ctx.setOverrides, sourceItems,
+                         sourcePath, targetItems, targetPath, widgetName] mutable {
+                          auto it = std::ranges::find(sourceItems, widgetName);
+                          if (it == sourceItems.end()) {
+                            return;
+                          }
+                          sourceItems.erase(it);
+                          targetItems.push_back(widgetName);
+                          selectedLaneWidgets.clear();
+                          setOverrides({{sourcePath, sourceItems}, {targetPath, targetItems}});
+                        },
+                    .configure = &Button::useForegroundHover,
                 })
             );
           }
@@ -1885,13 +1893,15 @@ namespace settings {
                     .paddingH = Style::spaceSm * ctx.scale,
                     .styleRadius = Style::radiusSm,
                     .styleRadiusScale = ctx.scale,
-                    .onClick = [&renamingWidgetName = ctx.renamingWidgetName,
-                                &pendingDeleteWidgetName = ctx.pendingDeleteWidgetName, widgetName,
-                                requestRebuild = ctx.requestRebuild] {
-                      renamingWidgetName = widgetName;
-                      pendingDeleteWidgetName.clear();
-                      requestRebuild();
-                    },
+                    .onClick =
+                        [&renamingWidgetName = ctx.renamingWidgetName,
+                         &pendingDeleteWidgetName = ctx.pendingDeleteWidgetName, widgetName,
+                         requestRebuild = ctx.requestRebuild] {
+                          renamingWidgetName = widgetName;
+                          pendingDeleteWidgetName.clear();
+                          requestRebuild();
+                        },
+                    .configure = &Button::useForegroundHover,
                 })
             );
 
@@ -1907,13 +1917,15 @@ namespace settings {
                     .paddingH = Style::spaceSm * ctx.scale,
                     .styleRadius = Style::radiusSm,
                     .styleRadiusScale = ctx.scale,
-                    .onClick = [&pendingDeleteWidgetName = ctx.pendingDeleteWidgetName,
-                                &renamingWidgetName = ctx.renamingWidgetName, widgetName,
-                                requestRebuild = ctx.requestRebuild] {
-                      pendingDeleteWidgetName = widgetName;
-                      renamingWidgetName.clear();
-                      requestRebuild();
-                    },
+                    .onClick =
+                        [&pendingDeleteWidgetName = ctx.pendingDeleteWidgetName,
+                         &renamingWidgetName = ctx.renamingWidgetName, widgetName,
+                         requestRebuild = ctx.requestRebuild] {
+                          pendingDeleteWidgetName = widgetName;
+                          renamingWidgetName.clear();
+                          requestRebuild();
+                        },
+                    .configure = &Button::useForegroundHover,
                 })
             );
           }
@@ -1983,10 +1995,12 @@ namespace settings {
                   .paddingH = Style::spaceSm * ctx.scale,
                   .styleRadius = Style::radiusSm,
                   .styleRadiusScale = ctx.scale,
-                  .onClick = [&renamingWidgetName = ctx.renamingWidgetName, requestRebuild = ctx.requestRebuild] {
-                    renamingWidgetName.clear();
-                    requestRebuild();
-                  },
+                  .onClick =
+                      [&renamingWidgetName = ctx.renamingWidgetName, requestRebuild = ctx.requestRebuild] {
+                        renamingWidgetName.clear();
+                        requestRebuild();
+                      },
+                  .configure = &Button::useForegroundHover,
               })
           );
           body.addChild(std::move(renameRow));
@@ -2032,6 +2046,7 @@ namespace settings {
                             pendingDeleteWidgetName.clear();
                             requestRebuild();
                           },
+                      .configure = &Button::useForegroundHover,
                   }),
                   ui::button({
                       .text = i18n::tr("settings.entities.widget.instance.delete"),
@@ -2126,9 +2141,9 @@ namespace settings {
                       ui::button({
                           .text = i18n::tr("settings.entities.widget.inspector.reset-defaults"),
                           .variant = ButtonVariant::Ghost,
-                          .onClick = [clearOverrides = ctx.clearOverrides, paths = std::move(resetPaths)] mutable {
-                            clearOverrides(std::move(paths));
-                          },
+                          .onClick = [clearOverrides = ctx.clearOverrides,
+                                      paths = std::move(resetPaths)] mutable { clearOverrides(std::move(paths)); },
+                          .configure = &Button::useForegroundHover,
                       })
                   )
               );
@@ -2679,10 +2694,12 @@ namespace settings {
               .paddingH = Style::spaceSm * ctx.scale,
               .styleRadius = Style::radiusSm,
               .styleRadiusScale = ctx.scale,
-              .onClick = [&selectedLaneWidgets = ctx.selectedLaneWidgets, requestRebuild = ctx.requestRebuild] {
-                selectedLaneWidgets.clear();
-                requestRebuild();
-              },
+              .onClick =
+                  [&selectedLaneWidgets = ctx.selectedLaneWidgets, requestRebuild = ctx.requestRebuild] {
+                    selectedLaneWidgets.clear();
+                    requestRebuild();
+                  },
+              .configure = &Button::useForegroundHover,
           })
       );
       block.addChild(std::move(toolbar));
@@ -3033,11 +3050,13 @@ namespace settings {
                 .padding = iconPad,
                 .styleRadius = Style::radiusSm,
                 .styleRadiusScale = ctx.scale,
-                .onClick = [openWidgetInspector = ctx.openWidgetInspector, laneListPath = entry.path, name] {
-                  if (openWidgetInspector) {
-                    openWidgetInspector(laneListPath, name);
-                  }
-                },
+                .onClick =
+                    [openWidgetInspector = ctx.openWidgetInspector, laneListPath = entry.path, name] {
+                      if (openWidgetInspector) {
+                        openWidgetInspector(laneListPath, name);
+                      }
+                    },
+                .configure = &Button::useForegroundHover,
             })
         );
       }
@@ -3059,12 +3078,14 @@ namespace settings {
                 .styleRadius = Style::radiusSm,
                 .styleRadiusScale = ctx.scale,
                 .opacity = widgetEnabled ? 1.0F : 0.38F,
-                .onClick = [setOverride = ctx.setOverride, requestRebuild = ctx.requestRebuild, name, widgetEnabled] {
-                  setOverride({"widget", name, "enabled"}, !widgetEnabled);
-                  if (requestRebuild) {
-                    requestRebuild();
-                  }
-                },
+                .onClick =
+                    [setOverride = ctx.setOverride, requestRebuild = ctx.requestRebuild, name, widgetEnabled] {
+                      setOverride({"widget", name, "enabled"}, !widgetEnabled);
+                      if (requestRebuild) {
+                        requestRebuild();
+                      }
+                    },
+                .configure = &Button::useForegroundHover,
             })
         );
       }
@@ -3084,6 +3105,7 @@ namespace settings {
                 .styleRadius = Style::radiusSm,
                 .styleRadiusScale = ctx.scale,
                 .onClick = std::move(removeAction),
+                .configure = &Button::useForegroundHover,
             })
         );
       }
@@ -3202,6 +3224,7 @@ namespace settings {
                 .styleRadius = Style::radiusSm,
                 .styleRadiusScale = ctx.scale,
                 .onClick = [setOverride = ctx.setOverride, items, path] { setOverride(path, items); },
+                .configure = &Button::useForegroundHover,
             })
         );
       }
@@ -3250,12 +3273,14 @@ namespace settings {
                       .padding = Style::spaceXs * ctx.scale,
                       .styleRadius = Style::radiusSm,
                       .styleRadiusScale = ctx.scale,
-                      .onClick = [&selectedLaneWidgets = ctx.selectedLaneWidgets, setOverride = ctx.setOverride,
-                                  items = laneItems, lanePath, laneKey, i] mutable {
-                        items.erase(items.begin() + static_cast<std::ptrdiff_t>(i));
-                        reindexLaneSelectionAfterRemoval(selectedLaneWidgets, laneKey, i);
-                        setOverride(lanePath, items);
-                      },
+                      .onClick =
+                          [&selectedLaneWidgets = ctx.selectedLaneWidgets, setOverride = ctx.setOverride,
+                           items = laneItems, lanePath, laneKey, i] mutable {
+                            items.erase(items.begin() + static_cast<std::ptrdiff_t>(i));
+                            reindexLaneSelectionAfterRemoval(selectedLaneWidgets, laneKey, i);
+                            setOverride(lanePath, items);
+                          },
+                      .configure = &Button::useForegroundHover,
                   })
               );
             }
@@ -3338,23 +3363,25 @@ namespace settings {
                   .styleRadius = Style::radiusSm,
                   .styleRadiusScale = ctx.scale,
                   .opacity = group->enabled ? 1.0F : 0.38F,
-                  .onClick = [setOverrides = ctx.setOverrides, groups = laneGroups, lanePathCopy = lanePath, gid,
-                              requestRebuild = ctx.requestRebuild] {
-                    std::vector<BarCapsuleGroupStyle> updated = groups;
-                    for (auto& g : updated) {
-                      if (g.id == gid) {
-                        g.enabled = !g.enabled;
-                        break;
-                      }
-                    }
-                    const std::vector<std::string> groupPath = capsuleGroupPathForLanePath(lanePathCopy);
-                    if (!groupPath.empty()) {
-                      setOverrides({{groupPath, updated}});
-                      if (requestRebuild) {
-                        requestRebuild();
-                      }
-                    }
-                  },
+                  .onClick =
+                      [setOverrides = ctx.setOverrides, groups = laneGroups, lanePathCopy = lanePath, gid,
+                       requestRebuild = ctx.requestRebuild] {
+                        std::vector<BarCapsuleGroupStyle> updated = groups;
+                        for (auto& g : updated) {
+                          if (g.id == gid) {
+                            g.enabled = !g.enabled;
+                            break;
+                          }
+                        }
+                        const std::vector<std::string> groupPath = capsuleGroupPathForLanePath(lanePathCopy);
+                        if (!groupPath.empty()) {
+                          setOverrides({{groupPath, updated}});
+                          if (requestRebuild) {
+                            requestRebuild();
+                          }
+                        }
+                      },
+                  .configure = &Button::useForegroundHover,
               })
           );
           groupHeader->addChild(
@@ -3368,12 +3395,13 @@ namespace settings {
                   .padding = iconPad,
                   .styleRadius = Style::radiusSm,
                   .styleRadiusScale = ctx.scale,
-                  .onClick = [openCapsuleGroupInspector = ctx.openCapsuleGroupInspector, laneListPath = entry.path,
-                              gid] {
-                    if (openCapsuleGroupInspector) {
-                      openCapsuleGroupInspector(laneListPath, gid);
-                    }
-                  },
+                  .onClick =
+                      [openCapsuleGroupInspector = ctx.openCapsuleGroupInspector, laneListPath = entry.path, gid] {
+                        if (openCapsuleGroupInspector) {
+                          openCapsuleGroupInspector(laneListPath, gid);
+                        }
+                      },
+                  .configure = &Button::useForegroundHover,
               })
           );
           if (!inherited) {
@@ -3388,37 +3416,39 @@ namespace settings {
                     .padding = iconPad,
                     .styleRadius = Style::radiusSm,
                     .styleRadiusScale = ctx.scale,
-                    .onClick = [&selectedLaneWidgets = ctx.selectedLaneWidgets, config = &ctx.config, lanePath, gid,
-                                setOverrides = ctx.setOverrides] {
-                      std::vector<BarCapsuleGroupStyle> groups = capsuleGroupsForLanePath(*config, lanePath);
-                      const BarCapsuleGroupStyle* g = findCapsuleGroupStyle(groups, gid);
-                      if (g == nullptr) {
-                        return;
-                      }
-                      const std::vector<std::string> groupPath = capsuleGroupPathForLanePath(lanePath);
-                      if (groupPath.empty()) {
-                        return;
-                      }
-                      const std::vector<std::string> members = g->members;
-                      std::vector<std::string> laneEntries = barWidgetItemsForPath(*config, lanePath);
-                      const std::string token = makeCapsuleGroupToken(gid);
-                      const auto it = std::ranges::find(laneEntries, token);
-                      if (it != laneEntries.end()) {
-                        const std::size_t pos = static_cast<std::size_t>(it - laneEntries.begin());
-                        laneEntries.erase(laneEntries.begin() + static_cast<std::ptrdiff_t>(pos));
-                        laneEntries.insert(
-                            laneEntries.begin() + static_cast<std::ptrdiff_t>(pos), members.begin(), members.end()
-                        );
-                      }
-                      std::vector<BarCapsuleGroupStyle> remaining;
-                      for (const auto& x : groups) {
-                        if (x.id != gid) {
-                          remaining.push_back(x);
-                        }
-                      }
-                      selectedLaneWidgets.clear();
-                      setOverrides({{lanePath, laneEntries}, {groupPath, remaining}});
-                    },
+                    .onClick =
+                        [&selectedLaneWidgets = ctx.selectedLaneWidgets, config = &ctx.config, lanePath, gid,
+                         setOverrides = ctx.setOverrides] {
+                          std::vector<BarCapsuleGroupStyle> groups = capsuleGroupsForLanePath(*config, lanePath);
+                          const BarCapsuleGroupStyle* g = findCapsuleGroupStyle(groups, gid);
+                          if (g == nullptr) {
+                            return;
+                          }
+                          const std::vector<std::string> groupPath = capsuleGroupPathForLanePath(lanePath);
+                          if (groupPath.empty()) {
+                            return;
+                          }
+                          const std::vector<std::string> members = g->members;
+                          std::vector<std::string> laneEntries = barWidgetItemsForPath(*config, lanePath);
+                          const std::string token = makeCapsuleGroupToken(gid);
+                          const auto it = std::ranges::find(laneEntries, token);
+                          if (it != laneEntries.end()) {
+                            const std::size_t pos = static_cast<std::size_t>(it - laneEntries.begin());
+                            laneEntries.erase(laneEntries.begin() + static_cast<std::ptrdiff_t>(pos));
+                            laneEntries.insert(
+                                laneEntries.begin() + static_cast<std::ptrdiff_t>(pos), members.begin(), members.end()
+                            );
+                          }
+                          std::vector<BarCapsuleGroupStyle> remaining;
+                          for (const auto& x : groups) {
+                            if (x.id != gid) {
+                              remaining.push_back(x);
+                            }
+                          }
+                          selectedLaneWidgets.clear();
+                          setOverrides({{lanePath, laneEntries}, {groupPath, remaining}});
+                        },
+                    .configure = &Button::useForegroundHover,
                 })
             );
             Button* groupDragPtr = nullptr;
@@ -3594,18 +3624,20 @@ namespace settings {
                 .paddingH = Style::spaceSm * ctx.scale,
                 .styleRadius = Style::radiusMd,
                 .styleRadiusScale = ctx.scale,
-                .onClick = [&editingWidgetName = ctx.editingWidgetName, &renamingWidgetName = ctx.renamingWidgetName,
-                            &pendingDeleteWidgetName = ctx.pendingDeleteWidgetName,
-                            &pendingDeleteWidgetSettingPath = ctx.pendingDeleteWidgetSettingPath,
-                            openWidgetAddPopup = ctx.openWidgetAddPopup, lanePath] {
-                  editingWidgetName.clear();
-                  renamingWidgetName.clear();
-                  pendingDeleteWidgetName.clear();
-                  pendingDeleteWidgetSettingPath.clear();
-                  if (openWidgetAddPopup) {
-                    openWidgetAddPopup(lanePath);
-                  }
-                },
+                .onClick =
+                    [&editingWidgetName = ctx.editingWidgetName, &renamingWidgetName = ctx.renamingWidgetName,
+                     &pendingDeleteWidgetName = ctx.pendingDeleteWidgetName,
+                     &pendingDeleteWidgetSettingPath = ctx.pendingDeleteWidgetSettingPath,
+                     openWidgetAddPopup = ctx.openWidgetAddPopup, lanePath] {
+                      editingWidgetName.clear();
+                      renamingWidgetName.clear();
+                      pendingDeleteWidgetName.clear();
+                      pendingDeleteWidgetSettingPath.clear();
+                      if (openWidgetAddPopup) {
+                        openWidgetAddPopup(lanePath);
+                      }
+                    },
+                .configure = &Button::useForegroundHover,
             })
         );
       }

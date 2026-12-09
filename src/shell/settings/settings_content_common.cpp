@@ -403,6 +403,7 @@ namespace settings {
               .styleRadius = Style::radiusSm,
               .styleRadiusScale = scale,
               .onClick = std::move(props.onDismiss),
+              .configure = &Button::useForegroundHover,
           })
       );
     }

@@ -109,6 +109,7 @@ void DesktopMediaPlayerWidget::create() {
                   requestRedraw();
                 }
               },
+          .configure = &Button::useForegroundHover,
       }),
       ui::button({
           .out = &m_playPause,
@@ -121,17 +122,20 @@ void DesktopMediaPlayerWidget::create() {
                   requestRedraw();
                 }
               },
+          .configure = &Button::useForegroundHover,
       }),
       ui::button({
           .out = &m_next,
           .glyph = "media-next",
           .variant = ButtonVariant::Ghost,
-          .onClick = [this] {
-            if (m_mpris != nullptr) {
-              m_mpris->nextActive();
-              requestRedraw();
-            }
-          },
+          .onClick =
+              [this] {
+                if (m_mpris != nullptr) {
+                  m_mpris->nextActive();
+                  requestRedraw();
+                }
+              },
+          .configure = &Button::useForegroundHover,
       })
   );
 

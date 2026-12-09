@@ -1271,7 +1271,11 @@ std::unique_ptr<Flex> SettingsWindow::buildHeaderRow(float scale) {
           .styleRadius = Style::radiusMd,
           .styleRadiusScale = scale,
           .onClick = [this] { openActionsMenu(); },
-          .configure = [](Button& button) { button.setTabStop(false); },
+          .configure =
+              [](Button& button) {
+                button.useForegroundHover();
+                button.setTabStop(false);
+              },
       })
   );
   if (Style::closeButtonsEnabled()) {
@@ -1286,7 +1290,11 @@ std::unique_ptr<Flex> SettingsWindow::buildHeaderRow(float scale) {
             .styleRadius = Style::radiusMd,
             .styleRadiusScale = scale,
             .onClick = [this] { close(); },
-            .configure = [](Button& button) { button.setTabStop(false); },
+            .configure =
+                [](Button& button) {
+                  button.useForegroundHover();
+                  button.setTabStop(false);
+                },
         })
     );
   }

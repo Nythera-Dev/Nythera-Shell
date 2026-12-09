@@ -1121,11 +1121,13 @@ namespace {
               .padding = Style::spaceXs * scale,
               .styleRadius = Style::radiusMd,
               .styleRadiusScale = scale,
-              .onClick = [this] {
-                if (m_onRoutingMenuRequested) {
-                  m_onRoutingMenuRequested(m_routingButton);
-                }
-              },
+              .onClick =
+                  [this] {
+                    if (m_onRoutingMenuRequested) {
+                      m_onRoutingMenuRequested(m_routingButton);
+                    }
+                  },
+              .configure = &Button::useForegroundHover,
           })
       );
 
@@ -1140,14 +1142,16 @@ namespace {
               .padding = Style::spaceXs * scale,
               .styleRadius = Style::radiusMd,
               .styleRadiusScale = scale,
-              .onClick = [this] {
-                if (m_audio == nullptr) {
-                  return;
-                }
-                const bool nextMuted = !m_muted;
-                m_audio->setProgramOutputMuted(m_id, nextMuted);
-                PanelManager::instance().refresh();
-              },
+              .onClick =
+                  [this] {
+                    if (m_audio == nullptr) {
+                      return;
+                    }
+                    const bool nextMuted = !m_muted;
+                    m_audio->setProgramOutputMuted(m_id, nextMuted);
+                    PanelManager::instance().refresh();
+                  },
+              .configure = &Button::useForegroundHover,
           })
       );
 
@@ -1729,6 +1733,7 @@ std::unique_ptr<Flex> AudioTab::createDeviceVolumeCard(DeviceVolumeCardSpec card
                       openDeviceMenu(*state, menu);
                     }
                   },
+              .configure = &Button::useForegroundHover,
           })
       ),
       ui::row(
@@ -1794,6 +1799,7 @@ std::unique_ptr<Flex> AudioTab::createDeviceVolumeCard(DeviceVolumeCardSpec card
 
                         toggleMute();
                       },
+                  .configure = &Button::useForegroundHover,
               })
           )
       ),

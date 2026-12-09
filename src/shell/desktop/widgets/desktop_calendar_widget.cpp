@@ -99,6 +99,7 @@ void DesktopCalendarWidget::create() {
           .glyph = Style::rtl() ? "chevron-right" : "chevron-left",
           .variant = ButtonVariant::Ghost,
           .onClick = [this] { changeMonthBy(-1); },
+          .configure = &Button::useForegroundHover,
       })
   );
   header->addChild(
@@ -123,6 +124,7 @@ void DesktopCalendarWidget::create() {
           .glyph = Style::rtl() ? "chevron-left" : "chevron-right",
           .variant = ButtonVariant::Ghost,
           .onClick = [this] { changeMonthBy(1); },
+          .configure = &Button::useForegroundHover,
       })
   );
   calendarColumn->addChild(std::move(header));

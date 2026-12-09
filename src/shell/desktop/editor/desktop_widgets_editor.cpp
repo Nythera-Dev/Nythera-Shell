@@ -1144,7 +1144,11 @@ void DesktopWidgetsEditor::rebuildScene(OverlaySurface& surface) {
                           .gap = Style::spaceXs,
                           .paddingV = Style::spaceXs,
                           .paddingH = Style::spaceSm,
-                          .fill = colorSpecFromRole(ColorRole::SurfaceContainer, 0.85F /* palette-alpha-exception: The toolbar controls sit on editor glass. An opaque container changes the existing layered colour. */),
+                          .fill = colorSpecFromRole(
+                              ColorRole::SurfaceContainer,
+                              0.85F /* palette-alpha-exception: The toolbar controls sit on editor glass. An opaque
+                                       container changes the existing layered colour. */
+                          ),
                           .styleRadius = Style::radiusLg,
                           .styleRadiusScale = 1.0F,
                           .minHeight = Style::controlHeightSm,
@@ -1181,6 +1185,7 @@ void DesktopWidgetsEditor::rebuildScene(OverlaySurface& surface) {
                           [this, outputName = surface.outputName] {
                             deferEditorMutation([this, outputName] { addWidget(outputName, m_addWidgetType); });
                           },
+                      .configure = &Button::useForegroundHover,
                   }),
                   ui::button({
                       .glyph = "copy-plus",
@@ -1188,6 +1193,7 @@ void DesktopWidgetsEditor::rebuildScene(OverlaySurface& surface) {
                       .variant = ButtonVariant::Default,
                       .tooltip = i18n::tr("desktop-widgets.editor.actions.clone"),
                       .onClick = [this] { deferEditorMutation([this] { cloneSelectedWidgets(); }); },
+                      .configure = &Button::useForegroundHover,
                   }),
                   ui::button({
                       .glyph = "stack-back",
@@ -1195,6 +1201,7 @@ void DesktopWidgetsEditor::rebuildScene(OverlaySurface& surface) {
                       .variant = ButtonVariant::Default,
                       .tooltip = i18n::tr("desktop-widgets.editor.actions.stack-back"),
                       .onClick = [this] { deferEditorMutation([this] { sendSelectedWidgetToBack(); }); },
+                      .configure = &Button::useForegroundHover,
                   }),
                   ui::button({
                       .glyph = "stack-front",
@@ -1202,6 +1209,7 @@ void DesktopWidgetsEditor::rebuildScene(OverlaySurface& surface) {
                       .variant = ButtonVariant::Default,
                       .tooltip = i18n::tr("desktop-widgets.editor.actions.stack-front"),
                       .onClick = [this] { deferEditorMutation([this] { bringSelectedWidgetToFront(); }); },
+                      .configure = &Button::useForegroundHover,
                   }),
                   ui::button({
                       .glyph = "flip-vertical",
@@ -1210,6 +1218,7 @@ void DesktopWidgetsEditor::rebuildScene(OverlaySurface& surface) {
                       .variant = ButtonVariant::Default,
                       .tooltip = i18n::tr("desktop-widgets.editor.actions.flip-horizontal"),
                       .onClick = [this] { deferEditorMutation([this] { flipSelectedWidgetHorizontal(); }); },
+                      .configure = &Button::useForegroundHover,
                   }),
                   ui::button({
                       .glyph = "flip-horizontal",
@@ -1218,6 +1227,7 @@ void DesktopWidgetsEditor::rebuildScene(OverlaySurface& surface) {
                       .variant = ButtonVariant::Default,
                       .tooltip = i18n::tr("desktop-widgets.editor.actions.flip-vertical"),
                       .onClick = [this] { deferEditorMutation([this] { flipSelectedWidgetVertical(); }); },
+                      .configure = &Button::useForegroundHover,
                   }),
                   ui::button(
                       {
@@ -1258,6 +1268,7 @@ void DesktopWidgetsEditor::rebuildScene(OverlaySurface& surface) {
                         .tooltip = selectedWidgetEnabled ? i18n::tr("desktop-widgets.editor.actions.hide")
                                                          : i18n::tr("desktop-widgets.editor.actions.show"),
                         .onClick = [this] { deferEditorMutation([this] { toggleSelectedWidgetEnabled(); }); },
+                        .configure = &Button::useForegroundHover,
                     });
                   }(),
                   ui::button(
