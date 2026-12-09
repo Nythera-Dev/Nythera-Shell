@@ -2029,7 +2029,7 @@ void TaskbarWidget::updateModels() {
         const std::string fallbackLabel = workspaceLabel(item.workspace, i);
         const std::string_view displayKey = i < displayKeys.size() ? displayKeys[i] : std::string_view{};
         const std::string label = workspaceGroupLabel(item.workspace, i, displayKey, m_configOptions.labelSource);
-        const std::string baseKey = compositors::isKde() && !item.workspace.id.empty()
+        const std::string baseKey = (compositors::isKde() || compositors::isUmbriel()) && !item.workspace.id.empty()
             ? item.workspace.id
             : (i < displayKeys.size() && !displayKeys[i].empty() ? displayKeys[i] : fallbackLabel);
         item.key = keyPrefix + baseKey;
@@ -3806,7 +3806,7 @@ bool TaskbarWidget::useMultiOutputWorkspaceKeys() const noexcept {
 }
 
 std::string TaskbarWidget::workspaceKeyPrefixForOutput(wl_output* out) const {
-  if (!useMultiOutputWorkspaceKeys()) {
+  if (compositors::isUmbriel() || !useMultiOutputWorkspaceKeys()) {
     return {};
   }
   std::string connector;

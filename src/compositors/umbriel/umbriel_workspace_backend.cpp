@@ -77,18 +77,6 @@ UmbrielWorkspaceBackend::cachedWorkspaces(const std::string& outputName) const {
   return nullptr;
 }
 
-std::string UmbrielWorkspaceBackend::workspaceKeyForId(const std::string& workspaceId) const {
-  for (const auto& [cachedOutput, workspaces] : m_workspacesByOutput) {
-    (void)cachedOutput;
-    for (const auto& [id, name] : workspaces) {
-      if (id == workspaceId) {
-        return workspaceKey(id, name);
-      }
-    }
-  }
-  return workspaceId;
-}
-
 void UmbrielWorkspaceBackend::apply(std::vector<Workspace>& workspaces, const std::string& outputName) const {
   for (auto& workspace : workspaces) {
     workspace.occupied = m_occupiedWorkspaceIds.contains(workspace.id);
@@ -162,25 +150,24 @@ UmbrielWorkspaceBackend::appIdsByWorkspace(const std::string& outputName) const 
 std::vector<WorkspaceWindow> UmbrielWorkspaceBackend::workspaceWindows(const std::string& outputName) const {
   std::vector<WorkspaceWindow> result;
   result.reserve(m_windows.size());
-  const std::string prefix = outputName.empty() ? std::string{} : outputName + ":";
   for (const auto& [windowId, window] : m_windows) {
     if (window.workspaceId.empty()) {
       // Scratchpad windows carry no workspace and are intentionally hidden in
       // Umbriel's UX.
       continue;
     }
-    if (!prefix.empty() && !window.workspaceId.starts_with(prefix)) {
+    if (!outputName.empty() && window.output != outputName) {
       continue;
     }
     result.push_back(
         WorkspaceWindow{
             .windowId = windowId,
-            .workspaceKey = workspaceKeyForId(window.workspaceId),
+            .workspaceKey = window.workspaceId,
             .appId = window.appId,
             .title = window.title,
             .x = window.x,
             .y = window.y,
-            .outputName = {},
+            .outputName = window.output,
             .minimizeState = window.minimizeState,
         }
     );
@@ -204,17 +191,17 @@ bool UmbrielWorkspaceBackend::hasVisibleLeftUnderlap(
   if (outputName.empty() || usableWidth <= 0) {
     return false;
   }
-  const auto prefix = outputName + ":";
   return std::ranges::any_of(m_windows, [&](const auto& entry) {
     const auto& window = entry.second;
-    return window.visible
-        && window.workspaceId.starts_with(prefix)
-        && (!window.minimizeState || !window.minimizeState->minimized)
-        && (window.fullscreen
-            || (window.width > 0
-                && window.x<usableLeft&& static_cast<std::int64_t>(window.x) + window.width>(
-                    window.maximized || window.floating ? screenLeft : usableLeft
-                )));
+    if (!window.visible
+        || window.workspaceId.empty()
+        || window.output != outputName
+        || (window.minimizeState && window.minimizeState->minimized)) {
+      return false;
+    }
+    const auto right = static_cast<std::int64_t>(window.x) + window.width;
+    const int overlapEdge = window.maximized || window.floating ? screenLeft : usableLeft;
+    return window.fullscreen || (window.width > 0 && window.x < usableLeft && right > overlapEdge);
   });
 }
 
@@ -379,6 +366,7 @@ void UmbrielWorkspaceBackend::handleEvent(std::string_view event, const nlohmann
         focused != m_focusedWindowId || !std::ranges::equal(next, m_windows, [](const auto& a, const auto& b) {
           return a.first == b.first
               && a.second.workspaceId == b.second.workspaceId
+              && a.second.output == b.second.output
               && a.second.appId == b.second.appId
               && a.second.title == b.second.title;
         });

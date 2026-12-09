@@ -7,6 +7,7 @@
 #include <nlohmann/json.hpp>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 
 namespace compositors::umbriel {
   template <typename T> std::optional<T> inspectorValue(const nlohmann::json& entry, std::string_view key) {
@@ -127,19 +128,20 @@ namespace compositors::umbriel {
           && workspace != workspaces.end()
           && workspace->named.has_value()
           && !workspace->output.empty()) {
-        nlohmann::json destinationValue;
+        nlohmann::json fields{{"action", "window-move-to-workspace-silent"}};
         if (*workspace->named && !workspace->name.empty()) {
-          destinationValue = workspace->name;
-        } else if (!*workspace->named && workspace->index && *workspace->index > 0) {
-          destinationValue = *workspace->index;
+          fields["workspace"] = workspace->name;
+          // Older Umbriel versions use output-scoped names and connector-prefixed IDs.
+          if (!workspace->id.starts_with("ws-")) {
+            fields["output"] = workspace->output;
+          }
+        } else if (!*workspace->named && workspace->index && *workspace->index > 0 && *workspace->index <= 64) {
+          fields["workspace"] = *workspace->index;
+          fields["output"] = workspace->output;
         } else {
           return std::nullopt;
         }
-        return nlohmann::json{
-            {"action", "window-move-to-workspace-silent"},
-            {"workspace", destinationValue},
-            {"output", workspace->output}
-        };
+        return std::optional{std::move(fields)};
       }
       break;
     }

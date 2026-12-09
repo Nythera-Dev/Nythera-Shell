@@ -491,7 +491,7 @@ nythera.umbriel.action({ action = "workspace-set-layout", layout = "dwindle" }, 
   end
 end)
 
-nythera.umbriel.action({ action = "workspace-switch", workspace = "WEB", output = "DP-1" })
+nythera.umbriel.action({ action = "workspace-switch", workspace = 2, output = "DP-1" })
 ```
 
 To follow Umbriel's state, subscribe to its event stream with [`nythera.compositor.subscribe`](#compositor).

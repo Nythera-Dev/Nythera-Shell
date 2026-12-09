@@ -108,6 +108,10 @@ Nythera tracks Umbriel's minimise state in the [taskbar](../bar/widgets/taskbar.
 
 Use an Umbriel build that includes both boolean fields `minimized` and `minimizable` in its window IPC snapshots. If those fields are missing or invalid, or the IPC connection is unavailable, minimise state and controls remain unavailable. Missing or invalid fields are reported in Nythera's logs; update Umbriel when using an older build.
 
+## Window switcher pointer
+
+Umbriel's `[input.cursor]` setting `follows_focus` controls whether the pointer follows a window selected in Nythera's window switcher. See [Pointer and focus](https://docs.noctalia.dev/umbriel/pointer-and-focus/).
+
 ## Optional Type to Launch
 
 Nythera can open its launcher when you start typing in umbriel's overview.

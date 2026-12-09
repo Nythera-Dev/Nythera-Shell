@@ -18,7 +18,7 @@ namespace compositors::umbriel {
 
 // Joins Umbriel IPC occupancy and window snapshots to ext-workspace identities.
 // Workspace order and names come from the protocol list; apply refreshes the
-// per-output cache. Both surfaces use "<output>:<serial>" workspace IDs.
+// per-output cache. Both surfaces use stable workspace IDs independent of output.
 class UmbrielWorkspaceBackend final : public compositors::WorkspaceMetadataBackend,
                                       public compositors::umbriel::UmbrielEventHandler {
 public:
@@ -104,7 +104,6 @@ private:
   ChangeCallback m_overviewChangeCallback;
 
   const WorkspaceList* cachedWorkspaces(const std::string& outputName) const;
-  std::string workspaceKeyForId(const std::string& workspaceId) const;
   static std::string workspaceKey(const std::string& id, const std::string& name);
   void notifyChanged() const;
   void notifyWindowsChanged() const;

@@ -139,9 +139,9 @@ int main() {
     UmbrielWorkspaceBackend backend(runtime);
     int changes = 0;
     backend.setWindowChangeCallback([&] { ++changes; });
-    auto window = nlohmann::json{{"id", "wide"},       {"workspace", "DP-3:1"}, {"x", 99},
-                                 {"w", 500},           {"visible", true},       {"active", false},
-                                 {"minimized", false}, {"minimizable", true}};
+    auto window = nlohmann::json{{"id", "wide"},       {"workspace", "ws-1"}, {"x", 99},
+                                 {"w", 500},           {"visible", true},     {"active", false},
+                                 {"minimized", false}, {"minimizable", true}, {"output", "DP-3"}};
     const auto underlap = [&] {
       backend.handleEvent("windows", nlohmann::json::array({window}));
       return backend.hasVisibleLeftUnderlap("DP-3", 140, 1000, 100);
@@ -176,11 +176,11 @@ int main() {
     window["fullscreen"] = true;
     window["x"] = 200;
     assert(underlap()); // fullscreen hides the backing even with delayed geometry
-    window["fullscreen"] = false;
-    window["x"] = -799;
-    window["workspace"] = "DP-1:1";
+    window["output"] = "DP-1";
     assert(!underlap()); // independent monitors, regardless of focus
-    window["workspace"] = "DP-3:1";
+    window["output"] = "DP-3";
+    assert(underlap()); // workspace ID stays the same when it changes output
+    window["fullscreen"] = false;
     window["x"] = -1600;
     window["w"] = 700;
     backend.handleEvent("windows", nlohmann::json::array({window}));

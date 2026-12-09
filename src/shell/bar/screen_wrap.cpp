@@ -1,5 +1,6 @@
 #include "shell/bar/screen_wrap.h"
 
+#include "compositors/compositor_detect.h"
 #include "compositors/compositor_platform.h"
 #include "core/files/resource_paths.h"
 #include "core/log.h"
@@ -146,13 +147,17 @@ struct ScreenWrap::Shared {
     }
   }
 
+  bool usesClientBlurRegion() const {
+    // Umbriel's layer rules handle the shared frame even when the compositor
+    // advertises client-controlled blur regions for other surfaces.
+    return !compositors::isUmbriel() && wayland.extension<BackgroundEffectGlobals>().hasBlur();
+  }
+
   std::vector<InputRect> blurRegion(const screen_wrap::Rect& rect) const {
-    std::vector<InputRect> result;
-    // This fallback is only needed for compositors advertising client blur
-    // regions. Umbriel uses its layer rules and never pays for this tessellation.
-    if (!wayland.extension<BackgroundEffectGlobals>().hasBlur()) {
-      return result;
+    if (!usesClientBlurRegion()) {
+      return {};
     }
+    std::vector<InputRect> result;
     for (int y = 0; y < rect.height; ++y) {
       int start = -1;
       for (int x = 0; x <= rect.width; ++x) {
@@ -248,7 +253,7 @@ struct ScreenWrap::Shared {
     strip.surface->setInputRegion({});
     const bool blur =
         std::ranges::any_of(bars, [](const auto& p) { return p.second.config.compositorBlur && p.second.opacity > 0; });
-    if (blur && wayland.extension<BackgroundEffectGlobals>().hasBlur()) {
+    if (blur && usesClientBlurRegion()) {
       strip.surface->setBlurRegion(blurRegion(strip.rect));
     } else {
       strip.surface->releaseBlurEffect();

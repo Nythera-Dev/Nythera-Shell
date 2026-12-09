@@ -72,11 +72,22 @@ int main() {
       "window-1", details, workspaces, InspectorWindowAction::MoveToWorkspace, "DP-1:1", "window-1"
   );
   TEST_CHECK(numbered && (*numbered)["workspace"].is_number_integer() && (*numbered)["workspace"] == 1);
+  TEST_CHECK((*numbered)["output"] == "DP-1");
   const auto named = inspectorActionFields(
       "window-1", details, workspaces, InspectorWindowAction::MoveToWorkspace, "DP-2:8", "window-1"
   );
   TEST_CHECK(
       named && (*named)["workspace"].is_string() && (*named)["workspace"] == "2" && (*named)["output"] == "DP-2"
+  );
+  workspaces[1].id = "ws-8";
+  const auto globalName = inspectorActionFields(
+      "window-1", details, workspaces, InspectorWindowAction::MoveToWorkspace, "ws-8", "window-1"
+  );
+  TEST_CHECK(globalName && (*globalName)["workspace"] == "2" && !globalName->contains("output"));
+  workspaces[1].output = "DP-3";
+  TEST_CHECK(
+      inspectorActionFields("window-1", details, workspaces, InspectorWindowAction::MoveToWorkspace, "ws-8", "window-1")
+      == globalName
   );
   TEST_CHECK(!inspectorActionFields(
       "window-1", details, workspaces, InspectorWindowAction::MoveToWorkspace, "vanished", "window-1"
