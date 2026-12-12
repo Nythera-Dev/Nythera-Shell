@@ -10,7 +10,7 @@ my-plugin/
   data.txt             # any files your scripts read at runtime
 ```
 
-The fastest way to learn the shape is the [official-plugins repo](https://github.com/noctalia-dev/official-plugins): the `example` plugin shows a widget, a service, and a shortcut sharing state, and `screen_recorder` is a full real-world plugin.
+Noctalia's [Example plugin](https://github.com/noctalia-dev/official-plugins/tree/main/example) is an upstream reference for widgets, services, shortcuts and shared state. See [Workflow & Publishing](workflow.md) for the Nythera commands and [Plugin API Versions](plugin-api.md) for the capabilities available in your build.
 
 ## Development reference
 

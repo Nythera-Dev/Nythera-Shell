@@ -25,8 +25,8 @@ Enabling or disabling a plugin in Settings updates the winning `[plugins].enable
 
 ```sh
 nythera msg plugins list                              # every plugin across all sources, with enabled state
-nythera msg plugins enable nythera/example   # fetch (if needed) + enable
-nythera msg plugins disable nythera/example  # disable; code + settings are retained
+nythera msg plugins enable noctalia/example   # fetch (if needed) + enable
+nythera msg plugins disable noctalia/example  # disable; code + settings are retained
 nythera msg plugins update official                   # update a source, then hot-reload its plugins
 ```
 
@@ -50,7 +50,7 @@ Plugin state lives under `[plugins]`. The `enabled` list and the sources are use
 ```toml
 [plugins]
 # Fully-qualified ids ("<author>/<plugin>") that are active.
-enabled = ["nythera/example"]
+enabled = ["noctalia/example"]
 auto_update = "all" # "all" | "official" | "none"; background git updates on startup and every 6 hours
 
 # A git source: cached and updated by Nythera.
@@ -90,9 +90,8 @@ A source `name` is its identity, so duplicate names in `[[plugins.source]]` are 
 Configure individual plugins under `[plugin_settings."<author>/<plugin>"]` in `config.toml`:
 
 ```toml
-[plugin_settings."nythera/screen_recorder"]
-frame_rate = 30
-show_cursor = false
+[plugin_settings."me/hello"]
+greeting = "Hello"
 ```
 
 Available keys, types, and defaults come from the plugin's `[[setting]]` entries in `plugin.toml`. Changes made in Settings are saved to `settings.toml` and take precedence over `config.toml` until removed. For pinned sources and declarative settings with Home Manager, see Nix-managed plugins.
@@ -117,8 +116,8 @@ No account is needed. Clicking the thumb sends your choice and a private identif
 
 ## Compatibility
 
-Every plugin declares a mandatory integer `plugin_api` in its manifest. It is the oldest Nythera plugin API level that the plugin requires, independent of both the plugin's version and Nythera's release version. Nythera supports plugin API levels 3–60. Plugins outside the API range supported by the running shell are shown but badged **"incompatible plugin API"** and cannot be enabled.
+Every plugin declares a mandatory integer `plugin_api` in its manifest. It is the oldest Nythera plugin API level that the plugin requires, independent of both the plugin's version and Nythera's release version. See the [Nythera Shell compatibility table](development/plugin-api.md#nythera-shell-compatibility) for the range each build accepts. Plugins outside the API range supported by the running shell are shown but badged **"incompatible plugin API"** and cannot be enabled.
 
 ## Writing your own
 
-Want to build a plugin? See **[Plugin Development](development/index.md)**. When it is ready to share, submit it to [community-plugins](https://github.com/noctalia-dev/community-plugins) - merged plugins show up in everyone's plugin store.
+See [Plugin Development](development/index.md) for the Luau API and [Workflow & Publishing](development/workflow.md) for testing locally and sharing a plugin source.

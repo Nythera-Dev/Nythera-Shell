@@ -20,7 +20,7 @@ Anything after `<event>` is passed through as `[payload]` unchanged.
 Examples:
 
 ```sh
-nythera msg plugin nythera/example:hello focused set "New label"
+nythera msg plugin noctalia/example:hello focused set "New label"
 ```
 
 ## Manage Plugins
@@ -33,8 +33,8 @@ Common commands:
 
 ```sh
 nythera msg plugins list
-nythera msg plugins enable nythera/example
-nythera msg plugins disable nythera/example
+nythera msg plugins enable noctalia/example
+nythera msg plugins disable noctalia/example
 nythera msg plugins update official
 ```
 

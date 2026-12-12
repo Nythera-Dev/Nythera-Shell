@@ -98,5 +98,5 @@ Custom bar widgets are provided by **plugins**. A plugin's bar-widget entry is r
 
 ```toml
 [widget.my_widget]
-type = "<author>/<plugin>:<entry>"   # e.g. "nythera/example:hello"
+type = "<author>/<plugin>:<entry>"   # e.g. "noctalia/example:hello"
 ```

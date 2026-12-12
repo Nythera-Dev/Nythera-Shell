@@ -59,10 +59,10 @@ Default step is 5% when not specified. Output volume is clamped to 100% unless `
 | ------------------------ | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Set current brightness   | <IpcCommand command="brightness-set 65" />        | Set brightness on the current monitor.                                                                                      |
 | Set one monitor          | <IpcCommand command="brightness-set DP-1 0.65" /> | Set brightness for a specific monitor or monitor selector.                                                                  |
-| Set all monitors         | <IpcCommand command="brightness-set * 40%" />     | Set brightness on every monitor.                                                                                            |
+| Set all monitors         | <IpcCommand command="brightness-set '*' 40%" />     | Set brightness on every monitor.                                                                                            |
 | Raise current brightness | <IpcCommand command="brightness-up" />            | Raise brightness by the default step.                                                                                       |
 | Raise one monitor        | <IpcCommand command="brightness-up DP-1 10" />    | Raise brightness for one monitor.                                                                                           |
-| Lower all monitors       | <IpcCommand command="brightness-down * 5%" />     | Lower brightness on every monitor.                                                                                          |
+| Lower all monitors       | <IpcCommand command="brightness-down '*' 5%" />     | Lower brightness on every monitor.                                                                                          |
 | Show brightness OSD      | <IpcCommand command="brightness-osd 72" />        | Show the brightness OSD at the given value without changing brightness. Useful when an external script controls brightness. |
 
 Targets can be `current`, `all`, `*`, a monitor connector name such as `eDP-1` or `DP-1`, or a monitor selector token. Values accept normalized `0.0` to `1.0` or percentage form such as `65`, `65%`, and `5%`.
@@ -77,10 +77,6 @@ Targets can be `current`, `all`, `*`, a monitor connector name such as `eDP-1` o
 | Disable schedule   | <IpcCommand command="nightlight-disable" />              | Disable scheduled night light.                                |
 | Toggle schedule    | <IpcCommand command="nightlight-toggle" />               | Toggle scheduled night light.                                 |
 | Toggle forced mode | <IpcCommand command="nightlight-force-toggle" />         | Force night light on or return to schedule behaviour.          |
-| Set temperature    | <IpcCommand command="nightlight-temperature-set 4500" /> | Show this temperature instead of the scheduled or forced one. |
-| Clear temperature  | <IpcCommand command="nightlight-temperature-clear" />    | Return to the scheduled or forced temperature.                |
-
-`nightlight-temperature-set` takes a whole number of Kelvin from 1000 to 10000 and does not write the config. It applies only while night light is on, does not turn night light on, and has no fade or OSD. Enabling, disabling, toggling or forcing night light clears it, as does a change to `[nightlight] enabled` or `force` in the config; to turn night light on at a set temperature, run `nightlight-enable` first. Plugins share the same override through `nythera.nightlight.setTemperature()`, and the last call wins. A temperature set with this command stays when a plugin stops or reloads, even if that plugin had set the same value.
 
 ## Wireless
 

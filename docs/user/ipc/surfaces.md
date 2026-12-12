@@ -25,7 +25,7 @@ Use <IpcCommand command="bar-hide" /> when you want the bar to stay hidden until
 | Toggle session menu    | <IpcCommand command="panel-toggle session" />                         | Open or close the logout, reboot, and shutdown menu.                                                                                                       |
 | Toggle clipboard       | <IpcCommand command="panel-toggle clipboard" />                       | Open or close clipboard history.                                                                                                                           |
 | Toggle wallpaper panel | <IpcCommand command="panel-toggle wallpaper" />                       | Open or close wallpaper picker.                                                                                                                            |
-| Toggle control centre  | <IpcCommand command="panel-toggle control-centre [tab]" />            | Open or close Control Centre. Optional `tab` opens the tab inside control centre by default (e.g. `nythera msg panel-toggle control-center media`).        |
+| Toggle control centre  | <IpcCommand command="panel-toggle control-center [tab]" />            | Open or close Control Centre. Optional `tab` opens the tab inside control centre by default (e.g. `nythera msg panel-toggle control-center media`).        |
 | Toggle plugin panel    | <IpcCommand command="panel-toggle <author/plugin:entry> [context]" /> | Open or close a plugin `[[panel]]` entry (e.g. `nythera msg panel-toggle nythera/wallhaven:browser`). Optional `context` is passed to `onOpen`.            |
 
 ## Dock

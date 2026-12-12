@@ -2,28 +2,40 @@
 
 ## Local development
 
-Drop your plugin under `$XDG_DATA_HOME/nythera/shell/plugins/<plugin>/` (or add a `path` source pointing at your dev directory), then enable it once. Edits to `.luau` files hot-reload automatically; manifest changes are picked up on the next config reload. Drive an entry's `onIpc` handler from the shell to test:
+Put the plugin directory, with its `plugin.toml` and Luau entry files, under `~/.local/share/nythera/shell/plugins/`. If you set `XDG_DATA_HOME`, use `$XDG_DATA_HOME/nythera/shell/plugins/`. See [File locations](../../configuration/index.md#file-locations) for Nythera-specific directory overrides.
 
-!!! tip "Source precedence"
-    A plugin id is canonical - only one copy of a given `author/plugin` ever loads. When the same id ships from more than one source, the **highest-precedence** copy wins: the local data dir overrides everything, a later-added source overrides an earlier one, and user sources override the built-in `official`/`community` sources. So you can clone the official or community repo, add it as a source, and edit plugins in place to override the built-in copies - no need to rename ids. (Working on a single plugin? The data-dir drop-in above is simplest and outranks all sources.)
-
+To edit plugins in a local checkout, add the checkout as a `path` source. The source root contains one subdirectory per plugin. For `me/hello`, put the manifest at `hello/plugin.toml` inside that root. Nythera scans the subdirectories for manifests when the root has no `catalog.toml`.
 
 ```sh
-# A bar widget - target a specific output (focused / connector / a-bar-name) or all:
+nythera msg plugins source add my-dev path ~/dev/my-plugins
+```
+
+Enable the plugin in **Settings → Plugins** or run `nythera msg plugins enable me/hello`. For a bar widget, add an instance with the bar's Add-widget picker. Changes to loaded Luau files hot-reload. After editing the manifest, run `nythera msg config-reload` to rescan it.
+
+When the same manifest ID exists in several locations, the Shell registry loads the highest-precedence compatible copy. The local data directory takes precedence over configured sources, and later configured sources take precedence over earlier ones. Use the original manifest ID when testing a local override of an upstream plugin.
+
+Noctalia's [Example plugin](https://github.com/noctalia-dev/official-plugins/tree/main/example) demonstrates several entry types. Nythera exposes the `nythera` Luau global and translates the upstream `noctalia` identifier when loading scripts and modules. Upstream manifest IDs such as `noctalia/example` stay the same. Check the [Nythera API levels](plugin-api.md) before using an upstream capability.
+
+## Testing entries
+
+Use `nythera msg plugin` to send an event to a live entry with an `onIpc(event, payload)` handler. These examples assume your plugin defines the named entries and handles the events shown.
+
+```sh
+# Send an event to a bar widget on the focused output.
 nythera msg plugin me/hello:hello focused greet "hi there"
 
-# A service - it is a singleton with no output, so address it with the `all` target:
+# Send an event to a background service.
 nythera msg plugin me/hello:ticker all refresh
 
-# A panel - toggle by full entry id:
+# Open or close a panel by its full entry ID.
 nythera msg panel-toggle me/hello:panel
 ```
 
-The target picks which live instances receive the event: `focused` (the focused output), a connector or `<connector>:<bar-name>`, or `all`. Services and other non-bar entries have no output, so they only match `all`.
+Use `focused`, an output connector such as `DP-1`, or `all` for entries with an output. Add `:<bar-name>` to select a particular bar, for example `DP-1:top`. Services and open panel entries use `all`. See [Plugin IPC](../../ipc/plugins.md) for command syntax.
 
 ## Publishing
 
-Plugins are distributed from **source repos** - one repo holds many plugins, each in its own subdirectory matching the part of the id after the `/` (so `me/hello` lives at `hello/`). Add a `catalog.toml` at the repo root indexing every plugin so it can be listed and compat-checked without a full clone:
+To share a Nythera plugin, publish it in a Git source repository. The plugin directory must match the part of the manifest ID after the slash, so `me/hello` lives at `hello/`. Add a `catalog.toml` at the repository root so Nythera can list plugins and resolve compatibility before exporting their files.
 
 ```toml
 [[plugin]]
@@ -34,41 +46,42 @@ author       = "me"
 license      = "MIT"
 icon         = "puzzle"
 description  = "A friendly greeter."
-deprecated   = false
 plugin_api   = 3
 tags         = ["demo"]
-dependencies = ["slurp"]
 ```
 
-Catalogue rows require `id`, `name`, and a positive integer `plugin_api`; rows without them are ignored.
+Catalogue entries require a valid `author/plugin` ID, a name, a `MAJOR.MINOR.PATCH` version and a positive integer `plugin_api`. Keep the ID, version and API level consistent with `plugin.toml`.
+
+Users can add the Git source and enable the plugin from **Settings → Plugins**, or use the CLI:
+
+```sh
+nythera msg plugins source add my-repo git https://github.com/me/my-plugins
+nythera msg plugins enable me/hello
+```
+
+Nythera exports the plugin's files when it enables the plugin. To fetch newer revisions, use `nythera msg plugins update my-repo`. Use a local directory or `path` source for editable development files.
 
 ### Keeping older Nythera versions supported
 
-When you raise a plugin's `plugin_api`, every Nythera below that level loses the plugin - unless the catalogue names an older revision they can still run. Add a `[[plugin.release]]` row for each API level your history supports, newest first:
+When a Git source's current plugin revision requires a higher API level than a user's shell accepts, the source can offer a compatible revision with a `[[plugin.release]]` entry:
 
 ```toml
 [[plugin]]
 id         = "me/hello"
+name       = "Hello"
 version    = "2.0.0"
-plugin_api = 9
-# ...
+plugin_api = 48
 
 [[plugin.release]]
-plugin_api = 3
+plugin_api = 47
 version    = "1.4.0"
 rev        = "5082ed5f85e795513b8485e4cedc66d5a2c816ff"
 ```
 
-A host picks the newest release its API range allows and exports that exact commit, so a user on an older Nythera gets `v1.4.0` instead of nothing, and moves up to `v2.0.0` on their next update after upgrading. The store labels the row so the older version is never installed silently.
-
-Each row needs `plugin_api`, `version`, and a full 40-character `rev`; rows that are malformed, or that sit at or above the tip's own level, are dropped. Generate them by walking `git log -- <subdir>/plugin.toml` newest-first and keeping each revision that lowers the API level - the `update-catalog.py` script in the official and community repos does this for you, and it needs full history (`fetch-depth: 0` in CI). Release rows apply to `git` sources only; a `path` source has no revisions to export.
-
-Users add your repo with `nythera msg plugins source add <name> git <url>`, then enable plugins from it.
+Nythera uses the current revision if it is compatible. Otherwise it chooses the valid release row with the highest supported API level, exports the specified commit and marks the older version in the store. Each release row needs a lower `plugin_api` than the current revision, a matching `MAJOR.MINOR.PATCH` version and the full 40-character commit SHA. This fallback applies to Git sources.
 
 ## Sharing your plugin
 
-To get your plugin into the plugin store every Nythera user already has, open a PR against [community-plugins](https://github.com/noctalia-dev/community-plugins) - its README has the submission rules. Your plugin ships a `plugin.toml`, its entry scripts, a `README.md`, a `thumbnail.webp`, and `translations/en.json`; CI validates all of it and regenerates the catalogue on merge. Directory names are first-come in that repo, so a plugin named `weather` can only exist once there.
+The built-in **official** and **community** sources point to Noctalia's upstream repositories. For a plugin you also intend to support on Noctalia, follow the [Noctalia community repository's submission rules](https://github.com/noctalia-dev/community-plugins#readme) and test on both shells. Nythera users can add your own Git source directly.
 
-The store's detail page renders that `README.md`. Images referenced by a path inside your plugin directory (`![Panel](screenshots/panel.webp)`) show as blocks between the surrounding text, in PNG, JPEG, WebP, or GIF (animations show their first frame). Each shows at its pixel size times the UI scale, shrunk to the page width and at most 480 pixels tall. Web URLs and paths outside the plugin directory show their alt text instead, so keep screenshots in the plugin directory.
-
-[official-plugins](https://github.com/noctalia-dev/official-plugins) is maintained by the core team and does not take third-party plugins.
+The Plugin Store can display a plugin's `thumbnail.webp` and render its `README.md` on the detail page. Keep README images inside the plugin directory and reference them with relative paths such as `screenshots/panel.webp`.

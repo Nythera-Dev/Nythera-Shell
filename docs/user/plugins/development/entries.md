@@ -23,7 +23,7 @@ The top level of the script runs once at load - set up state and register `nythe
 
 ### Modules
 
-Entry scripts can split shared logic into relative `.luau` modules with [`plugin_api >= 22`](plugin-api.md) (module-require, v5.0.0-beta.8):
+Entry scripts can split shared logic into relative `.luau` modules with [`plugin_api >= 22`](plugin-api.md) (module-require):
 
 ```lua
 local format = require("./lib/format.luau")
@@ -98,7 +98,7 @@ Scroll events the widget does not define `onScroll` for are left for the bar und
 
 ### Cleaning up when an entry exits
 
-Define `onExit(signal, reason)` to release resources owned by an entry before its Luau runtime is destroyed. It runs when Nythera exits normally, when a plugin or entry is disabled or removed, and before a runtime is restarted or reloaded. The first argument remains the process signal: `2` for graceful `SIGINT`, `15` for `SIGTERM`, and `0` for every other teardown. The optional second argument requires [`plugin_api >= 17`](plugin-api.md) (service-lifecycle, v5.0.0-beta.7) and describes why the runtime is exiting:
+Define `onExit(signal, reason)` to release resources owned by an entry before its Luau runtime is destroyed. It runs when Nythera exits normally, when a plugin or entry is disabled or removed, and before a runtime is restarted or reloaded. The first argument remains the process signal: `2` for graceful `SIGINT`, `15` for `SIGTERM`, and `0` for every other teardown. The optional second argument requires [`plugin_api >= 17`](plugin-api.md) (service-lifecycle) and describes why the runtime is exiting:
 
 | Reason        | Meaning                                                                                   |
 | ------------- | ----------------------------------------------------------------------------------------- |
@@ -123,7 +123,7 @@ Keep cleanup short: `onExit` has the normal callback time budget. It cannot run 
 
 ### Reacting to plugin lifecycle changes in a service
 
-Every entry can use the extended `onExit(signal, reason)`, while service entries can additionally define `onEnable()`. Both capabilities require [`plugin_api >= 17`](plugin-api.md) (service-lifecycle, v5.0.0-beta.7). `onEnable()` runs after an explicit enable succeeds and after the service runtime has loaded; it also runs when the user re-enables a disabled plugin:
+Every entry can use the extended `onExit(signal, reason)`, while service entries can additionally define `onEnable()`. Both capabilities require [`plugin_api >= 17`](plugin-api.md) (service-lifecycle). `onEnable()` runs after an explicit enable succeeds and after the service runtime has loaded; it also runs when the user re-enables a disabled plugin:
 
 ```lua
 function onEnable()
@@ -188,7 +188,7 @@ The set of watched paths is rebuilt on each load from the `getSetting` calls the
 
 ### Layer surfaces
 
-A `[[layer]]` entry [`plugin_api >= 36`](plugin-api.md) (layer-entry, v5.4.0) is a plugin-owned layer-shell surface (a full-screen overlay, a custom bar, a screensaver). Its manifest keys are listed under [Layer entries](manifest.md#layer-entries). A layer is lazy: nothing exists until it is shown, either with `visible = true` in the manifest or with [`nythera.layer.show(id)`](runtime-api.md#layers) from any entry of the same plugin.
+A `[[layer]]` entry [`plugin_api >= 36`](plugin-api.md) (layer-entry) is a plugin-owned layer-shell surface (a full-screen overlay, a custom bar, a screensaver). Its manifest keys are listed under [Layer entries](manifest.md#layer-entries). A layer is lazy: nothing exists until it is shown, either with `visible = true` in the manifest or with [`nythera.layer.show(id)`](runtime-api.md#layers) from any entry of the same plugin.
 
 - **One runtime per output**: while shown, the layer gets one surface and one runtime for each target output. Hiding destroys both, so runtime state does not survive a hide. Outputs that appear later are covered automatically when `output` is `"all"` or matches their connector.
 - **Input**: pointer and keyboard input drive `ui.*` controls like in a panel. Keys reach the layer only while it holds keyboard focus. With `keyboard = "on_demand"` the compositor decides when that is: some focus the layer when it appears, others only on click, and clicking another window takes focus back. With `keyboard = "exclusive"` the layer takes every key while shown, so keys typed to dismiss it do not reach the app underneath.

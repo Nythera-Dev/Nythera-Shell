@@ -97,8 +97,8 @@ The CLI forwards everything after the command as one string (`nythera msg wallpa
 | Get theme mode    | <IpcCommand command="theme-mode-get" />                   | Print the current resolved theme mode: `dark` or `light` (from `[theme].mode` or from the `[location]` schedule when mode is `auto`).     |
 | Toggle theme mode | <IpcCommand command="theme-mode-toggle" />                | Switch between dark and light theme mode (same as the bar control when `[theme].mode` is not `auto`).                                     |
 | Set theme mode    | <IpcCommand command="theme-mode-set dark" />              | Persist `[theme].mode` in the shared theme configuration and reload. Pass `dark`, `light`, or `auto` (example shows `dark`).              |
-| Get colour scheme  | <IpcCommand command="colour-scheme-get" />                 | Print the active palette selection as two tokens: `builtin Nythera`, `wallpaper m3-content`, `community Oxocarbon`, or `custom MyScheme`. |
-| Set colour scheme  | <IpcCommand command="colour-scheme-set builtin Nythera" /> | Persist `[theme].source` and the palette for that source, then reload.                                                                    |
+| Get colour scheme  | <IpcCommand command="color-scheme-get" />                 | Print the active palette selection as two tokens: `builtin Nythera`, `wallpaper m3-content`, `community Oxocarbon`, or `custom MyScheme`. |
+| Set colour scheme  | <IpcCommand command="color-scheme-set builtin Nythera" /> | Persist `[theme].source` and the palette for that source, then reload.                                                                    |
 | Apply templates   | <IpcCommand command="templates-apply" />                  | Rerender the enabled configured theme templates for the current palette without changing theme mode or firing shell palette hooks.        |
 
 `color-scheme-set` accepts these source kinds:
@@ -258,7 +258,7 @@ Toolbar and canvas:
 
 | Action     | Command                             | Description                                                                                 |
 | ---------- | ----------------------------------- | ------------------------------------------------------------------------------------------- |
-| Pick colour | <IpcCommand command="colour-pick" /> | Freeze every monitor and pick one pixel; its colour is copied to the clipboard as `#RRGGBB`. |
+| Pick colour | <IpcCommand command="color-pick" /> | Freeze every monitor and pick one pixel; its colour is copied to the clipboard as `#RRGGBB`. |
 
 The picker needs `wlr-screencopy-unstable-v1`, like region screenshots.
 

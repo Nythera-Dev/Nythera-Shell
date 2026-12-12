@@ -18,7 +18,7 @@ dependencies = ["slurp"] # optional, external tools/packages users must install
 
 `id`, `name`, `version`, and `plugin_api` are required - a manifest without any of them is rejected. `version` must use exactly `MAJOR.MINOR.PATCH`, with non-negative decimal components and no leading zeros (except `0` itself). Prerelease and build suffixes are not accepted.
 
-`plugin_api` is a positive integer and gates enable, the catalogue badge, and update safety. API levels are cumulative: leave the value unchanged until the plugin adopts a capability introduced by a newer level. Nythera currently supports plugin APIs 3–60; see [Plugin API Versions](plugin-api.md) for the capability introduced by each level.
+`plugin_api` is a positive integer and gates enable, the catalogue badge, and update safety. API levels are cumulative: leave the value unchanged until the plugin adopts a capability introduced by a newer level. See [Plugin API Versions](plugin-api.md#nythera-shell-compatibility) for the range your Nythera Shell build accepts.
 
 Panel entries declaring plugin API 57 receive captured key repeats through the third `repeated` argument of `onKey`; earlier levels keep the filtered press/release pair.
 
@@ -60,7 +60,7 @@ entry = "ticker.luau"
 
 ### Widget gesture defaults
 
-A `[[widget]]` entry can declare what its bar widget does on click and scroll, in a `[widget.actions]` table [`plugin_api >= 14`](plugin-api.md) (widget-gesture-actions, v5.0.0-beta.5). These are defaults: they show up in the settings editor as the widget's own, and the user overrides any of them per instance with `[widget.<name>.actions]`. See [Widget Actions](../../bar/actions.md) for the gesture keys and the action grammar.
+A `[[widget]]` entry can declare what its bar widget does on click and scroll, in a `[widget.actions]` table [`plugin_api >= 14`](plugin-api.md) (widget-gesture-actions). These are defaults: they show up in the settings editor as the widget's own, and the user overrides any of them per instance with `[widget.<name>.actions]`. See [Widget Actions](../../bar/actions.md) for the gesture keys and the action grammar.
 
 ```toml
 [[widget]]
@@ -78,7 +78,7 @@ Middle click is worth knowing about: every widget gets a built-in `middle` bindi
 
 ### Widget hover highlight
 
-By default the bar tints the whole widget under the pointer. A `[[widget]]` entry that draws its own hover per item (like the built-in workspaces widget) can turn the bar's tint off with `hover_highlight = false` [`plugin_api >= 34`](plugin-api.md) (widget-hover-highlight, v5.3.0). Put the key on the entry itself, before any `[widget.*]` subtable such as `[widget.actions]`; after one, TOML reads it as part of that subtable.
+By default the bar tints the whole widget under the pointer. A `[[widget]]` entry that draws its own hover per item (like the built-in workspaces widget) can turn the bar's tint off with `hover_highlight = false` [`plugin_api >= 34`](plugin-api.md) (widget-hover-highlight). Put the key on the entry itself, before any `[widget.*]` subtable such as `[widget.actions]`; after one, TOML reads it as part of that subtable.
 
 ```toml
 [[widget]]
@@ -91,7 +91,7 @@ This removes only the whole-widget tint; the widget still receives clicks and sc
 
 ### Layer entries
 
-A `[[layer]]` entry [`plugin_api >= 36`](plugin-api.md) (layer-entry, v5.4.0) declares a plugin-owned layer-shell surface. A manifest with a `[[layer]]` entry and a lower `plugin_api` is rejected with `layer entry '<id>' requires plugin_api >= 36`. See [Layer surfaces](entries.md#layer-surfaces) for how layers behave at runtime.
+A `[[layer]]` entry [`plugin_api >= 36`](plugin-api.md) (layer-entry) declares a plugin-owned layer-shell surface. A manifest with a `[[layer]]` entry and a lower `plugin_api` is rejected with `layer entry '<id>' requires plugin_api >= 36`. See [Layer surfaces](entries.md#layer-surfaces) for how layers behave at runtime.
 
 ```toml
 [[layer]]
@@ -175,7 +175,7 @@ The manifest only declares an entry's settings schema. Named widget instances, t
 
 Set `secret = true` [`plugin_api >= 47`](plugin-api.md) (secret-setting) on a `string`, `string_list`, or `string_map` setting that holds an API key, token, or password. `nythera config export --credentials omit` then leaves the value out of the exported config and `--credentials blank` empties it, so users can publish their config without the credential. Any other type with `secret = true` fails the manifest.
 
-`string_map` requires [`plugin_api >= 6`](plugin-api.md) (string-map-setting, v5.0.0-beta.4). It stores string keys associated with string values and is returned from `nythera.getConfig()` as an associative Luau table. Its default is a TOML table:
+`string_map` requires [`plugin_api >= 6`](plugin-api.md) (string-map-setting). It stores string keys associated with string values and is returned from `nythera.getConfig()` as an associative Luau table. Its default is a TOML table:
 
 ```toml
 plugin_api = 6
