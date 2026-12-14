@@ -22,8 +22,12 @@ namespace {
 } // namespace
 
 DesktopButtonWidget::DesktopButtonWidget(Options options)
-    : m_glyph(std::move(options.glyph)), m_label(std::move(options.label)), m_command(std::move(options.command)),
-      m_variant(options.variant), m_labelColor(options.labelColor), m_hoverBackground(options.hoverBackground),
+    : m_glyph(std::move(options.glyph)),
+      m_label(std::move(options.label)),
+      m_command(std::move(options.command)),
+      m_variant(options.variant),
+      m_labelColor(options.labelColor),
+      m_hoverBackground(options.hoverBackground),
       m_showBackground(options.showBackground) {}
 
 void DesktopButtonWidget::create() {
@@ -101,8 +105,10 @@ void DesktopButtonWidget::layout(Renderer& renderer) {
 }
 
 bool DesktopButtonWidget::applySetting(
-    const std::string& key, const WidgetSettingValue& value,
-    const std::unordered_map<std::string, WidgetSettingValue>& /*allSettings*/, Renderer& renderer
+    const std::string& key,
+    const WidgetSettingValue& value,
+    const std::unordered_map<std::string, WidgetSettingValue>& /*allSettings*/,
+    Renderer& renderer
 ) {
   if (m_button == nullptr) {
     return false;

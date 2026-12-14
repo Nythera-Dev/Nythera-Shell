@@ -16,13 +16,20 @@ namespace shell::panel_surface {
   // so a surface sized to the bleed alone clips its own outermost falloff row.
   inline constexpr std::int32_t kShadowSafetyPadding = 2;
 
-  constexpr std::int32_t
-  clampPanelOffset(float desired, std::int32_t panelSize, std::int32_t outputSize, std::int32_t padding) noexcept {
+  constexpr std::int32_t clampPanelOffset(
+      float desired,
+      std::int32_t panelSize,
+      std::int32_t outputSize,
+      std::int32_t padding
+  ) noexcept {
     const auto end = std::max(padding, outputSize - panelSize - padding);
-    return static_cast<std::int32_t>(std::clamp(desired, static_cast<float>(padding), static_cast<float>(end)));
+    return static_cast<std::int32_t>(
+        std::clamp(desired, static_cast<float>(padding), static_cast<float>(end))
+    );
   }
 
-  inline shell::surface_shadow::Bleed bleed(bool hasDecoration, const ShellConfig::ShadowConfig& shadow) noexcept {
+  inline shell::surface_shadow::Bleed
+  bleed(bool hasDecoration, const ShellConfig::ShadowConfig& shadow) noexcept {
     auto out = shell::surface_shadow::bleed(hasDecoration, shadow);
     if (shell::surface_shadow::enabled(hasDecoration, shadow)) {
       out.left += kShadowSafetyPadding;
@@ -33,9 +40,11 @@ namespace shell::panel_surface {
     return out;
   }
 
-  inline std::uint32_t surfaceExtent(std::uint32_t contentSize, std::int32_t before, std::int32_t after) noexcept {
-    const auto total =
-        static_cast<std::int64_t>(contentSize) + static_cast<std::int64_t>(before) + static_cast<std::int64_t>(after);
+  inline std::uint32_t
+  surfaceExtent(std::uint32_t contentSize, std::int32_t before, std::int32_t after) noexcept {
+    const auto total = static_cast<std::int64_t>(contentSize)
+        + static_cast<std::int64_t>(before)
+        + static_cast<std::int64_t>(after);
     return static_cast<std::uint32_t>(std::max<std::int64_t>(1, total));
   }
 
@@ -47,14 +56,17 @@ namespace shell::panel_surface {
   }
 
   inline float backgroundOpacity(const ConfigService* configService) noexcept {
-    const auto mode =
-        configService != nullptr ? configService->config().shell.panel.transparencyMode : PanelTransparencyMode::Solid;
+    const auto mode = configService != nullptr
+        ? configService->config().shell.panel.transparencyMode
+        : PanelTransparencyMode::Solid;
     return detachedPanelBackgroundOpacityForTransparencyMode(mode);
   }
 
-  inline ColorSpec borderColor(const ConfigService* configService, float panelBackgroundOpacity) noexcept {
-    const ColorSpec spec = configService != nullptr ? configService->config().shell.panel.borderColor
-                                                    : colorSpecFromRole(ColorRole::OutlineVariant);
+  inline ColorSpec
+  borderColor(const ConfigService* configService, float panelBackgroundOpacity) noexcept {
+    const ColorSpec spec = configService != nullptr
+        ? configService->config().shell.panel.borderColor
+        : colorSpecFromRole(ColorRole::OutlineVariant);
     return scaleAlpha(spec, panelBackgroundOpacity);
   }
 
@@ -65,9 +77,11 @@ namespace shell::panel_surface {
     return std::max(0.0F, configService->config().shell.panel.borderWidth);
   }
 
-  inline float cardOpacity(const ConfigService* configService, float panelBackgroundOpacity) noexcept {
-    const auto mode =
-        configService != nullptr ? configService->config().shell.panel.transparencyMode : PanelTransparencyMode::Solid;
+  inline float
+  cardOpacity(const ConfigService* configService, float panelBackgroundOpacity) noexcept {
+    const auto mode = configService != nullptr
+        ? configService->config().shell.panel.transparencyMode
+        : PanelTransparencyMode::Solid;
     return panelCardOpacityForTransparencyMode(mode, panelBackgroundOpacity);
   }
 

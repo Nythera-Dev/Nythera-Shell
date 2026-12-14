@@ -108,7 +108,11 @@ private:
   bool statAvailableForTooltip(SysmonStat stat, const SystemStats& stats) const;
   std::vector<TooltipRow> buildTooltipRows(const std::string& currentValue) const;
   static double normalizedFromStats(
-      SysmonStat stat, const SystemStats& stats, double& tempMin, double& tempMax, std::string_view networkInterface
+      SysmonStat stat,
+      const SystemStats& stats,
+      double& tempMin,
+      double& tempMax,
+      std::string_view networkInterface
   );
 
   SystemMonitorService* m_monitor;

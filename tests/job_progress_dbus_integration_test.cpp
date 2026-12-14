@@ -21,7 +21,9 @@ namespace {
 
   void requestName(sdbus::IConnection& connection, std::uint32_t expected) {
     auto dbus = sdbus::createProxy(
-        connection, sdbus::ServiceName{"org.freedesktop.DBus"}, sdbus::ObjectPath{"/org/freedesktop/DBus"}
+        connection,
+        sdbus::ServiceName{"org.freedesktop.DBus"},
+        sdbus::ObjectPath{"/org/freedesktop/DBus"}
     );
     std::uint32_t reply = 0;
     dbus->callMethod("RequestName")
@@ -33,7 +35,9 @@ namespace {
 
   void releaseName(sdbus::IConnection& connection) {
     auto dbus = sdbus::createProxy(
-        connection, sdbus::ServiceName{"org.freedesktop.DBus"}, sdbus::ObjectPath{"/org/freedesktop/DBus"}
+        connection,
+        sdbus::ServiceName{"org.freedesktop.DBus"},
+        sdbus::ObjectPath{"/org/freedesktop/DBus"}
     );
     std::uint32_t reply = 0;
     dbus->callMethod("ReleaseName")
@@ -45,7 +49,9 @@ namespace {
 
   bool servicePresent(sdbus::IConnection& connection) {
     auto dbus = sdbus::createProxy(
-        connection, sdbus::ServiceName{"org.freedesktop.DBus"}, sdbus::ObjectPath{"/org/freedesktop/DBus"}
+        connection,
+        sdbus::ServiceName{"org.freedesktop.DBus"},
+        sdbus::ObjectPath{"/org/freedesktop/DBus"}
     );
     try {
       std::string owner;
@@ -66,10 +72,15 @@ namespace {
   }
 
   sdbus::ObjectPath registerJob(
-      sdbus::IConnection& connection, std::int32_t capabilities,
+      sdbus::IConnection& connection,
+      std::int32_t capabilities,
       const std::string& desktopEntry = "org.example.JobProgressTest"
   ) {
-    auto server = sdbus::createProxy(connection, sdbus::ServiceName{kService}, sdbus::ObjectPath{"/JobViewServer"});
+    auto server = sdbus::createProxy(
+        connection,
+        sdbus::ServiceName{kService},
+        sdbus::ObjectPath{"/JobViewServer"}
+    );
     sdbus::ObjectPath path;
     server->callMethod("requestView")
         .onInterface("org.kde.JobViewServerV2")
@@ -79,7 +90,8 @@ namespace {
   }
 
   void sendUpdate(
-      sdbus::IConnection& connection, const sdbus::ObjectPath& path,
+      sdbus::IConnection& connection,
+      const sdbus::ObjectPath& path,
       const std::map<std::string, sdbus::Variant>& properties
   ) {
     auto view = sdbus::createProxy(connection, sdbus::ServiceName{kService}, path);
@@ -87,7 +99,10 @@ namespace {
   }
 
   void terminate(
-      sdbus::IConnection& connection, const sdbus::ObjectPath& path, std::uint32_t code, const std::string& message
+      sdbus::IConnection& connection,
+      const sdbus::ObjectPath& path,
+      std::uint32_t code,
+      const std::string& message
   ) {
     auto view = sdbus::createProxy(connection, sdbus::ServiceName{kService}, path);
     view->callMethod("terminate")
@@ -131,10 +146,15 @@ int main() {
     bus.connection().enterEventLoopAsync();
 
     auto inspector = clientConnection();
-    auto introspection =
-        sdbus::createProxy(*inspector, sdbus::ServiceName{kService}, sdbus::ObjectPath{"/JobViewServer"});
+    auto introspection = sdbus::createProxy(
+        *inspector,
+        sdbus::ServiceName{kService},
+        sdbus::ObjectPath{"/JobViewServer"}
+    );
     std::string xml;
-    introspection->callMethod("Introspect").onInterface("org.freedesktop.DBus.Introspectable").storeResultsTo(xml);
+    introspection->callMethod("Introspect")
+        .onInterface("org.freedesktop.DBus.Introspectable")
+        .storeResultsTo(xml);
     TEST_CHECK(xml.contains("org.kde.JobViewServerV2"));
     TEST_CHECK(xml.contains("requestView"));
 
@@ -147,7 +167,9 @@ int main() {
 
     auto viewInspector = sdbus::createProxy(*inspector, sdbus::ServiceName{kService}, path1);
     std::string viewXml;
-    viewInspector->callMethod("Introspect").onInterface("org.freedesktop.DBus.Introspectable").storeResultsTo(viewXml);
+    viewInspector->callMethod("Introspect")
+        .onInterface("org.freedesktop.DBus.Introspectable")
+        .storeResultsTo(viewXml);
     TEST_CHECK(viewXml.contains("org.kde.JobViewV3"));
     TEST_CHECK(viewXml.contains("cancelRequested"));
     TEST_CHECK(viewXml.contains("suspendRequested"));
@@ -169,7 +191,8 @@ int main() {
         latestBody = notification.body;
       }
     });
-    const auto notificationId = notifications.addInternal("Test", "Ordinary notification", "Independent lifecycle");
+    const auto notificationId =
+        notifications.addInternal("Test", "Ordinary notification", "Independent lifecycle");
     const auto historySize = notifications.history().size();
     TEST_CHECK(notifications.close(notificationId, CloseReason::Dismissed));
     TEST_CHECK(jobs.find(id1) != nullptr && jobs.find(id2) != nullptr);
@@ -184,15 +207,18 @@ int main() {
     TEST_CHECK(jobs.find(id1)->percent == std::nullopt);
 
     sendUpdate(
-        *client1, path1,
-        {{"processedItems", sdbus::Variant(std::uint64_t{2})}, {"processedBytes", sdbus::Variant(std::uint64_t{4096})}}
+        *client1,
+        path1,
+        {{"processedItems", sdbus::Variant(std::uint64_t{2})},
+         {"processedBytes", sdbus::Variant(std::uint64_t{4096})}}
     );
     TEST_CHECK(waitFor([&] { return jobs.find(id1)->processedItems == 2; }));
     TEST_CHECK(jobs.find(id1)->processedBytes == 4096 && !jobs.find(id1)->fraction());
 
     for (std::uint32_t percent = 0; percent <= 100; percent += 10) {
       sendUpdate(
-          *client1, path1,
+          *client1,
+          path1,
           {
               {"title", sdbus::Variant(std::string{"Copying test payload"})},
               {"infoMessage", sdbus::Variant(std::string{"synthetic transfer"})},
@@ -213,7 +239,9 @@ int main() {
           }
       );
     }
-    TEST_CHECK(waitFor([&] { return jobs.find(id1) != nullptr && jobs.find(id1)->percent == 100; }));
+    TEST_CHECK(waitFor([&] {
+      return jobs.find(id1) != nullptr && jobs.find(id1)->percent == 100;
+    }));
     TEST_CHECK(jobs.find(id1)->processedBytes == 102400);
     TEST_CHECK(jobs.find(id1)->totalFiles == 10 && jobs.find(id1)->speed == 8192);
     TEST_CHECK(jobs.find(id2)->percent == std::nullopt);
@@ -240,9 +268,13 @@ int main() {
       otherClientCancelSignals.fetch_add(1);
     });
     jobs.request(id1, JobProgressControl::Suspend);
-    TEST_CHECK(jobs.update(id1, {{"suspended", sdbus::Variant(true)}})); // Client acknowledges Pause.
+    TEST_CHECK(
+        jobs.update(id1, {{"suspended", sdbus::Variant(true)}})
+    ); // Client acknowledges Pause.
     jobs.request(id1, JobProgressControl::Resume);
-    TEST_CHECK(jobs.update(id1, {{"suspended", sdbus::Variant(false)}})); // Client acknowledges Resume.
+    TEST_CHECK(
+        jobs.update(id1, {{"suspended", sdbus::Variant(false)}})
+    ); // Client acknowledges Resume.
     jobs.request(id1, JobProgressControl::Cancel);
     jobs.request(id2, JobProgressControl::Suspend); // Capability absent: no signal.
     jobs.request(id2, JobProgressControl::Cancel);
@@ -256,7 +288,8 @@ int main() {
     TEST_CHECK(receivedSignals[2] == "cancelRequested");
 
     sendUpdate(
-        *client1, path1,
+        *client1,
+        path1,
         {
             {"title", sdbus::Variant(std::string{"Copy completed"})},
             {"infoMessage", sdbus::Variant(std::string{"3 files copied to Documents"})},
@@ -270,7 +303,9 @@ int main() {
       TEST_CHECK(latestBody == "3 files copied to Documents");
     }
     TEST_CHECK(notifications.history().size() == historySize);
-    TEST_CHECK(addedNotifications.load() == 2); // Ordinary notification plus successful job completion.
+    TEST_CHECK(
+        addedNotifications.load() == 2
+    ); // Ordinary notification plus successful job completion.
     bool terminalPathRemoved = false;
     try {
       std::string terminalXml;
@@ -282,7 +317,8 @@ int main() {
     }
     TEST_CHECK(terminalPathRemoved);
     sendUpdate(
-        *client2, path2,
+        *client2,
+        path2,
         {
             {"title", sdbus::Variant(std::string{"Move cancelled"})},
             {"infoMessage", sdbus::Variant(std::string{"Transfer to Documents was cancelled"})},
@@ -296,13 +332,16 @@ int main() {
       TEST_CHECK(latestBody == "Transfer to Documents was cancelled");
     }
     TEST_CHECK(notifications.history().size() == historySize);
-    TEST_CHECK(addedNotifications.load() == 3); // Cancelled job completion also emitted a normal notification.
+    TEST_CHECK(
+        addedNotifications.load() == 3
+    ); // Cancelled job completion also emitted a normal notification.
 
     auto failingClient = clientConnection();
     const auto failingPath = registerJob(*failingClient, 0, "org.nythera.FileManager");
     TEST_CHECK(waitFor([&] { return jobs.jobs().size() == 1; }));
     sendUpdate(
-        *failingClient, failingPath,
+        *failingClient,
+        failingPath,
         {
             {"title", sdbus::Variant(std::string{"Copy failed"})},
             {"infoMessage", sdbus::Variant(std::string{"Permission denied for \"secret.txt\""})},
@@ -324,20 +363,25 @@ int main() {
     actionView->callMethod("terminate")
         .onInterface("org.kde.JobViewV3")
         .withArguments(
-            std::uint32_t{2}, std::string{"Checksum mismatch"},
+            std::uint32_t{2},
+            std::string{"Checksum mismatch"},
             std::map<std::string, sdbus::Variant>{{"suppressNotification", sdbus::Variant(true)}}
         );
     TEST_CHECK(waitFor([&] { return jobs.jobs().empty(); }));
     TEST_CHECK(addedNotifications.load() == 4);
 
     auto adminClient = clientConnection();
-    auto adminProxy =
-        sdbus::createProxy(*adminClient, sdbus::ServiceName{kService}, sdbus::ObjectPath{"/JobViewServer"});
+    auto adminProxy = sdbus::createProxy(
+        *adminClient,
+        sdbus::ServiceName{kService},
+        sdbus::ObjectPath{"/JobViewServer"}
+    );
     sdbus::ObjectPath adminPath;
     adminProxy->callMethod("requestView")
         .onInterface("org.kde.JobViewServerV2")
         .withArguments(
-            std::string{"org.nythera.FileManager"}, std::int32_t{3},
+            std::string{"org.nythera.FileManager"},
+            std::int32_t{3},
             std::map<std::string, sdbus::Variant>{
                 {"title", sdbus::Variant(std::string{"File operation"})},
                 {"x-nythera-title-glyph", sdbus::Variant(std::string{"shield"})},
@@ -349,7 +393,8 @@ int main() {
     TEST_CHECK(jobs.jobs().front().titleGlyph == "shield");
     TEST_CHECK(jobs.jobs().front().titleGlyphTone == "error");
     sendUpdate(
-        *adminClient, adminPath,
+        *adminClient,
+        adminPath,
         {
             {"title", sdbus::Variant(std::string{"Copying files"})},
             {"infoMessage", sdbus::Variant(std::string{"Preparing Administrator operation…"})},
@@ -360,11 +405,12 @@ int main() {
     TEST_CHECK(jobs.jobs().front().titleGlyph == "shield");
     TEST_CHECK(jobs.jobs().front().titleGlyphTone == "error");
     std::uint32_t latestNotificationId = 0;
-    const int captureToken = notifications.addEventCallback([&](const Notification& n, NotificationEvent event) {
-      if (event == NotificationEvent::Added) {
-        latestNotificationId = n.id;
-      }
-    });
+    const int captureToken =
+        notifications.addEventCallback([&](const Notification& n, NotificationEvent event) {
+          if (event == NotificationEvent::Added) {
+            latestNotificationId = n.id;
+          }
+        });
     terminate(*adminClient, adminPath, 0, "1 file copied to /root");
     TEST_CHECK(waitFor([&] { return jobs.jobs().empty() && latestNotificationId != 0; }));
     const auto adminTerminalHints = notifications.presentationHints(latestNotificationId);
@@ -396,11 +442,19 @@ int main() {
           {"x-nythera-status-line-glyph", sdbus::Variant(std::string{"check"})},
           {"x-nythera-status-line-tone", sdbus::Variant(std::string{"success"})},
           {"x-nythera-action-style", sdbus::Variant(std::string{"compact"})},
-          {"x-nythera-action-glyphs", sdbus::Variant(std::vector<std::string>{"open-destination", "folder"})},
+          {"x-nythera-action-glyphs",
+           sdbus::Variant(std::vector<std::string>{"open-destination", "folder"})},
       };
       const auto id = notification_dbus::ingestNotify(
-          notifications, "Nythera Files", 0, "nythera-glyph:circle-check", "Transfer complete",
-          "2 items copied to /tmp/dest\nChecksums verified (2/2)", {"open-destination", "Open destination"}, hints, -1,
+          notifications,
+          "Nythera Files",
+          0,
+          "nythera-glyph:circle-check",
+          "Transfer complete",
+          "2 items copied to /tmp/dest\nChecksums verified (2/2)",
+          {"open-destination", "Open destination"},
+          hints,
+          -1,
           ":1.42"
       );
       const auto parsed = notifications.presentationHints(id);

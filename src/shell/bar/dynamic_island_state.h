@@ -38,7 +38,8 @@ public:
       if (!e.serial || (e.expires <= now && !e.persistent && kind != hold)) {
         continue;
       }
-      if (priority(kind) > priority(best) || (priority(kind) == priority(best) && e.serial > serial)) {
+      if (priority(kind) > priority(best)
+          || (priority(kind) == priority(best) && e.serial > serial)) {
         best = kind;
         serial = e.serial;
       }

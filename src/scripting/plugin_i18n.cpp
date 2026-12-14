@@ -13,7 +13,9 @@ namespace scripting {
     constexpr Logger kLog("plugin-i18n");
 
     void flattenTranslations(
-        const nlohmann::json& node, const std::string& prefix, std::unordered_map<std::string, std::string>& out
+        const nlohmann::json& node,
+        const std::string& prefix,
+        std::unordered_map<std::string, std::string>& out
     ) {
       if (node.is_object()) {
         for (const auto& [key, value] : node.items()) {
@@ -24,7 +26,10 @@ namespace scripting {
       }
     }
 
-    void mergeTranslationFile(const std::filesystem::path& path, std::unordered_map<std::string, std::string>& out) {
+    void mergeTranslationFile(
+        const std::filesystem::path& path,
+        std::unordered_map<std::string, std::string>& out
+    ) {
       std::ifstream file(path);
       if (!file) {
         return;
@@ -45,15 +50,19 @@ namespace scripting {
 
     const std::filesystem::path dir = pluginDir / "translations";
     mergeTranslationFile(dir / "en.json", m_values);
-    if (const std::string_view lang = i18n::Service::instance().language(); !lang.empty() && lang != "en") {
+    if (const std::string_view lang = i18n::Service::instance().language();
+        !lang.empty() && lang != "en") {
       mergeTranslationFile(dir / (std::string(lang) + ".json"), m_values);
     }
   }
 
-  bool PluginTranslationCatalog::has(std::string_view key) const { return m_values.contains(std::string(key)); }
+  bool PluginTranslationCatalog::has(std::string_view key) const {
+    return m_values.contains(std::string(key));
+  }
 
   std::string PluginTranslationCatalog::translate(
-      std::string_view key, const std::unordered_map<std::string, std::string>& subst
+      std::string_view key,
+      const std::unordered_map<std::string, std::string>& subst
   ) const {
     const auto it = m_values.find(std::string(key));
     if (it == m_values.end()) {

@@ -25,7 +25,11 @@ namespace {
     return !name.contains(':') && !name.contains('\r') && !name.contains('\n');
   }
 
-  void pushUniqueProfile(std::vector<std::string>& profiles, std::unordered_set<std::string>& seen, std::string name) {
+  void pushUniqueProfile(
+      std::vector<std::string>& profiles,
+      std::unordered_set<std::string>& seen,
+      std::string name
+  ) {
     name = StringUtils::trim(name);
     if (name.empty() || !isProtocolSafePresetName(name) || !seen.insert(name).second) {
       return;
@@ -42,13 +46,18 @@ namespace {
   }
 
   void appendCommaSeparatedPresetNames(
-      std::vector<std::string>& profiles, std::unordered_set<std::string>& seen, std::string_view value,
+      std::vector<std::string>& profiles,
+      std::unordered_set<std::string>& seen,
+      std::string_view value,
       bool stripUsageCount
   ) {
     std::size_t start = 0;
     while (start <= value.size()) {
       const std::size_t end = value.find(',', start);
-      std::string_view item(value.data() + start, (end == std::string_view::npos ? value.size() : end) - start);
+      std::string_view item(
+          value.data() + start,
+          (end == std::string_view::npos ? value.size() : end) - start
+      );
       std::string name = stripUsageCount ? presetNameFromUsageEntry(item) : StringUtils::trim(item);
       pushUniqueProfile(profiles, seen, std::move(name));
       if (end == std::string_view::npos) {
@@ -91,7 +100,8 @@ namespace {
         continue;
       }
       const std::string key = StringUtils::trim(std::string_view(line.data(), eq));
-      const std::string value = StringUtils::trim(std::string_view(line.data() + eq + 1, line.size() - eq - 1));
+      const std::string value =
+          StringUtils::trim(std::string_view(line.data() + eq + 1, line.size() - eq - 1));
 
       if (key == "lastLoadedOutputPreset") {
         result.lastLoadedOutputPreset = value;
@@ -118,15 +128,20 @@ namespace {
   }
 
   void appendPresetFilesFromDir(
-      std::vector<std::string>& profiles, std::unordered_set<std::string>& seen, const std::filesystem::path& dir
+      std::vector<std::string>& profiles,
+      std::unordered_set<std::string>& seen,
+      const std::filesystem::path& dir
   ) {
     std::error_code ec;
     if (!std::filesystem::is_directory(dir, ec) || ec) {
       return;
     }
 
-    for (const auto& entry :
-         std::filesystem::directory_iterator(dir, std::filesystem::directory_options::skip_permission_denied, ec)) {
+    for (const auto& entry : std::filesystem::directory_iterator(
+             dir,
+             std::filesystem::directory_options::skip_permission_denied,
+             ec
+         )) {
       if (ec) {
         ec.clear();
         continue;
@@ -145,15 +160,22 @@ namespace {
 
   std::filesystem::path homePath() {
     const char* home = std::getenv("HOME");
-    return home != nullptr && home[0] != '\0' ? std::filesystem::path(home) : std::filesystem::path{};
+    return home != nullptr && home[0] != '\0' ? std::filesystem::path(home)
+                                              : std::filesystem::path{};
   }
 
-  void
-  appendColonSeparatedRoots(std::vector<std::filesystem::path>& roots, std::string_view dirs, std::string_view appDir) {
+  void appendColonSeparatedRoots(
+      std::vector<std::filesystem::path>& roots,
+      std::string_view dirs,
+      std::string_view appDir
+  ) {
     std::size_t start = 0;
     while (start <= dirs.size()) {
       const std::size_t end = dirs.find(':', start);
-      const std::string_view item(dirs.data() + start, (end == std::string::npos ? dirs.size() : end) - start);
+      const std::string_view item(
+          dirs.data() + start,
+          (end == std::string::npos ? dirs.size() : end) - start
+      );
       if (!item.empty()) {
         roots.emplace_back(std::filesystem::path(item) / appDir);
       }
@@ -175,8 +197,9 @@ namespace {
     }
 
     const char* xdgConfigDirs = std::getenv("XDG_CONFIG_DIRS");
-    const std::string dirs =
-        (xdgConfigDirs != nullptr && xdgConfigDirs[0] != '\0') ? xdgConfigDirs : std::string{"/etc/xdg"};
+    const std::string dirs = (xdgConfigDirs != nullptr && xdgConfigDirs[0] != '\0')
+        ? xdgConfigDirs
+        : std::string{"/etc/xdg"};
     appendColonSeparatedRoots(roots, dirs, "easyeffects");
 
     if (const auto home = homePath(); !home.empty()) {
@@ -197,8 +220,9 @@ namespace {
     }
 
     const char* xdgDataDirs = std::getenv("XDG_DATA_DIRS");
-    const std::string dirs =
-        (xdgDataDirs != nullptr && xdgDataDirs[0] != '\0') ? xdgDataDirs : std::string{"/usr/local/share:/usr/share"};
+    const std::string dirs = (xdgDataDirs != nullptr && xdgDataDirs[0] != '\0')
+        ? xdgDataDirs
+        : std::string{"/usr/local/share:/usr/share"};
     appendColonSeparatedRoots(roots, dirs, "easyeffects");
 
     if (const auto home = homePath(); !home.empty()) {
@@ -236,7 +260,8 @@ namespace {
   }
 
   std::filesystem::path easyEffectsServerPath() {
-    if (const char* runtimeDir = std::getenv("XDG_RUNTIME_DIR"); runtimeDir != nullptr && runtimeDir[0] != '\0') {
+    if (const char* runtimeDir = std::getenv("XDG_RUNTIME_DIR");
+        runtimeDir != nullptr && runtimeDir[0] != '\0') {
       return std::filesystem::path(runtimeDir) / "EasyEffectsServer";
     }
     return std::filesystem::path("/run/user") / std::to_string(::getuid()) / "EasyEffectsServer";
@@ -265,7 +290,8 @@ namespace {
       if (!foundDataProfiles) {
         appendPresetFilesFromDir(profiles, seen, root / profileDir);
         const auto config = readEasyEffectsPresetConfig(root / "db/easyeffectsrc");
-        const auto& discovered = kind == AudioEffectsProfileKind::Input ? config.inputProfiles : config.outputProfiles;
+        const auto& discovered =
+            kind == AudioEffectsProfileKind::Input ? config.inputProfiles : config.outputProfiles;
         for (const auto& profile : discovered) {
           pushUniqueProfile(profiles, seen, profile);
         }
@@ -294,7 +320,8 @@ namespace {
     return {};
   }
 
-  std::optional<std::string> exchangeEasyEffectsServerCommand(std::string_view command, bool readResponse) {
+  std::optional<std::string>
+  exchangeEasyEffectsServerCommand(std::string_view command, bool readResponse) {
     const std::filesystem::path path = easyEffectsServerPath();
     const std::string nativePath = path.string();
     if (nativePath.empty() || nativePath.size() >= sizeof(sockaddr_un::sun_path)) {
@@ -384,7 +411,8 @@ namespace {
   }
 
   std::optional<std::string> queryEasyEffectsActivePreset(AudioEffectsProfileKind kind) {
-    const auto response = exchangeEasyEffectsServerCommand(easyEffectsGetLastLoadedPresetCommand(kind), true);
+    const auto response =
+        exchangeEasyEffectsServerCommand(easyEffectsGetLastLoadedPresetCommand(kind), true);
     if (!response.has_value()) {
       return std::nullopt;
     }
@@ -393,13 +421,15 @@ namespace {
 
 } // namespace
 
-const std::vector<std::string>& EasyEffectsService::effectsProfiles(AudioEffectsProfileKind kind) const {
+const std::vector<std::string>&
+EasyEffectsService::effectsProfiles(AudioEffectsProfileKind kind) const {
   return kind == AudioEffectsProfileKind::Input ? m_inputEffectsProfiles : m_outputEffectsProfiles;
 }
 
 std::string EasyEffectsService::activeEffectsProfile(AudioEffectsProfileKind kind) const {
-  const std::optional<std::string>& active =
-      kind == AudioEffectsProfileKind::Input ? m_activeInputEffectsProfile : m_activeOutputEffectsProfile;
+  const std::optional<std::string>& active = kind == AudioEffectsProfileKind::Input
+      ? m_activeInputEffectsProfile
+      : m_activeOutputEffectsProfile;
   return active.value_or(std::string{});
 }
 
@@ -432,8 +462,9 @@ void EasyEffectsService::refreshActiveEffectsProfiles() {
       active = discovered;
     }
 
-    std::optional<std::string>& cached =
-        kind == AudioEffectsProfileKind::Input ? m_activeInputEffectsProfile : m_activeOutputEffectsProfile;
+    std::optional<std::string>& cached = kind == AudioEffectsProfileKind::Input
+        ? m_activeInputEffectsProfile
+        : m_activeOutputEffectsProfile;
     if (!cached.has_value() || *cached != *active) {
       cached = *active;
       changed = true;
@@ -447,7 +478,10 @@ void EasyEffectsService::refreshActiveEffectsProfiles() {
   }
 }
 
-bool EasyEffectsService::loadEffectsProfile(AudioEffectsProfileKind kind, std::string_view profile) {
+bool EasyEffectsService::loadEffectsProfile(
+    AudioEffectsProfileKind kind,
+    std::string_view profile
+) {
   static const Logger kLog("easyeffects");
   const std::string trimmed = StringUtils::trim(profile);
   if (trimmed.empty()) {
@@ -455,7 +489,8 @@ bool EasyEffectsService::loadEffectsProfile(AudioEffectsProfileKind kind, std::s
   }
   if (!isProtocolSafePresetName(trimmed)) {
     kLog.warn(
-        "refusing to load EasyEffects {} profile with protocol-unsafe name \"{}\"", effectsProfileKindName(kind),
+        "refusing to load EasyEffects {} profile with protocol-unsafe name \"{}\"",
+        effectsProfileKindName(kind),
         trimmed
     );
     return false;
@@ -463,7 +498,9 @@ bool EasyEffectsService::loadEffectsProfile(AudioEffectsProfileKind kind, std::s
 
   if (!sendEasyEffectsServerCommand(easyEffectsLoadPresetCommand(kind, trimmed))) {
     kLog.warn(
-        "failed to load EasyEffects {} profile \"{}\" - local server unavailable", effectsProfileKindName(kind), trimmed
+        "failed to load EasyEffects {} profile \"{}\" - local server unavailable",
+        effectsProfileKindName(kind),
+        trimmed
     );
     return false;
   }
@@ -471,20 +508,25 @@ bool EasyEffectsService::loadEffectsProfile(AudioEffectsProfileKind kind, std::s
   const auto activePreset = queryEasyEffectsActivePreset(kind);
   if (!activePreset.has_value()) {
     kLog.warn(
-        "failed to confirm EasyEffects {} profile \"{}\" after load command", effectsProfileKindName(kind), trimmed
+        "failed to confirm EasyEffects {} profile \"{}\" after load command",
+        effectsProfileKindName(kind),
+        trimmed
     );
     return false;
   }
   if (*activePreset != trimmed) {
     kLog.warn(
-        R"(EasyEffects {} profile load mismatch requested="{}" active="{}")", effectsProfileKindName(kind), trimmed,
+        R"(EasyEffects {} profile load mismatch requested="{}" active="{}")",
+        effectsProfileKindName(kind),
+        trimmed,
         *activePreset
     );
     return false;
   }
 
-  std::optional<std::string>& cached =
-      kind == AudioEffectsProfileKind::Input ? m_activeInputEffectsProfile : m_activeOutputEffectsProfile;
+  std::optional<std::string>& cached = kind == AudioEffectsProfileKind::Input
+      ? m_activeInputEffectsProfile
+      : m_activeOutputEffectsProfile;
   const bool changed = !cached.has_value() || *cached != *activePreset;
   cached = *activePreset;
   if (changed) {
@@ -494,10 +536,13 @@ bool EasyEffectsService::loadEffectsProfile(AudioEffectsProfileKind kind, std::s
 }
 
 void EasyEffectsService::registerIpc(
-    IpcService& ipc, const ConfigService&, const EffectsProfileFeedbackCallback& effectsProfileFeedback
+    IpcService& ipc,
+    const ConfigService&,
+    const EffectsProfileFeedbackCallback& effectsProfileFeedback
 ) {
   ipc.bind(
-      nythera::cli::msg::effectsProfileSet, [this, effectsProfileFeedback](const std::string& args) -> std::string {
+      nythera::cli::msg::effectsProfileSet,
+      [this, effectsProfileFeedback](const std::string& args) -> std::string {
         const auto trimmedView = std::string_view(args);
         const auto split = trimmedView.find(' ');
         if (split == std::string_view::npos) {
@@ -516,17 +561,23 @@ void EasyEffectsService::registerIpc(
         refreshProfiles();
         const auto profiles = effectsProfiles(*kind);
         if (profiles.empty()) {
-          return std::format("error: no EasyEffects {} profiles found\n", effectsProfileKindName(*kind));
+          return std::format(
+              "error: no EasyEffects {} profiles found\n",
+              effectsProfileKindName(*kind)
+          );
         }
         if (!std::ranges::contains(profiles, profile)) {
           return std::format(
-              "error: unknown EasyEffects {} profile \"{}\"{}", effectsProfileKindName(*kind), profile,
+              "error: unknown EasyEffects {} profile \"{}\"{}",
+              effectsProfileKindName(*kind),
+              profile,
               availableEffectsProfilesSuffix(profiles)
           );
         }
         if (!loadEffectsProfile(*kind, profile)) {
           return std::format(
-              "error: failed to set EasyEffects {} profile (is EasyEffects running?)\n", effectsProfileKindName(*kind)
+              "error: failed to set EasyEffects {} profile (is EasyEffects running?)\n",
+              effectsProfileKindName(*kind)
           );
         }
         if (effectsProfileFeedback) {

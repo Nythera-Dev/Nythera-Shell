@@ -40,8 +40,10 @@ namespace settings {
   class TemplateStoreContent {
   public:
     TemplateStoreContent(
-        std::vector<nythera::theme::AvailableTemplate> catalog, std::unordered_set<std::string> selectedIds,
-        ConfigService* config, TemplateStoreCallbacks callbacks
+        std::vector<nythera::theme::AvailableTemplate> catalog,
+        std::unordered_set<std::string> selectedIds,
+        ConfigService* config,
+        TemplateStoreCallbacks callbacks
     );
     ~TemplateStoreContent();
 
@@ -52,7 +54,13 @@ namespace settings {
     // Arrow/page/validate navigation for the catalog grid.
     // Returns true when the event was consumed. Pass the sheet's focused InputArea so
     // chrome controls (search, category chips) keep their own Enter/arrow handling.
-    bool handleKeyEvent(std::uint32_t sym, std::uint32_t modifiers, bool pressed, bool preedit, InputArea* focused);
+    bool handleKeyEvent(
+        std::uint32_t sym,
+        std::uint32_t modifiers,
+        bool pressed,
+        bool preedit,
+        InputArea* focused
+    );
 
     void toggleAtFilteredIndex(std::size_t filteredIndex);
     void setEnabledAtFilteredIndex(std::size_t filteredIndex, bool enabled);

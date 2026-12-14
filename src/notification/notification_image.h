@@ -9,7 +9,12 @@
 bool validNotificationImage(const NotificationImageData& img);
 
 // Tightly packed RGBA copy of the image; false when validNotificationImage() rejects it.
-bool packContiguousRgba(const NotificationImageData& img, std::vector<std::uint8_t>& outRgba, int& outW, int& outH);
+bool packContiguousRgba(
+    const NotificationImageData& img,
+    std::vector<std::uint8_t>& outRgba,
+    int& outW,
+    int& outH
+);
 
 // Fits tightly packed RGBA within maxSide x maxSide, keeping the aspect; never upscales.
 void downscaleRgbaIfNeeded(std::vector<std::uint8_t>& rgba, int& w, int& h, int maxSide);

@@ -23,7 +23,8 @@ namespace {
 
   constexpr Logger kLog("sound");
   constexpr float kUiSoundGamma = 2.2F;
-  // A stream that WirePlumber never links to a sink gets no callbacks at all; give up on it after this long.
+  // A stream that WirePlumber never links to a sink gets no callbacks at all; give up on it after
+  // this long.
   constexpr auto kStreamStartTimeout = std::chrono::seconds(5);
 
   class ThreadLoopLock {
@@ -57,12 +58,16 @@ namespace {
 
   std::vector<fs::path> soundBaseDirs() {
     std::vector<fs::path> dataDirs;
-    if (const char* dataHome = std::getenv("XDG_DATA_HOME"); dataHome != nullptr && *dataHome != '\0') {
+    if (const char* dataHome = std::getenv("XDG_DATA_HOME");
+        dataHome != nullptr && *dataHome != '\0') {
       dataDirs.emplace_back(fs::path(dataHome) / "sounds");
-    } else if (const char* userHome = std::getenv("HOME"); userHome != nullptr && *userHome != '\0') {
+    } else if (
+        const char* userHome = std::getenv("HOME"); userHome != nullptr && *userHome != '\0'
+    ) {
       dataDirs.emplace_back(fs::path(userHome) / ".local/share/sounds");
     }
-    if (const char* dataDirsEnv = std::getenv("XDG_DATA_DIRS"); dataDirsEnv != nullptr && *dataDirsEnv != '\0') {
+    if (const char* dataDirsEnv = std::getenv("XDG_DATA_DIRS");
+        dataDirsEnv != nullptr && *dataDirsEnv != '\0') {
       for (const auto directory : std::string_view(dataDirsEnv) | std::views::split(':')) {
         std::string_view piece(directory);
         if (!piece.empty()) {
@@ -87,8 +92,11 @@ namespace {
     fs::path path;
   };
 
-  ThemeSoundLookupResult
-  findThemeSoundInTree(std::string_view event, std::string_view theme, std::set<std::string>& visited) {
+  ThemeSoundLookupResult findThemeSoundInTree(
+      std::string_view event,
+      std::string_view theme,
+      std::set<std::string>& visited
+  ) {
     if (!visited.insert(std::string(theme)).second) {
       // Prevent infinite recursion when themes inherit cyclically.
       return {};
@@ -188,7 +196,9 @@ SoundPlayer::SoundPlayer() {
   m_loop = pw_thread_loop_get_loop(m_threadLoop);
   m_streamCloseTimer = pw_loop_add_timer(m_loop, onStreamCloseTimer, this);
   m_startTimeoutTimer = pw_loop_add_timer(m_loop, onStartTimeoutTimer, this);
-  if (m_streamCloseTimer == nullptr || m_startTimeoutTimer == nullptr || pw_thread_loop_start(m_threadLoop) < 0) {
+  if (m_streamCloseTimer == nullptr
+      || m_startTimeoutTimer == nullptr
+      || pw_thread_loop_start(m_threadLoop) < 0) {
     kLog.warn("failed to start sound playback loop");
     pw_thread_loop_destroy(m_threadLoop);
     m_threadLoop = nullptr;
@@ -215,7 +225,9 @@ std::vector<std::pair<std::string, std::string>> SoundPlayer::availableThemes() 
       }
       themes.emplace(
           entry.path().filename().string(),
-          std::string(parsed->file.value("Sound Theme", "Name").value_or(entry.path().filename().string()))
+          std::string(
+              parsed->file.value("Sound Theme", "Name").value_or(entry.path().filename().string())
+          )
       );
     }
   }
@@ -238,7 +250,11 @@ void SoundPlayer::loadThemeSounds() {
   }
 
   for (const std::string_view event :
-       {kEventNotification, kEventVolumeChange, kEventPowerPlug, kEventPowerUnplug, kEventScreenCapture}) {
+       {kEventNotification,
+        kEventVolumeChange,
+        kEventPowerPlug,
+        kEventPowerUnplug,
+        kEventScreenCapture}) {
     const auto result = findThemeSound(event, m_theme);
     if (result.state == ThemeSoundLookupState::Disabled) {
       kLog.info("sound theme '{}': event '{}' is disabled", m_theme, event);
@@ -351,7 +367,10 @@ void SoundPlayer::playPluginSound(std::uint64_t ownerId, const std::string& name
   playBuffer(name, soundIt->second);
 }
 
-void SoundPlayer::playBuffer(const std::string& name, const std::shared_ptr<const SoundBuffer>& buffer) {
+void SoundPlayer::playBuffer(
+    const std::string& name,
+    const std::shared_ptr<const SoundBuffer>& buffer
+) {
   if (m_loop == nullptr || m_volume <= 0.0F || buffer->samples.empty()) {
     return;
   }
@@ -374,10 +393,20 @@ void SoundPlayer::playBuffer(const std::string& name, const std::shared_ptr<cons
 
   // pw_stream_new_simple() creates a private context from a copy of these properties.
   pw_properties* props = pw_properties_new(
-      PW_KEY_MEDIA_TYPE, "Audio", PW_KEY_MEDIA_CATEGORY, "Playback", PW_KEY_MEDIA_ROLE, "Notification", PW_KEY_APP_NAME,
-      "Nythera", nythera::pipewire::kContextRtModuleKey, nythera::pipewire::kContextRtModuleDisabled, nullptr
+      PW_KEY_MEDIA_TYPE,
+      "Audio",
+      PW_KEY_MEDIA_CATEGORY,
+      "Playback",
+      PW_KEY_MEDIA_ROLE,
+      "Notification",
+      PW_KEY_APP_NAME,
+      "Nythera",
+      nythera::pipewire::kContextRtModuleKey,
+      nythera::pipewire::kContextRtModuleDisabled,
+      nullptr
   );
-  active->stream = pw_stream_new_simple(m_loop, "nythera-sound", props, &kStreamEvents, active.get());
+  active->stream =
+      pw_stream_new_simple(m_loop, "nythera-sound", props, &kStreamEvents, active.get());
   if (active->stream == nullptr) {
     kLog.warn("failed to create stream for sound \"{}\"", name);
     return;
@@ -391,11 +420,17 @@ void SoundPlayer::playBuffer(const std::string& name, const std::shared_ptr<cons
   audioInfo.rate = buffer->sampleRate;
   audioInfo.channels = buffer->channels;
   const spa_pod* params[1];
-  params[0] = reinterpret_cast<spa_pod*>(spa_format_audio_raw_build(&builder, SPA_PARAM_EnumFormat, &audioInfo));
+  params[0] = reinterpret_cast<spa_pod*>(
+      spa_format_audio_raw_build(&builder, SPA_PARAM_EnumFormat, &audioInfo)
+  );
 
   const int rc = pw_stream_connect(
-      active->stream, PW_DIRECTION_OUTPUT, PW_ID_ANY,
-      static_cast<pw_stream_flags>(PW_STREAM_FLAG_AUTOCONNECT | PW_STREAM_FLAG_MAP_BUFFERS), params, 1
+      active->stream,
+      PW_DIRECTION_OUTPUT,
+      PW_ID_ANY,
+      static_cast<pw_stream_flags>(PW_STREAM_FLAG_AUTOCONNECT | PW_STREAM_FLAG_MAP_BUFFERS),
+      params,
+      1
   );
   if (rc < 0) {
     kLog.warn("failed to connect stream for sound \"{}\": {}", name, spa_strerror(rc));
@@ -443,7 +478,10 @@ void SoundPlayer::onProcess(void* userdata) {
 }
 
 void SoundPlayer::onStreamStateChanged(
-    void* userdata, pw_stream_state oldState, pw_stream_state state, const char* error
+    void* userdata,
+    pw_stream_state oldState,
+    pw_stream_state state,
+    const char* error
 ) {
   auto* streamState = static_cast<ActiveStream*>(userdata);
   if (streamState == nullptr || streamState->owner == nullptr) {
@@ -451,8 +489,11 @@ void SoundPlayer::onStreamStateChanged(
   }
 
   kLog.debug(
-      "sound \"{}\": {} -> {} (node {})", streamState->name, pw_stream_state_as_string(oldState),
-      pw_stream_state_as_string(state), pw_stream_get_node_id(streamState->stream)
+      "sound \"{}\": {} -> {} (node {})",
+      streamState->name,
+      pw_stream_state_as_string(oldState),
+      pw_stream_state_as_string(state),
+      pw_stream_get_node_id(streamState->stream)
   );
   if (state == PW_STREAM_STATE_STREAMING) {
     streamState->started = true;
@@ -496,8 +537,9 @@ void SoundPlayer::processStream(ActiveStream& streamState) {
   const std::size_t sampleCount = streamState.buffer->samples.size();
   auto* dst = static_cast<float*>(data.data);
   const std::size_t capacitySamples = data.maxsize / sizeof(float);
-  const std::size_t remaining =
-      (streamState.cursor < sampleCount && !streamState.draining) ? (sampleCount - streamState.cursor) : 0;
+  const std::size_t remaining = (streamState.cursor < sampleCount && !streamState.draining)
+      ? (sampleCount - streamState.cursor)
+      : 0;
   const std::size_t copySamples = std::min(capacitySamples, remaining);
   const float playbackGain = std::pow(m_volume, kUiSoundGamma);
 
@@ -539,9 +581,11 @@ void SoundPlayer::expireUnstarted() {
       continue;
     }
     kLog.warn(
-        "sound \"{}\": stream was never linked to an output after {}s; check the media.role=Notification routing "
+        "sound \"{}\": stream was never linked to an output after {}s; check the "
+        "media.role=Notification routing "
         "in WirePlumber (see the FAQ)",
-        active->name, std::chrono::duration_cast<std::chrono::seconds>(kStreamStartTimeout).count()
+        active->name,
+        std::chrono::duration_cast<std::chrono::seconds>(kStreamStartTimeout).count()
     );
     active->finished = true;
   }

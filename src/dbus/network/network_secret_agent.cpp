@@ -69,7 +69,8 @@ namespace {
 
   // Reads one property of one setting from a GetSecrets connection dict.
   template <typename T>
-  std::optional<T> settingValue(const SecretsDict& connection, const std::string& setting, const std::string& key) {
+  std::optional<T>
+  settingValue(const SecretsDict& connection, const std::string& setting, const std::string& key) {
     const auto settingIt = connection.find(setting);
     if (settingIt == connection.end()) {
       return std::nullopt;
@@ -142,8 +143,12 @@ struct NetworkSecretAgent::Impl {
   }
 
   void onGetSecrets(
-      sdbus::Result<SecretsDict>&& result, const SecretsDict& connection, sdbus::ObjectPath connectionPath,
-      std::string settingName, const std::vector<std::string>& hints, std::uint32_t flags
+      sdbus::Result<SecretsDict>&& result,
+      const SecretsDict& connection,
+      sdbus::ObjectPath connectionPath,
+      std::string settingName,
+      const std::vector<std::string>& hints,
+      std::uint32_t flags
   ) {
     // NM asks for the pre-shared key under "802-11-wireless-security" and for EAP
     // credentials under "802-1x". Rejecting the latter is what leaves an
@@ -158,7 +163,10 @@ struct NetworkSecretAgent::Impl {
     if (pendingResult.has_value()) {
       kLog.debug("GetSecrets while another is pending -> NoSecrets");
       result.returnError(
-          sdbus::Error{sdbus::Error::Name{kNoSecretsError}, "another secret request is already pending"}
+          sdbus::Error{
+              sdbus::Error::Name{kNoSecretsError},
+              "another secret request is already pending"
+          }
       );
       return;
     }
@@ -169,11 +177,11 @@ struct NetworkSecretAgent::Impl {
     const std::uint64_t generation = ++requestGeneration;
     // Secrets saved for this user come first, even when NM may not prompt.
     keyring.lookup(
-        connectionUuid(), settingName,
-        [this, generation, hints = hints, flags,
-         path = std::string(std::move(connectionPath))](std::map<std::string, std::string> stored) mutable {
-          onStoredSecrets(generation, std::move(stored), std::move(hints), flags, path);
-        }
+        connectionUuid(),
+        settingName,
+        [this, generation, hints = hints, flags, path = std::string(std::move(connectionPath))](
+            std::map<std::string, std::string> stored
+        ) mutable { onStoredSecrets(generation, std::move(stored), std::move(hints), flags, path); }
     );
   }
 
@@ -186,8 +194,11 @@ struct NetworkSecretAgent::Impl {
   }
 
   void onStoredSecrets(
-      std::uint64_t generation, std::map<std::string, std::string> stored, std::vector<std::string> hints,
-      std::uint32_t flags, const std::string& connectionPath
+      std::uint64_t generation,
+      std::map<std::string, std::string> stored,
+      std::vector<std::string> hints,
+      std::uint32_t flags,
+      const std::string& connectionPath
   ) {
     if (generation != requestGeneration || !pendingResult.has_value()) {
       return;
@@ -196,8 +207,14 @@ struct NetworkSecretAgent::Impl {
     const bool requestNew = (flags & kNmSecretAgentGetSecretsFlagRequestNew) != 0U;
     // REQUEST_NEW means the stored secret was just rejected. A VPN that may prompt
     // still goes through its auth dialog, which can need more than what is stored.
-    if (!stored.empty() && !requestNew && (!allowInteraction || pendingSettingName != kVpnSettingName)) {
-      kLog.info("GetSecrets {} for \"{}\" answered from the keyring", pendingSettingName, connectionId());
+    if (!stored.empty()
+        && !requestNew
+        && (!allowInteraction || pendingSettingName != kVpnSettingName)) {
+      kLog.info(
+          "GetSecrets {} for \"{}\" answered from the keyring",
+          pendingSettingName,
+          connectionId()
+      );
       replyPending(nm_keyring::secretsReply(pendingSettingName, stored), false);
       return;
     }
@@ -225,11 +242,13 @@ struct NetworkSecretAgent::Impl {
     }
   }
 
-  void startAuthDialog(std::vector<std::string> hints, std::uint32_t flags, vpn_auth::StringMap stored) {
+  void
+  startAuthDialog(std::vector<std::string> hints, std::uint32_t flags, vpn_auth::StringMap stored) {
     vpn_auth::DialogRequest request{
         .connectionUuid = connectionUuid(),
         .connectionId = connectionId(),
-        .serviceType = settingValue<std::string>(pendingConnection, kVpnSettingName, "service-type").value_or(""),
+        .serviceType = settingValue<std::string>(pendingConnection, kVpnSettingName, "service-type")
+                           .value_or(""),
         .hints = std::move(hints),
         .flags = flags,
         .data = settingValue<vpn_auth::StringMap>(pendingConnection, kVpnSettingName, "data")
@@ -241,12 +260,18 @@ struct NetworkSecretAgent::Impl {
     request.secrets.merge(stored);
     const auto plugin = vpn_auth::findPlugin(request.serviceType, vpn_auth::defaultPluginDirs());
     if (!plugin.has_value() || plugin->authDialog.empty()) {
-      kLog.warn("GetSecrets vpn=\"{}\": no auth dialog for {}", request.connectionId, request.serviceType);
+      kLog.warn(
+          "GetSecrets vpn=\"{}\": no auth dialog for {}",
+          request.connectionId,
+          request.serviceType
+      );
       rejectPending(kNoSecretsError, "no auth dialog for VPN service");
       return;
     }
     kLog.info(
-        "GetSecrets vpn=\"{}\" via {}{}", request.connectionId, plugin->authDialog,
+        "GetSecrets vpn=\"{}\" via {}{}",
+        request.connectionId,
+        plugin->authDialog,
         plugin->externalUiMode ? " (external UI)" : ""
     );
 
@@ -263,24 +288,38 @@ struct NetworkSecretAgent::Impl {
         vpn_auth::dialogArgs(*plugin, request),
         process::RunCallbacks{
             .onExit =
-                [this, alive, generation, externalUi = plugin->externalUiMode,
+                [this,
+                 alive,
+                 generation,
+                 externalUi = plugin->externalUiMode,
                  name = request.connectionId](process::RunResult run) {
-                  DeferredCall::callLater([this, alive, generation, externalUi, name, run = std::move(run)] mutable {
-                    if (!alive.expired()) {
-                      onAuthDialogExit(generation, externalUi, name, std::move(run));
-                    }
-                  });
+                  DeferredCall::callLater(
+                      [this, alive, generation, externalUi, name, run = std::move(run)] mutable {
+                        if (!alive.expired()) {
+                          onAuthDialogExit(generation, externalUi, name, std::move(run));
+                        }
+                      }
+                  );
                 },
         },
         std::move(options)
     );
     if (!started) {
-      kLog.warn("GetSecrets vpn=\"{}\": failed to start {}", request.connectionId, plugin->authDialog);
+      kLog.warn(
+          "GetSecrets vpn=\"{}\": failed to start {}",
+          request.connectionId,
+          plugin->authDialog
+      );
       rejectPending(kNoSecretsError, "auth dialog failed to start");
     }
   }
 
-  void onAuthDialogExit(std::uint64_t generation, bool externalUi, const std::string& name, process::RunResult run) {
+  void onAuthDialogExit(
+      std::uint64_t generation,
+      bool externalUi,
+      const std::string& name,
+      process::RunResult run
+  ) {
     // A cancel or a newer request already answered the request this run belonged to.
     if (generation != requestGeneration || !pendingResult.has_value() || !authDialogCancel) {
       return;
@@ -299,7 +338,11 @@ struct NetworkSecretAgent::Impl {
 
     auto prompt = vpn_auth::parseExternalUiOutput(run.out);
     if (!prompt.has_value()) {
-      kLog.warn("auth dialog for vpn=\"{}\" printed an unreadable prompt: {}", name, prompt.error());
+      kLog.warn(
+          "auth dialog for vpn=\"{}\" printed an unreadable prompt: {}",
+          name,
+          prompt.error()
+      );
       rejectPending(kNoSecretsError, "unreadable auth dialog output");
       return;
     }
@@ -346,7 +389,11 @@ struct NetworkSecretAgent::Impl {
   // answers to the keyring, since NM keeps agent-owned secrets in memory only.
   void replyPending(const SecretsDict& secrets, bool remember) {
     if (remember) {
-      keyring.apply(connectionUuid(), connectionId(), nm_keyring::secretChanges(pendingConnection, secrets));
+      keyring.apply(
+          connectionUuid(),
+          connectionId(),
+          nm_keyring::secretChanges(pendingConnection, secrets)
+      );
     }
     pendingResult->returnResults(secrets);
     clearPending();
@@ -391,29 +438,47 @@ NetworkSecretAgent::NetworkSecretAgent(SystemBus& bus) : m_impl(std::make_unique
   m_impl->object
       ->addVTable(
           sdbus::registerMethod("GetSecrets")
-              .withInputParamNames("connection", "connection_path", "setting_name", "hints", "flags")
+              .withInputParamNames(
+                  "connection",
+                  "connection_path",
+                  "setting_name",
+                  "hints",
+                  "flags"
+              )
               .withOutputParamNames("secrets")
               .implementedAs([this](
-                                 sdbus::Result<SecretsDict>&& result, const SecretsDict& connection,
-                                 sdbus::ObjectPath connectionPath, std::string settingName,
-                                 const std::vector<std::string>& hints, std::uint32_t flags
+                                 sdbus::Result<SecretsDict>&& result,
+                                 const SecretsDict& connection,
+                                 sdbus::ObjectPath connectionPath,
+                                 std::string settingName,
+                                 const std::vector<std::string>& hints,
+                                 std::uint32_t flags
                              ) {
                 m_impl->onGetSecrets(
-                    std::move(result), connection, std::move(connectionPath), std::move(settingName), hints, flags
+                    std::move(result),
+                    connection,
+                    std::move(connectionPath),
+                    std::move(settingName),
+                    hints,
+                    flags
                 );
               }),
           sdbus::registerMethod("CancelGetSecrets")
               .withInputParamNames("connection_path", "setting_name")
-              .implementedAs([this](const sdbus::ObjectPath& /*connectionPath*/, const std::string& /*settingName*/) {
-                m_impl->rejectPending(kAgentCanceledError, "NM canceled");
-              }),
+              .implementedAs([this](
+                                 const sdbus::ObjectPath& /*connectionPath*/,
+                                 const std::string& /*settingName*/
+                             ) { m_impl->rejectPending(kAgentCanceledError, "NM canceled"); }),
           // NM sends these when a connection is added or edited over D-Bus (e.g. in
           // nm-connection-editor), with the agent-owned secrets it now has, and when
           // the connection or its secrets are deleted. A connection saved without its
           // secrets keeps the stored ones: only a change of flags clears them.
           sdbus::registerMethod("SaveSecrets")
               .withInputParamNames("connection", "connection_path")
-              .implementedAs([this](const SecretsDict& connection, const sdbus::ObjectPath& /*connectionPath*/) {
+              .implementedAs([this](
+                                 const SecretsDict& connection,
+                                 const sdbus::ObjectPath& /*connectionPath*/
+                             ) {
                 m_impl->keyring.apply(
                     settingValue<std::string>(connection, "connection", "uuid").value_or(""),
                     settingValue<std::string>(connection, "connection", "id").value_or(""),
@@ -422,8 +487,13 @@ NetworkSecretAgent::NetworkSecretAgent(SystemBus& bus) : m_impl(std::make_unique
               }),
           sdbus::registerMethod("DeleteSecrets")
               .withInputParamNames("connection", "connection_path")
-              .implementedAs([this](const SecretsDict& connection, const sdbus::ObjectPath& /*connectionPath*/) {
-                m_impl->keyring.eraseAll(settingValue<std::string>(connection, "connection", "uuid").value_or(""));
+              .implementedAs([this](
+                                 const SecretsDict& connection,
+                                 const sdbus::ObjectPath& /*connectionPath*/
+                             ) {
+                m_impl->keyring.eraseAll(
+                    settingValue<std::string>(connection, "connection", "uuid").value_or("")
+                );
               })
       )
       .forInterface(kAgentInterface);
@@ -431,7 +501,11 @@ NetworkSecretAgent::NetworkSecretAgent(SystemBus& bus) : m_impl(std::make_unique
   m_impl->nameWatcher = sdbus::createProxy(bus.connection(), kDbusBusName, kDbusObjectPath);
   m_impl->nameWatcher->uponSignal("NameOwnerChanged")
       .onInterface(kDbusInterface)
-      .call([this](const std::string& name, const std::string& oldOwner, const std::string& newOwner) {
+      .call([this](
+                const std::string& name,
+                const std::string& oldOwner,
+                const std::string& newOwner
+            ) {
         if (name != kNmBusName || (oldOwner.empty() && !newOwner.empty() && m_impl->registered)) {
           return;
         }
@@ -456,7 +530,8 @@ NetworkSecretAgent::~NetworkSecretAgent() {
     return;
   }
   try {
-    auto agentManager = sdbus::createProxy(m_impl->bus.connection(), kNmBusName, kAgentManagerObjectPath);
+    auto agentManager =
+        sdbus::createProxy(m_impl->bus.connection(), kNmBusName, kAgentManagerObjectPath);
     agentManager->callMethod("Unregister").onInterface(kAgentManagerInterface);
   } catch (const sdbus::Error& e) {
     kLog.debug("secret agent unregister failed: {}", e.what());

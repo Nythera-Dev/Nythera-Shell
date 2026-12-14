@@ -63,8 +63,10 @@ public:
 
   void create() override;
   bool applySetting(
-      const std::string& key, const WidgetSettingValue& value,
-      const std::unordered_map<std::string, WidgetSettingValue>& allSettings, Renderer& renderer
+      const std::string& key,
+      const WidgetSettingValue& value,
+      const std::unordered_map<std::string, WidgetSettingValue>& allSettings,
+      Renderer& renderer
   ) override;
   bool needsFrameTick() const override;
   void onFrameTick(float deltaMs, Renderer& renderer) override;
@@ -88,7 +90,10 @@ private:
   double currentGradientValue() const;
   std::pair<double, double> currentThresholds() const;
   static double normalizedFromStats(
-      DesktopSysmonStat stat, const SystemStats& stats, double& tempMin, double& tempMax,
+      DesktopSysmonStat stat,
+      const SystemStats& stats,
+      double& tempMin,
+      double& tempMax,
       std::string_view networkInterface
   );
   static const char* glyphName(DesktopSysmonStat stat);

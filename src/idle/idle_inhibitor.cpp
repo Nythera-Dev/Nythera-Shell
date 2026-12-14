@@ -64,7 +64,9 @@ void IdleInhibitor::setEnabled(bool enabled) {
   notifyChanged();
 }
 
-void IdleInhibitor::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void IdleInhibitor::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void IdleInhibitor::syncInhibitor(bool logTransitions) {
   if (!m_enabled) {
@@ -106,7 +108,8 @@ void IdleInhibitor::syncWaylandInhibitors(bool logTransitions) {
     if (surface == nullptr || m_inhibitors.contains(surface)) {
       continue;
     }
-    zwp_idle_inhibitor_v1* inhibitor = zwp_idle_inhibit_manager_v1_create_inhibitor(m_manager, surface);
+    zwp_idle_inhibitor_v1* inhibitor =
+        zwp_idle_inhibit_manager_v1_create_inhibitor(m_manager, surface);
     if (inhibitor == nullptr) {
       continue;
     }
@@ -174,43 +177,52 @@ void IdleInhibitor::resyncAnchorSurfaces() {
 }
 
 void IdleInhibitor::registerIpc(IpcService& ipc, const StateFeedbackCallback& stateFeedback) {
-  ipc.bind(nythera::cli::msg::caffeineEnable, [this, stateFeedback](const std::string&) -> std::string {
-    if (!available()) {
-      return "error: caffeine protocol unavailable\n";
-    }
-    if (m_enabled) {
-      return "ok\n";
-    }
-    setEnabled(true);
-    if (stateFeedback) {
-      stateFeedback(true);
-    }
-    return "ok\n";
-  });
+  ipc.bind(
+      nythera::cli::msg::caffeineEnable,
+      [this, stateFeedback](const std::string&) -> std::string {
+        if (!available()) {
+          return "error: caffeine protocol unavailable\n";
+        }
+        if (m_enabled) {
+          return "ok\n";
+        }
+        setEnabled(true);
+        if (stateFeedback) {
+          stateFeedback(true);
+        }
+        return "ok\n";
+      }
+  );
 
-  ipc.bind(nythera::cli::msg::caffeineDisable, [this, stateFeedback](const std::string&) -> std::string {
-    if (!available()) {
-      return "error: caffeine protocol unavailable\n";
-    }
-    if (!m_enabled) {
-      return "ok\n";
-    }
-    setEnabled(false);
-    if (stateFeedback) {
-      stateFeedback(false);
-    }
-    return "ok\n";
-  });
+  ipc.bind(
+      nythera::cli::msg::caffeineDisable,
+      [this, stateFeedback](const std::string&) -> std::string {
+        if (!available()) {
+          return "error: caffeine protocol unavailable\n";
+        }
+        if (!m_enabled) {
+          return "ok\n";
+        }
+        setEnabled(false);
+        if (stateFeedback) {
+          stateFeedback(false);
+        }
+        return "ok\n";
+      }
+  );
 
-  ipc.bind(nythera::cli::msg::caffeineToggle, [this, stateFeedback](const std::string&) -> std::string {
-    if (!available()) {
-      return "error: caffeine protocol unavailable\n";
-    }
-    const bool nextState = !m_enabled;
-    setEnabled(nextState);
-    if (stateFeedback) {
-      stateFeedback(nextState);
-    }
-    return "ok\n";
-  });
+  ipc.bind(
+      nythera::cli::msg::caffeineToggle,
+      [this, stateFeedback](const std::string&) -> std::string {
+        if (!available()) {
+          return "error: caffeine protocol unavailable\n";
+        }
+        const bool nextState = !m_enabled;
+        setEnabled(nextState);
+        if (stateFeedback) {
+          stateFeedback(nextState);
+        }
+        return "ok\n";
+      }
+  );
 }

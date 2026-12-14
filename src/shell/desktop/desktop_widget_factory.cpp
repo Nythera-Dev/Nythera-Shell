@@ -28,7 +28,8 @@ namespace {
   constexpr Logger kLog("desktop");
 
   std::string getStringSetting(
-      const std::unordered_map<std::string, WidgetSettingValue>& settings, const std::string& key,
+      const std::unordered_map<std::string, WidgetSettingValue>& settings,
+      const std::string& key,
       const std::string& fallback = {}
   ) {
     const auto it = settings.find(key);
@@ -42,7 +43,9 @@ namespace {
   }
 
   float getFloatSetting(
-      const std::unordered_map<std::string, WidgetSettingValue>& settings, const std::string& key, float fallback
+      const std::unordered_map<std::string, WidgetSettingValue>& settings,
+      const std::string& key,
+      float fallback
   ) {
     const auto it = settings.find(key);
     if (it == settings.end()) {
@@ -58,7 +61,9 @@ namespace {
   }
 
   int getIntSetting(
-      const std::unordered_map<std::string, WidgetSettingValue>& settings, const std::string& key, int fallback
+      const std::unordered_map<std::string, WidgetSettingValue>& settings,
+      const std::string& key,
+      int fallback
   ) {
     const auto it = settings.find(key);
     if (it == settings.end()) {
@@ -74,7 +79,9 @@ namespace {
   }
 
   bool getBoolSetting(
-      const std::unordered_map<std::string, WidgetSettingValue>& settings, const std::string& key, bool fallback
+      const std::unordered_map<std::string, WidgetSettingValue>& settings,
+      const std::string& key,
+      bool fallback
   ) {
     const auto it = settings.find(key);
     if (it == settings.end()) {
@@ -87,7 +94,8 @@ namespace {
   }
 
   ColorSpec getColorSpecSetting(
-      const std::unordered_map<std::string, WidgetSettingValue>& settings, const std::string& key,
+      const std::unordered_map<std::string, WidgetSettingValue>& settings,
+      const std::string& key,
       const ColorSpec& fallback
   ) {
     const auto it = settings.find(key);
@@ -101,7 +109,8 @@ namespace {
   }
 
   std::optional<ColorSpec> getOptionalColorSpecSetting(
-      const std::unordered_map<std::string, WidgetSettingValue>& settings, const std::string& key
+      const std::unordered_map<std::string, WidgetSettingValue>& settings,
+      const std::string& key
   ) {
     const auto it = settings.find(key);
     if (it == settings.end()) {
@@ -125,7 +134,9 @@ namespace {
     }
     const auto* value = std::get_if<std::string>(&it->second);
     if (value == nullptr) {
-      kLog.warn("desktop widget factory: fancy_audio_visualizer visualization_mode must be a string");
+      kLog.warn(
+          "desktop widget factory: fancy_audio_visualizer visualization_mode must be a string"
+      );
       return std::nullopt;
     }
     if (*value == "bars") {
@@ -146,11 +157,15 @@ namespace {
     if (*value == "all") {
       return FancyAudioVisualizerMode::All;
     }
-    kLog.warn("desktop widget factory: invalid fancy_audio_visualizer visualization_mode '{}'", *value);
+    kLog.warn(
+        "desktop widget factory: invalid fancy_audio_visualizer visualization_mode '{}'",
+        *value
+    );
     return std::nullopt;
   }
 
-  ButtonVariant getButtonVariant(const std::unordered_map<std::string, WidgetSettingValue>& settings) {
+  ButtonVariant
+  getButtonVariant(const std::unordered_map<std::string, WidgetSettingValue>& settings) {
     const std::string value = getStringSetting(settings, "variant", "default");
     if (value == "primary") {
       return ButtonVariant::Primary;
@@ -171,12 +186,15 @@ namespace {
   }
 
   void applyCommonSettings(
-      DesktopWidget& widget, const std::unordered_map<std::string, WidgetSettingValue>& settings,
+      DesktopWidget& widget,
+      const std::unordered_map<std::string, WidgetSettingValue>& settings,
       bool defaultBackground = true
   ) {
     if (getBoolSetting(settings, "background", defaultBackground)) {
-      ColorSpec bgColor = getColorSpecSetting(settings, "background_color", colorSpecFromRole(ColorRole::Surface));
-      bgColor.alpha *= std::clamp(getFloatSetting(settings, "background_opacity", 0.8F), 0.0F, 1.0F);
+      ColorSpec bgColor =
+          getColorSpecSetting(settings, "background_color", colorSpecFromRole(ColorRole::Surface));
+      bgColor.alpha *=
+          std::clamp(getFloatSetting(settings, "background_opacity", 0.8F), 0.0F, 1.0F);
       const float radius = getFloatSetting(settings, "background_radius", kDefaultBgRadius);
       const float padding = getFloatSetting(settings, "background_padding", kDefaultBgPadding);
       widget.setBackgroundStyle(bgColor, radius, padding);
@@ -189,16 +207,24 @@ namespace {
 } // namespace
 
 DesktopWidgetFactory::DesktopWidgetFactory(DesktopWidgetRuntimeServices services)
-    : m_calendar(services.calendar), m_pipewire(services.pipewire), m_pipewireSpectrum(services.pipewireSpectrum),
-      m_weather(services.weather), m_mpris(services.mpris), m_httpClient(services.httpClient),
-      m_sysmon(services.sysmon), m_scriptDeps(services.scriptDeps) {}
+    : m_calendar(services.calendar),
+      m_pipewire(services.pipewire),
+      m_pipewireSpectrum(services.pipewireSpectrum),
+      m_weather(services.weather),
+      m_mpris(services.mpris),
+      m_httpClient(services.httpClient),
+      m_sysmon(services.sysmon),
+      m_scriptDeps(services.scriptDeps) {}
 
 std::unique_ptr<DesktopWidget> DesktopWidgetFactory::create(
-    const std::string& type, const std::unordered_map<std::string, WidgetSettingValue>& settings, float contentScale
+    const std::string& type,
+    const std::unordered_map<std::string, WidgetSettingValue>& settings,
+    float contentScale
 ) const {
   if (type == "calendar") {
     auto widget = std::make_unique<DesktopCalendarWidget>(
-        m_scriptDeps.configService, m_calendar,
+        m_scriptDeps.configService,
+        m_calendar,
         DesktopCalendarWidget::Options{
             .showEvents = getBoolSetting(settings, "show_events", true),
             .showWeekNumbers = getBoolSetting(settings, "show_week_numbers", false),
@@ -212,8 +238,9 @@ std::unique_ptr<DesktopWidget> DesktopWidgetFactory::create(
 
   if (type == "clock") {
     const std::string styleSetting = getStringSetting(settings, "clock_style", "digital");
-    const DesktopClockWidget::Style style =
-        styleSetting == "analog" ? DesktopClockWidget::Style::Analog : DesktopClockWidget::Style::Digital;
+    const DesktopClockWidget::Style style = styleSetting == "analog"
+        ? DesktopClockWidget::Style::Analog
+        : DesktopClockWidget::Style::Digital;
     auto widget = std::make_unique<DesktopClockWidget>(DesktopClockWidget::Options{
         .style = style,
         .format = getStringSetting(settings, "format", "{:%H:%M}"),
@@ -243,8 +270,10 @@ std::unique_ptr<DesktopWidget> DesktopWidgetFactory::create(
             .centered = getBoolSetting(settings, "centered", true),
             .wave = getBoolSetting(settings, "show_wave", false),
             .showWhenIdle = getBoolSetting(settings, "show_when_idle", true),
-            .color1 = getColorSpecSetting(settings, "color_1", colorSpecFromRole(ColorRole::Primary)),
-            .color2 = getColorSpecSetting(settings, "color_2", colorSpecFromRole(ColorRole::Primary)),
+            .color1 =
+                getColorSpecSetting(settings, "color_1", colorSpecFromRole(ColorRole::Primary)),
+            .color2 =
+                getColorSpecSetting(settings, "color_2", colorSpecFromRole(ColorRole::Primary)),
         }
     );
     applyCommonSettings(*widget, settings);
@@ -273,8 +302,16 @@ std::unique_ptr<DesktopWidget> DesktopWidgetFactory::create(
             .waveThickness = getFloatSetting(settings, "wave_thickness", 1.0F),
             .innerDiameter = getFloatSetting(settings, "inner_diameter", 0.7F),
             .fadeWhenIdle = getBoolSetting(settings, "fade_when_idle", true),
-            .primaryColor = getColorSpecSetting(settings, "primary_color", colorSpecFromRole(ColorRole::Primary)),
-            .secondaryColor = getColorSpecSetting(settings, "secondary_color", colorSpecFromRole(ColorRole::Secondary)),
+            .primaryColor = getColorSpecSetting(
+                settings,
+                "primary_color",
+                colorSpecFromRole(ColorRole::Primary)
+            ),
+            .secondaryColor = getColorSpecSetting(
+                settings,
+                "secondary_color",
+                colorSpecFromRole(ColorRole::Secondary)
+            ),
         }
     );
     applyCommonSettings(*widget, settings, false);
@@ -284,7 +321,8 @@ std::unique_ptr<DesktopWidget> DesktopWidgetFactory::create(
 
   if (type == "sticker") {
     auto widget = std::make_unique<DesktopStickerWidget>(
-        getStringSetting(settings, "image_path"), std::clamp(getFloatSetting(settings, "opacity", 1.0F), 0.0F, 1.0F)
+        getStringSetting(settings, "image_path"),
+        std::clamp(getFloatSetting(settings, "opacity", 1.0F), 0.0F, 1.0F)
     );
     applyCommonSettings(*widget, settings);
     widget->setContentScale(contentScale);
@@ -299,7 +337,8 @@ std::unique_ptr<DesktopWidget> DesktopWidgetFactory::create(
     auto widget = std::make_unique<DesktopWeatherWidget>(
         m_weather,
         DesktopWeatherWidget::Options{
-            .color = getColorSpecSetting(settings, "color", colorSpecFromRole(ColorRole::OnSurface)),
+            .color =
+                getColorSpecSetting(settings, "color", colorSpecFromRole(ColorRole::OnSurface)),
             .shadow = getBoolSetting(settings, "shadow", true),
             .showForecast = getBoolSetting(settings, "show_forecast", false),
             .forecastDays = getIntSetting(settings, "forecast_days", 3),
@@ -316,10 +355,13 @@ std::unique_ptr<DesktopWidget> DesktopWidgetFactory::create(
       return nullptr;
     }
     auto widget = std::make_unique<DesktopMediaPlayerWidget>(
-        m_mpris, m_httpClient, m_pipewireSpectrum,
+        m_mpris,
+        m_httpClient,
+        m_pipewireSpectrum,
         DesktopMediaPlayerWidget::Options{
             .vertical = getStringSetting(settings, "layout", "horizontal") == "vertical",
-            .color = getColorSpecSetting(settings, "color", colorSpecFromRole(ColorRole::OnSurface)),
+            .color =
+                getColorSpecSetting(settings, "color", colorSpecFromRole(ColorRole::OnSurface)),
             .shadow = getBoolSetting(settings, "shadow", true),
             .hideWhenNoMedia = getBoolSetting(settings, "hide_when_no_media", false),
             .albumArtBackground = getBoolSetting(settings, "album_art_background", false),
@@ -353,7 +395,8 @@ std::unique_ptr<DesktopWidget> DesktopWidgetFactory::create(
         .variant = getButtonVariant(settings),
         .showBackground = getBoolSetting(settings, "background", true),
         .labelColor = getOptionalColorSpecSetting(settings, "color"),
-        .hoverBackground = getColorSpecSetting(settings, "hover_background", colorSpecFromRole(ColorRole::Hover)),
+        .hoverBackground =
+            getColorSpecSetting(settings, "hover_background", colorSpecFromRole(ColorRole::Hover)),
     });
     widget->setFontFamily(getStringSetting(settings, "font_family", ""));
     widget->setContentScale(contentScale);
@@ -403,8 +446,9 @@ std::unique_ptr<DesktopWidget> DesktopWidgetFactory::create(
     const DesktopSysmonDisplayMode displayMode =
         displayStr == "gauge" ? DesktopSysmonDisplayMode::Gauge : DesktopSysmonDisplayMode::Graph;
     const std::string gaugeLayoutStr = getStringSetting(settings, "gauge_layout", "horizontal");
-    const DesktopSysmonGaugeLayout gaugeLayout =
-        gaugeLayoutStr == "vertical" ? DesktopSysmonGaugeLayout::Vertical : DesktopSysmonGaugeLayout::Horizontal;
+    const DesktopSysmonGaugeLayout gaugeLayout = gaugeLayoutStr == "vertical"
+        ? DesktopSysmonGaugeLayout::Vertical
+        : DesktopSysmonGaugeLayout::Horizontal;
     std::optional<DesktopSysmonStat> stat2;
     if (displayMode == DesktopSysmonDisplayMode::Graph) {
       const std::string stat2Str = getStringSetting(settings, "stat2");
@@ -419,18 +463,26 @@ std::unique_ptr<DesktopWidget> DesktopWidgetFactory::create(
             .stat2 = stat2,
             .displayMode = displayMode,
             .gaugeLayout = gaugeLayout,
-            .lineColor = getColorSpecSetting(settings, "color", colorSpecFromRole(ColorRole::Primary)),
-            .lineColor2 = getColorSpecSetting(settings, "color2", colorSpecFromRole(ColorRole::Secondary)),
-            .highlightColor = getColorSpecSetting(settings, "highlight_color", colorSpecFromRole(ColorRole::Error)),
+            .lineColor =
+                getColorSpecSetting(settings, "color", colorSpecFromRole(ColorRole::Primary)),
+            .lineColor2 =
+                getColorSpecSetting(settings, "color2", colorSpecFromRole(ColorRole::Secondary)),
+            .highlightColor = getColorSpecSetting(
+                settings,
+                "highlight_color",
+                colorSpecFromRole(ColorRole::Error)
+            ),
             .networkInterface = getStringSetting(settings, "interface"),
-            .networkSpeedUnit =
-                FormatUnits::decimalByteRateUnitFromString(getStringSetting(settings, "network_speed_unit", "auto")),
+            .networkSpeedUnit = FormatUnits::decimalByteRateUnitFromString(
+                getStringSetting(settings, "network_speed_unit", "auto")
+            ),
             .networkSpeedLabelStyle = getBoolSetting(settings, "network_speed_compact", false)
                 ? FormatUnits::ByteRateLabelStyle::Compact
                 : FormatUnits::ByteRateLabelStyle::Full,
             .networkSpeedDecimalPlaces = std::clamp(
                 getIntSetting(settings, "network_speed_decimal_places", 1),
-                FormatUnits::kMinCompactByteRateDecimalPlaces, FormatUnits::kMaxCompactByteRateDecimalPlaces
+                FormatUnits::kMinCompactByteRateDecimalPlaces,
+                FormatUnits::kMaxCompactByteRateDecimalPlaces
             ),
             .showLabel = getBoolSetting(settings, "show_label", true),
             .labelMinWidth = getFloatSetting(settings, "label_min_width", 0.0F),
@@ -452,8 +504,13 @@ std::unique_ptr<DesktopWidget> DesktopWidgetFactory::create(
         m_pipewire,
         DesktopVolumeWidget::Options{
             .glyph = getStringSetting(settings, "glyph"),
-            .fillColor = getColorSpecSetting(settings, "fill_color", colorSpecFromRole(ColorRole::Primary)),
-            .trackColor = getColorSpecSetting(settings, "track_color", colorSpecFromRole(ColorRole::OnSurfaceVariant)),
+            .fillColor =
+                getColorSpecSetting(settings, "fill_color", colorSpecFromRole(ColorRole::Primary)),
+            .trackColor = getColorSpecSetting(
+                settings,
+                "track_color",
+                colorSpecFromRole(ColorRole::OnSurfaceVariant)
+            ),
             .input = getStringSetting(settings, "device", "output") == "input",
             .showDevice = getBoolSetting(settings, "show_device", true),
             .shadow = getBoolSetting(settings, "shadow", true),
@@ -474,9 +531,13 @@ std::unique_ptr<DesktopWidget> DesktopWidgetFactory::create(
   }
 
   if (auto pluginEntry = scripting::PluginRegistry::instance().resolve(type);
-      pluginEntry.has_value() && pluginEntry->entry->kind == scripting::PluginEntryKind::DesktopWidget) {
+      pluginEntry.has_value()
+      && pluginEntry->entry->kind == scripting::PluginEntryKind::DesktopWidget) {
     if (m_scriptDeps.scriptApi == nullptr) {
-      kLog.warn("desktop widget factory: plugin widget \"{}\" requires script support in this host", type);
+      kLog.warn(
+          "desktop widget factory: plugin widget \"{}\" requires script support in this host",
+          type
+      );
       return nullptr;
     }
     auto seeded = scripting::seedEntrySettings(*pluginEntry->entry, settings);
@@ -484,7 +545,8 @@ std::unique_ptr<DesktopWidget> DesktopWidgetFactory::create(
     const auto* pluginOverrides = &kNoPluginOverrides;
     if (m_scriptDeps.configService != nullptr) {
       const auto& pluginSettings = m_scriptDeps.configService->config().plugins.pluginSettings;
-      if (const auto psIt = pluginSettings.find(pluginEntry->manifest->id); psIt != pluginSettings.end()) {
+      if (const auto psIt = pluginSettings.find(pluginEntry->manifest->id);
+          psIt != pluginSettings.end()) {
         pluginOverrides = &psIt->second;
       }
     }

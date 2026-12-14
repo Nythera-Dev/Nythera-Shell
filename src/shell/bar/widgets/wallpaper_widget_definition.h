@@ -3,4 +3,5 @@
 #include "shell/bar/widget_definition.h"
 #include "shell/bar/widgets/wallpaper_widget.h"
 
-[[nodiscard]] const nythera::bar::WidgetDefinition<WallpaperWidget::Options>& wallpaperWidgetDefinition();
+[[nodiscard]] const nythera::bar::WidgetDefinition<WallpaperWidget::Options>&
+wallpaperWidgetDefinition();

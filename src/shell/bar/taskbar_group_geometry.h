@@ -18,18 +18,27 @@ namespace nythera::bar {
     float opacity = 1.0F;
   };
 
-  [[nodiscard]] inline TaskbarLayoutFrame
-  interpolateTaskbarFrame(const TaskbarLayoutFrame& from, const TaskbarLayoutFrame& to, float progress) {
+  [[nodiscard]] inline TaskbarLayoutFrame interpolateTaskbarFrame(
+      const TaskbarLayoutFrame& from,
+      const TaskbarLayoutFrame& to,
+      float progress
+  ) {
     progress = std::clamp(progress, 0.0F, 1.0F);
     return {
-        std::lerp(from.x, to.x, progress), std::lerp(from.y, to.y, progress), std::lerp(from.width, to.width, progress),
-        std::lerp(from.height, to.height, progress), std::lerp(from.opacity, to.opacity, progress)
+        std::lerp(from.x, to.x, progress),
+        std::lerp(from.y, to.y, progress),
+        std::lerp(from.width, to.width, progress),
+        std::lerp(from.height, to.height, progress),
+        std::lerp(from.opacity, to.opacity, progress)
     };
   }
 
-  [[nodiscard]] inline std::string taskbarWorkspaceLabel(std::string_view text, std::size_t maxChars) {
-    const bool numeric = !text.empty() && std::ranges::all_of(text, [](char c) { return c >= '0' && c <= '9'; });
-    return maxChars == 0 || numeric ? std::string(text) : StringUtils::truncateUtf8CodePoints(text, maxChars);
+  [[nodiscard]] inline std::string
+  taskbarWorkspaceLabel(std::string_view text, std::size_t maxChars) {
+    const bool numeric =
+        !text.empty() && std::ranges::all_of(text, [](char c) { return c >= '0' && c <= '9'; });
+    return maxChars == 0 || numeric ? std::string(text)
+                                    : StringUtils::truncateUtf8CodePoints(text, maxChars);
   }
 
   struct TaskbarBadgeSize {
@@ -50,8 +59,13 @@ namespace nythera::bar {
 
   // External horizontal badges protrude before the capsule. Reserve their actual remaining
   // extent plus a gap; the previous fractional reservation overlapped the first application.
-  [[nodiscard]] inline float
-  taskbarBadgeContentStart(bool vertical, bool corner, float badgeMain, float outlineInset, float gap) {
+  [[nodiscard]] inline float taskbarBadgeContentStart(
+      bool vertical,
+      bool corner,
+      float badgeMain,
+      float outlineInset,
+      float gap
+  ) {
     return (vertical ? outlineInset + badgeMain : badgeMain * (corner ? 0.8F : 0.6F)) + gap;
   }
 } // namespace nythera::bar

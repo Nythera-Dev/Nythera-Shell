@@ -29,7 +29,8 @@ namespace {
   std::optional<std::int32_t> jsonInt32(const nlohmann::json& json) {
     if (json.is_number_integer()) {
       const auto value = json.get<std::int64_t>();
-      if (value < std::numeric_limits<std::int32_t>::min() || value > std::numeric_limits<std::int32_t>::max()) {
+      if (value < std::numeric_limits<std::int32_t>::min()
+          || value > std::numeric_limits<std::int32_t>::max()) {
         return std::nullopt;
       }
       return static_cast<std::int32_t>(value);
@@ -114,7 +115,9 @@ NiriWorkspaceBackend::NiriWorkspaceBackend(compositors::niri::NiriRuntime& runti
 
 NiriWorkspaceBackend::~NiriWorkspaceBackend() { cleanup(); }
 
-void NiriWorkspaceBackend::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void NiriWorkspaceBackend::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void NiriWorkspaceBackend::setOverviewChangeCallback(ChangeCallback callback) {
   m_overviewChangeCallback = std::move(callback);
@@ -130,12 +133,16 @@ int NiriWorkspaceBackend::pollTimeoutMs() const noexcept { return m_runtime.poll
 
 void NiriWorkspaceBackend::dispatchPoll(short revents) { m_runtime.dispatchPoll(revents); }
 
-void NiriWorkspaceBackend::apply(std::vector<Workspace>& workspaces, const std::string& outputName) const {
+void NiriWorkspaceBackend::apply(
+    std::vector<Workspace>& workspaces,
+    const std::string& outputName
+) const {
   if (!m_runtime.available() || workspaces.empty() || m_workspaces.empty()) {
     return;
   }
 
-  const std::vector<const WorkspaceState*> candidates = sortedWorkspaceCandidatesForOutput(outputName);
+  const std::vector<const WorkspaceState*> candidates =
+      sortedWorkspaceCandidatesForOutput(outputName);
 
   std::vector<const WorkspaceState*> matches(workspaces.size(), nullptr);
   std::unordered_map<std::uint64_t, bool> used;
@@ -159,10 +166,13 @@ void NiriWorkspaceBackend::apply(std::vector<Workspace>& workspaces, const std::
     };
 
     if (parsedId.has_value()) {
-      matches[i] = pickCandidate([&](const WorkspaceState& candidate) { return candidate.id == *parsedId; });
+      matches[i] =
+          pickCandidate([&](const WorkspaceState& candidate) { return candidate.id == *parsedId; });
     }
     if (matches[i] == nullptr && !workspaces[i].name.empty()) {
-      matches[i] = pickCandidate([&](const WorkspaceState& candidate) { return candidate.name == workspaces[i].name; });
+      matches[i] = pickCandidate([&](const WorkspaceState& candidate) {
+        return candidate.name == workspaces[i].name;
+      });
     }
     if (matches[i] == nullptr && parsedIndex.has_value()) {
       matches[i] = pickCandidate([&](const WorkspaceState& candidate) {
@@ -194,7 +204,8 @@ void NiriWorkspaceBackend::apply(std::vector<Workspace>& workspaces, const std::
       if (matches[i]->idx > 0) {
         workspaces[i].index = matches[i]->idx;
       }
-      workspaces[i].occupied = m_occupancy.contains(matches[i]->id) && m_occupancy.at(matches[i]->id) > 0;
+      workspaces[i].occupied =
+          m_occupancy.contains(matches[i]->id) && m_occupancy.at(matches[i]->id) > 0;
     } else {
       workspaces[i].index = 0;
       workspaces[i].occupied = false;
@@ -224,7 +235,8 @@ NiriWorkspaceBackend::sortedWorkspaceCandidatesForOutput(const std::string& outp
 }
 
 std::vector<std::string> NiriWorkspaceBackend::workspaceKeys(const std::string& outputName) const {
-  const std::vector<const WorkspaceState*> candidates = sortedWorkspaceCandidatesForOutput(outputName);
+  const std::vector<const WorkspaceState*> candidates =
+      sortedWorkspaceCandidatesForOutput(outputName);
 
   std::vector<std::string> result;
   result.reserve(candidates.size());
@@ -264,7 +276,8 @@ NiriWorkspaceBackend::appIdsByWorkspace(const std::string& outputName) const {
   return result;
 }
 
-std::vector<WorkspaceWindow> NiriWorkspaceBackend::workspaceWindows(const std::string& outputName) const {
+std::vector<WorkspaceWindow>
+NiriWorkspaceBackend::workspaceWindows(const std::string& outputName) const {
   std::unordered_map<std::uint64_t, const WorkspaceState*> workspacesById;
   for (const auto& [id, workspace] : m_workspaces) {
     if (!outputName.empty() && workspace.output != outputName) {
@@ -491,9 +504,11 @@ bool NiriWorkspaceBackend::handleWindowOpenedOrChanged(const nlohmann::json& pay
     return focusUpdated;
   }
 
-  const bool membershipChanged = existing == m_windows.end() ? (state.workspaceId.has_value() || !state.appId.empty())
-                                                             : !sameWindowMembership(existing->second, state);
-  const bool layoutChanged = existing != m_windows.end() && !sameWindowLayout(existing->second, state);
+  const bool membershipChanged = existing == m_windows.end()
+      ? (state.workspaceId.has_value() || !state.appId.empty())
+      : !sameWindowMembership(existing->second, state);
+  const bool layoutChanged =
+      existing != m_windows.end() && !sameWindowLayout(existing->second, state);
   m_windows[*id] = state;
   if (membershipChanged) {
     recomputeOccupancy();
@@ -609,7 +624,8 @@ bool NiriWorkspaceBackend::updateFocusedWindowIdFromWindowsJson(const nlohmann::
   return true;
 }
 
-std::optional<NiriWorkspaceBackend::WorkspaceState> NiriWorkspaceBackend::parseWorkspace(const nlohmann::json& json) {
+std::optional<NiriWorkspaceBackend::WorkspaceState>
+NiriWorkspaceBackend::parseWorkspace(const nlohmann::json& json) {
   if (!json.is_object()) {
     return std::nullopt;
   }
@@ -651,7 +667,8 @@ bool NiriWorkspaceBackend::applyWindowFields(const nlohmann::json& json, WindowS
 
   bool changed = false;
   if (json.contains("workspace_id")) {
-    if (const auto workspaceId = jsonOptionalUnsigned(json, "workspace_id"); workspaceId.has_value()) {
+    if (const auto workspaceId = jsonOptionalUnsigned(json, "workspace_id");
+        workspaceId.has_value()) {
       state.workspaceId = workspaceId;
       changed = true;
     }
@@ -688,12 +705,16 @@ bool NiriWorkspaceBackend::applyWindowFields(const nlohmann::json& json, WindowS
   return changed;
 }
 
-bool NiriWorkspaceBackend::sameWindowMembership(const WindowState& lhs, const WindowState& rhs) noexcept {
+bool NiriWorkspaceBackend::sameWindowMembership(
+    const WindowState& lhs,
+    const WindowState& rhs
+) noexcept {
   return lhs.workspaceId == rhs.workspaceId && lhs.appId == rhs.appId;
 }
 
 bool NiriWorkspaceBackend::sameWindowMembership(
-    const std::unordered_map<std::uint64_t, WindowState>& lhs, const std::unordered_map<std::uint64_t, WindowState>& rhs
+    const std::unordered_map<std::uint64_t, WindowState>& lhs,
+    const std::unordered_map<std::uint64_t, WindowState>& rhs
 ) noexcept {
   if (lhs.size() != rhs.size()) {
     return false;
@@ -705,7 +726,10 @@ bool NiriWorkspaceBackend::sameWindowMembership(
   });
 }
 
-bool NiriWorkspaceBackend::sameWindowLayout(const WindowState& lhs, const WindowState& rhs) noexcept {
+bool NiriWorkspaceBackend::sameWindowLayout(
+    const WindowState& lhs,
+    const WindowState& rhs
+) noexcept {
   return lhs.x == rhs.x && lhs.y == rhs.y;
 }
 

@@ -19,9 +19,11 @@
 namespace {
   constexpr Logger kLog("notification");
   constexpr auto kImplicitDuplicateWindow = std::chrono::seconds(1);
-  // Bounds memory and the per-Notify duplicate scan against senders that flood never-expiring notifications.
+  // Bounds memory and the per-Notify duplicate scan against senders that flood never-expiring
+  // notifications.
   constexpr std::size_t kMaxLiveNotifications = 100;
-  // Toasts draw image-data at most 45 logical px and history rows at 36, so 256 covers combined scales up to ~5.
+  // Toasts draw image-data at most 45 logical px and history rows at 36, so 256 covers combined
+  // scales up to ~5.
   constexpr int kMaxLiveImageSide = 256;
   constexpr std::string_view urgencyStr(Urgency u) noexcept {
     switch (u) {
@@ -63,7 +65,8 @@ namespace {
     return std::nullopt; // 0 = persistent (non-positive after normalizeNotifyExpireTimeout)
   }
 
-  std::optional<WallTimePoint> scheduleExpiryWall(WallTimePoint wallNow, int32_t timeoutMs) noexcept {
+  std::optional<WallTimePoint>
+  scheduleExpiryWall(WallTimePoint wallNow, int32_t timeoutMs) noexcept {
     if (timeoutMs > 0) {
       return wallNow + std::chrono::milliseconds(timeoutMs);
     }
@@ -71,8 +74,12 @@ namespace {
   }
 
   bool hasSameContent(
-      const Notification& notification, NotificationOrigin origin, const std::string& appName,
-      const std::string& summary, const std::string& body, const std::string& sender
+      const Notification& notification,
+      NotificationOrigin origin,
+      const std::string& appName,
+      const std::string& summary,
+      const std::string& body,
+      const std::string& sender
   ) {
     return notification.origin == origin
         && notification.appName == appName
@@ -81,15 +88,26 @@ namespace {
         && notification.sender == sender;
   }
 
-  bool shouldTrackHistory(NotificationOrigin origin, Urgency urgency, bool transient, bool persistInHistory) noexcept {
-    return (origin == NotificationOrigin::External || persistInHistory) && urgency != Urgency::Low && !transient;
+  bool shouldTrackHistory(
+      NotificationOrigin origin,
+      Urgency urgency,
+      bool transient,
+      bool persistInHistory
+  ) noexcept {
+    return (origin == NotificationOrigin::External || persistInHistory)
+        && urgency != Urgency::Low
+        && !transient;
   }
 
   bool shouldSaveNotificationToHistory(
-      const std::vector<NotificationFilterConfig>& filters, const Notification& notification
+      const std::vector<NotificationFilterConfig>& filters,
+      const Notification& notification
   ) {
     if (!shouldTrackHistory(
-            notification.origin, notification.urgency, notification.transient, notification.persistInHistory
+            notification.origin,
+            notification.urgency,
+            notification.transient,
+            notification.persistInHistory
         )) {
       return false;
     }
@@ -97,8 +115,9 @@ namespace {
         filters,
         NotificationFilterFields{
             .appName = notification.appName,
-            .category = notification.category.has_value() ? std::optional<std::string_view>{*notification.category}
-                                                          : std::nullopt,
+            .category = notification.category.has_value()
+                ? std::optional<std::string_view>{*notification.category}
+                : std::nullopt,
             .desktopEntry = notification.desktopEntry.has_value()
                 ? std::optional<std::string_view>{*notification.desktopEntry}
                 : std::nullopt,
@@ -111,7 +130,9 @@ namespace {
 
   bool shouldRetainHistoryEntry(const NotificationHistoryEntry& entry) noexcept {
     return shouldTrackHistory(
-        entry.notification.origin, entry.notification.urgency, entry.notification.transient,
+        entry.notification.origin,
+        entry.notification.urgency,
+        entry.notification.transient,
         entry.notification.persistInHistory
     );
   }
@@ -171,7 +192,9 @@ void NotificationManager::cleanupOldHistoryEntries() {
 }
 
 void NotificationManager::upsertHistory(
-    const Notification& notification, bool active, std::optional<CloseReason> closeReason
+    const Notification& notification,
+    bool active,
+    std::optional<CloseReason> closeReason
 ) {
   bool seen = false;
   if (const auto it = m_historyIndex.find(notification.id); it != m_historyIndex.end()) {
@@ -191,7 +214,10 @@ void NotificationManager::upsertHistory(
 
   while (m_history.size() > kNotificationHistoryMaxEntries) {
     const NotificationHistoryEntry evicted = m_history.front();
-    emitPendingDBusClose(evicted.notification.id, evicted.closeReason.value_or(CloseReason::Expired));
+    emitPendingDBusClose(
+        evicted.notification.id,
+        evicted.closeReason.value_or(CloseReason::Expired)
+    );
     m_history.pop_front();
   }
 
@@ -200,7 +226,8 @@ void NotificationManager::upsertHistory(
 }
 
 void NotificationManager::markHistoryClosed(uint32_t id, CloseReason reason) {
-  // Closing keeps the entry where it was received; only add/replace moves an entry to the newest slot.
+  // Closing keeps the entry where it was received; only add/replace moves an entry to the newest
+  // slot.
   const auto it = m_historyIndex.find(id);
   if (it == m_historyIndex.end()) {
     return;
@@ -256,7 +283,9 @@ void NotificationManager::removeEventCallback(int token) {
 }
 
 bool NotificationManager::computeHasUnreadNotificationHistory() const noexcept {
-  return std::ranges::any_of(m_history, [](const NotificationHistoryEntry& entry) { return !entry.seen; });
+  return std::ranges::any_of(m_history, [](const NotificationHistoryEntry& entry) {
+    return !entry.seen;
+  });
 }
 
 void NotificationManager::notifyUnreadStateChangedIfNeeded(bool previousUnreadState) {
@@ -289,13 +318,16 @@ uint32_t NotificationManager::addOrReplace(NotificationRequest request) {
 
   if (actions.size() > kMaxNotificationActions * 2) {
     kLog.warn(
-        "notification from \"{}\" supplied {} action pairs, truncating to {}", appName, actions.size() / 2,
+        "notification from \"{}\" supplied {} action pairs, truncating to {}",
+        appName,
+        actions.size() / 2,
         kMaxNotificationActions
     );
     actions.resize(kMaxNotificationActions * 2);
   }
 
-  // Live notifications keep image-data only at display size; unusable metadata cannot be drawn at all.
+  // Live notifications keep image-data only at display size; unusable metadata cannot be drawn at
+  // all.
   if (imageData.has_value() && !shrinkNotificationImage(*imageData, kMaxLiveImageSide)) {
     imageData.reset();
   }
@@ -305,7 +337,8 @@ uint32_t NotificationManager::addOrReplace(NotificationRequest request) {
       && !imageData.has_value()
       && desktopEntry.has_value()
       && !desktopEntry->empty()) {
-    if (const auto entry = findNotificationDesktopEntry(*desktopEntry); entry.has_value() && !entry->icon.empty()) {
+    if (const auto entry = findNotificationDesktopEntry(*desktopEntry);
+        entry.has_value() && !entry->icon.empty()) {
       icon = entry->icon;
       request.iconIsAppIcon = true;
     }
@@ -317,13 +350,26 @@ uint32_t NotificationManager::addOrReplace(NotificationRequest request) {
   // Never log summary/body — they may contain sensitive user content (e.g. message previews).
   auto logNotification = [](const Notification& n, std::string_view action) {
     kLog.debug(
-        "notification {} #{} origin={} from=\"{}\" urgency={} timeout={}ms", action, n.id, originStr(n.origin),
-        n.appName, urgencyStr(n.urgency), n.timeout
+        "notification {} #{} origin={} from=\"{}\" urgency={} timeout={}ms",
+        action,
+        n.id,
+        originStr(n.origin),
+        n.appName,
+        urgencyStr(n.urgency),
+        n.timeout
     );
   };
 
   const ExternalNotificationDispatch dispatch = evaluateExternalDispatch(
-      origin, urgency, appName, category, desktopEntry, summary, body, transient, persistInHistory
+      origin,
+      urgency,
+      appName,
+      category,
+      desktopEntry,
+      summary,
+      body,
+      transient,
+      persistInHistory
   );
   if (dispatch.bypassDnd) {
     dndPolicy = NotificationDndPolicy::Bypass;
@@ -333,7 +379,8 @@ uint32_t NotificationManager::addOrReplace(NotificationRequest request) {
     timeout = normalizeNotifyExpireTimeout(*dispatch.overrideDuration);
   }
 
-  // A matching filter with allow_permanent = false expires otherwise-permanent (timeout 0) notifications.
+  // A matching filter with allow_permanent = false expires otherwise-permanent (timeout 0)
+  // notifications.
   if (timeout == 0 && dispatch.disallowPermanent) {
     timeout = kDefaultNotificationTimeout;
   }
@@ -341,7 +388,12 @@ uint32_t NotificationManager::addOrReplace(NotificationRequest request) {
   if (replacesId != 0) {
     if (m_suppressedIds.contains(replacesId)) {
       if (dispatch.fullySuppress) {
-        kLog.debug("notification suppressed #{} from=\"{}\" urgency={}", replacesId, appName, urgencyStr(urgency));
+        kLog.debug(
+            "notification suppressed #{} from=\"{}\" urgency={}",
+            replacesId,
+            appName,
+            urgencyStr(urgency)
+        );
         return replacesId;
       }
       m_suppressedIds.erase(replacesId);
@@ -352,7 +404,8 @@ uint32_t NotificationManager::addOrReplace(NotificationRequest request) {
 
       // Check if anything changed to avoid duplicate events
       const auto prevHints = m_presentationHints.find(n.id);
-      const bool hintsChanged = (prevHints != m_presentationHints.end()) != request.presentationHints.has_value()
+      const bool hintsChanged =
+          (prevHints != m_presentationHints.end()) != request.presentationHints.has_value()
           || (prevHints != m_presentationHints.end()
               && request.presentationHints.has_value()
               && prevHints->second != *request.presentationHints);
@@ -403,7 +456,8 @@ uint32_t NotificationManager::addOrReplace(NotificationRequest request) {
       n.receivedTime = now;
       n.expiryTime = preservePausedExpiry ? std::nullopt : scheduleExpiry(now, timeout);
       n.receivedWallClock = wallNow;
-      n.expiryWallClock = preservePausedExpiry ? std::nullopt : scheduleExpiryWall(wallNow, timeout);
+      n.expiryWallClock =
+          preservePausedExpiry ? std::nullopt : scheduleExpiryWall(wallNow, timeout);
       if (origin == NotificationOrigin::Internal && request.actionHandler) {
         m_internalActionHandlers[n.id] = std::move(request.actionHandler);
       } else {
@@ -446,7 +500,8 @@ uint32_t NotificationManager::addOrReplace(NotificationRequest request) {
     const auto victim = std::ranges::find_if(m_notifications, [](const Notification& existing) {
       return existing.urgency != Urgency::Critical;
     });
-    const uint32_t victimId = (victim != m_notifications.end() ? *victim : m_notifications.front()).id;
+    const uint32_t victimId =
+        (victim != m_notifications.end() ? *victim : m_notifications.front()).id;
     kLog.debug("live notification cap reached, evicting #{}", victimId);
     close(victimId, CloseReason::Expired);
   }
@@ -534,9 +589,16 @@ uint32_t NotificationManager::adoptExternal(uint32_t id, NotificationRequest req
 }
 
 uint32_t NotificationManager::addInternal(
-    std::string appName, std::string summary, std::string body, Urgency urgency, int32_t timeout,
-    std::optional<std::string> icon, std::optional<NotificationImageData> imageData,
-    std::optional<std::string> category, std::optional<std::string> desktopEntry, NotificationDndPolicy dndPolicy
+    std::string appName,
+    std::string summary,
+    std::string body,
+    Urgency urgency,
+    int32_t timeout,
+    std::optional<std::string> icon,
+    std::optional<NotificationImageData> imageData,
+    std::optional<std::string> category,
+    std::optional<std::string> desktopEntry,
+    NotificationDndPolicy dndPolicy
 ) {
   return addOrReplace(
       NotificationRequest{
@@ -581,13 +643,23 @@ void NotificationManager::setActionInvokeCallback(ActionInvokeCallback callback)
   m_actionInvokeCallback = std::move(callback);
 }
 
-void NotificationManager::setCloseCallback(CloseCallback callback) { m_closeCallback = std::move(callback); }
+void NotificationManager::setCloseCallback(CloseCallback callback) {
+  m_closeCallback = std::move(callback);
+}
 
-void NotificationManager::setReplyCallback(ReplyCallback callback) { m_replyCallback = std::move(callback); }
+void NotificationManager::setReplyCallback(ReplyCallback callback) {
+  m_replyCallback = std::move(callback);
+}
 
-bool NotificationManager::hasPendingDBusClose(uint32_t id) const noexcept { return m_pendingDBusClose.contains(id); }
+bool NotificationManager::hasPendingDBusClose(uint32_t id) const noexcept {
+  return m_pendingDBusClose.contains(id);
+}
 
-bool NotificationManager::invokeAction(uint32_t id, const std::string& actionKey, bool closeAfterInvoke) {
+bool NotificationManager::invokeAction(
+    uint32_t id,
+    const std::string& actionKey,
+    bool closeAfterInvoke
+) {
   return invokeAction(id, actionKey, {}, closeAfterInvoke);
 }
 
@@ -595,7 +667,8 @@ const Notification* NotificationManager::findInvokable(uint32_t id) const {
   if (const auto it = m_idToIndex.find(id); it != m_idToIndex.end()) {
     return &m_notifications[it->second];
   }
-  if (const auto histIt = m_historyIndex.find(id); histIt != m_historyIndex.end() && hasPendingDBusClose(id)) {
+  if (const auto histIt = m_historyIndex.find(id);
+      histIt != m_historyIndex.end() && hasPendingDBusClose(id)) {
     return &m_history[histIt->second].notification;
   }
   return nullptr;
@@ -614,7 +687,10 @@ void NotificationManager::dismissAfterInvoke(uint32_t id) {
 }
 
 bool NotificationManager::invokeAction(
-    uint32_t id, const std::string& actionKey, const std::string& activationToken, bool closeAfterInvoke
+    uint32_t id,
+    const std::string& actionKey,
+    const std::string& activationToken,
+    bool closeAfterInvoke
 ) {
   if (actionKey.empty()) {
     return false;
@@ -653,12 +729,19 @@ bool NotificationManager::invokeAction(
   return true;
 }
 
-bool NotificationManager::invokeInlineReply(uint32_t id, const std::string& replyText, bool closeAfterInvoke) {
+bool NotificationManager::invokeInlineReply(
+    uint32_t id,
+    const std::string& replyText,
+    bool closeAfterInvoke
+) {
   return invokeInlineReply(id, replyText, {}, closeAfterInvoke);
 }
 
 bool NotificationManager::invokeInlineReply(
-    uint32_t id, const std::string& replyText, const std::string& activationToken, bool closeAfterInvoke
+    uint32_t id,
+    const std::string& replyText,
+    const std::string& activationToken,
+    bool closeAfterInvoke
 ) {
   if (StringUtils::isBlank(replyText)) {
     return false;
@@ -695,7 +778,8 @@ void NotificationManager::emitPendingDBusClose(uint32_t id, CloseReason reason) 
 bool NotificationManager::close(uint32_t id, CloseReason reason) {
   if (m_suppressedIds.erase(id) > 0) {
     kLog.debug(
-        "notification closed #{} reason={}", id,
+        "notification closed #{} reason={}",
+        id,
         (reason == CloseReason::Expired)         ? "expired"
             : (reason == CloseReason::Dismissed) ? "dismissed"
                                                  : "closed"
@@ -724,7 +808,8 @@ bool NotificationManager::close(uint32_t id, CloseReason reason) {
   const bool hadUnreadBefore = computeHasUnreadNotificationHistory();
   const bool saveHistory = shouldSaveNotificationToHistory(m_filters, closed);
   const bool removeDismissedHistory = reason == CloseReason::Dismissed && !m_keepDismissedInHistory;
-  const bool historyHandledUnreadChange = saveHistory && removeDismissedHistory && m_historyIndex.contains(id);
+  const bool historyHandledUnreadChange =
+      saveHistory && removeDismissedHistory && m_historyIndex.contains(id);
   const char* reasonStr = (reason == CloseReason::Expired) ? "expired"
       : (reason == CloseReason::Dismissed)                 ? "dismissed"
                                                            : "closed";
@@ -751,8 +836,10 @@ bool NotificationManager::close(uint32_t id, CloseReason reason) {
     cb(closed, NotificationEvent::Closed);
   }
 
-  const bool deferDBusClose = saveHistory && reason == CloseReason::Expired && notificationHasInvokableActions(closed);
-  // A deferred close stays invokable from history, so its handler must outlive the live notification.
+  const bool deferDBusClose =
+      saveHistory && reason == CloseReason::Expired && notificationHasInvokableActions(closed);
+  // A deferred close stays invokable from history, so its handler must outlive the live
+  // notification.
   if (!deferDBusClose || !m_historyIndex.contains(id)) {
     m_internalActionHandlers.erase(id);
   }
@@ -769,18 +856,26 @@ bool NotificationManager::close(uint32_t id, CloseReason reason) {
   return true;
 }
 
-const std::deque<Notification>& NotificationManager::all() const noexcept { return m_notifications; }
+const std::deque<Notification>& NotificationManager::all() const noexcept {
+  return m_notifications;
+}
 
-const std::deque<NotificationHistoryEntry>& NotificationManager::history() const noexcept { return m_history; }
+const std::deque<NotificationHistoryEntry>& NotificationManager::history() const noexcept {
+  return m_history;
+}
 
 const NotificationHistoryEntry* NotificationManager::findHistoryEntry(uint32_t id) const noexcept {
   const auto it = m_historyIndex.find(id);
-  return it != m_historyIndex.end() && it->second < m_history.size() ? &m_history[it->second] : nullptr;
+  return it != m_historyIndex.end() && it->second < m_history.size() ? &m_history[it->second]
+                                                                     : nullptr;
 }
 
 std::uint64_t NotificationManager::changeSerial() const noexcept { return m_changeSerial; }
 
-void NotificationManager::removeHistoryEntry(uint32_t id, std::optional<CloseReason> dbusCloseReason) {
+void NotificationManager::removeHistoryEntry(
+    uint32_t id,
+    std::optional<CloseReason> dbusCloseReason
+) {
   const auto it = m_historyIndex.find(id);
   if (it == m_historyIndex.end()) {
     return;
@@ -814,7 +909,8 @@ void NotificationManager::clearHistory() {
   schedulePersistHistory();
 }
 
-std::optional<NotificationPresentationHints> NotificationManager::presentationHints(uint32_t id) const {
+std::optional<NotificationPresentationHints>
+NotificationManager::presentationHints(uint32_t id) const {
   if (const auto it = m_presentationHints.find(id); it != m_presentationHints.end()) {
     return it->second;
   }
@@ -867,7 +963,9 @@ void NotificationManager::pauseExpiry(uint32_t id) {
 void NotificationManager::setHistoryRetentionHours(int hours) {
   m_historyRetentionHours = hours;
   if (hours > 0) {
-    m_historyRetentionTimer.startRepeating(std::chrono::seconds(60), [this] { cleanupOldHistoryEntries(); });
+    m_historyRetentionTimer.startRepeating(std::chrono::seconds(60), [this] {
+      cleanupOldHistoryEntries();
+    });
   } else {
     m_historyRetentionTimer.stop();
   }
@@ -894,11 +992,19 @@ void NotificationManager::setFilters(std::vector<NotificationFilterConfig> filte
   m_filters = normalizeNotificationFilters(std::move(filters));
 }
 
-const std::vector<NotificationFilterConfig>& NotificationManager::filters() const noexcept { return m_filters; }
+const std::vector<NotificationFilterConfig>& NotificationManager::filters() const noexcept {
+  return m_filters;
+}
 
 NotificationManager::ExternalNotificationDispatch NotificationManager::evaluateExternalDispatch(
-    NotificationOrigin origin, Urgency urgency, std::string_view appName, const std::optional<std::string>& category,
-    const std::optional<std::string>& desktopEntry, std::string_view summary, std::string_view body, bool transient,
+    NotificationOrigin origin,
+    Urgency urgency,
+    std::string_view appName,
+    const std::optional<std::string>& category,
+    const std::optional<std::string>& desktopEntry,
+    std::string_view summary,
+    std::string_view body,
+    bool transient,
     bool persistInHistory
 ) const {
   ExternalNotificationDispatch dispatch;
@@ -906,8 +1012,10 @@ NotificationManager::ExternalNotificationDispatch NotificationManager::evaluateE
       m_filters,
       NotificationFilterFields{
           .appName = appName,
-          .category = category.has_value() ? std::optional<std::string_view>{*category} : std::nullopt,
-          .desktopEntry = desktopEntry.has_value() ? std::optional<std::string_view>{*desktopEntry} : std::nullopt,
+          .category =
+              category.has_value() ? std::optional<std::string_view>{*category} : std::nullopt,
+          .desktopEntry = desktopEntry.has_value() ? std::optional<std::string_view>{*desktopEntry}
+                                                   : std::nullopt,
           .summary = summary,
           .body = body,
       }
@@ -936,13 +1044,19 @@ NotificationManager::ExternalNotificationDispatch NotificationManager::evaluateE
 uint32_t NotificationManager::suppressExternal(std::string_view appName, Urgency urgency) {
   const uint32_t id = m_nextId++;
   m_suppressedIds.insert(id);
-  // shortcut: senders rarely close suppressed ids, so only the newest 512 stay closable; raise if that bites.
+  // shortcut: senders rarely close suppressed ids, so only the newest 512 stay closable; raise if
+  // that bites.
   m_suppressedOrder.push_back(id);
   if (m_suppressedOrder.size() > 512) {
     m_suppressedIds.erase(m_suppressedOrder.front());
     m_suppressedOrder.pop_front();
   }
-  kLog.debug("notification suppressed #{} from=\"{}\" urgency={}", id, appName, urgencyStr(urgency));
+  kLog.debug(
+      "notification suppressed #{} from=\"{}\" urgency={}",
+      id,
+      appName,
+      urgencyStr(urgency)
+  );
   return id;
 }
 
@@ -963,7 +1077,9 @@ bool NotificationManager::toggleDoNotDisturb() {
   return doNotDisturb();
 }
 
-void NotificationManager::setStateCallback(StateCallback callback) { m_stateCallback = std::move(callback); }
+void NotificationManager::setStateCallback(StateCallback callback) {
+  m_stateCallback = std::move(callback);
+}
 
 void NotificationManager::setSoundPlayer(SoundPlayer* soundPlayer) { m_soundPlayer = soundPlayer; }
 
@@ -1065,7 +1181,9 @@ void NotificationManager::loadPersistedHistory() {
   m_historyWritable = true;
   m_historyNeedsRecovery = false;
   if (!m_historyLoaded) {
-    std::erase_if(loaded, [](const NotificationHistoryEntry& entry) { return !shouldRetainHistoryEntry(entry); });
+    std::erase_if(loaded, [](const NotificationHistoryEntry& entry) {
+      return !shouldRetainHistoryEntry(entry);
+    });
     if (m_historyCleared) {
       loaded.clear();
     }

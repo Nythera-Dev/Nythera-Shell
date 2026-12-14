@@ -23,8 +23,9 @@ namespace {
   constexpr std::string_view kFiredKey = "fired";
   constexpr std::string_view kDigestDateKey = "digest_date";
 
-  // poll() timeouts run on CLOCK_MONOTONIC, which does not advance across suspend. Without a ceiling
-  // a long sleep would resume that much wall-clock time late, so cap how long we stay parked.
+  // poll() timeouts run on CLOCK_MONOTONIC, which does not advance across suspend. Without a
+  // ceiling a long sleep would resume that much wall-clock time late, so cap how long we stay
+  // parked.
   constexpr int kMaxSleepMs = 5 * 60 * 1000;
   // A reminder must survive the user stepping away from the desk, so it never auto-expires:
   // NotificationManager treats a zero timeout as "no expiry". A notification filter with
@@ -32,17 +33,30 @@ namespace {
   constexpr std::int32_t kStayUntilDismissed = 0;
   // Titles listed individually in the all-day digest before collapsing into "+N more".
   constexpr std::size_t kMaxDigestTitles = 5;
-  // Reminders whose body is counted down at once. Only reminders that have fired but whose event has
-  // not started qualify, so this is a handful in practice; the cap just keeps a pathological feed from
-  // arming an unbounded number of per-minute rewrites.
+  // Reminders whose body is counted down at once. Only reminders that have fired but whose event
+  // has not started qualify, so this is a handful in practice; the cap just keeps a pathological
+  // feed from arming an unbounded number of per-minute rewrites.
   constexpr std::size_t kMaxLiveCountdowns = 16;
 
-  std::string reminderBody(std::int64_t minutes, const std::string& timeText, const std::string& location) {
+  std::string
+  reminderBody(std::int64_t minutes, const std::string& timeText, const std::string& location) {
     std::string when = minutes <= 0
         ? i18n::tr("notifications.internal.calendar-reminder-now", "time", timeText)
-        : i18n::tr("notifications.internal.calendar-reminder-in", "minutes", minutes, "time", timeText);
+        : i18n::tr(
+              "notifications.internal.calendar-reminder-in",
+              "minutes",
+              minutes,
+              "time",
+              timeText
+          );
     if (!location.empty()) {
-      when = i18n::tr("notifications.internal.calendar-reminder-with-location", "when", when, "location", location);
+      when = i18n::tr(
+          "notifications.internal.calendar-reminder-with-location",
+          "when",
+          when,
+          "location",
+          location
+      );
     }
     return when;
   }
@@ -60,7 +74,10 @@ namespace {
 
 } // namespace
 
-CalendarReminderMonitor::CalendarReminderMonitor(ConfigService& configService, NotificationManager& notifications)
+CalendarReminderMonitor::CalendarReminderMonitor(
+    ConfigService& configService,
+    NotificationManager& notifications
+)
     : m_configService(configService), m_notifications(notifications) {}
 
 void CalendarReminderMonitor::initialize() {
@@ -82,7 +99,8 @@ void CalendarReminderMonitor::loadPersistedState() {
       m_fired.insert(std::move(key));
     }
   }
-  if (auto digest = m_configService.stateString(kStateOwner, kDigestDateKey); digest.has_value() && !digest->empty()) {
+  if (auto digest = m_configService.stateString(kStateOwner, kDigestDateKey);
+      digest.has_value() && !digest->empty()) {
     m_lastDigestDate = std::move(*digest);
   }
   calendar::pruneFiredKeys(m_fired, std::chrono::system_clock::now());
@@ -98,10 +116,20 @@ void CalendarReminderMonitor::persistState() {
   }
   if (keys.size() > kMaxPersistedFiredKeys) {
     // Keep the reminders whose events start soonest: those are the ones a restart could re-fire.
-    std::ranges::nth_element(keys, keys.begin() + kMaxPersistedFiredKeys, {}, [](const std::string* key) {
-      return calendar::reminderKeyStart(*key).value_or(std::chrono::system_clock::time_point::max());
-    });
-    kLog.warn("fired reminder set exceeded {} entries; persisting the soonest only", kMaxPersistedFiredKeys);
+    std::ranges::nth_element(
+        keys,
+        keys.begin() + kMaxPersistedFiredKeys,
+        {},
+        [](const std::string* key) {
+          return calendar::reminderKeyStart(*key).value_or(
+              std::chrono::system_clock::time_point::max()
+          );
+        }
+    );
+    kLog.warn(
+        "fired reminder set exceeded {} entries; persisting the soonest only",
+        kMaxPersistedFiredKeys
+    );
     keys.resize(kMaxPersistedFiredKeys);
   }
 
@@ -113,7 +141,8 @@ void CalendarReminderMonitor::persistState() {
     encoded += *key;
   }
   m_configService.setStateString(kStateOwner, kFiredKey, encoded);
-  m_configService.setStateString(kStateOwner, kDigestDateKey, m_lastDigestDate.value_or(std::string{}));
+  m_configService
+      .setStateString(kStateOwner, kDigestDateKey, m_lastDigestDate.value_or(std::string{}));
 }
 
 void CalendarReminderMonitor::schedulePersist() {
@@ -143,8 +172,10 @@ int CalendarReminderMonitor::pollTimeoutMs() const {
   if (!active() || !m_nextWake.has_value()) {
     return -1;
   }
-  const auto remaining =
-      std::chrono::duration_cast<std::chrono::milliseconds>(*m_nextWake - std::chrono::system_clock::now()).count();
+  const auto remaining = std::chrono::duration_cast<std::chrono::milliseconds>(
+                             *m_nextWake - std::chrono::system_clock::now()
+  )
+                             .count();
   return static_cast<int>(std::clamp<std::int64_t>(remaining, 0, kMaxSleepMs));
 }
 
@@ -167,7 +198,8 @@ void CalendarReminderMonitor::evaluate(std::chrono::system_clock::time_point now
   bool dirty = m_fired.size() != firedBefore;
 
   const CalendarConfig::Reminders& config = m_configService.config().calendar.reminders;
-  const calendar::ReminderPlan plan = calendar::planReminders(*m_snapshot, config, m_fired, m_lastDigestDate, now);
+  const calendar::ReminderPlan plan =
+      calendar::planReminders(*m_snapshot, config, m_fired, m_lastDigestDate, now);
 
   // A long offline period can leave many reminders due at once; show the soonest few and collapse
   // the rest so the screen is not buried. Reminders the planner already collapsed into an earlier
@@ -210,18 +242,24 @@ void CalendarReminderMonitor::evaluate(std::chrono::system_clock::time_point now
 }
 
 void CalendarReminderMonitor::fireReminder(
-    const calendar::DueReminder& due, std::chrono::system_clock::time_point now
+    const calendar::DueReminder& due,
+    std::chrono::system_clock::time_point now
 ) {
   const CalendarEvent& event = *due.event;
   const std::string timeText = formatLocalUnixTime(
-      std::chrono::system_clock::to_time_t(event.start), m_configService.config().calendar.eventTimeFormat
+      std::chrono::system_clock::to_time_t(event.start),
+      m_configService.config().calendar.eventTimeFormat
   );
 
   NotificationRequest request;
-  // The app name must match the other calendar notifications so notification filters can target them.
+  // The app name must match the other calendar notifications so notification filters can target
+  // them.
   request.appName = i18n::tr("notifications.internal.calendar");
-  request.summary = event.title.empty() ? i18n::tr("notifications.internal.calendar-reminder-untitled") : event.title;
-  request.body = reminderBody(calendar::countdownMinutes(event.start, now), timeText, event.location);
+  request.summary = event.title.empty()
+      ? i18n::tr("notifications.internal.calendar-reminder-untitled")
+      : event.title;
+  request.body =
+      reminderBody(calendar::countdownMinutes(event.start, now), timeText, event.location);
   request.urgency = Urgency::Normal; // Urgency::Low is excluded from history unconditionally
   request.timeout = kStayUntilDismissed;
   request.origin = NotificationOrigin::Internal;
@@ -229,19 +267,20 @@ void CalendarReminderMonitor::fireReminder(
   request.persistInHistory = true;
   request.icon = std::string("nythera-glyph:calendar-clock");
 
-  // Events with a resolved meeting link become clickable: the toast maps a left click on its body to
-  // the freedesktop "default" action.
+  // Events with a resolved meeting link become clickable: the toast maps a left click on its body
+  // to the freedesktop "default" action.
   if (!event.url.empty()) {
     request.actions = {"default", i18n::tr("notifications.internal.calendar-reminder-open")};
-    request.actionHandler = [url = event.url](const std::string& actionKey, const std::string& activationToken) {
-      if (actionKey != "default") {
-        return;
-      }
-      // resolveEventLink already restricted this to http(s), so it is safe to hand to xdg-open.
-      if (!net::openInBrowser(url, activationToken)) {
-        kLog.warn("failed to open meeting link from a calendar reminder");
-      }
-    };
+    request.actionHandler =
+        [url = event.url](const std::string& actionKey, const std::string& activationToken) {
+          if (actionKey != "default") {
+            return;
+          }
+          // resolveEventLink already restricted this to http(s), so it is safe to hand to xdg-open.
+          if (!net::openInBrowser(url, activationToken)) {
+            kLog.warn("failed to open meeting link from a calendar reminder");
+          }
+        };
   }
 
   const std::uint32_t id = m_notifications.addOrReplace(std::move(request));
@@ -252,7 +291,9 @@ void CalendarReminderMonitor::fireReminder(
     if (m_countdowns.size() >= kMaxLiveCountdowns) {
       m_countdowns.erase(m_countdowns.begin());
     }
-    m_countdowns.push_back({.id = id, .start = event.start, .timeText = timeText, .location = event.location});
+    m_countdowns.push_back(
+        {.id = id, .start = event.start, .timeText = timeText, .location = event.location}
+    );
   }
 }
 
@@ -261,10 +302,12 @@ CalendarReminderMonitor::refreshCountdowns(std::chrono::system_clock::time_point
   std::optional<std::chrono::system_clock::time_point> wake;
   std::erase_if(m_countdowns, [&](const LiveCountdown& live) {
     const std::int64_t minutes = calendar::countdownMinutes(live.start, now);
-    // Beyond the counting window the body still reads as it did when the reminder fired, so it is left
-    // alone, and with it the only chance to notice a dismissal, which the cap above covers instead.
+    // Beyond the counting window the body still reads as it did when the reminder fired, so it is
+    // left alone, and with it the only chance to notice a dismissal, which the cap above covers
+    // instead.
     if (minutes <= calendar::kCountdownWindow.count()
-        && !m_notifications.updateBody(live.id, reminderBody(minutes, live.timeText, live.location))) {
+        && !m_notifications
+                .updateBody(live.id, reminderBody(minutes, live.timeText, live.location))) {
       return true; // dismissed; there is nothing left to rewrite
     }
     const auto next = calendar::countdownNextChange(live.start, now);
@@ -283,7 +326,8 @@ void CalendarReminderMonitor::fireCatchUpSummary(std::size_t remaining) {
   NotificationRequest request;
   request.appName = i18n::tr("notifications.internal.calendar");
   request.summary = i18n::tr("notifications.internal.calendar-reminder-catchup-title");
-  request.body = i18n::tr("notifications.internal.calendar-reminder-catchup-body", "count", remaining);
+  request.body =
+      i18n::tr("notifications.internal.calendar-reminder-catchup-body", "count", remaining);
   request.urgency = Urgency::Normal;
   request.timeout = kStayUntilDismissed;
   request.origin = NotificationOrigin::Internal;
@@ -300,11 +344,13 @@ void CalendarReminderMonitor::fireDigest(std::span<const CalendarEvent* const> e
     if (!body.empty()) {
       body.push_back('\n');
     }
-    body += events[i]->title.empty() ? i18n::tr("notifications.internal.calendar-reminder-untitled") : events[i]->title;
+    body += events[i]->title.empty() ? i18n::tr("notifications.internal.calendar-reminder-untitled")
+                                     : events[i]->title;
   }
   if (events.size() > listed) {
     body.push_back('\n');
-    body += i18n::tr("notifications.internal.calendar-digest-more", "count", events.size() - listed);
+    body +=
+        i18n::tr("notifications.internal.calendar-digest-more", "count", events.size() - listed);
   }
 
   NotificationRequest request;

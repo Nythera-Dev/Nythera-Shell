@@ -9,7 +9,8 @@
 
 namespace {
 
-  WaylandOutput makeOutput(std::string connector, std::string model, std::string serial, int width, int height) {
+  WaylandOutput
+  makeOutput(std::string connector, std::string model, std::string serial, int width, int height) {
     static char outputToken;
     WaylandOutput output;
     output.connectorName = std::move(connector);

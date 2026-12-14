@@ -114,12 +114,15 @@ namespace {
 
   std::string_view option(const std::vector<std::string>& args, std::string_view name) {
     const auto match = std::ranges::find(args, name);
-    return match != args.end() && std::next(match) != args.end() ? std::string_view(*std::next(match)) : "";
+    return match != args.end() && std::next(match) != args.end()
+        ? std::string_view(*std::next(match))
+        : "";
   }
 
   void checkArguments() {
     const ScreenRecorderConfig defaults;
-    const auto recording = recordingArguments(defaults, false, "portal", "", "/videos/with spaces.mp4");
+    const auto recording =
+        recordingArguments(defaults, false, "portal", "", "/videos/with spaces.mp4");
     TEST_CHECK(
         recording
         == std::vector<std::string>({
@@ -221,7 +224,9 @@ namespace {
     TEST_CHECK(reserved.contains(Gesture::Right));
     TEST_CHECK(!reserved.contains(Gesture::Left));
     TEST_CHECK(!reserved.contains(Gesture::Middle));
-    TEST_CHECK(defaultActionsForType("screen_recorder", nullptr).at("middle") == "settings-open-widget");
+    TEST_CHECK(
+        defaultActionsForType("screen_recorder", nullptr).at("middle") == "settings-open-widget"
+    );
     TEST_CHECK(replayToggleEnabled(State::Idle, true, true));
     TEST_CHECK(!replayToggleEnabled(State::Idle, true, false));
     TEST_CHECK(!replayToggleEnabled(State::Pending, true, true));
@@ -265,7 +270,9 @@ namespace {
 
     ConfigService config;
     const auto override = [&](std::string key, ConfigOverrideValue value) {
-      TEST_CHECK(config.setOverride({"shell", "screenshot", "recorder", std::move(key)}, std::move(value)));
+      TEST_CHECK(
+          config.setOverride({"shell", "screenshot", "recorder", std::move(key)}, std::move(value))
+      );
     };
     override("directory", videos.string());
     override("filename_pattern", std::string("recording"));
@@ -319,7 +326,10 @@ namespace {
 
     const auto externalOutput = videos / "external.mp4";
     TEST_CHECK(
-        process::launchDetachedTracked({"gpu-screen-recorder", "-w", "DP-1", "-o", externalOutput.c_str()}).has_value()
+        process::launchDetachedTracked(
+            {"gpu-screen-recorder", "-w", "DP-1", "-o", externalOutput.c_str()}
+        )
+            .has_value()
     );
     TEST_CHECK(waitUntil([&] { return recorder.state() == State::Recording; }));
     recorder.shutdown();
@@ -367,7 +377,14 @@ restore_portal = true
 
     namespace cli = nythera::cli;
     for (const char* name :
-         {"start", "stop", "toggle", "replay-start", "replay-stop", "replay-toggle", "replay-save", "save-replay"}) {
+         {"start",
+          "stop",
+          "toggle",
+          "replay-start",
+          "replay-stop",
+          "replay-toggle",
+          "replay-save",
+          "save-replay"}) {
       TEST_CHECK(cli::findMsgCommand(std::string("screen-recorder-") + name) != nullptr);
     }
     TEST_CHECK(cli::msg::screenRecorderReplayToggle.positionals.size() == 1);

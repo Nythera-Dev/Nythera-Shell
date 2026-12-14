@@ -21,10 +21,18 @@ namespace {
     PangoRenderer() { m_text.initialize(nullptr, nullptr); }
 
     TextMetrics measureText(
-        std::string_view text, float fontSize, const TextFont& font, float maxWidth, int maxLines, TextAlign align,
-        TextEllipsize ellipsize, bool useMarkup
+        std::string_view text,
+        float fontSize,
+        const TextFont& font,
+        float maxWidth,
+        int maxLines,
+        TextAlign align,
+        TextEllipsize ellipsize,
+        bool useMarkup
     ) override {
-      const auto m = m_text.measure(1.0F, text, fontSize, font, maxWidth, maxLines, align, ellipsize, useMarkup);
+      const auto m =
+          m_text
+              .measure(1.0F, text, fontSize, font, maxWidth, maxLines, align, ellipsize, useMarkup);
       return TextMetrics{
           .width = m.width,
           .left = m.left,
@@ -42,27 +50,39 @@ namespace {
     }
 
     void measureTextCursorStops(
-        std::string_view text, float fontSize, const std::vector<std::size_t>& byteOffsets,
-        std::vector<float>& outStops, const TextFont& font
+        std::string_view text,
+        float fontSize,
+        const std::vector<std::size_t>& byteOffsets,
+        std::vector<float>& outStops,
+        const TextFont& font
     ) override {
       m_text.measureCursorStops(1.0F, text, fontSize, byteOffsets, outStops, font);
     }
 
     void measureTextCursorStopsWrapped(
-        std::string_view text, float fontSize, const std::vector<std::size_t>& byteOffsets, float maxWidth,
-        std::vector<TextCursorStop>& outStops, const TextFont& font
+        std::string_view text,
+        float fontSize,
+        const std::vector<std::size_t>& byteOffsets,
+        float maxWidth,
+        std::vector<TextCursorStop>& outStops,
+        const TextFont& font
     ) override {
       m_text.measureCursorStopsWrapped(1.0F, text, fontSize, byteOffsets, maxWidth, outStops, font);
     }
 
     void measureTextCharSpans(
-        std::string_view text, float fontSize, const std::vector<std::size_t>& byteOffsets,
-        std::vector<TextCharSpan>& outSpans, const TextFont& font
+        std::string_view text,
+        float fontSize,
+        const std::vector<std::size_t>& byteOffsets,
+        std::vector<TextCharSpan>& outSpans,
+        const TextFont& font
     ) override {
       m_text.measureCharSpans(1.0F, text, fontSize, byteOffsets, outSpans, font);
     }
 
-    TextMetrics measureGlyph(char32_t, float fontSize) override { return TextMetrics{.width = fontSize}; }
+    TextMetrics measureGlyph(char32_t, float fontSize) override {
+      return TextMetrics{.width = fontSize};
+    }
     TextureManager& textureManager() override { std::abort(); }
     float renderScale() const noexcept override { return 1.0F; }
 
@@ -197,8 +217,9 @@ int main() {
     auto state = input.textInputState();
     TEST_CHECK(state.anchor == 0 && state.cursor == 6);
 
-    // Wayland preedit update and cancel preserve exact sub-selection (including backward direction),
-    // while set_surrounding_text replaces the active preedit with a cursor per text-input-v3.
+    // Wayland preedit update and cancel preserve exact sub-selection (including backward
+    // direction), while set_surrounding_text replaces the active preedit with a cursor per
+    // text-input-v3.
     input.selectRange(4, 2);
     input.textInputApplyEdit(preedit("a"));
     TEST_CHECK(input.value() == "reart.txt" && input.composing());
@@ -211,7 +232,8 @@ int main() {
     state = input.textInputState();
     TEST_CHECK(state.surroundingText == "report.txt" && state.anchor == 4 && state.cursor == 2);
 
-    // Surrounding-text deletion before a forward selection preserves forward direction across preedit cancel.
+    // Surrounding-text deletion before a forward selection preserves forward direction across
+    // preedit cancel.
     input.setValue("abcd");
     input.selectRange(1, 3);
     input.textInputApplyEdit(preedit("x"));
@@ -225,7 +247,8 @@ int main() {
     state = input.textInputState();
     TEST_CHECK(state.anchor == 0 && state.cursor == 2);
 
-    // Explicit selectRange() and selectAll() during preedit cancel composition and survive subsequent edits.
+    // Explicit selectRange() and selectAll() during preedit cancel composition and survive
+    // subsequent edits.
     input.setValue("report.txt");
     input.selectRange(0, 6);
     input.textInputApplyEdit(preedit("x"));
@@ -240,7 +263,12 @@ int main() {
     input.textInputApplyEdit(preedit("x"));
     input.selectAll();
     state = input.textInputState();
-    TEST_CHECK(input.value() == "report.txt" && !input.composing() && state.anchor == 0 && state.cursor == 10);
+    TEST_CHECK(
+        input.value() == "report.txt"
+        && !input.composing()
+        && state.anchor == 0
+        && state.cursor == 10
+    );
 
     // Restore report.txt before the focus-loss, commit, and XKB checks below.
     changes = 0;
@@ -266,7 +294,8 @@ int main() {
     input.inputArea()->dispatchKey('z', 'z', KeyMod::Ctrl, true);
     TEST_CHECK(input.value() == "report.txt");
 
-    // XKB dead-key preedit + non-editing keys (Insert, Left, Enter) must not truncate or fire onChange.
+    // XKB dead-key preedit + non-editing keys (Insert, Left, Enter) must not truncate or fire
+    // onChange.
     changes = 0;
     input.setValue("report.txt");
     input.selectRange(0, 6);
@@ -289,7 +318,8 @@ int main() {
     input.inputArea()->dispatchKey('z', 'z', KeyMod::Ctrl, true, false);
     TEST_CHECK(input.value() == "report.txt");
 
-    // Sub-selection preserved when cancelling XKB dead-key preedit, so next char replaces only that slice.
+    // Sub-selection preserved when cancelling XKB dead-key preedit, so next char replaces only that
+    // slice.
     input.setValue("report.txt");
     input.selectRange(2, 4);
     input.inputArea()->dispatchKey(XKB_KEY_dead_acute, 0xB4, 0, true, true);
@@ -308,7 +338,8 @@ int main() {
     Input::setValidateKeyMatcher({});
   }
   {
-    // Removing preedit must refresh cursor stops before pointer hit-testing and multiline navigation.
+    // Removing preedit must refresh cursor stops before pointer hit-testing and multiline
+    // navigation.
     PangoRenderer renderer;
 
     Input single;

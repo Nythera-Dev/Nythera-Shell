@@ -88,7 +88,8 @@
 namespace {
   constexpr Logger kLog("shell");
 
-  template <typename T, typename... Args> std::unique_ptr<Widget> createWidget(float contentScale, Args&&... args) {
+  template <typename T, typename... Args>
+  std::unique_ptr<Widget> createWidget(float contentScale, Args&&... args) {
     auto widget = std::make_unique<T>(std::forward<Args>(args)...);
     widget->setContentScale(contentScale);
     return widget;
@@ -97,23 +98,47 @@ namespace {
 } // namespace
 
 WidgetFactory::WidgetFactory(const BarServices& services)
-    : m_platform(services.platform), m_configService(services.config), m_config(services.config.config()),
-      m_notifications(services.notifications), m_jobs(services.jobs), m_tray(services.tray), m_audio(services.audio),
-      m_easyEffects(services.easyEffects), m_upower(services.upower), m_sysmon(services.sysmon),
-      m_powerProfiles(services.powerProfiles), m_network(services.network), m_modem(services.modem),
-      m_externalIp(services.externalIp), m_idleInhibitor(services.idleInhibitor), m_mpris(services.mpris),
-      m_audioSpectrum(services.audioSpectrum), m_httpClient(services.httpClient), m_weather(services.weather),
-      m_nightLight(services.nightLight), m_themeService(services.theme), m_bluetooth(services.bluetooth),
-      m_brightness(services.brightness), m_lockKeys(services.lockKeys), m_clipboard(services.clipboard),
-      m_fileWatcher(services.fileWatcher), m_screenshots(services.screenshots),
-      m_screenRecorder(services.screenRecorder), m_renderContext(services.renderContext),
+    : m_platform(services.platform),
+      m_configService(services.config),
+      m_config(services.config.config()),
+      m_notifications(services.notifications),
+      m_jobs(services.jobs),
+      m_tray(services.tray),
+      m_audio(services.audio),
+      m_easyEffects(services.easyEffects),
+      m_upower(services.upower),
+      m_sysmon(services.sysmon),
+      m_powerProfiles(services.powerProfiles),
+      m_network(services.network),
+      m_modem(services.modem),
+      m_externalIp(services.externalIp),
+      m_idleInhibitor(services.idleInhibitor),
+      m_mpris(services.mpris),
+      m_audioSpectrum(services.audioSpectrum),
+      m_httpClient(services.httpClient),
+      m_weather(services.weather),
+      m_nightLight(services.nightLight),
+      m_themeService(services.theme),
+      m_bluetooth(services.bluetooth),
+      m_brightness(services.brightness),
+      m_lockKeys(services.lockKeys),
+      m_clipboard(services.clipboard),
+      m_fileWatcher(services.fileWatcher),
+      m_screenshots(services.screenshots),
+      m_screenRecorder(services.screenRecorder),
+      m_renderContext(services.renderContext),
       m_scriptApi(services.scriptApi) {
   scripting::PluginRegistry::instance().ensureScanned();
 }
 
 std::unique_ptr<Widget> WidgetFactory::create(
-    const std::string& name, wl_output* output, float contentScale, const std::string& barPosition,
-    const std::string& barName, float widgetSpacing, bool enableScroll
+    const std::string& name,
+    wl_output* output,
+    float contentScale,
+    const std::string& barPosition,
+    const std::string& barName,
+    float widgetSpacing,
+    bool enableScroll
 ) const {
   // Resolve: if name matches a [widget.<name>] entry, use its type + settings.
   // Otherwise treat the name itself as the widget type with default settings.
@@ -141,8 +166,10 @@ std::unique_ptr<Widget> WidgetFactory::create(
     bool verticalBar;
   };
 
-  using BuiltinWidgetCreator =
-      std::unique_ptr<Widget> (*)(const WidgetFactory& factory, const BuiltinWidgetContext& context);
+  using BuiltinWidgetCreator = std::unique_ptr<Widget> (*)(
+      const WidgetFactory& factory,
+      const BuiltinWidgetContext& context
+  );
   struct BuiltinWidget {
     std::string_view type;
     BuiltinWidgetCreator create;
@@ -404,7 +431,8 @@ std::unique_ptr<Widget> WidgetFactory::create(
       return nullptr;
     }
     const auto* outputInfo = m_platform.findOutputByWl(output);
-    const std::string outputName = outputInfo != nullptr ? outputInfo->connectorName : std::string{};
+    const std::string outputName =
+        outputInfo != nullptr ? outputInfo->connectorName : std::string{};
     std::unordered_map<std::string, WidgetSettingValue> overrides;
     if (wc != nullptr) {
       overrides = wc->settings;
@@ -422,7 +450,9 @@ std::unique_ptr<Widget> WidgetFactory::create(
     const auto psIt = pluginSettings.find(pluginEntry->manifest->id);
     static const std::unordered_map<std::string, WidgetSettingValue> kNoPluginOverrides;
     scripting::mergePluginSettings(
-        *pluginEntry->manifest, psIt != pluginSettings.end() ? psIt->second : kNoPluginOverrides, seeded
+        *pluginEntry->manifest,
+        psIt != pluginSettings.end() ? psIt->second : kNoPluginOverrides,
+        seeded
     );
     auto widget = std::make_unique<PluginWidget>(
         scripting::PluginRuntimeContext{
@@ -438,7 +468,10 @@ std::unique_ptr<Widget> WidgetFactory::create(
             .audioSpectrum = m_audioSpectrum,
             .mpris = m_mpris,
         },
-        barName, outputName, context.verticalBar, enableScroll
+        barName,
+        outputName,
+        context.verticalBar,
+        enableScroll
     );
     widget->setContentScale(contentScale);
     widget->setBarHoverTint(pluginEntry->entry->widgetHoverHighlight);

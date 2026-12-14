@@ -40,7 +40,10 @@ namespace settings {
   } // namespace
 
   void buildSessionActionEntryDetailContent(
-      Flex& parent, SettingsContentContext& ctx, SessionPanelActionConfig& row, const std::function<void()>& persist
+      Flex& parent,
+      SettingsContentContext& ctx,
+      SessionPanelActionConfig& row,
+      const std::function<void()>& persist
   ) {
     const float scale = ctx.scale;
     const float controlHeight = Style::controlHeight * scale;
@@ -49,19 +52,23 @@ namespace settings {
     // Every field is a caption label stacked over its control, with one gap inside
     // a field and a wider one between fields, so all labels and controls share the
     // same left edge and rhythm.
-    const auto field = [scale](const std::string& label, std::unique_ptr<Node> control, float grow) {
-      auto block = ui::column(
-          {.align = FlexAlign::Stretch, .gap = Style::spaceXs * scale, .flexGrow = grow},
-          makeLabel(
-              std::move(label), Style::fontSizeCaption * scale, colorSpecFromRole(ColorRole::OnSurfaceVariant),
-              FontWeight::Normal
-          )
-      );
-      block->addChild(std::move(control));
-      return block;
-    };
+    const auto field =
+        [scale](const std::string& label, std::unique_ptr<Node> control, float grow) {
+          auto block = ui::column(
+              {.align = FlexAlign::Stretch, .gap = Style::spaceXs * scale, .flexGrow = grow},
+              makeLabel(
+                  std::move(label),
+                  Style::fontSizeCaption * scale,
+                  colorSpecFromRole(ColorRole::OnSurfaceVariant),
+                  FontWeight::Normal
+              )
+          );
+          block->addChild(std::move(control));
+          return block;
+        };
     const auto pair = [scale](std::unique_ptr<Node> left, std::unique_ptr<Node> right) {
-      auto line = ui::row({.align = FlexAlign::Start, .gap = Style::spaceMd * scale, .fillWidth = true});
+      auto line =
+          ui::row({.align = FlexAlign::Start, .gap = Style::spaceMd * scale, .fillWidth = true});
       line->addChild(std::move(left));
       line->addChild(std::move(right));
       return line;
@@ -124,7 +131,9 @@ namespace settings {
       }
       (void)GlyphPickerDialog::open(
           std::move(options),
-          [&row, persist, glyphPickBtnPtr, clearGlyphBtnPtr](std::optional<GlyphPickerResult> result) {
+          [&row, persist, glyphPickBtnPtr, clearGlyphBtnPtr](
+              std::optional<GlyphPickerResult> result
+          ) {
             if (!result.has_value()) {
               return;
             }
@@ -193,7 +202,13 @@ namespace settings {
         .controlHeight = controlHeight,
         .glyphSize = Style::fontSizeBody * scale,
         .onSelectionChanged =
-            [&row, kindOptions, persist, glyphPickBtnPtr, previewGlyphForRow, hasCustomGlyph, cmdPtr,
+            [&row,
+             kindOptions,
+             persist,
+             glyphPickBtnPtr,
+             previewGlyphForRow,
+             hasCustomGlyph,
+             cmdPtr,
              commandPlaceholder](std::size_t index, std::string_view /*label*/) {
               if (index >= kindOptions.size()) {
                 return;
@@ -244,9 +259,13 @@ namespace settings {
     labelIn->setOnChange([labelPtr](const std::string& /*t*/) { labelPtr->setInvalid(false); });
     labelIn->setOnSubmit([commitLabel](const std::string& /*text*/) { commitLabel(); });
     labelIn->setOnFocusLoss(commitLabel);
-    fields->addChild(field(i18n::tr("settings.session-actions.label-field"), std::move(labelIn), 0.0F));
+    fields->addChild(
+        field(i18n::tr("settings.session-actions.label-field"), std::move(labelIn), 0.0F)
+    );
 
-    fields->addChild(field(i18n::tr("settings.session-actions.command-label"), std::move(cmdIn), 0.0F));
+    fields->addChild(
+        field(i18n::tr("settings.session-actions.command-label"), std::move(cmdIn), 0.0F)
+    );
 
     // Button style + countdown
     const std::vector<SelectOption> variantOptions = sessionActionVariantOptions();
@@ -262,7 +281,8 @@ namespace settings {
         .onSelectionChanged =
             [&row, variantOptions, persist](std::size_t index, std::string_view /*label*/) {
               if (index < variantOptions.size()) {
-                if (auto parsed = enumFromKey(kSessionActionButtonVariants, variantOptions[index].value)) {
+                if (auto parsed =
+                        enumFromKey(kSessionActionButtonVariants, variantOptions[index].value)) {
                   row.variant = *parsed;
                   persist();
                 }
@@ -271,7 +291,8 @@ namespace settings {
         .configure = [](Select& select) { select.setFillWidth(true); },
     });
 
-    const int countdownValue = std::clamp(static_cast<int>(std::lround(row.countdownSeconds)), 0, 60);
+    const int countdownValue =
+        std::clamp(static_cast<int>(std::lround(row.countdownSeconds)), 0, 60);
     auto countdownStepper = ui::stepper({
         .minValue = 0,
         .maxValue = 60,
@@ -287,15 +308,21 @@ namespace settings {
 
     fields->addChild(pair(
         field(i18n::tr("settings.session-actions.variant-label"), std::move(variantSelect), 1.0F),
-        field(i18n::tr("settings.session-actions.countdown-seconds-label"), std::move(countdownStepper), 1.0F)
+        field(
+            i18n::tr("settings.session-actions.countdown-seconds-label"),
+            std::move(countdownStepper),
+            1.0F
+        )
     ));
 
     // Shortcuts: the clear button always holds its slot so both recorders keep the
     // same width whether or not a chord is set.
     const auto shortcutControl = [&row, persist, scale, controlHeight](
-                                     std::optional<KeyChord> SessionPanelActionConfig::* member, ModifierPolicy policy
+                                     std::optional<KeyChord> SessionPanelActionConfig::* member,
+                                     ModifierPolicy policy
                                  ) {
-      auto line = ui::row({.align = FlexAlign::Center, .gap = Style::spaceXs * scale, .fillWidth = true});
+      auto line =
+          ui::row({.align = FlexAlign::Center, .gap = Style::spaceXs * scale, .fillWidth = true});
 
       KeybindRecorder* recorderPtr = nullptr;
       Button* clearBtnPtr = nullptr;
@@ -308,7 +335,9 @@ namespace settings {
           .modifierPolicy = policy,
           .flexGrow = 1.0F,
           .onReject = notifyKeybindRejected,
-          .configure = [controlHeight](KeybindRecorder& control) { control.setMinHeight(controlHeight); },
+          .configure = [controlHeight](KeybindRecorder& control) {
+            control.setMinHeight(controlHeight);
+          },
       });
       auto clearBtn = ui::button({
           .out = &clearBtnPtr,
@@ -342,12 +371,17 @@ namespace settings {
     fields->addChild(pair(
         field(
             i18n::tr("settings.session-actions.shortcut-label"),
-            shortcutControl(&SessionPanelActionConfig::shortcut, ModifierPolicy::Optional), 1.0F
+            shortcutControl(&SessionPanelActionConfig::shortcut, ModifierPolicy::Optional),
+            1.0F
         ),
         // Required: bare or Shift+printable chords would be typed into the password field instead.
         field(
             i18n::tr("settings.session-actions.lockscreen-shortcut-label"),
-            shortcutControl(&SessionPanelActionConfig::lockscreenShortcut, ModifierPolicy::Required), 1.0F
+            shortcutControl(
+                &SessionPanelActionConfig::lockscreenShortcut,
+                ModifierPolicy::Required
+            ),
+            1.0F
         )
     ));
 

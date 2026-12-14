@@ -18,12 +18,19 @@ namespace settings {
     explicit TemplateStoreTile(float scale);
 
     void bind(
-        std::string_view name, std::string_view category, bool enabled, bool selected, bool hovered, bool hasReadme,
+        std::string_view name,
+        std::string_view category,
+        bool enabled,
+        bool selected,
+        bool hovered,
+        bool hasReadme,
         std::function<void(bool enabled)> onToggle
     );
     void setReadmeHovered(bool hovered);
-    static bool hitTestReadme(float cellWidth, float cellHeight, float scale, float localX, float localY);
-    static TooltipAnchorInsets readmeTooltipAnchorInsets(float cellWidth, float cellHeight, float scale);
+    static bool
+    hitTestReadme(float cellWidth, float cellHeight, float scale, float localX, float localY);
+    static TooltipAnchorInsets
+    readmeTooltipAnchorInsets(float cellWidth, float cellHeight, float scale);
 
   private:
     float m_scale;

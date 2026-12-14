@@ -24,7 +24,9 @@ namespace widget_custom_image {
   // expanding a leading `~` in the configured path.
   WidgetCustomImage fromConfig(const std::string& path, bool colorize);
 
-  inline float logicalSize(float contentScale) noexcept { return Style::baseGlyphSize * contentScale; }
+  inline float logicalSize(float contentScale) noexcept {
+    return Style::baseGlyphSize * contentScale;
+  }
 
   inline int targetSize(float contentScale) noexcept {
     return std::max(1, static_cast<int>(std::round(logicalSize(contentScale))));
@@ -34,8 +36,13 @@ namespace widget_custom_image {
     image.setForegroundTint(customImage.colorize ? std::optional<ColorSpec>{tint} : std::nullopt);
   }
 
-  inline void
-  sync(Image& image, Renderer& renderer, const WidgetCustomImage& customImage, float contentScale, ColorSpec tint) {
+  inline void sync(
+      Image& image,
+      Renderer& renderer,
+      const WidgetCustomImage& customImage,
+      float contentScale,
+      ColorSpec tint
+  ) {
     syncTint(image, customImage, tint);
     const float size = logicalSize(contentScale);
     image.setSize(size, size);

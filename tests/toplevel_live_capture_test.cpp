@@ -40,11 +40,23 @@ namespace {
       TEST_CHECK(socket);
       TEST_CHECK(setenv("WAYLAND_DISPLAY", socket, 1) == 0);
       TEST_CHECK(wl_global_create(m_display, &wl_compositor_interface, 4, this, bindCompositor));
-      TEST_CHECK(wl_global_create(m_display, &ext_foreign_toplevel_list_v1_interface, 1, this, bindList));
+      TEST_CHECK(
+          wl_global_create(m_display, &ext_foreign_toplevel_list_v1_interface, 1, this, bindList)
+      );
       TEST_CHECK(wl_global_create(
-          m_display, &ext_foreign_toplevel_image_capture_source_manager_v1_interface, 1, this, bindSource
+          m_display,
+          &ext_foreign_toplevel_image_capture_source_manager_v1_interface,
+          1,
+          this,
+          bindSource
       ));
-      TEST_CHECK(wl_global_create(m_display, &ext_image_copy_capture_manager_v1_interface, 1, this, bindCapture));
+      TEST_CHECK(wl_global_create(
+          m_display,
+          &ext_image_copy_capture_manager_v1_interface,
+          1,
+          this,
+          bindCapture
+      ));
       m_thread = std::jthread([this](const std::stop_token& stop) {
         while (!stop.stop_requested()) {
           TEST_CHECK(wl_event_loop_dispatch(wl_display_get_event_loop(m_display), 5) >= 0);
@@ -82,19 +94,31 @@ namespace {
       TEST_CHECK(result);
       return result;
     }
-    static void unsupported(wl_client* client, wl_resource*, uint32_t) { wl_client_post_no_memory(client); }
+    static void unsupported(wl_client* client, wl_resource*, uint32_t) {
+      wl_client_post_no_memory(client);
+    }
     static void bindCompositor(wl_client* client, void*, uint32_t, uint32_t id) {
       auto* compositor = wl_resource_create(client, &wl_compositor_interface, 4, id);
-      static const struct wl_compositor_interface impl = {.create_surface = unsupported, .create_region = unsupported};
+      static const struct wl_compositor_interface impl = {
+          .create_surface = unsupported,
+          .create_region = unsupported
+      };
       wl_resource_set_implementation(compositor, &impl, nullptr, nullptr);
     }
-    static void stopList(wl_client*, wl_resource* list) { ext_foreign_toplevel_list_v1_send_finished(list); }
+    static void stopList(wl_client*, wl_resource* list) {
+      ext_foreign_toplevel_list_v1_send_finished(list);
+    }
     static void bindList(wl_client* client, void*, uint32_t, uint32_t id) {
       auto* list = resource(client, &ext_foreign_toplevel_list_v1_interface, id);
-      static const struct ext_foreign_toplevel_list_v1_interface impl = {.stop = stopList, .destroy = destroy};
+      static const struct ext_foreign_toplevel_list_v1_interface impl = {
+          .stop = stopList,
+          .destroy = destroy
+      };
       wl_resource_set_implementation(list, &impl, nullptr, nullptr);
       auto* handle = resource(client, &ext_foreign_toplevel_handle_v1_interface, 0);
-      static const struct ext_foreign_toplevel_handle_v1_interface handleImpl = {.destroy = destroy};
+      static const struct ext_foreign_toplevel_handle_v1_interface handleImpl = {
+          .destroy = destroy
+      };
       wl_resource_set_implementation(handle, &handleImpl, nullptr, nullptr);
       ext_foreign_toplevel_list_v1_send_toplevel(list, handle);
       ext_foreign_toplevel_handle_v1_send_identifier(handle, "test-window");
@@ -108,14 +132,20 @@ namespace {
       wl_resource_set_implementation(source, &impl, nullptr, nullptr);
     }
     static void bindSource(wl_client* client, void*, uint32_t, uint32_t id) {
-      auto* source = resource(client, &ext_foreign_toplevel_image_capture_source_manager_v1_interface, id);
+      auto* source =
+          resource(client, &ext_foreign_toplevel_image_capture_source_manager_v1_interface, id);
       static const struct ext_foreign_toplevel_image_capture_source_manager_v1_interface impl = {
-          .create_source = createSource, .destroy = destroy
+          .create_source = createSource,
+          .destroy = destroy
       };
       wl_resource_set_implementation(source, &impl, nullptr, nullptr);
     }
     static void constraints(Session* session) {
-      ext_image_copy_capture_session_v1_send_buffer_size(session->resource, static_cast<uint32_t>(session->width), 2);
+      ext_image_copy_capture_session_v1_send_buffer_size(
+          session->resource,
+          static_cast<uint32_t>(session->width),
+          2
+      );
       ext_image_copy_capture_session_v1_send_shm_format(session->resource, WL_SHM_FORMAT_ARGB8888);
       ext_image_copy_capture_session_v1_send_done(session->resource);
     }
@@ -136,7 +166,8 @@ namespace {
         session->width = 4;
         constraints(session);
         ext_image_copy_capture_frame_v1_send_failed(
-            frameResource, EXT_IMAGE_COPY_CAPTURE_FRAME_V1_FAILURE_REASON_BUFFER_CONSTRAINTS
+            frameResource,
+            EXT_IMAGE_COPY_CAPTURE_FRAME_V1_FAILURE_REASON_BUFFER_CONSTRAINTS
         );
         return;
       }
@@ -180,19 +211,24 @@ namespace {
       auto* frame = resource(client, &ext_image_copy_capture_frame_v1_interface, id);
       auto* state = new Frame{static_cast<Session*>(wl_resource_get_user_data(sessionResource))};
       static const struct ext_image_copy_capture_frame_v1_interface impl = {
-          .destroy = destroy, .attach_buffer = attach, .damage_buffer = damage, .capture = capture
+          .destroy = destroy,
+          .attach_buffer = attach,
+          .damage_buffer = damage,
+          .capture = capture
       };
       wl_resource_set_implementation(frame, &impl, state, [](wl_resource* res) {
         delete static_cast<Frame*>(wl_resource_get_user_data(res));
       });
     }
-    static void createSession(wl_client* client, wl_resource* manager, uint32_t id, wl_resource*, uint32_t) {
+    static void
+    createSession(wl_client* client, wl_resource* manager, uint32_t id, wl_resource*, uint32_t) {
       auto* server = static_cast<Server*>(wl_resource_get_user_data(manager));
       auto* res = resource(client, &ext_image_copy_capture_session_v1_interface, id);
       auto* state = new Session{server, res};
       ++server->sessions;
       static const struct ext_image_copy_capture_session_v1_interface impl = {
-          .create_frame = createFrame, .destroy = destroy
+          .create_frame = createFrame,
+          .destroy = destroy
       };
       wl_resource_set_implementation(res, &impl, state, [](wl_resource* resource) {
         auto* session = static_cast<Session*>(wl_resource_get_user_data(resource));
@@ -201,13 +237,16 @@ namespace {
       });
       constraints(state);
     }
-    static void pointerSession(wl_client* client, wl_resource*, uint32_t, wl_resource*, wl_resource*) {
+    static void
+    pointerSession(wl_client* client, wl_resource*, uint32_t, wl_resource*, wl_resource*) {
       wl_client_post_no_memory(client);
     }
     static void bindCapture(wl_client* client, void* server, uint32_t, uint32_t id) {
       auto* manager = resource(client, &ext_image_copy_capture_manager_v1_interface, id);
       static const struct ext_image_copy_capture_manager_v1_interface impl = {
-          .create_session = createSession, .create_pointer_cursor_session = pointerSession, .destroy = destroy
+          .create_session = createSession,
+          .create_pointer_cursor_session = pointerSession,
+          .destroy = destroy
       };
       wl_resource_set_implementation(manager, &impl, server, nullptr);
     }
@@ -224,7 +263,10 @@ int main() {
   ToplevelThumbnailCapture capture(wayland);
   int received = 0;
   capture.startLive(
-      handle, 10, 10, std::chrono::milliseconds(50),
+      handle,
+      10,
+      10,
+      std::chrono::milliseconds(50),
       [&](std::optional<ScreencopyImage> image, const std::string& error) {
         TEST_CHECK(error.empty() && image);
         TEST_CHECK(image->rgba[0] == 255 && image->rgba[1] == 0);
@@ -252,7 +294,10 @@ int main() {
   server.rejectNextFrame = true;
   bool retryDone = false;
   capture.startLive(
-      handle, 10, 10, std::chrono::milliseconds(50),
+      handle,
+      10,
+      10,
+      std::chrono::milliseconds(50),
       [&](std::optional<ScreencopyImage> image, const std::string& error) {
         TEST_CHECK(image && error.empty() && image->width == 4);
         retryDone = true;
@@ -272,7 +317,10 @@ int main() {
   server.stopNextFrame = true;
   bool stopped = false;
   capture.startLive(
-      handle, 10, 10, std::chrono::milliseconds(50),
+      handle,
+      10,
+      10,
+      std::chrono::milliseconds(50),
       [&](const std::optional<ScreencopyImage>& image, const std::string& error) {
         TEST_CHECK(!image && !error.empty() && !capture.busy());
         stopped = true;
@@ -285,10 +333,15 @@ int main() {
   TEST_CHECK(wl_display_roundtrip(wayland.display()) >= 0);
   TEST_CHECK(server.sessions == 3 && server.destroyedSessions == 3);
   bool oneShotDone = false;
-  capture.capture(handle, 10, 10, [&](const std::optional<ScreencopyImage>& image, const std::string& error) {
-    TEST_CHECK(image && error.empty() && !capture.busy());
-    oneShotDone = true;
-  });
+  capture.capture(
+      handle,
+      10,
+      10,
+      [&](const std::optional<ScreencopyImage>& image, const std::string& error) {
+        TEST_CHECK(image && error.empty() && !capture.busy());
+        oneShotDone = true;
+      }
+  );
   for (int i = 0; i < 8 && !oneShotDone; ++i) {
     TEST_CHECK(wl_display_roundtrip(wayland.display()) >= 0);
   }

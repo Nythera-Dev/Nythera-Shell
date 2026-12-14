@@ -11,11 +11,46 @@ namespace {
   // carries a visible index (id and name empty).
   std::vector<Workspace> sampleWorkspaces() {
     return {
-        Workspace{.id = "1", .name = "1", .index = 1, .active = false, .urgent = false, .occupied = true},
-        Workspace{.id = "2", .name = "2", .index = 2, .active = false, .urgent = false, .occupied = true},
-        Workspace{.id = "3", .name = "3", .index = 3, .active = true, .urgent = false, .occupied = true},
-        Workspace{.id = "web", .name = "web", .index = 0, .active = false, .urgent = true, .occupied = true},
-        Workspace{.id = "", .name = "", .index = 5, .active = false, .urgent = false, .occupied = true},
+        Workspace{
+            .id = "1",
+            .name = "1",
+            .index = 1,
+            .active = false,
+            .urgent = false,
+            .occupied = true
+        },
+        Workspace{
+            .id = "2",
+            .name = "2",
+            .index = 2,
+            .active = false,
+            .urgent = false,
+            .occupied = true
+        },
+        Workspace{
+            .id = "3",
+            .name = "3",
+            .index = 3,
+            .active = true,
+            .urgent = false,
+            .occupied = true
+        },
+        Workspace{
+            .id = "web",
+            .name = "web",
+            .index = 0,
+            .active = false,
+            .urgent = true,
+            .occupied = true
+        },
+        Workspace{
+            .id = "",
+            .name = "",
+            .index = 5,
+            .active = false,
+            .urgent = false,
+            .occupied = true
+        },
     };
   }
 
@@ -63,8 +98,12 @@ int main() {
   // mark the inactive copy on one output while leaving the active copy alone.
   WorkspaceAlertService dupService;
   TEST_CHECK(dupService.add("2"));
-  std::vector<Workspace> outputA{Workspace{.id = "", .name = "", .index = 2, .active = true, .occupied = true}};
-  std::vector<Workspace> outputB{Workspace{.id = "", .name = "", .index = 2, .active = false, .occupied = true}};
+  std::vector<Workspace> outputA{
+      Workspace{.id = "", .name = "", .index = 2, .active = true, .occupied = true}
+  };
+  std::vector<Workspace> outputB{
+      Workspace{.id = "", .name = "", .index = 2, .active = false, .occupied = true}
+  };
   dupService.applyOverlay(outputA);
   dupService.applyOverlay(outputB);
   TEST_CHECK(!outputA[0].urgent);
@@ -79,9 +118,24 @@ int main() {
   TEST_CHECK(service.contains("2"));
 
   std::vector<WorkspaceWindowAssignment> assignments{
-      WorkspaceWindowAssignment{.windowId = "10", .workspaceKey = "1", .appId = "kitty", .title = "shell"},
-      WorkspaceWindowAssignment{.windowId = "20", .workspaceKey = "2", .appId = "code", .title = "editor"},
-      WorkspaceWindowAssignment{.windowId = "30", .workspaceKey = "", .appId = "empty", .title = "empty"},
+      WorkspaceWindowAssignment{
+          .windowId = "10",
+          .workspaceKey = "1",
+          .appId = "kitty",
+          .title = "shell"
+      },
+      WorkspaceWindowAssignment{
+          .windowId = "20",
+          .workspaceKey = "2",
+          .appId = "code",
+          .title = "editor"
+      },
+      WorkspaceWindowAssignment{
+          .windowId = "30",
+          .workspaceKey = "",
+          .appId = "empty",
+          .title = "empty"
+      },
   };
   TEST_CHECK(WorkspaceAlertService::workspaceTokenForWindow("20", assignments) == "2");
   TEST_CHECK(!WorkspaceAlertService::workspaceTokenForWindow("30", assignments).has_value());

@@ -37,7 +37,9 @@ namespace {
   float starShadowOffset(float contentScale) { return std::max(0.5F, 1.0F * contentScale); }
 
   // Theme-mode badge: a snug pill around its caption-sized glyph.
-  float modeBadgeSize(float contentScale) { return (Style::fontSizeCaption + Style::spaceXs * 2.0F) * contentScale; }
+  float modeBadgeSize(float contentScale) {
+    return (Style::fontSizeCaption + Style::spaceXs * 2.0F) * contentScale;
+  }
 
   float activeThumbScale(bool selected, bool current, bool hovered) {
     if (selected || current) {
@@ -55,28 +57,45 @@ namespace {
     }
     glyph->setColor(fill);
     const float offset = starShadowOffset(contentScale);
-    glyph->setShadow(colorSpecFromRole(ColorRole::Shadow, kFavoriteStarShadowOpacity), 0.0F, offset);
+    glyph
+        ->setShadow(colorSpecFromRole(ColorRole::Shadow, kFavoriteStarShadowOpacity), 0.0F, offset);
   }
 
-  bool starRegionContains(float cellWidth, float /*cellHeight*/, float contentScale, float localX, float localY) {
+  bool starRegionContains(
+      float cellWidth,
+      float /*cellHeight*/,
+      float contentScale,
+      float localX,
+      float localY
+  ) {
     const float padding = Style::spaceXs * contentScale;
     const float frameWidth = std::max(0.0F, cellWidth - padding * 2.0F);
     const float btnSize = starButtonSize(contentScale);
     const float starX = padding + frameWidth - btnSize;
     const float starY = padding;
-    return localX >= starX && localX < starX + btnSize && localY >= starY && localY < starY + btnSize;
+    return localX >= starX
+        && localX < starX + btnSize
+        && localY >= starY
+        && localY < starY + btnSize;
   }
 
 } // namespace
 
 bool WallpaperTile::hitTestStarRegion(
-    float cellWidth, float cellHeight, float contentScale, float localX, float localY
+    float cellWidth,
+    float cellHeight,
+    float contentScale,
+    float localX,
+    float localY
 ) noexcept {
   return starRegionContains(cellWidth, cellHeight, contentScale, localX, localY);
 }
 
-TooltipAnchorInsets
-WallpaperTile::starTooltipAnchorInsets(float cellWidth, float cellHeight, float contentScale) noexcept {
+TooltipAnchorInsets WallpaperTile::starTooltipAnchorInsets(
+    float cellWidth,
+    float cellHeight,
+    float contentScale
+) noexcept {
   const float padding = Style::spaceXs * contentScale;
   const float btnSize = starButtonSize(contentScale);
   return TooltipAnchorInsets{
@@ -234,27 +253,40 @@ void WallpaperTile::layoutThumbOverlays() {
     const float glyphW = m_starGlyph->width() > 0.0F ? m_starGlyph->width() : hitSize;
     const float glyphH = m_starGlyph->height() > 0.0F ? m_starGlyph->height() : hitSize;
     m_starGlyph->setPosition(
-        std::round(w - hitSize + (hitSize - glyphW) * 0.5F), std::round((hitSize - glyphH) * 0.5F)
+        std::round(w - hitSize + (hitSize - glyphW) * 0.5F),
+        std::round((hitSize - glyphH) * 0.5F)
     );
   }
 
   if (m_modeBadge != nullptr) {
-    const float btnW = m_modeBadge->width() > 0.0F ? m_modeBadge->width() : modeBadgeSize(m_contentScale);
+    const float btnW =
+        m_modeBadge->width() > 0.0F ? m_modeBadge->width() : modeBadgeSize(m_contentScale);
     const float btnH = m_modeBadge->height() > 0.0F ? m_modeBadge->height() : btnW;
     // Center the badge on the same corner offset as the star so both overlays mirror each other.
     const float cornerBox = starButtonSize(m_contentScale);
-    m_modeBadge->setPosition(std::round((cornerBox - btnW) * 0.5F), std::round(h - btnH - (cornerBox - btnH) * 0.5F));
+    m_modeBadge->setPosition(
+        std::round((cornerBox - btnW) * 0.5F),
+        std::round(h - btnH - (cornerBox - btnH) * 0.5F)
+    );
     m_modeBadge->setSize(btnW, btnH);
   }
 
   if (m_folderGlyph != nullptr) {
-    const float folderSize = m_folderGlyph->width() > 0.0F ? m_folderGlyph->width() : std::min(w, h) * 0.45F;
-    m_folderGlyph->setPosition(std::round((w - folderSize) * 0.5F), std::round((h - folderSize) * 0.5F));
+    const float folderSize =
+        m_folderGlyph->width() > 0.0F ? m_folderGlyph->width() : std::min(w, h) * 0.45F;
+    m_folderGlyph->setPosition(
+        std::round((w - folderSize) * 0.5F),
+        std::round((h - folderSize) * 0.5F)
+    );
   }
 
   if (m_loadingGlyph != nullptr) {
-    const float loadingSize = m_loadingGlyph->width() > 0.0F ? m_loadingGlyph->width() : std::min(w, h) * 0.32F;
-    m_loadingGlyph->setPosition(std::round((w - loadingSize) * 0.5F), std::round((h - loadingSize) * 0.5F));
+    const float loadingSize =
+        m_loadingGlyph->width() > 0.0F ? m_loadingGlyph->width() : std::min(w, h) * 0.32F;
+    m_loadingGlyph->setPosition(
+        std::round((w - loadingSize) * 0.5F),
+        std::round((h - loadingSize) * 0.5F)
+    );
   }
 }
 
@@ -318,8 +350,10 @@ void WallpaperTile::doLayout(Renderer& renderer) {
 
 void WallpaperTile::setEntry(const WallpaperEntry& entry, Renderer& renderer) {
   const std::string pathString = entry.isDir ? std::string{} : entry.absPath.string();
-  const bool sameEntry =
-      m_hasEntry && m_entry.absPath == entry.absPath && m_entry.name == entry.name && m_entry.isDir == entry.isDir;
+  const bool sameEntry = m_hasEntry
+      && m_entry.absPath == entry.absPath
+      && m_entry.name == entry.name
+      && m_entry.isDir == entry.isDir;
   if (sameEntry) {
     setVisible(true);
     refreshThumbnail(renderer);
@@ -560,8 +594,13 @@ void WallpaperTile::animateThumbScale(float targetScale) {
   }
 
   m_thumbScaleAnimId = animationManager()->animate(
-      m_thumbScale, targetScale, Style::animFast, Easing::EaseOutCubic, [this](float value) { applyThumbScale(value); },
-      [this] { m_thumbScaleAnimId = 0; }, this
+      m_thumbScale,
+      targetScale,
+      Style::animFast,
+      Easing::EaseOutCubic,
+      [this](float value) { applyThumbScale(value); },
+      [this] { m_thumbScaleAnimId = 0; },
+      this
   );
   markPaintDirty();
 }
@@ -610,8 +649,8 @@ void WallpaperTile::applyVisualState() {
       : m_current                    ? colorSpecFromRole(ColorRole::Secondary)
       : m_hoveredVisual              ? colorSpecFromRole(ColorRole::Hover)
                                      : colorSpecFromRole(ColorRole::OutlineVariant);
-  ColorSpec labelColor =
-      m_current ? colorSpecFromRole(ColorRole::Secondary) : colorSpecFromRole(ColorRole::OnSurfaceVariant);
+  ColorSpec labelColor = m_current ? colorSpecFromRole(ColorRole::Secondary)
+                                   : colorSpecFromRole(ColorRole::OnSurfaceVariant);
   ColorSpec frameBg = colorSpecFromRole(ColorRole::SurfaceContainer);
   m_label->setColor(labelColor);
 

@@ -48,17 +48,28 @@ namespace shell::dock {
   wl_output* dockFilterOutput(const DockConfig& cfg, wl_output* instanceOutput);
   std::string currentActiveEntryIdLower(const CompositorPlatform& platform);
   bool refreshPinnedAppsIfNeeded(
-      const DockConfig& cfg, std::vector<std::string>& lastPinnedConfig, std::vector<DesktopEntry>& pinnedEntries,
-      std::uint64_t& modelSerial, std::uint64_t& entriesVersion
+      const DockConfig& cfg,
+      std::vector<std::string>& lastPinnedConfig,
+      std::vector<DesktopEntry>& pinnedEntries,
+      std::uint64_t& modelSerial,
+      std::uint64_t& entriesVersion
   );
   DockSnapshot buildDockSnapshot(DockModelDependencies deps);
-  // Keeps unpinned running items in their previous order and appends new ones; pinned items stay in config order.
-  void keepRunningItemOrder(const DockSnapshot& previous, DockSnapshot& next, std::size_t pinnedCount);
+  // Keeps unpinned running items in their previous order and appends new ones; pinned items stay in
+  // config order.
+  void
+  keepRunningItemOrder(const DockSnapshot& previous, DockSnapshot& next, std::size_t pinnedCount);
   bool sameDockItemSet(const DockSnapshot& a, const DockSnapshot& b);
-  std::vector<ToplevelInfo>
-  windowsForDockItem(CompositorPlatform& platform, const DockItemModel& item, wl_output* outputFilter);
   std::vector<ToplevelInfo> windowsForDockItem(
-      CompositorPlatform& platform, std::string_view idLower, std::string_view wmClassLower, wl_output* outputFilter
+      CompositorPlatform& platform,
+      const DockItemModel& item,
+      wl_output* outputFilter
+  );
+  std::vector<ToplevelInfo> windowsForDockItem(
+      CompositorPlatform& platform,
+      std::string_view idLower,
+      std::string_view wmClassLower,
+      wl_output* outputFilter
   );
 
 } // namespace shell::dock

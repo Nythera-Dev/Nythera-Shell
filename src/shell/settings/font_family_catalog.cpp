@@ -71,7 +71,12 @@ namespace settings {
 
     std::vector<WidgetSettingSelectOption> options;
     options.reserve(families.size() + 1);
-    options.push_back(WidgetSettingSelectOption{"", i18n::tr("desktop-widgets.editor.settings.font-family-default")});
+    options.push_back(
+        WidgetSettingSelectOption{
+            "",
+            i18n::tr("desktop-widgets.editor.settings.font-family-default")
+        }
+    );
     for (const std::string& family : families) {
       options.push_back(WidgetSettingSelectOption{family, family});
     }

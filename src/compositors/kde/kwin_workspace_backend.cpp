@@ -12,14 +12,18 @@ namespace {
   }
 
   void managementDesktopCreated(
-      void* data, org_kde_plasma_virtual_desktop_management* /*management*/, const char* desktopId,
+      void* data,
+      org_kde_plasma_virtual_desktop_management* /*management*/,
+      const char* desktopId,
       std::uint32_t position
   ) {
     static_cast<KwinWorkspaceBackend*>(data)->onDesktopCreated(desktopId, position);
   }
 
   void managementDesktopRemoved(
-      void* data, org_kde_plasma_virtual_desktop_management* /*management*/, const char* desktopId
+      void* data,
+      org_kde_plasma_virtual_desktop_management* /*management*/,
+      const char* desktopId
   ) {
     static_cast<KwinWorkspaceBackend*>(data)->onDesktopRemoved(desktopId);
   }
@@ -28,7 +32,11 @@ namespace {
     static_cast<KwinWorkspaceBackend*>(data)->onManagementDone();
   }
 
-  void managementRows(void* data, org_kde_plasma_virtual_desktop_management* /*management*/, std::uint32_t rows) {
+  void managementRows(
+      void* data,
+      org_kde_plasma_virtual_desktop_management* /*management*/,
+      std::uint32_t rows
+  ) {
     static_cast<KwinWorkspaceBackend*>(data)->onManagementRows(rows);
   }
 
@@ -63,11 +71,16 @@ namespace {
     static_cast<KwinWorkspaceBackend*>(data)->onDesktopRemovedHandle(desktop);
   }
 
-  void desktopPosition(void* data, org_kde_plasma_virtual_desktop* desktop, std::uint32_t position) {
+  void
+  desktopPosition(void* data, org_kde_plasma_virtual_desktop* desktop, std::uint32_t position) {
     static_cast<KwinWorkspaceBackend*>(data)->onDesktopPositionChanged(desktop, position);
   }
 
-  void desktopOutputEntered(void* data, org_kde_plasma_virtual_desktop* desktop, const char* outputName) {
+  void desktopOutputEntered(
+      void* data,
+      org_kde_plasma_virtual_desktop* desktop,
+      const char* outputName
+  ) {
     static_cast<KwinWorkspaceBackend*>(data)->onDesktopOutputEntered(desktop, outputName);
   }
 
@@ -84,7 +97,9 @@ namespace {
 
 } // namespace
 
-void KwinWorkspaceBackend::bindKdeVirtualDesktop(org_kde_plasma_virtual_desktop_management* management) {
+void KwinWorkspaceBackend::bindKdeVirtualDesktop(
+    org_kde_plasma_virtual_desktop_management* management
+) {
   m_management = management;
   m_managementVersion = proxyVersion(management);
   org_kde_plasma_virtual_desktop_management_add_listener(management, &kManagementListener, this);
@@ -94,7 +109,9 @@ void KwinWorkspaceBackend::setOutputNameResolver(OutputNameResolver resolver) {
   m_outputNameResolver = std::move(resolver);
 }
 
-void KwinWorkspaceBackend::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void KwinWorkspaceBackend::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void KwinWorkspaceBackend::activate(const std::string& id) {
   const auto* desktop = findDesktopById(id);
@@ -113,7 +130,8 @@ void KwinWorkspaceBackend::activateForOutput(wl_output* output, const std::strin
   if (output != nullptr && m_outputNameResolver) {
     const std::string outputName = m_outputNameResolver(output);
     if (!outputName.empty()
-        && proxyVersion(desktop->handle) >= ORG_KDE_PLASMA_VIRTUAL_DESKTOP_REQUEST_ENTER_OUTPUT_SINCE_VERSION) {
+        && proxyVersion(desktop->handle)
+            >= ORG_KDE_PLASMA_VIRTUAL_DESKTOP_REQUEST_ENTER_OUTPUT_SINCE_VERSION) {
       org_kde_plasma_virtual_desktop_request_enter_output(desktop->handle, outputName.c_str());
       return;
     }
@@ -214,13 +232,19 @@ void KwinWorkspaceBackend::onManagementRows(std::uint32_t rows) {
   m_rows = rows;
 }
 
-void KwinWorkspaceBackend::onDesktopIdChanged(org_kde_plasma_virtual_desktop* desktop, const char* id) {
+void KwinWorkspaceBackend::onDesktopIdChanged(
+    org_kde_plasma_virtual_desktop* desktop,
+    const char* id
+) {
   if (auto* state = findDesktop(desktop); state != nullptr) {
     state->id = id != nullptr ? id : "";
   }
 }
 
-void KwinWorkspaceBackend::onDesktopNameChanged(org_kde_plasma_virtual_desktop* desktop, const char* name) {
+void KwinWorkspaceBackend::onDesktopNameChanged(
+    org_kde_plasma_virtual_desktop* desktop,
+    const char* name
+) {
   if (auto* state = findDesktop(desktop); state != nullptr) {
     state->name = name != nullptr ? name : "";
   }
@@ -240,13 +264,19 @@ void KwinWorkspaceBackend::onDesktopDeactivated(org_kde_plasma_virtual_desktop* 
   }
 }
 
-void KwinWorkspaceBackend::onDesktopPositionChanged(org_kde_plasma_virtual_desktop* desktop, std::uint32_t position) {
+void KwinWorkspaceBackend::onDesktopPositionChanged(
+    org_kde_plasma_virtual_desktop* desktop,
+    std::uint32_t position
+) {
   if (auto* state = findDesktop(desktop); state != nullptr) {
     state->position = position;
   }
 }
 
-void KwinWorkspaceBackend::onDesktopOutputEntered(org_kde_plasma_virtual_desktop* desktop, const char* outputName) {
+void KwinWorkspaceBackend::onDesktopOutputEntered(
+    org_kde_plasma_virtual_desktop* desktop,
+    const char* outputName
+) {
   if (outputName == nullptr || outputName[0] == '\0') {
     return;
   }
@@ -284,13 +314,19 @@ void KwinWorkspaceBackend::onDesktopRemovedHandle(org_kde_plasma_virtual_desktop
   notifyChanged();
 }
 
-void KwinWorkspaceBackend::requestDesktopHandle(const std::string& desktopId, std::uint32_t position) {
+void KwinWorkspaceBackend::requestDesktopHandle(
+    const std::string& desktopId,
+    std::uint32_t position
+) {
   if (findDesktopById(desktopId) != nullptr) {
     return;
   }
 
   org_kde_plasma_virtual_desktop* handle =
-      org_kde_plasma_virtual_desktop_management_get_virtual_desktop(m_management, desktopId.c_str());
+      org_kde_plasma_virtual_desktop_management_get_virtual_desktop(
+          m_management,
+          desktopId.c_str()
+      );
   if (handle == nullptr) {
     return;
   }
@@ -321,7 +357,8 @@ void KwinWorkspaceBackend::removeDesktopById(const std::string& desktopId) {
   }
 }
 
-KwinWorkspaceBackend::DesktopState* KwinWorkspaceBackend::findDesktop(org_kde_plasma_virtual_desktop* desktop) {
+KwinWorkspaceBackend::DesktopState*
+KwinWorkspaceBackend::findDesktop(org_kde_plasma_virtual_desktop* desktop) {
   const auto it = m_desktops.find(desktop);
   return it != m_desktops.end() ? &it->second : nullptr;
 }
@@ -342,7 +379,8 @@ KwinWorkspaceBackend::DesktopState* KwinWorkspaceBackend::findDesktopById(const 
   return nullptr;
 }
 
-const KwinWorkspaceBackend::DesktopState* KwinWorkspaceBackend::findDesktopById(const std::string& id) const {
+const KwinWorkspaceBackend::DesktopState*
+KwinWorkspaceBackend::findDesktopById(const std::string& id) const {
   for (const auto& [handle, desktop] : m_desktops) {
     (void)handle;
     if (desktop.id == id) {
@@ -352,10 +390,14 @@ const KwinWorkspaceBackend::DesktopState* KwinWorkspaceBackend::findDesktopById(
   return nullptr;
 }
 
-Workspace KwinWorkspaceBackend::toWorkspace(const DesktopState& desktop, const std::string& outputName) const {
+Workspace KwinWorkspaceBackend::toWorkspace(
+    const DesktopState& desktop,
+    const std::string& outputName
+) const {
   Workspace workspace;
   workspace.id = desktop.id;
-  workspace.name = desktop.name.empty() ? ("Desktop " + std::to_string(desktop.position + 1)) : desktop.name;
+  workspace.name =
+      desktop.name.empty() ? ("Desktop " + std::to_string(desktop.position + 1)) : desktop.name;
   workspace.index = desktop.position + 1;
 
   const auto columns = gridColumns();

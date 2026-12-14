@@ -11,8 +11,11 @@
 
 namespace {
 
-  void
-  managerToplevel(void* data, zwlr_foreign_toplevel_manager_v1* /*manager*/, zwlr_foreign_toplevel_handle_v1* handle) {
+  void managerToplevel(
+      void* data,
+      zwlr_foreign_toplevel_manager_v1* /*manager*/,
+      zwlr_foreign_toplevel_handle_v1* handle
+  ) {
     static_cast<WaylandToplevels*>(data)->onToplevelCreated(handle);
   }
 
@@ -52,7 +55,9 @@ namespace {
     static_cast<WaylandToplevels*>(data)->onHandleOutputLeave(handle, output);
   }
   void handleParent(
-      void* /*data*/, zwlr_foreign_toplevel_handle_v1* /*handle*/, zwlr_foreign_toplevel_handle_v1* /*parent*/
+      void* /*data*/,
+      zwlr_foreign_toplevel_handle_v1* /*handle*/,
+      zwlr_foreign_toplevel_handle_v1* /*parent*/
   ) {}
 
   const zwlr_foreign_toplevel_handle_v1_listener kHandleListener = {
@@ -83,7 +88,9 @@ void WaylandToplevels::bind(zwlr_foreign_toplevel_manager_v1* manager) {
   zwlr_foreign_toplevel_manager_v1_add_listener(m_manager, &kManagerListener, this);
 }
 
-void WaylandToplevels::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void WaylandToplevels::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void WaylandToplevels::cleanup() {
   for (auto& [handle, _] : m_handles) {
@@ -118,7 +125,9 @@ std::optional<ActiveToplevel> WaylandToplevels::current() const {
 }
 
 std::optional<ActiveToplevel> WaylandToplevels::matchByTitleAndAppId(
-    std::string_view title, std::string_view appId, wl_output* preferredOutput
+    std::string_view title,
+    std::string_view appId,
+    wl_output* preferredOutput
 ) const {
   std::optional<ActiveToplevel> best;
   std::uint64_t bestScore = 0;
@@ -318,7 +327,9 @@ std::vector<std::string> WaylandToplevels::allAppIds(wl_output* outputFilter) co
 }
 
 std::vector<ToplevelInfo> WaylandToplevels::windowsForApp(
-    const std::string& idLower, const std::string& wmClassLower, wl_output* outputFilter
+    const std::string& idLower,
+    const std::string& wmClassLower,
+    wl_output* outputFilter
 ) const {
   struct MatchedWindow {
     std::uint64_t order = 0;
@@ -353,8 +364,9 @@ std::vector<ToplevelInfo> WaylandToplevels::windowsForApp(
                   .order = state.order,
                   .handle = handle,
                   .outputAnnounced = state.sawOutputEnter,
-                  .minimizeState =
-                      state.ready ? std::optional(WindowMinimizeState{.minimized = state.minimized}) : std::nullopt,
+                  .minimizeState = state.ready
+                      ? std::optional(WindowMinimizeState{.minimized = state.minimized})
+                      : std::nullopt,
               },
           }
       );
@@ -392,8 +404,9 @@ std::vector<ToplevelInfo> WaylandToplevels::windowsWithoutAppId(wl_output* outpu
                 .order = state.order,
                 .handle = handle,
                 .outputAnnounced = state.sawOutputEnter,
-                .minimizeState =
-                    state.ready ? std::optional(WindowMinimizeState{.minimized = state.minimized}) : std::nullopt,
+                .minimizeState = state.ready
+                    ? std::optional(WindowMinimizeState{.minimized = state.minimized})
+                    : std::nullopt,
             },
         }
     );
@@ -442,7 +455,10 @@ void WaylandToplevels::closeHandle(zwlr_foreign_toplevel_handle_v1* handle) {
   zwlr_foreign_toplevel_handle_v1_close(handle);
 }
 
-void WaylandToplevels::onHandleOutputEnter(zwlr_foreign_toplevel_handle_v1* handle, wl_output* output) {
+void WaylandToplevels::onHandleOutputEnter(
+    zwlr_foreign_toplevel_handle_v1* handle,
+    wl_output* output
+) {
   auto it = m_handles.find(handle);
   if (it != m_handles.end()) {
     it->second.sawOutputEnter = true;
@@ -457,7 +473,10 @@ void WaylandToplevels::onHandleOutputEnter(zwlr_foreign_toplevel_handle_v1* hand
   }
 }
 
-void WaylandToplevels::onHandleOutputLeave(zwlr_foreign_toplevel_handle_v1* handle, wl_output* output) {
+void WaylandToplevels::onHandleOutputLeave(
+    zwlr_foreign_toplevel_handle_v1* handle,
+    wl_output* output
+) {
   auto it = m_handles.find(handle);
   if (it != m_handles.end()) {
     const auto pos = std::ranges::find(it->second.activeOutputs, output);
@@ -465,7 +484,8 @@ void WaylandToplevels::onHandleOutputLeave(zwlr_foreign_toplevel_handle_v1* hand
       it->second.activeOutputs.erase(pos);
     }
     if (it->second.output == output) {
-      it->second.output = it->second.activeOutputs.empty() ? nullptr : it->second.activeOutputs.back();
+      it->second.output =
+          it->second.activeOutputs.empty() ? nullptr : it->second.activeOutputs.back();
       it->second.dirty = true;
       it->second.generation = ++m_generation;
     }

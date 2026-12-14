@@ -76,17 +76,29 @@ namespace shell::dock {
   std::string_view dockLauncherIconGlyph(const DockConfig& cfg);
   [[nodiscard]] std::unique_ptr<Flex> makeDockItemRow(const DockConfig& cfg, bool vertical);
   void rebuildItems(
-      DockInstance& instance, DockItemSceneDependencies deps, const DockSnapshot& snapshot,
+      DockInstance& instance,
+      DockItemSceneDependencies deps,
+      const DockSnapshot& snapshot,
       const DockItemCallbacks& callbacks
   );
-  void updateVisuals(DockInstance& instance, DockItemSceneDependencies deps, const DockSnapshot& snapshot);
+  void updateVisuals(
+      DockInstance& instance,
+      DockItemSceneDependencies deps,
+      const DockSnapshot& snapshot
+  );
   bool updateHoverZoom(DockInstance& instance, const DockSnapshot& snapshot, float deltaMs);
-  bool syncHoverPointerFromScene(DockInstance& instance, const DockConfig& cfg, float sceneX, float sceneY);
+  bool syncHoverPointerFromScene(
+      DockInstance& instance,
+      const DockConfig& cfg,
+      float sceneX,
+      float sceneY
+  );
   void clearHoverZoom(DockInstance& instance, const DockSnapshot& snapshot);
   void syncDockItemRestPositions(DockInstance& instance, const DockConfig& cfg);
   void applyDragVisuals(DockInstance& instance, const DockConfig& cfg);
   void clearDragVisuals(DockInstance& instance, const DockConfig& cfg);
   void dismissDockTooltip();
-  std::size_t computeDragTargetIndex(const DockInstance& instance, const DockConfig& cfg, float mainPos);
+  std::size_t
+  computeDragTargetIndex(const DockInstance& instance, const DockConfig& cfg, float mainPos);
 
 } // namespace shell::dock

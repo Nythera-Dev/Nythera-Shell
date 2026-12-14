@@ -24,7 +24,8 @@ namespace {
       dataDirs.emplace_back(std::string(home) + "/.local/share");
     }
     const char* env = std::getenv("XDG_DATA_DIRS");
-    const std::string dirs = (env != nullptr && env[0] != '\0') ? env : "/usr/local/share:/usr/share";
+    const std::string dirs =
+        (env != nullptr && env[0] != '\0') ? env : "/usr/local/share:/usr/share";
     for (const auto part : std::views::split(dirs, ':')) {
       if (std::string dir(part.begin(), part.end()); !dir.empty()) {
         dataDirs.push_back(std::move(dir));
@@ -66,7 +67,9 @@ namespace {
   }
 
   bool coveredByRoot(const PathForms& probe, const PathForms& root) {
-    if (!probe.canonical.empty() && !root.canonical.empty() && isAtOrUnder(probe.canonical, root.canonical)) {
+    if (!probe.canonical.empty()
+        && !root.canonical.empty()
+        && isAtOrUnder(probe.canonical, root.canonical)) {
       return true;
     }
     if (isAtOrUnder(probe.lexical, root.lexical)) {
@@ -99,18 +102,26 @@ tray::ThemePathIndex tray::buildThemePathIndex(const fs::path& root) {
     return index;
   }
   if (isSystemIconRoot(root)) {
-    kLog.debug("ignoring tray icon theme path '{}': it is at or below a system icon root", root.string());
+    kLog.debug(
+        "ignoring tray icon theme path '{}': it is at or below a system icon root",
+        root.string()
+    );
     return index;
   }
 
   std::size_t scanned = 0;
-  for (fs::recursive_directory_iterator it(root, fs::directory_options::skip_permission_denied, ec), end;
-       !ec && it != end; it.increment(ec)) {
+  for (fs::recursive_directory_iterator it(root, fs::directory_options::skip_permission_denied, ec),
+       end;
+       !ec && it != end;
+       it.increment(ec)) {
     if (ec) {
       continue;
     }
     if (++scanned > kThemePathMaxEntries) {
-      kLog.warn("tray icon theme path '{}' is too large to index; stopping the scan", root.string());
+      kLog.warn(
+          "tray icon theme path '{}' is too large to index; stopping the scan",
+          root.string()
+      );
       break;
     }
 
@@ -158,7 +169,8 @@ tray::ThemePathIconStore::~ThemePathIconStore() {
   }
 }
 
-std::string tray::ThemePathIconStore::resolve(std::string_view themePath, std::string_view iconName) {
+std::string
+tray::ThemePathIconStore::resolve(std::string_view themePath, std::string_view iconName) {
   if (themePath.empty() || iconName.empty()) {
     return {};
   }

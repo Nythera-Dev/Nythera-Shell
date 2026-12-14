@@ -64,7 +64,8 @@ std::vector<SessionPanelActionConfig> SessionPanel::effectiveActions() const {
       kLog.warn("session panel: skipping unknown action \"{}\"", row.action);
       continue;
     }
-    if (row.action == "command" && (!row.command.has_value() || StringUtils::trim(*row.command).empty())) {
+    if (row.action == "command"
+        && (!row.command.has_value() || StringUtils::trim(*row.command).empty())) {
       kLog.warn("session panel: skipping \"command\" entry with no command");
       continue;
     }
@@ -79,7 +80,8 @@ std::vector<SessionPanelActionConfig> SessionPanel::effectiveActions() const {
 }
 
 PanelPlacement SessionPanel::panelPlacement() const noexcept {
-  return m_config != nullptr ? m_config->config().shell.panel.sessionPlacement : PanelPlacement::Attached;
+  return m_config != nullptr ? m_config->config().shell.panel.sessionPlacement
+                             : PanelPlacement::Attached;
 }
 
 float SessionPanel::preferredWidth() const {
@@ -107,12 +109,15 @@ std::size_t SessionPanel::entryCountForLayout() const {
   return effectiveActions().size();
 }
 
-bool SessionPanel::gridEnabled() const { return m_config != nullptr && m_config->config().shell.session.grid; }
+bool SessionPanel::gridEnabled() const {
+  return m_config != nullptr && m_config->config().shell.session.grid;
+}
 
 std::size_t SessionPanel::visibleColumnCount() const {
   const std::size_t n = std::max<std::size_t>(1, entryCountForLayout());
   if (gridEnabled()) {
-    const auto columns = static_cast<std::size_t>(std::max(1, m_config->config().shell.session.gridColumns));
+    const auto columns =
+        static_cast<std::size_t>(std::max(1, m_config->config().shell.session.gridColumns));
     return std::min(columns, n);
   }
   if (n <= kMaxColumns) {
@@ -173,11 +178,17 @@ void SessionPanel::create() {
   updateSelectionVisuals();
 }
 
-Button* SessionPanel::createActionButton(const SessionPanelActionConfig& cfg, std::size_t index, float scale) {
-  const std::string labelText =
-      cfg.label.has_value() && !cfg.label->empty() ? *cfg.label : i18n::tr(session_action::labelKey(cfg.action));
-  const std::string glyph =
-      cfg.glyph.has_value() && !cfg.glyph->empty() ? *cfg.glyph : session_action::defaultGlyph(cfg.action);
+Button* SessionPanel::createActionButton(
+    const SessionPanelActionConfig& cfg,
+    std::size_t index,
+    float scale
+) {
+  const std::string labelText = cfg.label.has_value() && !cfg.label->empty()
+      ? *cfg.label
+      : i18n::tr(session_action::labelKey(cfg.action));
+  const std::string glyph = cfg.glyph.has_value() && !cfg.glyph->empty()
+      ? *cfg.glyph
+      : session_action::defaultGlyph(cfg.action);
   const std::optional<std::string> badge = index < m_entryShortcutBadges.size()
           && m_entryShortcutBadges[index].has_value()
           && m_config->config().shell.session.showShortcuts
@@ -214,7 +225,11 @@ Button* SessionPanel::createActionButton(const SessionPanelActionConfig& cfg, st
   return button.release();
 }
 
-void SessionPanel::attachCountdownOverlay(Button& button, ActionCountdownOverlay& overlay, float scale) {
+void SessionPanel::attachCountdownOverlay(
+    Button& button,
+    ActionCountdownOverlay& overlay,
+    float scale
+) {
   const float ringSize = 64.0F * scale;
 
   auto overlayRoot = ui::column({
@@ -389,9 +404,12 @@ void SessionPanel::updateCountdownVisuals() {
     return;
   }
 
-  const int seconds = std::max(1, static_cast<int>(std::ceil(m_pendingCountdown->remainingMs / 1000.0)));
+  const int seconds =
+      std::max(1, static_cast<int>(std::ceil(m_pendingCountdown->remainingMs / 1000.0)));
   const float progress = m_pendingCountdown->totalMs > 0.0
-      ? static_cast<float>(std::clamp(m_pendingCountdown->remainingMs / m_pendingCountdown->totalMs, 0.0, 1.0))
+      ? static_cast<float>(
+            std::clamp(m_pendingCountdown->remainingMs / m_pendingCountdown->totalMs, 0.0, 1.0)
+        )
       : 0.0F;
 
   ActionCountdownOverlay& overlay = m_countdownOverlays[pendingIndex];
@@ -461,7 +479,11 @@ void SessionPanel::onFrameTick(float deltaMs, Renderer& /*renderer*/) {
 }
 
 bool SessionPanel::handleGlobalKey(
-    std::uint32_t sym, std::uint32_t modifiers, bool pressed, bool preedit, bool /*repeat*/
+    std::uint32_t sym,
+    std::uint32_t modifiers,
+    bool pressed,
+    bool preedit,
+    bool /*repeat*/
 ) {
   if (!pressed || preedit) {
     return false;
@@ -481,7 +503,8 @@ bool SessionPanel::handleGlobalKey(
 
   for (std::size_t i = 0; i < m_visibleEntries.size(); ++i) {
     const auto& entryConfig = m_visibleEntries[i];
-    if (entryConfig.shortcut.has_value() && keyChordMatches(*entryConfig.shortcut, sym, modifiers)) {
+    if (entryConfig.shortcut.has_value()
+        && keyChordMatches(*entryConfig.shortcut, sym, modifiers)) {
       armEntry(i);
       return true;
     }
@@ -490,7 +513,8 @@ bool SessionPanel::handleGlobalKey(
   const std::size_t lastIndex = m_visibleButtons.size() - 1;
 
   const auto cancelCountdownOnSelectionChange = [this](std::optional<std::size_t> nextIndex) {
-    if (m_pendingCountdown.has_value() && (!nextIndex.has_value() || *nextIndex != m_pendingCountdown->index)) {
+    if (m_pendingCountdown.has_value()
+        && (!nextIndex.has_value() || *nextIndex != m_pendingCountdown->index)) {
       cancelCountdown();
     }
   };

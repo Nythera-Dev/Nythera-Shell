@@ -28,7 +28,13 @@ struct ScreencopyCapturePending {
 
 namespace {
 
-  void destroyShmBuffer(wl_shm_pool*& pool, wl_buffer*& buffer, void*& data, std::size_t& size, int& fd) {
+  void destroyShmBuffer(
+      wl_shm_pool*& pool,
+      wl_buffer*& buffer,
+      void*& data,
+      std::size_t& size,
+      int& fd
+  ) {
     if (buffer != nullptr) {
       wl_buffer_destroy(buffer);
       buffer = nullptr;
@@ -154,7 +160,12 @@ namespace {
   }
 
   [[nodiscard]] bool convertToRgba(
-      const std::uint8_t* src, int width, int height, int stride, std::uint32_t format, std::vector<std::uint8_t>& out
+      const std::uint8_t* src,
+      int width,
+      int height,
+      int stride,
+      std::uint32_t format,
+      std::vector<std::uint8_t>& out
   ) {
     const int bytesPerPixel = bytesPerPixelFromStride(width, stride);
     if (bytesPerPixel == 0) {
@@ -207,7 +218,13 @@ namespace {
         if (pending == nullptr) {
           return;
         }
-        destroyShmBuffer(pending->pool, pending->buffer, pending->mapped, pending->mappedSize, pending->fd);
+        destroyShmBuffer(
+            pending->pool,
+            pending->buffer,
+            pending->mapped,
+            pending->mappedSize,
+            pending->fd
+        );
       },
   };
 
@@ -215,7 +232,10 @@ namespace {
     if (pending == nullptr || pending->owner == nullptr || pending->frame == nullptr) {
       return;
     }
-    if (!pending->bufferDone || pending->width <= 0 || pending->height <= 0 || pending->stride <= 0) {
+    if (!pending->bufferDone
+        || pending->width <= 0
+        || pending->height <= 0
+        || pending->stride <= 0) {
       return;
     }
 
@@ -241,7 +261,12 @@ namespace {
 
     pending->pool = wl_shm_create_pool(shm, pending->fd, static_cast<int32_t>(bufferSize));
     pending->buffer = wl_shm_pool_create_buffer(
-        pending->pool, 0, pending->width, pending->height, pending->stride, pending->shmFormat
+        pending->pool,
+        0,
+        pending->width,
+        pending->height,
+        pending->stride,
+        pending->shmFormat
     );
     wl_buffer_add_listener(pending->buffer, &kBufferListener, pending);
     zwlr_screencopy_frame_v1_copy(pending->frame, pending->buffer);
@@ -250,8 +275,12 @@ namespace {
 
   const zwlr_screencopy_frame_v1_listener kFrameListener = {
       .buffer =
-          [](void* data, zwlr_screencopy_frame_v1* /*frame*/, std::uint32_t format, std::uint32_t width,
-             std::uint32_t height, std::uint32_t stride) {
+          [](void* data,
+             zwlr_screencopy_frame_v1* /*frame*/,
+             std::uint32_t format,
+             std::uint32_t width,
+             std::uint32_t height,
+             std::uint32_t stride) {
             auto* pending = static_cast<ScreencopyCapturePending*>(data);
             if (pending == nullptr) {
               return;
@@ -270,7 +299,10 @@ namespace {
             pending->yInvert = (flags & ZWLR_SCREENCOPY_FRAME_V1_FLAGS_Y_INVERT) != 0;
           },
       .ready =
-          [](void* data, zwlr_screencopy_frame_v1* frame, std::uint32_t /*tvSecHi*/, std::uint32_t /*tvSecLo*/,
+          [](void* data,
+             zwlr_screencopy_frame_v1* frame,
+             std::uint32_t /*tvSecHi*/,
+             std::uint32_t /*tvSecLo*/,
              std::uint32_t /*tvNsec*/) {
             auto* pending = static_cast<ScreencopyCapturePending*>(data);
             if (pending == nullptr || pending->owner == nullptr) {
@@ -283,12 +315,22 @@ namespace {
             image.height = pending->height;
             image.yInvert = pending->yInvert;
             if (!convertToRgba(
-                    static_cast<const std::uint8_t*>(pending->mapped), pending->width, pending->height, pending->stride,
-                    pending->shmFormat, image.rgba
+                    static_cast<const std::uint8_t*>(pending->mapped),
+                    pending->width,
+                    pending->height,
+                    pending->stride,
+                    pending->shmFormat,
+                    image.rgba
                 )) {
               zwlr_screencopy_frame_v1_destroy(frame);
               pending->frame = nullptr;
-              destroyShmBuffer(pending->pool, pending->buffer, pending->mapped, pending->mappedSize, pending->fd);
+              destroyShmBuffer(
+                  pending->pool,
+                  pending->buffer,
+                  pending->mapped,
+                  pending->mappedSize,
+                  pending->fd
+              );
               pending->owner->fail(
                   "unsupported screencopy buffer layout (format=0x"
                   + std::to_string(pending->shmFormat)
@@ -303,7 +345,13 @@ namespace {
 
             zwlr_screencopy_frame_v1_destroy(frame);
             pending->frame = nullptr;
-            destroyShmBuffer(pending->pool, pending->buffer, pending->mapped, pending->mappedSize, pending->fd);
+            destroyShmBuffer(
+                pending->pool,
+                pending->buffer,
+                pending->mapped,
+                pending->mappedSize,
+                pending->fd
+            );
             pending->owner->finish(std::move(image));
           },
       .failed =
@@ -318,11 +366,18 @@ namespace {
             }
           },
       // copy_with_damage only; SHM path uses copy().
-      .damage = [](void* /*data*/, zwlr_screencopy_frame_v1* /*frame*/, std::uint32_t /*x*/, std::uint32_t /*y*/,
-                   std::uint32_t /*width*/, std::uint32_t /*height*/) {},
+      .damage = [](void* /*data*/,
+                   zwlr_screencopy_frame_v1* /*frame*/,
+                   std::uint32_t /*x*/,
+                   std::uint32_t /*y*/,
+                   std::uint32_t /*width*/,
+                   std::uint32_t /*height*/) {},
       // Advertised on v3; we capture via wl_shm only.
-      .linux_dmabuf = [](void* /*data*/, zwlr_screencopy_frame_v1* /*frame*/, std::uint32_t /*format*/,
-                         std::uint32_t /*width*/, std::uint32_t /*height*/) {},
+      .linux_dmabuf = [](void* /*data*/,
+                         zwlr_screencopy_frame_v1* /*frame*/,
+                         std::uint32_t /*format*/,
+                         std::uint32_t /*width*/,
+                         std::uint32_t /*height*/) {},
       .buffer_done =
           [](void* data, zwlr_screencopy_frame_v1* /*frame*/) {
             auto* pending = static_cast<ScreencopyCapturePending*>(data);
@@ -346,7 +401,10 @@ bool ScreencopyCapture::available() const noexcept {
 }
 
 void ScreencopyCapture::capture(
-    wl_output* output, std::optional<LogicalRect> region, bool overlayCursor, CompletionCallback onComplete
+    wl_output* output,
+    std::optional<LogicalRect> region,
+    bool overlayCursor,
+    CompletionCallback onComplete
 ) {
   if (m_busy) {
     if (onComplete) {
@@ -378,10 +436,17 @@ void ScreencopyCapture::capture(
 
   if (region.has_value() && region->width > 0 && region->height > 0) {
     m_pending->frame = zwlr_screencopy_manager_v1_capture_output_region(
-        manager, overlayCursor ? 1 : 0, output, region->x, region->y, region->width, region->height
+        manager,
+        overlayCursor ? 1 : 0,
+        output,
+        region->x,
+        region->y,
+        region->width,
+        region->height
     );
   } else {
-    m_pending->frame = zwlr_screencopy_manager_v1_capture_output(manager, overlayCursor ? 1 : 0, output);
+    m_pending->frame =
+        zwlr_screencopy_manager_v1_capture_output(manager, overlayCursor ? 1 : 0, output);
   }
   if (m_pending->frame == nullptr) {
     fail("failed to create screencopy frame");
@@ -424,6 +489,12 @@ void ScreencopyCapture::destroyPending() {
     zwlr_screencopy_frame_v1_destroy(m_pending->frame);
     m_pending->frame = nullptr;
   }
-  destroyShmBuffer(m_pending->pool, m_pending->buffer, m_pending->mapped, m_pending->mappedSize, m_pending->fd);
+  destroyShmBuffer(
+      m_pending->pool,
+      m_pending->buffer,
+      m_pending->mapped,
+      m_pending->mappedSize,
+      m_pending->fd
+  );
   m_pending.reset();
 }

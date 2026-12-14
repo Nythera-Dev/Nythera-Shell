@@ -34,7 +34,10 @@ namespace nythera::theme {
     }
 
     bool parseColorSchemeSetArgs(
-        std::string_view args, PaletteSource& sourceOut, std::string& valueOut, std::string& errorOut
+        std::string_view args,
+        PaletteSource& sourceOut,
+        std::string& valueOut,
+        std::string& errorOut
     ) {
       const auto tokens = StringUtils::splitWhitespace(args);
       if (tokens.size() < 2) {
@@ -43,7 +46,8 @@ namespace nythera::theme {
       }
       const auto source = enumFromKey(kPaletteSources, tokens.front());
       if (!source) {
-        errorOut = "error: unknown palette source (expected builtin, wallpaper, community, or custom)\n";
+        errorOut =
+            "error: unknown palette source (expected builtin, wallpaper, community, or custom)\n";
         return false;
       }
       std::string value;
@@ -76,7 +80,9 @@ namespace nythera::theme {
           out.push_back('\n');
           return out;
         },
-        IpcService::HandlerOptions{.actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden}
+        IpcService::HandlerOptions{
+            .actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden
+        }
     );
     ipc.bind(nythera::cli::msg::themeModeSet, [this](const std::string& args) -> std::string {
       const std::string token = StringUtils::trim(args);
@@ -89,8 +95,12 @@ namespace nythera::theme {
     });
     ipc.bind(
         nythera::cli::msg::colorSchemeGet,
-        [this](const std::string&) -> std::string { return formatColorSchemeLine(m_config.config().theme); },
-        IpcService::HandlerOptions{.actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden}
+        [this](const std::string&) -> std::string {
+          return formatColorSchemeLine(m_config.config().theme);
+        },
+        IpcService::HandlerOptions{
+            .actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden
+        }
     );
     ipc.bind(nythera::cli::msg::colorSchemeSet, [this](const std::string& args) -> std::string {
       PaletteSource source = PaletteSource::Builtin;

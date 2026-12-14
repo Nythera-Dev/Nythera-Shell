@@ -106,7 +106,9 @@ namespace {
   bool needsCpuTemp(SysmonStat stat) { return stat == SysmonStat::CpuTemp; }
   bool needsGpuTemp(SysmonStat stat) { return stat == SysmonStat::GpuTemp; }
   bool needsGpuUsage(SysmonStat stat) { return stat == SysmonStat::GpuUsage; }
-  bool needsGpuVram(SysmonStat stat) { return stat == SysmonStat::GpuVram || stat == SysmonStat::GpuVramUsed; }
+  bool needsGpuVram(SysmonStat stat) {
+    return stat == SysmonStat::GpuVram || stat == SysmonStat::GpuVramUsed;
+  }
 
   bool isDiskStat(SysmonStat stat) {
     return stat == SysmonStat::DiskUsedPct
@@ -116,10 +118,22 @@ namespace {
   }
 
   constexpr std::array<SysmonStat, 16> kTooltipStats{
-      SysmonStat::CpuUsage,    SysmonStat::CpuTemp,  SysmonStat::CpuFreq,     SysmonStat::GpuTemp,
-      SysmonStat::GpuUsage,    SysmonStat::GpuVram,  SysmonStat::GpuVramUsed, SysmonStat::RamUsed,
-      SysmonStat::RamPct,      SysmonStat::SwapPct,  SysmonStat::DiskUsedPct, SysmonStat::DiskUsed,
-      SysmonStat::DiskFreePct, SysmonStat::DiskFree, SysmonStat::NetRx,       SysmonStat::NetTx,
+      SysmonStat::CpuUsage,
+      SysmonStat::CpuTemp,
+      SysmonStat::CpuFreq,
+      SysmonStat::GpuTemp,
+      SysmonStat::GpuUsage,
+      SysmonStat::GpuVram,
+      SysmonStat::GpuVramUsed,
+      SysmonStat::RamUsed,
+      SysmonStat::RamPct,
+      SysmonStat::SwapPct,
+      SysmonStat::DiskUsedPct,
+      SysmonStat::DiskUsed,
+      SysmonStat::DiskFreePct,
+      SysmonStat::DiskFree,
+      SysmonStat::NetRx,
+      SysmonStat::NetTx,
   };
 
   double netRxFromStats(const SystemStats& stats, std::string_view interfaceName) {
@@ -182,20 +196,35 @@ namespace {
 
 } // namespace
 
-SysmonWidget::SysmonWidget(SystemMonitorService* monitor, ConfigService& configService, Options options)
-    : m_monitor(monitor), m_stat(options.stat), m_visualization(options.visualization),
-      m_showCpuCores(options.showCpuCores), m_highlightColor(options.highlightColor), m_configService(configService),
-      m_showGlyph(options.showGlyph), m_showValue(options.showValue),
+SysmonWidget::SysmonWidget(
+    SystemMonitorService* monitor,
+    ConfigService& configService,
+    Options options
+)
+    : m_monitor(monitor),
+      m_stat(options.stat),
+      m_visualization(options.visualization),
+      m_showCpuCores(options.showCpuCores),
+      m_highlightColor(options.highlightColor),
+      m_configService(configService),
+      m_showGlyph(options.showGlyph),
+      m_showValue(options.showValue),
       m_labelMinWidth(static_cast<float>(options.labelMinWidth)),
       m_diskPath(FileUtils::expandUserPath(options.diskPath).string()),
-      m_networkInterface(std::move(options.networkInterface)), m_networkSpeedUnit(options.networkSpeedUnit),
+      m_networkInterface(std::move(options.networkInterface)),
+      m_networkSpeedUnit(options.networkSpeedUnit),
       m_networkSpeedLabelStyle(
-          options.networkSpeedCompact ? FormatUnits::ByteRateLabelStyle::Compact : FormatUnits::ByteRateLabelStyle::Full
+          options.networkSpeedCompact ? FormatUnits::ByteRateLabelStyle::Compact
+                                      : FormatUnits::ByteRateLabelStyle::Full
       ),
-      m_networkSpeedDecimalPlaces(options.networkSpeedDecimalPlaces), m_glyphOverride(std::move(options.glyph)),
+      m_networkSpeedDecimalPlaces(options.networkSpeedDecimalPlaces),
+      m_glyphOverride(std::move(options.glyph)),
       m_customLabelText(std::move(options.customLabel)),
-      m_customImage(widget_custom_image::fromConfig(options.customImage, options.customImageColorize)),
-      m_showUnits(options.showUnits), m_glyphPosition(options.glyphPosition) {
+      m_customImage(
+          widget_custom_image::fromConfig(options.customImage, options.customImageColorize)
+      ),
+      m_showUnits(options.showUnits),
+      m_glyphPosition(options.glyphPosition) {
   setPeek(options.peek, options.peekDelayMs);
   if (m_monitor != nullptr) {
     if (needsCpuTemp(m_stat)) {
@@ -318,12 +347,13 @@ void SysmonWidget::create() {
         .fontSize = Style::fontSizeBody * fontScale(),
         .fontWeight = labelFontWeight(),
         .fontFamily = labelFontFamily(),
-        .minWidth =
-            m_labelMinWidth > 0.0F ? std::optional<float>{m_labelMinWidth * m_contentScale} : std::optional<float>{},
+        .minWidth = m_labelMinWidth > 0.0F ? std::optional<float>{m_labelMinWidth * m_contentScale}
+                                           : std::optional<float>{},
     });
   }
 
-  m_containerRow = static_cast<Flex*>(container->addChild(ui::row({.gap = Style::spaceXs * m_contentScale})));
+  m_containerRow =
+      static_cast<Flex*>(container->addChild(ui::row({.gap = Style::spaceXs * m_contentScale})));
   if (m_glyphPosition == GlyphPosition::Before) {
     if (identityNode != nullptr) {
       m_containerRow->addChild(std::move(identityNode));
@@ -364,7 +394,9 @@ void SysmonWidget::syncVisualPalette() {
     m_chartBg->setStyleRadius(Style::radiusSm);
   }
   if (m_graph != nullptr) {
-    m_graph->setColor(currentValueColor(widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface))));
+    m_graph->setColor(
+        currentValueColor(widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface)))
+    );
   }
   if (m_gauge != nullptr) {
     const ColorSpec base = widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface));
@@ -385,8 +417,10 @@ void SysmonWidget::syncVisualPalette() {
 }
 
 void SysmonWidget::syncValueColor() {
-  const Color valueColor = currentValueColor(widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface)));
-  const Color iconColor = m_widgetIconColor.has_value() ? resolveColorSpec(m_widgetIconColor.value()) : valueColor;
+  const Color valueColor =
+      currentValueColor(widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface)));
+  const Color iconColor =
+      m_widgetIconColor.has_value() ? resolveColorSpec(m_widgetIconColor.value()) : valueColor;
   if (m_glyph != nullptr) {
     m_glyph->setColor(iconColor);
   }
@@ -412,22 +446,33 @@ Color SysmonWidget::currentValueColor(ColorSpec baseColor, std::optional<double>
   const Color highlight = resolveColorSpec(m_highlightColor);
   const auto [activityThreshold, criticalThreshold] = currentThresholds();
   const double gradientValue = value ? *value : currentGradientValue();
-  const auto factor = static_cast<float>(gradientFactor(gradientValue, activityThreshold, criticalThreshold));
+  const auto factor =
+      static_cast<float>(gradientFactor(gradientValue, activityThreshold, criticalThreshold));
   return lerpHsvChromaWeighted(base, highlight, factor);
 }
 
 void SysmonWidget::syncIdentity(Renderer& renderer) {
-  const Color valueColor = currentValueColor(widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface)));
-  const Color iconColor = m_widgetIconColor.has_value() ? resolveColorSpec(m_widgetIconColor.value()) : valueColor;
+  const Color valueColor =
+      currentValueColor(widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface)));
+  const Color iconColor =
+      m_widgetIconColor.has_value() ? resolveColorSpec(m_widgetIconColor.value()) : valueColor;
   if (m_image != nullptr) {
-    widget_custom_image::sync(*m_image, renderer, m_customImage, m_contentScale, fixedColorSpec(iconColor));
+    widget_custom_image::sync(
+        *m_image,
+        renderer,
+        m_customImage,
+        m_contentScale,
+        fixedColorSpec(iconColor)
+    );
   }
   if (m_glyph != nullptr) {
     m_glyph->setGlyphSize(Style::baseGlyphSize * m_contentScale);
     m_glyph->measure(renderer);
   }
   if (m_customLabel != nullptr) {
-    m_customLabel->setFontSize((m_isVerticalBar ? Style::fontSizeCaption : Style::fontSizeBody) * fontScale());
+    m_customLabel->setFontSize(
+        (m_isVerticalBar ? Style::fontSizeCaption : Style::fontSizeBody) * fontScale()
+    );
     m_customLabel->measure(renderer);
   }
 }
@@ -555,8 +600,12 @@ double SysmonWidget::currentGradientValue() {
     return stats.gpuUsagePercent.value_or(0.0);
   case SysmonStat::GpuVram:
   case SysmonStat::GpuVramUsed:
-    if (stats.gpuVramUsedBytes.has_value() && stats.gpuVramTotalBytes.has_value() && *stats.gpuVramTotalBytes > 0) {
-      return 100.0 * static_cast<double>(*stats.gpuVramUsedBytes) / static_cast<double>(*stats.gpuVramTotalBytes);
+    if (stats.gpuVramUsedBytes.has_value()
+        && stats.gpuVramTotalBytes.has_value()
+        && *stats.gpuVramTotalBytes > 0) {
+      return 100.0
+          * static_cast<double>(*stats.gpuVramUsedBytes)
+          / static_cast<double>(*stats.gpuVramTotalBytes);
     }
     return 0.0;
   case SysmonStat::RamUsed:
@@ -602,13 +651,16 @@ void SysmonWidget::syncGaugeProgress(double normalized) {
   }
 
   const float fillAxis = m_isVerticalBar ? m_gauge->width() : m_gauge->height();
-  const float progress = (fillAxis > 0.0F && normalized * fillAxis < 1.0F) ? 0.0F : static_cast<float>(normalized);
+  const float progress =
+      (fillAxis > 0.0F && normalized * fillAxis < 1.0F) ? 0.0F : static_cast<float>(normalized);
   m_gauge->setProgress(progress);
   requestRedraw();
 }
 
 bool SysmonWidget::splitCoresActive() const {
-  return m_showCpuCores && m_stat == SysmonStat::CpuUsage && m_visualization == SysmonVisualization::Gauge;
+  return m_showCpuCores
+      && m_stat == SysmonStat::CpuUsage
+      && m_visualization == SysmonVisualization::Gauge;
 }
 
 void SysmonWidget::syncCoreGauge() {
@@ -650,11 +702,14 @@ void SysmonWidget::rebuildCoreGauge(std::size_t coreCount) {
     m_coreGaugeRow->removeChild(m_coreGaugeRow->children().front().get());
   }
 
-  const ColorSpec track = gaugeTrackColor(widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface)));
+  const ColorSpec track =
+      gaugeTrackColor(widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface)));
   m_coreGauges.reserve(coreCount);
   for (std::size_t i = 0; i < coreCount; ++i) {
     m_coreGauges.push_back(
-        static_cast<ProgressBar*>(m_coreGaugeRow->addChild(ui::progressBar({.track = track, .progress = 0.0F})))
+        static_cast<ProgressBar*>(
+            m_coreGaugeRow->addChild(ui::progressBar({.track = track, .progress = 0.0F}))
+        )
     );
   }
 }
@@ -682,13 +737,16 @@ void SysmonWidget::doLayout(Renderer& renderer, float containerWidth, float cont
   const float baseSize = Style::fontSizeBody * m_contentScale;
 
   if (m_label != nullptr) {
-    // TextAlign is logical (End is the left edge in RTL); keep values physically right-aligned in both directions.
+    // TextAlign is logical (End is the left edge in RTL); keep values physically right-aligned in
+    // both directions.
     const TextAlign rightAlign = Style::rtl() ? TextAlign::Start : TextAlign::End;
     m_label->setTextAlign(isVerticalBar ? TextAlign::Center : rightAlign);
     if (orientationChanged || m_lastRawValue.empty()) {
       syncLabelText(m_lastRawValue.empty() ? formatValue() : m_lastRawValue);
     }
-    m_label->setFontSize((isVerticalBar ? Style::fontSizeCaption : Style::fontSizeBody) * fontScale());
+    m_label->setFontSize(
+        (isVerticalBar ? Style::fontSizeCaption : Style::fontSizeBody) * fontScale()
+    );
     m_label->measure(renderer);
   }
   const float labelW = m_label != nullptr ? m_label->width() : 0.0F;
@@ -701,7 +759,9 @@ void SysmonWidget::doLayout(Renderer& renderer, float containerWidth, float cont
   if (m_visualization == SysmonVisualization::Gauge && m_coreGaugeRow != nullptr) {
     const float coreThickness = std::max(2.0F, roundf(baseSize * 0.2F));
     const float coreGap = kCoreGaugeGap * m_contentScale;
-    m_coreGaugeRow->setDirection(isVerticalBar ? FlexDirection::Vertical : FlexDirection::Horizontal);
+    m_coreGaugeRow->setDirection(
+        isVerticalBar ? FlexDirection::Vertical : FlexDirection::Horizontal
+    );
     if (!m_coreGauges.empty()) {
       const auto coreCount = static_cast<float>(m_coreGauges.size());
       const float coresExtent = coreCount * coreThickness + (coreCount - 1.0F) * coreGap;
@@ -713,7 +773,9 @@ void SysmonWidget::doLayout(Renderer& renderer, float containerWidth, float cont
         visualizationH = gaugeStem;
       }
       for (ProgressBar* gauge : m_coreGauges) {
-        gauge->setOrientation(isVerticalBar ? ProgressBarOrientation::Horizontal : ProgressBarOrientation::Vertical);
+        gauge->setOrientation(
+            isVerticalBar ? ProgressBarOrientation::Horizontal : ProgressBarOrientation::Vertical
+        );
         gauge->setRadius(coreThickness / 2.0F);
         const float gaugeW = isVerticalBar ? visualizationW : coreThickness;
         const float gaugeH = isVerticalBar ? coreThickness : visualizationH;
@@ -738,8 +800,9 @@ void SysmonWidget::doLayout(Renderer& renderer, float containerWidth, float cont
     m_gauge->setSize(visualizationW, visualizationH);
     visualizationNode = m_gauge;
   } else if (m_visualization == SysmonVisualization::Graph && m_chartBg != nullptr) {
-    visualizationW =
-        isVerticalBar ? std::min(50.0F * m_contentScale, std::max(1.0F, containerWidth)) : 50.0F * m_contentScale;
+    visualizationW = isVerticalBar
+        ? std::min(50.0F * m_contentScale, std::max(1.0F, containerWidth))
+        : 50.0F * m_contentScale;
     visualizationH = hasIdentity ? identitySize.height : std::round(baseSize * 1.2F);
     m_chartBg->setSize(visualizationW, visualizationH);
     if (m_graph != nullptr) {
@@ -831,8 +894,10 @@ void SysmonWidget::doLayout(Renderer& renderer, float containerWidth, float cont
     rootNode->setSize(cursor, contentH);
   }
 
-  // Peek reveals the visualization and value together; the identity group is the always-visible glyph slot.
-  const float identityMain = hasIdentity ? (isVerticalBar ? identitySize.height : identitySize.width) : 0.0F;
+  // Peek reveals the visualization and value together; the identity group is the always-visible
+  // glyph slot.
+  const float identityMain =
+      hasIdentity ? (isVerticalBar ? identitySize.height : identitySize.width) : 0.0F;
   const float peekOffset = applyPeek(cursor, identityMain, m_glyphPosition, isVerticalBar);
   m_containerRow->setPosition(isVerticalBar ? 0.0F : peekOffset, isVerticalBar ? peekOffset : 0.0F);
 
@@ -851,7 +916,9 @@ void SysmonWidget::doUpdate(Renderer& renderer) {
   const std::string value = formatValue();
   syncValueColor();
   if (m_label != nullptr) {
-    m_label->setFontSize((m_isVerticalBar ? Style::fontSizeCaption : Style::fontSizeBody) * fontScale());
+    m_label->setFontSize(
+        (m_isVerticalBar ? Style::fontSizeCaption : Style::fontSizeBody) * fontScale()
+    );
     if (syncLabelText(value)) {
       m_label->measure(renderer);
     }
@@ -910,8 +977,9 @@ void SysmonWidget::scheduleNextUpdate(std::chrono::steady_clock::time_point late
 
   const auto now = std::chrono::steady_clock::now();
   const auto nextExpectedAt = latestSampleAt + historyInterval(m_monitor) + kSamplePublishSlack;
-  const auto delay = now < nextExpectedAt ? std::chrono::duration_cast<std::chrono::milliseconds>(nextExpectedAt - now)
-                                          : kSampleRetryDelay;
+  const auto delay = now < nextExpectedAt
+      ? std::chrono::duration_cast<std::chrono::milliseconds>(nextExpectedAt - now)
+      : kSampleRetryDelay;
   m_updateTimer.start(delay, [this] { requestUpdate(); });
 }
 
@@ -958,9 +1026,11 @@ void SysmonWidget::updateGraph(Renderer& renderer) {
     }
     data.resize(hist.size());
     for (std::size_t i = 0; i < hist.size(); ++i) {
-      data[i] = static_cast<float>(
-          std::clamp(normalizedFromStats(m_stat, hist[i], m_tempMin, m_tempMax, m_networkInterface), 0.0, 1.0)
-      );
+      data[i] = static_cast<float>(std::clamp(
+          normalizedFromStats(m_stat, hist[i], m_tempMin, m_tempMax, m_networkInterface),
+          0.0,
+          1.0
+      ));
     }
   }
   m_graph->setValues(std::move(data));
@@ -983,12 +1053,18 @@ float SysmonWidget::scrollProgressForSample(std::chrono::steady_clock::time_poin
   }
 
   const auto elapsed = std::chrono::steady_clock::now() - sampledAt;
-  const auto clamped = std::clamp(elapsed, std::chrono::steady_clock::duration::zero(), sampleInterval);
-  return std::chrono::duration<float>(clamped).count() / std::chrono::duration<float>(sampleInterval).count();
+  const auto clamped =
+      std::clamp(elapsed, std::chrono::steady_clock::duration::zero(), sampleInterval);
+  return std::chrono::duration<float>(clamped).count()
+      / std::chrono::duration<float>(sampleInterval).count();
 }
 
 double SysmonWidget::normalizedFromStats(
-    SysmonStat stat, const SystemStats& stats, double& tempMin, double& tempMax, std::string_view networkInterface
+    SysmonStat stat,
+    const SystemStats& stats,
+    double& tempMin,
+    double& tempMax,
+    std::string_view networkInterface
 ) {
   switch (stat) {
   case SysmonStat::CpuUsage:
@@ -1035,8 +1111,11 @@ double SysmonWidget::normalizedFromStats(
 
   case SysmonStat::GpuVram:
   case SysmonStat::GpuVramUsed:
-    if (stats.gpuVramUsedBytes.has_value() && stats.gpuVramTotalBytes.has_value() && *stats.gpuVramTotalBytes > 0) {
-      return static_cast<double>(*stats.gpuVramUsedBytes) / static_cast<double>(*stats.gpuVramTotalBytes);
+    if (stats.gpuVramUsedBytes.has_value()
+        && stats.gpuVramTotalBytes.has_value()
+        && *stats.gpuVramTotalBytes > 0) {
+      return static_cast<double>(*stats.gpuVramUsedBytes)
+          / static_cast<double>(*stats.gpuVramTotalBytes);
     }
     return 0.0;
 
@@ -1056,25 +1135,27 @@ double SysmonWidget::normalizedFromStats(
     return 0.0;
 
   case SysmonStat::NetRx: {
-    const double value = networkInterface.empty() ? stats.netRxBytesPerSec : [&stats, networkInterface] {
-      if (const auto it = stats.netThroughputByInterface.find(std::string(networkInterface));
-          it != stats.netThroughputByInterface.end()) {
-        return it->second.rxBytesPerSec;
-      }
-      return 0.0;
-    }();
+    const double value =
+        networkInterface.empty() ? stats.netRxBytesPerSec : [&stats, networkInterface] {
+          if (const auto it = stats.netThroughputByInterface.find(std::string(networkInterface));
+              it != stats.netThroughputByInterface.end()) {
+            return it->second.rxBytesPerSec;
+          }
+          return 0.0;
+        }();
     tempMax = std::max(tempMax, value);
     return tempMax > 0.0 ? std::clamp(value / tempMax, 0.0, 1.0) : 0.0;
   }
 
   case SysmonStat::NetTx: {
-    const double value = networkInterface.empty() ? stats.netTxBytesPerSec : [&stats, networkInterface] {
-      if (const auto it = stats.netThroughputByInterface.find(std::string(networkInterface));
-          it != stats.netThroughputByInterface.end()) {
-        return it->second.txBytesPerSec;
-      }
-      return 0.0;
-    }();
+    const double value =
+        networkInterface.empty() ? stats.netTxBytesPerSec : [&stats, networkInterface] {
+          if (const auto it = stats.netThroughputByInterface.find(std::string(networkInterface));
+              it != stats.netThroughputByInterface.end()) {
+            return it->second.txBytesPerSec;
+          }
+          return 0.0;
+        }();
     tempMax = std::max(tempMax, value);
     return tempMax > 0.0 ? std::clamp(value / tempMax, 0.0, 1.0) : 0.0;
   }
@@ -1094,14 +1175,24 @@ double SysmonWidget::currentNormalized() {
   }
 
   if (m_stat == SysmonStat::DiskUsedPct || m_stat == SysmonStat::DiskUsed) {
-    return std::clamp(static_cast<double>(m_monitor->diskUsagePercent(m_diskPath)) / 100.0, 0.0, 1.0);
+    return std::clamp(
+        static_cast<double>(m_monitor->diskUsagePercent(m_diskPath)) / 100.0,
+        0.0,
+        1.0
+    );
   }
   if (m_stat == SysmonStat::DiskFreePct || m_stat == SysmonStat::DiskFree) {
-    return std::clamp((100.0 - static_cast<double>(m_monitor->diskUsagePercent(m_diskPath))) / 100.0, 0.0, 1.0);
+    return std::clamp(
+        (100.0 - static_cast<double>(m_monitor->diskUsagePercent(m_diskPath))) / 100.0,
+        0.0,
+        1.0
+    );
   }
 
   return std::clamp(
-      normalizedFromStats(m_stat, m_monitor->latest(), m_tempMin, m_tempMax, m_networkInterface), 0.0, 1.0
+      normalizedFromStats(m_stat, m_monitor->latest(), m_tempMin, m_tempMax, m_networkInterface),
+      0.0,
+      1.0
   );
 }
 
@@ -1113,7 +1204,8 @@ std::string SysmonWidget::formatValue() const {
   return formatValueFor(m_stat, m_monitor->latest()).value_or("--");
 }
 
-std::optional<std::string> SysmonWidget::formatValueFor(SysmonStat stat, const SystemStats& stats) const {
+std::optional<std::string>
+SysmonWidget::formatValueFor(SysmonStat stat, const SystemStats& stats) const {
   if (m_monitor == nullptr || !m_monitor->isRunning()) {
     return std::nullopt;
   }
@@ -1167,10 +1259,14 @@ std::optional<std::string> SysmonWidget::formatValueFor(SysmonStat stat, const S
     return std::nullopt;
 
   case SysmonStat::GpuVram:
-    if (stats.gpuVramUsedBytes.has_value() && stats.gpuVramTotalBytes.has_value() && *stats.gpuVramTotalBytes > 0) {
+    if (stats.gpuVramUsedBytes.has_value()
+        && stats.gpuVramTotalBytes.has_value()
+        && *stats.gpuVramTotalBytes > 0) {
       return std::format(
           "{:.0F}%",
-          100.0 * static_cast<double>(*stats.gpuVramUsedBytes) / static_cast<double>(*stats.gpuVramTotalBytes)
+          100.0
+              * static_cast<double>(*stats.gpuVramUsedBytes)
+              / static_cast<double>(*stats.gpuVramTotalBytes)
       );
     }
     return std::nullopt;
@@ -1190,20 +1286,25 @@ std::optional<std::string> SysmonWidget::formatValueFor(SysmonStat stat, const S
   case SysmonStat::SwapPct:
     if (stats.swapTotalMb > 0) {
       return std::format(
-          "{:.0F}%", 100.0 * static_cast<double>(stats.swapUsedMb) / static_cast<double>(stats.swapTotalMb)
+          "{:.0F}%",
+          100.0 * static_cast<double>(stats.swapUsedMb) / static_cast<double>(stats.swapTotalMb)
       );
     }
     return std::nullopt;
 
   case SysmonStat::NetRx:
     return FormatUnits::formatDecimalBytesPerSecond(
-        netRxFromStats(stats, m_networkInterface), m_networkSpeedUnit, m_networkSpeedLabelStyle,
+        netRxFromStats(stats, m_networkInterface),
+        m_networkSpeedUnit,
+        m_networkSpeedLabelStyle,
         m_networkSpeedDecimalPlaces
     );
 
   case SysmonStat::NetTx:
     return FormatUnits::formatDecimalBytesPerSecond(
-        netTxFromStats(stats, m_networkInterface), m_networkSpeedUnit, m_networkSpeedLabelStyle,
+        netTxFromStats(stats, m_networkInterface),
+        m_networkSpeedUnit,
+        m_networkSpeedLabelStyle,
         m_networkSpeedDecimalPlaces
     );
 
@@ -1225,7 +1326,9 @@ bool SysmonWidget::statAvailableForTooltip(SysmonStat stat, const SystemStats& s
   case SysmonStat::CpuUsage:
     return monitorConfig.cpuPollSeconds > 0.0F && sampled;
   case SysmonStat::CpuTemp:
-    return monitorConfig.cpuPollSeconds > 0.0F && stats.cpuTempAvailable && stats.cpuTempC.has_value();
+    return monitorConfig.cpuPollSeconds > 0.0F
+        && stats.cpuTempAvailable
+        && stats.cpuTempC.has_value();
   case SysmonStat::CpuFreq:
     return monitorConfig.cpuPollSeconds > 0.0F && stats.cpuFreqAvailable;
   case SysmonStat::GpuTemp:
@@ -1255,7 +1358,8 @@ bool SysmonWidget::statAvailableForTooltip(SysmonStat stat, const SystemStats& s
   case SysmonStat::NetTx:
     return monitorConfig.networkPollSeconds > 0.0F
         && sampled
-        && (m_networkInterface.empty() || stats.netThroughputByInterface.contains(m_networkInterface));
+        && (m_networkInterface.empty()
+            || stats.netThroughputByInterface.contains(m_networkInterface));
   }
 
   return false;

@@ -184,7 +184,8 @@ namespace {
     return normalizedBrightness(requested, maxRaw);
   }
 
-  const WaylandOutput* findOutputByConnector(const WaylandConnection& wayland, std::string_view connectorName) {
+  const WaylandOutput*
+  findOutputByConnector(const WaylandConnection& wayland, std::string_view connectorName) {
     if (connectorName.empty()) {
       return nullptr;
     }
@@ -196,7 +197,8 @@ namespace {
     return nullptr;
   }
 
-  BrightnessBackendPreference backendPreferenceForOutput(const BrightnessConfig& config, const WaylandOutput* output) {
+  BrightnessBackendPreference
+  backendPreferenceForOutput(const BrightnessConfig& config, const WaylandOutput* output) {
     if (output == nullptr) {
       return BrightnessBackendPreference::Auto;
     }
@@ -216,7 +218,8 @@ namespace {
   }
 
   // Returns the explicit backlight device name/path configured for this output, if any.
-  std::optional<std::string> backlightDeviceForOutput(const BrightnessConfig& config, const WaylandOutput* output) {
+  std::optional<std::string>
+  backlightDeviceForOutput(const BrightnessConfig& config, const WaylandOutput* output) {
     if (output == nullptr) {
       return std::nullopt;
     }
@@ -368,7 +371,8 @@ namespace {
     std::string type;
   };
 
-  bool isBetterBacklightCandidate(const BacklightCandidate& current, const BacklightCandidate& next) {
+  bool
+  isBetterBacklightCandidate(const BacklightCandidate& current, const BacklightCandidate& next) {
     if (current.exactDrmMatch != next.exactDrmMatch) {
       return next.exactDrmMatch;
     }
@@ -394,9 +398,14 @@ namespace {
 
   sdbus::ObjectPath resolveSessionPath(sdbus::IConnection& connection) {
     try {
-      auto managerProxy = sdbus::createProxy(connection, kLogindBusName, sdbus::ObjectPath{"/org/freedesktop/login1"});
+      auto managerProxy = sdbus::createProxy(
+          connection,
+          kLogindBusName,
+          sdbus::ObjectPath{"/org/freedesktop/login1"}
+      );
 
-      if (const char* sessionId = std::getenv("XDG_SESSION_ID"); sessionId != nullptr && sessionId[0] != '\0') {
+      if (const char* sessionId = std::getenv("XDG_SESSION_ID");
+          sessionId != nullptr && sessionId[0] != '\0') {
         try {
           sdbus::ObjectPath sessionPath;
           managerProxy->callMethod("GetSession")
@@ -405,7 +414,11 @@ namespace {
               .storeResultsTo(sessionPath);
           return sessionPath;
         } catch (const sdbus::Error& e) {
-          kLog.debug("failed to resolve logind session via XDG_SESSION_ID={}: {}", sessionId, e.what());
+          kLog.debug(
+              "failed to resolve logind session via XDG_SESSION_ID={}: {}",
+              sessionId,
+              e.what()
+          );
         }
       }
 
@@ -469,7 +482,8 @@ namespace {
     std::size_t start = 0;
     while (start <= output.size()) {
       const std::size_t end = output.find('\n', start);
-      const std::string line = output.substr(start, end == std::string::npos ? output.size() - start : end - start);
+      const std::string line =
+          output.substr(start, end == std::string::npos ? output.size() - start : end - start);
       const std::string lower = StringUtils::toLower(line);
       const std::size_t currentPos = lower.find("current value");
       const std::size_t maxPos = lower.find("max value");
@@ -496,7 +510,8 @@ namespace {
   }
 
   CommandResult runCommandCapture(
-      const std::vector<std::string>& args, std::chrono::milliseconds timeout,
+      const std::vector<std::string>& args,
+      std::chrono::milliseconds timeout,
       const std::shared_ptr<std::atomic<bool>>& cancel
   ) {
     if (cancel->load(std::memory_order_relaxed)) {
@@ -537,12 +552,21 @@ namespace {
   }
 
   std::vector<std::string> ddcBaseArgs(int bus) {
-    return {"ddcutil", "--noconfig", "--enable-dynamic-sleep", "--sleep-multiplier",
-            "0.1",     "--bus",      std::to_string(bus)};
+    return {
+        "ddcutil",
+        "--noconfig",
+        "--enable-dynamic-sleep",
+        "--sleep-multiplier",
+        "0.1",
+        "--bus",
+        std::to_string(bus)
+    };
   }
 
   std::optional<std::pair<int, int>> queryDdcBrightness(
-      int bus, std::chrono::milliseconds timeout, std::string* detailOut,
+      int bus,
+      std::chrono::milliseconds timeout,
+      std::string* detailOut,
       const std::shared_ptr<std::atomic<bool>>& cancel
   ) {
     auto args = ddcBaseArgs(bus);
@@ -559,8 +583,11 @@ namespace {
     return parseDdcVcpBrightness(result.output);
   }
 
-  DdcDetectResult
-  detectDdcDisplays(std::chrono::milliseconds timeout, const DdcDetectJob& job, std::string* detailOut) {
+  DdcDetectResult detectDdcDisplays(
+      std::chrono::milliseconds timeout,
+      const DdcDetectJob& job,
+      std::string* detailOut
+  ) {
     const auto& cancel = job.cancel;
     auto args = ddcDetectArgs(job.ignoreMmids);
     const CommandResult detectResult = runCommandCapture(args, timeout, cancel);
@@ -580,7 +607,9 @@ namespace {
     }
     if (detectResult.exitCode != 0) {
       kLog.warn(
-          "ddcutil detect failed with exit code {}: {}", detectResult.exitCode, StringUtils::trim(detectResult.output)
+          "ddcutil detect failed with exit code {}: {}",
+          detectResult.exitCode,
+          StringUtils::trim(detectResult.output)
       );
       return {};
     }
@@ -596,7 +625,8 @@ namespace {
       }
       if (inDisplay && current.bus >= 0 && !current.connectorName.empty()) {
         std::string connector = current.connectorName;
-        if (const auto pin = job.pinnedConnectors.find(current.bus); pin != job.pinnedConnectors.end()) {
+        if (const auto pin = job.pinnedConnectors.find(current.bus);
+            pin != job.pinnedConnectors.end()) {
           connector = pin->second;
         } else if (std::ranges::any_of(job.pinnedConnectors, [&connector](const auto& entry) {
                      return entry.second == connector;
@@ -613,17 +643,20 @@ namespace {
           current = DdcCandidate{};
           return;
         }
-        if (const auto epoch = job.writeEpochs.find({connector, current.bus}); epoch != job.writeEpochs.end()) {
+        if (const auto epoch = job.writeEpochs.find({connector, current.bus});
+            epoch != job.writeEpochs.end()) {
           current.writeEpoch = epoch->second;
         }
         if (std::string getvcpDetail; true) {
-          const auto brightness = queryDdcBrightness(current.bus, kDdcQueryTimeout, &getvcpDetail, cancel);
+          const auto brightness =
+              queryDdcBrightness(current.bus, kDdcQueryTimeout, &getvcpDetail, cancel);
           if (brightness.has_value()) {
             current.currentRaw = brightness->first;
             current.maxRaw = brightness->second;
           } else if (!cancel->load(std::memory_order_relaxed)) {
             kLog.warn(
-                "ddcutil: skipping bus {} because brightness query failed: {}", current.bus,
+                "ddcutil: skipping bus {} because brightness query failed: {}",
+                current.bus,
                 StringUtils::trim(getvcpDetail)
             );
           }
@@ -638,9 +671,10 @@ namespace {
     std::size_t start = 0;
     while (start <= detectResult.output.size()) {
       const std::size_t end = detectResult.output.find('\n', start);
-      const std::string line = StringUtils::trim(
-          detectResult.output.substr(start, end == std::string::npos ? detectResult.output.size() - start : end - start)
-      );
+      const std::string line = StringUtils::trim(detectResult.output.substr(
+          start,
+          end == std::string::npos ? detectResult.output.size() - start : end - start
+      ));
       if (line.starts_with("Display ")) {
         flushCurrent();
         inDisplay = !line.starts_with("Display not found");
@@ -675,7 +709,8 @@ namespace {
     return result;
   }
 
-  std::map<int, std::string> pinnedConnectorByBus(const BrightnessConfig& config, const WaylandConnection& wayland) {
+  std::map<int, std::string>
+  pinnedConnectorByBus(const BrightnessConfig& config, const WaylandConnection& wayland) {
     std::map<int, std::string> pins;
     std::set<int> contestedBuses;
 
@@ -684,26 +719,33 @@ namespace {
         continue;
       }
 
-      const auto override = std::ranges::find_if(config.monitorOverrides, [&output](const auto& entry) {
-        return !entry.match.empty() && outputMatchesSelector(entry.match, output);
-      });
+      const auto override =
+          std::ranges::find_if(config.monitorOverrides, [&output](const auto& entry) {
+            return !entry.match.empty() && outputMatchesSelector(entry.match, output);
+          });
       if (override == config.monitorOverrides.end() || !override->ddcBus.has_value()) {
         continue;
       }
 
       const BrightnessBackendPreference preference = backendPreferenceForOutput(config, &output);
-      if (preference == BrightnessBackendPreference::None || preference == BrightnessBackendPreference::Backlight) {
+      if (preference == BrightnessBackendPreference::None
+          || preference == BrightnessBackendPreference::Backlight) {
         kLog.debug(
-            "ignoring ddc_bus {} for connector '{}' because backend is not set to 'ddcutil'", *override->ddcBus,
+            "ignoring ddc_bus {} for connector '{}' because backend is not set to 'ddcutil'",
+            *override->ddcBus,
             output.connectorName
         );
         continue;
       }
 
-      if (const auto [it, inserted] = pins.try_emplace(*override->ddcBus, output.connectorName); !inserted) {
+      if (const auto [it, inserted] = pins.try_emplace(*override->ddcBus, output.connectorName);
+          !inserted) {
         kLog.warn(
-            "ignoring ddc_bus {} because both '{}' and '{}' pin it; only one connector can own a bus",
-            *override->ddcBus, it->second, output.connectorName
+            "ignoring ddc_bus {} because both '{}' and '{}' pin it; only one connector can own a "
+            "bus",
+            *override->ddcBus,
+            it->second,
+            output.connectorName
         );
         contestedBuses.insert(*override->ddcBus);
       }
@@ -776,12 +818,22 @@ struct BrightnessService::Impl {
   std::queue<WorkerCompletion> completions;
 
   Impl(
-      SystemBus* systemBus, CompositorPlatform& compositorPlatform, BrightnessConfig config, LocationConfig location,
-      BrightnessDdcRetryDelays ddcRetryDelays, BrightnessScheduleTiming scheduleTiming, BrightnessClockFn clockFn
+      SystemBus* systemBus,
+      CompositorPlatform& compositorPlatform,
+      BrightnessConfig config,
+      LocationConfig location,
+      BrightnessDdcRetryDelays ddcRetryDelays,
+      BrightnessScheduleTiming scheduleTiming,
+      BrightnessClockFn clockFn
   )
-      : bus(systemBus), wayland(compositorPlatform.wayland()), platform(compositorPlatform),
-        activeConfig(std::move(config)), locationConfig(std::move(location)), retryDelays(ddcRetryDelays),
-        timing(scheduleTiming), clock(clockFn ? std::move(clockFn) : [] { return std::chrono::system_clock::now(); }) {
+      : bus(systemBus),
+        wayland(compositorPlatform.wayland()),
+        platform(compositorPlatform),
+        activeConfig(std::move(config)),
+        locationConfig(std::move(location)),
+        retryDelays(ddcRetryDelays),
+        timing(scheduleTiming),
+        clock(clockFn ? std::move(clockFn) : [] { return std::chrono::system_clock::now(); }) {
     setupPollFds();
     workerThread = std::thread([this] { workerLoop(); });
   }
@@ -854,10 +906,15 @@ struct BrightnessService::Impl {
     }
 
     const bool manualMode = day_night_schedule::isManualMode(locationConfig);
-    const auto eval = day_night_schedule::evaluate(locationConfig, resolvedLatitude, resolvedLongitude, clock());
+    const auto eval =
+        day_night_schedule::evaluate(locationConfig, resolvedLatitude, resolvedLongitude, clock());
 
     if (!manualMode) {
-      const auto coords = day_night_schedule::resolveCoordinates(locationConfig, resolvedLatitude, resolvedLongitude);
+      const auto coords = day_night_schedule::resolveCoordinates(
+          locationConfig,
+          resolvedLatitude,
+          resolvedLongitude
+      );
       if (!coords.latitude.has_value() || !coords.longitude.has_value()) {
         m_scheduleTimer.stop();
         return;
@@ -866,8 +923,11 @@ struct BrightnessService::Impl {
 
     std::chrono::milliseconds delay = eval.untilBoundary - timing.halfFade;
     if (eval.untilBoundary < timing.halfFade) {
-      delay =
-          std::clamp(fadeStepDelay.value_or(timing.maxTickInterval), timing.minTickInterval, timing.maxTickInterval);
+      delay = std::clamp(
+          fadeStepDelay.value_or(timing.maxTickInterval),
+          timing.minTickInterval,
+          timing.maxTickInterval
+      );
     }
     delay = std::min(delay, eval.untilBoundary);
     const bool firesAtBoundary = delay == eval.untilBoundary;
@@ -965,7 +1025,9 @@ struct BrightnessService::Impl {
   }
 
   void removeDdcDisplays() {
-    std::erase_if(internals, [](const DisplayInternal& display) { return display.backend == RuntimeBackend::Ddcutil; });
+    std::erase_if(internals, [](const DisplayInternal& display) {
+      return display.backend == RuntimeBackend::Ddcutil;
+    });
     {
       std::scoped_lock lock(workerMutex);
       pendingWrites.clear();
@@ -1003,7 +1065,8 @@ struct BrightnessService::Impl {
       std::string connectorName = resolution.connectorName;
       const WaylandOutput* output = findOutputByConnector(wayland, connectorName);
 
-      // Honor an explicit output-to-backlight mapping when automatic DRM/sysfs connector discovery fails.
+      // Honor an explicit output-to-backlight mapping when automatic DRM/sysfs connector discovery
+      // fails.
       if (!resolution.exactDrmMatch || connectorName.empty() || output == nullptr) {
         for (const auto& candidateOutput : wayland.outputs()) {
           if (!candidateOutput.done || candidateOutput.connectorName.empty()) {
@@ -1025,25 +1088,37 @@ struct BrightnessService::Impl {
           connectorName = candidateOutput.connectorName;
           output = &candidateOutput;
           resolution.exactDrmMatch = false;
-          kLog.info("using explicitly configured backlight '{}' for connector {}", name, connectorName);
+          kLog.info(
+              "using explicitly configured backlight '{}' for connector {}",
+              name,
+              connectorName
+          );
           break;
         }
       }
 
       if (connectorName.empty() || output == nullptr) {
-        kLog.debug("skipping backlight '{}' because it could not be matched to an active output", name);
+        kLog.debug(
+            "skipping backlight '{}' because it could not be matched to an active output",
+            name
+        );
         continue;
       }
 
-      const BrightnessBackendPreference preference = backendPreferenceForOutput(activeConfig, output);
-      if (preference == BrightnessBackendPreference::None || preference == BrightnessBackendPreference::Ddcutil) {
+      const BrightnessBackendPreference preference =
+          backendPreferenceForOutput(activeConfig, output);
+      if (preference == BrightnessBackendPreference::None
+          || preference == BrightnessBackendPreference::Ddcutil) {
         continue;
       }
 
-      if (const auto explicitDevice = backlightDeviceForOutput(activeConfig, output); explicitDevice.has_value()) {
+      if (const auto explicitDevice = backlightDeviceForOutput(activeConfig, output);
+          explicitDevice.has_value()) {
         if (extractBacklightDeviceName(*explicitDevice) != name) {
           kLog.debug(
-              "skipping backlight '{}' for connector {} (explicit device '{}' configured)", name, connectorName,
+              "skipping backlight '{}' for connector {} (explicit device '{}' configured)",
+              name,
+              connectorName,
               *explicitDevice
           );
           continue;
@@ -1069,8 +1144,11 @@ struct BrightnessService::Impl {
       const std::string backlightType = readBacklightType(path);
 
       kLog.info(
-          "found backlight candidate '{}' type='{}' current={:.0F}% connector={} match={}", name, backlightType,
-          display.pub.brightness * 100.0F, display.connectorName.empty() ? "(none)" : display.connectorName,
+          "found backlight candidate '{}' type='{}' current={:.0F}% connector={} match={}",
+          name,
+          backlightType,
+          display.pub.brightness * 100.0F,
+          display.connectorName.empty() ? "(none)" : display.connectorName,
           resolution.exactDrmMatch ? "exact" : "fallback"
       );
       BacklightCandidate candidate{
@@ -1088,7 +1166,10 @@ struct BrightnessService::Impl {
       if (isBetterBacklightCandidate(it->second, candidate)) {
         kLog.info(
             "preferring backlight '{}' over '{}' for connector {} (type='{}' exact={})",
-            candidate.display.backlightName, it->second.display.backlightName, connectorName, candidate.type,
+            candidate.display.backlightName,
+            it->second.display.backlightName,
+            connectorName,
+            candidate.type,
             candidate.exactDrmMatch
         );
         it->second = std::move(candidate);
@@ -1108,8 +1189,11 @@ struct BrightnessService::Impl {
         }
       }
       kLog.info(
-          "selected backlight '{}' type='{}' connector={} match={}", candidate.display.backlightName, candidate.type,
-          connector, candidate.exactDrmMatch ? "exact" : "fallback"
+          "selected backlight '{}' type='{}' connector={} match={}",
+          candidate.display.backlightName,
+          candidate.type,
+          connector,
+          candidate.exactDrmMatch ? "exact" : "fallback"
       );
       internals.push_back(std::move(candidate.display));
     }
@@ -1122,12 +1206,15 @@ struct BrightnessService::Impl {
         continue;
       }
       const auto preference = backendPreferenceForOutput(activeConfig, &output);
-      if (preference == BrightnessBackendPreference::None || preference == BrightnessBackendPreference::Backlight) {
+      if (preference == BrightnessBackendPreference::None
+          || preference == BrightnessBackendPreference::Backlight) {
         continue;
       }
-      const bool hasBacklight = std::ranges::any_of(internals, [&output](const DisplayInternal& display) {
-        return display.backend == RuntimeBackend::Backlight && display.connectorName == output.connectorName;
-      });
+      const bool hasBacklight =
+          std::ranges::any_of(internals, [&output](const DisplayInternal& display) {
+            return display.backend == RuntimeBackend::Backlight
+                && display.connectorName == output.connectorName;
+          });
       if (!hasBacklight || preference == BrightnessBackendPreference::Ddcutil) {
         connectors.insert(output.connectorName);
       }
@@ -1178,7 +1265,10 @@ struct BrightnessService::Impl {
         if (!display.quarantined) {
           job.controlledDisplays.emplace(display.connectorName, display.ddcBus);
         }
-        job.writeEpochs.emplace(std::pair{display.connectorName, display.ddcBus}, display.ddcWriteEpoch);
+        job.writeEpochs.emplace(
+            std::pair{display.connectorName, display.ddcBus},
+            display.ddcWriteEpoch
+        );
       }
     }
     std::scoped_lock lock(workerMutex);
@@ -1203,7 +1293,8 @@ struct BrightnessService::Impl {
     if (discoveryRetryCount == retryDelays.delays.size()) {
       discoveryExhausted = true;
       kLog.warn(
-          "ddcutil discovery retries exhausted; a brightness command for a missing display or a Monitor tab rescan "
+          "ddcutil discovery retries exhausted; a brightness command for a missing display or a "
+          "Monitor tab rescan "
           "starts another attempt"
       );
       return;
@@ -1213,8 +1304,9 @@ struct BrightnessService::Impl {
     scheduleDdcDetect(delay, false);
   }
 
-  // A monitor that wakes without an output change sends no event, so once retries are exhausted a brightness request
-  // that hits a missing DDC control restarts discovery. A null display means the request found no control at all.
+  // A monitor that wakes without an output change sends no event, so once retries are exhausted a
+  // brightness request that hits a missing DDC control restarts discovery. A null display means the
+  // request found no control at all.
   void rescanForMissingControl(const BrightnessDisplay* display) {
     if (!discoveryExhausted) {
       return;
@@ -1239,9 +1331,10 @@ struct BrightnessService::Impl {
         continue;
       }
 
-      const bool hasDisplay = std::ranges::any_of(internals, [&output](const DisplayInternal& display) {
-        return display.connectorName == output.connectorName;
-      });
+      const bool hasDisplay =
+          std::ranges::any_of(internals, [&output](const DisplayInternal& display) {
+            return display.connectorName == output.connectorName;
+          });
       if (hasDisplay) {
         continue;
       }
@@ -1318,7 +1411,8 @@ struct BrightnessService::Impl {
     if (it == fadeStarts.end()) {
       return;
     }
-    const auto eval = day_night_schedule::evaluate(locationConfig, resolvedLatitude, resolvedLongitude, clock());
+    const auto eval =
+        day_night_schedule::evaluate(locationConfig, resolvedLatitude, resolvedLongitude, clock());
     if (eval.untilBoundary >= timing.halfFade) {
       return;
     }
@@ -1354,10 +1448,15 @@ struct BrightnessService::Impl {
       return;
     }
 
-    const auto eval = day_night_schedule::evaluate(locationConfig, resolvedLatitude, resolvedLongitude, clock());
+    const auto eval =
+        day_night_schedule::evaluate(locationConfig, resolvedLatitude, resolvedLongitude, clock());
 
     if (!day_night_schedule::isManualMode(locationConfig)) {
-      const auto coords = day_night_schedule::resolveCoordinates(locationConfig, resolvedLatitude, resolvedLongitude);
+      const auto coords = day_night_schedule::resolveCoordinates(
+          locationConfig,
+          resolvedLatitude,
+          resolvedLongitude
+      );
       if (!coords.latitude.has_value() || !coords.longitude.has_value()) {
         resetScheduleState();
         return;
@@ -1369,7 +1468,8 @@ struct BrightnessService::Impl {
 
     // Per-monitor overrides ([brightness.monitor.<name>]) take precedence over the global targets.
     auto scheduledTargetFor = [&](const DisplayInternal& display, bool day) -> float {
-      // sync_all_monitors promises one level for all displays: per-monitor schedule targets are ignored.
+      // sync_all_monitors promises one level for all displays: per-monitor schedule targets are
+      // ignored.
       if (activeConfig.syncBrightnessOfAllMonitors) {
         return day ? dayBright : nightBright;
       }
@@ -1378,8 +1478,9 @@ struct BrightnessService::Impl {
         if (monitorOverride.match.empty()) {
           continue;
         }
-        const bool matches = output != nullptr ? outputMatchesSelector(monitorOverride.match, *output)
-                                               : monitorOverride.match == display.connectorName;
+        const bool matches = output != nullptr
+            ? outputMatchesSelector(monitorOverride.match, *output)
+            : monitorOverride.match == display.connectorName;
         if (!matches) {
           continue;
         }
@@ -1408,7 +1509,8 @@ struct BrightnessService::Impl {
         fadePhaseAtEntry = eval.night;
         for (auto& display : internals) {
           if (display.pub.controllable) {
-            const float level = std::clamp(display.pub.brightness, activeConfig.minimumBrightness, 1.0F);
+            const float level =
+                std::clamp(display.pub.brightness, activeConfig.minimumBrightness, 1.0F);
             fadeStarts[display.pub.id] = FadeStart{level, phaseFlipped ? progress : 0.0F};
             if (!eval.night) {
               baselineBrightness[display.pub.id] = level;
@@ -1426,7 +1528,8 @@ struct BrightnessService::Impl {
     scheduledWriteActive = true;
     for (auto& display : internals) {
       if (!display.pub.controllable
-          || (display.backend != RuntimeBackend::Ddcutil && display.backend != RuntimeBackend::Backlight)) {
+          || (display.backend != RuntimeBackend::Ddcutil
+              && display.backend != RuntimeBackend::Backlight)) {
         continue;
       }
 
@@ -1450,24 +1553,32 @@ struct BrightnessService::Impl {
         continue;
       }
 
-      // Displays joining mid-fade (hotplug) ramp from their current level over the remaining window.
+      // Displays joining mid-fade (hotplug) ramp from their current level over the remaining
+      // window.
       auto startIt = fadeStarts.find(display.pub.id);
       if (startIt == fadeStarts.end()) {
-        const float level = std::clamp(display.pub.brightness, activeConfig.minimumBrightness, 1.0F);
+        const float level =
+            std::clamp(display.pub.brightness, activeConfig.minimumBrightness, 1.0F);
         startIt = fadeStarts.emplace(display.pub.id, FadeStart{level, progress}).first;
       }
       const float anchor = startIt->second.progress;
       const float span = std::max(1.0F - anchor, 1e-6F);
       const float value = std::clamp(
-          std::lerp(startIt->second.level, target, std::clamp((progress - anchor) / span, 0.0F, 1.0F)),
-          activeConfig.minimumBrightness, 1.0F
+          std::lerp(
+              startIt->second.level,
+              target,
+              std::clamp((progress - anchor) / span, 0.0F, 1.0F)
+          ),
+          activeConfig.minimumBrightness,
+          1.0F
       );
 
       // The ramp is linear, so the time per step is constant for the rest of the window.
       const float remaining = std::abs(target - value);
       const float step = scheduleStep(display);
       if (remaining >= step * 0.5F && untilMs > 0.0F) {
-        const auto stepDelay = std::chrono::milliseconds(static_cast<std::int64_t>(untilMs * step / remaining));
+        const auto stepDelay =
+            std::chrono::milliseconds(static_cast<std::int64_t>(untilMs * step / remaining));
         fadeStepDelay = fadeStepDelay.has_value() ? std::min(*fadeStepDelay, stepDelay) : stepDelay;
       }
 
@@ -1482,8 +1593,10 @@ struct BrightnessService::Impl {
   }
 
   void setBacklightBrightness(DisplayInternal& display, float value) {
-    const auto rawValue = static_cast<std::uint32_t>(std::round(value * static_cast<float>(display.maxRaw)));
-    const std::string& backlightName = display.backlightName.empty() ? display.pub.id : display.backlightName;
+    const auto rawValue =
+        static_cast<std::uint32_t>(std::round(value * static_cast<float>(display.maxRaw)));
+    const std::string& backlightName =
+        display.backlightName.empty() ? display.pub.id : display.backlightName;
     if (sessionProxy != nullptr) {
       try {
         sessionProxy->callMethod("SetBrightness")
@@ -1496,7 +1609,12 @@ struct BrightnessService::Impl {
         }
         return;
       } catch (const sdbus::Error& e) {
-        kLog.warn("SetBrightness failed for '{}' via '{}': {}", display.pub.id, backlightName, e.what());
+        kLog.warn(
+            "SetBrightness failed for '{}' via '{}': {}",
+            display.pub.id,
+            backlightName,
+            e.what()
+        );
       }
     }
     writeSysfsBacklight(display, rawValue);
@@ -1600,7 +1718,8 @@ struct BrightnessService::Impl {
             pendingRefreshes.erase(writeJob->displayId);
             break;
           }
-          if (pendingDetect.has_value() && pendingDetect->dueAt <= std::chrono::steady_clock::now()) {
+          if (pendingDetect.has_value()
+              && pendingDetect->dueAt <= std::chrono::steady_clock::now()) {
             detectJob = std::move(pendingDetect);
             pendingDetect.reset();
             break;
@@ -1646,12 +1765,15 @@ struct BrightnessService::Impl {
         args.emplace_back("--noverify");
         args.emplace_back("setvcp");
         args.emplace_back("10");
-        args.push_back(std::to_string(std::clamp(writeJob->targetRaw, 0, std::max(1, writeJob->maxRaw))));
+        args.push_back(
+            std::to_string(std::clamp(writeJob->targetRaw, 0, std::max(1, writeJob->maxRaw)))
+        );
 
         const CommandResult result = runCommandCapture(args, kDdcSetTimeout, workerCancel);
         completion.timedOut = result.timedOut;
         completion.detail = result.output;
-        completion.success = result.launched && !result.timedOut && !result.cancelled && result.exitCode == 0;
+        completion.success =
+            result.launched && !result.timedOut && !result.cancelled && result.exitCode == 0;
         completion.currentRaw = writeJob->targetRaw;
         completion.maxRaw = writeJob->maxRaw;
 
@@ -1668,7 +1790,8 @@ struct BrightnessService::Impl {
         completion.bus = refreshJob->bus;
 
         std::string detail;
-        const auto brightness = queryDdcBrightness(refreshJob->bus, kDdcQueryTimeout, &detail, workerCancel);
+        const auto brightness =
+            queryDdcBrightness(refreshJob->bus, kDdcQueryTimeout, &detail, workerCancel);
         completion.detail = std::move(detail);
         completion.success = brightness.has_value();
         if (brightness.has_value()) {
@@ -1771,8 +1894,13 @@ struct BrightnessService::Impl {
 
     if (!completion.reportedDisplays.empty()) {
       for (const auto& [b, connectorName] : pins) {
-        if (connectors.contains(connectorName) && !completion.reportedDisplays.contains({connectorName, b})) {
-          kLog.warn("ddc_bus {} is pinned to connector '{}' but ddcutil did not report that bus", b, connectorName);
+        if (connectors.contains(connectorName)
+            && !completion.reportedDisplays.contains({connectorName, b})) {
+          kLog.warn(
+              "ddc_bus {} is pinned to connector '{}' but ddcutil did not report that bus",
+              b,
+              connectorName
+          );
         }
       }
     }
@@ -1780,17 +1908,22 @@ struct BrightnessService::Impl {
     for (auto candidate : completion.candidates) {
       if (const auto pin = pins.find(candidate.bus); pin != pins.end()) {
         kLog.info(
-            "ddcutil: bus {} reports connector '{}', pinned to '{}' as per config", candidate.bus,
-            candidate.connectorName, pin->second
+            "ddcutil: bus {} reports connector '{}', pinned to '{}' as per config",
+            candidate.bus,
+            candidate.connectorName,
+            pin->second
         );
         candidate.connectorName = pin->second;
       } else if (std::ranges::any_of(pins, [&candidate](const auto& entry) {
                    return entry.second == candidate.connectorName;
                  })) {
         kLog.warn(
-            "ddcutil: ignoring bus {} because connector '{}' is pinned to another bus; pin this bus to its own "
+            "ddcutil: ignoring bus {} because connector '{}' is pinned to another bus; pin this "
+            "bus to its own "
             "connector with [brightness.monitor.<connector>] ddc_bus = {}",
-            candidate.bus, candidate.connectorName, candidate.bus
+            candidate.bus,
+            candidate.connectorName,
+            candidate.bus
         );
         continue;
       }
@@ -1798,38 +1931,52 @@ struct BrightnessService::Impl {
       const WaylandOutput* output = findOutputByConnector(wayland, candidate.connectorName);
       if (output == nullptr) {
         kLog.debug(
-            "ddcutil: skipping bus {} because connector '{}' is not active", candidate.bus, candidate.connectorName
+            "ddcutil: skipping bus {} because connector '{}' is not active",
+            candidate.bus,
+            candidate.connectorName
         );
         continue;
       }
 
-      const BrightnessBackendPreference preference = backendPreferenceForOutput(activeConfig, output);
-      if (preference == BrightnessBackendPreference::None || preference == BrightnessBackendPreference::Backlight) {
+      const BrightnessBackendPreference preference =
+          backendPreferenceForOutput(activeConfig, output);
+      if (preference == BrightnessBackendPreference::None
+          || preference == BrightnessBackendPreference::Backlight) {
         continue;
       }
 
-      const bool hasBacklight = std::ranges::any_of(internals, [&candidate](const DisplayInternal& display) {
-        return display.backend == RuntimeBackend::Backlight && display.connectorName == candidate.connectorName;
-      });
+      const bool hasBacklight =
+          std::ranges::any_of(internals, [&candidate](const DisplayInternal& display) {
+            return display.backend == RuntimeBackend::Backlight
+                && display.connectorName == candidate.connectorName;
+          });
       if (hasBacklight && preference != BrightnessBackendPreference::Ddcutil) {
         continue;
       }
 
-      const auto controlled = std::ranges::find_if(internals, [&candidate](const DisplayInternal& display) {
-        return display.backend == RuntimeBackend::Ddcutil && display.connectorName == candidate.connectorName;
-      });
+      const auto controlled =
+          std::ranges::find_if(internals, [&candidate](const DisplayInternal& display) {
+            return display.backend == RuntimeBackend::Ddcutil
+                && display.connectorName == candidate.connectorName;
+          });
       if (controlled != internals.end()) {
         if (controlled->ddcBus != candidate.bus
-            && completion.reportedDisplays.contains({candidate.connectorName, controlled->ddcBus})) {
+            && completion.reportedDisplays.contains(
+                {candidate.connectorName, controlled->ddcBus}
+            )) {
           kLog.warn(
-              "ddcutil: ignoring bus {} because connector '{}' is already controlled; identical EDIDs hide which "
+              "ddcutil: ignoring bus {} because connector '{}' is already controlled; identical "
+              "EDIDs hide which "
               "monitor this is, so pin it with [brightness.monitor.<connector>] ddc_bus = {}",
-              candidate.bus, candidate.connectorName, candidate.bus
+              candidate.bus,
+              candidate.connectorName,
+              candidate.bus
           );
           continue;
         }
         if (controlled->ddcBus != candidate.bus) {
-          // A replacement bus invalidates jobs for the old device while retaining the connector identity.
+          // A replacement bus invalidates jobs for the old device while retaining the connector
+          // identity.
           {
             std::scoped_lock lock(workerMutex);
             pendingWrites.erase(controlled->pub.id);
@@ -1860,7 +2007,9 @@ struct BrightnessService::Impl {
       internals.push_back(std::move(display));
 
       kLog.info(
-          "found ddcutil display connector={} bus={} current={:.0F}%", candidate.connectorName, candidate.bus,
+          "found ddcutil display connector={} bus={} current={:.0F}%",
+          candidate.connectorName,
+          candidate.bus,
           normalizedBrightness(candidate.currentRaw, candidate.maxRaw) * 100.0F
       );
     }
@@ -1873,15 +2022,19 @@ struct BrightnessService::Impl {
 
   bool applyDdcUpdateCompletion(const WorkerCompletion& completion) {
     DisplayInternal* display = findInternal(completion.displayId);
-    if (display == nullptr || display->backend != RuntimeBackend::Ddcutil || display->ddcBus != completion.bus) {
+    if (display == nullptr
+        || display->backend != RuntimeBackend::Ddcutil
+        || display->ddcBus != completion.bus) {
       return false;
     }
 
     if (completion.writeEpoch != display->ddcWriteEpoch) {
       kLog.debug(
           "ddcutil {} completion for '{}' ignored (stale epoch {} vs {})",
-          completion.type == WorkerCompletion::Type::Set ? "write" : "refresh", completion.displayId,
-          completion.writeEpoch, display->ddcWriteEpoch
+          completion.type == WorkerCompletion::Type::Set ? "write" : "refresh",
+          completion.displayId,
+          completion.writeEpoch,
+          display->ddcWriteEpoch
       );
       return false;
     }
@@ -1905,13 +2058,17 @@ struct BrightnessService::Impl {
       display->cooldownUntil = std::chrono::steady_clock::now() + kDdcFailureCooldown;
       kLog.warn(
           "ddcutil {} failed for '{}' {} times; cooling down for {}s",
-          completion.type == WorkerCompletion::Type::Set ? "write" : "refresh", display->pub.id, display->failureCount,
+          completion.type == WorkerCompletion::Type::Set ? "write" : "refresh",
+          display->pub.id,
+          display->failureCount,
           kDdcFailureCooldown.count()
       );
     } else {
       kLog.warn(
-          "ddcutil {} failed for '{}': {}", completion.type == WorkerCompletion::Type::Set ? "write" : "refresh",
-          display->pub.id, StringUtils::trim(completion.detail)
+          "ddcutil {} failed for '{}': {}",
+          completion.type == WorkerCompletion::Type::Set ? "write" : "refresh",
+          display->pub.id,
+          StringUtils::trim(completion.detail)
       );
     }
 
@@ -1978,8 +2135,13 @@ struct BrightnessService::Impl {
 };
 
 BrightnessService::BrightnessService(
-    SystemBus* bus, CompositorPlatform& platform, const BrightnessConfig& config, const LocationConfig& location,
-    BrightnessDdcRetryDelays retryDelays, BrightnessScheduleTiming timing, BrightnessClockFn clockFn
+    SystemBus* bus,
+    CompositorPlatform& platform,
+    const BrightnessConfig& config,
+    const LocationConfig& location,
+    BrightnessDdcRetryDelays retryDelays,
+    BrightnessScheduleTiming timing,
+    BrightnessClockFn clockFn
 )
     : m_impl(new Impl(bus, platform, config, location, retryDelays, timing, std::move(clockFn))) {
   m_impl->rebuildState(false);
@@ -1988,7 +2150,9 @@ BrightnessService::BrightnessService(
 
 BrightnessService::~BrightnessService() { delete m_impl; }
 
-const std::vector<BrightnessDisplay>& BrightnessService::displays() const noexcept { return m_impl->publicDisplays; }
+const std::vector<BrightnessDisplay>& BrightnessService::displays() const noexcept {
+  return m_impl->publicDisplays;
+}
 
 const BrightnessDisplay* BrightnessService::findDisplay(const std::string& id) const {
   for (const auto& display : m_impl->publicDisplays) {
@@ -2025,13 +2189,20 @@ void BrightnessService::reload(const BrightnessConfig& config, const LocationCon
 
 void BrightnessService::onOutputsChanged() { m_impl->onOutputsChanged(); }
 
-void BrightnessService::setResolvedCoordinates(std::optional<double> latitude, std::optional<double> longitude) {
+void BrightnessService::setResolvedCoordinates(
+    std::optional<double> latitude,
+    std::optional<double> longitude
+) {
   m_impl->setResolvedCoordinates(latitude, longitude);
 }
 
-void BrightnessService::registerIpc(IpcService& ipc, const std::function<void(BatchChangePhase)>& onBatchChange) {
-  auto resolveTargets = [this,
-                         &ipc](std::string_view token, std::vector<std::string>& ids, std::string& error) -> bool {
+void BrightnessService::registerIpc(
+    IpcService& ipc,
+    const std::function<void(BatchChangePhase)>& onBatchChange
+) {
+  auto resolveTargets =
+      [this,
+       &ipc](std::string_view token, std::vector<std::string>& ids, std::string& error) -> bool {
     if (!available()) {
       m_impl->rescanForMissingControl(nullptr);
       error = "error: brightness control unavailable\n";
@@ -2116,7 +2287,9 @@ void BrightnessService::registerIpc(IpcService& ipc, const std::function<void(Ba
     return false;
   };
 
-  auto applyToTargets = [this, resolveTargets, onBatchChange](const std::string& target, auto&& apply) -> std::string {
+  auto applyToTargets = [this,
+                         resolveTargets,
+                         onBatchChange](const std::string& target, auto&& apply) -> std::string {
     std::vector<std::string> ids;
     std::string error;
     if (!resolveTargets(target, ids, error)) {
@@ -2142,59 +2315,70 @@ void BrightnessService::registerIpc(IpcService& ipc, const std::function<void(Ba
     return "ok\n";
   };
 
-  ipc.bind(nythera::cli::msg::brightnessSet, [this, applyToTargets](const std::string& args) -> std::string {
-    const auto parts = nythera::ipc::splitWords(args);
-    if (parts.empty() || parts.size() > 2) {
-      return "error: brightness-set requires <value> or <target> <value>\n";
-    }
-
-    std::string target = "current";
-    std::string valueToken = parts[0];
-    if (parts.size() == 2) {
-      target = parts[0];
-      valueToken = parts[1];
-    }
-
-    const auto amount = nythera::ipc::parseNormalizedOrPercent(valueToken);
-    if (!amount.has_value()) {
-      return "error: invalid brightness value (use percent like 65 or 65%, or normalized like 0.65)\n";
-    }
-
-    return applyToTargets(target, [this, amount](const BrightnessDisplay& display) {
-      setBrightness(display.id, *amount);
-    });
-  });
-
-  auto registerDeltaHandler = [this, &ipc, applyToTargets](const nythera::cli::Command& command, float direction) {
-    const std::string_view commandName = command.name;
-    ipc.bind(command, [this, applyToTargets, commandName, direction](const std::string& args) -> std::string {
-      const auto parts = nythera::ipc::splitWords(args);
-      if (parts.size() > 2) {
-        return "error: " + std::string(commandName) + " accepts at most [target] [step]\n";
-      }
-
-      std::string target = "current";
-      std::optional<float> step = kDefaultBrightnessStep;
-      if (parts.size() == 1) {
-        const auto maybeStep = nythera::ipc::parseNormalizedOrPercent(parts[0]);
-        if (maybeStep.has_value()) {
-          step = maybeStep;
-        } else {
-          target = parts[0];
+  ipc.bind(
+      nythera::cli::msg::brightnessSet,
+      [this, applyToTargets](const std::string& args) -> std::string {
+        const auto parts = nythera::ipc::splitWords(args);
+        if (parts.empty() || parts.size() > 2) {
+          return "error: brightness-set requires <value> or <target> <value>\n";
         }
-      } else if (parts.size() == 2) {
-        target = parts[0];
-        step = nythera::ipc::parseNormalizedOrPercent(parts[1]);
-      }
 
-      if (!step.has_value()) {
-        return "error: invalid brightness step (use percent like 5 or 5%, or normalized like 0.05)\n";
-      }
+        std::string target = "current";
+        std::string valueToken = parts[0];
+        if (parts.size() == 2) {
+          target = parts[0];
+          valueToken = parts[1];
+        }
 
-      return applyToTargets(target, [this, step, direction](const BrightnessDisplay& display) {
-        setBrightness(display.id, display.brightness + direction * *step);
-      });
-    });
+        const auto amount = nythera::ipc::parseNormalizedOrPercent(valueToken);
+        if (!amount.has_value()) {
+          return "error: invalid brightness value (use percent like 65 or 65%, or normalized like "
+                 "0.65)\n";
+        }
+
+        return applyToTargets(target, [this, amount](const BrightnessDisplay& display) {
+          setBrightness(display.id, *amount);
+        });
+      }
+  );
+
+  auto registerDeltaHandler = [this, &ipc, applyToTargets](
+                                  const nythera::cli::Command& command,
+                                  float direction
+                              ) {
+    const std::string_view commandName = command.name;
+    ipc.bind(
+        command,
+        [this, applyToTargets, commandName, direction](const std::string& args) -> std::string {
+          const auto parts = nythera::ipc::splitWords(args);
+          if (parts.size() > 2) {
+            return "error: " + std::string(commandName) + " accepts at most [target] [step]\n";
+          }
+
+          std::string target = "current";
+          std::optional<float> step = kDefaultBrightnessStep;
+          if (parts.size() == 1) {
+            const auto maybeStep = nythera::ipc::parseNormalizedOrPercent(parts[0]);
+            if (maybeStep.has_value()) {
+              step = maybeStep;
+            } else {
+              target = parts[0];
+            }
+          } else if (parts.size() == 2) {
+            target = parts[0];
+            step = nythera::ipc::parseNormalizedOrPercent(parts[1]);
+          }
+
+          if (!step.has_value()) {
+            return "error: invalid brightness step (use percent like 5 or 5%, or normalized like "
+                   "0.05)\n";
+          }
+
+          return applyToTargets(target, [this, step, direction](const BrightnessDisplay& display) {
+            setBrightness(display.id, display.brightness + direction * *step);
+          });
+        }
+    );
   };
 
   registerDeltaHandler(nythera::cli::msg::brightnessUp, 1.0F);
@@ -2219,13 +2403,19 @@ void BrightnessService::registerIpc(IpcService& ipc, const std::function<void(Ba
         ::closedir(dir);
         return result.empty() ? "error: no backlight devices available\n" : result;
       },
-      IpcService::HandlerOptions{.actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden}
+      IpcService::HandlerOptions{
+          .actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden
+      }
   );
 }
 
-void BrightnessService::setChangeCallback(ChangeCallback callback) { m_impl->changeCallback = std::move(callback); }
+void BrightnessService::setChangeCallback(ChangeCallback callback) {
+  m_impl->changeCallback = std::move(callback);
+}
 
-bool BrightnessService::lastChangeWasScheduled() const noexcept { return m_impl->scheduledWriteActive; }
+bool BrightnessService::lastChangeWasScheduled() const noexcept {
+  return m_impl->scheduledWriteActive;
+}
 
 int BrightnessService::watchFd() const noexcept {
   return m_impl->epollFd >= 0 ? m_impl->epollFd : m_impl->m_inotify.fd();

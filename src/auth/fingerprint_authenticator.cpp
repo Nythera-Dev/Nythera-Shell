@@ -68,20 +68,22 @@ FingerprintAuthenticator::FingerprintAuthenticator(SystemBus& bus) : m_bus(bus) 
   try {
     m_loginManager = sdbus::createProxy(m_bus.connection(), kLoginBusName, kLoginPath);
     // on sleep, leave the device to fprintd; on resume, re-arm if still active
-    m_loginManager->uponSignal("PrepareForSleep").onInterface(kLoginManagerInterface).call([this](bool sleeping) {
-      m_sleeping = sleeping;
-      if (sleeping) {
-        // Do not call into fprintd here. It handles PrepareForSleep itself and has
-        // already powered the sensor down; a call arriving after that never gets a
-        // reply and blocks until logind freezes the session mid-transfer, leaving
-        // the sensor with a stalled endpoint on resume. startVerify() already
-        // refuses to run while m_sleeping, so only the re-arm state needs clearing.
-        m_retryTimer.stop();
-        m_verifying = false;
-      } else if (m_active && !m_abort) {
-        startVerify(false);
-      }
-    });
+    m_loginManager->uponSignal("PrepareForSleep")
+        .onInterface(kLoginManagerInterface)
+        .call([this](bool sleeping) {
+          m_sleeping = sleeping;
+          if (sleeping) {
+            // Do not call into fprintd here. It handles PrepareForSleep itself and has
+            // already powered the sensor down; a call arriving after that never gets a
+            // reply and blocks until logind freezes the session mid-transfer, leaving
+            // the sensor with a stalled endpoint on resume. startVerify() already
+            // refuses to run while m_sleeping, so only the re-arm state needs clearing.
+            m_retryTimer.stop();
+            m_verifying = false;
+          } else if (m_active && !m_abort) {
+            startVerify(false);
+          }
+        });
   } catch (const sdbus::Error& e) {
     kLog.debug("could not monitor PrepareForSleep: {}", e.what());
     m_loginManager.reset();
@@ -94,7 +96,9 @@ void FingerprintAuthenticator::setAuthenticatedCallback(AuthenticatedCallback ca
   m_onAuthenticated = std::move(callback);
 }
 
-void FingerprintAuthenticator::setStatusCallback(StatusCallback callback) { m_onStatus = std::move(callback); }
+void FingerprintAuthenticator::setStatusCallback(StatusCallback callback) {
+  m_onStatus = std::move(callback);
+}
 
 void FingerprintAuthenticator::start() {
   if (m_active) {
@@ -140,18 +144,24 @@ bool FingerprintAuthenticator::createDeviceProxy() {
     return false;
   }
 
-  m_device->uponSignal("VerifyStatus").onInterface(kDeviceInterface).call([this](const std::string& result, bool done) {
-    if (!m_bus.isNameOwner(kFprintBusName, m_device->getCurrentlyProcessedMessage().getSender())) {
-      kLog.warn("ignoring VerifyStatus signal not sent by fprintd");
-      return;
-    }
-    handleVerifyStatus(result, done);
-  });
+  m_device->uponSignal("VerifyStatus")
+      .onInterface(kDeviceInterface)
+      .call([this](const std::string& result, bool done) {
+        if (!m_bus.isNameOwner(
+                kFprintBusName,
+                m_device->getCurrentlyProcessedMessage().getSender()
+            )) {
+          kLog.warn("ignoring VerifyStatus signal not sent by fprintd");
+          return;
+        }
+        handleVerifyStatus(result, done);
+      });
 
   m_device->uponSignal("PropertiesChanged")
       .onInterface(kPropertiesInterface)
       .call([this](
-                const std::string& interfaceName, const std::map<std::string, sdbus::Variant>& changed,
+                const std::string& interfaceName,
+                const std::map<std::string, sdbus::Variant>& changed,
                 const std::vector<std::string>& /*invalidated*/
             ) {
         if (interfaceName != kDeviceInterface) {
@@ -225,7 +235,11 @@ void FingerprintAuthenticator::startVerify(bool isRetry) {
           // A claim dropped across suspend/resume makes VerifyStart fail with ClaimDevice; drop the
           // stale proxy and recreate+reclaim once. Destroying the proxy here would use-after-free
           // the async reply handler, so defer the reset until after it returns.
-          if (!m_reclaimAttempted && m_active && !m_sleeping && !m_abort && isRecoverableVerifyStartError(*e)) {
+          if (!m_reclaimAttempted
+              && m_active
+              && !m_sleeping
+              && !m_abort
+              && isRecoverableVerifyStartError(*e)) {
             m_reclaimAttempted = true;
             m_retryTimer.start(kRetryDelay, [this] {
               m_device.reset();
@@ -286,8 +300,8 @@ void FingerprintAuthenticator::handleVerifyStatus(const std::string& result, boo
 
   bool authenticated = false;
   bool retryInPlace = false;
-  // Set when a branch fully owns the post-verify restart decision (capped rearm or deliberate stop),
-  // so the generic done-restart below does not also fire.
+  // Set when a branch fully owns the post-verify restart decision (capped rearm or deliberate
+  // stop), so the generic done-restart below does not also fire.
   bool ownsRestart = false;
 
   switch (match) {

@@ -48,8 +48,12 @@ public:
   NotificationToast& operator=(const NotificationToast&) = delete;
 
   void initialize(
-      WaylandConnection& wayland, CompositorPlatform& platform, ConfigService* config,
-      NotificationManager* notifications, RenderContext* renderContext, HttpClient* httpClient = nullptr,
+      WaylandConnection& wayland,
+      CompositorPlatform& platform,
+      ConfigService* config,
+      NotificationManager* notifications,
+      RenderContext* renderContext,
+      HttpClient* httpClient = nullptr,
       JobProgressManager* jobs = nullptr
   );
   void setContentInterceptor(std::function<bool(const Notification&, NotificationEvent)> callback) {
@@ -81,13 +85,16 @@ private:
     Urgency urgency = Urgency::Normal;
     NotificationDndPolicy dndPolicy = NotificationDndPolicy::Respect;
     int displayDurationMs = 0; // -1 = persistent (no auto-dismiss)
-    int32_t rawTimeoutMs = 0;  // raw DBus timeout; >0 means manager has an auto-expire timer we must coordinate with
+    int32_t rawTimeoutMs =
+        0; // raw DBus timeout; >0 means manager has an auto-expire timer we must coordinate with
     wl_output* targetOutput = nullptr;
     float remainingProgress = 1.0F;
-    bool entryRevealed = false; // true once an entry reveal animation finished; rebuilds then skip it
-    float y = -1.0F;            // stable top position while visible; negative = queued/off-screen
+    bool entryRevealed =
+        false;       // true once an entry reveal animation finished; rebuilds then skip it
+    float y = -1.0F; // stable top position while visible; negative = queued/off-screen
     float height = 0.0F;
-    // Planned toast chrome (refreshEntryGeometry); buildCard must match these for placement vs paint.
+    // Planned toast chrome (refreshEntryGeometry); buildCard must match these for placement vs
+    // paint.
     int toastBodyLines = 0;
     bool exiting = false;
     bool hovered = false; // pointer is currently over the card on some instance
@@ -164,7 +171,11 @@ private:
   void finishExitingEntryIfOrphaned(uint32_t notificationId);
   void updateInputRegion(Instance& inst) const;
   void enterInlineReplyMode(uint32_t notificationId);
-  void submitInlineReply(uint32_t notificationId, const std::string& replyText, wl_surface* sourceSurface);
+  void submitInlineReply(
+      uint32_t notificationId,
+      const std::string& replyText,
+      wl_surface* sourceSurface
+  );
   void syncKeyboardInteractivity(Instance& inst) const;
   static void clearInlineReplyFocus(Instance& inst);
   static bool isInlineReplyInputArea(const Instance& inst, const InputArea* area);
@@ -176,11 +187,24 @@ private:
   void prepareFrame(Instance& inst, bool needsUpdate, bool needsLayout);
   void buildScene(Instance& inst, uint32_t width, uint32_t height);
   InputArea* buildCard(
-      Instance& outputInstance, const PopupEntry& entry, Node** outCardContent, Node** outCardForeground,
-      ProgressBar** outProgress, Node** outActionsRow, Node** outInlineReplyRow, Input** outInlineReplyInput,
-      Button** outJobDetails, Button** outJobPause, Label** outJobProgress, Label** outJobTitle, Label** outJobInfo,
-      Label** outJobEta, Graph** outJobSpeedGraph, std::vector<Label*>* outJobSpeedAxisLabels,
-      std::vector<Label*>* outJobSpeedSummaryLabels, std::vector<Label*>* outJobDetailValues
+      Instance& outputInstance,
+      const PopupEntry& entry,
+      Node** outCardContent,
+      Node** outCardForeground,
+      ProgressBar** outProgress,
+      Node** outActionsRow,
+      Node** outInlineReplyRow,
+      Input** outInlineReplyInput,
+      Button** outJobDetails,
+      Button** outJobPause,
+      Label** outJobProgress,
+      Label** outJobTitle,
+      Label** outJobInfo,
+      Label** outJobEta,
+      Graph** outJobSpeedGraph,
+      std::vector<Label*>* outJobSpeedAxisLabels,
+      std::vector<Label*>* outJobSpeedSummaryLabels,
+      std::vector<Label*>* outJobDetailValues
   );
   void applyCardReveal(Instance::CardState& cs, float reveal, float y, float cardHeight) const;
   float cardReveal(const Instance::CardState& cs, float cardHeight) const;
@@ -192,7 +216,11 @@ private:
   PopupEntry* findEntry(uint32_t notificationId);
   Instance::CardState* findCardState(Instance& inst, uint32_t notificationId);
   void beginPopupHover(uint32_t notificationId, const ProgressBar* progressBar = nullptr);
-  void endPopupHover(uint32_t notificationId, int totalDuration, const ProgressBar* progressBar = nullptr);
+  void endPopupHover(
+      uint32_t notificationId,
+      int totalDuration,
+      const ProgressBar* progressBar = nullptr
+  );
   void resetPopupHover(uint32_t notificationId, int totalDuration, bool resumeTimer);
   void resetInstanceHover(Instance& inst, bool resumeTimers);
   void pauseTimeout(uint32_t notificationId, const ProgressBar* progressBar = nullptr);
@@ -205,7 +233,10 @@ private:
   void reflowNewestOnEdge();
   void evictOverlappingEntries(std::size_t anchorIndex);
   bool hasPlacement(const PopupEntry& entry) const;
-  bool canKeepPlacement(const PopupEntry& entry, std::optional<uint32_t> ignoreNotificationId = std::nullopt) const;
+  bool canKeepPlacement(
+      const PopupEntry& entry,
+      std::optional<uint32_t> ignoreNotificationId = std::nullopt
+  ) const;
   bool fitsOnSurface(const PopupEntry& entry, float surfaceHeight) const;
   std::string notificationPosition() const;
   std::string_view notificationLayer() const;
@@ -227,7 +258,9 @@ private:
   float cardSurfaceY(const Instance& inst, std::size_t entryIndex) const;
   void alignBottomStackToPlacementBottom(wl_output* output);
   std::optional<float> findPlacementY(
-      float candidateHeight, wl_output* targetOutput, std::optional<uint32_t> ignoreNotificationId = std::nullopt
+      float candidateHeight,
+      wl_output* targetOutput,
+      std::optional<uint32_t> ignoreNotificationId = std::nullopt
   ) const;
   uint32_t surfaceHeightForOutput(wl_output* output) const;
   // Configured render scale of a notification output, for pre-surface sizing.

@@ -70,17 +70,30 @@ namespace {
 } // namespace
 
 PluginPanel::PluginPanel(scripting::PluginRuntimeContext context, const PluginPanelOptions& options)
-    : m_entryId(std::move(context.entryId)), m_sourcePath(std::move(context.sourcePath)),
-      m_pluginDir(std::move(context.pluginDir)), m_scriptApi(context.scriptApi),
-      m_settings(std::move(context.settings)), m_fileWatcher(context.fileWatcher), m_httpClient(context.httpClient),
+    : m_entryId(std::move(context.entryId)),
+      m_sourcePath(std::move(context.sourcePath)),
+      m_pluginDir(std::move(context.pluginDir)),
+      m_scriptApi(context.scriptApi),
+      m_settings(std::move(context.settings)),
+      m_fileWatcher(context.fileWatcher),
+      m_httpClient(context.httpClient),
       m_clipboard(context.clipboard),
-      m_preferredWidth(options.width > 0.0 ? static_cast<float>(options.width) : kDefaultPanelWidth),
-      m_preferredHeight(options.height > 0.0 ? static_cast<float>(options.height) : kDefaultPanelHeight),
-      m_widthFill(options.widthFill), m_heightFill(options.heightFill), m_heightContent(options.heightContent),
-      m_maxContentHeight(static_cast<float>(options.maxHeight)), m_dismissOnOutsideClick(options.dismissOnOutsideClick),
+      m_preferredWidth(
+          options.width > 0.0 ? static_cast<float>(options.width) : kDefaultPanelWidth
+      ),
+      m_preferredHeight(
+          options.height > 0.0 ? static_cast<float>(options.height) : kDefaultPanelHeight
+      ),
+      m_widthFill(options.widthFill),
+      m_heightFill(options.heightFill),
+      m_heightContent(options.heightContent),
+      m_maxContentHeight(static_cast<float>(options.maxHeight)),
+      m_dismissOnOutsideClick(options.dismissOnOutsideClick),
       m_keyboardMode(keyboardModeFromManifest(options.keyboardFocus)),
-      m_layer(pinnedLayerFromManifest(options.shellConfig.layer)), m_persistent(options.persistent),
-      m_shellConfig(options.shellConfig), m_pluginApiVersion(options.pluginApiVersion) {
+      m_layer(pinnedLayerFromManifest(options.shellConfig.layer)),
+      m_persistent(options.persistent),
+      m_shellConfig(options.shellConfig),
+      m_pluginApiVersion(options.pluginApiVersion) {
   // The manifest parser already validated every spec, so a parse failure here means the two
   // drifted apart. Skip the entry rather than capture a chord nobody can describe.
   m_captureKeys.reserve(options.captureKeys.size());
@@ -94,7 +107,13 @@ PluginPanel::PluginPanel(scripting::PluginRuntimeContext context, const PluginPa
   scripting::PluginIpcRouter::instance().registerEndpoint(this);
 }
 
-bool PluginPanel::handleGlobalKey(std::uint32_t sym, std::uint32_t modifiers, bool pressed, bool preedit, bool repeat) {
+bool PluginPanel::handleGlobalKey(
+    std::uint32_t sym,
+    std::uint32_t modifiers,
+    bool pressed,
+    bool preedit,
+    bool repeat
+) {
   // Without a handler there is nothing to deliver to, so leave the key to the host rather than
   // swallow it invisibly. Also false until the script has loaded, which is the right answer:
   // the panel is not interactive yet either.
@@ -107,9 +126,10 @@ bool PluginPanel::handleGlobalKey(std::uint32_t sym, std::uint32_t modifiers, bo
     return false;
   }
 
-  const auto match = std::ranges::find_if(m_captureKeys, [sym, modifiers](const CaptureKey& candidate) {
-    return keyChordMatches(candidate.chord, sym, modifiers);
-  });
+  const auto match =
+      std::ranges::find_if(m_captureKeys, [sym, modifiers](const CaptureKey& candidate) {
+        return keyChordMatches(candidate.chord, sym, modifiers);
+      });
   if (match == m_captureKeys.end()) {
     return false;
   }
@@ -119,7 +139,9 @@ bool PluginPanel::handleGlobalKey(std::uint32_t sym, std::uint32_t modifiers, bo
   if (pressed && match->held) {
     if (repeat && m_pluginApiVersion >= scripting::kPanelCaptureKeysRepeatPluginApiVersion) {
       (void)m_runtime->enqueueCallArgs(
-          "onKey", scripting::ScriptArgs{match->spec, true, true}, makeScriptSnapshot(),
+          "onKey",
+          scripting::ScriptArgs{match->spec, true, true},
+          makeScriptSnapshot(),
           {.coalesce = true, .droppable = true, .coalesceKey = "onKey-repeat-" + match->spec}
       );
     }
@@ -129,7 +151,11 @@ bool PluginPanel::handleGlobalKey(std::uint32_t sym, std::uint32_t modifiers, bo
 
   // The runtime is off-thread, so the script cannot answer "did you consume this?" in time.
   // Declaring the chord in capture_keys is the consume decision; the call is fire-and-forget.
-  (void)m_runtime->enqueueCallArgs("onKey", scripting::ScriptArgs{match->spec, pressed, false}, makeScriptSnapshot());
+  (void)m_runtime->enqueueCallArgs(
+      "onKey",
+      scripting::ScriptArgs{match->spec, pressed, false},
+      makeScriptSnapshot()
+  );
   return true;
 }
 
@@ -137,10 +163,15 @@ void PluginPanel::releaseCapturedKeys(bool notifyScript) {
   // A panel can close with a key still down, so held state is always cleared to keep the next
   // open from treating the first press as a repeat. The synthetic release belongs to the
   // plugin_api 57 onKey contract; older plugins keep their hold-to-act behavior.
-  const bool notifyRelease = notifyScript && m_pluginApiVersion >= scripting::kPanelCaptureKeysRepeatPluginApiVersion;
+  const bool notifyRelease =
+      notifyScript && m_pluginApiVersion >= scripting::kPanelCaptureKeysRepeatPluginApiVersion;
   for (CaptureKey& key : m_captureKeys) {
     if (notifyRelease && key.held && m_runtime != nullptr && m_runtime->hasOnKey()) {
-      (void)m_runtime->enqueueCallArgs("onKey", scripting::ScriptArgs{key.spec, false, false}, makeScriptSnapshot());
+      (void)m_runtime->enqueueCallArgs(
+          "onKey",
+          scripting::ScriptArgs{key.spec, false, false},
+          makeScriptSnapshot()
+      );
     }
     key.held = false;
   }
@@ -206,7 +237,12 @@ void PluginPanel::create() {
         };
       }
       (void)m_runtime->enqueueCallStrings(
-          callback.fn, callback.arg1, callback.arg2, std::move(snapshot), callback.coalesce, callback.coalesceKey
+          callback.fn,
+          callback.arg1,
+          callback.arg2,
+          std::move(snapshot),
+          callback.coalesce,
+          callback.coalesceKey
       );
     }
   });
@@ -236,7 +272,12 @@ void PluginPanel::startScript() {
   }
 
   m_runtime = std::make_shared<scripting::ScriptRuntime>(
-      m_entryId, m_settings, m_scriptApi, m_pluginDir, m_httpClient, m_clipboard
+      m_entryId,
+      m_settings,
+      m_scriptApi,
+      m_pluginDir,
+      m_httpClient,
+      m_clipboard
   );
 
   auto alive = std::weak_ptr<bool>(m_alive);
@@ -268,7 +309,9 @@ void PluginPanel::onOpen(std::string_view context) {
   }
 }
 
-bool PluginPanel::isContextActive(std::string_view context) const { return m_open && m_openContext == context; }
+bool PluginPanel::isContextActive(std::string_view context) const {
+  return m_open && m_openContext == context;
+}
 
 void PluginPanel::onClose() {
   ++m_openGeneration;
@@ -302,7 +345,11 @@ void PluginPanel::onFrameTick(float deltaMs, Renderer& /*renderer*/) {
   }
   // Coalesced like the desktop-widget path: a slow script only ever sees the latest frame.
   (void)m_runtime->enqueueCallStrings(
-      "onFrameTick", std::format("{:.3F}", deltaMs), {}, makeScriptSnapshot(), /*coalesce=*/true
+      "onFrameTick",
+      std::format("{:.3F}", deltaMs),
+      {},
+      makeScriptSnapshot(),
+      /*coalesce=*/true
   );
   // Keep the frame loop alive while animating.
   PanelManager::instance().requestAnimationFrameForPanel(m_entryId);
@@ -356,8 +403,11 @@ void PluginPanel::startTickTimer() {
   });
 }
 
-PluginPanel::DispatchResult
-PluginPanel::dispatchIpc(std::string_view event, std::string_view payload, const scripting::ScriptSnapshot& snapshot) {
+PluginPanel::DispatchResult PluginPanel::dispatchIpc(
+    std::string_view event,
+    std::string_view payload,
+    const scripting::ScriptSnapshot& snapshot
+) {
   (void)snapshot;
   if (m_runtime == nullptr) {
     return DispatchResult::MissingHost;
@@ -365,7 +415,12 @@ PluginPanel::dispatchIpc(std::string_view event, std::string_view payload, const
   if (m_hasOnIpcKnown && !m_hasOnIpc) {
     return DispatchResult::MissingCallback;
   }
-  if (!m_runtime->enqueueCallStrings("onIpc", std::string(event), std::string(payload), makeScriptSnapshot())) {
+  if (!m_runtime->enqueueCallStrings(
+          "onIpc",
+          std::string(event),
+          std::string(payload),
+          makeScriptSnapshot()
+      )) {
     return DispatchResult::Failed;
   }
   return DispatchResult::Handled;
@@ -455,21 +510,26 @@ void PluginPanel::openContextMenu(scripting::ScriptContextMenuRequest request) {
   const std::optional<scripting::ScriptArg> callbackContext = std::move(request.context);
   const std::weak_ptr<bool> alive = m_alive;
   const std::uint64_t openGeneration = m_openGeneration;
-  m_contextMenuPopup->setOnActivate([this, alive, openGeneration, actionIds = std::move(actionIds), callback,
-                                     callbackContext](const ContextMenuControlEntry& entry) {
-    const auto token = alive.lock();
-    if (token == nullptr || !*token || !m_open || m_openGeneration != openGeneration) {
-      return;
-    }
-    if (m_runtime == nullptr || entry.id < 0 || static_cast<std::size_t>(entry.id) >= actionIds.size()) {
-      return;
-    }
-    scripting::ScriptArgs args{actionIds[static_cast<std::size_t>(entry.id)]};
-    if (callbackContext.has_value()) {
-      args.push_back(*callbackContext);
-    }
-    (void)m_runtime->enqueueCallArgs(callback, std::move(args), makeScriptSnapshot());
-  });
+  m_contextMenuPopup->setOnActivate(
+      [this, alive, openGeneration, actionIds = std::move(actionIds), callback, callbackContext](
+          const ContextMenuControlEntry& entry
+      ) {
+        const auto token = alive.lock();
+        if (token == nullptr || !*token || !m_open || m_openGeneration != openGeneration) {
+          return;
+        }
+        if (m_runtime == nullptr
+            || entry.id < 0
+            || static_cast<std::size_t>(entry.id) >= actionIds.size()) {
+          return;
+        }
+        scripting::ScriptArgs args{actionIds[static_cast<std::size_t>(entry.id)]};
+        if (callbackContext.has_value()) {
+          args.push_back(*callbackContext);
+        }
+        (void)m_runtime->enqueueCallArgs(callback, std::move(args), makeScriptSnapshot());
+      }
+  );
   wl_surface* const parentSurface = parent->surface;
   panels.beginAttachedPopup(parentSurface);
   m_contextMenuPopup->setOnDismissed([parentSurface] {
@@ -567,7 +627,8 @@ void PluginPanel::reloadScript() {
 
   m_runtime->reload(m_sourcePath.string(), std::move(source), makeScriptSnapshot());
   if (m_open) {
-    (void)m_runtime->enqueueCallStrings("onOpen", std::string(pendingOpenContext()), {}, makeScriptSnapshot());
+    (void)m_runtime
+        ->enqueueCallStrings("onOpen", std::string(pendingOpenContext()), {}, makeScriptSnapshot());
   }
   startTickTimer();
   kLog.info("hot reload: reloaded '{}'", name);

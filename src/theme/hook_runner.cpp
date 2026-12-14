@@ -13,7 +13,8 @@ namespace nythera::theme {
     constexpr std::size_t kMaxHookOutputBytes = 8 * 1024;
 
     void reportFailure(
-        const HookRunner::FailureCallback& onFailure, const std::shared_ptr<std::atomic<bool>>& cancel,
+        const HookRunner::FailureCallback& onFailure,
+        const std::shared_ptr<std::atomic<bool>>& cancel,
         std::string diagnostic
     ) {
       if (!onFailure || (cancel && cancel->load())) {
@@ -51,7 +52,8 @@ namespace nythera::theme {
     m_state->idleCv.notify_all();
   }
 
-  void HookRunner::enqueue(std::string command, std::uint64_t generation, FailureCallback onFailure) {
+  void
+  HookRunner::enqueue(std::string command, std::uint64_t generation, FailureCallback onFailure) {
     if (command.empty()) {
       return;
     }
@@ -71,7 +73,9 @@ namespace nythera::theme {
       return;
     }
     m_state->currentGeneration = generation;
-    std::erase_if(m_state->queue, [generation](const QueuedHook& hook) { return hook.generation < generation; });
+    std::erase_if(m_state->queue, [generation](const QueuedHook& hook) {
+      return hook.generation < generation;
+    });
     if (m_state->queue.empty() && m_state->running == 0) {
       m_state->idleCv.notify_all();
     }
@@ -123,15 +127,24 @@ namespace nythera::theme {
   }
 
   bool HookRunner::launch(
-      const std::shared_ptr<State>& state, const std::string& command, const FailureCallback& onFailure
+      const std::shared_ptr<State>& state,
+      const std::string& command,
+      const FailureCallback& onFailure
   ) {
     process::RunCallbacks callbacks;
     callbacks.onExit = [state, command, onFailure](process::RunResult result) {
       if (!result) {
-        kLog.warn("hook failed with exit code {}: {} (command: {})", result.exitCode, result.err, command);
+        kLog.warn(
+            "hook failed with exit code {}: {} (command: {})",
+            result.exitCode,
+            result.err,
+            command
+        );
         reportFailure(
-            onFailure, state->cancel,
-            result.err.empty() ? "Hook failed with exit code " + std::to_string(result.exitCode) : std::move(result.err)
+            onFailure,
+            state->cancel,
+            result.err.empty() ? "Hook failed with exit code " + std::to_string(result.exitCode)
+                               : std::move(result.err)
         );
       }
       {

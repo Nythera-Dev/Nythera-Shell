@@ -14,7 +14,9 @@ public:
   }
 
 protected:
-  void doAddPollFds(std::vector<pollfd>& fds) override { (void)m_platform.addWorkspacePollFds(fds); }
+  void doAddPollFds(std::vector<pollfd>& fds) override {
+    (void)m_platform.addWorkspacePollFds(fds);
+  }
 
 private:
   CompositorPlatform& m_platform;

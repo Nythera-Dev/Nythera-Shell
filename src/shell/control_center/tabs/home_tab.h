@@ -69,7 +69,8 @@ private:
     bool pointerHitTest = true;
   };
   InputArea* addCardOverlay(Flex& card, std::function<void()> onActivate);
-  InputArea* addCardOverlay(Flex& card, std::function<void()> onActivate, CardOverlayOptions options);
+  InputArea*
+  addCardOverlay(Flex& card, std::function<void()> onActivate, CardOverlayOptions options);
   void layoutCardOverlays();
   void syncWallpaperBackground(Renderer& renderer);
   void ensureWallpaperThumbnail(const std::string& path, int targetPx);

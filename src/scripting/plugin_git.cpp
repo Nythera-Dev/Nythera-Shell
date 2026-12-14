@@ -32,7 +32,8 @@ namespace scripting::plugin_git {
     constexpr std::size_t kProgressCap = 64 * 1024;
 
     std::string nonInteractiveSshCommand() {
-      if (const char* existing = std::getenv("GIT_SSH_COMMAND"); existing != nullptr && existing[0] != '\0') {
+      if (const char* existing = std::getenv("GIT_SSH_COMMAND");
+          existing != nullptr && existing[0] != '\0') {
         return std::string(existing) + " -oBatchMode=yes";
       }
       return "ssh -oBatchMode=yes";
@@ -49,7 +50,9 @@ namespace scripting::plugin_git {
     }
 
     GitResult
-    run(std::vector<std::string> args, std::chrono::milliseconds timeout, std::size_t cap,
+    run(std::vector<std::string> args,
+        std::chrono::milliseconds timeout,
+        std::size_t cap,
         std::vector<process::EnvOverride> extraEnv = {}) {
       // The caller's command, before the injected -c hardening flags, for timing logs.
       std::string desc;
@@ -65,8 +68,14 @@ namespace scripting::plugin_git {
         // tunnel) instead of waiting out the hard timeout. Ignored by non-HTTP transports.
         args.insert(
             args.begin() + 1,
-            {"-c", "credential.interactive=false", "-c", "core.askPass=/bin/false", "-c", "http.lowSpeedLimit=1000",
-             "-c", "http.lowSpeedTime=20"}
+            {"-c",
+             "credential.interactive=false",
+             "-c",
+             "core.askPass=/bin/false",
+             "-c",
+             "http.lowSpeedLimit=1000",
+             "-c",
+             "http.lowSpeedTime=20"}
         );
       }
       process::RunOptions options;
@@ -77,7 +86,9 @@ namespace scripting::plugin_git {
 
       const auto start = std::chrono::steady_clock::now();
       const auto r = process::runSync(args, options);
-      const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+      const double ms =
+          std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start)
+              .count();
       if (ms >= kSlowGitMs) {
         kLog.info("{} took {:.0F}ms (exit {})", desc, ms, r.exitCode);
       } else {
@@ -102,17 +113,27 @@ namespace scripting::plugin_git {
 
     GitResult setOrigin(const std::filesystem::path& dest, std::string_view sourceLocation) {
       return run(
-          {"git", "-C", dest.string(), "remote", "set-url", "origin", std::string(sourceLocation)}, kLocalTimeout,
+          {"git", "-C", dest.string(), "remote", "set-url", "origin", std::string(sourceLocation)},
+          kLocalTimeout,
           kProgressCap
       );
     }
 
     bool hasOrigin(const std::filesystem::path& dest) {
-      return run({"git", "-C", dest.string(), "config", "--get", "remote.origin.url"}, kLocalTimeout, kProgressCap).ok;
+      return run({"git", "-C", dest.string(), "config", "--get", "remote.origin.url"},
+                 kLocalTimeout,
+                 kProgressCap)
+          .ok;
     }
 
     GitResult failure(std::string message) {
-      return GitResult{.ok = false, .exitCode = -1, .out = {}, .err = std::move(message), .timedOut = false};
+      return GitResult{
+          .ok = false,
+          .exitCode = -1,
+          .out = {},
+          .err = std::move(message),
+          .timedOut = false
+      };
     }
   } // namespace
 
@@ -125,13 +146,25 @@ namespace scripting::plugin_git {
     // `--origin origin` pins the remote name: a user `clone.defaultRemoteName` would
     // otherwise rename it and every later `origin` operation would fail.
     return run(
-        {"git", "clone", "--origin", "origin", "--filter=blob:none", "--no-checkout", url, dest.string()},
-        kNetworkTimeout, kProgressCap
+        {"git",
+         "clone",
+         "--origin",
+         "origin",
+         "--filter=blob:none",
+         "--no-checkout",
+         url,
+         dest.string()},
+        kNetworkTimeout,
+        kProgressCap
     );
   }
 
-  GitResult
-  showFile(const std::filesystem::path& dest, std::string_view repoPath, std::string_view rev, bool localOnly) {
+  GitResult showFile(
+      const std::filesystem::path& dest,
+      std::string_view repoPath,
+      std::string_view rev,
+      bool localOnly
+  ) {
     std::vector<process::EnvOverride> env;
     if (localOnly) {
       // Error out on a blob missing from the local object store instead of lazy-fetching
@@ -139,27 +172,46 @@ namespace scripting::plugin_git {
       env.push_back({.name = "GIT_NO_LAZY_FETCH", .value = "1"});
     }
     return run(
-        {"git", "-C", dest.string(), "show", std::string(rev) + ":" + std::string(repoPath)}, kLocalTimeout, kFileCap,
+        {"git", "-C", dest.string(), "show", std::string(rev) + ":" + std::string(repoPath)},
+        kLocalTimeout,
+        kFileCap,
         std::move(env)
     );
   }
 
   GitResult exportSubdir(
-      const std::filesystem::path& dest, std::string_view rev, std::string_view subdir,
+      const std::filesystem::path& dest,
+      std::string_view rev,
+      std::string_view subdir,
       const std::filesystem::path& workTree
   ) {
     std::error_code ec;
     std::filesystem::create_directories(workTree, ec);
     if (ec) {
-      return GitResult{.ok = false, .exitCode = -1, .out = {}, .err = ec.message(), .timedOut = false};
+      return GitResult{
+          .ok = false,
+          .exitCode = -1,
+          .out = {},
+          .err = ec.message(),
+          .timedOut = false
+      };
     }
     std::vector<process::EnvOverride> env{
         {.name = "GIT_INDEX_FILE", .value = (workTree / ".git-index").string()},
     };
     return run(
-        {"git", "-C", dest.string(), "--work-tree", workTree.string(), "checkout", std::string(rev), "--",
+        {"git",
+         "-C",
+         dest.string(),
+         "--work-tree",
+         workTree.string(),
+         "checkout",
+         std::string(rev),
+         "--",
          std::string(subdir)},
-        kNetworkTimeout, kProgressCap, std::move(env)
+        kNetworkTimeout,
+        kProgressCap,
+        std::move(env)
     );
   }
 
@@ -194,7 +246,8 @@ namespace scripting::plugin_git {
           + std::string(sourceLocation)
           + " left no 'origin' remote in "
           + dest.string()
-          + "; check `git config --show-origin --get-all clone.defaultRemoteName`, GIT_CONFIG_* in the environment, "
+          + "; check `git config --show-origin --get-all clone.defaultRemoteName`, GIT_CONFIG_* in "
+            "the environment, "
             "and "
             "that the cache path is writable"
       );
@@ -208,13 +261,18 @@ namespace scripting::plugin_git {
   }
 
   GitResult remoteHead(const std::filesystem::path& dest) {
-    auto r = run({"git", "-C", dest.string(), "rev-parse", "FETCH_HEAD"}, kLocalTimeout, kProgressCap);
+    auto r =
+        run({"git", "-C", dest.string(), "rev-parse", "FETCH_HEAD"}, kLocalTimeout, kProgressCap);
     r.out = trimTrailingNewline(std::move(r.out));
     return r;
   }
 
   GitResult setHead(const std::filesystem::path& dest, std::string_view rev) {
-    return run({"git", "-C", dest.string(), "update-ref", "HEAD", std::string(rev)}, kLocalTimeout, kProgressCap);
+    return run(
+        {"git", "-C", dest.string(), "update-ref", "HEAD", std::string(rev)},
+        kLocalTimeout,
+        kProgressCap
+    );
   }
 
   GitResult headRevision(const std::filesystem::path& dest) {
@@ -224,8 +282,14 @@ namespace scripting::plugin_git {
   }
 
   bool hasPath(const std::filesystem::path& dest, std::string_view repoPath, std::string_view rev) {
-    return run({"git", "-C", dest.string(), "cat-file", "-e", std::string(rev) + ":" + std::string(repoPath)},
-               kLocalTimeout, kProgressCap)
+    return run({"git",
+                "-C",
+                dest.string(),
+                "cat-file",
+                "-e",
+                std::string(rev) + ":" + std::string(repoPath)},
+               kLocalTimeout,
+               kProgressCap)
         .ok;
   }
 

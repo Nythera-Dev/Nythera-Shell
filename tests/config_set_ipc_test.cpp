@@ -31,8 +31,8 @@ namespace {
 } // namespace
 
 int main() {
-  const std::filesystem::path root =
-      std::filesystem::temp_directory_path() / ("noctalia-config-set-ipc-" + std::to_string(::getpid()));
+  const std::filesystem::path root = std::filesystem::temp_directory_path()
+      / ("noctalia-config-set-ipc-" + std::to_string(::getpid()));
   std::filesystem::remove_all(root);
   writeFile(root / "config" / "noctalia" / "config.toml", "[plugins]\nenabled = [\"me/demo\"]\n");
   writeFile(
@@ -77,16 +77,21 @@ int main() {
     const std::string overrides = readFile(overridesPath);
     TEST_CHECK(overrides.contains(R"([plugin_settings."me/demo"])"));
     TEST_CHECK(overrides.contains("enabled = true"));
-    TEST_CHECK(overrides.contains("label = 'two words'") || overrides.contains(R"(label = "two words")"));
+    TEST_CHECK(
+        overrides.contains("label = 'two words'") || overrides.contains(R"(label = "two words")")
+    );
 
     // Validation still applies to the plugin's declared settings.
-    TEST_CHECK(ipc.execute(R"(config-set plugin_settings."me/demo".enabled 'yes')").starts_with("error: "));
+    TEST_CHECK(
+        ipc.execute(R"(config-set plugin_settings."me/demo".enabled 'yes')").starts_with("error: ")
+    );
 
     // A missing value or an unterminated quote is rejected, not guessed at.
-    TEST_CHECK(ipc.execute("config-set shell.font_family").starts_with("error: expected arguments"));
     TEST_CHECK(
-        ipc.execute(R"(config-set plugin_settings."me/demo.enabled true)").starts_with("error: expected arguments")
+        ipc.execute("config-set shell.font_family").starts_with("error: expected arguments")
     );
+    TEST_CHECK(ipc.execute(R"(config-set plugin_settings."me/demo.enabled true)")
+                   .starts_with("error: expected arguments"));
   }
 
   std::filesystem::remove_all(root);

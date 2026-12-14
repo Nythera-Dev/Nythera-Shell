@@ -41,7 +41,8 @@ namespace capture::recorder {
         sources.emplace_back("default_output|default_input");
         break;
       case RecorderAudioSource::Custom:
-        for (const auto part : std::string_view(config.customAudioSources) | std::views::split(',')) {
+        for (const auto part :
+             std::string_view(config.customAudioSources) | std::views::split(',')) {
           if (!part.empty()) {
             sources.push_back(StringUtils::trim(std::string_view(part)));
           }
@@ -54,7 +55,10 @@ namespace capture::recorder {
       if (sources.empty()) {
         return;
       }
-      args.insert(args.end(), {"-ac", std::string(enumToKey(kRecorderAudioCodecOptions, config.audioCodec))});
+      args.insert(
+          args.end(),
+          {"-ac", std::string(enumToKey(kRecorderAudioCodecOptions, config.audioCodec))}
+      );
       if (config.audioBitrate > 0) {
         args.insert(args.end(), {"-ab", std::to_string(config.audioBitrate)});
       }
@@ -104,7 +108,8 @@ namespace capture::recorder {
     return rect;
   }
 
-  std::optional<LogicalRect> indicatorHole(LogicalRect selection, LogicalRect output, double uiScale) {
+  std::optional<LogicalRect>
+  indicatorHole(LogicalRect selection, LogicalRect output, double uiScale) {
     const auto edges = [uiScale](int origin, int size, int outputOrigin, int extent) {
       const auto localStart = static_cast<std::int64_t>(origin) - outputOrigin;
       const auto lo = std::clamp<std::int64_t>(localStart, 0, extent);
@@ -126,11 +131,16 @@ namespace capture::recorder {
   }
 
   std::filesystem::path recordingDirectory(const ScreenRecorderConfig& config) {
-    return FileUtils::expandUserPath(config.directory.empty() ? "~/Videos/Recordings" : config.directory);
+    return FileUtils::expandUserPath(
+        config.directory.empty() ? "~/Videos/Recordings" : config.directory
+    );
   }
 
   std::optional<std::vector<std::string>> recordingArguments(
-      const ScreenRecorderConfig& config, bool replay, std::string_view source, std::string_view geometry,
+      const ScreenRecorderConfig& config,
+      bool replay,
+      std::string_view source,
+      std::string_view geometry,
       const std::filesystem::path& output
   ) {
     std::vector<std::string> args{"-w", std::string(source)};
@@ -170,12 +180,19 @@ namespace capture::recorder {
       } else if (codec == RecorderVideoCodec::Av1 || codec == RecorderVideoCodec::Vp9) {
         scale = 4;
       }
-      args.insert(args.end(), {"-bm", "qp", "-ffmpeg-video-opts", std::format("qp={}", config.videoQp * scale)});
+      args.insert(
+          args.end(),
+          {"-bm", "qp", "-ffmpeg-video-opts", std::format("qp={}", config.videoQp * scale)}
+      );
       break;
     }
     case RecorderVideoBitrateMode::Vbr:
       args.insert(
-          args.end(), {"-bm", "vbr", "-q", std::string(enumToKey(kRecorderVideoQualityOptions, config.videoQuality))}
+          args.end(),
+          {"-bm",
+           "vbr",
+           "-q",
+           std::string(enumToKey(kRecorderVideoQualityOptions, config.videoQuality))}
       );
       break;
     case RecorderVideoBitrateMode::Cbr: {

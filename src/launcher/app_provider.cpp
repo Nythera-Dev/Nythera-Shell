@@ -54,7 +54,8 @@ namespace {
       std::size_t start = 0;
       while (start < list.size()) {
         auto semi = list.find(';', start);
-        auto word = (semi == std::string_view::npos) ? list.substr(start) : list.substr(start, semi - start);
+        auto word = (semi == std::string_view::npos) ? list.substr(start)
+                                                     : list.substr(start, semi - start);
         if (!word.empty()) {
           best = std::max(best, FuzzyMatch::score(pattern, word) * weight);
         }
@@ -112,7 +113,8 @@ namespace {
     std::size_t start = 0;
     while (start < list.size()) {
       const auto semi = list.find(';', start);
-      const auto token = (semi == std::string_view::npos) ? list.substr(start) : list.substr(start, semi - start);
+      const auto token =
+          (semi == std::string_view::npos) ? list.substr(start) : list.substr(start, semi - start);
       if (!token.empty() && !fn(token)) {
         return;
       }
@@ -195,11 +197,14 @@ namespace {
 AppProvider::AppProvider(ConfigService* config, CompositorPlatform* platform)
     : m_config(config), m_platform(platform) {}
 
-std::string AppProvider::actionResultId(std::string_view desktopEntryPath, std::string_view desktopActionId) {
+std::string
+AppProvider::actionResultId(std::string_view desktopEntryPath, std::string_view desktopActionId) {
   constexpr std::string_view prefix = "desktop-action:";
   const std::string pathLength = std::to_string(desktopEntryPath.size());
   std::string result;
-  result.reserve(prefix.size() + pathLength.size() + 2 + desktopEntryPath.size() + desktopActionId.size());
+  result.reserve(
+      prefix.size() + pathLength.size() + 2 + desktopEntryPath.size() + desktopActionId.size()
+  );
   result.append(prefix);
   result.append(pathLength);
   result.push_back(':');
@@ -211,7 +216,9 @@ std::string AppProvider::actionResultId(std::string_view desktopEntryPath, std::
 
 void AppProvider::initialize() { refreshEntriesIfNeeded(); }
 
-std::string AppProvider::displayName() const { return i18n::tr("launcher.providers.applications.title"); }
+std::string AppProvider::displayName() const {
+  return i18n::tr("launcher.providers.applications.title");
+}
 
 std::vector<LauncherCategory> AppProvider::categories() const {
   refreshEntriesIfNeeded();
@@ -228,7 +235,9 @@ std::vector<LauncherCategory> AppProvider::categories() const {
     if (!populated[i]) {
       continue;
     }
-    result.push_back({appCategoryLabel(kAppCategories[i].id), std::string(kAppCategories[i].glyph)});
+    result.push_back(
+        {appCategoryLabel(kAppCategories[i].id), std::string(kAppCategories[i].glyph)}
+    );
   }
   return result;
 }
@@ -305,7 +314,12 @@ std::vector<LauncherResult> AppProvider::query(std::string_view text) const {
 
   const auto cmp = [](const auto& a, const auto& b) { return a.first > b.first; };
   const std::size_t limit = std::min(scored.size(), kMaxSearchResults);
-  std::partial_sort(scored.begin(), scored.begin() + static_cast<std::ptrdiff_t>(limit), scored.end(), cmp);
+  std::partial_sort(
+      scored.begin(),
+      scored.begin() + static_cast<std::ptrdiff_t>(limit),
+      scored.end(),
+      cmp
+  );
 
   std::vector<LauncherResult> results;
   results.reserve(limit);
@@ -336,7 +350,8 @@ bool AppProvider::activate(const LauncherResult& result) {
       }
       if (chosen == nullptr || chosen->exec.empty()) {
         kLog.warn(
-            "launcher activate: missing desktop action '{}' for '{}'", result.desktopActionId,
+            "launcher activate: missing desktop action '{}' for '{}'",
+            result.desktopActionId,
             entry.id.empty() ? entry.path : entry.id
         );
         return false;
@@ -346,13 +361,15 @@ bool AppProvider::activate(const LauncherResult& result) {
     wl_surface* launchSurface = nullptr;
     wl_output* launchOutput = nullptr;
     if (m_platform != nullptr) {
-      if (auto context = PanelManager::instance().popupParentContextForPanel("launcher"); context.has_value()) {
+      if (auto context = PanelManager::instance().popupParentContextForPanel("launcher");
+          context.has_value()) {
         launchSurface = context->surface;
         launchOutput = context->output;
       }
 
       if (launchOutput == nullptr) {
-        if (wl_surface* pointerSurface = m_platform->lastPointerSurface(); pointerSurface != nullptr) {
+        if (wl_surface* pointerSurface = m_platform->lastPointerSurface();
+            pointerSurface != nullptr) {
           launchOutput = m_platform->outputForSurface(pointerSurface);
         }
       }
@@ -378,10 +395,19 @@ bool AppProvider::activate(const LauncherResult& result) {
     }
 
     const bool launched = chosen != nullptr
-        ? desktop_entry_launch::launchAction(*chosen, entry.id, entry.workingDir, entry.terminal, launchOptions)
+        ? desktop_entry_launch::launchAction(
+              *chosen,
+              entry.id,
+              entry.workingDir,
+              entry.terminal,
+              launchOptions
+          )
         : desktop_entry_launch::launchEntry(entry, launchOptions);
     if (!launched) {
-      kLog.warn("launcher activate: failed to launch '{}'", entry.id.empty() ? entry.path : entry.id);
+      kLog.warn(
+          "launcher activate: failed to launch '{}'",
+          entry.id.empty() ? entry.path : entry.id
+      );
     }
     return launched;
   }

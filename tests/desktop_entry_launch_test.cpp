@@ -11,7 +11,8 @@
 namespace {
 
   void checkArgs(
-      const std::optional<desktop_entry_launch::PreparedCommand>& command, const std::vector<std::string>& expected
+      const std::optional<desktop_entry_launch::PreparedCommand>& command,
+      const std::vector<std::string>& expected
   ) {
     TEST_CHECK(command.has_value());
     TEST_CHECK(command->args == expected);
@@ -61,7 +62,10 @@ int main() {
   );
 
   checkArgs(
-      desktop_entry_launch::prepareCommand("sample --title \"Hello World\" --single 'Two Words'", false),
+      desktop_entry_launch::prepareCommand(
+          "sample --title \"Hello World\" --single 'Two Words'",
+          false
+      ),
       {"sample", "--title", "Hello World", "--single", "Two Words"}
   );
 
@@ -85,7 +89,8 @@ int main() {
   desktop_entry_launch::PrepareOptions terminalOptions;
   const std::string fakeTerminal = makeExecutableFixture();
   terminalOptions.terminalCandidates = {"missing-terminal-candidate", fakeTerminal};
-  const auto fakeTerminalCommand = desktop_entry_launch::prepareCommand("sample --flag", true, terminalOptions);
+  const auto fakeTerminalCommand =
+      desktop_entry_launch::prepareCommand("sample --flag", true, terminalOptions);
   std::remove(fakeTerminal.c_str());
   checkArgs(fakeTerminalCommand, {fakeTerminal, "-e", "sh", "-lc", "sample --flag"});
 
@@ -98,7 +103,8 @@ int main() {
     setenv("PATH", (fakeTerminalDir + ":" + oldPath).c_str(), 1);
   }
   terminalOptions.terminalCandidates = {"gnome-terminal"};
-  const auto gnomeTerminalCommand = desktop_entry_launch::prepareCommand("sample --flag", true, terminalOptions);
+  const auto gnomeTerminalCommand =
+      desktop_entry_launch::prepareCommand("sample --flag", true, terminalOptions);
   if (hadOldPath) {
     setenv("PATH", oldPath.c_str(), 1);
   } else {
@@ -110,7 +116,9 @@ int main() {
 
   desktop_entry_launch::PrepareOptions noTerminalDiscovery;
   noTerminalDiscovery.useSystemTerminalDiscovery = false;
-  TEST_CHECK(!desktop_entry_launch::prepareCommand("sample --flag", true, noTerminalDiscovery).has_value());
+  TEST_CHECK(
+      !desktop_entry_launch::prepareCommand("sample --flag", true, noTerminalDiscovery).has_value()
+  );
 
   TEST_CHECK(!desktop_entry_launch::prepareCommand(" %f %U ", false).has_value());
 

@@ -12,7 +12,8 @@ struct FcitxInputMethodState {
   bool operator==(const FcitxInputMethodState&) const = default;
 };
 
-std::optional<FcitxInputMethodState> resolveFcitxInputMethodState(std::span<const TrayItemInfo> items);
+std::optional<FcitxInputMethodState>
+resolveFcitxInputMethodState(std::span<const TrayItemInfo> items);
 
 class FcitxInputMethodTracker {
 public:

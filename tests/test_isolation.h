@@ -91,13 +91,15 @@ namespace nythera::test {
       }
     }
 
-    explicit ScopedEnvVar(const char* name, const std::string& value) : ScopedEnvVar(name, value.c_str()) {}
+    explicit ScopedEnvVar(const char* name, const std::string& value)
+        : ScopedEnvVar(name, value.c_str()) {}
 
     ScopedEnvVar(const ScopedEnvVar&) = delete;
     ScopedEnvVar& operator=(const ScopedEnvVar&) = delete;
 
     ScopedEnvVar(ScopedEnvVar&& other) noexcept
-        : m_name(std::move(other.m_name)), m_previous(std::move(other.m_previous)),
+        : m_name(std::move(other.m_name)),
+          m_previous(std::move(other.m_previous)),
           m_active(std::exchange(other.m_active, false)) {}
 
     ScopedEnvVar& operator=(ScopedEnvVar&&) = delete;
@@ -143,7 +145,10 @@ namespace nythera::test {
 
   namespace detail {
 
-    inline void restoreOwnedDirPermissions(const std::filesystem::path& dir, const std::filesystem::path& fixtureRoot) {
+    inline void restoreOwnedDirPermissions(
+        const std::filesystem::path& dir,
+        const std::filesystem::path& fixtureRoot
+    ) {
       if (!isPathWithinRoot(dir, fixtureRoot)) {
         return;
       }
@@ -159,7 +164,9 @@ namespace nythera::test {
         return;
       }
       struct stat openedStat{};
-      if (::fstat(fd, &openedStat) != 0 || openedStat.st_dev != st.st_dev || openedStat.st_ino != st.st_ino) {
+      if (::fstat(fd, &openedStat) != 0
+          || openedStat.st_dev != st.st_dev
+          || openedStat.st_ino != st.st_ino) {
         ::close(fd);
         return;
       }
@@ -174,7 +181,9 @@ namespace nythera::test {
         }
         const auto child = dir / entry->d_name;
         struct stat childStat{};
-        if (::lstat(child.c_str(), &childStat) == 0 && S_ISDIR(childStat.st_mode) && childStat.st_uid == ::geteuid()) {
+        if (::lstat(child.c_str(), &childStat) == 0
+            && S_ISDIR(childStat.st_mode)
+            && childStat.st_uid == ::geteuid()) {
           restoreOwnedDirPermissions(child, fixtureRoot);
         }
       }
@@ -196,7 +205,11 @@ namespace nythera::test {
     }
 
     [[nodiscard]] inline bool isValidSingleComponent(std::string_view name) noexcept {
-      return !name.empty() && name != "." && name != ".." && !name.contains('/') && !name.contains('\0');
+      return !name.empty()
+          && name != "."
+          && name != ".."
+          && !name.contains('/')
+          && !name.contains('\0');
     }
 
   } // namespace detail
@@ -204,7 +217,8 @@ namespace nythera::test {
   class ScopedTempDir {
   public:
     explicit ScopedTempDir(
-        std::string_view prefix, const std::filesystem::path& parent = std::filesystem::temp_directory_path()
+        std::string_view prefix,
+        const std::filesystem::path& parent = std::filesystem::temp_directory_path()
     ) {
       TEST_CHECK(detail::isValidSingleComponent(prefix));
       std::error_code ec;
@@ -218,7 +232,9 @@ namespace nythera::test {
     ScopedTempDir(const ScopedTempDir&) = delete;
     ScopedTempDir& operator=(const ScopedTempDir&) = delete;
 
-    ScopedTempDir(ScopedTempDir&& other) noexcept : m_path(std::move(other.m_path)) { other.m_path.clear(); }
+    ScopedTempDir(ScopedTempDir&& other) noexcept : m_path(std::move(other.m_path)) {
+      other.m_path.clear();
+    }
     ScopedTempDir& operator=(ScopedTempDir&&) = delete;
 
     ~ScopedTempDir() noexcept { detail::removeOwnedTree(m_path); }
@@ -232,7 +248,11 @@ namespace nythera::test {
 
   class ScopedOwnedDir {
   public:
-    ScopedOwnedDir(const std::filesystem::path& parent, std::string_view exactName, bool requireCreation = true) {
+    ScopedOwnedDir(
+        const std::filesystem::path& parent,
+        std::string_view exactName,
+        bool requireCreation = true
+    ) {
       TEST_CHECK(detail::isValidSingleComponent(exactName));
       TEST_CHECK(!parent.empty() && parent.is_absolute());
       std::error_code ec;
@@ -253,7 +273,9 @@ namespace nythera::test {
 
     ScopedOwnedDir(const ScopedOwnedDir&) = delete;
     ScopedOwnedDir& operator=(const ScopedOwnedDir&) = delete;
-    ScopedOwnedDir(ScopedOwnedDir&& other) noexcept : m_path(std::move(other.m_path)) { other.m_path.clear(); }
+    ScopedOwnedDir(ScopedOwnedDir&& other) noexcept : m_path(std::move(other.m_path)) {
+      other.m_path.clear();
+    }
     ScopedOwnedDir& operator=(ScopedOwnedDir&&) = delete;
 
     ~ScopedOwnedDir() noexcept { detail::removeOwnedTree(m_path); }
@@ -279,7 +301,8 @@ namespace nythera::test {
     explicit ScopedTestEnv(TestEnvOptions options = {})
         : m_realUserHome([] {
             const char* rawHome = std::getenv("HOME");
-            return rawHome != nullptr && *rawHome != '\0' ? std::filesystem::path(rawHome) : std::filesystem::path{};
+            return rawHome != nullptr && *rawHome != '\0' ? std::filesystem::path(rawHome)
+                                                          : std::filesystem::path{};
           }()),
           m_root(options.prefix) {
       TEST_CHECK(!(options.isolateDbusSession && options.requirePrivateDbusSession));
@@ -292,7 +315,8 @@ namespace nythera::test {
       m_runtime = m_root.path() / "runtime";
       m_work = m_root.path() / "work";
 
-      for (const auto* dir : {&m_home, &m_config, &m_state, &m_data, &m_cache, &m_runtime, &m_work}) {
+      for (const auto* dir :
+           {&m_home, &m_config, &m_state, &m_data, &m_cache, &m_runtime, &m_work}) {
         TEST_CHECK(std::filesystem::create_directory(*dir));
       }
       TEST_CHECK(::chmod(m_runtime.c_str(), 0700) == 0);
@@ -331,7 +355,8 @@ namespace nythera::test {
         TEST_CHECK(marker != nullptr && std::string_view(marker) == "1");
         const char* busAddress = std::getenv("DBUS_SESSION_BUS_ADDRESS");
         TEST_CHECK(busAddress != nullptr && *busAddress != '\0');
-        const auto liveUserBus = "/run/user/" + std::to_string(static_cast<unsigned long>(::geteuid())) + "/bus";
+        const auto liveUserBus =
+            "/run/user/" + std::to_string(static_cast<unsigned long>(::geteuid())) + "/bus";
         TEST_CHECK(!std::string_view(busAddress).contains(liveUserBus));
       }
     }
@@ -350,7 +375,9 @@ namespace nythera::test {
     [[nodiscard]] const std::filesystem::path& cache() const noexcept { return m_cache; }
     [[nodiscard]] const std::filesystem::path& runtime() const noexcept { return m_runtime; }
     [[nodiscard]] const std::filesystem::path& work() const noexcept { return m_work; }
-    [[nodiscard]] const std::filesystem::path& realUserHome() const noexcept { return m_realUserHome; }
+    [[nodiscard]] const std::filesystem::path& realUserHome() const noexcept {
+      return m_realUserHome;
+    }
 
   private:
     std::filesystem::path m_realUserHome;
@@ -366,7 +393,9 @@ namespace nythera::test {
   };
 
   [[nodiscard]] inline bool validateRealNfsMountRoot(
-      const char* rawPath, const std::filesystem::path& realUserHome, std::filesystem::path& canonicalOut,
+      const char* rawPath,
+      const std::filesystem::path& realUserHome,
+      std::filesystem::path& canonicalOut,
       std::string& errorOut
   ) {
     canonicalOut.clear();
@@ -403,12 +432,27 @@ namespace nythera::test {
     }
 
     static constexpr std::array<const char*, 16> kForbiddenRoots{
-        "/",     "/mnt", "/media", "/tmp", "/var/tmp", "/dev",  "/dev/shm", "/home",
-        "/root", "/etc", "/usr",   "/var", "/boot",    "/proc", "/sys",     "/run",
+        "/",
+        "/mnt",
+        "/media",
+        "/tmp",
+        "/var/tmp",
+        "/dev",
+        "/dev/shm",
+        "/home",
+        "/root",
+        "/etc",
+        "/usr",
+        "/var",
+        "/boot",
+        "/proc",
+        "/sys",
+        "/run",
     };
     for (const char* forbidden : kForbiddenRoots) {
       if (canonical == std::filesystem::path(forbidden)) {
-        errorOut = std::format("NFS mount path {} is a forbidden system/mount root.", canonical.string());
+        errorOut =
+            std::format("NFS mount path {} is a forbidden system/mount root.", canonical.string());
         return false;
       }
     }
@@ -424,7 +468,8 @@ namespace nythera::test {
     if (!realUserHome.empty()) {
       ec.clear();
       const auto homeCanon = std::filesystem::canonical(realUserHome, ec);
-      const auto& homeRef = (!ec && !homeCanon.empty()) ? homeCanon : realUserHome.lexically_normal();
+      const auto& homeRef =
+          (!ec && !homeCanon.empty()) ? homeCanon : realUserHome.lexically_normal();
       if (isPathWithinRoot(canonical, homeRef) || isPathWithinRoot(homeRef, canonical)) {
         errorOut = "NFS mount path must not be inside or an ancestor of the user's HOME.";
         return false;

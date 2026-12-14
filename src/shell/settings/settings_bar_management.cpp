@@ -21,7 +21,10 @@ namespace settings {
   namespace {
 
     std::unique_ptr<Label> makeLabel(
-        std::string_view text, float fontSize, const ColorSpec& color, FontWeight fontWeight = FontWeight::Normal
+        std::string_view text,
+        float fontSize,
+        const ColorSpec& color,
+        FontWeight fontWeight = FontWeight::Normal
     ) {
       return ui::label({
           .text = std::string(text),
@@ -32,7 +35,11 @@ namespace settings {
     }
 
     std::unique_ptr<Button> makeManagementButton(
-        std::string text, ButtonVariant variant, float scale, std::function<void()> onClick, std::string glyph = {},
+        std::string text,
+        ButtonVariant variant,
+        float scale,
+        std::function<void()> onClick,
+        std::string glyph = {},
         bool enabled = true
     ) {
       ui::ButtonProps props;
@@ -73,21 +80,24 @@ namespace settings {
       if (trimmed.empty()) {
         return false;
       }
-      return std::ranges::all_of(trimmed, [](unsigned char c) { return std::isalnum(c) != 0 || c == '_' || c == '-'; });
+      return std::ranges::all_of(trimmed, [](unsigned char c) {
+        return std::isalnum(c) != 0 || c == '_' || c == '-';
+      });
     }
 
     bool barNameExists(const Config& cfg, std::string_view name) {
       return std::ranges::contains(cfg.bars, name, &BarConfig::name);
     }
 
-    // Management is an action banner, not a settings group: no collapsible card, Secondary tint, and the
-    // same horizontal inset the registry page sections give their group cards.
+    // Management is an action banner, not a settings group: no collapsible card, Secondary tint,
+    // and the same horizontal inset the registry page sections give their group cards.
     Flex* makeSection(Flex& content, std::string_view title, float scale) {
       Flex* banner = nullptr;
       auto wrapper = ui::column(
           {
               .align = FlexAlign::Stretch,
-              .configure = [scale](Flex& container) { container.setPadding(0.0F, Style::spaceLg * scale); },
+              .configure =
+                  [scale](Flex& container) { container.setPadding(0.0F, Style::spaceLg * scale); },
           },
           ui::column(
               {
@@ -99,7 +109,10 @@ namespace settings {
                         container.setPadding(Style::spaceSm * scale, Style::spaceMd * scale);
                         container.setStyleRadius(Style::radiusMd, scale);
                         container.setFill(colorSpecFromRole(ColorRole::SecondaryContainer));
-                        container.setBorder(colorSpecFromRole(ColorRole::Secondary), Style::borderWidth);
+                        container.setBorder(
+                            colorSpecFromRole(ColorRole::Secondary),
+                            Style::borderWidth
+                        );
                       },
               },
               ui::row(
@@ -110,7 +123,9 @@ namespace settings {
                       .color = colorSpecFromRole(ColorRole::OnSecondaryContainer),
                   }),
                   makeLabel(
-                      title, Style::fontSizeBody * scale, colorSpecFromRole(ColorRole::OnSecondaryContainer),
+                      title,
+                      Style::fontSizeBody * scale,
+                      colorSpecFromRole(ColorRole::OnSecondaryContainer),
                       FontWeight::Bold
                   )
               )
@@ -128,15 +143,20 @@ namespace settings {
           && ctx.selectedMonitorOverride != nullptr
           && ctx.configService != nullptr
           && ctx.configService->isOverrideOnlyMonitorOverride(
-              ctx.selectedBar->name, ctx.selectedMonitorOverride->match
+              ctx.selectedBar->name,
+              ctx.selectedMonitorOverride->match
           )) {
         const std::string barName = ctx.selectedBar->name;
         const std::string match = ctx.selectedMonitorOverride->match;
-        const bool pendingDelete =
-            ctx.pendingDeleteMonitorOverrideBarName == barName && ctx.pendingDeleteMonitorOverrideMatch == match;
-        const bool renaming =
-            ctx.renamingMonitorOverrideBarName == barName && ctx.renamingMonitorOverrideMatch == match;
-        auto* management = makeSection(content, i18n::tr("settings.entities.monitor-override.management"), ctx.scale);
+        const bool pendingDelete = ctx.pendingDeleteMonitorOverrideBarName == barName
+            && ctx.pendingDeleteMonitorOverrideMatch == match;
+        const bool renaming = ctx.renamingMonitorOverrideBarName == barName
+            && ctx.renamingMonitorOverrideMatch == match;
+        auto* management = makeSection(
+            content,
+            i18n::tr("settings.entities.monitor-override.management"),
+            ctx.scale
+        );
 
         if (renaming) {
           Input* inputPtr = nullptr;
@@ -161,8 +181,11 @@ namespace settings {
           }
 
           auto doRename = [&renamingMonitorOverrideBarName = ctx.renamingMonitorOverrideBarName,
-                           &renamingMonitorOverrideMatch = ctx.renamingMonitorOverrideMatch, barName, match,
-                           renameMonitorOverride = ctx.renameMonitorOverride, inputPtr,
+                           &renamingMonitorOverrideMatch = ctx.renamingMonitorOverrideMatch,
+                           barName,
+                           match,
+                           renameMonitorOverride = ctx.renameMonitorOverride,
+                           inputPtr,
                            existingMatches = std::move(existingMatches),
                            requestRebuild = ctx.requestRebuild](const std::string& rawMatch) {
             const std::string newMatch = normalizedConfigId(rawMatch);
@@ -181,7 +204,9 @@ namespace settings {
             renameMonitorOverride(barName, match, newMatch);
           };
 
-          inputPtr->setOnChange([inputPtr](const std::string& /*value*/) { inputPtr->setInvalid(false); });
+          inputPtr->setOnChange([inputPtr](const std::string& /*value*/) {
+            inputPtr->setInvalid(false);
+          });
           inputPtr->setOnSubmit([doRename](const std::string& text) mutable { doRename(text); });
 
           management->addChild(
@@ -192,11 +217,15 @@ namespace settings {
                   },
                   std::move(input),
                   makeManagementButton(
-                      i18n::tr("settings.entities.monitor-override.rename-save"), ButtonVariant::Default, ctx.scale,
+                      i18n::tr("settings.entities.monitor-override.rename-save"),
+                      ButtonVariant::Default,
+                      ctx.scale,
                       [doRename, inputPtr] mutable { doRename(inputPtr->value()); }
                   ),
                   makeManagementButton(
-                      i18n::tr("common.actions.cancel"), ButtonVariant::Ghost, ctx.scale,
+                      i18n::tr("common.actions.cancel"),
+                      ButtonVariant::Ghost,
+                      ctx.scale,
                       [&renamingMonitorOverrideBarName = ctx.renamingMonitorOverrideBarName,
                        &renamingMonitorOverrideMatch = ctx.renamingMonitorOverrideMatch,
                        requestRebuild = ctx.requestRebuild] {
@@ -212,11 +241,15 @@ namespace settings {
 
           confirmPanel->addChild(makeLabel(
               i18n::tr("settings.entities.monitor-override.delete-confirm-title", "name", match),
-              Style::fontSizeBody * ctx.scale, colorSpecFromRole(ColorRole::OnErrorContainer), FontWeight::Bold
+              Style::fontSizeBody * ctx.scale,
+              colorSpecFromRole(ColorRole::OnErrorContainer),
+              FontWeight::Bold
           ));
           confirmPanel->addChild(makeLabel(
-              i18n::tr("settings.entities.monitor-override.delete-confirm-desc"), Style::fontSizeCaption * ctx.scale,
-              colorSpecFromRole(ColorRole::OnErrorContainer), FontWeight::Normal
+              i18n::tr("settings.entities.monitor-override.delete-confirm-desc"),
+              Style::fontSizeCaption * ctx.scale,
+              colorSpecFromRole(ColorRole::OnErrorContainer),
+              FontWeight::Normal
           ));
 
           confirmPanel->addChild(
@@ -227,8 +260,11 @@ namespace settings {
                   },
                   ui::spacer(),
                   makeManagementButton(
-                      i18n::tr("common.actions.cancel"), ButtonVariant::Ghost, ctx.scale,
-                      [&pendingDeleteMonitorOverrideBarName = ctx.pendingDeleteMonitorOverrideBarName,
+                      i18n::tr("common.actions.cancel"),
+                      ButtonVariant::Ghost,
+                      ctx.scale,
+                      [&pendingDeleteMonitorOverrideBarName =
+                           ctx.pendingDeleteMonitorOverrideBarName,
                        &pendingDeleteMonitorOverrideMatch = ctx.pendingDeleteMonitorOverrideMatch,
                        requestRebuild = ctx.requestRebuild] {
                         pendingDeleteMonitorOverrideBarName.clear();
@@ -237,7 +273,9 @@ namespace settings {
                       }
                   ),
                   makeManagementButton(
-                      i18n::tr("settings.entities.monitor-override.delete"), ButtonVariant::Destructive, ctx.scale,
+                      i18n::tr("settings.entities.monitor-override.delete"),
+                      ButtonVariant::Destructive,
+                      ctx.scale,
                       [deleteMonitorOverride = ctx.deleteMonitorOverride, barName, match] {
                         deleteMonitorOverride(barName, match);
                       },
@@ -255,11 +293,16 @@ namespace settings {
                   },
                   ui::spacer(),
                   makeManagementButton(
-                      i18n::tr("settings.entities.monitor-override.rename"), ButtonVariant::Ghost, ctx.scale,
+                      i18n::tr("settings.entities.monitor-override.rename"),
+                      ButtonVariant::Ghost,
+                      ctx.scale,
                       [&renamingMonitorOverrideBarName = ctx.renamingMonitorOverrideBarName,
                        &renamingMonitorOverrideMatch = ctx.renamingMonitorOverrideMatch,
-                       &pendingDeleteMonitorOverrideBarName = ctx.pendingDeleteMonitorOverrideBarName,
-                       &pendingDeleteMonitorOverrideMatch = ctx.pendingDeleteMonitorOverrideMatch, barName, match,
+                       &pendingDeleteMonitorOverrideBarName =
+                           ctx.pendingDeleteMonitorOverrideBarName,
+                       &pendingDeleteMonitorOverrideMatch = ctx.pendingDeleteMonitorOverrideMatch,
+                       barName,
+                       match,
                        requestRebuild = ctx.requestRebuild] {
                         renamingMonitorOverrideBarName = barName;
                         renamingMonitorOverrideMatch = match;
@@ -269,11 +312,16 @@ namespace settings {
                       }
                   ),
                   makeManagementButton(
-                      i18n::tr("settings.entities.monitor-override.delete"), ButtonVariant::Ghost, ctx.scale,
-                      [&pendingDeleteMonitorOverrideBarName = ctx.pendingDeleteMonitorOverrideBarName,
+                      i18n::tr("settings.entities.monitor-override.delete"),
+                      ButtonVariant::Ghost,
+                      ctx.scale,
+                      [&pendingDeleteMonitorOverrideBarName =
+                           ctx.pendingDeleteMonitorOverrideBarName,
                        &pendingDeleteMonitorOverrideMatch = ctx.pendingDeleteMonitorOverrideMatch,
                        &renamingMonitorOverrideBarName = ctx.renamingMonitorOverrideBarName,
-                       &renamingMonitorOverrideMatch = ctx.renamingMonitorOverrideMatch, barName, match,
+                       &renamingMonitorOverrideMatch = ctx.renamingMonitorOverrideMatch,
+                       barName,
+                       match,
                        requestRebuild = ctx.requestRebuild] {
                         pendingDeleteMonitorOverrideBarName = barName;
                         pendingDeleteMonitorOverrideMatch = match;
@@ -294,7 +342,9 @@ namespace settings {
           || ctx.selectedSection != "dock"
           || ctx.selectedDockMonitorOverride == nullptr
           || ctx.configService == nullptr
-          || !ctx.configService->isOverrideOnlyDockMonitorOverride(ctx.selectedDockMonitorOverride->tableName)) {
+          || !ctx.configService->isOverrideOnlyDockMonitorOverride(
+              ctx.selectedDockMonitorOverride->tableName
+          )) {
         return;
       }
 
@@ -302,7 +352,11 @@ namespace settings {
       const std::string match = ctx.selectedDockMonitorOverride->match;
       const bool pendingDelete = ctx.pendingDeleteDockMonitorOverride == tableName;
       const bool renaming = ctx.renamingDockMonitorOverride == tableName;
-      auto* management = makeSection(content, i18n::tr("settings.entities.monitor-override.management"), ctx.scale);
+      auto* management = makeSection(
+          content,
+          i18n::tr("settings.entities.monitor-override.management"),
+          ctx.scale
+      );
 
       if (renaming) {
         Input* inputPtr = nullptr;
@@ -326,8 +380,11 @@ namespace settings {
           }
         }
 
-        auto doRename = [&renamingDockMonitorOverride = ctx.renamingDockMonitorOverride, tableName, match,
-                         renameDockMonitorOverride = ctx.renameDockMonitorOverride, inputPtr,
+        auto doRename = [&renamingDockMonitorOverride = ctx.renamingDockMonitorOverride,
+                         tableName,
+                         match,
+                         renameDockMonitorOverride = ctx.renameDockMonitorOverride,
+                         inputPtr,
                          existingMatches = std::move(existingMatches),
                          requestRebuild = ctx.requestRebuild](const std::string& rawMatch) {
           const std::string newMatch = normalizedConfigId(rawMatch);
@@ -345,17 +402,24 @@ namespace settings {
           renameDockMonitorOverride(tableName, newMatch);
         };
 
-        inputPtr->setOnChange([inputPtr](const std::string& /*value*/) { inputPtr->setInvalid(false); });
+        inputPtr->setOnChange([inputPtr](const std::string& /*value*/) {
+          inputPtr->setInvalid(false);
+        });
         inputPtr->setOnSubmit([doRename](const std::string& text) mutable { doRename(text); });
         management->addChild(
             ui::row(
-                {.align = FlexAlign::Center, .gap = Style::spaceXs * ctx.scale}, std::move(input),
+                {.align = FlexAlign::Center, .gap = Style::spaceXs * ctx.scale},
+                std::move(input),
                 makeManagementButton(
-                    i18n::tr("settings.entities.monitor-override.rename-save"), ButtonVariant::Default, ctx.scale,
+                    i18n::tr("settings.entities.monitor-override.rename-save"),
+                    ButtonVariant::Default,
+                    ctx.scale,
                     [doRename, inputPtr] mutable { doRename(inputPtr->value()); }
                 ),
                 makeManagementButton(
-                    i18n::tr("common.actions.cancel"), ButtonVariant::Ghost, ctx.scale,
+                    i18n::tr("common.actions.cancel"),
+                    ButtonVariant::Ghost,
+                    ctx.scale,
                     [&renamingDockMonitorOverride = ctx.renamingDockMonitorOverride,
                      requestRebuild = ctx.requestRebuild] {
                       renamingDockMonitorOverride.clear();
@@ -371,17 +435,23 @@ namespace settings {
         auto confirmPanel = makeConfirmPanel(ctx.scale);
         confirmPanel->addChild(makeLabel(
             i18n::tr("settings.entities.monitor-override.delete-confirm-title", "name", match),
-            Style::fontSizeBody * ctx.scale, colorSpecFromRole(ColorRole::OnErrorContainer), FontWeight::Bold
+            Style::fontSizeBody * ctx.scale,
+            colorSpecFromRole(ColorRole::OnErrorContainer),
+            FontWeight::Bold
         ));
         confirmPanel->addChild(makeLabel(
-            i18n::tr("settings.entities.monitor-override.delete-confirm-desc"), Style::fontSizeCaption * ctx.scale,
+            i18n::tr("settings.entities.monitor-override.delete-confirm-desc"),
+            Style::fontSizeCaption * ctx.scale,
             colorSpecFromRole(ColorRole::OnErrorContainer)
         ));
         confirmPanel->addChild(
             ui::row(
-                {.align = FlexAlign::Center, .gap = Style::spaceSm * ctx.scale}, ui::spacer(),
+                {.align = FlexAlign::Center, .gap = Style::spaceSm * ctx.scale},
+                ui::spacer(),
                 makeManagementButton(
-                    i18n::tr("common.actions.cancel"), ButtonVariant::Ghost, ctx.scale,
+                    i18n::tr("common.actions.cancel"),
+                    ButtonVariant::Ghost,
+                    ctx.scale,
                     [&pendingDeleteDockMonitorOverride = ctx.pendingDeleteDockMonitorOverride,
                      requestRebuild = ctx.requestRebuild] {
                       pendingDeleteDockMonitorOverride.clear();
@@ -389,7 +459,9 @@ namespace settings {
                     }
                 ),
                 makeManagementButton(
-                    i18n::tr("settings.entities.monitor-override.delete"), ButtonVariant::Destructive, ctx.scale,
+                    i18n::tr("settings.entities.monitor-override.delete"),
+                    ButtonVariant::Destructive,
+                    ctx.scale,
                     [deleteDockMonitorOverride = ctx.deleteDockMonitorOverride, tableName] {
                       deleteDockMonitorOverride(tableName);
                     },
@@ -403,11 +475,15 @@ namespace settings {
 
       management->addChild(
           ui::row(
-              {.align = FlexAlign::Center, .gap = Style::spaceXs * ctx.scale}, ui::spacer(),
+              {.align = FlexAlign::Center, .gap = Style::spaceXs * ctx.scale},
+              ui::spacer(),
               makeManagementButton(
-                  i18n::tr("settings.entities.monitor-override.rename"), ButtonVariant::Ghost, ctx.scale,
+                  i18n::tr("settings.entities.monitor-override.rename"),
+                  ButtonVariant::Ghost,
+                  ctx.scale,
                   [&renamingDockMonitorOverride = ctx.renamingDockMonitorOverride,
-                   &pendingDeleteDockMonitorOverride = ctx.pendingDeleteDockMonitorOverride, tableName,
+                   &pendingDeleteDockMonitorOverride = ctx.pendingDeleteDockMonitorOverride,
+                   tableName,
                    requestRebuild = ctx.requestRebuild] {
                     renamingDockMonitorOverride = tableName;
                     pendingDeleteDockMonitorOverride.clear();
@@ -415,9 +491,12 @@ namespace settings {
                   }
               ),
               makeManagementButton(
-                  i18n::tr("settings.entities.monitor-override.delete"), ButtonVariant::Ghost, ctx.scale,
+                  i18n::tr("settings.entities.monitor-override.delete"),
+                  ButtonVariant::Ghost,
+                  ctx.scale,
                   [&pendingDeleteDockMonitorOverride = ctx.pendingDeleteDockMonitorOverride,
-                   &renamingDockMonitorOverride = ctx.renamingDockMonitorOverride, tableName,
+                   &renamingDockMonitorOverride = ctx.renamingDockMonitorOverride,
+                   tableName,
                    requestRebuild = ctx.requestRebuild] {
                     pendingDeleteDockMonitorOverride = tableName;
                     renamingDockMonitorOverride.clear();
@@ -445,7 +524,8 @@ namespace settings {
 
         const bool pendingDelete = configuredBar && ctx.pendingDeleteBarName == barName;
         const bool renaming = configuredBar && ctx.renamingBarName == barName;
-        auto* management = makeSection(content, i18n::tr("settings.entities.bar.management"), ctx.scale);
+        auto* management =
+            makeSection(content, i18n::tr("settings.entities.bar.management"), ctx.scale);
 
         if (renaming) {
           Input* inputPtr = nullptr;
@@ -461,8 +541,11 @@ namespace settings {
               .flexGrow = 1.0F,
           });
 
-          auto doRename = [&renamingBarName = ctx.renamingBarName, config = ctx.config, barName,
-                           renameBar = ctx.renameBar, inputPtr,
+          auto doRename = [&renamingBarName = ctx.renamingBarName,
+                           config = ctx.config,
+                           barName,
+                           renameBar = ctx.renameBar,
+                           inputPtr,
                            requestRebuild = ctx.requestRebuild](const std::string& rawName) {
             const std::string newName = normalizedConfigId(rawName);
             if (newName == barName) {
@@ -479,7 +562,9 @@ namespace settings {
             renameBar(barName, newName);
           };
 
-          inputPtr->setOnChange([inputPtr](const std::string& /*value*/) { inputPtr->setInvalid(false); });
+          inputPtr->setOnChange([inputPtr](const std::string& /*value*/) {
+            inputPtr->setInvalid(false);
+          });
           inputPtr->setOnSubmit([doRename](const std::string& text) mutable { doRename(text); });
 
           management->addChild(
@@ -490,12 +575,17 @@ namespace settings {
                   },
                   std::move(input),
                   makeManagementButton(
-                      i18n::tr("settings.entities.bar.rename-save"), ButtonVariant::Default, ctx.scale,
+                      i18n::tr("settings.entities.bar.rename-save"),
+                      ButtonVariant::Default,
+                      ctx.scale,
                       [doRename, inputPtr] mutable { doRename(inputPtr->value()); }
                   ),
                   makeManagementButton(
-                      i18n::tr("common.actions.cancel"), ButtonVariant::Ghost, ctx.scale,
-                      [&renamingBarName = ctx.renamingBarName, requestRebuild = ctx.requestRebuild] {
+                      i18n::tr("common.actions.cancel"),
+                      ButtonVariant::Ghost,
+                      ctx.scale,
+                      [&renamingBarName = ctx.renamingBarName,
+                       requestRebuild = ctx.requestRebuild] {
                         renamingBarName.clear();
                         requestRebuild();
                       }
@@ -506,12 +596,16 @@ namespace settings {
           auto confirmPanel = makeConfirmPanel(ctx.scale);
 
           confirmPanel->addChild(makeLabel(
-              i18n::tr("settings.entities.bar.delete-confirm-title", "name", barName), Style::fontSizeBody * ctx.scale,
-              colorSpecFromRole(ColorRole::OnErrorContainer), FontWeight::Bold
+              i18n::tr("settings.entities.bar.delete-confirm-title", "name", barName),
+              Style::fontSizeBody * ctx.scale,
+              colorSpecFromRole(ColorRole::OnErrorContainer),
+              FontWeight::Bold
           ));
           confirmPanel->addChild(makeLabel(
-              i18n::tr("settings.entities.bar.delete-confirm-desc"), Style::fontSizeCaption * ctx.scale,
-              colorSpecFromRole(ColorRole::OnErrorContainer), FontWeight::Normal
+              i18n::tr("settings.entities.bar.delete-confirm-desc"),
+              Style::fontSizeCaption * ctx.scale,
+              colorSpecFromRole(ColorRole::OnErrorContainer),
+              FontWeight::Normal
           ));
 
           confirmPanel->addChild(
@@ -522,15 +616,21 @@ namespace settings {
                   },
                   ui::spacer(),
                   makeManagementButton(
-                      i18n::tr("common.actions.cancel"), ButtonVariant::Ghost, ctx.scale,
-                      [&pendingDeleteBarName = ctx.pendingDeleteBarName, requestRebuild = ctx.requestRebuild] {
+                      i18n::tr("common.actions.cancel"),
+                      ButtonVariant::Ghost,
+                      ctx.scale,
+                      [&pendingDeleteBarName = ctx.pendingDeleteBarName,
+                       requestRebuild = ctx.requestRebuild] {
                         pendingDeleteBarName.clear();
                         requestRebuild();
                       }
                   ),
                   makeManagementButton(
-                      i18n::tr("settings.entities.bar.delete"), ButtonVariant::Destructive, ctx.scale,
-                      [deleteBar = ctx.deleteBar, barName] { deleteBar(barName); }, "trash"
+                      i18n::tr("settings.entities.bar.delete"),
+                      ButtonVariant::Destructive,
+                      ctx.scale,
+                      [deleteBar = ctx.deleteBar, barName] { deleteBar(barName); },
+                      "trash"
                   )
               )
           );
@@ -544,19 +644,31 @@ namespace settings {
 
           if (canMoveUp || canMoveDown) {
             actionRow->addChild(makeManagementButton(
-                i18n::tr("settings.entities.bar.move-up"), ButtonVariant::Ghost, ctx.scale,
-                [moveBar = ctx.moveBar, barName] { moveBar(barName, -1); }, "chevron-up", canMoveUp
+                i18n::tr("settings.entities.bar.move-up"),
+                ButtonVariant::Ghost,
+                ctx.scale,
+                [moveBar = ctx.moveBar, barName] { moveBar(barName, -1); },
+                "chevron-up",
+                canMoveUp
             ));
             actionRow->addChild(makeManagementButton(
-                i18n::tr("settings.entities.bar.move-down"), ButtonVariant::Ghost, ctx.scale,
-                [moveBar = ctx.moveBar, barName] { moveBar(barName, 1); }, "chevron-down", canMoveDown
+                i18n::tr("settings.entities.bar.move-down"),
+                ButtonVariant::Ghost,
+                ctx.scale,
+                [moveBar = ctx.moveBar, barName] { moveBar(barName, 1); },
+                "chevron-down",
+                canMoveDown
             ));
           }
 
           if (configuredBar) {
             actionRow->addChild(makeManagementButton(
-                i18n::tr("settings.entities.bar.rename"), ButtonVariant::Ghost, ctx.scale,
-                [&renamingBarName = ctx.renamingBarName, &pendingDeleteBarName = ctx.pendingDeleteBarName, barName,
+                i18n::tr("settings.entities.bar.rename"),
+                ButtonVariant::Ghost,
+                ctx.scale,
+                [&renamingBarName = ctx.renamingBarName,
+                 &pendingDeleteBarName = ctx.pendingDeleteBarName,
+                 barName,
                  requestRebuild = ctx.requestRebuild] {
                   renamingBarName = barName;
                   pendingDeleteBarName.clear();
@@ -567,8 +679,12 @@ namespace settings {
 
           if (ctx.configService->canDeleteBarOverride(barName)) {
             actionRow->addChild(makeManagementButton(
-                i18n::tr("settings.entities.bar.delete"), ButtonVariant::Ghost, ctx.scale,
-                [&pendingDeleteBarName = ctx.pendingDeleteBarName, &renamingBarName = ctx.renamingBarName, barName,
+                i18n::tr("settings.entities.bar.delete"),
+                ButtonVariant::Ghost,
+                ctx.scale,
+                [&pendingDeleteBarName = ctx.pendingDeleteBarName,
+                 &renamingBarName = ctx.renamingBarName,
+                 barName,
                  requestRebuild = ctx.requestRebuild] {
                   pendingDeleteBarName = barName;
                   renamingBarName.clear();

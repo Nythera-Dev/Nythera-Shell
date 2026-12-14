@@ -42,7 +42,11 @@ namespace {
 
 } // namespace
 
-void ScreenCorners::initialize(WaylandConnection& wayland, ConfigService* config, RenderContext* renderContext) {
+void ScreenCorners::initialize(
+    WaylandConnection& wayland,
+    ConfigService* config,
+    RenderContext* renderContext
+) {
   m_wayland = &wayland;
   m_config = config;
   m_renderContext = renderContext;
@@ -70,7 +74,8 @@ void ScreenCorners::onConfigReload() {
   // Recreate ours too so they climb back on top; this callback is registered after
   // the bar's, so the rebuild lands last.
   const auto& changed = m_config->lastChange();
-  const bool stackingMayHaveChanged = changed.bars || changed.widgets || changed.dock || changed.shell;
+  const bool stackingMayHaveChanged =
+      changed.bars || changed.widgets || changed.dock || changed.shell;
 
   if (cfg.enabled != m_lastEnabled
       || cfg.size != m_lastSize
@@ -156,7 +161,9 @@ void ScreenCorners::ensureSurfaces() {
         auto& target = cornerPtr->surface->renderTarget();
         const auto width = target.logicalWidth() == 0 ? size : target.logicalWidth();
         const auto height = target.logicalHeight() == 0 ? size : target.logicalHeight();
-        if (cornerPtr->sceneRoot == nullptr || cornerPtr->builtWidth != width || cornerPtr->builtHeight != height) {
+        if (cornerPtr->sceneRoot == nullptr
+            || cornerPtr->builtWidth != width
+            || cornerPtr->builtHeight != height) {
           UiPhaseScope layoutPhase(UiPhase::Layout);
           buildCornerScene(*cornerPtr, width, height, cornerIndex);
         }
@@ -177,7 +184,12 @@ void ScreenCorners::ensureSurfaces() {
 
 void ScreenCorners::destroySurfaces() { m_instances.clear(); }
 
-void ScreenCorners::buildCornerScene(Corner& corner, std::uint32_t width, std::uint32_t height, int cornerIndex) {
+void ScreenCorners::buildCornerScene(
+    Corner& corner,
+    std::uint32_t width,
+    std::uint32_t height,
+    int cornerIndex
+) {
   const float logicalWidth = static_cast<float>(std::max<std::uint32_t>(1, width));
   const float logicalHeight = static_cast<float>(std::max<std::uint32_t>(1, height));
 

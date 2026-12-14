@@ -18,17 +18,21 @@ struct ext_idle_notification_v1;
 class IdleManager {
 public:
   /// Runs the resolved idle or resume action for this behavior.
-  using ActionRunner = std::function<bool(const IdleBehaviorConfig& behavior, const IdleActionRequest& action)>;
-  /// Starts the pre-action fade overlay; call `onFadeComplete` once every output has finished fading.
-  /// `willLockSession` is true when the idle action locks the session, so the caller can capture
-  /// a clean desktop snapshot before the overlay fades in.
+  using ActionRunner =
+      std::function<bool(const IdleBehaviorConfig& behavior, const IdleActionRequest& action)>;
+  /// Starts the pre-action fade overlay; call `onFadeComplete` once every output has finished
+  /// fading. `willLockSession` is true when the idle action locks the session, so the caller can
+  /// capture a clean desktop snapshot before the overlay fades in.
   using GraceBeginCallback = std::function<void(
-      const std::string& behaviorName, std::chrono::milliseconds fadeDuration, bool willLockSession,
+      const std::string& behaviorName,
+      std::chrono::milliseconds fadeDuration,
+      bool willLockSession,
       std::function<void()> onFadeComplete
   )>;
   /// `userCancelled` is true when input resumed during the fade before the idle action ran.
-  /// `willLockSession` is true when a pending idle action would lock the session (Lock / LockAndSuspend).
-  /// Invoked before idle actions run so the overlay can be torn down before suspend freezes the process.
+  /// `willLockSession` is true when a pending idle action would lock the session (Lock /
+  /// LockAndSuspend). Invoked before idle actions run so the overlay can be torn down before
+  /// suspend freezes the process.
   using GraceEndCallback = std::function<void(bool userCancelled, bool willLockSession)>;
 
   IdleManager();
@@ -42,12 +46,14 @@ public:
   void setLiveIdleChangeCallback(std::function<void()> callback);
   void reload(const IdleConfig& config);
   /// D-Bus screensaver inhibits (e.g. Chrome video playback). Suppresses idle actions while > 0; a
-  /// release restarts waiting countdowns once it outlasts a short debounce that absorbs inhibit renewals.
+  /// release restarts waiting countdowns once it outlasts a short debounce that absorbs inhibit
+  /// renewals.
   void setScreenSaverInhibitLocks(std::int64_t locks);
   /// Apply locked timeouts without resuming completed actions or resetting unchanged timers.
   void setSessionLocked(bool locked);
-  /// Seconds the compositor has reported session-idle (1s heartbeat notification); 0 when active or inhibited.
-  /// Derived from elapsed monotonic time, so it stays accurate however rarely it is read.
+  /// Seconds the compositor has reported session-idle (1s heartbeat notification); 0 when active or
+  /// inhibited. Derived from elapsed monotonic time, so it stays accurate however rarely it is
+  /// read.
   std::int64_t liveIdleSeconds() const noexcept;
   static void handleIdled(void* data, ext_idle_notification_v1* notification);
   static void handleResumed(void* data, ext_idle_notification_v1* notification);
@@ -72,7 +78,9 @@ private:
   double effectiveTimeoutSeconds(const IdleBehaviorConfig& config) const;
   std::uint32_t effectiveTimeoutMilliseconds(const IdleBehaviorConfig& config) const;
   /// True while media holds an inhibit, including the debounce that absorbs inhibit renewals.
-  bool screenSaverInhibited() const noexcept { return m_screenSaverInhibitLocks > 0 || m_inhibitReleasePending; }
+  bool screenSaverInhibited() const noexcept {
+    return m_screenSaverInhibitLocks > 0 || m_inhibitReleasePending;
+  }
   void applyScreenSaverInhibitRelease();
   void clearBehaviors();
   void syncHeartbeat();

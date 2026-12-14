@@ -27,7 +27,10 @@ int main() {
     std::filesystem::create_directories(configDir);
 
     const auto configPath = configDir / "config.toml";
-    writeConfig(configPath, "auto_locate = false\naddress = \"\"\nlatitude = 52.52\nlongitude = 13.405\n");
+    writeConfig(
+        configPath,
+        "auto_locate = false\naddress = \"\"\nlatitude = 52.52\nlongitude = 13.405\n"
+    );
     i18n::Service::instance().init("en");
 
     {
@@ -47,7 +50,10 @@ int main() {
       int changes = 0;
       location.addChangeCallback([&changes] { ++changes; });
 
-      writeConfig(configPath, "auto_locate = false\naddress = \"\"\nlatitude = 40.7128\nlongitude = -74.006\n");
+      writeConfig(
+          configPath,
+          "auto_locate = false\naddress = \"\"\nlatitude = 40.7128\nlongitude = -74.006\n"
+      );
       config.forceReload();
       resolved = location.resolvedLocation();
       TEST_CHECK(changes == 1);
@@ -60,13 +66,19 @@ int main() {
       TEST_CHECK(changes == 2);
       TEST_CHECK(!location.resolvedLocation().has_value());
 
-      writeConfig(configPath, "auto_locate = true\naddress = \"\"\nlatitude = 51.5072\nlongitude = -0.1276\n");
+      writeConfig(
+          configPath,
+          "auto_locate = true\naddress = \"\"\nlatitude = 51.5072\nlongitude = -0.1276\n"
+      );
       config.forceReload();
       TEST_CHECK(changes == 3);
       TEST_CHECK(location.resolving());
       TEST_CHECK(!location.resolvedLocation().has_value());
 
-      writeConfig(configPath, "auto_locate = false\naddress = \"\"\nlatitude = 51.5072\nlongitude = -0.1276\n");
+      writeConfig(
+          configPath,
+          "auto_locate = false\naddress = \"\"\nlatitude = 51.5072\nlongitude = -0.1276\n"
+      );
       config.forceReload();
       resolved = location.resolvedLocation();
       TEST_CHECK(changes == 4);

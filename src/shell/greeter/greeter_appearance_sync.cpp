@@ -45,7 +45,9 @@ namespace {
   using greeter::detail::ApplyHelperProtocol;
   std::atomic<bool> g_greeterSyncInProgress{false};
 
-  void releaseGreeterSync() noexcept { g_greeterSyncInProgress.store(false, std::memory_order_release); }
+  void releaseGreeterSync() noexcept {
+    g_greeterSyncInProgress.store(false, std::memory_order_release);
+  }
 
   class GreeterSyncLease {
   public:
@@ -122,11 +124,13 @@ namespace {
     }
 
     struct statfs filesystemState{};
-    if (::statfs(executable.c_str(), &filesystemState) != 0 || filesystemState.f_type == FUSE_SUPER_MAGIC) {
+    if (::statfs(executable.c_str(), &filesystemState) != 0
+        || filesystemState.f_type == FUSE_SUPER_MAGIC) {
       return false;
     }
 
-    for (auto directory = executable.parent_path(); !directory.empty(); directory = directory.parent_path()) {
+    for (auto directory = executable.parent_path(); !directory.empty();
+         directory = directory.parent_path()) {
       struct stat directoryState{};
       if (::stat(directory.c_str(), &directoryState) != 0
           || !S_ISDIR(directoryState.st_mode)
@@ -144,8 +148,10 @@ namespace {
     return true;
   }
 
-  std::string resolveProgramPath(std::string_view name, std::initializer_list<const char*> fallbackPaths) {
-    if (name.find('/') != std::string_view::npos) { // NOLINT(readability-container-contains): C++20-compatible.
+  std::string
+  resolveProgramPath(std::string_view name, std::initializer_list<const char*> fallbackPaths) {
+    if (name.find('/')
+        != std::string_view::npos) { // NOLINT(readability-container-contains): C++20-compatible.
       return canonicalExecutablePath(std::filesystem::path(name));
     }
 
@@ -159,8 +165,10 @@ namespace {
     std::size_t start = 0;
     while (start <= path.size()) {
       const std::size_t end = path.find(':', start);
-      const std::string_view dir = end == std::string_view::npos ? path.substr(start) : path.substr(start, end - start);
-      const auto candidate = (dir.empty() ? std::filesystem::path(".") : std::filesystem::path(dir)) / programName;
+      const std::string_view dir =
+          end == std::string_view::npos ? path.substr(start) : path.substr(start, end - start);
+      const auto candidate =
+          (dir.empty() ? std::filesystem::path(".") : std::filesystem::path(dir)) / programName;
       if (auto resolved = canonicalExecutablePath(candidate); !resolved.empty()) {
         return resolved;
       }
@@ -205,7 +213,9 @@ namespace {
     return stateDirectory == std::filesystem::path(kDefaultGreeterStateDir).lexically_normal();
   }
 
-  std::filesystem::path greeterTomlPath() { return selectedGreeterStateDirectory() / kGreeterTomlFileName; }
+  std::filesystem::path greeterTomlPath() {
+    return selectedGreeterStateDirectory() / kGreeterTomlFileName;
+  }
 
   std::optional<std::string> readGreeterConfiguredOutput() {
     const auto path = greeterTomlPath();
@@ -267,8 +277,10 @@ namespace {
   // Stage every per-monitor wallpaper so the greeter can pick by connector name.
   // File wallpapers are copied as wallpaper-<connector>.*; solid color: specs are
   // kept as sourcePath only (no file) so the wallpapers map can still reference them.
-  [[nodiscard]] std::optional<std::vector<StagedOutputWallpaper>>
-  stageAllOutputWallpapers(const std::filesystem::path& staging, const ConfigService& configService) {
+  [[nodiscard]] std::optional<std::vector<StagedOutputWallpaper>> stageAllOutputWallpapers(
+      const std::filesystem::path& staging,
+      const ConfigService& configService
+  ) {
     std::vector<StagedOutputWallpaper> staged;
     for (const auto& [connector, sourcePath] : configService.monitorWallpaperPaths()) {
       if (connector.empty() || sourcePath.empty()) {
@@ -286,10 +298,16 @@ namespace {
         continue;
       }
       const std::string extension = source.extension().string();
-      const std::string installedName =
-          "wallpaper-" + sanitizeConnectorFileToken(connector) + (extension.empty() ? "" : extension);
+      const std::string installedName = "wallpaper-"
+          + sanitizeConnectorFileToken(connector)
+          + (extension.empty() ? "" : extension);
       const auto destination = staging / installedName;
-      std::filesystem::copy_file(source, destination, std::filesystem::copy_options::overwrite_existing, ec);
+      std::filesystem::copy_file(
+          source,
+          destination,
+          std::filesystem::copy_options::overwrite_existing,
+          ec
+      );
       if (ec) {
         kLog.warn("greeter sync: failed to stage wallpaper for '{}': {}", connector, ec.message());
         continue;
@@ -310,7 +328,8 @@ namespace {
   std::string findApplyHelper() {
     std::string helper = resolveProgramPath(
         kApplyHelperName,
-        {"/usr/bin/nythera-greeter-apply-appearance", "/usr/local/bin/nythera-greeter-apply-appearance"}
+        {"/usr/bin/nythera-greeter-apply-appearance",
+         "/usr/local/bin/nythera-greeter-apply-appearance"}
     );
     if (!helper.empty() && !isTrustedPrivilegeExecutable(helper)) {
       kLog.warn("refusing untrusted greeter sync helper '{}'", helper);
@@ -325,14 +344,18 @@ namespace {
     options.maxOutputBytes = 16U * 1024U;
     const process::RunResult result = process::runSync(
         std::vector<std::string>{
-            std::string(helper), std::string(kCapabilityArgument), std::string(kSecureSyncCapability)
+            std::string(helper),
+            std::string(kCapabilityArgument),
+            std::string(kSecureSyncCapability)
         },
         options
     );
     return greeter::detail::classifyApplyHelperProtocol(result);
   }
 
-  bool defaultStateDirectorySelected() { return isDefaultGreeterStateDirectory(selectedGreeterStateDirectory()); }
+  bool defaultStateDirectorySelected() {
+    return isDefaultGreeterStateDirectory(selectedGreeterStateDirectory());
+  }
 
   GreeterSyncMode chooseSyncMode(const ApplyHelperProtocol protocol) {
     if (protocol == ApplyHelperProtocol::Legacy || !defaultStateDirectorySelected()) {
@@ -348,13 +371,15 @@ namespace {
       runtimeDirectory = std::filesystem::path("/run/user") / std::to_string(::getuid());
     } else {
       const char* runtimeDir = std::getenv("XDG_RUNTIME_DIR");
-      runtimeDirectory = runtimeDir != nullptr && runtimeDir[0] != '\0' ? std::filesystem::path(runtimeDir)
-                                                                        : std::filesystem::temp_directory_path();
+      runtimeDirectory = runtimeDir != nullptr && runtimeDir[0] != '\0'
+          ? std::filesystem::path(runtimeDir)
+          : std::filesystem::temp_directory_path();
     }
     std::error_code ec;
     if (!std::filesystem::is_directory(runtimeDirectory, ec) || ec) {
       kLog.warn(
-          "required greeter sync runtime directory '{}' is unavailable: {}", runtimeDirectory.string(),
+          "required greeter sync runtime directory '{}' is unavailable: {}",
+          runtimeDirectory.string(),
           ec ? ec.message() : "not a directory"
       );
       return {};
@@ -363,12 +388,20 @@ namespace {
     auto staging = runtimeDirectory / "nythera-greeter-sync";
     std::filesystem::remove_all(staging, ec);
     if (ec) {
-      kLog.warn("failed to clear greeter sync staging directory '{}': {}", staging.string(), ec.message());
+      kLog.warn(
+          "failed to clear greeter sync staging directory '{}': {}",
+          staging.string(),
+          ec.message()
+      );
       return {};
     }
     std::filesystem::create_directories(staging, ec);
     if (ec) {
-      kLog.warn("failed to create greeter sync staging directory '{}': {}", staging.string(), ec.message());
+      kLog.warn(
+          "failed to create greeter sync staging directory '{}': {}",
+          staging.string(),
+          ec.message()
+      );
       return {};
     }
     if (!secureStagingDirectory(staging)) {
@@ -377,7 +410,11 @@ namespace {
     return staging;
   }
 
-  void putOptionalString(toml::table& table, std::string_view key, const std::optional<std::string>& value) {
+  void putOptionalString(
+      toml::table& table,
+      std::string_view key,
+      const std::optional<std::string>& value
+  ) {
     if (value.has_value() && !value->empty()) {
       table.insert_or_assign(std::string(key), *value);
     }
@@ -400,7 +437,8 @@ namespace {
       if (!row.enabled || !session_action::isKnown(row.action) || row.action == "reboot_uefi") {
         continue;
       }
-      if (row.action == "command" && (!row.command.has_value() || StringUtils::trim(*row.command).empty())) {
+      if (row.action == "command"
+          && (!row.command.has_value() || StringUtils::trim(*row.command).empty())) {
         continue;
       }
 
@@ -410,7 +448,10 @@ namespace {
       putOptionalString(item, "label", row.label);
       putOptionalString(item, "glyph", row.glyph);
       if (row.variant != SessionActionButtonVariant::Default) {
-        item.insert_or_assign("variant", std::string(enumToKey(kSessionActionButtonVariants, row.variant)));
+        item.insert_or_assign(
+            "variant",
+            std::string(enumToKey(kSessionActionButtonVariants, row.variant))
+        );
       }
       actions.push_back(std::move(item));
     }
@@ -425,7 +466,8 @@ namespace {
   std::string formatToml(const toml::table& table) {
     std::ostringstream out;
     out << toml::toml_formatter{
-        table, toml::toml_formatter::default_flags & ~toml::format_flags::allow_literal_strings
+        table,
+        toml::toml_formatter::default_flags & ~toml::format_flags::allow_literal_strings
     };
     return out.str();
   }
@@ -433,21 +475,28 @@ namespace {
   // Secure sync stages appearance only. The authenticated legacy helper also expects
   // the previous session payload and otherwise clears its stored session commands.
   [[nodiscard]] bool writeStagedSyncToml(
-      const std::filesystem::path& staging, const Config& config, std::string_view resolvedMode,
-      const std::string& wallpaperPath, const std::string& installedWallpaperName,
-      const std::vector<StagedOutputWallpaper>& outputWallpapers, const std::filesystem::path& installedStateDirectory,
+      const std::filesystem::path& staging,
+      const Config& config,
+      std::string_view resolvedMode,
+      const std::string& wallpaperPath,
+      const std::string& installedWallpaperName,
+      const std::vector<StagedOutputWallpaper>& outputWallpapers,
+      const std::filesystem::path& installedStateDirectory,
       const GreeterSyncMode mode
   ) {
     toml::table root;
     toml::table appearance;
     appearance.insert_or_assign("scheme", "Synced");
     appearance.insert_or_assign("theme_mode", std::string(resolvedMode));
-    appearance.insert_or_assign("corner_radius_scale", static_cast<double>(config.shell.cornerRadiusScale));
+    appearance.insert_or_assign(
+        "corner_radius_scale",
+        static_cast<double>(config.shell.cornerRadiusScale)
+    );
     // The greeter runs as another user and cannot read this user's GTK font setting.
     appearance.insert_or_assign("font_family", text::resolveFontFamily(config.shell.fontFamily));
 
-    // Keys follow the greeter's own 16-color palette schema; its surface_variant and outline are the
-    // shell's surface_container and outline_variant.
+    // Keys follow the greeter's own 16-color palette schema; its surface_variant and outline are
+    // the shell's surface_container and outline_variant.
     toml::table palette;
     putPaletteColor(palette, "primary", ::palette.primary);
     putPaletteColor(palette, "on_primary", ::palette.onPrimary);
@@ -470,11 +519,15 @@ namespace {
     if (config.wallpaper.enabled) {
       toml::table wallpaper;
       if (!installedWallpaperName.empty()) {
-        wallpaper.insert_or_assign("path", (installedStateDirectory / installedWallpaperName).string());
+        wallpaper.insert_or_assign(
+            "path",
+            (installedStateDirectory / installedWallpaperName).string()
+        );
       } else if (!wallpaperPath.empty()) {
         wallpaper.insert_or_assign("path", wallpaperPath);
       }
-      const std::string fillMode = std::string(enumToKey(kWallpaperFillModes, config.wallpaper.fillMode));
+      const std::string fillMode =
+          std::string(enumToKey(kWallpaperFillModes, config.wallpaper.fillMode));
       wallpaper.insert_or_assign("fill_mode", fillMode);
       const Color fillColor = resolveWallpaperFillColor(config.wallpaper);
       if (fillColor.a > 0.0F) {
@@ -521,7 +574,8 @@ namespace {
     if (!secureStagedFile(syncPath)) {
       return false;
     }
-    out << "# nythera-greeter staged sync.toml (merged into live sync.toml by apply-appearance)\n\n";
+    out << "# nythera-greeter staged sync.toml (merged into live sync.toml by "
+           "apply-appearance)\n\n";
     out << formatToml(root);
     if (!out.good()) {
       kLog.warn("failed to write staged sync.toml '{}'", syncPath.string());
@@ -541,10 +595,16 @@ namespace {
     ready.reserve(outputs.size());
     for (const auto& output : outputs) {
       if (!output.connectorName.empty() && !output.done) {
-        kLog.info("greeter sync: output '{}' not ready; skipping output layout sync", output.connectorName);
+        kLog.info(
+            "greeter sync: output '{}' not ready; skipping output layout sync",
+            output.connectorName
+        );
         return std::nullopt;
       }
-      if (!output.done || output.connectorName.empty() || output.logicalWidth <= 0 || output.logicalHeight <= 0) {
+      if (!output.done
+          || output.connectorName.empty()
+          || output.logicalWidth <= 0
+          || output.logicalHeight <= 0) {
         continue;
       }
       ready.push_back(&output);
@@ -557,9 +617,10 @@ namespace {
 
     const int originX = ready.front()->logicalX;
     const int originY = ready.front()->logicalY;
-    const bool allShareOrigin = std::ranges::all_of(ready, [originX, originY](const WaylandOutput* output) {
-      return output->logicalX == originX && output->logicalY == originY;
-    });
+    const bool allShareOrigin =
+        std::ranges::all_of(ready, [originX, originY](const WaylandOutput* output) {
+          return output->logicalX == originX && output->logicalY == originY;
+        });
     if (allShareOrigin) {
       kLog.info("greeter sync: ready outputs share the same origin; skipping output layout sync");
       return std::nullopt;
@@ -580,7 +641,11 @@ namespace {
       if (!layout.empty()) {
         layout += "; ";
       }
-      layout += output->connectorName + ':' + std::to_string(output->logicalX) + ',' + std::to_string(output->logicalY);
+      layout += output->connectorName
+          + ':'
+          + std::to_string(output->logicalX)
+          + ','
+          + std::to_string(output->logicalY);
     }
     return layout;
   }
@@ -614,7 +679,10 @@ namespace {
     ready.reserve(outputs.size());
     for (const auto& output : outputs) {
       if (!output.connectorName.empty() && !output.done) {
-        kLog.info("greeter sync: output '{}' not ready; skipping output transforms sync", output.connectorName);
+        kLog.info(
+            "greeter sync: output '{}' not ready; skipping output transforms sync",
+            output.connectorName
+        );
         return std::nullopt;
       }
       if (!output.done || output.connectorName.empty()) {
@@ -639,7 +707,8 @@ namespace {
       if (!token.has_value()) {
         kLog.warn(
             "greeter sync: output '{}' has unknown transform {}; skipping output transforms sync",
-            output->connectorName, transform
+            output->connectorName,
+            transform
         );
         return std::nullopt;
       }
@@ -652,7 +721,10 @@ namespace {
   }
 
   std::optional<float> detectedLayoutScale(const WaylandOutput& output) {
-    if (output.width <= 0 || output.height <= 0 || output.logicalWidth <= 0 || output.logicalHeight <= 0) {
+    if (output.width <= 0
+        || output.height <= 0
+        || output.logicalWidth <= 0
+        || output.logicalHeight <= 0) {
       return std::nullopt;
     }
 
@@ -684,7 +756,10 @@ namespace {
     ready.reserve(outputs.size());
     for (const auto& output : outputs) {
       if (!output.connectorName.empty() && !output.done) {
-        kLog.info("greeter sync: output '{}' not ready; skipping output scales sync", output.connectorName);
+        kLog.info(
+            "greeter sync: output '{}' not ready; skipping output scales sync",
+            output.connectorName
+        );
         return std::nullopt;
       }
       if (!output.done || output.connectorName.empty()) {
@@ -707,8 +782,13 @@ namespace {
       const auto scale = detectedLayoutScale(*output);
       if (!scale.has_value()) {
         kLog.warn(
-            "greeter sync: output '{}' has unknown scale (logical={}x{} mode={}x{}); skipping output scales sync",
-            output->connectorName, output->logicalWidth, output->logicalHeight, output->width, output->height
+            "greeter sync: output '{}' has unknown scale (logical={}x{} mode={}x{}); skipping "
+            "output scales sync",
+            output->connectorName,
+            output->logicalWidth,
+            output->logicalHeight,
+            output->width,
+            output->height
         );
         return std::nullopt;
       }
@@ -727,14 +807,25 @@ namespace {
       return;
     }
 
-    kLog.info("greeter sync: {} Wayland output(s) (logical layout from compositor):", outputs.size());
+    kLog.info(
+        "greeter sync: {} Wayland output(s) (logical layout from compositor):",
+        outputs.size()
+    );
     for (const auto& output : outputs) {
       kLog.info(
-          "  output connector='{}' description='{}' done={} logical=({}, {}) {}x{} physical={}x{} scale={} "
+          "  output connector='{}' description='{}' done={} logical=({}, {}) {}x{} physical={}x{} "
+          "scale={} "
           "transform={}",
           output.connectorName.empty() ? "?" : output.connectorName,
-          output.description.empty() ? "?" : output.description, output.done, output.logicalX, output.logicalY,
-          output.logicalWidth, output.logicalHeight, output.width, output.height, output.scale,
+          output.description.empty() ? "?" : output.description,
+          output.done,
+          output.logicalX,
+          output.logicalY,
+          output.logicalWidth,
+          output.logicalHeight,
+          output.width,
+          output.height,
+          output.scale,
           output.effectiveTransform()
       );
     }
@@ -750,7 +841,8 @@ namespace {
     }
   }
 
-  [[nodiscard]] bool stageOutputLayout(const std::filesystem::path& staging, std::string_view layout) {
+  [[nodiscard]] bool
+  stageOutputLayout(const std::filesystem::path& staging, std::string_view layout) {
     const auto layoutPath = staging / kStagedOutputLayoutFileName;
     std::ofstream out(layoutPath);
     if (!out.is_open()) {
@@ -768,7 +860,8 @@ namespace {
     return true;
   }
 
-  [[nodiscard]] bool stageOutputTransforms(const std::filesystem::path& staging, std::string_view transforms) {
+  [[nodiscard]] bool
+  stageOutputTransforms(const std::filesystem::path& staging, std::string_view transforms) {
     const auto transformsPath = staging / kStagedOutputTransformsFileName;
     std::ofstream out(transformsPath);
     if (!out.is_open()) {
@@ -786,7 +879,8 @@ namespace {
     return true;
   }
 
-  [[nodiscard]] bool stageOutputScales(const std::filesystem::path& staging, std::string_view scales) {
+  [[nodiscard]] bool
+  stageOutputScales(const std::filesystem::path& staging, std::string_view scales) {
     const auto scalesPath = staging / kStagedOutputScalesFileName;
     std::ofstream out(scalesPath);
     if (!out.is_open()) {
@@ -822,7 +916,12 @@ namespace {
     const std::string extension = source.extension().string();
     std::string installedName = extension.empty() ? "wallpaper" : "wallpaper" + extension;
     const auto destination = staging / installedName;
-    std::filesystem::copy_file(source, destination, std::filesystem::copy_options::overwrite_existing, ec);
+    std::filesystem::copy_file(
+        source,
+        destination,
+        std::filesystem::copy_options::overwrite_existing,
+        ec
+    );
     if (ec) {
       kLog.warn("failed to stage wallpaper '{}': {}", source.string(), ec.message());
       return std::string{};
@@ -853,14 +952,18 @@ namespace {
 
   std::optional<std::string>
   legacyStateEnvironment(const GreeterSyncMode mode, const std::filesystem::path& stateDirectory) {
-    if (mode != GreeterSyncMode::LegacyAuthenticated || isDefaultGreeterStateDirectory(stateDirectory)) {
+    if (mode != GreeterSyncMode::LegacyAuthenticated
+        || isDefaultGreeterStateDirectory(stateDirectory)) {
       return std::nullopt;
     }
     return std::string(kGreeterStateDirEnv) + '=' + stateDirectory.string();
   }
 
   std::string buildPrivilegedApplyCommand(
-      std::string_view privilegePrefix, std::string_view helper, std::string_view staging, const GreeterSyncMode mode,
+      std::string_view privilegePrefix,
+      std::string_view helper,
+      std::string_view staging,
+      const GreeterSyncMode mode,
       const std::optional<std::string>& stateEnvironment
   ) {
     std::string command = std::string(privilegePrefix) + ' ';
@@ -869,7 +972,10 @@ namespace {
       if (envHelper.empty()) {
         return {};
       }
-      command += StringUtils::shellQuote(envHelper) + ' ' + StringUtils::shellQuote(*stateEnvironment) + ' ';
+      command += StringUtils::shellQuote(envHelper)
+          + ' '
+          + StringUtils::shellQuote(*stateEnvironment)
+          + ' ';
     }
     command += StringUtils::shellQuote(helper) + ' ';
     if (mode == GreeterSyncMode::Constrained) {
@@ -879,13 +985,21 @@ namespace {
   }
 
   [[nodiscard]] bool launchPrivilegedApplyHelper(
-      const ShellGreeterSyncConfig& greeterSync, std::string_view helper, const std::filesystem::path& staging,
-      const std::filesystem::path& stateDirectory, const GreeterSyncMode mode, process::RunCallbacks callbacks
+      const ShellGreeterSyncConfig& greeterSync,
+      std::string_view helper,
+      const std::filesystem::path& staging,
+      const std::filesystem::path& stateDirectory,
+      const GreeterSyncMode mode,
+      process::RunCallbacks callbacks
   ) {
     const auto stateEnvironment = legacyStateEnvironment(mode, stateDirectory);
     if (hasPrivilegeCommandOverride(greeterSync)) {
       const std::string command = buildPrivilegedApplyCommand(
-          privilegeCommandPrefix(greeterSync), helper, staging.string(), mode, stateEnvironment
+          privilegeCommandPrefix(greeterSync),
+          helper,
+          staging.string(),
+          mode,
+          stateEnvironment
       );
       if (command.empty()) {
         return false;
@@ -899,7 +1013,10 @@ namespace {
       }
       return process::runAsync(
           std::vector<std::string>{
-              std::string(kPkexecName), std::string(helper), std::string(kSyncArgument), staging.string()
+              std::string(kPkexecName),
+              std::string(helper),
+              std::string(kSyncArgument),
+              staging.string()
           },
           std::move(callbacks)
       );
@@ -955,18 +1072,28 @@ namespace greeter::detail {
 namespace greeter {
 
   bool appearanceSyncAvailable(const ShellGreeterSyncConfig& greeterSync) noexcept {
-    return programExists(kGreeterName, {"/usr/bin/nythera-greeter", "/usr/local/bin/nythera-greeter"})
+    return programExists(
+               kGreeterName,
+               {"/usr/bin/nythera-greeter", "/usr/local/bin/nythera-greeter"}
+           )
         && !findApplyHelper().empty()
-        && (process::resolvePrivilegeEscalator().has_value() || hasPrivilegeCommandOverride(greeterSync));
+        && (process::resolvePrivilegeEscalator().has_value()
+            || hasPrivilegeCommandOverride(greeterSync));
   }
 
   GreeterSyncLaunch syncAppearanceToGreeterAsync(
-      const ConfigService& configService, std::string_view resolvedThemeMode, SyncCompletion onComplete,
-      const CompositorPlatform* platform, const bool logindOnSystemBus
+      const ConfigService& configService,
+      std::string_view resolvedThemeMode,
+      SyncCompletion onComplete,
+      const CompositorPlatform* platform,
+      const bool logindOnSystemBus
   ) {
     bool expected = false;
     if (!g_greeterSyncInProgress.compare_exchange_strong(
-            expected, true, std::memory_order_acquire, std::memory_order_relaxed
+            expected,
+            true,
+            std::memory_order_acquire,
+            std::memory_order_relaxed
         )) {
       kLog.info("greeter appearance sync is already in progress");
       return GreeterSyncLaunch::Busy;
@@ -999,7 +1126,8 @@ namespace greeter {
       kLog.warn("greeter state directory must be absolute for authenticated legacy sync");
       return GreeterSyncLaunch::Failed;
     }
-    if (protocol == ApplyHelperProtocol::SecureSyncV1 && mode == GreeterSyncMode::LegacyAuthenticated) {
+    if (protocol == ApplyHelperProtocol::SecureSyncV1
+        && mode == GreeterSyncMode::LegacyAuthenticated) {
       kLog.info("custom greeter state directory requires administrator-authenticated legacy sync");
     }
 
@@ -1010,7 +1138,8 @@ namespace greeter {
         kLog.warn("secure greeter sync requires pkexec");
         return GreeterSyncLaunch::Failed;
       }
-      if (mode == GreeterSyncMode::LegacyAuthenticated && !process::resolvePrivilegeEscalator().has_value()) {
+      if (mode == GreeterSyncMode::LegacyAuthenticated
+          && !process::resolvePrivilegeEscalator().has_value()) {
         kLog.warn("no privilege escalator is available for legacy greeter sync");
         return GreeterSyncLaunch::Failed;
       }
@@ -1040,7 +1169,10 @@ namespace greeter {
         }
       }
     } else {
-      kLog.info("greeter sync: no compositor platform provided; skipping output layout/transforms/scales sync");
+      kLog.info(
+          "greeter sync: no compositor platform provided; skipping output layout/transforms/scales "
+          "sync"
+      );
     }
 
     std::vector<StagedOutputWallpaper> outputWallpapers;
@@ -1094,7 +1226,13 @@ namespace greeter {
       kLog.info("greeter sync: wallpaper disabled; not syncing wallpaper");
     }
     if (!writeStagedSyncToml(
-            staging, config, resolvedThemeMode, wallpaperPath, installedWallpaperName, outputWallpapers, stateDirectory,
+            staging,
+            config,
+            resolvedThemeMode,
+            wallpaperPath,
+            installedWallpaperName,
+            outputWallpapers,
+            stateDirectory,
             mode
         )) {
       return GreeterSyncLaunch::Failed;
@@ -1103,7 +1241,10 @@ namespace greeter {
     if (mode == GreeterSyncMode::LegacyAuthenticated
         && !hasPrivilegeCommandOverride(greeterSync)
         && !polkit_session::likelySupportsInSessionPolkitAgent(logindOnSystemBus)) {
-      kLog.info("greeter sync: staged legacy payload; skipping background authorization without a login session");
+      kLog.info(
+          "greeter sync: staged legacy payload; skipping background authorization without a login "
+          "session"
+      );
       return GreeterSyncLaunch::StagedOnly;
     }
 
@@ -1125,7 +1266,14 @@ namespace greeter {
       );
       finish(true);
     };
-    if (!launchPrivilegedApplyHelper(greeterSync, helper, staging, stateDirectory, mode, std::move(callbacks))) {
+    if (!launchPrivilegedApplyHelper(
+            greeterSync,
+            helper,
+            staging,
+            stateDirectory,
+            mode,
+            std::move(callbacks)
+        )) {
       return GreeterSyncLaunch::Failed;
     }
     syncLease.handOffToCompletion();
@@ -1134,15 +1282,20 @@ namespace greeter {
   }
 
   void registerIpc(
-      IpcService& ipc, const ConfigService& config, std::function<std::string_view()> resolvedThemeMode,
-      const CompositorPlatform* platform, std::function<bool()> logindOnSystemBus
+      IpcService& ipc,
+      const ConfigService& config,
+      std::function<std::string_view()> resolvedThemeMode,
+      const CompositorPlatform* platform,
+      std::function<bool()> logindOnSystemBus
   ) {
     if (!appearanceSyncAvailable(config.config().shell.greeterSync)) {
       return;
     }
     ipc.bind(
         nythera::cli::msg::greeterSync,
-        [&config, resolvedThemeMode = std::move(resolvedThemeMode), platform,
+        [&config,
+         resolvedThemeMode = std::move(resolvedThemeMode),
+         platform,
          logindOnSystemBus = std::move(logindOnSystemBus)](const std::string& args) -> std::string {
           if (!StringUtils::trim(args).empty()) {
             return "error: usage: greeter-sync\n";
@@ -1164,7 +1317,9 @@ namespace greeter {
           }
           return "ok\n";
         },
-        IpcService::HandlerOptions{.actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden}
+        IpcService::HandlerOptions{
+            .actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden
+        }
     );
   }
 

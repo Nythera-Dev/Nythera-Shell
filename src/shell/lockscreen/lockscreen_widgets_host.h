@@ -48,7 +48,11 @@ private:
   };
 
   void syncSurfaces(LockScreen& lockScreen);
-  void createInstance(const DesktopWidgetState& state, LockSurface& surface, const WaylandOutput& output);
+  void createInstance(
+      const DesktopWidgetState& state,
+      LockSurface& surface,
+      const WaylandOutput& output
+  );
   void attachToSurface(WidgetInstance& instance);
   void detachFromSurface(WidgetInstance& instance);
   void syncSurfaceFrameTick(LockSurface* surface);

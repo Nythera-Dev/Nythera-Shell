@@ -22,11 +22,14 @@ namespace {
   };
 
   TempDir makeTempDir() {
-    std::string pattern = (std::filesystem::temp_directory_path() / "nythera-kde-colors-XXXXXX").string();
+    std::string pattern =
+        (std::filesystem::temp_directory_path() / "nythera-kde-colors-XXXXXX").string();
     std::vector<char> writable(pattern.begin(), pattern.end());
     writable.push_back('\0');
     char* result = ::mkdtemp(writable.data());
-    return TempDir{.path = result != nullptr ? std::filesystem::path(result) : std::filesystem::path{}};
+    return TempDir{
+        .path = result != nullptr ? std::filesystem::path(result) : std::filesystem::path{}
+    };
   }
 
   bool writeFile(const std::filesystem::path& path, std::string_view content) {
@@ -108,8 +111,10 @@ namespace {
 
       std::error_code permissionsError;
       std::filesystem::permissions(
-          globals, std::filesystem::perms::owner_read | std::filesystem::perms::owner_write,
-          std::filesystem::perm_options::replace, permissionsError
+          globals,
+          std::filesystem::perms::owner_read | std::filesystem::perms::owner_write,
+          std::filesystem::perm_options::replace,
+          permissionsError
       );
       setPermissions = !permissionsError;
 
@@ -129,7 +134,8 @@ namespace {
              | std::filesystem::perms::group_all
              | std::filesystem::perms::others_all);
       preservedPermissions = !permissionsError
-          && accessPermissions == (std::filesystem::perms::owner_read | std::filesystem::perms::owner_write);
+          && accessPermissions
+              == (std::filesystem::perms::owner_read | std::filesystem::perms::owner_write);
     }
 
     TEST_CHECK(wroteGlobals);
@@ -182,7 +188,11 @@ namespace {
       const TempDir root = makeTempDir();
       TEST_CHECK(!root.path.empty());
 
-      merged = nythera::theme::mergeKdeColorScheme(root.path / "missing.colors", root.path / "kdeglobals", &error);
+      merged = nythera::theme::mergeKdeColorScheme(
+          root.path / "missing.colors",
+          root.path / "kdeglobals",
+          &error
+      );
       globalsExists = std::filesystem::exists(root.path / "kdeglobals");
     }
 

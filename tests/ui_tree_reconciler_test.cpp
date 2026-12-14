@@ -53,17 +53,37 @@ namespace {
   class StubRenderer : public Renderer {
   public:
     TextMetrics measureText(
-        std::string_view text, float fontSize, const TextFont&, float, int, TextAlign, TextEllipsize, bool
+        std::string_view text,
+        float fontSize,
+        const TextFont&,
+        float,
+        int,
+        TextAlign,
+        TextEllipsize,
+        bool
     ) override {
-      return TextMetrics{.width = static_cast<float>(text.size()) * fontSize * 0.5F, .bottom = fontSize};
+      return TextMetrics{
+          .width = static_cast<float>(text.size()) * fontSize * 0.5F,
+          .bottom = fontSize
+      };
     }
-    TextMetrics measureFont(float fontSize, const TextFont&) override { return TextMetrics{.bottom = fontSize}; }
+    TextMetrics measureFont(float fontSize, const TextFont&) override {
+      return TextMetrics{.bottom = fontSize};
+    }
     void measureTextCursorStops(
-        std::string_view, float, const std::vector<std::size_t>&, std::vector<float>&, const TextFont&
+        std::string_view,
+        float,
+        const std::vector<std::size_t>&,
+        std::vector<float>&,
+        const TextFont&
     ) override {}
     void measureTextCursorStopsWrapped(
-        std::string_view, float fontSize, const std::vector<std::size_t>& byteOffsets, float,
-        std::vector<TextCursorStop>& outStops, const TextFont&
+        std::string_view,
+        float fontSize,
+        const std::vector<std::size_t>& byteOffsets,
+        float,
+        std::vector<TextCursorStop>& outStops,
+        const TextFont&
     ) override {
       outStops.assign(byteOffsets.size(), TextCursorStop{0.0F, 0.0F, fontSize});
     }
@@ -87,8 +107,11 @@ namespace {
     return node;
   }
 
-  ui::UiTreeNode
-  makeDragSource(std::string key = "source", std::string dragType = "keybind", std::string payload = "bind:1") {
+  ui::UiTreeNode makeDragSource(
+      std::string key = "source",
+      std::string dragType = "keybind",
+      std::string payload = "bind:1"
+  ) {
     ui::UiTreeNode node = makeNode("drag_source");
     node.key = std::move(key);
     node.props.emplace("dragType", std::move(dragType));
@@ -99,7 +122,9 @@ namespace {
   }
 
   ui::UiTreeNode makeDropZone(
-      std::string key = "zone", std::vector<std::string> accepts = {"keybind"}, std::string value = "category:2",
+      std::string key = "zone",
+      std::vector<std::string> accepts = {"keybind"},
+      std::string value = "category:2",
       std::string onDrop = "onKeybindDropped"
   ) {
     ui::UiTreeNode node = makeNode("drop_zone");
@@ -119,7 +144,12 @@ namespace {
   }
 
   void sourceLocalPointAt(
-      const DragSource& source, const Node& target, float targetX, float targetY, float& localX, float& localY
+      const DragSource& source,
+      const Node& target,
+      float targetX,
+      float targetY,
+      float& localX,
+      float& localY
   ) {
     float sceneX = 0.0F;
     float sceneY = 0.0F;
@@ -127,8 +157,16 @@ namespace {
     Node::mapFromScene(source.inputArea(), sceneX, sceneY, localX, localY);
   }
 
-  void sourceLocalPointFor(const DragSource& source, const Node& target, float& localX, float& localY) {
-    sourceLocalPointAt(source, target, target.width() * 0.5F, target.height() * 0.5F, localX, localY);
+  void
+  sourceLocalPointFor(const DragSource& source, const Node& target, float& localX, float& localY) {
+    sourceLocalPointAt(
+        source,
+        target,
+        target.width() * 0.5F,
+        target.height() * 0.5F,
+        localX,
+        localY
+    );
   }
 
   template <typename T> T* findFirst(Node& node) {
@@ -305,7 +343,9 @@ int main() {
   {
     ui::UiTreeReconciler reconciler;
     std::string fired;
-    reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) { fired = cb.fn; });
+    reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
+      fired = cb.fn;
+    });
     Flex host;
 
     ui::UiTreeNode tree = makeNode("column");
@@ -316,7 +356,8 @@ int main() {
     reconciler.reconcile(host, tree, renderer);
 
     auto* column = dynamic_cast<Flex*>(host.children().front().get());
-    auto* control = column != nullptr ? dynamic_cast<Button*>(column->children()[0].get()) : nullptr;
+    auto* control =
+        column != nullptr ? dynamic_cast<Button*>(column->children()[0].get()) : nullptr;
     TEST_CHECK(control != nullptr);
     // The sink wiring is exercised via the reconciler-installed callback.
     TEST_CHECK(fired.empty());
@@ -327,7 +368,9 @@ int main() {
   {
     ui::UiTreeReconciler reconciler;
     std::optional<ui::UiTreeReconciler::ControlCallback> fired;
-    reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& callback) { fired = callback; });
+    reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& callback) {
+      fired = callback;
+    });
     Flex host;
 
     ui::UiTreeNode tree = makeNode("column");
@@ -338,7 +381,8 @@ int main() {
     reconciler.reconcile(host, tree, renderer);
 
     auto* column = dynamic_cast<Flex*>(host.children().front().get());
-    auto* control = column != nullptr ? dynamic_cast<Button*>(column->children()[0].get()) : nullptr;
+    auto* control =
+        column != nullptr ? dynamic_cast<Button*>(column->children()[0].get()) : nullptr;
     TEST_CHECK(control != nullptr && control->inputArea() != nullptr);
     control->setSize(100.0F, 40.0F);
     control->layout(renderer);
@@ -423,8 +467,9 @@ int main() {
 
       Node* root = host.children().empty() ? nullptr : host.children().front().get();
       auto* area = dynamic_cast<InputArea*>(root);
-      auto* inner =
-          area != nullptr && !area->children().empty() ? dynamic_cast<Flex*>(area->children().front().get()) : nullptr;
+      auto* inner = area != nullptr && !area->children().empty()
+          ? dynamic_cast<Flex*>(area->children().front().get())
+          : nullptr;
       TEST_CHECK(dynamic_cast<Flex*>(root) == nullptr);
       TEST_CHECK(area != nullptr);
       TEST_CHECK(inner != nullptr && inner->children().size() == 2);
@@ -453,8 +498,9 @@ int main() {
       reconciler.reconcile(host, tree, renderer);
 
       auto* area = dynamic_cast<InputArea*>(host.children().front().get());
-      auto* inner =
-          area != nullptr && !area->children().empty() ? dynamic_cast<Flex*>(area->children().front().get()) : nullptr;
+      auto* inner = area != nullptr && !area->children().empty()
+          ? dynamic_cast<Flex*>(area->children().front().get())
+          : nullptr;
       LayoutSize measured{};
       measured = area->measure(renderer, LayoutConstraints::unconstrained());
       TEST_CHECK(
@@ -482,7 +528,8 @@ int main() {
           && clickable->focusable()
       );
 
-      // Validate matching uses the application's global keybind matcher, which this test does not configure.
+      // Validate matching uses the application's global keybind matcher, which this test does not
+      // configure.
     }
 
     // Hover-only wrappers start with an empty button mask and never take
@@ -496,13 +543,17 @@ int main() {
       tree.props.emplace("onHover", std::string("hover"));
       reconciler.reconcile(host, tree, renderer);
       auto* hoverOnly = dynamic_cast<InputArea*>(host.children().front().get());
-      TEST_CHECK(hoverOnly != nullptr && hoverOnly->acceptedButtons() == 0 && !hoverOnly->focusable());
+      TEST_CHECK(
+          hoverOnly != nullptr && hoverOnly->acceptedButtons() == 0 && !hoverOnly->focusable()
+      );
     }
 
     {
       ui::UiTreeReconciler reconciler;
       std::string fired;
-      reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) { fired = cb.fn; });
+      reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
+        fired = cb.fn;
+      });
       Flex host;
 
       // Explicit size: dispatchPress hit-tests the point against the wrapper's
@@ -643,7 +694,9 @@ int main() {
 
     tree.children.clear();
     reconciler.reconcile(host, tree, renderer);
-    TEST_CHECK(fired.size() == 1 && fired.front().first == "chipHover" && fired.front().second == "false");
+    TEST_CHECK(
+        fired.size() == 1 && fired.front().first == "chipHover" && fired.front().second == "false"
+    );
   }
 
   // The same balance holds for the other two ways a hover ends without the
@@ -669,7 +722,9 @@ int main() {
     // next enter, which the dispatcher will deliver against the retained node.
     tree.props["onHover"] = std::string("second");
     reconciler.reconcile(host, tree, renderer);
-    TEST_CHECK(fired.size() == 1 && fired.front().first == "first" && fired.front().second == "false");
+    TEST_CHECK(
+        fired.size() == 1 && fired.front().first == "first" && fired.front().second == "false"
+    );
 
     fired.clear();
     area->dispatchEnter(0.0F, 0.0F);
@@ -679,7 +734,9 @@ int main() {
     // Nodes are already freed, so reset() must still close it.
     fired.clear();
     reconciler.reset();
-    TEST_CHECK(fired.size() == 1 && fired.front().first == "second" && fired.front().second == "false");
+    TEST_CHECK(
+        fired.size() == 1 && fired.front().first == "second" && fired.front().second == "false"
+    );
 
     fired.clear();
     reconciler.reset();
@@ -743,7 +800,8 @@ int main() {
     reconciler.reconcile(host, tree, renderer);
 
     auto* column = dynamic_cast<Flex*>(host.children().front().get());
-    auto* control = column != nullptr ? dynamic_cast<Button*>(column->children()[0].get()) : nullptr;
+    auto* control =
+        column != nullptr ? dynamic_cast<Button*>(column->children()[0].get()) : nullptr;
     auto* area = control != nullptr ? control->inputArea() : nullptr;
     TEST_CHECK(area != nullptr);
     area->dispatchEnter(0.0F, 0.0F);
@@ -928,12 +986,17 @@ int main() {
     Button* glyphOnly = nullptr;
     if (seg != nullptr) {
       for (const auto& child : seg->children()) {
-        if (auto* button = dynamic_cast<Button*>(child.get()); button != nullptr && button->glyph() != nullptr) {
+        if (auto* button = dynamic_cast<Button*>(child.get());
+            button != nullptr && button->glyph() != nullptr) {
           glyphOnly = button;
         }
       }
     }
-    TEST_CHECK(glyphOnly != nullptr && glyphOnly->inputArea() != nullptr && glyphOnly->inputArea()->hasTooltip());
+    TEST_CHECK(
+        glyphOnly != nullptr
+        && glyphOnly->inputArea() != nullptr
+        && glyphOnly->inputArea()->hasTooltip()
+    );
     seg->setSelectedIndex(1);
     TEST_CHECK(callbackText == "night");
 
@@ -1121,7 +1184,8 @@ int main() {
     reconciler.reconcile(host, tree, renderer);
 
     auto* column = dynamic_cast<Flex*>(host.children().front().get());
-    auto* control = column != nullptr ? dynamic_cast<Button*>(column->children()[0].get()) : nullptr;
+    auto* control =
+        column != nullptr ? dynamic_cast<Button*>(column->children()[0].get()) : nullptr;
     TEST_CHECK(control != nullptr && control->inputArea() != nullptr);
     TEST_CHECK(control->inputArea()->hasTooltip());
 
@@ -1153,7 +1217,8 @@ int main() {
 
     tree.children[0].props.erase("tooltip");
     reconciler.reconcile(host, tree, renderer);
-    Node* unwrapped = column != nullptr && !column->children().empty() ? column->children()[0].get() : nullptr;
+    Node* unwrapped =
+        column != nullptr && !column->children().empty() ? column->children()[0].get() : nullptr;
     TEST_CHECK(dynamic_cast<Box*>(unwrapped) != nullptr);
 
     tree.children[0].props.emplace("onClick", std::string("activate"));
@@ -1165,7 +1230,10 @@ int main() {
     TEST_CHECK(clickable != nullptr && clickable->hasTooltip());
     tree.children[0].props.erase("tooltip");
     reconciler.reconcile(host, tree, renderer);
-    TEST_CHECK(dynamic_cast<InputArea*>(column->children()[0].get()) == clickable && !clickable->hasTooltip());
+    TEST_CHECK(
+        dynamic_cast<InputArea*>(column->children()[0].get()) == clickable
+        && !clickable->hasTooltip()
+    );
   }
 
   // The `size` tier pins the control height, scaled by the content scale.
@@ -1182,9 +1250,12 @@ int main() {
     reconciler.reconcile(host, tree, renderer);
 
     auto* column = dynamic_cast<Flex*>(host.children().front().get());
-    auto* control = column != nullptr ? dynamic_cast<Button*>(column->children()[0].get()) : nullptr;
+    auto* control =
+        column != nullptr ? dynamic_cast<Button*>(column->children()[0].get()) : nullptr;
     const float expected = Style::controlHeightSm * 2.0F;
-    TEST_CHECK(control != nullptr && control->minHeight() == expected && control->maxHeight() == expected);
+    TEST_CHECK(
+        control != nullptr && control->minHeight() == expected && control->maxHeight() == expected
+    );
   }
 
   // The controlSize tier drives input, select and slider through setControlHeight().
@@ -1251,12 +1322,20 @@ int main() {
       auto* bogusButton = dynamic_cast<Button*>(column->children()[1].get());
       auto* numericButton = dynamic_cast<Button*>(column->children()[2].get());
       auto* plainButton = dynamic_cast<Button*>(column->children()[3].get());
-      TEST_CHECK(pinnedButton != nullptr && pinnedButton->minHeight() == 50.0F && pinnedButton->maxHeight() == 50.0F);
       TEST_CHECK(
-          bogusButton != nullptr && plainButton != nullptr && bogusButton->minHeight() == plainButton->minHeight()
+          pinnedButton != nullptr
+          && pinnedButton->minHeight() == 50.0F
+          && pinnedButton->maxHeight() == 50.0F
       );
       TEST_CHECK(
-          numericButton != nullptr && plainButton != nullptr && numericButton->minHeight() == plainButton->minHeight()
+          bogusButton != nullptr
+          && plainButton != nullptr
+          && bogusButton->minHeight() == plainButton->minHeight()
+      );
+      TEST_CHECK(
+          numericButton != nullptr
+          && plainButton != nullptr
+          && numericButton->minHeight() == plainButton->minHeight()
       );
     }
   }
@@ -1299,7 +1378,8 @@ int main() {
 
     ui::UiTreeNode validSource = makeDragSource("source", "keybind", "bind:original");
     validSource.props.emplace("tooltip", std::string("Drag keybind"));
-    ui::UiTreeNode validZone = makeDropZone("zone", {"keybind", "todo"}, "category:work", "onDropItem");
+    ui::UiTreeNode validZone =
+        makeDropZone("zone", {"keybind", "todo"}, "category:work", "onDropItem");
     validZone.props.emplace("direction", std::string("row"));
     validZone.props.emplace("radius", 8.0);
 
@@ -1312,9 +1392,15 @@ int main() {
     auto* source = row != nullptr ? dynamic_cast<DragSource*>(row->children()[0].get()) : nullptr;
     auto* zone = row != nullptr ? dynamic_cast<DropZone*>(row->children()[1].get()) : nullptr;
     TEST_CHECK(source != nullptr && source->enabled());
-    TEST_CHECK(source != nullptr && source->dragType() == "keybind" && source->payload() == "bind:original");
-    TEST_CHECK(source != nullptr && source->inputArea() != nullptr && source->inputArea()->hasTooltip());
-    TEST_CHECK(zone != nullptr && zone->enabled() && zone->accepts("keybind") && zone->accepts("todo"));
+    TEST_CHECK(
+        source != nullptr && source->dragType() == "keybind" && source->payload() == "bind:original"
+    );
+    TEST_CHECK(
+        source != nullptr && source->inputArea() != nullptr && source->inputArea()->hasTooltip()
+    );
+    TEST_CHECK(
+        zone != nullptr && zone->enabled() && zone->accepts("keybind") && zone->accepts("todo")
+    );
     TEST_CHECK(
         zone != nullptr
         && zone->value() == "category:work"
@@ -1329,8 +1415,9 @@ int main() {
       const auto background = std::ranges::find_if(zone->children(), [](const auto& child) {
         return dynamic_cast<const RectNode*>(child.get()) != nullptr;
       });
-      const auto* rect =
-          background != zone->children().end() ? dynamic_cast<const RectNode*>(background->get()) : nullptr;
+      const auto* rect = background != zone->children().end()
+          ? dynamic_cast<const RectNode*>(background->get())
+          : nullptr;
       TEST_CHECK(rect != nullptr && rect->style().radius == Style::scaledRadius(8.0F));
       zone->setDragOver(false);
       Style::setCornerRadiusScale(previousCornerScale);
@@ -1343,7 +1430,8 @@ int main() {
     const auto assertInvalidSource = [&](ui::UiTreeNode invalid, const char* message) {
       tree.children[0] = std::move(invalid);
       reconciler.reconcile(host, tree, renderer);
-      auto* current = row != nullptr ? dynamic_cast<DragSource*>(row->children()[0].get()) : nullptr;
+      auto* current =
+          row != nullptr ? dynamic_cast<DragSource*>(row->children()[0].get()) : nullptr;
       const bool invalidated = current == sourceBefore
           && current != nullptr
           && !current->enabled()
@@ -1495,7 +1583,9 @@ int main() {
     tree.props.emplace("align", std::string("start"));
     tree.children.push_back(makeDragSource("source", "keybind", "bind:42"));
     tree.children.back().props.emplace("tooltip", std::string("Move keybind"));
-    tree.children.push_back(makeDropZone("accepted", {"keybind"}, "category:media", "onDropKeybind"));
+    tree.children.push_back(
+        makeDropZone("accepted", {"keybind"}, "category:media", "onDropKeybind")
+    );
     tree.children.push_back(makeDropZone("rejected", {"todo"}, "category:todo", "onDropTodo"));
     reconciler.reconcile(host, tree, renderer);
 
@@ -1505,7 +1595,9 @@ int main() {
     rejected = row != nullptr ? dynamic_cast<DropZone*>(row->children()[2].get()) : nullptr;
     controller = source != nullptr ? source->controller() : nullptr;
     layoutDragTree(host, source, renderer);
-    TEST_CHECK(source != nullptr && accepted != nullptr && rejected != nullptr && controller != nullptr);
+    TEST_CHECK(
+        source != nullptr && accepted != nullptr && rejected != nullptr && controller != nullptr
+    );
 
     if (source != nullptr && source->inputArea() != nullptr && controller != nullptr) {
       InputArea* area = source->inputArea();
@@ -1568,7 +1660,9 @@ int main() {
     reconciler.setDragDropEnabled(true);
     Flex host;
     int callbackCount = 0;
-    reconciler.setCallbackSink([&](const ui::UiTreeReconciler::ControlCallback&) { ++callbackCount; });
+    reconciler.setCallbackSink([&](const ui::UiTreeReconciler::ControlCallback&) {
+      ++callbackCount;
+    });
 
     ui::UiTreeNode insertion = makeDropZone("insertion", {"keybind"}, "before:2", "onInsert");
     insertion.props["height"] = 3.0;
@@ -1591,7 +1685,8 @@ int main() {
     host.layout(renderer);
 
     auto* column = dynamic_cast<DropZone*>(host.children().front().get());
-    auto* source = column != nullptr ? dynamic_cast<DragSource*>(column->children()[0].get()) : nullptr;
+    auto* source =
+        column != nullptr ? dynamic_cast<DragSource*>(column->children()[0].get()) : nullptr;
     auto* zone = column != nullptr ? dynamic_cast<DropZone*>(column->children()[1].get()) : nullptr;
     auto* controller = source != nullptr ? source->controller() : nullptr;
     const RectNode* zoneBackground = nullptr;
@@ -1611,9 +1706,14 @@ int main() {
         && zone->height() == 3.0F
         && zone->hitSlop() == 14.0F
     );
-    TEST_CHECK(zoneBackground != nullptr && zoneBackground->style().radius == Radii(expectedRadius));
+    TEST_CHECK(
+        zoneBackground != nullptr && zoneBackground->style().radius == Radii(expectedRadius)
+    );
 
-    if (source != nullptr && zone != nullptr && controller != nullptr && source->inputArea() != nullptr) {
+    if (source != nullptr
+        && zone != nullptr
+        && controller != nullptr
+        && source->inputArea() != nullptr) {
       float localX = 0.0F;
       float localY = 0.0F;
       sourceLocalPointAt(*source, *zone, zone->width() - 2.0F, -10.0F, localX, localY);
@@ -1622,7 +1722,9 @@ int main() {
       TEST_CHECK(controller->currentTarget() == zone && zone->dragOver());
       source->inputArea()->dispatchPress(localX, localY, BTN_LEFT, false);
       TEST_CHECK(callbackCount == 1);
-      TEST_CHECK(zoneBackground != nullptr && zoneBackground->style().radius == Radii(expectedRadius));
+      TEST_CHECK(
+          zoneBackground != nullptr && zoneBackground->style().radius == Radii(expectedRadius)
+      );
     }
   }
 
@@ -1649,7 +1751,8 @@ int main() {
     sourceRow.children.push_back(std::move(sourceNode));
 
     auto insertionNode = [](std::string key, std::string value) {
-      ui::UiTreeNode zone = makeDropZone(std::move(key), {"keybind"}, std::move(value), "onContinuousDrop");
+      ui::UiTreeNode zone =
+          makeDropZone(std::move(key), {"keybind"}, std::move(value), "onContinuousDrop");
       zone.props["height"] = 3.0;
       zone.props["expandOnDrag"] = true;
       zone.props["hitSlop"] = 64.0;
@@ -1660,7 +1763,8 @@ int main() {
     middleRow.props.emplace("height", 30.0);
     ui::UiTreeNode lastRow = middleRow;
 
-    ui::UiTreeNode tree = makeDropZone("continuous-category", {"keybind"}, "category", "onCategory");
+    ui::UiTreeNode tree =
+        makeDropZone("continuous-category", {"keybind"}, "category", "onCategory");
     tree.props["direction"] = std::string("column");
     tree.props["width"] = 100.0;
     tree.props["height"] = 160.0;
@@ -1675,14 +1779,23 @@ int main() {
     host.layout(renderer);
 
     auto* category = dynamic_cast<DropZone*>(host.children().front().get());
-    auto* liftedRow = category != nullptr ? dynamic_cast<Flex*>(category->children()[0].get()) : nullptr;
-    auto* source = liftedRow != nullptr ? dynamic_cast<DragSource*>(liftedRow->children()[0].get()) : nullptr;
-    auto* before = category != nullptr ? dynamic_cast<DropZone*>(category->children()[1].get()) : nullptr;
-    auto* middle = category != nullptr ? dynamic_cast<Flex*>(category->children()[2].get()) : nullptr;
-    auto* after = category != nullptr ? dynamic_cast<DropZone*>(category->children()[3].get()) : nullptr;
+    auto* liftedRow =
+        category != nullptr ? dynamic_cast<Flex*>(category->children()[0].get()) : nullptr;
+    auto* source =
+        liftedRow != nullptr ? dynamic_cast<DragSource*>(liftedRow->children()[0].get()) : nullptr;
+    auto* before =
+        category != nullptr ? dynamic_cast<DropZone*>(category->children()[1].get()) : nullptr;
+    auto* middle =
+        category != nullptr ? dynamic_cast<Flex*>(category->children()[2].get()) : nullptr;
+    auto* after =
+        category != nullptr ? dynamic_cast<DropZone*>(category->children()[3].get()) : nullptr;
     auto* controller = source != nullptr ? source->controller() : nullptr;
     TEST_CHECK(
-        source != nullptr && before != nullptr && middle != nullptr && after != nullptr && controller != nullptr
+        source != nullptr
+        && before != nullptr
+        && middle != nullptr
+        && after != nullptr
+        && controller != nullptr
     );
 
     if (source != nullptr
@@ -1693,7 +1806,14 @@ int main() {
         && source->inputArea() != nullptr) {
       float localX = 0.0F;
       float localY = 0.0F;
-      sourceLocalPointAt(*source, *middle, middle->width() * 0.5F, middle->height() * 0.25F, localX, localY);
+      sourceLocalPointAt(
+          *source,
+          *middle,
+          middle->width() * 0.5F,
+          middle->height() * 0.25F,
+          localX,
+          localY
+      );
       source->inputArea()->dispatchPress(2.0F, 2.0F, BTN_LEFT, true);
       source->inputArea()->dispatchMotion(localX, localY);
       host.layout(renderer);
@@ -1703,7 +1823,14 @@ int main() {
           && after->minHeight() == 3.0F
       );
 
-      sourceLocalPointAt(*source, *middle, middle->width() * 0.5F, middle->height() * 0.75F, localX, localY);
+      sourceLocalPointAt(
+          *source,
+          *middle,
+          middle->width() * 0.5F,
+          middle->height() * 0.75F,
+          localX,
+          localY
+      );
       source->inputArea()->dispatchMotion(localX, localY);
       TEST_CHECK(
           controller->currentTarget() == after
@@ -1740,7 +1867,8 @@ int main() {
     ui::UiTreeNode tree = makeNode("row");
     tree.props.emplace("gap", 30.0);
     tree.children.push_back(std::move(previewRow));
-    ui::UiTreeNode previewZone = makeDropZone("preview-zone", {"keybind"}, "target", "onPreviewDrop");
+    ui::UiTreeNode previewZone =
+        makeDropZone("preview-zone", {"keybind"}, "target", "onPreviewDrop");
     previewZone.props["height"] = 3.0;
     previewZone.props.emplace("expandOnDrag", true);
     tree.children.push_back(std::move(previewZone));
@@ -1751,7 +1879,8 @@ int main() {
     auto* rootRow = dynamic_cast<Flex*>(host.children().front().get());
     auto* row = rootRow != nullptr ? dynamic_cast<Flex*>(rootRow->children()[0].get()) : nullptr;
     auto* source = row != nullptr ? dynamic_cast<DragSource*>(row->children()[0].get()) : nullptr;
-    auto* zone = rootRow != nullptr ? dynamic_cast<DropZone*>(rootRow->children()[1].get()) : nullptr;
+    auto* zone =
+        rootRow != nullptr ? dynamic_cast<DropZone*>(rootRow->children()[1].get()) : nullptr;
     auto* controller = source != nullptr ? source->controller() : nullptr;
     TEST_CHECK(row != nullptr && source != nullptr && zone != nullptr && controller != nullptr);
 
@@ -1769,15 +1898,23 @@ int main() {
       TEST_CHECK(overlay.children().empty());
 
       source->inputArea()->dispatchMotion(localX, localY);
-      auto* proxy =
-          overlay.children().empty() ? nullptr : dynamic_cast<RenderProxyNode*>(overlay.children().front().get());
+      auto* proxy = overlay.children().empty()
+          ? nullptr
+          : dynamic_cast<RenderProxyNode*>(overlay.children().front().get());
       TEST_CHECK(
-          proxy != nullptr && proxy->source() == row && controller->state() == DragDropController::State::Dragging
+          proxy != nullptr
+          && proxy->source() == row
+          && controller->state() == DragDropController::State::Dragging
       );
       TEST_CHECK(row->opacity() == 0.0F && !row->participatesInLayout());
       TEST_CHECK(zone->minHeight() == row->height() && zone->maxHeight() == row->height());
       TEST_CHECK(
-          Node::hitTest(&overlay, proxy != nullptr ? proxy->x() : 0.0F, proxy != nullptr ? proxy->y() : 0.0F) == nullptr
+          Node::hitTest(
+              &overlay,
+              proxy != nullptr ? proxy->x() : 0.0F,
+              proxy != nullptr ? proxy->y() : 0.0F
+          )
+          == nullptr
       );
 
       const auto previewBounds = [proxy] {
@@ -1801,7 +1938,8 @@ int main() {
       source->inputArea()->dispatchMotion(overlay.width() + 100.0F, overlay.height() + 100.0F);
       bounds = previewBounds();
       TEST_CHECK(
-          bounds.x + bounds.width <= overlay.width() + 0.001F && bounds.y + bounds.height <= overlay.height() + 0.001F
+          bounds.x + bounds.width <= overlay.width() + 0.001F
+          && bounds.y + bounds.height <= overlay.height() + 0.001F
       );
 
       const float rightEdgeX = proxy->x();
@@ -1860,9 +1998,12 @@ int main() {
     reconciler.reconcile(*contentHost, tree, renderer);
     contentHost->layout(renderer);
 
-    auto* row = contentHost->children().empty() ? nullptr : dynamic_cast<Flex*>(contentHost->children().front().get());
-    auto* source =
-        row == nullptr || row->children().empty() ? nullptr : dynamic_cast<DragSource*>(row->children().front().get());
+    auto* row = contentHost->children().empty()
+        ? nullptr
+        : dynamic_cast<Flex*>(contentHost->children().front().get());
+    auto* source = row == nullptr || row->children().empty()
+        ? nullptr
+        : dynamic_cast<DragSource*>(row->children().front().get());
     auto* controller = source != nullptr ? source->controller() : nullptr;
     TEST_CHECK(source != nullptr && controller != nullptr);
 
@@ -1872,7 +2013,9 @@ int main() {
       auto* proxy = overlayRoot->children().empty()
           ? nullptr
           : dynamic_cast<RenderProxyNode*>(overlayRoot->children().front().get());
-      TEST_CHECK(proxy != nullptr && proxy->source() == contentHost && proxy->source() != &panelRoot);
+      TEST_CHECK(
+          proxy != nullptr && proxy->source() == contentHost && proxy->source() != &panelRoot
+      );
       bool proxySourceContainsOverlay = false;
       for (const Node* current = overlayRoot; current != nullptr; current = current->parent()) {
         if (current == proxy->source()) {
@@ -1917,12 +2060,18 @@ int main() {
     auto* row = dynamic_cast<Flex*>(host.children().front().get());
     auto* source = row != nullptr ? dynamic_cast<DragSource*>(row->children()[0].get()) : nullptr;
     auto* outerZone = row != nullptr ? dynamic_cast<DropZone*>(row->children()[1].get()) : nullptr;
-    auto* innerA = outerZone != nullptr ? dynamic_cast<DropZone*>(outerZone->children()[0].get()) : nullptr;
-    auto* innerB = outerZone != nullptr ? dynamic_cast<DropZone*>(outerZone->children()[1].get()) : nullptr;
+    auto* innerA =
+        outerZone != nullptr ? dynamic_cast<DropZone*>(outerZone->children()[0].get()) : nullptr;
+    auto* innerB =
+        outerZone != nullptr ? dynamic_cast<DropZone*>(outerZone->children()[1].get()) : nullptr;
     auto* controller = source != nullptr ? source->controller() : nullptr;
     layoutDragTree(host, source, renderer);
     TEST_CHECK(
-        source != nullptr && outerZone != nullptr && innerA != nullptr && innerB != nullptr && controller != nullptr
+        source != nullptr
+        && outerZone != nullptr
+        && innerA != nullptr
+        && innerB != nullptr
+        && controller != nullptr
     );
 
     if (source != nullptr
@@ -1937,14 +2086,23 @@ int main() {
       sourceLocalPointFor(*source, *innerA, localX, localY);
       area->dispatchPress(2.0F, 2.0F, BTN_LEFT, true);
       area->dispatchMotion(localX, localY);
-      TEST_CHECK(controller->currentTarget() == innerA && innerA->dragOver() && !outerZone->dragOver());
+      TEST_CHECK(
+          controller->currentTarget() == innerA && innerA->dragOver() && !outerZone->dragOver()
+      );
       area->dispatchPress(localX, localY, BTN_LEFT, false);
       TEST_CHECK(targets.size() == 1 && targets.back() == "inner-a");
 
       const float gapTop = innerA->y() + innerA->height();
       const float gapBottom = innerB->y();
       TEST_CHECK(gapBottom > gapTop);
-      sourceLocalPointAt(*source, *outerZone, outerZone->width() * 0.5F, (gapTop + gapBottom) * 0.5F, localX, localY);
+      sourceLocalPointAt(
+          *source,
+          *outerZone,
+          outerZone->width() * 0.5F,
+          (gapTop + gapBottom) * 0.5F,
+          localX,
+          localY
+      );
       area->dispatchPress(2.0F, 2.0F, BTN_LEFT, true);
       area->dispatchMotion(localX, localY);
       TEST_CHECK(
@@ -1965,7 +2123,9 @@ int main() {
     reconciler.setDragDropEnabled(true);
     Flex host;
     int callbackCount = 0;
-    reconciler.setCallbackSink([&](const ui::UiTreeReconciler::ControlCallback&) { ++callbackCount; });
+    reconciler.setCallbackSink([&](const ui::UiTreeReconciler::ControlCallback&) {
+      ++callbackCount;
+    });
 
     ui::UiTreeNode disabled = makeDropZone("disabled", {"keybind"}, "disabled", "onDisabledDrop");
     disabled.props.emplace("enabled", false);
@@ -1977,11 +2137,15 @@ int main() {
 
     auto* row = dynamic_cast<Flex*>(host.children().front().get());
     auto* source = row != nullptr ? dynamic_cast<DragSource*>(row->children()[0].get()) : nullptr;
-    auto* disabledZone = row != nullptr ? dynamic_cast<DropZone*>(row->children()[1].get()) : nullptr;
+    auto* disabledZone =
+        row != nullptr ? dynamic_cast<DropZone*>(row->children()[1].get()) : nullptr;
     auto* controller = source != nullptr ? source->controller() : nullptr;
     layoutDragTree(host, source, renderer);
 
-    if (source != nullptr && disabledZone != nullptr && controller != nullptr && source->inputArea() != nullptr) {
+    if (source != nullptr
+        && disabledZone != nullptr
+        && controller != nullptr
+        && source->inputArea() != nullptr) {
       InputArea* area = source->inputArea();
       float localX = 0.0F;
       float localY = 0.0F;
@@ -1999,7 +2163,10 @@ int main() {
       sourceLocalPointAt(*source, host, host.width() - 2.0F, host.height() - 2.0F, localX, localY);
       area->dispatchPress(2.0F, 2.0F, BTN_LEFT, true);
       area->dispatchMotion(localX, localY);
-      TEST_CHECK(controller->state() == DragDropController::State::Dragging && controller->currentTarget() == nullptr);
+      TEST_CHECK(
+          controller->state() == DragDropController::State::Dragging
+          && controller->currentTarget() == nullptr
+      );
       area->dispatchPress(localX, localY, BTN_LEFT, false);
       TEST_CHECK(callbackCount == 0);
       TEST_CHECK(controller->state() == DragDropController::State::Idle && !source->dragging());
@@ -2013,9 +2180,12 @@ int main() {
     reconciler.setDragDropEnabled(true);
     Flex host;
     int callbackCount = 0;
-    reconciler.setCallbackSink([&](const ui::UiTreeReconciler::ControlCallback&) { ++callbackCount; });
+    reconciler.setCallbackSink([&](const ui::UiTreeReconciler::ControlCallback&) {
+      ++callbackCount;
+    });
 
-    ui::UiTreeNode clippedZone = makeDropZone("clipped-zone", {"keybind"}, "clipped", "onClippedDrop");
+    ui::UiTreeNode clippedZone =
+        makeDropZone("clipped-zone", {"keybind"}, "clipped", "onClippedDrop");
     clippedZone.props["width"] = 80.0;
     clippedZone.props["height"] = 100.0;
     clippedZone.props["hitSlop"] = 12.0;
@@ -2034,7 +2204,8 @@ int main() {
 
     auto* row = dynamic_cast<Flex*>(host.children().front().get());
     auto* source = row != nullptr ? dynamic_cast<DragSource*>(row->children()[0].get()) : nullptr;
-    auto* scrollView = row != nullptr ? dynamic_cast<ScrollView*>(row->children()[1].get()) : nullptr;
+    auto* scrollView =
+        row != nullptr ? dynamic_cast<ScrollView*>(row->children()[1].get()) : nullptr;
     auto* zone = scrollView != nullptr && !scrollView->content()->children().empty()
         ? dynamic_cast<DropZone*>(scrollView->content()->children()[0].get())
         : nullptr;
@@ -2045,7 +2216,10 @@ int main() {
       scrollView->layout(renderer);
     }
 
-    if (source != nullptr && zone != nullptr && controller != nullptr && source->inputArea() != nullptr) {
+    if (source != nullptr
+        && zone != nullptr
+        && controller != nullptr
+        && source->inputArea() != nullptr) {
       InputArea* area = source->inputArea();
       float localX = 0.0F;
       float localY = 0.0F;
@@ -2114,7 +2288,10 @@ int main() {
       rerenderChangedStructure = reconciler.reconcile(host, replacement, renderer);
     });
 
-    if (source != nullptr && zone != nullptr && controller != nullptr && source->inputArea() != nullptr) {
+    if (source != nullptr
+        && zone != nullptr
+        && controller != nullptr
+        && source->inputArea() != nullptr) {
       float localX = 0.0F;
       float localY = 0.0F;
       sourceLocalPointFor(*source, *zone, localX, localY);
@@ -2126,7 +2303,8 @@ int main() {
       TEST_CHECK(callbackCount == 1);
       TEST_CHECK(callbackSawIdle);
       TEST_CHECK(rerenderChangedStructure);
-      auto* replacementColumn = host.children().empty() ? nullptr : dynamic_cast<Flex*>(host.children().front().get());
+      auto* replacementColumn =
+          host.children().empty() ? nullptr : dynamic_cast<Flex*>(host.children().front().get());
       TEST_CHECK(
           replacementColumn != nullptr
           && replacementColumn->children().size() == 1
@@ -2143,7 +2321,9 @@ int main() {
     reconciler.setDragDropEnabled(true);
     Flex host;
     int callbackCount = 0;
-    reconciler.setCallbackSink([&](const ui::UiTreeReconciler::ControlCallback&) { ++callbackCount; });
+    reconciler.setCallbackSink([&](const ui::UiTreeReconciler::ControlCallback&) {
+      ++callbackCount;
+    });
 
     ui::UiTreeNode tree = makeNode("row");
     tree.props.emplace("gap", 20.0);
@@ -2156,7 +2336,10 @@ int main() {
     auto* controller = source != nullptr ? source->controller() : nullptr;
     layoutDragTree(host, source, renderer);
 
-    if (source != nullptr && zone != nullptr && controller != nullptr && source->inputArea() != nullptr) {
+    if (source != nullptr
+        && zone != nullptr
+        && controller != nullptr
+        && source->inputArea() != nullptr) {
       float targetX = 0.0F;
       float targetY = 0.0F;
       sourceLocalPointFor(*source, *zone, targetX, targetY);
@@ -2231,7 +2414,9 @@ int main() {
     reconciler.setDragDropEnabled(true);
     Flex host;
     int callbackCount = 0;
-    reconciler.setCallbackSink([&](const ui::UiTreeReconciler::ControlCallback&) { ++callbackCount; });
+    reconciler.setCallbackSink([&](const ui::UiTreeReconciler::ControlCallback&) {
+      ++callbackCount;
+    });
 
     ui::UiTreeNode tree = makeNode("row");
     tree.props.emplace("gap", 20.0);
@@ -2244,7 +2429,10 @@ int main() {
     auto* controller = source != nullptr ? source->controller() : nullptr;
     layoutDragTree(host, source, renderer);
 
-    if (source != nullptr && zone != nullptr && controller != nullptr && source->inputArea() != nullptr) {
+    if (source != nullptr
+        && zone != nullptr
+        && controller != nullptr
+        && source->inputArea() != nullptr) {
       float targetX = 0.0F;
       float targetY = 0.0F;
       sourceLocalPointFor(*source, *zone, targetX, targetY);
@@ -2286,7 +2474,14 @@ int main() {
     auto* viewport = findFirst<InputArea>(scrollView);
     const bool verticalAxisConsumed = viewport != nullptr
         && viewport->dispatchAxis(
-            20.0F, 20.0F, WL_POINTER_AXIS_VERTICAL_SCROLL, WL_POINTER_AXIS_SOURCE_WHEEL, 15.0, 1, 120, 3.0F
+            20.0F,
+            20.0F,
+            WL_POINTER_AXIS_VERTICAL_SCROLL,
+            WL_POINTER_AXIS_SOURCE_WHEEL,
+            15.0,
+            1,
+            120,
+            3.0F
         );
     TEST_CHECK(!verticalAxisConsumed);
 
@@ -2308,7 +2503,14 @@ int main() {
     auto* viewport = findFirst<InputArea>(scrollView);
     const bool horizontalAxisConsumed = viewport != nullptr
         && viewport->dispatchAxis(
-            20.0F, 20.0F, WL_POINTER_AXIS_HORIZONTAL_SCROLL, WL_POINTER_AXIS_SOURCE_WHEEL, 15.0, 1, 120, 3.0F
+            20.0F,
+            20.0F,
+            WL_POINTER_AXIS_HORIZONTAL_SCROLL,
+            WL_POINTER_AXIS_SOURCE_WHEEL,
+            15.0,
+            1,
+            120,
+            3.0F
         );
     TEST_CHECK(!horizontalAxisConsumed);
   }
@@ -2346,8 +2548,9 @@ int main() {
 
     auto* area = dynamic_cast<InputArea*>(host.children().front().get());
     TEST_CHECK(area != nullptr && area->acceptedButtons() == 0 && !area->focusable());
-    auto* graph =
-        area != nullptr && !area->children().empty() ? dynamic_cast<Graph*>(area->children().front().get()) : nullptr;
+    auto* graph = area != nullptr && !area->children().empty()
+        ? dynamic_cast<Graph*>(area->children().front().get())
+        : nullptr;
     TEST_CHECK(graph != nullptr);
     TEST_CHECK(area != nullptr && area->width() == 100.0F && area->height() == 50.0F);
   }
@@ -2358,7 +2561,9 @@ int main() {
   {
     ui::UiTreeReconciler reconciler;
     std::vector<ui::UiTreeReconciler::ControlCallback> fired;
-    reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) { fired.push_back(cb); });
+    reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
+      fired.push_back(cb);
+    });
     Flex host;
 
     ui::UiTreeNode tree = makeNode("graph");
@@ -2379,7 +2584,12 @@ int main() {
 
     fired.clear();
     area->dispatchMotion(90.0F, 45.0F);
-    TEST_CHECK(fired.size() == 1 && fired[0].fn == "track" && fired[0].arg1 == "0.9000" && fired[0].arg2 == "0.9000");
+    TEST_CHECK(
+        fired.size() == 1
+        && fired[0].fn == "track"
+        && fired[0].arg1 == "0.9000"
+        && fired[0].arg2 == "0.9000"
+    );
 
     // Coordinates outside the control clamp to [0,1] instead of going
     // negative or past 1 (the dispatcher only delivers points inside the
@@ -2394,7 +2604,9 @@ int main() {
   {
     ui::UiTreeReconciler reconciler;
     std::vector<ui::UiTreeReconciler::ControlCallback> fired;
-    reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) { fired.push_back(cb); });
+    reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
+      fired.push_back(cb);
+    });
     Flex host;
 
     ui::UiTreeNode tree = makeNode("graph");
@@ -2415,7 +2627,9 @@ int main() {
   {
     ui::UiTreeReconciler reconciler;
     std::vector<ui::UiTreeReconciler::ControlCallback> fired;
-    reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) { fired.push_back(cb); });
+    reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
+      fired.push_back(cb);
+    });
     Flex host;
 
     ui::UiTreeNode tree = makeNode("graph");
@@ -2443,7 +2657,9 @@ int main() {
   {
     ui::UiTreeReconciler reconciler;
     std::vector<ui::UiTreeReconciler::ControlCallback> fired;
-    reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) { fired.push_back(cb); });
+    reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
+      fired.push_back(cb);
+    });
     Flex host;
 
     ui::UiTreeNode tree = makeNode("graph");
@@ -2463,7 +2679,9 @@ int main() {
   {
     ui::UiTreeReconciler reconciler;
     std::vector<ui::UiTreeReconciler::ControlCallback> fired;
-    reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) { fired.push_back(cb); });
+    reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
+      fired.push_back(cb);
+    });
     Flex host;
 
     ui::UiTreeNode tree = makeNode("graph");
@@ -2497,7 +2715,9 @@ int main() {
     {
       ui::UiTreeReconciler reconciler;
       std::vector<ui::UiTreeReconciler::ControlCallback> fired;
-      reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) { fired.push_back(cb); });
+      reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
+        fired.push_back(cb);
+      });
       Flex host;
       ui::UiTreeNode tree = enteredGraphTree();
       reconciler.reconcile(host, tree, renderer);
@@ -2513,7 +2733,9 @@ int main() {
     {
       ui::UiTreeReconciler reconciler;
       std::vector<ui::UiTreeReconciler::ControlCallback> fired;
-      reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) { fired.push_back(cb); });
+      reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
+        fired.push_back(cb);
+      });
       Flex host;
       ui::UiTreeNode tree = enteredGraphTree();
       reconciler.reconcile(host, tree, renderer);
@@ -2530,7 +2752,9 @@ int main() {
     {
       ui::UiTreeReconciler reconciler;
       std::vector<ui::UiTreeReconciler::ControlCallback> fired;
-      reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) { fired.push_back(cb); });
+      reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
+        fired.push_back(cb);
+      });
       Flex host;
       ui::UiTreeNode tree = enteredGraphTree();
       reconciler.reconcile(host, tree, renderer);
@@ -2546,7 +2770,9 @@ int main() {
     {
       ui::UiTreeReconciler reconciler;
       std::vector<ui::UiTreeReconciler::ControlCallback> fired;
-      reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) { fired.push_back(cb); });
+      reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
+        fired.push_back(cb);
+      });
       Flex host;
       ui::UiTreeNode tree = enteredGraphTree();
       reconciler.reconcile(host, tree, renderer);
@@ -2565,7 +2791,9 @@ int main() {
   {
     ui::UiTreeReconciler reconciler;
     std::vector<ui::UiTreeReconciler::ControlCallback> fired;
-    reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) { fired.push_back(cb); });
+    reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
+      fired.push_back(cb);
+    });
     Flex host;
 
     ui::UiTreeNode first = makeNode("graph");
@@ -2582,8 +2810,10 @@ int main() {
     reconciler.reconcile(host, row, renderer);
 
     auto* rowNode = dynamic_cast<Flex*>(host.children().front().get());
-    auto* areaA = rowNode != nullptr ? dynamic_cast<InputArea*>(rowNode->children()[0].get()) : nullptr;
-    auto* areaB = rowNode != nullptr ? dynamic_cast<InputArea*>(rowNode->children()[1].get()) : nullptr;
+    auto* areaA =
+        rowNode != nullptr ? dynamic_cast<InputArea*>(rowNode->children()[0].get()) : nullptr;
+    auto* areaB =
+        rowNode != nullptr ? dynamic_cast<InputArea*>(rowNode->children()[1].get()) : nullptr;
     if (areaA != nullptr && areaB != nullptr) {
       areaA->dispatchEnter(50.0F, 25.0F);
       areaA->dispatchLeave();
@@ -2615,7 +2845,9 @@ int main() {
     ui::UiTreeReconciler reconciler;
     reconciler.setDragDropEnabled(true);
     std::vector<std::string> fired;
-    reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) { fired.push_back(cb.fn); });
+    reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
+      fired.push_back(cb.fn);
+    });
     Node overlay;
     overlay.setSize(400.0F, 40.0F);
     overlay.setHitTestVisible(false);
@@ -2652,8 +2884,10 @@ int main() {
     host.layout(renderer);
 
     auto* rootRow = dynamic_cast<Flex*>(host.children().front().get());
-    auto* source = rootRow != nullptr ? dynamic_cast<DragSource*>(rootRow->children()[0].get()) : nullptr;
-    auto* zone = rootRow != nullptr ? dynamic_cast<DropZone*>(rootRow->children()[1].get()) : nullptr;
+    auto* source =
+        rootRow != nullptr ? dynamic_cast<DragSource*>(rootRow->children()[0].get()) : nullptr;
+    auto* zone =
+        rootRow != nullptr ? dynamic_cast<DropZone*>(rootRow->children()[1].get()) : nullptr;
     TEST_CHECK(source != nullptr && zone != nullptr && source->inputArea() != nullptr);
     TEST_CHECK(source->inputArea()->cursorShape() == WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_POINTER);
     TEST_CHECK(zone->width() == 4.0F);
@@ -2674,8 +2908,15 @@ int main() {
     const float sourceWidth = source->width();
     source->inputArea()->dispatchPress(2.0F, 2.0F, BTN_LEFT, true);
     source->inputArea()->dispatchMotion(localX, localY);
-    TEST_CHECK(source->dragging() && source->inputArea()->cursorShape() == WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_GRABBING);
-    TEST_CHECK(zone->minWidth() == sourceWidth && zone->maxWidth() == sourceWidth && zone->minHeight() == 22.0F);
+    TEST_CHECK(
+        source->dragging()
+        && source->inputArea()->cursorShape() == WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_GRABBING
+    );
+    TEST_CHECK(
+        zone->minWidth() == sourceWidth
+        && zone->maxWidth() == sourceWidth
+        && zone->minHeight() == 22.0F
+    );
     // A re-render mid-drag must not snap the open gap shut: the zone keeps
     // the dragged item's width until the drag ends.
     reconciler.reconcile(host, tree, renderer);
@@ -2775,15 +3016,17 @@ int main() {
     reconciler.reconcile(host, tree, renderer);
 
     auto* column = dynamic_cast<Flex*>(host.children().front().get());
-    auto* row = column != nullptr && !column->children().empty() ? dynamic_cast<Flex*>(column->children().front().get())
-                                                                 : nullptr;
+    auto* row = column != nullptr && !column->children().empty()
+        ? dynamic_cast<Flex*>(column->children().front().get())
+        : nullptr;
     TEST_CHECK(row != nullptr);
     if (row != nullptr) {
       const auto background = std::ranges::find_if(row->children(), [](const auto& child) {
         return dynamic_cast<const RectNode*>(child.get()) != nullptr;
       });
-      const auto* rect =
-          background != row->children().end() ? dynamic_cast<const RectNode*>(background->get()) : nullptr;
+      const auto* rect = background != row->children().end()
+          ? dynamic_cast<const RectNode*>(background->get())
+          : nullptr;
       TEST_CHECK(rect != nullptr && rect->style().fill == rgbHex(0xff0000));
       TEST_CHECK(rect != nullptr && rect->style().radius == Radii(8.0F));
       TEST_CHECK(rect != nullptr && rect->style().border == rgbHex(0x00ff00));
@@ -2859,8 +3102,9 @@ int main() {
     reconciler.reconcile(host, tree, renderer);
 
     auto* column = dynamic_cast<Flex*>(host.children().front().get());
-    auto* box = column != nullptr && !column->children().empty() ? dynamic_cast<Box*>(column->children().front().get())
-                                                                 : nullptr;
+    auto* box = column != nullptr && !column->children().empty()
+        ? dynamic_cast<Box*>(column->children().front().get())
+        : nullptr;
     TEST_CHECK(box != nullptr);
     if (box != nullptr) {
       TEST_CHECK(box->style().fill == rgbHex(0x0000ff));
@@ -2924,9 +3168,11 @@ int main() {
     auto* column = dynamic_cast<Flex*>(host.children().front().get());
     TEST_CHECK(column != nullptr && column->children().size() == 4);
     auto* sep = column != nullptr ? dynamic_cast<Separator*>(column->children()[0].get()) : nullptr;
-    auto* prog = column != nullptr ? dynamic_cast<ProgressBar*>(column->children()[1].get()) : nullptr;
+    auto* prog =
+        column != nullptr ? dynamic_cast<ProgressBar*>(column->children()[1].get()) : nullptr;
     auto* gr = column != nullptr ? dynamic_cast<Graph*>(column->children()[2].get()) : nullptr;
-    auto* scr = column != nullptr ? dynamic_cast<ScrollView*>(column->children()[3].get()) : nullptr;
+    auto* scr =
+        column != nullptr ? dynamic_cast<ScrollView*>(column->children()[3].get()) : nullptr;
     TEST_CHECK(sep != nullptr && prog != nullptr && gr != nullptr && scr != nullptr);
 
     // Separator: the end rect's fill is the resolved color.
@@ -2977,21 +3223,26 @@ int main() {
     reconciler.reconcile(host, tree, renderer);
 
     TEST_CHECK(
-        sepEnd != nullptr && sepEnd->style().fill == resolveColorSpec(colorSpecFromRole(ColorRole::OutlineVariant))
+        sepEnd != nullptr
+        && sepEnd->style().fill == resolveColorSpec(colorSpecFromRole(ColorRole::OutlineVariant))
     );
     TEST_CHECK(
-        track != nullptr && track->style().fill == resolveColorSpec(colorSpecFromRole(ColorRole::SurfaceContainer))
+        track != nullptr
+        && track->style().fill == resolveColorSpec(colorSpecFromRole(ColorRole::SurfaceContainer))
     );
     TEST_CHECK(track != nullptr && track->style().radius == Radii(Style::scaledRadiusSm()));
     TEST_CHECK(
-        fillRect != nullptr && fillRect->style().fill == resolveColorSpec(colorSpecFromRole(ColorRole::Primary))
-    );
-    TEST_CHECK(
-        graphNode != nullptr && graphNode->style().lineColor1 == resolveColorSpec(colorSpecFromRole(ColorRole::Primary))
+        fillRect != nullptr
+        && fillRect->style().fill == resolveColorSpec(colorSpecFromRole(ColorRole::Primary))
     );
     TEST_CHECK(
         graphNode != nullptr
-        && graphNode->style().lineColor2 == resolveColorSpec(colorSpecFromRole(ColorRole::Secondary))
+        && graphNode->style().lineColor1 == resolveColorSpec(colorSpecFromRole(ColorRole::Primary))
+    );
+    TEST_CHECK(
+        graphNode != nullptr
+        && graphNode->style().lineColor2
+            == resolveColorSpec(colorSpecFromRole(ColorRole::Secondary))
     );
     TEST_CHECK(scrollBg != nullptr && scrollBg->style().radius == Radii(Style::scaledRadiusMd()));
   }

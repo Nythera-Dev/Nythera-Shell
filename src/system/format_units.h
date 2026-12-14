@@ -26,8 +26,10 @@ namespace FormatUnits {
   std::string formatDecimalBytesUsage(double usedBytes, double totalBytes);
   DecimalByteRateUnit decimalByteRateUnitFromString(std::string_view value);
   std::string formatDecimalBytesPerSecond(
-      double bytesPerSec, DecimalByteRateUnit unit = DecimalByteRateUnit::Auto,
-      ByteRateLabelStyle labelStyle = ByteRateLabelStyle::Full, int compactDecimalPlaces = 1
+      double bytesPerSec,
+      DecimalByteRateUnit unit = DecimalByteRateUnit::Auto,
+      ByteRateLabelStyle labelStyle = ByteRateLabelStyle::Full,
+      int compactDecimalPlaces = 1
   );
 
 } // namespace FormatUnits

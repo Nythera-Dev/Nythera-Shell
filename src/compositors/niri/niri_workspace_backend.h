@@ -76,7 +76,8 @@ private:
   bool handleWindowFocusChanged(const nlohmann::json& payload);
   bool updateFocusedWindowIdFromWindowsJson(const nlohmann::json& windows);
   static std::optional<WorkspaceState> parseWorkspace(const nlohmann::json& json);
-  static std::optional<std::pair<std::uint64_t, WindowState>> parseWindow(const nlohmann::json& json);
+  static std::optional<std::pair<std::uint64_t, WindowState>>
+  parseWindow(const nlohmann::json& json);
   static bool applyWindowFields(const nlohmann::json& json, WindowState& state);
   static bool sameWindowMembership(const WindowState& lhs, const WindowState& rhs) noexcept;
   static bool sameWindowMembership(
@@ -87,7 +88,8 @@ private:
   static std::optional<std::uint64_t> parseUnsigned(const std::string& value);
   static std::optional<std::size_t> parseLeadingNumber(const std::string& value);
   static std::string workspaceKey(const WorkspaceState& workspace);
-  std::vector<const WorkspaceState*> sortedWorkspaceCandidatesForOutput(const std::string& outputName) const;
+  std::vector<const WorkspaceState*>
+  sortedWorkspaceCandidatesForOutput(const std::string& outputName) const;
   void recomputeOccupancy();
   void notifyChanged() const;
   void notifyOverviewChanged() const;

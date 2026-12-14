@@ -85,7 +85,9 @@ namespace {
   // Coarse signal band (0 weakest .. 4 strongest). Available devices order by band,
   // not by raw RSSI: every advertisement moves the RSSI a little, and ordering on it
   // reshuffles rows under the pointer mid-scan.
-  int signalBandFromRssi(std::int16_t rssi) { return std::min(signalPercentFromRssi(rssi) / 20, 4); }
+  int signalBandFromRssi(std::int16_t rssi) {
+    return std::min(signalPercentFromRssi(rssi) / 20, 4);
+  }
 
   std::string percentText(int percent) { return std::to_string(percent) + "%"; }
 
@@ -125,7 +127,8 @@ namespace {
   // so no device path or alias can contain it.
   constexpr char kAvailableKeySeparator = '\0';
 
-  std::unique_ptr<Flex> makeMetricPill(const char* glyphName, std::string text, float scale, Label** valueOut) {
+  std::unique_ptr<Flex>
+  makeMetricPill(const char* glyphName, std::string text, float scale, Label** valueOut) {
     return ui::row(
         {.align = FlexAlign::Center, .gap = Style::spaceXs * 0.5F * scale},
         ui::glyph({
@@ -174,14 +177,20 @@ public:
     });
 
     if (m_device.hasBattery) {
-      metrics->addChild(
-          makeMetricPill("battery", percentText(static_cast<int>(m_device.batteryPercent)), scale, &m_batteryValue)
-      );
+      metrics->addChild(makeMetricPill(
+          "battery",
+          percentText(static_cast<int>(m_device.batteryPercent)),
+          scale,
+          &m_batteryValue
+      ));
     }
     if (m_device.hasRssi && bucketFor(m_device) == DeviceBucket::Available) {
-      metrics->addChild(
-          makeMetricPill("antenna-bars-5", percentText(signalPercentFromRssi(m_device.rssi)), scale, &m_signalValue)
-      );
+      metrics->addChild(makeMetricPill(
+          "antenna-bars-5",
+          percentText(signalPercentFromRssi(m_device.rssi)),
+          scale,
+          &m_signalValue
+      ));
     }
     if (!metrics->children().empty()) {
       header->addChild(std::move(metrics));
@@ -288,10 +297,12 @@ public:
   // Returns true when a value actually changed, i.e. the row needs relayout.
   bool syncLiveMetrics(const BluetoothDeviceInfo& device) {
     bool changed = false;
-    if (m_batteryValue != nullptr && m_batteryValue->setText(percentText(static_cast<int>(device.batteryPercent)))) {
+    if (m_batteryValue != nullptr
+        && m_batteryValue->setText(percentText(static_cast<int>(device.batteryPercent)))) {
       changed = true;
     }
-    if (m_signalValue != nullptr && m_signalValue->setText(percentText(signalPercentFromRssi(device.rssi)))) {
+    if (m_signalValue != nullptr
+        && m_signalValue->setText(percentText(signalPercentFromRssi(device.rssi)))) {
       changed = true;
     }
     m_device.batteryPercent = device.batteryPercent;
@@ -307,7 +318,8 @@ private:
   Label* m_signalValue = nullptr;
 };
 
-BluetoothTab::BluetoothTab(BluetoothService* service, BluetoothAgent* agent) : m_service(service), m_agent(agent) {}
+BluetoothTab::BluetoothTab(BluetoothService* service, BluetoothAgent* agent)
+    : m_service(service), m_agent(agent) {}
 
 BluetoothTab::~BluetoothTab() = default;
 
@@ -323,7 +335,9 @@ std::unique_ptr<Flex> BluetoothTab::create() {
   auto pairingCard = ui::column({
       .out = &m_pairingCard,
       .visible = false,
-      .configure = [scale, opacity = panelCardOpacity()](Flex& card) { applySectionCardStyle(card, scale, opacity); },
+      .configure = [scale, opacity = panelCardOpacity()](Flex& card) {
+        applySectionCardStyle(card, scale, opacity);
+      },
   });
 
   pairingCard->addChild(
@@ -353,7 +367,10 @@ std::unique_ptr<Flex> BluetoothTab::create() {
   );
 
   auto pairingInputRow = ui::row(
-      {.out = &m_pairingInputRow, .align = FlexAlign::Center, .gap = Style::spaceSm * scale, .visible = false},
+      {.out = &m_pairingInputRow,
+       .align = FlexAlign::Center,
+       .gap = Style::spaceSm * scale,
+       .visible = false},
       ui::input({
           .out = &m_pairingInput,
           .placeholder = i18n::tr("control-center.bluetooth.enter-code"),
@@ -406,7 +423,9 @@ std::unique_ptr<Flex> BluetoothTab::create() {
                 case BluetoothPairingKind::Passkey:
                   if (m_pairingInput != nullptr) {
                     try {
-                      m_agent->submitPasskey(static_cast<std::uint32_t>(std::stoul(m_pairingInput->value())));
+                      m_agent->submitPasskey(
+                          static_cast<std::uint32_t>(std::stoul(m_pairingInput->value()))
+                      );
                     } catch (...) {
                       m_agent->cancelPending();
                     }
@@ -631,7 +650,8 @@ void BluetoothTab::syncPairingCard() {
   if (m_pairingTitle != nullptr) {
     m_pairingTitle->setText(i18n::tr("control-center.bluetooth.pair-title", "device", alias));
   }
-  const bool needsInput = req.kind == BluetoothPairingKind::PinCode || req.kind == BluetoothPairingKind::Passkey;
+  const bool needsInput =
+      req.kind == BluetoothPairingKind::PinCode || req.kind == BluetoothPairingKind::Passkey;
   const bool showsCode = req.kind == BluetoothPairingKind::Confirm
       || req.kind == BluetoothPairingKind::DisplayPasskey
       || req.kind == BluetoothPairingKind::DisplayPinCode;
@@ -648,7 +668,11 @@ void BluetoothTab::syncPairingCard() {
       // The {uuid} placeholder predates the lookup and is kept for the existing locale
       // catalogs; it now carries the SIG service name, falling back to the raw UUID.
       m_pairingDetail->setText(
-          i18n::tr("control-center.bluetooth.pairing-detail.authorize-service", "uuid", bluetoothServiceLabel(req.uuid))
+          i18n::tr(
+              "control-center.bluetooth.pairing-detail.authorize-service",
+              "uuid",
+              bluetoothServiceLabel(req.uuid)
+          )
       );
       break;
     case BluetoothPairingKind::DisplayPinCode:
@@ -771,14 +795,17 @@ void BluetoothTab::rebuildDeviceList(Renderer& renderer) {
         m_firstSeen.emplace(d.path, m_nextSeen++);
       }
     }
-    std::ranges::stable_sort(devices, [this](const BluetoothDeviceInfo& a, const BluetoothDeviceInfo& b) {
-      const auto ba = bucketFor(a);
-      const auto bb = bucketFor(b);
-      if (ba != bb) {
-        return static_cast<int>(ba) < static_cast<int>(bb);
-      }
-      return ba == DeviceBucket::Available && m_firstSeen.at(a.path) < m_firstSeen.at(b.path);
-    });
+    std::ranges::stable_sort(
+        devices,
+        [this](const BluetoothDeviceInfo& a, const BluetoothDeviceInfo& b) {
+          const auto ba = bucketFor(a);
+          const auto bb = bucketFor(b);
+          if (ba != bb) {
+            return static_cast<int>(ba) < static_cast<int>(bb);
+          }
+          return ba == DeviceBucket::Available && m_firstSeen.at(a.path) < m_firstSeen.at(b.path);
+        }
+    );
   }
   const std::string nextKey = structureKey(devices);
   const bool structureChanged = nextKey != m_lastStructureKey;
@@ -796,9 +823,10 @@ void BluetoothTab::rebuildDeviceList(Renderer& renderer) {
     const auto sinceLast = now - m_lastRebuildAt;
     if (pinned(nextKey) == pinned(m_lastStructureKey) && sinceLast < kAvailableRebuildInterval) {
       if (!m_rebuildTimer.active()) {
-        m_rebuildTimer.start(std::chrono::ceil<std::chrono::milliseconds>(kAvailableRebuildInterval - sinceLast), [] {
-          PanelManager::instance().refresh();
-        });
+        m_rebuildTimer.start(
+            std::chrono::ceil<std::chrono::milliseconds>(kAvailableRebuildInterval - sinceLast),
+            [] { PanelManager::instance().refresh(); }
+        );
       }
       return;
     }
@@ -848,7 +876,9 @@ void BluetoothTab::rebuildDeviceList(Renderer& renderer) {
   // Adapter card: power + discoverable toggles. Built once; syncHeader() keeps it current.
   if (m_adapterCard == nullptr) {
     auto adapterCard = ui::column({
-        .configure = [scale, opacity = panelCardOpacity()](Flex& card) { applySectionCardStyle(card, scale, opacity); },
+        .configure = [scale, opacity = panelCardOpacity()](Flex& card) {
+          applySectionCardStyle(card, scale, opacity);
+        },
     });
 
     auto powerRow = ui::row(
@@ -992,7 +1022,9 @@ void BluetoothTab::rebuildDeviceList(Renderer& renderer) {
         break;
       }
       auto card = ui::column({
-          .configure = [scale, opacity = panelCardOpacity()](Flex& c) { applySectionCardStyle(c, scale, opacity); },
+          .configure = [scale, opacity = panelCardOpacity()](Flex& c) {
+            applySectionCardStyle(c, scale, opacity);
+          },
       });
       card->addChild(makeCardHeaderRow(sectionText, scale));
       bucketCard = card.get();

@@ -37,9 +37,16 @@ namespace {
 
 } // namespace
 
-DesktopCalendarWidget::DesktopCalendarWidget(ConfigService* config, CalendarService* calendar, Options options)
-    : m_config(config), m_calendar(calendar), m_showEvents(options.showEvents),
-      m_showWeekNumbers(options.showWeekNumbers), m_showEventsLocation(options.showEventsLocation) {}
+DesktopCalendarWidget::DesktopCalendarWidget(
+    ConfigService* config,
+    CalendarService* calendar,
+    Options options
+)
+    : m_config(config),
+      m_calendar(calendar),
+      m_showEvents(options.showEvents),
+      m_showWeekNumbers(options.showWeekNumbers),
+      m_showEventsLocation(options.showEventsLocation) {}
 
 DesktopCalendarWidget::~DesktopCalendarWidget() {
   if (m_calendar != nullptr && m_calendarCallbackId != 0) {
@@ -74,7 +81,9 @@ void DesktopCalendarWidget::create() {
   calendarColumn->addChild(
       ui::label({
           .out = &m_todayLabel,
-          .text = formatLocalTime(m_config != nullptr ? m_config->config().shell.dateFormat.c_str() : "%A, %x"),
+          .text = formatLocalTime(
+              m_config != nullptr ? m_config->config().shell.dateFormat.c_str() : "%A, %x"
+          ),
           .fontSize = Style::fontSizeTitle * contentScale(),
           .fontWeight = FontWeight::Medium,
           .fontFamily = m_fontFamily,
@@ -129,7 +138,8 @@ void DesktopCalendarWidget::create() {
   );
   calendarColumn->addChild(std::move(header));
 
-  auto grid = ui::column({.out = &m_grid, .align = FlexAlign::Stretch, .gap = kGridGap * contentScale()});
+  auto grid =
+      ui::column({.out = &m_grid, .align = FlexAlign::Stretch, .gap = kGridGap * contentScale()});
   calendarColumn->addChild(std::move(grid));
   calendarArea->addChild(std::move(calendarColumn));
   root->addChild(std::move(calendarArea));
@@ -171,8 +181,10 @@ void DesktopCalendarWidget::create() {
 }
 
 bool DesktopCalendarWidget::applySetting(
-    const std::string& key, const WidgetSettingValue& value,
-    const std::unordered_map<std::string, WidgetSettingValue>& allSettings, Renderer& renderer
+    const std::string& key,
+    const WidgetSettingValue& value,
+    const std::unordered_map<std::string, WidgetSettingValue>& allSettings,
+    Renderer& renderer
 ) {
   if (key == "show_events") {
     if (const auto* enabled = std::get_if<bool>(&value)) {
@@ -208,15 +220,20 @@ bool DesktopCalendarWidget::applySetting(
 }
 
 void DesktopCalendarWidget::doLayout(Renderer& renderer) {
-  if (m_rootLayout == nullptr || m_calendarArea == nullptr || m_calendarColumn == nullptr || m_grid == nullptr) {
+  if (m_rootLayout == nullptr
+      || m_calendarArea == nullptr
+      || m_calendarColumn == nullptr
+      || m_grid == nullptr) {
     return;
   }
 
   const float scale = contentScale();
-  const float calendarWidth = (kCalendarWidth + (m_showWeekNumbers ? kWeekColumnWidth + kGridGap : 0.0F)) * scale;
+  const float calendarWidth =
+      (kCalendarWidth + (m_showWeekNumbers ? kWeekColumnWidth + kGridGap : 0.0F)) * scale;
   const float eventsWidth = kEventsWidth * scale;
   const float height = kWidgetHeight * scale;
-  const float totalWidth = calendarWidth + (m_showEvents ? (kSectionGap * scale + eventsWidth) : 0.0F);
+  const float totalWidth =
+      calendarWidth + (m_showEvents ? (kSectionGap * scale + eventsWidth) : 0.0F);
 
   m_rootLayout->setGap(kSectionGap * scale);
   m_rootLayout->setSize(totalWidth, height);
@@ -277,9 +294,9 @@ void DesktopCalendarWidget::doUpdate(Renderer& /*renderer*/) {
     m_dirty = true;
   }
   if (m_todayLabel != nullptr) {
-    m_todayLabel->setText(
-        formatLocalTime(m_config != nullptr ? m_config->config().shell.dateFormat.c_str() : "%A, %x")
-    );
+    m_todayLabel->setText(formatLocalTime(
+        m_config != nullptr ? m_config->config().shell.dateFormat.c_str() : "%A, %x"
+    ));
   }
   if (m_dirty && !isLayingOut()) {
     requestLayout();
@@ -325,7 +342,8 @@ void DesktopCalendarWidget::rebuildCalendar() {
   }
   const float scale = contentScale();
   const float gap = kGridGap * scale;
-  const float calendarWidth = (kCalendarWidth + (m_showWeekNumbers ? kWeekColumnWidth + kGridGap : 0.0F)) * scale;
+  const float calendarWidth =
+      (kCalendarWidth + (m_showWeekNumbers ? kWeekColumnWidth + kGridGap : 0.0F)) * scale;
   const float weekWidth = m_showWeekNumbers ? kWeekColumnWidth * scale : 0.0F;
   const float dayGridWidth = calendarWidth - (m_showWeekNumbers ? weekWidth + gap : 0.0F);
   const float dayColumnWidth = std::max(1.0F, (dayGridWidth - 6.0F * gap) / 7.0F);
@@ -362,7 +380,9 @@ void DesktopCalendarWidget::rebuildCalendar() {
             requestLayout();
           },
       .onDateRightClicked =
-          [](calendar_view::Date) { (void)desktop_entry_launch::launchDefaultForMimeType("text/calendar"); },
+          [](calendar_view::Date) {
+            (void)desktop_entry_launch::launchDefaultForMimeType("text/calendar");
+          },
   });
 }
 

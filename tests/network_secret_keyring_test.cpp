@@ -16,7 +16,8 @@ namespace {
   SecretsDict vpnConnection(const StringMap& data, const StringMap& secrets) {
     SecretsDict connection;
     connection["connection"]["uuid"] = sdbus::Variant{std::string("uuid")};
-    connection["vpn"]["service-type"] = sdbus::Variant{std::string("org.freedesktop.NetworkManager.openvpn")};
+    connection["vpn"]["service-type"] =
+        sdbus::Variant{std::string("org.freedesktop.NetworkManager.openvpn")};
     connection["vpn"]["data"] = sdbus::Variant{data};
     connection["vpn"]["secrets"] = sdbus::Variant{secrets};
     return connection;
@@ -26,7 +27,10 @@ namespace {
     // The OpenVPN setup this was built for: an agent-owned password and a
     // challenge response that must be asked for every time.
     const auto connection = vpnConnection(
-        {{"connection-type", "password-tls"}, {"password-flags", "1"}, {"challenge-response-flags", "2"}}, {}
+        {{"connection-type", "password-tls"},
+         {"password-flags", "1"},
+         {"challenge-response-flags", "2"}},
+        {}
     );
     SecretsDict reply;
     reply["vpn"]["secrets"] = sdbus::Variant{StringMap{
@@ -36,24 +40,35 @@ namespace {
 
     const auto changes = nm_keyring::secretChanges(connection, reply);
     // Only the agent-owned password should be saved.
-    TEST_CHECK(changes.save == std::vector<Secret>{{.id = {.setting = "vpn", .key = "password"}, .value = "hunter2"}});
+    TEST_CHECK(
+        changes.save
+        == std::vector<Secret>{{.id = {.setting = "vpn", .key = "password"}, .value = "hunter2"}}
+    );
     // An always-ask secret should be forgotten, and the hinted answer never stored.
-    TEST_CHECK(changes.forget == std::vector<SecretKey>{{.setting = "vpn", .key = "challenge-response"}});
+    TEST_CHECK(
+        changes.forget == std::vector<SecretKey>{{.setting = "vpn", .key = "challenge-response"}}
+    );
   }
 
   void readsFlagsFromConnectionNotReply() {
     // SaveSecrets passes the connection as both arguments; a GetSecrets reply
     // carries no flags of its own.
-    const auto connection = vpnConnection({{"password-flags", "1"}, {"cert-pass-flags", "0"}}, {{"password", "pw"}});
+    const auto connection =
+        vpnConnection({{"password-flags", "1"}, {"cert-pass-flags", "0"}}, {{"password", "pw"}});
     const auto changes = nm_keyring::secretChanges(connection, connection);
-    TEST_CHECK(changes.save == std::vector<Secret>{{.id = {.setting = "vpn", .key = "password"}, .value = "pw"}});
+    TEST_CHECK(
+        changes.save
+        == std::vector<Secret>{{.id = {.setting = "vpn", .key = "password"}, .value = "pw"}}
+    );
     // A system-owned secret should be forgotten.
     TEST_CHECK(changes.forget == std::vector<SecretKey>{{.setting = "vpn", .key = "cert-pass"}});
 
-    const auto withoutValue = nm_keyring::secretChanges(vpnConnection({{"password-flags", "1"}}, {}), connection);
+    const auto withoutValue =
+        nm_keyring::secretChanges(vpnConnection({{"password-flags", "1"}}, {}), connection);
     // Flags must come from the connection argument.
     TEST_CHECK(withoutValue.save.size() == 1);
-    const auto missingValue = nm_keyring::secretChanges(connection, vpnConnection({{"password-flags", "1"}}, {}));
+    const auto missingValue =
+        nm_keyring::secretChanges(connection, vpnConnection({{"password-flags", "1"}}, {}));
     // An agent-owned secret without a value must keep what is stored.
     TEST_CHECK(missingValue.save.empty() && missingValue.forget.size() == 1);
   }
@@ -76,7 +91,9 @@ namespace {
     // Only the agent-owned PSK should be saved.
     TEST_CHECK(
         changes.save
-        == std::vector<Secret>{{.id = {.setting = "802-11-wireless-security", .key = "psk"}, .value = "wifi-pass"}}
+        == std::vector<Secret>{
+            {.id = {.setting = "802-11-wireless-security", .key = "psk"}, .value = "wifi-pass"}
+        }
     );
     // AGENT_OWNED with NOT_SAVED must not be kept.
     TEST_CHECK(changes.forget == std::vector<SecretKey>{{.setting = "802-1x", .key = "password"}});

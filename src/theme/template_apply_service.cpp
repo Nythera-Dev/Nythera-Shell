@@ -40,7 +40,9 @@ namespace nythera::theme {
     constexpr auto kRequestQuietWindow = std::chrono::milliseconds(100);
     constexpr auto kMaxRequestDeferral = std::chrono::milliseconds(500);
 
-    std::filesystem::path builtinTemplateConfigPath() { return paths::assetPath("templates/builtin.toml"); }
+    std::filesystem::path builtinTemplateConfigPath() {
+      return paths::assetPath("templates/builtin.toml");
+    }
 
     std::string schemeTypeFromConfig(const ThemeConfig& theme) {
       if (theme.wallpaperScheme.starts_with("m3-")) {
@@ -65,7 +67,11 @@ namespace nythera::theme {
       return out;
     }
 
-    void insertStringOrArray(toml::table& table, std::string_view key, const std::vector<std::string>& values) {
+    void insertStringOrArray(
+        toml::table& table,
+        std::string_view key,
+        const std::vector<std::string>& values
+    ) {
       if (values.empty()) {
         return;
       }
@@ -177,9 +183,15 @@ namespace nythera::theme {
 
   } // namespace
 
-  TemplateApplyService::TemplateApplyService(ConfigService& config, std::chrono::milliseconds hookShutdownGrace)
-      : m_config(config), m_hookShutdownGrace(hookShutdownGrace),
-        m_hookRunner(std::make_unique<HookRunner>(HookRunner::kDefaultMaxConcurrent, m_hookCancel)) {
+  TemplateApplyService::TemplateApplyService(
+      ConfigService& config,
+      std::chrono::milliseconds hookShutdownGrace
+  )
+      : m_config(config),
+        m_hookShutdownGrace(hookShutdownGrace),
+        m_hookRunner(
+            std::make_unique<HookRunner>(HookRunner::kDefaultMaxConcurrent, m_hookCancel)
+        ) {
     m_worker = std::thread([this] { workerLoop(); });
   }
 
@@ -232,7 +244,8 @@ namespace nythera::theme {
     m_afterApplyCallback = std::move(callback);
   }
 
-  void TemplateApplyService::setWarningCallback(std::function<void(std::string_view)> callback) const {
+  void
+  TemplateApplyService::setWarningCallback(std::function<void(std::string_view)> callback) const {
     std::scoped_lock lock(m_mutex);
     m_warningCallback = std::move(callback);
   }
@@ -251,7 +264,10 @@ namespace nythera::theme {
   }
 
   void TemplateApplyService::apply(
-      const GeneratedPalette& palette, std::string_view defaultMode, bool force, bool paletteChanged
+      const GeneratedPalette& palette,
+      std::string_view defaultMode,
+      bool force,
+      bool paletteChanged
   ) const {
     ApplyRequest request = makeRequest(palette, defaultMode);
     bool queued = false;
@@ -263,7 +279,9 @@ namespace nythera::theme {
       // Skip rendering and hooks when palette and template inputs are unchanged. Config values
       // are captured only when an application is queued; forced IPC re-application bypasses
       // this deduplication.
-      if (!force && m_lastAppliedRequest.has_value() && sameInputs(request, *m_lastAppliedRequest)) {
+      if (!force
+          && m_lastAppliedRequest.has_value()
+          && sameInputs(request, *m_lastAppliedRequest)) {
         // The applied mode already matches, so only an owed palette change is still worth
         // reporting. It rides on the application queued or in flight; with neither, no worker
         // pass is left to carry it.
@@ -277,7 +295,8 @@ namespace nythera::theme {
         }
       } else {
         request.undoBuiltinIds = syncAppliedIds(m_builtinIds, enabledBuiltinIds(request.templates));
-        request.undoCommunityIds = syncAppliedIds(m_communityIds, enabledCommunityIds(request.templates));
+        request.undoCommunityIds =
+            syncAppliedIds(m_communityIds, enabledCommunityIds(request.templates));
         request.generation = ++m_nextGeneration;
         m_warningGeneration->store(request.generation);
         m_lastAppliedRequest = request;
@@ -331,8 +350,10 @@ namespace nythera::theme {
     });
   }
 
-  TemplateApplyService::ApplyRequest
-  TemplateApplyService::makeRequest(const GeneratedPalette& palette, std::string_view defaultMode) const {
+  TemplateApplyService::ApplyRequest TemplateApplyService::makeRequest(
+      const GeneratedPalette& palette,
+      std::string_view defaultMode
+  ) const {
     const Config& config = m_config.config();
     const ThemeConfig& theme = config.theme;
     return ApplyRequest{
@@ -360,7 +381,9 @@ namespace nythera::theme {
     options.imagePath = request.imagePath;
     options.schemeType = request.schemeType;
     options.verbose = true;
-    options.cancelRequested = [this, generation = request.generation] { return requestSuperseded(generation); };
+    options.cancelRequested = [this, generation = request.generation] {
+      return requestSuperseded(generation);
+    };
     options.configTable = request.configTable;
     options.hookRunner = &hookRunner;
     options.generation = request.generation;
@@ -376,7 +399,8 @@ namespace nythera::theme {
     std::vector<std::string> undoneBuiltin = undoBuiltinTemplates(request);
     std::vector<std::string> undoneCommunity = undoCommunityTemplates(request);
     if (!undoneBuiltin.empty() || !undoneCommunity.empty()) {
-      DeferredCall::callLater([this, undoneBuiltin = std::move(undoneBuiltin),
+      DeferredCall::callLater([this,
+                               undoneBuiltin = std::move(undoneBuiltin),
                                undoneCommunity = std::move(undoneCommunity)] {
         forgetAppliedIds(m_builtinIds, undoneBuiltin);
         forgetAppliedIds(m_communityIds, undoneCommunity);
@@ -404,8 +428,14 @@ namespace nythera::theme {
         && !request.templates.builtinIds.empty()
         && !requestSuperseded(request.generation)) {
       TemplateEngine::Options builtinOptions = options;
-      builtinOptions.enabledTemplates.insert(request.templates.builtinIds.begin(), request.templates.builtinIds.end());
-      TemplateEngine builtinEngine(TemplateEngine::makeThemeData(request.palette), std::move(builtinOptions));
+      builtinOptions.enabledTemplates.insert(
+          request.templates.builtinIds.begin(),
+          request.templates.builtinIds.end()
+      );
+      TemplateEngine builtinEngine(
+          TemplateEngine::makeThemeData(request.palette),
+          std::move(builtinOptions)
+      );
       const std::filesystem::path builtinConfig = builtinTemplateConfigPath();
       if (!builtinEngine.processConfigFile(builtinConfig)) {
         kLog.warn("failed to apply built-in templates from {}", builtinConfig.string());
@@ -435,15 +465,25 @@ namespace nythera::theme {
         try {
           communityRoot = toml::parse_file(communityConfig.string());
         } catch (const toml::parse_error&) {
-          kLog.warn("failed to parse community template '{}' from {}", id, communityConfig.string());
+          kLog.warn(
+              "failed to parse community template '{}' from {}",
+              id,
+              communityConfig.string()
+          );
           continue;
         }
-        for (GtkExtensionFile& file : prepareGtkExtensions(communityRoot, id, gtkToolkits, gtk3Dir, gtk4Dir)) {
-          (file.toolkit == GtkToolkit::Gtk3 ? gtk3Extensions : gtk4Extensions).push_back(std::move(file.fileName));
+        for (GtkExtensionFile& file :
+             prepareGtkExtensions(communityRoot, id, gtkToolkits, gtk3Dir, gtk4Dir)) {
+          (file.toolkit == GtkToolkit::Gtk3 ? gtk3Extensions : gtk4Extensions)
+              .push_back(std::move(file.fileName));
         }
         TemplateEngine communityEngine(TemplateEngine::makeThemeData(request.palette), options);
         if (!communityEngine.processConfigTable(communityRoot, communityConfig)) {
-          kLog.warn("failed to apply community template '{}' from {}", id, communityConfig.string());
+          kLog.warn(
+              "failed to apply community template '{}' from {}",
+              id,
+              communityConfig.string()
+          );
         }
       }
     }
@@ -470,8 +510,10 @@ namespace nythera::theme {
     }
   }
 
-  std::vector<std::string>
-  TemplateApplyService::syncAppliedIds(AppliedTemplateIds& ids, const std::set<std::string>& enabled) const {
+  std::vector<std::string> TemplateApplyService::syncAppliedIds(
+      AppliedTemplateIds& ids,
+      const std::set<std::string>& enabled
+  ) const {
     if (!ids.loaded) {
       if (const auto encoded = m_config.stateString(kStateOwner, ids.stateKey)) {
         for (std::string& id : StringUtils::splitWhitespace(*encoded)) {
@@ -495,7 +537,10 @@ namespace nythera::theme {
     return {ids.owed.begin(), ids.owed.end()};
   }
 
-  void TemplateApplyService::forgetAppliedIds(AppliedTemplateIds& ids, const std::vector<std::string>& resolved) const {
+  void TemplateApplyService::forgetAppliedIds(
+      AppliedTemplateIds& ids,
+      const std::vector<std::string>& resolved
+  ) const {
     if (resolved.empty()) {
       return;
     }
@@ -508,12 +553,16 @@ namespace nythera::theme {
 
   void TemplateApplyService::persistAppliedIds(const AppliedTemplateIds& ids) const {
     m_config.setStateString(
-        kStateOwner, ids.stateKey, StringUtils::join({ids.applied.begin(), ids.applied.end()}, " ")
+        kStateOwner,
+        ids.stateKey,
+        StringUtils::join({ids.applied.begin(), ids.applied.end()}, " ")
     );
   }
 
   bool TemplateApplyService::runUndoHook(
-      const ApplyRequest& request, const std::filesystem::path& configPath, std::string_view hook,
+      const ApplyRequest& request,
+      const std::filesystem::path& configPath,
+      std::string_view hook,
       std::string_view label
   ) const {
     TemplateEngine::Options hookOptions;
@@ -524,7 +573,10 @@ namespace nythera::theme {
     hookOptions.configTable = request.configTable;
     hookOptions.configDir = configPath.parent_path().string();
     hookOptions.configFile = configPath.string();
-    TemplateEngine hookEngine(TemplateEngine::makeThemeData(request.palette), std::move(hookOptions));
+    TemplateEngine hookEngine(
+        TemplateEngine::makeThemeData(request.palette),
+        std::move(hookOptions)
+    );
 
     const RenderResult rendered = hookEngine.render(hook);
     if (rendered.errorCount != 0 || rendered.text.empty()) {
@@ -538,13 +590,19 @@ namespace nythera::theme {
     runOptions.cancel = m_hookCancel;
     const process::RunResult result = process::runSync(rendered.text, runOptions);
     if (!result) {
-      kLog.warn("undo hook for {} failed with exit code {}: {}", label, result.exitCode, result.err);
+      kLog.warn(
+          "undo hook for {} failed with exit code {}: {}",
+          label,
+          result.exitCode,
+          result.err
+      );
       return false;
     }
     return true;
   }
 
-  std::vector<std::string> TemplateApplyService::undoBuiltinTemplates(const ApplyRequest& request) const {
+  std::vector<std::string>
+  TemplateApplyService::undoBuiltinTemplates(const ApplyRequest& request) const {
     if (request.undoBuiltinIds.empty() || requestSuperseded(request.generation)) {
       return {};
     }
@@ -575,14 +633,21 @@ namespace nythera::theme {
         continue;
       }
       const auto* hook = entry->get_as<std::string>("undo_hook");
-      if (hook == nullptr || runUndoHook(request, configPath, hook->get(), std::format("built-in template '{}'", id))) {
+      if (hook == nullptr
+          || runUndoHook(
+              request,
+              configPath,
+              hook->get(),
+              std::format("built-in template '{}'", id)
+          )) {
         resolved.push_back(id);
       }
     }
     return resolved;
   }
 
-  std::vector<std::string> TemplateApplyService::undoCommunityTemplates(const ApplyRequest& request) const {
+  std::vector<std::string>
+  TemplateApplyService::undoCommunityTemplates(const ApplyRequest& request) const {
     std::vector<std::string> resolved;
     for (const auto& id : request.undoCommunityIds) {
       if (requestSuperseded(request.generation)) {
@@ -604,7 +669,11 @@ namespace nythera::theme {
       try {
         root = toml::parse_file(configPath.string());
       } catch (const toml::parse_error&) {
-        kLog.warn("failed to parse community template '{}' for undo hooks from {}", id, configPath.string());
+        kLog.warn(
+            "failed to parse community template '{}' for undo hooks from {}",
+            id,
+            configPath.string()
+        );
         resolved.push_back(id);
         continue;
       }
@@ -622,7 +691,10 @@ namespace nythera::theme {
         const auto* hook = entry != nullptr ? entry->get_as<std::string>("undo_hook") : nullptr;
         if (hook != nullptr
             && !runUndoHook(
-                request, configPath, hook->get(), std::format("community template '{}.{}'", id, entryId.str())
+                request,
+                configPath,
+                hook->get(),
+                std::format("community template '{}.{}'", id, entryId.str())
             )) {
           done = false;
         }
@@ -699,13 +771,15 @@ namespace nythera::theme {
         if (!m_shutdown && request.generation == m_nextGeneration) {
           if (m_afterApplyCallback) {
             const bool paletteChanged = std::exchange(m_paletteChangedOwed, false);
-            afterApplyCallback = [callback = m_afterApplyCallback, mode = request.defaultMode, paletteChanged] {
-              callback(mode, paletteChanged);
-            };
+            afterApplyCallback = [callback = m_afterApplyCallback,
+                                  mode = request.defaultMode,
+                                  paletteChanged] { callback(mode, paletteChanged); };
           }
           if (m_warningCallback && !m_pendingWarnings.empty()) {
-            warningCallback = [callback = m_warningCallback, warnings = std::move(m_pendingWarnings),
-                               warningGeneration = m_warningGeneration, generation = request.generation] {
+            warningCallback = [callback = m_warningCallback,
+                               warnings = std::move(m_pendingWarnings),
+                               warningGeneration = m_warningGeneration,
+                               generation = request.generation] {
               if (warningGeneration->load() != generation) {
                 return;
               }
@@ -735,7 +809,8 @@ namespace nythera::theme {
     return m_shutdown || generation != m_nextGeneration;
   }
 
-  void TemplateApplyService::recordHookWarning(std::uint64_t generation, std::string warning) const {
+  void
+  TemplateApplyService::recordHookWarning(std::uint64_t generation, std::string warning) const {
     std::scoped_lock lock(m_mutex);
     if (!m_shutdown && generation == m_nextGeneration) {
       m_pendingWarnings.insert(std::move(warning));

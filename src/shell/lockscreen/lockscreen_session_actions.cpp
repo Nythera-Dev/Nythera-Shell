@@ -13,7 +13,8 @@ namespace {
     });
   }
 
-  std::vector<SessionPanelActionConfig> filterActions(const std::vector<SessionPanelActionConfig>& actions) {
+  std::vector<SessionPanelActionConfig>
+  filterActions(const std::vector<SessionPanelActionConfig>& actions) {
     const bool explicitSuspend = hasEnabledSuspend(actions);
     std::vector<SessionPanelActionConfig> out;
     out.reserve(actions.size());
@@ -22,7 +23,8 @@ namespace {
       if (!row.enabled || !session_action::isKnown(row.action) || row.action == "lock") {
         continue;
       }
-      if (row.action == "command" && (!row.command.has_value() || StringUtils::trim(*row.command).empty())) {
+      if (row.action == "command"
+          && (!row.command.has_value() || StringUtils::trim(*row.command).empty())) {
         continue;
       }
       if (row.action == "lock_and_suspend" && explicitSuspend) {
@@ -36,7 +38,8 @@ namespace {
 } // namespace
 
 std::vector<SessionPanelActionConfig> lockscreen::resolveSessionActions(
-    const std::vector<SessionPanelActionConfig>& configured, const std::vector<SessionPanelActionConfig>& defaults
+    const std::vector<SessionPanelActionConfig>& configured,
+    const std::vector<SessionPanelActionConfig>& defaults
 ) {
   auto resolved = filterActions(configured);
   if (resolved.empty()) {

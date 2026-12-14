@@ -52,15 +52,16 @@ namespace {
   constexpr float kHomeAvatarScale = 2.6F;
   // Avatar sources above this size decode noticeably slowly; warn so users understand why.
   constexpr std::uintmax_t kHomeAvatarSourceWarnBytes = 8ULL * 1024ULL * 1024ULL;
-  // Bottom row split: media/clock column grows more than the shortcuts column so the row feels balanced
-  // (tweak either value slightly if needed).
+  // Bottom row split: media/clock column grows more than the shortcuts column so the row feels
+  // balanced (tweak either value slightly if needed).
   constexpr float kHomeMainColumnFlexGrow = 1.66F;
   constexpr float kHomeShortcutsFlexGrow = 1.0F;
   // Left-column card height split (media above, clock/weather below).
   constexpr float kHomeMediaCardFlexGrow = 1.4F;
   constexpr float kHomeDateTimeCardFlexGrow = 1.0F;
   constexpr std::size_t kHomeShortcutGridColumns = 2;
-  // At or below this count the shortcuts stack in a single narrow column instead of the 2-column grid.
+  // At or below this count the shortcuts stack in a single narrow column instead of the 2-column
+  // grid.
   constexpr std::size_t kHomeStackedShortcutMax = 2;
   // Square tiles are trimmed slightly (height = width * trim) so the grid stays compact.
   constexpr float kHomeShortcutSquareTrim = 0.82F;
@@ -76,7 +77,8 @@ namespace {
   // as one cell of the standard 2-column grid, rather than stretching across the whole column.
   float homeStackedShortcutsWidth(float contentWidth, float bottomRowGap, const GridView& grid) {
     const float totalGrow = kHomeMainColumnFlexGrow + kHomeShortcutsFlexGrow;
-    const float fullGridWidth = std::max(1.0F, contentWidth - bottomRowGap) * (kHomeShortcutsFlexGrow / totalGrow);
+    const float fullGridWidth =
+        std::max(1.0F, contentWidth - bottomRowGap) * (kHomeShortcutsFlexGrow / totalGrow);
     const float horizontalPadding = grid.paddingLeft() + grid.paddingRight();
     const float fullGridInnerWidth = std::max(1.0F, fullGridWidth - horizontalPadding);
     const float cellWidth = std::max(
@@ -93,7 +95,8 @@ namespace {
     return std::max(1.0F, contentWidth - bottomRowGap) * (kHomeShortcutsFlexGrow / totalGrow);
   }
 
-  std::filesystem::path avatarStartDirectory(const AccountsService* accounts, const ConfigService* config) {
+  std::filesystem::path
+  avatarStartDirectory(const AccountsService* accounts, const ConfigService* config) {
     const std::string currentPath =
         config != nullptr ? shell::resolvedAvatarPath(accounts, config->config()) : std::string{};
     const std::filesystem::path current(currentPath);
@@ -123,7 +126,9 @@ namespace {
 
   std::string userHostLine() { return std::format("{}@{}", sessionUserName(), hostName()); }
 
-  std::string nytheraVersionLine() { return std::format("Nythera {}", nythera::build_info::displayVersion()); }
+  std::string nytheraVersionLine() {
+    return std::format("Nythera {}", nythera::build_info::displayVersion());
+  }
 
   // The compositor's own version line already names it; fall back to the detected name.
   std::string compositorLine(const std::optional<std::string>& versionLine) {
@@ -178,9 +183,14 @@ namespace {
 } // namespace
 
 HomeTab::HomeTab(const ControlCenterServices& services)
-    : m_mpris(services.mpris), m_httpClient(services.httpClient), m_weather(services.weather),
-      m_config(services.config), m_accounts(services.accounts), m_wallpaper(services.wallpaper),
-      m_thumbnails(services.thumbnails), m_services(services.shortcutServices()) {
+    : m_mpris(services.mpris),
+      m_httpClient(services.httpClient),
+      m_weather(services.weather),
+      m_config(services.config),
+      m_accounts(services.accounts),
+      m_wallpaper(services.wallpaper),
+      m_thumbnails(services.thumbnails),
+      m_services(services.shortcutServices()) {
   if (m_thumbnails != nullptr) {
     m_thumbnailPendingSub = m_thumbnails->subscribePendingUpload([this] {
       if (m_wallpaperBg == nullptr) {
@@ -227,7 +237,9 @@ std::unique_ptr<Flex> HomeTab::create() {
       .justify = FlexJustify::Center,
       .fillHeight = true,
       .flexGrow = 1.0F,
-      .configure = [scale, opacity = panelCardOpacity()](Flex& card) { applyHomeCardStyle(card, scale, opacity); },
+      .configure = [scale, opacity = panelCardOpacity()](Flex& card) {
+        applyHomeCardStyle(card, scale, opacity);
+      },
   });
 
   {
@@ -270,7 +282,8 @@ std::unique_ptr<Flex> HomeTab::create() {
 
   const float avatarSize = homeAvatarSize(scale);
   const bool circularAvatar = m_config == nullptr
-      || (m_config->config().shell.circularAvatar && m_config->config().controlCenter.circularAvatar);
+      || (m_config->config().shell.circularAvatar
+          && m_config->config().controlCenter.circularAvatar);
   m_avatarBorderShown = avatarBorderEnabled(m_config);
   const bool showAvatarBorder = m_avatarBorderShown;
   const auto openAvatarPicker = [this] {
@@ -285,23 +298,28 @@ std::unique_ptr<Flex> HomeTab::create() {
     options.extensions = DirectoryScanner::imageExtensionFilter(false);
     options.startDirectory = avatarStartDirectory(m_accounts, m_config);
 
-    (void)FileDialog::open(std::move(options), [this](std::optional<std::filesystem::path> pickedPath) {
-      if (!pickedPath.has_value() || m_config == nullptr) {
-        return;
-      }
-      const auto applyResult = shell::applyAvatarPath(m_accounts, m_config, pickedPath->string());
-      if (applyResult.success()) {
-        DeferredCall::callLater([] {
-          PanelManager::instance().refresh();
-          PanelManager::instance().requestRedraw();
-        });
-        return;
-      }
-      notify::error(
-          "Nythera", i18n::tr("control-center.home.avatar-error-title"),
-          i18n::tr(shell::avatarApplyErrorTranslationKey(applyResult.error))
-      );
-    });
+    (void)FileDialog::open(
+        std::move(options),
+        [this](std::optional<std::filesystem::path> pickedPath) {
+          if (!pickedPath.has_value() || m_config == nullptr) {
+            return;
+          }
+          const auto applyResult =
+              shell::applyAvatarPath(m_accounts, m_config, pickedPath->string());
+          if (applyResult.success()) {
+            DeferredCall::callLater([] {
+              PanelManager::instance().refresh();
+              PanelManager::instance().requestRedraw();
+            });
+            return;
+          }
+          notify::error(
+              "Nythera",
+              i18n::tr("control-center.home.avatar-error-title"),
+              i18n::tr(shell::avatarApplyErrorTranslationKey(applyResult.error))
+          );
+        }
+    );
   };
 
   auto avatarArea = ui::inputArea({});
@@ -336,10 +354,15 @@ std::unique_ptr<Flex> HomeTab::create() {
   avatarArea->setOnFocusGain([this] { syncAvatarChrome(); });
   avatarArea->setOnFocusLoss([this] { syncAvatarChrome(); });
   const auto configureUserDetailLabel = [scale](Label& label) {
-    label.setShadow(colorSpecFromRole(ColorRole::Shadow, kUserDetailShadowOpacity), 0.0F, 1.0F * scale);
+    label.setShadow(
+        colorSpecFromRole(ColorRole::Shadow, kUserDetailShadowOpacity),
+        0.0F,
+        1.0F * scale
+    );
   };
   auto userRow = ui::row(
-      {.align = FlexAlign::Center, .gap = Style::spaceMd * scale}, std::move(avatarArea),
+      {.align = FlexAlign::Center, .gap = Style::spaceMd * scale},
+      std::move(avatarArea),
       ui::column(
           {.out = &m_userMain,
            .align = FlexAlign::Stretch,
@@ -356,7 +379,11 @@ std::unique_ptr<Flex> HomeTab::create() {
               .color = colorSpecFromRole(ColorRole::OnSurface),
               .configure =
                   [scale](Label& label) {
-                    label.setShadow(colorSpecFromRole(ColorRole::Shadow, kUserNameShadowOpacity), 0.0F, 1.0F * scale);
+                    label.setShadow(
+                        colorSpecFromRole(ColorRole::Shadow, kUserNameShadowOpacity),
+                        0.0F,
+                        1.0F * scale
+                    );
                   },
           }),
           ui::label({
@@ -393,9 +420,16 @@ std::unique_ptr<Flex> HomeTab::create() {
 
   // Wallpaper panel: full-card keyboard target; carved pointer target leaves the avatar clickable.
   const auto openWallpaperPanel = [] { PanelManager::instance().togglePanel("wallpaper"); };
-  m_userCardKeyboardArea =
-      addCardOverlay(*m_userCard, openWallpaperPanel, {.keyboardFocus = true, .pointerHitTest = false});
-  m_userCardArea = addCardOverlay(*m_userCard, openWallpaperPanel, {.keyboardFocus = false, .pointerHitTest = true});
+  m_userCardKeyboardArea = addCardOverlay(
+      *m_userCard,
+      openWallpaperPanel,
+      {.keyboardFocus = true, .pointerHitTest = false}
+  );
+  m_userCardArea = addCardOverlay(
+      *m_userCard,
+      openWallpaperPanel,
+      {.keyboardFocus = false, .pointerHitTest = true}
+  );
 
   tab->addChild(std::move(userCard));
 
@@ -422,7 +456,9 @@ std::unique_ptr<Flex> HomeTab::create() {
       .fillWidth = true,
       .fillHeight = true,
       .flexGrow = kHomeMediaCardFlexGrow,
-      .configure = [scale, opacity = panelCardOpacity()](Flex& card) { applyHomeCardStyle(card, scale, opacity); },
+      .configure = [scale, opacity = panelCardOpacity()](Flex& card) {
+        applyHomeCardStyle(card, scale, opacity);
+      },
   });
 
   const float artSize = Style::controlHeightLg * 1.22F * scale;
@@ -456,7 +492,10 @@ std::unique_ptr<Flex> HomeTab::create() {
           })
       ),
       ui::column(
-          {.out = &m_mediaText, .align = FlexAlign::Stretch, .gap = Style::spaceXs * 0.5F * scale, .flexGrow = 1.0F},
+          {.out = &m_mediaText,
+           .align = FlexAlign::Stretch,
+           .gap = Style::spaceXs * 0.5F * scale,
+           .flexGrow = 1.0F},
           ui::label({
               .out = &m_mediaTrack,
               .text = "...",
@@ -522,7 +561,9 @@ std::unique_ptr<Flex> HomeTab::create() {
           .color = colorSpecFromRole(ColorRole::Primary),
       }),
       ui::column(
-          {.align = FlexAlign::Start, .justify = FlexJustify::Center, .gap = Style::spaceXs * 0.5F * scale},
+          {.align = FlexAlign::Start,
+           .justify = FlexJustify::Center,
+           .gap = Style::spaceXs * 0.5F * scale},
           ui::label({
               .out = &m_dateLabel,
               .text = formatShellDate(m_config),
@@ -557,8 +598,8 @@ std::unique_ptr<Flex> HomeTab::create() {
   bottomRow->addChild(std::move(leftColumn));
 
   // --- Shortcuts (right of media + clock) ---
-  const auto& shortcuts =
-      m_config != nullptr ? m_config->config().controlCenter.shortcuts : std::vector<ShortcutConfig>{};
+  const auto& shortcuts = m_config != nullptr ? m_config->config().controlCenter.shortcuts
+                                              : std::vector<ShortcutConfig>{};
   const std::size_t count = std::min(shortcuts.size(), std::size_t{6});
 
   auto grid = std::make_unique<GridView>();
@@ -620,7 +661,8 @@ std::unique_ptr<Flex> HomeTab::create() {
       shortcut->onPanelOpen();
     }
 
-    const bool showLabels = m_config != nullptr ? m_config->config().controlCenter.showShortcutLabels : true;
+    const bool showLabels =
+        m_config != nullptr ? m_config->config().controlCenter.showShortcutLabels : true;
     const std::string label = shortcut->displayLabel();
     const bool enabled = shortcut->enabled();
     const bool isActive = shortcut->isToggle() && shortcut->active();
@@ -649,7 +691,9 @@ std::unique_ptr<Flex> HomeTab::create() {
               }
             },
         .configure =
-            [enabled, isActive, showLabels, fillOpacity = panelCardOpacity(), scale](Button& button) {
+            [enabled, isActive, showLabels, fillOpacity = panelCardOpacity(), scale](
+                Button& button
+            ) {
               button.setDirection(FlexDirection::Vertical);
               button.setJustify(FlexJustify::Center);
               if (showLabels) {
@@ -715,13 +759,17 @@ std::unique_ptr<Flex> HomeTab::createHeaderActions() {
           .out = &m_settingsButton,
           .glyph = "settings",
           .onClick = [] { PanelManager::instance().openSettingsWindow(); },
-          .configure = [scale](Button& button) { panel_button_style::configureHeaderIconButton(button, scale); },
+          .configure = [scale](
+                           Button& button
+                       ) { panel_button_style::configureHeaderIconButton(button, scale); },
       }),
       ui::button({
           .out = &m_sessionButton,
           .glyph = "shutdown",
           .onClick = [] { PanelManager::instance().togglePanel("session"); },
-          .configure = [scale](Button& button) { panel_button_style::configureHeaderIconButton(button, scale); },
+          .configure = [scale](
+                           Button& button
+                       ) { panel_button_style::configureHeaderIconButton(button, scale); },
       })
   );
   syncHeaderActions();
@@ -753,24 +801,29 @@ void HomeTab::doLayout(Renderer& renderer, float contentWidth, float bodyHeight)
     const std::size_t cols = stacked ? 1U : kHomeShortcutGridColumns;
     // Rows of height the bottom row reserves: a lone shortcut is one row, which would collapse the
     // row (and the media/clock cards sized from it) to a single tile.
-    const std::size_t heightRows = std::max((m_shortcutPads.size() + cols - 1) / cols, kHomeStackedShortcutMax);
+    const std::size_t heightRows =
+        std::max((m_shortcutPads.size() + cols - 1) / cols, kHomeStackedShortcutMax);
     const float padH = m_shortcutsGrid->paddingLeft() + m_shortcutsGrid->paddingRight();
     const float padV = m_shortcutsGrid->paddingTop() + m_shortcutsGrid->paddingBottom();
     const float colGap = m_shortcutsGrid->columnGap();
     const float rowGap = m_shortcutsGrid->rowGap();
 
-    float gridWidth = stacked ? homeStackedShortcutsWidth(contentWidth, bottomRowGap, *m_shortcutsGrid)
-                              : homeShortcutsGridNaturalWidth(contentWidth, bottomRowGap);
+    float gridWidth = stacked
+        ? homeStackedShortcutsWidth(contentWidth, bottomRowGap, *m_shortcutsGrid)
+        : homeShortcutsGridNaturalWidth(contentWidth, bottomRowGap);
 
     // A wide control center would otherwise grow the square tiles tall enough to crush the
     // user card (which content-overflows). Reserve the user card's natural height and cap the
     // square side to fit; cap the grid width to keep tiles square, handing the freed width to
     // the media/clock column.
-    const float userCardReserve = homeAvatarSize(scale) + 2.0F * (Style::spaceSm + Style::spaceXs) * scale;
+    const float userCardReserve =
+        homeAvatarSize(scale) + 2.0F * (Style::spaceSm + Style::spaceXs) * scale;
     const float rootGap = m_rootLayout->gap();
     const float availForGrid = std::max(1.0F, bodyHeight - userCardReserve - rootGap);
     const float maxCellSide = std::max(
-        1.0F, (availForGrid - static_cast<float>(heightRows - 1) * rowGap - padV) / static_cast<float>(heightRows)
+        1.0F,
+        (availForGrid - static_cast<float>(heightRows - 1) * rowGap - padV)
+            / static_cast<float>(heightRows)
     );
     const float maxGridWidth = static_cast<float>(cols) * (maxCellSide / kHomeShortcutSquareTrim)
         + static_cast<float>(cols - 1) * colGap
@@ -792,7 +845,8 @@ void HomeTab::doLayout(Renderer& renderer, float contentWidth, float bodyHeight)
   m_rootLayout->setSize(contentWidth, bodyHeight);
   m_rootLayout->layout(renderer);
 
-  // Cap shortcut labels to the button's content width after cells are sized (avoids elide from grid math mismatch).
+  // Cap shortcut labels to the button's content width after cells are sized (avoids elide from grid
+  // math mismatch).
   if (!m_shortcutPads.empty() && m_shortcutsGrid != nullptr) {
     const float scale = contentScale();
     for (auto& pad : m_shortcutPads) {
@@ -801,14 +855,21 @@ void HomeTab::doLayout(Renderer& renderer, float contentWidth, float bodyHeight)
       }
       float inner = 1.0F;
       if (pad.button != nullptr && pad.button->width() > 1.0F) {
-        inner = std::max(1.0F, pad.button->width() - pad.button->paddingLeft() - pad.button->paddingRight());
+        inner = std::max(
+            1.0F,
+            pad.button->width() - pad.button->paddingLeft() - pad.button->paddingRight()
+        );
       } else {
         const float gridW = m_shortcutsGrid->width();
-        const float innerGrid =
-            std::max(1.0F, gridW - m_shortcutsGrid->paddingLeft() - m_shortcutsGrid->paddingRight());
-        const std::size_t cols = std::max<std::size_t>(1, std::min(m_shortcutsGrid->columns(), m_shortcutPads.size()));
+        const float innerGrid = std::max(
+            1.0F,
+            gridW - m_shortcutsGrid->paddingLeft() - m_shortcutsGrid->paddingRight()
+        );
+        const std::size_t cols =
+            std::max<std::size_t>(1, std::min(m_shortcutsGrid->columns(), m_shortcutPads.size()));
         const float cellWidth =
-            (innerGrid - static_cast<float>(cols - 1) * m_shortcutsGrid->columnGap()) / static_cast<float>(cols);
+            (innerGrid - static_cast<float>(cols - 1) * m_shortcutsGrid->columnGap())
+            / static_cast<float>(cols);
         inner = std::max(1.0F, cellWidth - 2.0F * Style::spaceSm * scale);
       }
       pad.label->setMaxWidth(inner);
@@ -882,14 +943,17 @@ void HomeTab::doLayout(Renderer& renderer, float contentWidth, float bodyHeight)
       m_userAvatar->setPadding(1.0F * scale);
     }
     const bool circularAvatar = m_config == nullptr
-        || (m_config->config().shell.circularAvatar && m_config->config().controlCenter.circularAvatar);
+        || (m_config->config().shell.circularAvatar
+            && m_config->config().controlCenter.circularAvatar);
     if (circularAvatar) {
       m_userAvatar->setRadius(desiredAvatar * 0.5F);
     } else {
       m_userAvatar->setStyleRadius(Style::radiusLg, scale);
     }
     if (m_userAvatarArea != nullptr) {
-      m_userAvatarArea->setHitShape(circularAvatar ? InputArea::HitShape::Circle : InputArea::HitShape::Rect);
+      m_userAvatarArea->setHitShape(
+          circularAvatar ? InputArea::HitShape::Circle : InputArea::HitShape::Rect
+      );
     }
     m_userMain->setMinHeight(desiredAvatar);
     m_userMain->setSize(m_userMain->width(), desiredAvatar);
@@ -900,17 +964,23 @@ void HomeTab::doLayout(Renderer& renderer, float contentWidth, float bodyHeight)
   if (m_shortcutsGrid != nullptr && !m_shortcutPads.empty()) {
     const float scale = contentScale();
     const float gridW = m_shortcutsGrid->width();
-    const float innerGridW = std::max(1.0F, gridW - m_shortcutsGrid->paddingLeft() - m_shortcutsGrid->paddingRight());
-    const std::size_t cols = std::max<std::size_t>(1, std::min(m_shortcutsGrid->columns(), m_shortcutPads.size()));
+    const float innerGridW =
+        std::max(1.0F, gridW - m_shortcutsGrid->paddingLeft() - m_shortcutsGrid->paddingRight());
+    const std::size_t cols =
+        std::max<std::size_t>(1, std::min(m_shortcutsGrid->columns(), m_shortcutPads.size()));
     // Height floor as in the pre-layout pass: one shortcut reserves the two-row stacked height.
-    const std::size_t heightRows = std::max((m_shortcutPads.size() + cols - 1) / cols, kHomeStackedShortcutMax);
+    const std::size_t heightRows =
+        std::max((m_shortcutPads.size() + cols - 1) / cols, kHomeStackedShortcutMax);
     const float cellWidth = std::max(
-        1.0F, (innerGridW - static_cast<float>(cols - 1) * m_shortcutsGrid->columnGap()) / static_cast<float>(cols)
+        1.0F,
+        (innerGridW - static_cast<float>(cols - 1) * m_shortcutsGrid->columnGap())
+            / static_cast<float>(cols)
     );
     // Cells aim for square but trimmed slightly so the grid stays compact and the bottom row
     // doesn't tower over the user card area. The width was capped earlier so this stays bounded.
     const float cellSide = cellWidth * kHomeShortcutSquareTrim;
-    const bool showLabels = m_config != nullptr ? m_config->config().controlCenter.showShortcutLabels : true;
+    const bool showLabels =
+        m_config != nullptr ? m_config->config().controlCenter.showShortcutLabels : true;
     for (auto& pad : m_shortcutPads) {
       if (pad.glyph == nullptr) {
         continue;
@@ -964,7 +1034,8 @@ void HomeTab::doLayout(Renderer& renderer, float contentWidth, float bodyHeight)
     m_rootLayout->layout(renderer);
   }
   if (m_mediaArt != nullptr) {
-    // The art sits outside flex layout, so lay it out here to decode at its final drawn size instead of upscaling.
+    // The art sits outside flex layout, so lay it out here to decode at its final drawn size
+    // instead of upscaling.
     m_mediaArt->layout(renderer);
   }
   layoutWallpaperBackground(renderer);
@@ -978,7 +1049,8 @@ InputArea* HomeTab::addCardOverlay(Flex& card, std::function<void()> onActivate)
   return addCardOverlay(card, std::move(onActivate), CardOverlayOptions{});
 }
 
-InputArea* HomeTab::addCardOverlay(Flex& card, std::function<void()> onActivate, CardOverlayOptions options) {
+InputArea*
+HomeTab::addCardOverlay(Flex& card, std::function<void()> onActivate, CardOverlayOptions options) {
   auto area = ui::inputArea({});
   area->setParticipatesInLayout(false);
   area->setZIndex(3);
@@ -1065,8 +1137,10 @@ bool HomeTab::resizeMediaArtToCard() {
   const float scale = contentScale();
   const float minArt = Style::controlHeightLg * 1.22F * scale;
   const float maxArt = Style::controlHeightLg * 2.6F * scale;
-  const float available =
-      std::max(0.0F, m_mediaCard->height() - m_mediaCard->paddingTop() - m_mediaCard->paddingBottom());
+  const float available = std::max(
+      0.0F,
+      m_mediaCard->height() - m_mediaCard->paddingTop() - m_mediaCard->paddingBottom()
+  );
   const float desired = std::clamp(available, minArt, maxArt);
   if (std::abs(m_mediaArtSlot->width() - desired) <= 0.5F) {
     return false;
@@ -1099,8 +1173,10 @@ void HomeTab::layoutWallpaperBackground(Renderer& renderer) {
   const ImageScrim scrim{
       .direction = GradientDirection::Horizontal,
       .stops =
-          {GradientStop{0.0F, translucentSurface}, GradientStop{0.25F, translucentSurface},
-           GradientStop{0.9F, transparentSurface}, GradientStop{1.0F, transparentSurface}},
+          {GradientStop{0.0F, translucentSurface},
+           GradientStop{0.25F, translucentSurface},
+           GradientStop{0.9F, transparentSurface},
+           GradientStop{1.0F, transparentSurface}},
       .enabled = true,
   };
 
@@ -1162,8 +1238,9 @@ void HomeTab::syncWallpaperBackground(Renderer& renderer) {
 
   const std::string path = m_wallpaper != nullptr ? m_wallpaper->currentPath() : std::string{};
   const float renderScale = std::max(1.0F, renderer.renderScale());
-  const int targetPx =
-      static_cast<int>(std::lround(std::max(m_wallpaperBg->width(), m_wallpaperBg->height()) * renderScale));
+  const int targetPx = static_cast<int>(
+      std::lround(std::max(m_wallpaperBg->width(), m_wallpaperBg->height()) * renderScale)
+  );
 
   ensureWallpaperThumbnail(path, targetPx);
 
@@ -1183,7 +1260,8 @@ void HomeTab::syncWallpaperBackground(Renderer& renderer) {
 
   // Instant placeholder: show the resident full-screen wallpaper texture (already
   // in VRAM, mipmapped) so the correct wallpaper appears with no decode wait.
-  const TextureHandle resident = m_wallpaper != nullptr ? m_wallpaper->currentTexture() : TextureHandle{};
+  const TextureHandle resident =
+      m_wallpaper != nullptr ? m_wallpaper->currentTexture() : TextureHandle{};
   m_placeholderReady = resident.valid();
   if (m_placeholderReady) {
     m_wallpaperPlaceholder->setExternalTexture(renderer, resident);
@@ -1244,7 +1322,10 @@ void HomeTab::startCrispFade() {
   cancelCrispFade();
   Image* crisp = m_wallpaperBg;
   m_wallpaperCrispAnimId = animations->animate(
-      0.0F, 1.0F, static_cast<float>(Style::animNormal), Easing::EaseOutCubic,
+      0.0F,
+      1.0F,
+      static_cast<float>(Style::animNormal),
+      Easing::EaseOutCubic,
       [crisp](float v) { crisp->setOpacity(v); },
       [this] {
         m_wallpaperCrispAnimId = 0;
@@ -1267,13 +1348,16 @@ void HomeTab::cancelCrispFade() {
 
 void HomeTab::syncHeaderActions() {
   if (m_sessionButton != nullptr) {
-    m_sessionButton->setVisible(m_config == nullptr || m_config->config().controlCenter.showSessionButton);
+    m_sessionButton->setVisible(
+        m_config == nullptr || m_config->config().controlCenter.showSessionButton
+    );
   }
 }
 
 void HomeTab::syncAvatarChrome() {
   m_avatarBorderShown = avatarBorderEnabled(m_config);
-  const bool highlighted = m_userAvatarArea != nullptr && (m_userAvatarArea->focused() || m_userAvatarArea->hovered());
+  const bool highlighted =
+      m_userAvatarArea != nullptr && (m_userAvatarArea->focused() || m_userAvatarArea->hovered());
   applyAvatarChrome(m_userAvatar, highlighted, m_avatarBorderShown);
   PanelManager::instance().requestRedraw();
 }
@@ -1288,8 +1372,9 @@ void HomeTab::doUpdate(Renderer& renderer) {
     return;
   }
 
-  const bool playing =
-      m_mpris != nullptr && m_mpris->activePlayer().has_value() && m_mpris->activePlayer()->playbackStatus == "Playing";
+  const bool playing = m_mpris != nullptr
+      && m_mpris->activePlayer().has_value()
+      && m_mpris->activePlayer()->playbackStatus == "Playing";
   if (playing) {
     if (!m_progressTimer.active()) {
       m_progressTimer.startRepeating(std::chrono::milliseconds(1000), [this] {
@@ -1326,8 +1411,8 @@ void HomeTab::setActive(bool active) {
   }
 
   if (becameActive) {
-    // Other tabs were laid out while this body was hidden; flex sizes for the media row can be stale.
-    // Defer so the tab container receives its configure size before HomeTab::doLayout runs.
+    // Other tabs were laid out while this body was hidden; flex sizes for the media row can be
+    // stale. Defer so the tab container receives its configure size before HomeTab::doLayout runs.
     DeferredCall::callLater([] {
       PanelManager::instance().requestLayout();
       PanelManager::instance().requestUpdateOnly();
@@ -1463,7 +1548,8 @@ void HomeTab::syncScaledFonts() {
       pad.label->setFontSize(Style::fontSizeMini * s);
     }
     // Icon-only glyphs are sized from cell side in doLayout.
-    if (pad.glyph != nullptr && (m_config == nullptr || m_config->config().controlCenter.showShortcutLabels)) {
+    if (pad.glyph != nullptr
+        && (m_config == nullptr || m_config->config().controlCenter.showShortcutLabels)) {
       pad.glyph->setGlyphSize(Style::fontSizeTitle * 1.35F * s);
     }
   }
@@ -1488,11 +1574,16 @@ void HomeTab::sync(Renderer& renderer) {
       m_userAvatar->clear(renderer);
     } else {
       warnOnOversizedAvatarSource(displayPath);
-      // Decode the centered square with no mipmaps and draw it pixel-aligned: a non-square source bounded by its long
-      // edge, a texture rescaled to a slightly different frame, or a fractional origin all resample the image and make
-      // it look blurry. The decode runs on the async cache workers so a large source never stalls the panel open.
+      // Decode the centered square with no mipmaps and draw it pixel-aligned: a non-square source
+      // bounded by its long edge, a texture rescaled to a slightly different frame, or a fractional
+      // origin all resample the image and make it look blurry. The decode runs on the async cache
+      // workers so a large source never stalls the panel open.
       const int avatarSize = static_cast<int>(std::round(m_userAvatar->width()));
-      m_userAvatar->setSourceFile(renderer, displayPath, {.targetSize = avatarSize, .centerSquareCrop = true});
+      m_userAvatar->setSourceFile(
+          renderer,
+          displayPath,
+          {.targetSize = avatarSize, .centerSquareCrop = true}
+      );
     }
   }
 
@@ -1541,12 +1632,18 @@ void HomeTab::sync(Renderer& renderer) {
                                  : i18n::tr("control-center.home.weather.data-unavailable")
         );
       } else {
-        m_weatherGlyph->setGlyph(WeatherService::glyphForCode(snapshot.current.weatherCode, snapshot.current.isDay));
+        m_weatherGlyph->setGlyph(
+            WeatherService::glyphForCode(snapshot.current.weatherCode, snapshot.current.isDay)
+        );
         m_weatherGlyph->setColor(colorSpecFromRole(ColorRole::Primary));
-        const int t = static_cast<int>(std::lround(m_weather->displayTemperature(snapshot.current.temperatureC)));
+        const int t = static_cast<int>(
+            std::lround(m_weather->displayTemperature(snapshot.current.temperatureC))
+        );
         m_weatherLine->setText(
             std::format(
-                "{}{} · {}", t, m_weather->displayTemperatureUnit(),
+                "{}{} · {}",
+                t,
+                m_weather->displayTemperatureUnit(),
                 WeatherService::descriptionForCode(snapshot.current.weatherCode)
             )
         );
@@ -1554,7 +1651,10 @@ void HomeTab::sync(Renderer& renderer) {
     }
   }
 
-  if (m_mediaTrack != nullptr && m_mediaArtist != nullptr && m_mediaStatus != nullptr && m_mediaProgress != nullptr) {
+  if (m_mediaTrack != nullptr
+      && m_mediaArtist != nullptr
+      && m_mediaStatus != nullptr
+      && m_mediaProgress != nullptr) {
     if (m_mpris == nullptr) {
       m_mediaTrack->setText(i18n::tr("control-center.home.media.playback-unavailable"));
       m_mediaArtist->setText("");
@@ -1592,10 +1692,12 @@ void HomeTab::sync(Renderer& renderer) {
         m_loadedMediaArtUrl.clear();
         PanelManager::instance().requestLayout();
       } else {
-        const std::string trackText =
-            active->title.empty() ? i18n::tr("control-center.home.media.unknown-track") : active->title;
+        const std::string trackText = active->title.empty()
+            ? i18n::tr("control-center.home.media.unknown-track")
+            : active->title;
         const std::string artists = mpris::joinArtists(active->artists);
-        const std::string artistText = artists.empty() ? i18n::tr("control-center.home.media.unknown-artist") : artists;
+        const std::string artistText =
+            artists.empty() ? i18n::tr("control-center.home.media.unknown-artist") : artists;
         if (m_mediaTrack->text() != trackText || m_mediaArtist->text() != artistText) {
           m_mediaTrack->setText(trackText);
           m_mediaArtist->setText(artistText);
@@ -1603,15 +1705,20 @@ void HomeTab::sync(Renderer& renderer) {
         }
         m_mediaArtist->setVisible(true);
         const std::string trackSignature = std::format(
-            "{}\n{}\n{}\n{}\n{}", active->trackId, active->title, artists, active->album, active->sourceUrl
+            "{}\n{}\n{}\n{}\n{}",
+            active->trackId,
+            active->title,
+            artists,
+            active->album,
+            active->sourceUrl
         );
         std::string progressText;
         if (active->lengthUs > 0) {
           const auto now = std::chrono::steady_clock::now();
           std::int64_t livePositionUs = std::max<std::int64_t>(0, active->positionUs);
           livePositionUs = std::clamp<std::int64_t>(livePositionUs, 0, active->lengthUs);
-          const bool sameDisplayedTrack =
-              m_mediaPositionBusName == active->busName && m_mediaPositionTrackSignature == trackSignature;
+          const bool sameDisplayedTrack = m_mediaPositionBusName == active->busName
+              && m_mediaPositionTrackSignature == trackSignature;
           const bool withinTransientRegressionWindow =
               m_mediaPositionSampleAt != std::chrono::steady_clock::time_point{}
               && now - m_mediaPositionSampleAt <= kHomeTransientPositionRegressionWindow;
@@ -1637,7 +1744,8 @@ void HomeTab::sync(Renderer& renderer) {
 
           const std::int64_t positionSec = std::max<std::int64_t>(0, livePositionUs / 1000000);
           const std::int64_t lengthSec = std::max<std::int64_t>(1, active->lengthUs / 1000000);
-          progressText = std::format("{} / {}", formatClockTime(positionSec), formatClockTime(lengthSec));
+          progressText =
+              std::format("{} / {}", formatClockTime(positionSec), formatClockTime(lengthSec));
         } else {
           m_mediaPositionBusName.clear();
           m_mediaPositionTrackId.clear();
@@ -1652,7 +1760,9 @@ void HomeTab::sync(Renderer& renderer) {
           const std::string artUrl = mpris::effectiveArtUrl(*active);
           if (artUrl != m_loadedMediaArtUrl) {
             const std::string artPath = mpris::resolveArtworkSource(
-                m_httpClient, m_pendingArtDownloads, artUrl,
+                m_httpClient,
+                m_pendingArtDownloads,
+                artUrl,
                 [this] {
                   m_loadedMediaArtUrl.clear();
                   PanelManager::instance().refresh();
@@ -1660,9 +1770,12 @@ void HomeTab::sync(Renderer& renderer) {
                 m_aliveGuard
             );
             if (!artPath.empty()) {
-              const int decodeSize = static_cast<int>(std::round(Style::controlHeightLg * 2.6F * contentScale()));
+              const int decodeSize =
+                  static_cast<int>(std::round(Style::controlHeightLg * 2.6F * contentScale()));
               m_mediaArt->setSourceFile(
-                  renderer, artPath, {.targetSize = decodeSize, .mipmap = true, .centerSquareCrop = true}
+                  renderer,
+                  artPath,
+                  {.targetSize = decodeSize, .mipmap = true, .centerSquareCrop = true}
               );
             } else {
               m_mediaArt->clear(renderer);
@@ -1670,9 +1783,11 @@ void HomeTab::sync(Renderer& renderer) {
             m_loadedMediaArtUrl = artPath.empty() ? std::string{} : artUrl;
             PanelManager::instance().requestLayout();
           }
-          // The disc fallback stands in only when there is no art or its decode failed, not while it loads.
+          // The disc fallback stands in only when there is no art or its decode failed, not while
+          // it loads.
           const ImageLoadState artState = m_mediaArt->loadState();
-          const bool showArt = artState == ImageLoadState::Loading || artState == ImageLoadState::Ready;
+          const bool showArt =
+              artState == ImageLoadState::Loading || artState == ImageLoadState::Ready;
           if (m_mediaArt->visible() != showArt || m_mediaArtFallback->visible() == showArt) {
             m_mediaArt->setVisible(showArt);
             m_mediaArtFallback->setVisible(!showArt);
@@ -1714,7 +1829,8 @@ void HomeTab::warnOnOversizedAvatarSource(const std::string& path) {
     return;
   }
   kLog.warn(
-      "avatar source '{}' is {} MiB; large images decode slowly, consider a smaller image", path,
+      "avatar source '{}' is {} MiB; large images decode slowly, consider a smaller image",
+      path,
       bytes / (1024ULL * 1024ULL)
   );
 }

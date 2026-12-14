@@ -35,7 +35,10 @@ namespace nythera::theme {
     constexpr std::string_view kCacheMetadataFilename = ".nythera-cache.json";
 
     std::string templateReadmeUrl(std::string_view id) {
-      return std::format("https://github.com/noctalia-dev/community-templates/blob/main/{}/README.md", id);
+      return std::format(
+          "https://github.com/noctalia-dev/community-templates/blob/main/{}/README.md",
+          id
+      );
     }
 
     struct CommunityTemplateFile {
@@ -67,13 +70,16 @@ namespace nythera::theme {
       std::map<std::string, std::string> fileMd5s;
     };
 
-    std::filesystem::path catalogCachePath() { return communityTemplatesCacheDir() / "catalog.json"; }
+    std::filesystem::path catalogCachePath() {
+      return communityTemplatesCacheDir() / "catalog.json";
+    }
 
     std::filesystem::path cacheMetadataPath(const std::filesystem::path& dir) {
       return dir / std::string(kCacheMetadataFilename);
     }
 
-    std::string stringField(const nlohmann::json& obj, std::string_view snake, std::string_view camel = {}) {
+    std::string
+    stringField(const nlohmann::json& obj, std::string_view snake, std::string_view camel = {}) {
       auto read = [&](std::string_view key) -> std::string {
         if (key.empty()) {
           return {};
@@ -120,8 +126,9 @@ namespace nythera::theme {
     }
 
     std::string tomlKey(std::string_view key) {
-      const bool bare = !key.empty()
-          && std::ranges::all_of(key, [](unsigned char ch) { return std::isalnum(ch) != 0 || ch == '_' || ch == '-'; });
+      const bool bare = !key.empty() && std::ranges::all_of(key, [](unsigned char ch) {
+        return std::isalnum(ch) != 0 || ch == '_' || ch == '-';
+      });
       if (bare) {
         return std::string(key);
       }
@@ -150,7 +157,8 @@ namespace nythera::theme {
       out << "]\n";
     }
 
-    std::vector<std::string> readJsonStringArrayOrString(const nlohmann::json& obj, std::string_view key) {
+    std::vector<std::string>
+    readJsonStringArrayOrString(const nlohmann::json& obj, std::string_view key) {
       std::vector<std::string> out;
       auto it = obj.find(std::string(key));
       if (it == obj.end()) {
@@ -171,7 +179,8 @@ namespace nythera::theme {
       return out;
     }
 
-    std::optional<CommunityTemplateEntry> parseEntry(std::string_view fallbackId, const nlohmann::json& obj) {
+    std::optional<CommunityTemplateEntry>
+    parseEntry(std::string_view fallbackId, const nlohmann::json& obj) {
       if (!obj.is_object()) {
         return std::nullopt;
       }
@@ -241,7 +250,8 @@ namespace nythera::theme {
       return static_cast<std::filesystem::perms>(value);
     }
 
-    std::vector<CommunityTemplateFile> parseFiles(std::string_view templateId, const nlohmann::json& obj) {
+    std::vector<CommunityTemplateFile>
+    parseFiles(std::string_view templateId, const nlohmann::json& obj) {
       std::vector<CommunityTemplateFile> out;
       auto it = obj.find("files");
       if (it == obj.end() || !it->is_array()) {
@@ -263,7 +273,12 @@ namespace nythera::theme {
           if (auto parsed = parseFileMode(mode)) {
             file.mode = parsed;
           } else {
-            kLog.warn("community template '{}' file '{}' has invalid mode metadata '{}'", templateId, file.name, mode);
+            kLog.warn(
+                "community template '{}' file '{}' has invalid mode metadata '{}'",
+                templateId,
+                file.name,
+                mode
+            );
           }
         }
         out.push_back(std::move(file));
@@ -413,7 +428,11 @@ namespace nythera::theme {
           }
         }
       } catch (const std::exception& e) {
-        kLog.warn("failed to parse community template cache metadata {}: {}", path.string(), e.what());
+        kLog.warn(
+            "failed to parse community template cache metadata {}: {}",
+            path.string(),
+            e.what()
+        );
       }
       return metadata;
     }
@@ -435,7 +454,11 @@ namespace nythera::theme {
       }
     }
 
-    void recordCachedFile(CacheMetadata& metadata, std::string_view name, const std::filesystem::path& path) {
+    void recordCachedFile(
+        CacheMetadata& metadata,
+        std::string_view name,
+        const std::filesystem::path& path
+    ) {
       const std::string md5 = util::fileMd5Hex(path);
       if (!md5.empty()) {
         metadata.fileMd5s[std::string(name)] = md5;
@@ -459,7 +482,9 @@ namespace nythera::theme {
     }
 
     void syncCachedFileMode(
-        std::string_view templateId, const CommunityTemplateFile& file, const std::filesystem::path& dest
+        std::string_view templateId,
+        const CommunityTemplateFile& file,
+        const std::filesystem::path& dest
     ) {
       if (!file.mode.has_value()) {
         return;
@@ -471,11 +496,17 @@ namespace nythera::theme {
         return;
       }
       if (std::filesystem::is_symlink(status)) {
-        kLog.warn("skipping permission sync for symlinked community template file {}", dest.string());
+        kLog.warn(
+            "skipping permission sync for symlinked community template file {}",
+            dest.string()
+        );
         return;
       }
       if (!std::filesystem::is_regular_file(status)) {
-        kLog.warn("skipping permission sync for non-regular community template file {}", dest.string());
+        kLog.warn(
+            "skipping permission sync for non-regular community template file {}",
+            dest.string()
+        );
         return;
       }
 
@@ -486,12 +517,19 @@ namespace nythera::theme {
 
       std::filesystem::permissions(dest, *file.mode, std::filesystem::perm_options::replace, ec);
       if (ec) {
-        kLog.warn("failed to set mode for community template '{}' file '{}': {}", templateId, file.name, ec.message());
+        kLog.warn(
+            "failed to set mode for community template '{}' file '{}': {}",
+            templateId,
+            file.name,
+            ec.message()
+        );
       }
     }
 
     bool cacheFileNeedsDownload(
-        std::string_view templateId, const CommunityTemplateFile& file, const std::filesystem::path& dest,
+        std::string_view templateId,
+        const CommunityTemplateFile& file,
+        const std::filesystem::path& dest,
         CacheMetadata& metadata
     ) {
       if (!std::filesystem::exists(dest)) {
@@ -501,7 +539,10 @@ namespace nythera::theme {
 
       const std::string currentMd5 = util::fileMd5Hex(dest);
       if (currentMd5.empty()) {
-        kLog.warn("failed to checksum cached community template file {}; preserving it", dest.string());
+        kLog.warn(
+            "failed to checksum cached community template file {}; preserving it",
+            dest.string()
+        );
         return false;
       }
 
@@ -516,7 +557,9 @@ namespace nythera::theme {
         } else {
           removeLegacyMd5Sidecar(dest);
           kLog.warn(
-              "community template '{}' file '{}' has local edits; skipping upstream update", templateId, file.name
+              "community template '{}' file '{}' has local edits; skipping upstream update",
+              templateId,
+              file.name
           );
           return false;
         }
@@ -528,7 +571,9 @@ namespace nythera::theme {
           metadata.fileMd5s[file.name] = currentMd5;
         } else if (!catalogMd5.empty()) {
           kLog.warn(
-              "community template '{}' file '{}' is untracked in the cache; skipping upstream update", templateId,
+              "community template '{}' file '{}' is untracked in the cache; skipping upstream "
+              "update",
+              templateId,
               file.name
           );
         }
@@ -540,7 +585,11 @@ namespace nythera::theme {
           metadata.fileMd5s[file.name] = currentMd5;
           return false;
         }
-        kLog.warn("community template '{}' file '{}' has local edits; skipping upstream update", templateId, file.name);
+        kLog.warn(
+            "community template '{}' file '{}' has local edits; skipping upstream update",
+            templateId,
+            file.name
+        );
         return false;
       }
 
@@ -608,20 +657,28 @@ namespace nythera::theme {
       const bool exists = std::filesystem::exists(path);
       if (exists) {
         const std::string currentMd5 = util::fileMd5Hex(path);
-        if (auto it = metadata.fileMd5s.find(std::string(kTemplateToml)); it != metadata.fileMd5s.end()) {
+        if (auto it = metadata.fileMd5s.find(std::string(kTemplateToml));
+            it != metadata.fileMd5s.end()) {
           if (currentMd5 != it->second) {
             const auto current = readTextFile(path);
             if (current.has_value() && *current == desired) {
               recordCachedFile(metadata, kTemplateToml, path);
               return;
             }
-            kLog.warn("community template '{}' metadata has local edits; skipping catalog update", info.id);
+            kLog.warn(
+                "community template '{}' metadata has local edits; skipping catalog update",
+                info.id
+            );
             return;
           }
         } else {
           const auto current = readTextFile(path);
           if (!current.has_value() || *current != desired) {
-            kLog.warn("community template '{}' metadata is untracked in the cache; skipping catalog update", info.id);
+            kLog.warn(
+                "community template '{}' metadata is untracked in the cache; skipping catalog "
+                "update",
+                info.id
+            );
             return;
           }
         }
@@ -663,7 +720,8 @@ namespace nythera::theme {
       }
     }
 
-    std::optional<AvailableTemplate> readTemplateTomlInfo(const std::filesystem::path& path, std::string_view cacheId) {
+    std::optional<AvailableTemplate>
+    readTemplateTomlInfo(const std::filesystem::path& path, std::string_view cacheId) {
       if (!isSafeCommunityTemplateId(cacheId)) {
         return std::nullopt;
       }
@@ -682,8 +740,10 @@ namespace nythera::theme {
         const toml::table* info = catalog->get_as<toml::table>(cacheId);
         if (info == nullptr) {
           kLog.warn(
-              "cached community template metadata {} does not contain catalog entry '{}'; using cache directory name",
-              path.string(), cacheId
+              "cached community template metadata {} does not contain catalog entry '{}'; using "
+              "cache directory name",
+              path.string(),
+              cacheId
           );
           appendTemplateOutputMetadata(out, root);
           return out;
@@ -718,9 +778,12 @@ namespace nythera::theme {
 
   } // namespace
 
-  CommunityTemplateService::CommunityTemplateService(HttpClient& httpClient) : m_httpClient(httpClient) {}
+  CommunityTemplateService::CommunityTemplateService(HttpClient& httpClient)
+      : m_httpClient(httpClient) {}
 
-  void CommunityTemplateService::setReadyCallback(ReadyCallback callback) { m_readyCallback = std::move(callback); }
+  void CommunityTemplateService::setReadyCallback(ReadyCallback callback) {
+    m_readyCallback = std::move(callback);
+  }
 
   void CommunityTemplateService::sync(const ThemeConfig::TemplatesConfig& templates) {
     const std::uint64_t generation = ++m_generation;
@@ -736,12 +799,16 @@ namespace nythera::theme {
     }
 
     m_httpClient.download(
-        kCatalogUrl, catalogCachePath(), [this, ids = templates.communityIds, generation](bool success) {
+        kCatalogUrl,
+        catalogCachePath(),
+        [this, ids = templates.communityIds, generation](bool success) {
           if (generation != m_generation) {
             return;
           }
           if (!success) {
-            kLog.warn("failed to refresh community template catalog; using cached metadata when available");
+            kLog.warn(
+                "failed to refresh community template catalog; using cached metadata when available"
+            );
             if (m_readyCallback) {
               DeferredCall::callLater([callback = m_readyCallback] { callback(); });
             }
@@ -756,7 +823,8 @@ namespace nythera::theme {
   }
 
   void CommunityTemplateService::syncCatalogManifests(
-      const std::vector<std::string>& selectedIds, std::uint64_t generation
+      const std::vector<std::string>& selectedIds,
+      std::uint64_t generation
   ) {
     const auto catalog = parseCatalogFile(catalogCachePath());
     auto pending = std::make_shared<std::size_t>(0);
@@ -775,7 +843,8 @@ namespace nythera::theme {
       if (selected.contains(info.id)) {
         continue;
       }
-      const auto manifest = std::ranges::find(info.files, "template.toml", &CommunityTemplateFile::name);
+      const auto manifest =
+          std::ranges::find(info.files, "template.toml", &CommunityTemplateFile::name);
       if (manifest == info.files.end()) {
         continue;
       }
@@ -791,11 +860,23 @@ namespace nythera::theme {
       }
 
       ++(*pending);
-      const std::string url =
-          std::string(kCatalogUrl) + "/" + StringUtils::urlEncode(info.id) + "/" + urlEncodePath(manifest->name);
+      const std::string url = std::string(kCatalogUrl)
+          + "/"
+          + StringUtils::urlEncode(info.id)
+          + "/"
+          + urlEncodePath(manifest->name);
       m_httpClient.download(
-          url, dest,
-          [this, file = *manifest, dest, dir, metadata, generation, pending, completed, notifyIfReady,
+          url,
+          dest,
+          [this,
+           file = *manifest,
+           dest,
+           dir,
+           metadata,
+           generation,
+           pending,
+           completed,
+           notifyIfReady,
            templateId = info.id](bool success) {
             ++(*completed);
             if (generation != m_generation) {
@@ -808,7 +889,10 @@ namespace nythera::theme {
                 std::error_code removeEc;
                 std::filesystem::remove(dest, removeEc);
                 metadata->fileMd5s.erase(file.name);
-                kLog.warn("downloaded community template manifest {} failed md5 validation", dest.string());
+                kLog.warn(
+                    "downloaded community template manifest {} failed md5 validation",
+                    dest.string()
+                );
               } else if (!actualMd5.empty()) {
                 metadata->fileMd5s[file.name] = actualMd5;
               }
@@ -825,7 +909,9 @@ namespace nythera::theme {
   }
 
   void CommunityTemplateService::syncSelectedFromCatalog(
-      const std::vector<std::string>& selectedIds, std::uint64_t generation, bool notifyWhenReady
+      const std::vector<std::string>& selectedIds,
+      std::uint64_t generation,
+      bool notifyWhenReady
   ) {
     if (selectedIds.empty()) {
       return;
@@ -884,11 +970,23 @@ namespace nythera::theme {
           std::filesystem::create_directories(dest.parent_path(), ec);
         }
         ++(*pending);
-        const std::string url =
-            std::string(kCatalogUrl) + "/" + StringUtils::urlEncode(id) + "/" + urlEncodePath(file.name);
+        const std::string url = std::string(kCatalogUrl)
+            + "/"
+            + StringUtils::urlEncode(id)
+            + "/"
+            + urlEncodePath(file.name);
         m_httpClient.download(
-            url, dest,
-            [this, file, dest, dir, metadata, generation, pending, completed, notifyIfReady,
+            url,
+            dest,
+            [this,
+             file,
+             dest,
+             dir,
+             metadata,
+             generation,
+             pending,
+             completed,
+             notifyIfReady,
              templateId = std::string(id)](bool success) {
               ++(*completed);
               if (generation != m_generation) {
@@ -901,7 +999,10 @@ namespace nythera::theme {
                   std::error_code removeEc;
                   std::filesystem::remove(dest, removeEc);
                   metadata->fileMd5s.erase(file.name);
-                  kLog.warn("downloaded community template file {} failed md5 validation", dest.string());
+                  kLog.warn(
+                      "downloaded community template file {} failed md5 validation",
+                      dest.string()
+                  );
                 } else if (!actualMd5.empty()) {
                   metadata->fileMd5s[file.name] = actualMd5;
                   syncCachedFileMode(templateId, file, dest);

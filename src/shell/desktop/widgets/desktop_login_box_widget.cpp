@@ -96,14 +96,18 @@ void DesktopLoginBoxWidget::layout(Renderer& renderer) {
   }
 }
 
-void DesktopLoginBoxWidget::setSettings(const std::unordered_map<std::string, WidgetSettingValue>& settings) {
+void DesktopLoginBoxWidget::setSettings(
+    const std::unordered_map<std::string, WidgetSettingValue>& settings
+) {
   m_settings = settings;
   lockscreen_login_box::normalizeSettings(m_settings);
 }
 
 bool DesktopLoginBoxWidget::applySetting(
-    const std::string& key, const WidgetSettingValue& value,
-    const std::unordered_map<std::string, WidgetSettingValue>& allSettings, Renderer& renderer
+    const std::string& key,
+    const WidgetSettingValue& value,
+    const std::unordered_map<std::string, WidgetSettingValue>& allSettings,
+    Renderer& renderer
 ) {
   (void)value;
   m_settings = allSettings;
@@ -122,9 +126,11 @@ void DesktopLoginBoxWidget::doLayout(Renderer& renderer) {
   const float screenWidth = m_screenWidth > 0.0F ? m_screenWidth : 1920.0F;
   const float screenHeight = m_screenHeight > 0.0F ? m_screenHeight : 1080.0F;
   const lockscreen_login_box::LoginBoxStyle style = lockscreen_login_box::resolveStyle(m_settings);
-  const float panelWidth = lockscreen_login_box::resolvePanelWidth(screenWidth, m_boxWidth, style.layout);
+  const float panelWidth =
+      lockscreen_login_box::resolvePanelWidth(screenWidth, m_boxWidth, style.layout);
   const bool showInfo = lockscreen_login_box::styleShowsInfoExtras(style);
-  const float panelHeight = lockscreen_login_box::defaultPanelHeight(style.layout, style.showSessionButtons, showInfo);
+  const float panelHeight =
+      lockscreen_login_box::defaultPanelHeight(style.layout, style.showSessionButtons, showInfo);
   const bool regular = style.layout == lockscreen_login_box::LayoutMode::Regular;
 
   if (m_panel != nullptr) {
@@ -172,15 +178,18 @@ void DesktopLoginBoxWidget::doLayout(Renderer& renderer) {
     const float contentWidth = panelWidth - padH * 2.0F;
     const bool mediaAlone = showMedia && !showWeather;
     const bool weatherAlone = showWeather && !showMedia;
-    const float mediaWidth = lockscreen_login_box::infoExtraBudget(contentWidth, showMedia, showWeather);
-    const float weatherWidth = lockscreen_login_box::infoExtraBudget(contentWidth, showWeather, showMedia);
+    const float mediaWidth =
+        lockscreen_login_box::infoExtraBudget(contentWidth, showMedia, showWeather);
+    const float weatherWidth =
+        lockscreen_login_box::infoExtraBudget(contentWidth, showWeather, showMedia);
     const float ghostHeight = std::max(0.0F, rows.info - Style::spaceXs * 2.0F);
     if (m_mediaGhost != nullptr) {
       m_mediaGhost->setVisible(showMedia);
       if (showMedia) {
-        const float ghostWidth =
-            mediaAlone ? std::max(40.0F, contentWidth * 0.55F) : std::max(0.0F, mediaWidth - Style::spaceXs);
-        const float ghostX = mediaAlone ? padH + (contentWidth - ghostWidth) * 0.5F : padH + Style::spaceXs;
+        const float ghostWidth = mediaAlone ? std::max(40.0F, contentWidth * 0.55F)
+                                            : std::max(0.0F, mediaWidth - Style::spaceXs);
+        const float ghostX =
+            mediaAlone ? padH + (contentWidth - ghostWidth) * 0.5F : padH + Style::spaceXs;
         m_mediaGhost->setPosition(ghostX, contentTop + Style::spaceXs);
         m_mediaGhost->setSize(ghostWidth, ghostHeight);
         m_mediaGhost->setStyle(
@@ -195,8 +204,8 @@ void DesktopLoginBoxWidget::doLayout(Renderer& renderer) {
     if (m_weatherGhost != nullptr) {
       m_weatherGhost->setVisible(showWeather);
       if (showWeather) {
-        const float ghostWidth =
-            weatherAlone ? std::max(40.0F, contentWidth * 0.7F) : std::max(0.0F, weatherWidth - Style::spaceXs);
+        const float ghostWidth = weatherAlone ? std::max(40.0F, contentWidth * 0.7F)
+                                              : std::max(0.0F, weatherWidth - Style::spaceXs);
         const float ghostX = weatherAlone ? padH + (contentWidth - ghostWidth) * 0.5F
             : showMedia                   ? padH + mediaWidth + halfGap + Style::spaceXs
                                           : padH + Style::spaceXs;
@@ -266,15 +275,15 @@ void DesktopLoginBoxWidget::doLayout(Renderer& renderer) {
     const float contentWidth = panelWidth - Style::spaceLg * 2.0F;
     const float buttonWidth = style.showLoginButton ? passwordHeight : 0.0F;
     const float gap = Style::spaceSm;
-    inputWidth =
-        style.showLoginButton ? std::max(120.0F, contentWidth - buttonWidth - gap) : std::max(120.0F, contentWidth);
+    inputWidth = style.showLoginButton ? std::max(120.0F, contentWidth - buttonWidth - gap)
+                                       : std::max(120.0F, contentWidth);
     buttonX = contentLeft + inputWidth + gap;
   } else {
     const float contentWidth = panelWidth - Style::spaceLg * 2.0F;
     const float buttonWidth = style.showLoginButton ? passwordHeight : 0.0F;
     const float gap = Style::spaceSm;
-    inputWidth =
-        style.showLoginButton ? std::max(120.0F, contentWidth - buttonWidth - gap) : std::max(120.0F, contentWidth);
+    inputWidth = style.showLoginButton ? std::max(120.0F, contentWidth - buttonWidth - gap)
+                                       : std::max(120.0F, contentWidth);
     buttonX = contentLeft + inputWidth + gap;
     const float remaining = std::max(passwordHeight, panelHeight - contentTop - padV);
     passwordTop = contentTop + std::max(0.0F, (remaining - passwordHeight) * 0.5F);
@@ -313,7 +322,8 @@ void DesktopLoginBoxWidget::doLayout(Renderer& renderer) {
     m_loginGlyph->setVisible(style.showLoginButton);
     if (style.showLoginButton) {
       m_loginGlyph->setPosition(
-          buttonX + (passwordHeight - kLoginGlyphSize) * 0.5F, passwordTop + (passwordHeight - kLoginGlyphSize) * 0.5F
+          buttonX + (passwordHeight - kLoginGlyphSize) * 0.5F,
+          passwordTop + (passwordHeight - kLoginGlyphSize) * 0.5F
       );
       m_loginGlyph->measure(renderer);
     }
@@ -321,7 +331,8 @@ void DesktopLoginBoxWidget::doLayout(Renderer& renderer) {
 
   const float sessionTop = passwordTop + passwordHeight + (showSession ? Style::spaceSm : 0.0F);
   const float sessionGap = Style::spaceSm;
-  const float sessionWidth = (panelWidth - padH * 2.0F - sessionGap * static_cast<float>(m_sessionGhosts.size() - 1))
+  const float sessionWidth =
+      (panelWidth - padH * 2.0F - sessionGap * static_cast<float>(m_sessionGhosts.size() - 1))
       / static_cast<float>(m_sessionGhosts.size());
   for (std::size_t i = 0; i < m_sessionGhosts.size(); ++i) {
     Box* ghost = m_sessionGhosts[i];

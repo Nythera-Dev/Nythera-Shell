@@ -11,8 +11,8 @@
 
 namespace calendar::detail {
 
-  // Google reminder methods that map onto a local toast. "email" is server-side delivery, matching the
-  // VALARM ACTION policy in ical_parser.
+  // Google reminder methods that map onto a local toast. "email" is server-side delivery, matching
+  // the VALARM ACTION policy in ical_parser.
   inline bool googleReminderMethodIsNotifiable(const nlohmann::json& entry) {
     const std::string method = entry.value("method", std::string{"popup"});
     return method == "popup" || method == "display";
@@ -63,11 +63,13 @@ namespace calendar::detail {
     });
   }
 
-  // Per-event resolution: explicit overrides win; useDefault takes the calendar defaults, or nullopt
-  // (the configured default lead) when the calendar has none. useDefault = false without usable
-  // overrides means the user removed the event's notifications, which yields an empty list.
-  inline std::optional<std::vector<std::int32_t>>
-  googleEventReminders(const nlohmann::json& item, const std::vector<std::int32_t>& calendarDefaults) {
+  // Per-event resolution: explicit overrides win; useDefault takes the calendar defaults, or
+  // nullopt (the configured default lead) when the calendar has none. useDefault = false without
+  // usable overrides means the user removed the event's notifications, which yields an empty list.
+  inline std::optional<std::vector<std::int32_t>> googleEventReminders(
+      const nlohmann::json& item,
+      const std::vector<std::int32_t>& calendarDefaults
+  ) {
     const auto reminders = item.find("reminders");
     if (reminders == item.end() || !reminders->is_object()) {
       return std::nullopt;

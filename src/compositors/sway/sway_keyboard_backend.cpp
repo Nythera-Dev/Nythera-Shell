@@ -103,7 +103,9 @@ bool SwayKeyboardBackend::cycleLayout() const {
   if (!isAvailable()) {
     return false;
   }
-  const bool ok = process::runSync({m_runtime.msgCommand(), "input", "type:keyboard", "xkb_switch_layout", "next"});
+  const bool ok = process::runSync(
+      {m_runtime.msgCommand(), "input", "type:keyboard", "xkb_switch_layout", "next"}
+  );
   if (ok) {
     invalidateCurrentLayoutCache();
   }
@@ -165,7 +167,9 @@ std::optional<std::string> SwayKeyboardBackend::currentLayoutName() const {
   return finish(std::nullopt);
 }
 
-void SwayKeyboardBackend::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void SwayKeyboardBackend::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void SwayKeyboardBackend::handleMessage(std::uint32_t type, std::string_view payload) {
   if (type == compositors::sway::ipc::kInputEvent && !m_layoutChanged) {

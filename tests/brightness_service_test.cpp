@@ -96,10 +96,14 @@ namespace {
       m_display = wl_display_create();
       TEST_CHECK(m_display != nullptr);
       TEST_CHECK(wl_client_create(m_display, sockets[0]) != nullptr);
-      m_socket = std::make_unique<EnvironmentVariable>("WAYLAND_SOCKET", std::to_string(sockets[1]));
+      m_socket =
+          std::make_unique<EnvironmentVariable>("WAYLAND_SOCKET", std::to_string(sockets[1]));
       for (int index = 0; index < outputCount; ++index) {
         m_globals[static_cast<std::size_t>(index)] = wl_global_create(
-            m_display, &wl_output_interface, 4, const_cast<char*>(kConnectors[static_cast<std::size_t>(index)]),
+            m_display,
+            &wl_output_interface,
+            4,
+            const_cast<char*>(kConnectors[static_cast<std::size_t>(index)]),
             &bindOutput
         );
         TEST_CHECK(m_globals[static_cast<std::size_t>(index)] != nullptr);
@@ -140,7 +144,8 @@ namespace {
     static void release(wl_client*, wl_resource* output) { wl_resource_destroy(output); }
 
     static void bindOutput(wl_client* client, void* data, std::uint32_t version, std::uint32_t id) {
-      auto* output = wl_resource_create(client, &wl_output_interface, static_cast<int>(version), id);
+      auto* output =
+          wl_resource_create(client, &wl_output_interface, static_cast<int>(version), id);
       TEST_CHECK(output != nullptr);
       static const struct wl_output_interface implementation = {.release = &release};
       wl_resource_set_implementation(output, &implementation, nullptr, nullptr);
@@ -180,13 +185,17 @@ namespace {
     DdcExecutable(const DdcExecutable&) = delete;
     DdcExecutable& operator=(const DdcExecutable&) = delete;
 
-    void set(std::string_view name, std::string_view value = "1") { writeFile(m_directory / name, value); }
+    void set(std::string_view name, std::string_view value = "1") {
+      writeFile(m_directory / name, value);
+    }
 
     void clear(std::string_view name) { fs::remove(m_directory / name); }
 
     bool exists(std::string_view name) const { return fs::exists(m_directory / name); }
 
-    int count(std::string_view command) const { return readCount(m_directory / ("count-" + std::string(command))); }
+    int count(std::string_view command) const {
+      return readCount(m_directory / ("count-" + std::string(command)));
+    }
 
   private:
     fs::path m_directory;
@@ -221,7 +230,9 @@ namespace {
       return anchor + std::chrono::duration_cast<std::chrono::milliseconds>(real * kFactor);
     }
 
-    std::chrono::system_clock::time_point at(std::chrono::seconds fakeOffset) const { return anchor + fakeOffset; }
+    std::chrono::system_clock::time_point at(std::chrono::seconds fakeOffset) const {
+      return anchor + fakeOffset;
+    }
 
     // Re-anchor fake time to the scenario start. Call right before the schedule reload so fixture
     // setup duration (DDC detect) never eats into the scenario window.
@@ -242,7 +253,8 @@ namespace {
     std::size_t dispatchCount = 0;
 
     explicit Fixture(
-        std::string_view mode, int outputCount = 1,
+        std::string_view mode,
+        int outputCount = 1,
         const std::function<void(BrightnessConfig&, LocationConfig&)>& configure = {},
         const FakeSchedule* fake = nullptr
     )
@@ -262,14 +274,20 @@ namespace {
       // Short backoff so retry tests don't wait on the production delays. The first delay still
       // leaves room for tests to act on a failure before the retry fires.
       service = std::make_unique<BrightnessService>(
-          nullptr, platform, config, location, BrightnessDdcRetryDelays{.delays = {200ms, 250ms, 300ms}},
-          fake ? BrightnessScheduleTiming{.minTickInterval = 25ms, .maxTickInterval = 100ms, .halfFade = 90s}
-               : BrightnessScheduleTiming{},
+          nullptr,
+          platform,
+          config,
+          location,
+          BrightnessDdcRetryDelays{.delays = {200ms, 250ms, 300ms}},
+          fake
+              ? BrightnessScheduleTiming{.minTickInterval = 25ms, .maxTickInterval = 100ms, .halfFade = 90s}
+              : BrightnessScheduleTiming{},
           fake ? BrightnessClockFn([fake] { return fake->now(); }) : BrightnessClockFn{}
       );
     }
 
-    bool waitFor(const std::function<bool()>& predicate, std::chrono::milliseconds timeout = 2500ms) {
+    bool
+    waitFor(const std::function<bool()>& predicate, std::chrono::milliseconds timeout = 2500ms) {
       const auto deadline = std::chrono::steady_clock::now() + timeout;
       while (std::chrono::steady_clock::now() < deadline) {
         if (predicate()) {
@@ -304,7 +322,9 @@ namespace {
 
     bool brightnessIs(float expected, std::size_t index = 0) const {
       const auto* display = service->findDisplay(kConnectors[index]);
-      return display != nullptr && display->controllable && std::abs(display->brightness - expected) < 0.001F;
+      return display != nullptr
+          && display->controllable
+          && std::abs(display->brightness - expected) < 0.001F;
     }
   };
 
@@ -335,7 +355,8 @@ namespace {
     if (fs::exists(hold) || (mode == "blocked-detect" && command == "detect")) {
       writeFile(state / ("held-" + key), std::to_string(count));
       const auto deadline = std::chrono::steady_clock::now() + 5s;
-      while (!fs::exists(state / ("release-" + key)) && std::chrono::steady_clock::now() < deadline) {
+      while (!fs::exists(state / ("release-" + key))
+             && std::chrono::steady_clock::now() < deadline) {
         std::this_thread::sleep_for(10ms);
       }
     }
@@ -351,8 +372,11 @@ namespace {
         const auto busMapping = state / ("bus-" + std::to_string(index));
         const int detectedBus = fs::exists(busMapping) ? readCount(busMapping) : 71 + index;
         std::println(
-            "Display {}\n   I2C bus: /dev/i2c-{}\n   DRM connector: {}\n   Model: Simulated monitor", index + 1,
-            detectedBus, kConnectors[static_cast<std::size_t>(index)]
+            "Display {}\n   I2C bus: /dev/i2c-{}\n   DRM connector: {}\n   Model: Simulated "
+            "monitor",
+            index + 1,
+            detectedBus,
+            kConnectors[static_cast<std::size_t>(index)]
         );
       }
       return 0;
@@ -460,7 +484,8 @@ namespace {
       const auto previousDispatches = fixture.dispatchCount;
       fixture.service->setBrightness(kConnectors[0], 0.4F + static_cast<float>(count) * 0.1F);
       TEST_CHECK(fixture.waitFor([&fixture, count, previousDispatches]() {
-        return fixture.ddc.count("setvcp-71") == count && fixture.dispatchCount > previousDispatches;
+        return fixture.ddc.count("setvcp-71") == count
+            && fixture.dispatchCount > previousDispatches;
       }));
     }
     fixture.service->setBrightness(kConnectors[0], 0.9F);
@@ -577,7 +602,9 @@ namespace {
 
     fixture.config.minimumBrightness = 0.1F;
     fixture.service->reload(fixture.config, fixture.location);
-    TEST_CHECK(fixture.waitFor([&fixture, detects]() { return fixture.ddc.count("detect") == detects + 1; }));
+    TEST_CHECK(fixture.waitFor([&fixture, detects]() {
+      return fixture.ddc.count("detect") == detects + 1;
+    }));
 
     fixture.config.scheduledDayBrightness = 0.42F;
     fixture.config.monitorOverrides[0].scheduledNightBrightness = 0.33F;
@@ -610,14 +637,17 @@ namespace {
   }
 
   void checkPerMonitorScheduledFadeTicks() {
-    // Sunrise before sunset -> the night phase is long, so the ramp settles on the per-monitor target.
+    // Sunrise before sunset -> the night phase is long, so the ramp settles on the per-monitor
+    // target.
     FakeSchedule fake("17:00");
     Fixture fixture(
-        "ready", 1,
+        "ready",
+        1,
         [](BrightnessConfig& config, LocationConfig&) {
           config.enableScheduledBrightness = true;
           config.scheduledDayBrightness = 0.9F;
-          config.scheduledNightBrightness = 0.3F; // global night target - must not apply to DDC-TEST-1
+          config.scheduledNightBrightness =
+              0.3F; // global night target - must not apply to DDC-TEST-1
           config.monitorOverrides[0].scheduledNightBrightness = 0.05F; // per-monitor override
         },
         &fake
@@ -656,7 +686,8 @@ namespace {
   void checkFadeReanchorManualSetAndPhaseFlip() {
     FakeSchedule fake;
     Fixture fixture(
-        "ready", 1,
+        "ready",
+        1,
         [](BrightnessConfig& config, LocationConfig&) {
           config.enableScheduledBrightness = true;
           config.scheduledDayBrightness = 0.8F;
@@ -708,7 +739,8 @@ namespace {
   void checkReloadMidWindowKeepsSunriseRestore() {
     FakeSchedule fake;
     Fixture fixture(
-        "ready", 1,
+        "ready",
+        1,
         [](BrightnessConfig& config, LocationConfig&) {
           config.enableScheduledBrightness = true;
           config.scheduledDayBrightness = 0.8F;
@@ -720,7 +752,10 @@ namespace {
 
     const auto* display = fixture.service->findDisplay(kConnectors[0]);
     TEST_CHECK(display != nullptr);
-    fixture.service->setBrightness(display->id, 0.9F); // pre-schedule level, captured as baseline at window entry
+    fixture.service->setBrightness(
+        display->id,
+        0.9F
+    ); // pre-schedule level, captured as baseline at window entry
 
     fake.restart();
     fixture.location.customSchedule = true;
@@ -741,7 +776,8 @@ namespace {
     FakeSchedule fake;
     fake.frozen = fake.at(10s); // 10 s before sunset, inside the fade window
     Fixture fixture(
-        "ready", 1,
+        "ready",
+        1,
         [&fake](BrightnessConfig& config, LocationConfig& location) {
           config.enableScheduledBrightness = true;
           config.scheduledDayBrightness = 0.8F;
@@ -761,7 +797,9 @@ namespace {
     const int queries = fixture.ddc.count("getvcp-71");
     fixture.ddc.set("brightness-71", "90");
     fixture.service->onOutputsChanged();
-    TEST_CHECK(fixture.waitFor([&fixture, queries]() { return fixture.ddc.count("getvcp-71") > queries; }));
+    TEST_CHECK(fixture.waitFor([&fixture, queries]() {
+      return fixture.ddc.count("getvcp-71") > queries;
+    }));
     TEST_CHECK(fixture.waitFor([&fixture]() {
       return fixture.brightnessIs(0.7F) && fixture.ddc.count("setvcp-71") == 2;
     }));

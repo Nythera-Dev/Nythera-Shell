@@ -18,7 +18,8 @@ namespace {
   using nythera::theme::HookRunner;
   using nythera::theme::TemplateEngine;
 
-  const std::filesystem::path kRoot = std::filesystem::temp_directory_path() / "nythera_hook_async_test";
+  const std::filesystem::path kRoot =
+      std::filesystem::temp_directory_path() / "nythera_hook_async_test";
 
   void writeFile(const std::filesystem::path& path, const std::string& text) {
     std::ofstream out(path);
@@ -31,8 +32,11 @@ namespace {
   }
 
   // Runs a template config against a real HookRunner and reports how long processing took.
-  double
-  process(const std::string& configText, HookRunner& runner, std::shared_ptr<std::atomic<bool>> hookCancel = nullptr) {
+  double process(
+      const std::string& configText,
+      HookRunner& runner,
+      std::shared_ptr<std::atomic<bool>> hookCancel = nullptr
+  ) {
     const auto configPath = kRoot / "templates.toml";
     writeFile(configPath, configText);
 
@@ -71,7 +75,8 @@ namespace {
     std::filesystem::remove(marker);
 
     HookRunner runner(4);
-    const double elapsed = process(entry("slow", "sleep 1; touch " + marker.string(), /*async=*/true), runner);
+    const double elapsed =
+        process(entry("slow", "sleep 1; touch " + marker.string(), /*async=*/true), runner);
 
     TEST_CHECK(elapsed < 0.5);
     TEST_CHECK(!std::filesystem::exists(marker)); // still running
@@ -87,7 +92,8 @@ namespace {
     std::filesystem::remove(order);
 
     HookRunner runner(4);
-    const std::string config = entry("background", "sleep 0.4; printf background, >> " + order.string(), /*async=*/true)
+    const std::string config =
+        entry("background", "sleep 0.4; printf background, >> " + order.string(), /*async=*/true)
         + entry("inline", "printf inline, >> " + order.string(), /*async=*/false);
 
     const double elapsed = process(config, runner);

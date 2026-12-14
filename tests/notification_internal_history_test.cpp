@@ -8,10 +8,12 @@
 
 namespace {
 
-  const NotificationHistoryEntry* historyEntry(const NotificationManager& manager, std::uint32_t id) {
+  const NotificationHistoryEntry*
+  historyEntry(const NotificationManager& manager, std::uint32_t id) {
     const auto& history = manager.history();
-    const auto it =
-        std::ranges::find(history, id, [](const NotificationHistoryEntry& entry) { return entry.notification.id; });
+    const auto it = std::ranges::find(history, id, [](const NotificationHistoryEntry& entry) {
+      return entry.notification.id;
+    });
     return it == history.end() ? nullptr : &*it;
   }
 
@@ -27,17 +29,18 @@ namespace {
 int main() {
   NotificationManager manager;
 
-  const auto addInternal = [&manager](std::string summary, bool persist, Urgency urgency = Urgency::Normal) {
-    return manager.addOrReplace(
-        NotificationRequest{
-            .appName = "calendar-test",
-            .summary = std::move(summary),
-            .urgency = urgency,
-            .origin = NotificationOrigin::Internal,
-            .persistInHistory = persist,
-        }
-    );
-  };
+  const auto addInternal =
+      [&manager](std::string summary, bool persist, Urgency urgency = Urgency::Normal) {
+        return manager.addOrReplace(
+            NotificationRequest{
+                .appName = "calendar-test",
+                .summary = std::move(summary),
+                .urgency = urgency,
+                .origin = NotificationOrigin::Internal,
+                .persistInHistory = persist,
+            }
+        );
+      };
 
   // An internal notification stays toast-only by default, the pre-existing behavior.
   addInternal("transient-alert", false);
@@ -80,7 +83,9 @@ int main() {
     std::string externalKey;
     std::string internalKey;
     manager.setActionInvokeCallback(
-        [&externalKey](uint32_t, const std::string& key, const std::string&, const std::string&) { externalKey = key; }
+        [&externalKey](uint32_t, const std::string& key, const std::string&, const std::string&) {
+          externalKey = key;
+        }
     );
 
     const auto internalId = manager.addOrReplace(
@@ -90,7 +95,9 @@ int main() {
             .origin = NotificationOrigin::Internal,
             .persistInHistory = true,
             .actions = {"default", "Open"},
-            .actionHandler = [&internalKey](const std::string& key, const std::string&) { internalKey = key; },
+            .actionHandler = [&internalKey](const std::string& key, const std::string&) {
+              internalKey = key;
+            },
         }
     );
     TEST_CHECK(manager.invokeAction(internalId, "default", false));
@@ -99,7 +106,11 @@ int main() {
 
     // External notifications keep going to the D-Bus callback.
     const auto externalId = manager.addOrReplace(
-        NotificationRequest{.appName = "other-app", .summary = "external-clickable", .actions = {"default", "Open"}}
+        NotificationRequest{
+            .appName = "other-app",
+            .summary = "external-clickable",
+            .actions = {"default", "Open"}
+        }
     );
     TEST_CHECK(manager.invokeAction(externalId, "default", false));
     TEST_CHECK(externalKey == "default");
@@ -109,8 +120,9 @@ int main() {
 
   // Dismissal is the only way a timeout-0 reminder can close, so it must not take the history entry
   // with it; otherwise opting into history buys nothing for exactly the notifications that need it.
-  // Dismissal keeps history for every notification now (see notification_history_dismiss_test), so this
-  // guards the retention path specifically for an entry that is only in history because of the flag.
+  // Dismissal keeps history for every notification now (see notification_history_dismiss_test), so
+  // this guards the retention path specifically for an entry that is only in history because of the
+  // flag.
   {
     const auto stickyId = manager.addOrReplace(
         NotificationRequest{

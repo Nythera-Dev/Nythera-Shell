@@ -171,7 +171,8 @@ namespace {
       return {
           .success = false,
           .hardBlocked = false,
-          .detail = written < 0 ? std::string(std::strerror(writeErrno)) : "short write to /dev/rfkill"
+          .detail =
+              written < 0 ? std::string(std::strerror(writeErrno)) : "short write to /dev/rfkill"
       };
     }
     return {.success = true, .detail = {}};
@@ -187,9 +188,9 @@ namespace {
     return writeRfkillEvent(ev);
   }
 
-  // RFKILL_OP_CHANGE_ALL applies the soft block to every switch of the type, and to switches of that
-  // type that appear later. Radios commonly sit behind several switches (driver plus vendor platform
-  // module), and all of them must be unblocked for the radio to come up.
+  // RFKILL_OP_CHANGE_ALL applies the soft block to every switch of the type, and to switches of
+  // that type that appear later. Radios commonly sit behind several switches (driver plus vendor
+  // platform module), and all of them must be unblocked for the radio to come up.
   RfkillSwitchResult setRfkillSoftBlockedByType(std::uint8_t typeId, bool softBlocked) {
     rfkill_event ev{};
     ev.idx = 0;
@@ -212,14 +213,20 @@ RfkillSwitchResult setRfkillSoftBlocked(RfkillDeviceType type, bool softBlocked)
   // A hard block is reported, not obeyed: the kernel applies the soft-block change regardless and
   // re-queries hardware state while doing so, which is what clears a stale vendor platform block.
   const bool hardBlocked = std::ranges::any_of(entries, &RfkillEntry::hard);
-  if (std::ranges::all_of(entries, [softBlocked](const RfkillEntry& entry) { return entry.soft == softBlocked; })) {
+  if (std::ranges::all_of(entries, [softBlocked](const RfkillEntry& entry) {
+        return entry.soft == softBlocked;
+      })) {
     return {.success = true, .hardBlocked = hardBlocked, .detail = {}};
   }
 
   RfkillSwitchResult result = setRfkillSoftBlockedByType(*typeId, softBlocked);
   result.hardBlocked = hardBlocked;
   if (!result.success) {
-    kLog.warn("setRfkillSoftBlocked: type {} failed: {}", static_cast<unsigned>(type), result.detail);
+    kLog.warn(
+        "setRfkillSoftBlocked: type {} failed: {}",
+        static_cast<unsigned>(type),
+        result.detail
+    );
   }
   return result;
 }
@@ -242,7 +249,11 @@ RfkillSwitchResult setRfkillSoftBlockedForNetInterface(std::string_view ifname, 
       RfkillSwitchResult result = setRfkillSoftBlockedByIndex(entry.index, softBlocked);
       result.hardBlocked = entry.hard;
       if (!result.success) {
-        kLog.warn("setRfkillSoftBlockedForNetInterface: index {} failed: {}", entry.index, result.detail);
+        kLog.warn(
+            "setRfkillSoftBlockedForNetInterface: index {} failed: {}",
+            entry.index,
+            result.detail
+        );
       }
       return result;
     }
@@ -252,4 +263,6 @@ RfkillSwitchResult setRfkillSoftBlockedForNetInterface(std::string_view ifname, 
 }
 
 // A radio is blocked when any of its switches blocks it.
-bool isRfkillSoftBlocked(RfkillDeviceType type) { return std::ranges::any_of(findEntries(type), &RfkillEntry::soft); }
+bool isRfkillSoftBlocked(RfkillDeviceType type) {
+  return std::ranges::any_of(findEntries(type), &RfkillEntry::soft);
+}

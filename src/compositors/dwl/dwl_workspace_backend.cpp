@@ -31,7 +31,11 @@ namespace {
   }
 
   void outputTag(
-      void* data, zdwl_ipc_output_v2* output, std::uint32_t tag, std::uint32_t state, std::uint32_t clients,
+      void* data,
+      zdwl_ipc_output_v2* output,
+      std::uint32_t tag,
+      std::uint32_t state,
+      std::uint32_t clients,
       std::uint32_t focused
   ) {
     static_cast<DwlWorkspaceBackend*>(data)->onOutputTag(output, tag, state, clients, focused);
@@ -101,7 +105,9 @@ void DwlWorkspaceBackend::bindDwlIpcWorkspace(zdwl_ipc_manager_v2* manager) {
   }
 }
 
-void DwlWorkspaceBackend::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void DwlWorkspaceBackend::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void DwlWorkspaceBackend::activate(const std::string& id) {
   const auto* state = activeOutputState();
@@ -120,7 +126,9 @@ void DwlWorkspaceBackend::activateForOutput(wl_output* output, const std::string
   }
 
   const auto displayIndex = parseTagIndex(id);
-  if (!displayIndex.has_value() || *displayIndex >= it->second.tags.size() || it->second.handle == nullptr) {
+  if (!displayIndex.has_value()
+      || *displayIndex >= it->second.tags.size()
+      || it->second.handle == nullptr) {
     return;
   }
 
@@ -202,7 +210,9 @@ void DwlWorkspaceBackend::onTagCount(std::uint32_t amount) {
   }
 }
 
-void DwlWorkspaceBackend::onLayoutAnnounced(const char* name) { m_layouts.emplace_back(name != nullptr ? name : ""); }
+void DwlWorkspaceBackend::onLayoutAnnounced(const char* name) {
+  m_layouts.emplace_back(name != nullptr ? name : "");
+}
 
 void DwlWorkspaceBackend::onOutputActive(zdwl_ipc_output_v2* handle, std::uint32_t active) {
   const auto it = m_outputByHandle.find(handle);
@@ -241,7 +251,10 @@ void DwlWorkspaceBackend::onOutputAppId(zdwl_ipc_output_v2* handle, const char* 
 }
 
 void DwlWorkspaceBackend::onOutputTag(
-    zdwl_ipc_output_v2* handle, std::uint32_t tag, std::uint32_t stateValue, std::uint32_t clients,
+    zdwl_ipc_output_v2* handle,
+    std::uint32_t tag,
+    std::uint32_t stateValue,
+    std::uint32_t clients,
     std::uint32_t /*focused*/
 ) {
   const auto it = m_outputByHandle.find(handle);
@@ -340,7 +353,8 @@ const DwlWorkspaceBackend::OutputState* DwlWorkspaceBackend::preferredOutputStat
   return nullptr;
 }
 
-const DwlWorkspaceBackend::OutputState* DwlWorkspaceBackend::outputStateFor(wl_output* output) const {
+const DwlWorkspaceBackend::OutputState*
+DwlWorkspaceBackend::outputStateFor(wl_output* output) const {
   const auto it = m_outputs.find(output);
   return it != m_outputs.end() ? &it->second : nullptr;
 }
@@ -367,7 +381,9 @@ std::optional<std::size_t> DwlWorkspaceBackend::parseTagIndex(const std::string&
   return value - 1;
 }
 
-std::size_t DwlWorkspaceBackend::protocolIndexForDisplay(std::size_t displayIndex) const { return displayIndex; }
+std::size_t DwlWorkspaceBackend::protocolIndexForDisplay(std::size_t displayIndex) const {
+  return displayIndex;
+}
 
 Workspace DwlWorkspaceBackend::makeWorkspace(std::size_t index, const TagInfo& tag) {
   return Workspace{

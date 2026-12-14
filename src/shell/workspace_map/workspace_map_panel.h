@@ -24,7 +24,11 @@ struct InspectorWindowDetails;
 // A non-live geometry snapshot with exact-window focus and close controls.
 class WorkspaceMapPanel final : public Panel {
 public:
-  explicit WorkspaceMapPanel(CompositorPlatform& platform, ConfigService* config = nullptr, bool expanded = false);
+  explicit WorkspaceMapPanel(
+      CompositorPlatform& platform,
+      ConfigService* config = nullptr,
+      bool expanded = false
+  );
   void create() override;
   void onClose() override;
   void onOpen(std::string_view context) override;
@@ -33,9 +37,13 @@ public:
   [[nodiscard]] PanelPlacement panelPlacement() const noexcept override;
   void onResizeFinished(float width, float height) override;
   void setPreviewSuspended(bool suspended);
-  void setExpandCallback(std::function<void(const std::string&)> callback) { m_expand = std::move(callback); }
+  void setExpandCallback(std::function<void(const std::string&)> callback) {
+    m_expand = std::move(callback);
+  }
   void setWindowCallbacks(
-      std::function<void()> close, std::function<void()> refresh, std::function<void(std::uint32_t)> resize
+      std::function<void()> close,
+      std::function<void()> refresh,
+      std::function<void(std::uint32_t)> resize
   ) {
     m_closeWindow = std::move(close);
     m_refreshWindow = std::move(refresh);
@@ -48,7 +56,8 @@ private:
   void captureNextSnapshot();
   void toggleLivePreviews();
   bool storeSnapshot(const std::string& id, ScreencopyImage image);
-  [[nodiscard]] static std::chrono::milliseconds previewDelay(std::chrono::milliseconds elapsed, bool initialFill);
+  [[nodiscard]] static std::chrono::milliseconds
+  previewDelay(std::chrono::milliseconds elapsed, bool initialFill);
   static constexpr std::size_t kSnapshotBudget = 8U * 1024U * 1024U;
   void schedulePreview(std::chrono::milliseconds delay);
   [[nodiscard]] bool previewReady(std::chrono::steady_clock::time_point now) const;
@@ -70,7 +79,8 @@ private:
   bool m_preservePan = false;
   void syncHorizontalScroll(float offset);
   [[nodiscard]] std::pair<float, float> preferredOutputSize() const;
-  [[nodiscard]] static std::string outputStateKey(std::string_view output, std::string_view dimension);
+  [[nodiscard]] static std::string
+  outputStateKey(std::string_view output, std::string_view dimension);
   [[nodiscard]] static float monitorMapHeight(const LayoutRect& output, float scale);
   [[nodiscard]] static std::pair<float, float>
   initialPanelSize(float outputWidth, float outputHeight, float contentHeight);
@@ -104,10 +114,15 @@ private:
     Box* outputOutline = nullptr;
   };
   [[nodiscard]] bool snapshotVisible(const Tile& tile) const;
-  [[nodiscard]] static bool includesWindow(const InspectorWindowDetails& details, std::string_view output);
+  [[nodiscard]] static bool
+  includesWindow(const InspectorWindowDetails& details, std::string_view output);
   WorkspaceMap& ensureWorkspace(std::string_view id, std::string_view name = {});
   [[nodiscard]] static LayoutRect normalizeTiles(
-      std::vector<Tile>& tiles, const LayoutRect& outputBounds, float width, float height, float padding,
+      std::vector<Tile>& tiles,
+      const LayoutRect& outputBounds,
+      float width,
+      float height,
+      float padding,
       bool scrollCanvas = false
   );
   CompositorPlatform& m_platform;

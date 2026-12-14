@@ -74,7 +74,8 @@ namespace {
     }
 
     const std::string_view indexText = id.substr(0, separator);
-    const auto [ptr, ec] = std::from_chars(indexText.data(), indexText.data() + indexText.size(), index);
+    const auto [ptr, ec] =
+        std::from_chars(indexText.data(), indexText.data() + indexText.size(), index);
     if (ec != std::errc{} || ptr != indexText.data() + indexText.size()) {
       return false;
     }
@@ -101,7 +102,8 @@ namespace {
       if (!row.enabled || !session_action::isKnown(row.action)) {
         continue;
       }
-      if (row.action == "command" && (!row.command.has_value() || StringUtils::trim(*row.command).empty())) {
+      if (row.action == "command"
+          && (!row.command.has_value() || StringUtils::trim(*row.command).empty())) {
         continue;
       }
       if ((row.action == "lock" || row.action == "lock_and_suspend")
@@ -113,13 +115,16 @@ namespace {
       SessionActionEntry entry;
       entry.index = i;
       entry.config = row;
-      entry.title =
-          row.label.has_value() && !row.label->empty() ? *row.label : i18n::tr(session_action::labelKey(row.action));
-      entry.glyph =
-          row.glyph.has_value() && !row.glyph->empty() ? *row.glyph : session_action::defaultGlyph(row.action);
+      entry.title = row.label.has_value() && !row.label->empty()
+          ? *row.label
+          : i18n::tr(session_action::labelKey(row.action));
+      entry.glyph = row.glyph.has_value() && !row.glyph->empty()
+          ? *row.glyph
+          : session_action::defaultGlyph(row.action);
       entry.subtitle = actionSubtitle(row);
-      entry.searchable =
-          StringUtils::toLower(std::format("{} {} {}", entry.title, row.action, aliasesForAction(row.action)));
+      entry.searchable = StringUtils::toLower(
+          std::format("{} {} {}", entry.title, row.action, aliasesForAction(row.action))
+      );
       if (row.command.has_value()) {
         entry.searchable += ' ';
         entry.searchable += StringUtils::toLower(*row.command);
@@ -134,7 +139,9 @@ namespace {
 SessionProvider::SessionProvider(ConfigService* config, SessionActionRunner* actionRunner)
     : m_config(config), m_actionRunner(actionRunner) {}
 
-std::string SessionProvider::displayName() const { return i18n::tr("launcher.providers.session.title"); }
+std::string SessionProvider::displayName() const {
+  return i18n::tr("launcher.providers.session.title");
+}
 
 std::vector<LauncherResult> SessionProvider::query(std::string_view text) const {
   auto entries = collectActions(m_config);
@@ -174,7 +181,9 @@ std::vector<LauncherResult> SessionProvider::query(std::string_view text) const 
 
   const auto limit = std::min(scored.size(), kMaxResults);
   std::partial_sort(
-      scored.begin(), scored.begin() + static_cast<std::ptrdiff_t>(limit), scored.end(),
+      scored.begin(),
+      scored.begin() + static_cast<std::ptrdiff_t>(limit),
+      scored.end(),
       [](const auto& a, const auto& b) { return a.first > b.first; }
   );
 

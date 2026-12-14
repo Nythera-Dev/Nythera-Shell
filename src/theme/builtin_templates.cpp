@@ -108,7 +108,8 @@ namespace nythera::theme {
     });
     out.erase(
         std::ranges::unique(
-            out, [](const AvailableTemplate& a, const AvailableTemplate& b) { return a.id == b.id; }
+            out,
+            [](const AvailableTemplate& a, const AvailableTemplate& b) { return a.id == b.id; }
         ).begin(),
         out.end()
     );

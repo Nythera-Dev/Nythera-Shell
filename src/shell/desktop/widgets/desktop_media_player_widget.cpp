@@ -36,7 +36,8 @@ namespace {
 
   int quantizeDecodeSize(float size, int minimum, int maximum) {
     constexpr int kStep = 64;
-    const int rounded = static_cast<int>(std::ceil(std::max(1.0F, size) / static_cast<float>(kStep))) * kStep;
+    const int rounded =
+        static_cast<int>(std::ceil(std::max(1.0F, size) / static_cast<float>(kStep))) * kStep;
     return std::clamp(rounded, minimum, maximum);
   }
 
@@ -50,10 +51,18 @@ namespace {
 } // namespace
 
 DesktopMediaPlayerWidget::DesktopMediaPlayerWidget(
-    MprisService* mpris, HttpClient* httpClient, PipeWireSpectrum* spectrum, Options options
+    MprisService* mpris,
+    HttpClient* httpClient,
+    PipeWireSpectrum* spectrum,
+    Options options
 )
-    : m_mpris(mpris), m_httpClient(httpClient), m_spectrum(spectrum), m_vertical(options.vertical),
-      m_color(options.color), m_shadow(options.shadow), m_hideWhenNoMedia(options.hideWhenNoMedia),
+    : m_mpris(mpris),
+      m_httpClient(httpClient),
+      m_spectrum(spectrum),
+      m_vertical(options.vertical),
+      m_color(options.color),
+      m_shadow(options.shadow),
+      m_hideWhenNoMedia(options.hideWhenNoMedia),
       m_albumArtBackground(options.albumArtBackground),
       m_albumArtBlur(std::clamp(options.albumArtBlur, 0, kMaxBackgroundBlurRadius)),
       m_audioVisualizerEnabled(options.audioVisualizer) {}
@@ -196,8 +205,10 @@ void DesktopMediaPlayerWidget::layout(Renderer& renderer) {
 }
 
 bool DesktopMediaPlayerWidget::applySetting(
-    const std::string& key, const WidgetSettingValue& value,
-    const std::unordered_map<std::string, WidgetSettingValue>& allSettings, Renderer& renderer
+    const std::string& key,
+    const WidgetSettingValue& value,
+    const std::unordered_map<std::string, WidgetSettingValue>& allSettings,
+    Renderer& renderer
 ) {
   if (key == "color") {
     if (const auto* v = std::get_if<std::string>(&value)) {
@@ -269,7 +280,8 @@ bool DesktopMediaPlayerWidget::applySetting(
   return DesktopWidget::applySetting(key, value, allSettings, renderer);
 }
 
-void DesktopMediaPlayerWidget::onFontFamilyChanged(const std::string& family, Renderer& /*renderer*/) {
+void DesktopMediaPlayerWidget::
+    onFontFamilyChanged(const std::string& family, Renderer& /*renderer*/) {
   if (m_title != nullptr) {
     m_title->setFontFamily(family);
   }
@@ -294,7 +306,11 @@ void DesktopMediaPlayerWidget::setEditorPreview(bool enabled) noexcept {
 }
 
 void DesktopMediaPlayerWidget::doLayout(Renderer& renderer) {
-  if (root() == nullptr || m_artwork == nullptr || m_title == nullptr || m_artist == nullptr || m_controls == nullptr) {
+  if (root() == nullptr
+      || m_artwork == nullptr
+      || m_title == nullptr
+      || m_artist == nullptr
+      || m_controls == nullptr) {
     return;
   }
 
@@ -347,7 +363,10 @@ void DesktopMediaPlayerWidget::layoutDecorations() {
   m_audioVisualizer->setPosition(root()->x() + m_visualizerX, root()->y() + m_visualizerY);
   m_audioVisualizer->setSize(std::max(1.0F, m_visualizerWidth), std::max(1.0F, m_visualizerHeight));
   m_audioVisualizer->setVisible(
-      m_audioVisualizerEnabled && m_spectrum != nullptr && m_visualizerWidth > 1.0F && m_visualizerHeight > 1.0F
+      m_audioVisualizerEnabled
+      && m_spectrum != nullptr
+      && m_visualizerWidth > 1.0F
+      && m_visualizerHeight > 1.0F
   );
 }
 
@@ -356,10 +375,15 @@ void DesktopMediaPlayerWidget::refreshArtworkTextures(Renderer& renderer) {
     return;
   }
 
-  const int foregroundTarget =
-      quantizeDecodeSize(std::max(m_artwork->width(), m_artwork->height()), 64, kMaxArtworkDecodeSize);
+  const int foregroundTarget = quantizeDecodeSize(
+      std::max(m_artwork->width(), m_artwork->height()),
+      64,
+      kMaxArtworkDecodeSize
+  );
   m_artwork->setSourceFile(
-      renderer, m_artPath, {.targetSize = foregroundTarget, .mipmap = true, .centerSquareCrop = true}
+      renderer,
+      m_artPath,
+      {.targetSize = foregroundTarget, .mipmap = true, .centerSquareCrop = true}
   );
 
   Node* card = presentationRoot();
@@ -369,11 +393,17 @@ void DesktopMediaPlayerWidget::refreshArtworkTextures(Renderer& renderer) {
 
   const float cardWidth = card->width();
   const float cardHeight = card->height();
-  const int backgroundTarget =
-      quantizeDecodeSize(std::max(cardWidth, cardHeight), kMinBackgroundArtDecodeSize, kMaxBackgroundArtDecodeSize);
+  const int backgroundTarget = quantizeDecodeSize(
+      std::max(cardWidth, cardHeight),
+      kMinBackgroundArtDecodeSize,
+      kMaxBackgroundArtDecodeSize
+  );
   m_backgroundArtwork->setSourceFile(
-      renderer, m_artPath,
-      {.targetSize = backgroundTarget, .mipmap = true, .blurRadius = static_cast<float>(m_albumArtBlur)}
+      renderer,
+      m_artPath,
+      {.targetSize = backgroundTarget,
+       .mipmap = true,
+       .blurRadius = static_cast<float>(m_albumArtBlur)}
   );
 }
 
@@ -400,11 +430,13 @@ void DesktopMediaPlayerWidget::layoutVertical(Renderer& renderer, float scale) {
   layoutButtons(renderer, scale, true);
 
   const float controlsY =
-      (m_artist->visible() ? m_artist->y() + m_artist->height() : m_title->y() + m_title->height()) + spacing;
+      (m_artist->visible() ? m_artist->y() + m_artist->height() : m_title->y() + m_title->height())
+      + spacing;
   m_visualizerX = 0.0F;
   m_visualizerY = controlsY;
   m_visualizerWidth = artW;
-  m_visualizerHeight = m_audioVisualizerEnabled && m_spectrum != nullptr ? kVisualizerHeight * scale : 0.0F;
+  m_visualizerHeight =
+      m_audioVisualizerEnabled && m_spectrum != nullptr ? kVisualizerHeight * scale : 0.0F;
   const float visualizerSpacing = m_visualizerHeight > 0.0F ? spacing : 0.0F;
   const float placedControlsY = controlsY + m_visualizerHeight + visualizerSpacing;
   const float controlsX = std::round((artW - m_controls->width()) * 0.5F);
@@ -471,8 +503,11 @@ void DesktopMediaPlayerWidget::layoutBoxed(Renderer& renderer, float width, floa
 
   const float naturalWidth = std::max(1.0F, root()->width());
   const float naturalHeight = std::max(1.0F, root()->height());
-  const float fittedScale =
-      std::clamp(m_baseScale * std::min(width / naturalWidth, height / naturalHeight), 0.05F, 20.0F);
+  const float fittedScale = std::clamp(
+      m_baseScale * std::min(width / naturalWidth, height / naturalHeight),
+      0.05F,
+      20.0F
+  );
   m_contentScale = fittedScale;
   if (vertical) {
     layoutVertical(renderer, fittedScale);
@@ -626,7 +661,8 @@ void DesktopMediaPlayerWidget::sync(Renderer& renderer) {
   const bool statusChanged = playbackStatus != m_lastPlaybackStatus;
   const bool canGoPreviousChanged = canGoPrevious != m_lastCanGoPrevious;
   const bool canGoNextChanged = canGoNext != m_lastCanGoNext;
-  // A remote art URL without a local path yet keeps syncing until its download lands in the artwork cache.
+  // A remote art URL without a local path yet keeps syncing until its download lands in the artwork
+  // cache.
   const bool artworkPending = m_artPath.empty() && !artUrl.empty();
   if (!titleChanged
       && !artistChanged
@@ -648,7 +684,11 @@ void DesktopMediaPlayerWidget::sync(Renderer& renderer) {
   bool artPathChanged = false;
   if (artChanged) {
     const std::string artPath = resolveArtworkSource(
-        m_httpClient, m_pendingArtDownloads, m_lastArtUrl, [this] { requestUpdate(); }, m_aliveGuard
+        m_httpClient,
+        m_pendingArtDownloads,
+        m_lastArtUrl,
+        [this] { requestUpdate(); },
+        m_aliveGuard
     );
     artPathChanged = artPath != m_artPath;
     m_artPath = artPath;
@@ -660,7 +700,9 @@ void DesktopMediaPlayerWidget::sync(Renderer& renderer) {
     }
   }
 
-  m_title->setText(m_lastTitle.empty() ? i18n::tr("desktop-widgets.media.nothing-playing") : m_lastTitle);
+  m_title->setText(
+      m_lastTitle.empty() ? i18n::tr("desktop-widgets.media.nothing-playing") : m_lastTitle
+  );
   m_artist->setText(m_lastArtist);
   m_artist->setVisible(!m_lastArtist.empty());
 

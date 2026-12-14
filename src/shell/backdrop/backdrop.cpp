@@ -22,7 +22,9 @@ namespace {
 Backdrop::Backdrop() = default;
 Backdrop::~Backdrop() = default;
 
-bool Backdrop::isSupportedForCurrentCompositor() const { return m_wayland != nullptr && compositors::isNiri(); }
+bool Backdrop::isSupportedForCurrentCompositor() const {
+  return m_wayland != nullptr && compositors::isNiri();
+}
 
 bool Backdrop::shouldHaveInstances() const {
   if (m_config == nullptr || !m_config->config().backdrop.enabled) {
@@ -39,7 +41,10 @@ void Backdrop::destroyInstances() {
 }
 
 bool Backdrop::initialize(
-    WaylandConnection& wayland, ConfigService* config, SharedTextureCache* textureCache, GlSharedContext* sharedGl
+    WaylandConnection& wayland,
+    ConfigService* config,
+    SharedTextureCache* textureCache,
+    GlSharedContext* sharedGl
 ) {
   m_wayland = &wayland;
   m_config = config;
@@ -132,7 +137,8 @@ void Backdrop::onStateChange() {
 
   for (auto& inst : m_instances) {
     auto newPath = m_config->getWallpaperPath(inst->connectorName);
-    const std::string& targetPath = inst->pendingLease.empty() ? inst->currentPath : inst->pendingPath;
+    const std::string& targetPath =
+        inst->pendingLease.empty() ? inst->currentPath : inst->pendingPath;
     if (newPath.empty() || newPath == targetPath) {
       continue;
     }
@@ -221,8 +227,9 @@ void Backdrop::syncInstances() {
       continue;
     }
 
-    bool exists =
-        std::ranges::any_of(m_instances, [&output](const auto& inst) { return inst->outputName == output.name; });
+    bool exists = std::ranges::any_of(m_instances, [&output](const auto& inst) {
+      return inst->outputName == output.name;
+    });
     if (!exists) {
       createInstance(output);
     }
@@ -231,7 +238,12 @@ void Backdrop::syncInstances() {
 
 void Backdrop::createInstance(const WaylandOutput& output) {
   auto wallpaperPath = m_config->getWallpaperPath(output.connectorName);
-  kLog.info("creating on {} ({}), path={}", output.connectorName, output.description, wallpaperPath);
+  kLog.info(
+      "creating on {} ({}), path={}",
+      output.connectorName,
+      output.description,
+      wallpaperPath
+  );
 
   auto inst = std::make_unique<BackdropInstance>();
   inst->outputName = output.name;
@@ -242,7 +254,10 @@ void Backdrop::createInstance(const WaylandOutput& output) {
   auto surfaceConfig = LayerSurfaceConfig{
       .nameSpace = "nythera-backdrop",
       .layer = LayerShellLayer::Background,
-      .anchor = LayerShellAnchor::Top | LayerShellAnchor::Bottom | LayerShellAnchor::Left | LayerShellAnchor::Right,
+      .anchor = LayerShellAnchor::Top
+          | LayerShellAnchor::Bottom
+          | LayerShellAnchor::Left
+          | LayerShellAnchor::Right,
       .width = 0,
       .height = 0,
       .exclusiveZone = -1,
@@ -255,7 +270,8 @@ void Backdrop::createInstance(const WaylandOutput& output) {
   updateRendererState(*inst);
 
   auto* instPtr = inst.get();
-  inst->surface->setConfigureCallback([this, instPtr](std::uint32_t /*width*/, std::uint32_t /*height*/) {
+  inst->surface->setConfigureCallback([this,
+                                       instPtr](std::uint32_t /*width*/, std::uint32_t /*height*/) {
     refreshCoverage(*instPtr);
     if (!instPtr->currentLease.empty()
         || !instPtr->pendingLease.empty()
@@ -289,7 +305,8 @@ void Backdrop::loadWallpaper(BackdropInstance& inst, const std::string& path) {
   if (inst.surface != nullptr && inst.surface->wallpaperRenderer() != nullptr) {
     backend = inst.surface->wallpaperRenderer()->backend();
   }
-  // Without a shared context and before the surface has a backend the lease is empty; the configure callback retries.
+  // Without a shared context and before the surface has a backend the lease is empty; the configure
+  // callback retries.
   const SharedTextureRequest request{.path = path, .coverage = textureCoverage(inst)};
   auto lease = m_textureCache->acquire(request, backend, [this, instPtr = &inst] {
     promotePendingTexture(*instPtr);
@@ -315,7 +332,11 @@ TextureCoverage Backdrop::textureCoverage(const BackdropInstance& inst) const {
   if (m_wayland == nullptr || m_config == nullptr) {
     return {};
   }
-  return wallpaperTextureCoverage(m_wayland->outputs(), inst.outputName, m_config->config().wallpaper.fillMode);
+  return wallpaperTextureCoverage(
+      m_wayland->outputs(),
+      inst.outputName,
+      m_config->config().wallpaper.fillMode
+  );
 }
 
 void Backdrop::refreshCoverage(BackdropInstance& inst) {
@@ -362,7 +383,9 @@ void Backdrop::updateRendererState(BackdropInstance& inst) {
   const TextureHandle texture = inst.currentLease.texture();
   if (texture.valid()) {
     inst.surface->setWallpaperState(
-        texture.id, static_cast<float>(texture.width), static_cast<float>(texture.height),
+        texture.id,
+        static_cast<float>(texture.width),
+        static_cast<float>(texture.height),
         m_config->config().wallpaper.fillMode
     );
   } else {

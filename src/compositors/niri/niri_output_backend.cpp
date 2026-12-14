@@ -73,7 +73,8 @@ void NiriOutputBackend::handleEvent(std::string_view key, const nlohmann::json& 
         continue;
       }
       const auto focusedIt = workspace.find("is_focused");
-      const bool focused = focusedIt != workspace.end() && focusedIt->is_boolean() && focusedIt->get<bool>();
+      const bool focused =
+          focusedIt != workspace.end() && focusedIt->is_boolean() && focusedIt->get<bool>();
       if (focused) {
         m_focusedOutput = *output;
       }

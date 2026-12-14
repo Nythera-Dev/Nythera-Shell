@@ -6,11 +6,15 @@ namespace {
 
   constexpr float kComparisonTolerance = 0.5F;
 
-  bool closeEnough(float lhs, float rhs) noexcept { return std::abs(lhs - rhs) < kComparisonTolerance; }
+  bool closeEnough(float lhs, float rhs) noexcept {
+    return std::abs(lhs - rhs) < kComparisonTolerance;
+  }
 
 } // namespace
 
-bool WindowSwitcherStyleLayout::sameGeometryAs(const WindowSwitcherStyleLayout& other) const noexcept {
+bool WindowSwitcherStyleLayout::sameGeometryAs(
+    const WindowSwitcherStyleLayout& other
+) const noexcept {
   if (visibleCards != other.visibleCards
       || boxed != other.boxed
       || grid != other.grid

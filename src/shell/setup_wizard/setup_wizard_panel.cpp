@@ -50,8 +50,12 @@ namespace {
       {"theme.scheme.muted", "muted"},
   };
 
-  std::unique_ptr<Label>
-  makeLabel(std::string_view text, float fontSize, const ColorSpec& color, FontWeight fontWeight = FontWeight::Normal) {
+  std::unique_ptr<Label> makeLabel(
+      std::string_view text,
+      float fontSize,
+      const ColorSpec& color,
+      FontWeight fontWeight = FontWeight::Normal
+  ) {
     return ui::label({
         .text = std::string(text),
         .fontSize = fontSize,
@@ -100,7 +104,9 @@ namespace {
 
   std::unique_ptr<Flex> makeCard(float scale, float fillOpacity) {
     return ui::column(
-        {.align = FlexAlign::Stretch, .gap = Style::spaceMd * scale, .configure = [scale, fillOpacity](Flex& card) {
+        {.align = FlexAlign::Stretch,
+         .gap = Style::spaceMd * scale,
+         .configure = [scale, fillOpacity](Flex& card) {
            card.setPadding(Style::spaceMd * scale, Style::spaceLg * scale);
            card.setCardStyle(scale, fillOpacity);
          }}
@@ -125,7 +131,9 @@ namespace {
 
 } // namespace
 
-bool SetupWizardPanel::isFirstRun(const ConfigService& config) { return config.shouldRunSetupWizard(); }
+bool SetupWizardPanel::isFirstRun(const ConfigService& config) {
+  return config.shouldRunSetupWizard();
+}
 
 void SetupWizardPanel::create() {
   const float scale = contentScale();
@@ -172,10 +180,15 @@ void SetupWizardPanel::create() {
     auto copy = makeTextColumn();
     copy->setGap(Style::spaceXs * scale);
     copy->addChild(makeLabel(
-        i18n::tr("setup-wizard.title"), 18.0F * scale, colorSpecFromRole(ColorRole::OnSurface), FontWeight::Bold
+        i18n::tr("setup-wizard.title"),
+        18.0F * scale,
+        colorSpecFromRole(ColorRole::OnSurface),
+        FontWeight::Bold
     ));
     copy->addChild(makeLabel(
-        i18n::tr("setup-wizard.subtitle"), Style::fontSizeBody * scale, colorSpecFromRole(ColorRole::OnSurfaceVariant)
+        i18n::tr("setup-wizard.subtitle"),
+        Style::fontSizeBody * scale,
+        colorSpecFromRole(ColorRole::OnSurfaceVariant)
     ));
     header->addChild(std::move(copy));
     content->addChild(std::move(header));
@@ -191,11 +204,14 @@ void SetupWizardPanel::create() {
     {
       auto col = makeTextColumn();
       col->addChild(makeLabel(
-          i18n::tr("settings.schema.shell.telemetry.label"), Style::fontSizeBody * scale,
-          colorSpecFromRole(ColorRole::OnSurface), FontWeight::Bold
+          i18n::tr("settings.schema.shell.telemetry.label"),
+          Style::fontSizeBody * scale,
+          colorSpecFromRole(ColorRole::OnSurface),
+          FontWeight::Bold
       ));
       auto description = makeLabel(
-          i18n::tr("settings.schema.shell.telemetry.description"), Style::fontSizeCaption * scale,
+          i18n::tr("settings.schema.shell.telemetry.description"),
+          Style::fontSizeCaption * scale,
           colorSpecFromRole(ColorRole::OnSurfaceVariant)
       );
       description->setMaxLines(8);
@@ -223,13 +239,16 @@ void SetupWizardPanel::create() {
     {
       auto col = makeTextColumn();
       col->addChild(makeLabel(
-          i18n::tr("setup-wizard.wallpaper"), Style::fontSizeBody * scale, colorSpecFromRole(ColorRole::OnSurface),
+          i18n::tr("setup-wizard.wallpaper"),
+          Style::fontSizeBody * scale,
+          colorSpecFromRole(ColorRole::OnSurface),
           FontWeight::Bold
       ));
       const std::string currentPath = m_config->getDefaultWallpaperPath();
       auto pathLabel = makeLabel(
           currentPath.empty() ? i18n::tr("setup-wizard.no-wallpaper-selected") : currentPath,
-          Style::fontSizeCaption * scale, colorSpecFromRole(ColorRole::OnSurfaceVariant)
+          Style::fontSizeCaption * scale,
+          colorSpecFromRole(ColorRole::OnSurfaceVariant)
       );
       pathLabel->setMaxWidth(330.0F * scale);
       pathLabel->setMaxLines(1);
@@ -260,25 +279,30 @@ void SetupWizardPanel::create() {
                 std::filesystem::path startDir;
                 if (!m_wallpaperDir.empty()) {
                   startDir = m_wallpaperDir;
-                } else if (const char* home = std::getenv("HOME"); home != nullptr && home[0] != '\0') {
+                } else if (
+                    const char* home = std::getenv("HOME"); home != nullptr && home[0] != '\0'
+                ) {
                   startDir = std::filesystem::path(home) / "Pictures";
                 }
                 options.startDirectory = std::move(startDir);
-                (void)FileDialog::open(std::move(options), [this](std::optional<std::filesystem::path> result) {
-                  if (!result.has_value()) {
-                    return;
-                  }
-                  const std::string fullPath = result->string();
-                  const std::string parentDir = result->parent_path().string();
-                  m_wallpaperDir = parentDir;
-                  if (m_wallpaperLabel != nullptr) {
-                    m_wallpaperLabel->setText(fullPath);
-                    m_wallpaperLabel->setColor(colorSpecFromRole(ColorRole::Primary));
-                    m_wallpaperLabel->setMaxLines(1);
-                  }
-                  m_config->setOverride({"wallpaper", "directory"}, parentDir);
-                  m_config->setWallpaperPath(std::nullopt, fullPath);
-                });
+                (void)FileDialog::open(
+                    std::move(options),
+                    [this](std::optional<std::filesystem::path> result) {
+                      if (!result.has_value()) {
+                        return;
+                      }
+                      const std::string fullPath = result->string();
+                      const std::string parentDir = result->parent_path().string();
+                      m_wallpaperDir = parentDir;
+                      if (m_wallpaperLabel != nullptr) {
+                        m_wallpaperLabel->setText(fullPath);
+                        m_wallpaperLabel->setColor(colorSpecFromRole(ColorRole::Primary));
+                        m_wallpaperLabel->setMaxLines(1);
+                      }
+                      m_config->setOverride({"wallpaper", "directory"}, parentDir);
+                      m_config->setWallpaperPath(std::nullopt, fullPath);
+                    }
+                );
               },
           })
       );
@@ -295,7 +319,9 @@ void SetupWizardPanel::create() {
     {
       auto row = makeRow(scale);
       auto label = makeLabel(
-          i18n::tr("setup-wizard.mode"), Style::fontSizeBody * scale, colorSpecFromRole(ColorRole::OnSurface)
+          i18n::tr("setup-wizard.mode"),
+          Style::fontSizeBody * scale,
+          colorSpecFromRole(ColorRole::OnSurface)
       );
       label->setFlexGrow(1.0F);
       row->addChild(std::move(label));
@@ -311,7 +337,8 @@ void SetupWizardPanel::create() {
               .out = &m_modeSelect,
               .options =
                   std::vector<std::string>{
-                      i18n::tr("settings.options.theme.mode.dark"), i18n::tr("settings.options.theme.mode.light"),
+                      i18n::tr("settings.options.theme.mode.dark"),
+                      i18n::tr("settings.options.theme.mode.light"),
                       i18n::tr("common.states.auto")
                   },
               .selectedIndex = modeIdx,
@@ -335,7 +362,8 @@ void SetupWizardPanel::create() {
     {
       auto row = makeRow(scale);
       auto label = makeLabel(
-          i18n::tr("settings.schema.appearance.palette-source.label"), Style::fontSizeBody * scale,
+          i18n::tr("settings.schema.appearance.palette-source.label"),
+          Style::fontSizeBody * scale,
           colorSpecFromRole(ColorRole::OnSurface)
       );
       label->setFlexGrow(1.0F);
@@ -345,10 +373,11 @@ void SetupWizardPanel::create() {
       // and write no override until the user actually changes a control. The
       // wizard only offers builtin/wallpaper, so community/custom sources are
       // displayed as builtin but left untouched in config unless changed.
-      m_paletteSource =
-          cfg.theme.source == PaletteSource::Wallpaper ? PaletteSource::Wallpaper : PaletteSource::Builtin;
+      m_paletteSource = cfg.theme.source == PaletteSource::Wallpaper ? PaletteSource::Wallpaper
+                                                                     : PaletteSource::Builtin;
       m_builtinPalette = cfg.theme.builtinPalette;
-      const std::string_view currentSource = m_paletteSource == PaletteSource::Wallpaper ? "wallpaper" : "builtin";
+      const std::string_view currentSource =
+          m_paletteSource == PaletteSource::Wallpaper ? "wallpaper" : "builtin";
       row->addChild(
           ui::select({
               .out = &m_themeSourceSelect,
@@ -363,7 +392,8 @@ void SetupWizardPanel::create() {
                       return;
                     }
                     const std::string source(kSetupPaletteSources[index].value);
-                    m_paletteSource = source == "wallpaper" ? PaletteSource::Wallpaper : PaletteSource::Builtin;
+                    m_paletteSource =
+                        source == "wallpaper" ? PaletteSource::Wallpaper : PaletteSource::Builtin;
                     m_config->setOverride({"theme", "source"}, source);
                     configureThemeOptionSelect();
                   },
@@ -376,7 +406,8 @@ void SetupWizardPanel::create() {
     // Theme option row
     {
       auto row = makeRow(scale);
-      auto label = makeLabel("", Style::fontSizeBody * scale, colorSpecFromRole(ColorRole::OnSurface));
+      auto label =
+          makeLabel("", Style::fontSizeBody * scale, colorSpecFromRole(ColorRole::OnSurface));
       label->setFlexGrow(1.0F);
       m_themeOptionLabel = label.get();
       row->addChild(std::move(label));
@@ -407,7 +438,8 @@ void SetupWizardPanel::create() {
     });
 
     footer->addChild(makeLabel(
-        i18n::tr("setup-wizard.footer-note"), Style::fontSizeCaption * scale,
+        i18n::tr("setup-wizard.footer-note"),
+        Style::fontSizeCaption * scale,
         colorSpecFromRole(ColorRole::OnSurfaceVariant)
     ));
 
@@ -436,7 +468,8 @@ void SetupWizardPanel::create() {
 void SetupWizardPanel::doLayout(Renderer& renderer, float width, float height) {
   if (m_logo != nullptr && m_logo->loadState() == ImageLoadState::Empty) {
     m_logo->setSourceFile(
-        renderer, paths::sharedAssetPath("nythera-logo.svg").string(),
+        renderer,
+        paths::sharedAssetPath("nythera-logo.svg").string(),
         {.targetSize = 48 * static_cast<int>(contentScale())}
     );
   }
@@ -459,14 +492,21 @@ void SetupWizardPanel::configureThemeOptionSelect() {
   if (m_paletteSource == PaletteSource::Wallpaper) {
     m_themeOptionLabel->setText(i18n::tr("setup-wizard.wallpaper-scheme"));
     m_themeOptionSelect->setOptions(labelsFromOptions(kWallpaperSchemes));
-    m_themeOptionSelect->setSelectedIndex(selectedOptionIndex(kWallpaperSchemes, cfg.theme.wallpaperScheme));
-    m_themeOptionSelect->setOnSelectionChanged([this](std::size_t index, std::string_view /*label*/) {
-      if (m_configuringThemeOptionSelect || index >= std::size(kWallpaperSchemes)) {
-        return;
-      }
-      m_config->setOverride({"theme", "source"}, std::string("wallpaper"));
-      m_config->setOverride({"theme", "wallpaper_scheme"}, std::string(kWallpaperSchemes[index].value));
-    });
+    m_themeOptionSelect->setSelectedIndex(
+        selectedOptionIndex(kWallpaperSchemes, cfg.theme.wallpaperScheme)
+    );
+    m_themeOptionSelect->setOnSelectionChanged(
+        [this](std::size_t index, std::string_view /*label*/) {
+          if (m_configuringThemeOptionSelect || index >= std::size(kWallpaperSchemes)) {
+            return;
+          }
+          m_config->setOverride({"theme", "source"}, std::string("wallpaper"));
+          m_config->setOverride(
+              {"theme", "wallpaper_scheme"},
+              std::string(kWallpaperSchemes[index].value)
+          );
+        }
+    );
   } else {
     m_themeOptionLabel->setText(i18n::tr("setup-wizard.builtin-palette"));
     if (m_builtinPalette.empty()) {
@@ -474,14 +514,16 @@ void SetupWizardPanel::configureThemeOptionSelect() {
     }
     m_themeOptionSelect->setOptions(builtinPaletteNames());
     m_themeOptionSelect->setSelectedIndex(selectedBuiltinPaletteIndex(m_builtinPalette));
-    m_themeOptionSelect->setOnSelectionChanged([this](std::size_t /*index*/, std::string_view name) {
-      if (m_configuringThemeOptionSelect) {
-        return;
-      }
-      m_builtinPalette = std::string(name);
-      m_config->setOverride({"theme", "source"}, std::string("builtin"));
-      m_config->setOverride({"theme", "builtin"}, std::string(name));
-    });
+    m_themeOptionSelect->setOnSelectionChanged(
+        [this](std::size_t /*index*/, std::string_view name) {
+          if (m_configuringThemeOptionSelect) {
+            return;
+          }
+          m_builtinPalette = std::string(name);
+          m_config->setOverride({"theme", "source"}, std::string("builtin"));
+          m_config->setOverride({"theme", "builtin"}, std::string(name));
+        }
+    );
   }
 
   m_configuringThemeOptionSelect = false;

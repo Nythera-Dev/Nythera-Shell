@@ -15,10 +15,12 @@ namespace calendar {
 
     using namespace std::chrono;
 
-    std::int64_t toUnix(system_clock::time_point tp) { return duration_cast<seconds>(tp.time_since_epoch()).count(); }
+    std::int64_t toUnix(system_clock::time_point tp) {
+      return duration_cast<seconds>(tp.time_since_epoch()).count();
+    }
 
-    // Local midnight of the day containing `tp`. Falls back to a UTC-anchored day when the time zone
-    // database is unavailable, matching how ical_parser degrades.
+    // Local midnight of the day containing `tp`. Falls back to a UTC-anchored day when the time
+    // zone database is unavailable, matching how ical_parser degrades.
     std::optional<local_days> localDayOf(system_clock::time_point tp) {
       try {
         return floor<days>(current_zone()->to_local(tp));
@@ -30,7 +32,9 @@ namespace calendar {
     std::optional<system_clock::time_point> toSystemLenient(local_seconds lt) {
       try {
         // choose::earliest keeps a spring-forward gap time (and a fall-back overlap) from throwing.
-        return time_point_cast<system_clock::duration>(current_zone()->to_sys(lt, choose::earliest));
+        return time_point_cast<system_clock::duration>(
+            current_zone()->to_sys(lt, choose::earliest)
+        );
       } catch (const std::exception&) {
         return std::nullopt;
       }
@@ -88,7 +92,8 @@ namespace calendar {
     return system_clock::time_point{seconds{value}};
   }
 
-  std::optional<system_clock::time_point> digestInstantFor(system_clock::time_point now, std::string_view hhmm) {
+  std::optional<system_clock::time_point>
+  digestInstantFor(system_clock::time_point now, std::string_view hhmm) {
     const auto day = localDayOf(now);
     if (!day.has_value()) {
       return std::nullopt;
@@ -111,9 +116,9 @@ namespace calendar {
     if (!today.has_value() || !startDay.has_value()) {
       return false;
     }
-    // All-day bounds are local midnights and DTEND is exclusive, so the last covered date is the one
-    // before the end date. Stepping back by calendar days (not 24 elapsed hours) stays correct across
-    // DST transitions.
+    // All-day bounds are local midnights and DTEND is exclusive, so the last covered date is the
+    // one before the end date. Stepping back by calendar days (not 24 elapsed hours) stays correct
+    // across DST transitions.
     auto last = *startDay;
     if (event.end > event.start) {
       if (const auto endDay = localDayOf(event.end); endDay.has_value()) {
@@ -140,15 +145,18 @@ namespace calendar {
     if (shown > kCountdownWindow.count()) {
       return start - kCountdownWindow; // nothing to say until the event enters the counting window
     }
-    // Rounding up means the label reads `shown` while more than shown - 1 minutes remain, so it drops
-    // the moment exactly that many are left. For the last step that instant is the event start itself.
-    // poll() never wakes early, so landing on the boundary always observes a lower value.
+    // Rounding up means the label reads `shown` while more than shown - 1 minutes remain, so it
+    // drops the moment exactly that many are left. For the last step that instant is the event
+    // start itself. poll() never wakes early, so landing on the boundary always observes a lower
+    // value.
     return start - seconds{(shown - 1) * 60};
   }
 
   ReminderPlan planReminders(
-      const CalendarSnapshot& snapshot, const CalendarConfig::Reminders& config,
-      const std::unordered_set<std::string>& fired, const std::optional<std::string>& lastDigestDate,
+      const CalendarSnapshot& snapshot,
+      const CalendarConfig::Reminders& config,
+      const std::unordered_set<std::string>& fired,
+      const std::optional<std::string>& lastDigestDate,
       system_clock::time_point now
   ) {
     ReminderPlan plan;
@@ -166,16 +174,21 @@ namespace calendar {
       }
     };
 
-    // Events are sorted by start. The scan reaches back kLateGrace so an event that has just begun is
-    // still considered (its at-start reminder is only due at that moment), and forward only as far
-    // as the widest lead can reach.
+    // Events are sorted by start. The scan reaches back kLateGrace so an event that has just begun
+    // is still considered (its at-start reminder is only due at that moment), and forward only as
+    // far as the widest lead can reach.
     const auto& events = snapshot.events;
-    const auto scanEnd =
-        std::ranges::upper_bound(events, now + seconds{kMaxLeadSeconds} + hours{24}, {}, &CalendarEvent::start);
-    const auto scanBegin = std::ranges::lower_bound(events, now - kLateGrace, {}, &CalendarEvent::start);
+    const auto scanEnd = std::ranges::upper_bound(
+        events,
+        now + seconds{kMaxLeadSeconds} + hours{24},
+        {},
+        &CalendarEvent::start
+    );
+    const auto scanBegin =
+        std::ranges::lower_bound(events, now - kLateGrace, {}, &CalendarEvent::start);
 
-    // A reminder that is due still has to be worth showing: either the event is yet to start, or the
-    // reminder only just came due. The second clause is what makes at-start reminders possible.
+    // A reminder that is due still has to be worth showing: either the event is yet to start, or
+    // the reminder only just came due. The second clause is what makes at-start reminders possible.
     const auto relevant = [now](const CalendarEvent& event, system_clock::time_point due) {
       return event.start > now || (now - due) <= kLateGrace;
     };
@@ -186,7 +199,8 @@ namespace calendar {
         continue;
       }
 
-      // An explicit empty list (the source says "no reminder") stays silent; nullopt uses the default.
+      // An explicit empty list (the source says "no reminder") stays silent; nullopt uses the
+      // default.
       const bool useEventLeads = config.useEventReminders && event.reminderLeadSeconds.has_value();
       if (useEventLeads) {
         for (const std::int32_t lead : *event.reminderLeadSeconds) {
@@ -199,7 +213,11 @@ namespace calendar {
             considerWake(due);
           } else if (relevant(event, due)) {
             plan.due.push_back(
-                {.event = &event, .due = due, .leadSeconds = lead, .fromDefaultLead = false, .key = std::move(key)}
+                {.event = &event,
+                 .due = due,
+                 .leadSeconds = lead,
+                 .fromDefaultLead = false,
+                 .key = std::move(key)}
             );
           }
         }
@@ -236,17 +254,20 @@ namespace calendar {
       return a.leadSeconds < b.leadSeconds;
     });
 
-    // Collapse within this pass: on a cold start every reminder for a meeting can be overdue at once,
-    // and two toasts for one meeting is noise. Keep the first (closest to the event, so the wording is
-    // accurate) and let the caller record the rest as fired silently.
+    // Collapse within this pass: on a cold start every reminder for a meeting can be overdue at
+    // once, and two toasts for one meeting is noise. Keep the first (closest to the event, so the
+    // wording is accurate) and let the caller record the rest as fired silently.
     //
     // Grouping is by (start, title) rather than by event identity so the same meeting subscribed
-    // through two accounts collapses even when the providers disagree on the UID; reminderKey cannot
-    // merge those. The cost is that two genuinely different events sharing a title and a start time
-    // yield one toast, which is rare and still surfaces the time slot.
+    // through two accounts collapses even when the providers disagree on the UID; reminderKey
+    // cannot merge those. The cost is that two genuinely different events sharing a title and a
+    // start time yield one toast, which is rare and still surfaces the time slot.
     std::optional<std::pair<system_clock::time_point, std::string_view>> shown;
     for (DueReminder& item : plan.due) {
-      const std::pair<system_clock::time_point, std::string_view> group{item.event->start, item.event->title};
+      const std::pair<system_clock::time_point, std::string_view> group{
+          item.event->start,
+          item.event->title
+      };
       if (shown.has_value() && *shown == group) {
         item.notify = false;
         continue;
@@ -254,15 +275,18 @@ namespace calendar {
       shown = group;
     }
 
-    // All-day digest: once per local date, and still fires when the shell starts after the configured
-    // time, since the events are relevant for the whole day. Once today's time has passed, the next
-    // local day's instant is armed so the digest does not wait for a calendar sync.
+    // All-day digest: once per local date, and still fires when the shell starts after the
+    // configured time, since the events are relevant for the whole day. Once today's time has
+    // passed, the next local day's instant is armed so the digest does not wait for a calendar
+    // sync.
     if (const auto day = localDayOf(now); day.has_value()) {
-      if (const auto digestAt = digestInstantOn(*day, config.allDayDigestTime); digestAt.has_value()) {
+      if (const auto digestAt = digestInstantOn(*day, config.allDayDigestTime);
+          digestAt.has_value()) {
         if (now < *digestAt) {
           considerWake(*digestAt);
         } else {
-          const bool alreadyShown = lastDigestDate.has_value() && *lastDigestDate == localDateKey(now);
+          const bool alreadyShown =
+              lastDigestDate.has_value() && *lastDigestDate == localDateKey(now);
           if (!alreadyShown) {
             for (const CalendarEvent& event : events) {
               if (!event.declined && allDayEventCoversDate(event, now)) {
@@ -271,7 +295,8 @@ namespace calendar {
             }
             plan.digestDue = !plan.digest.empty();
           }
-          if (const auto next = digestInstantOn(*day + days{1}, config.allDayDigestTime); next.has_value()) {
+          if (const auto next = digestInstantOn(*day + days{1}, config.allDayDigestTime);
+              next.has_value()) {
             considerWake(*next);
           }
         }

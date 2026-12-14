@@ -41,7 +41,10 @@ namespace nythera::theme {
   // whose toolkit's built-in GTK template is disabled, is removed. `gtkDir` maps a toolkit to its
   // GTK config directory. Returns the extension files the remaining entries render.
   [[nodiscard]] std::vector<GtkExtensionFile> prepareGtkExtensions(
-      toml::table& root, std::string_view templateId, const GtkToolkits& toolkits, const std::filesystem::path& gtk3Dir,
+      toml::table& root,
+      std::string_view templateId,
+      const GtkToolkits& toolkits,
+      const std::filesystem::path& gtk3Dir,
       const std::filesystem::path& gtk4Dir
   );
 

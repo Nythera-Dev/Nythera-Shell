@@ -29,7 +29,12 @@ public:
     bool audioVisualizer = false;
   };
 
-  DesktopMediaPlayerWidget(MprisService* mpris, HttpClient* httpClient, PipeWireSpectrum* spectrum, Options options);
+  DesktopMediaPlayerWidget(
+      MprisService* mpris,
+      HttpClient* httpClient,
+      PipeWireSpectrum* spectrum,
+      Options options
+  );
   ~DesktopMediaPlayerWidget() override;
 
   void create() override;
@@ -39,8 +44,10 @@ public:
   void onFrameTick(float deltaMs, Renderer& renderer) override;
   void setEditorPreview(bool enabled) noexcept override;
   bool applySetting(
-      const std::string& key, const WidgetSettingValue& value,
-      const std::unordered_map<std::string, WidgetSettingValue>& allSettings, Renderer& renderer
+      const std::string& key,
+      const WidgetSettingValue& value,
+      const std::unordered_map<std::string, WidgetSettingValue>& allSettings,
+      Renderer& renderer
   ) override;
 
 private:

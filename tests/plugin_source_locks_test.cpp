@@ -34,7 +34,8 @@ int main() {
     (void)guard;
   }
 
-  const bool released = acquiredFuture.wait_for(std::chrono::seconds(1)) == std::future_status::ready;
+  const bool released =
+      acquiredFuture.wait_for(std::chrono::seconds(1)) == std::future_status::ready;
   TEST_CHECK(released);
   worker.join();
 

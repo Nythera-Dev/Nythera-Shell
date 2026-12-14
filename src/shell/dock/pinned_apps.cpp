@@ -29,11 +29,15 @@ namespace shell::dock::pinned_apps {
   }
 
   bool containsEntry(const std::vector<std::string>& pinned, const DesktopEntry& entry) {
-    return std::ranges::any_of(pinned, [&](const std::string& pinnedId) { return matchesEntry(entry, pinnedId); });
+    return std::ranges::any_of(pinned, [&](const std::string& pinnedId) {
+      return matchesEntry(entry, pinnedId);
+    });
   }
 
   void removeEntry(std::vector<std::string>& pinned, const DesktopEntry& entry) {
-    std::erase_if(pinned, [&](const std::string& pinnedId) { return matchesEntry(entry, pinnedId); });
+    std::erase_if(pinned, [&](const std::string& pinnedId) {
+      return matchesEntry(entry, pinnedId);
+    });
   }
 
   std::vector<DesktopEntry> resolveEntries(const std::vector<std::string>& pinned) {

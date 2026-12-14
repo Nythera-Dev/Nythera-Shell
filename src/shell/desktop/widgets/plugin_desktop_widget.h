@@ -44,8 +44,11 @@ public:
   std::string_view ipcEntryId() const override { return m_entryId; }
   std::string_view ipcOutputName() const override { return m_outputName; }
   std::string_view ipcBarName() const override { return {}; }
-  DispatchResult
-  dispatchIpc(std::string_view event, std::string_view payload, const scripting::ScriptSnapshot& snapshot) override;
+  DispatchResult dispatchIpc(
+      std::string_view event,
+      std::string_view payload,
+      const scripting::ScriptSnapshot& snapshot
+  ) override;
 
 private:
   void doLayout(Renderer& renderer) override;

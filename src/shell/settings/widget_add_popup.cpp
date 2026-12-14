@@ -40,7 +40,10 @@ namespace settings {
 
     void sortSearchOptions(std::vector<SearchPickerOption>& options) {
       std::ranges::sort(options, [](const SearchPickerOption& a, const SearchPickerOption& b) {
-        const int result = std::strcoll(StringUtils::toLower(a.label).c_str(), StringUtils::toLower(b.label).c_str());
+        const int result = std::strcoll(
+            StringUtils::toLower(a.label).c_str(),
+            StringUtils::toLower(b.label).c_str()
+        );
         if (result == 0) {
           return a.value < b.value;
         }
@@ -48,7 +51,10 @@ namespace settings {
       });
     }
 
-    void collectWidgetReferenceNames(const std::vector<std::string>& widgets, std::unordered_set<std::string>& seen) {
+    void collectWidgetReferenceNames(
+        const std::vector<std::string>& widgets,
+        std::unordered_set<std::string>& seen
+    ) {
       for (const auto& widget : widgets) {
         seen.insert(widget);
       }
@@ -122,7 +128,10 @@ namespace settings {
     }
 
     PopupSurfaceConfig centeredPopupConfig(
-        std::uint32_t parentWidth, std::uint32_t parentHeight, std::uint32_t width, std::uint32_t height,
+        std::uint32_t parentWidth,
+        std::uint32_t parentHeight,
+        std::uint32_t width,
+        std::uint32_t height,
         std::uint32_t serial
     ) {
       return PopupSurfaceConfig{
@@ -134,8 +143,8 @@ namespace settings {
           .height = std::max<std::uint32_t>(1, height),
           .anchor = XDG_POSITIONER_ANCHOR_NONE,
           .gravity = XDG_POSITIONER_GRAVITY_NONE,
-          .constraintAdjustment =
-              XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_X | XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_Y,
+          .constraintAdjustment = XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_X
+              | XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_Y,
           .offsetX = 0,
           .offsetY = 0,
           .serial = serial,
@@ -148,13 +157,19 @@ namespace settings {
 
   WidgetAddPopup::~WidgetAddPopup() { destroyPopup(); }
 
-  void WidgetAddPopup::initialize(WaylandConnection& wayland, ConfigService& config, RenderContext& renderContext) {
+  void WidgetAddPopup::initialize(
+      WaylandConnection& wayland,
+      ConfigService& config,
+      RenderContext& renderContext
+  ) {
     initializeBase(wayland, config, renderContext);
   }
 
   void WidgetAddPopup::setOnSelect(SelectCallback callback) { m_onSelect = std::move(callback); }
 
-  void WidgetAddPopup::setOnDismissed(std::function<void()> callback) { m_onDismissed = std::move(callback); }
+  void WidgetAddPopup::setOnDismissed(std::function<void()> callback) {
+    m_onDismissed = std::move(callback);
+  }
 
   void WidgetAddPopup::open(WidgetAddPopupRequest request) {
     if (request.parent.xdgSurface == nullptr || request.parent.wlSurface == nullptr) {
@@ -274,7 +289,9 @@ namespace settings {
         inputDispatcher().setFocus(filter);
       }
     }
-    if (m_createFormVisible && m_instanceInput != nullptr && m_instanceInput->inputArea() != nullptr) {
+    if (m_createFormVisible
+        && m_instanceInput != nullptr
+        && m_instanceInput->inputArea() != nullptr) {
       inputDispatcher().setFocus(m_instanceInput->inputArea());
     }
   }
@@ -322,7 +339,8 @@ namespace settings {
     });
   }
 
-  void WidgetAddPopup::populateContent(Node* contentParent, std::uint32_t /*width*/, std::uint32_t /*height*/) {
+  void WidgetAddPopup::
+      populateContent(Node* contentParent, std::uint32_t /*width*/, std::uint32_t /*height*/) {
     const float panelPadding = Style::spaceSm * m_scale;
     const float panelGap = Style::spaceSm * m_scale;
     const std::string lane = laneLabel(m_lanePath.empty() ? "" : m_lanePath.back());
@@ -429,7 +447,8 @@ namespace settings {
                     if (const auto pos = base.find_last_of("/:"); pos != std::string::npos) {
                       base = base.substr(pos + 1);
                     }
-                    const std::string instanceId = m_config != nullptr && !widgetReferenceNameExists(*m_config, base)
+                    const std::string instanceId =
+                        m_config != nullptr && !widgetReferenceNameExists(*m_config, base)
                         ? base
                         : suggestedInstanceId(base);
                     if (m_onSelect) {
@@ -574,7 +593,13 @@ namespace settings {
 
   std::string WidgetAddPopup::instanceFormTitle() const {
     const std::string lane = laneLabel(m_lanePath.empty() ? "" : m_lanePath.back());
-    return i18n::tr("settings.entities.widget.inspector.add-instance-title", "widget", m_createLabel, "lane", lane);
+    return i18n::tr(
+        "settings.entities.widget.inspector.add-instance-title",
+        "widget",
+        m_createLabel,
+        "lane",
+        lane
+    );
   }
 
   std::pair<float, float> WidgetAddPopup::popupSize() const {
@@ -599,7 +624,8 @@ namespace settings {
         }
       }
       ScaledRenderer measureRenderer(*m_renderContext, measureScale, textScale());
-      const TextMetrics titleMetrics = measureRenderer.measureText(instanceFormTitle(), fontSize, {FontWeight::Bold});
+      const TextMetrics titleMetrics =
+          measureRenderer.measureText(instanceFormTitle(), fontSize, {FontWeight::Bold});
       const float closeBtn = Style::controlHeightSm * m_scale;
       const float headerGap = Style::spaceSm * m_scale;
       const float rootPadding = Style::spaceSm * m_scale * 2.0F;
@@ -611,7 +637,10 @@ namespace settings {
       if (m_parent.width > 0) {
         maxWidth = std::min(
             maxWidth,
-            std::max(kCreateMinWidth * m_scale, static_cast<float>(m_parent.width) * m_scale - kParentMargin * m_scale)
+            std::max(
+                kCreateMinWidth * m_scale,
+                static_cast<float>(m_parent.width) * m_scale - kParentMargin * m_scale
+            )
         );
       }
       contentWidth = std::clamp(measured, kCreateMinWidth * m_scale, maxWidth);
@@ -627,8 +656,11 @@ namespace settings {
 
     const auto [panelWidth, panelHeight] = popupSize();
     const auto cfg = centeredPopupConfig(
-        m_parent.width, m_parent.height, static_cast<std::uint32_t>(std::max(1.0F, panelWidth)),
-        static_cast<std::uint32_t>(std::max(1.0F, panelHeight)), m_parent.serial
+        m_parent.width,
+        m_parent.height,
+        static_cast<std::uint32_t>(std::max(1.0F, panelWidth)),
+        static_cast<std::uint32_t>(std::max(1.0F, panelHeight)),
+        m_parent.serial
     );
 
     m_internalReopen = true;

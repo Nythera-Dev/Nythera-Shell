@@ -62,13 +62,21 @@ namespace {
     return field;
   }
 
-  std::string notificationText(std::string_view key) { return i18n::tr(std::format("screen-recorder.notify.{}", key)); }
+  std::string notificationText(std::string_view key) {
+    return i18n::tr(std::format("screen-recorder.notify.{}", key));
+  }
 } // namespace
 
 ScreenRecorderService::ScreenRecorderService(
-    CompositorPlatform& platform, ConfigService& config, NotificationManager& notifications, ClipboardService& clipboard
+    CompositorPlatform& platform,
+    ConfigService& config,
+    NotificationManager& notifications,
+    ClipboardService& clipboard
 )
-    : m_platform(platform), m_config(config), m_notifications(notifications), m_clipboard(clipboard) {}
+    : m_platform(platform),
+      m_config(config),
+      m_notifications(notifications),
+      m_clipboard(clipboard) {}
 
 ScreenRecorderService::~ScreenRecorderService() { shutdown(); }
 
@@ -77,7 +85,9 @@ const ScreenRecorderConfig& ScreenRecorderService::settings() const {
 }
 
 void ScreenRecorderService::initialize(
-    WaylandConnection& wayland, RenderContext& renderContext, std::function<void()> onChange
+    WaylandConnection& wayland,
+    RenderContext& renderContext,
+    std::function<void()> onChange
 ) {
   m_indicator.initialize(wayland, renderContext);
   m_onChange = std::move(onChange);
@@ -118,7 +128,10 @@ void ScreenRecorderService::shutdown() {
 }
 
 void ScreenRecorderService::onConfigChanged() {
-  m_indicator.setRegion(settings().regionIndicator ? m_region : std::nullopt, m_config.config().accessibility.uiScale);
+  m_indicator.setRegion(
+      settings().regionIndicator ? m_region : std::nullopt,
+      m_config.config().accessibility.uiScale
+  );
   if (m_onChange) {
     m_onChange();
   }
@@ -151,12 +164,13 @@ void ScreenRecorderService::setState(State state) {
 
 void ScreenRecorderService::registerIpc(IpcService& ipc) {
   namespace msg = nythera::cli::msg;
-  const auto bind = [this, &ipc](const nythera::cli::Command& spec, Command command, bool hasSource = false) {
-    ipc.bind(spec, [this, command, hasSource](const std::string& args) -> std::string {
-      execute(command, hasSource ? std::string_view(args) : std::string_view{});
-      return "ok\n";
-    });
-  };
+  const auto bind =
+      [this, &ipc](const nythera::cli::Command& spec, Command command, bool hasSource = false) {
+        ipc.bind(spec, [this, command, hasSource](const std::string& args) -> std::string {
+          execute(command, hasSource ? std::string_view(args) : std::string_view{});
+          return "ok\n";
+        });
+      };
   bind(msg::screenRecorderStart, Command::Start, true);
   bind(msg::screenRecorderStop, Command::Stop);
   bind(msg::screenRecorderToggle, Command::Toggle, true);
@@ -199,7 +213,10 @@ void ScreenRecorderService::execute(Command command, std::string_view source) {
   }
 
   const bool replay = command == Command::ReplayStart || command == Command::ReplayToggle;
-  if (!m_available || m_state != State::Idle || m_pickerCancel || (replay && !settings().replayEnabled)) {
+  if (!m_available
+      || m_state != State::Idle
+      || m_pickerCancel
+      || (replay && !settings().replayEnabled)) {
     return;
   }
 
@@ -233,21 +250,25 @@ void ScreenRecorderService::start(bool replay, RecorderVideoSource source, std::
       process::RunCallbacks{
           .onExit =
               [this, lifetime, replay, target = std::move(target)](process::RunResult result) {
-                DeferredCall::callLater([this, lifetime, replay, target, result = std::move(result)] {
-                  if (lifetime.expired()) {
-                    return;
-                  }
-                  m_pickerCancel.reset();
-                  if (m_state != State::Idle || !result || (replay && !settings().replayEnabled)) {
-                    return;
-                  }
-                  const auto geometry = StringUtils::trim(result.out);
-                  m_region = capture::recorder::parseRegion(geometry);
-                  if (m_region) {
-                    m_geometry = geometry;
-                    launch(replay, target);
-                  }
-                });
+                DeferredCall::callLater(
+                    [this, lifetime, replay, target, result = std::move(result)] {
+                      if (lifetime.expired()) {
+                        return;
+                      }
+                      m_pickerCancel.reset();
+                      if (m_state != State::Idle
+                          || !result
+                          || (replay && !settings().replayEnabled)) {
+                        return;
+                      }
+                      const auto geometry = StringUtils::trim(result.out);
+                      m_region = capture::recorder::parseRegion(geometry);
+                      if (m_region) {
+                        m_geometry = geometry;
+                        launch(replay, target);
+                      }
+                    }
+                );
               }
       },
       process::RunOptions{.maxOutputBytes = 1024, .cancel = m_pickerCancel}
@@ -271,11 +292,17 @@ void ScreenRecorderService::launch(bool replay, std::string target) {
   const auto directory = capture::recorder::recordingDirectory(config);
   const auto now = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
   if (!replay) {
-    m_outputPath =
-        directory / std::filesystem::path(formatLocalUnixTime(now, config.filenamePattern) + ".mp4").relative_path();
+    m_outputPath = directory
+        / std::filesystem::path(formatLocalUnixTime(now, config.filenamePattern) + ".mp4")
+              .relative_path();
   }
-  const auto args =
-      capture::recorder::recordingArguments(config, replay, target, m_geometry, replay ? directory : m_outputPath);
+  const auto args = capture::recorder::recordingArguments(
+      config,
+      replay,
+      target,
+      m_geometry,
+      replay ? directory : m_outputPath
+  );
   if (!args) {
     setState(State::Idle);
     return;
@@ -283,7 +310,11 @@ void ScreenRecorderService::launch(bool replay, std::string target) {
 
   // Shell arguments only provide redirection. User settings are always separate argv elements.
   std::vector<std::string> command{
-      "/bin/sh", "-c", R"(log=$1; shift; exec "$@" >>"$log" 2>&1)", "nythera-screen-recorder", m_logPath.string(),
+      "/bin/sh",
+      "-c",
+      R"(log=$1; shift; exec "$@" >>"$log" 2>&1)",
+      "nythera-screen-recorder",
+      m_logPath.string(),
   };
   if (process::commandExists("gpu-screen-recorder")) {
     command.emplace_back("gpu-screen-recorder");
@@ -298,7 +329,14 @@ void ScreenRecorderService::launch(bool replay, std::string target) {
   std::error_code error;
   std::filesystem::create_directories(m_logPath.parent_path(), error);
   std::ofstream log(m_logPath);
-  if (!log || !(log << std::format("=== gpu-screen-recorder {} {} ===\n", replay ? "replay" : "recording", now))) {
+  if (!log
+      || !(
+          log << std::format(
+              "=== gpu-screen-recorder {} {} ===\n",
+              replay ? "replay" : "recording",
+              now
+          )
+      )) {
     setState(State::Idle);
     notifyError(replay, "launch-failed");
     return;
@@ -327,12 +365,15 @@ std::vector<std::string> ScreenRecorderService::processQuery() {
   };
 }
 
-std::vector<ScreenRecorderService::RecorderProcess> ScreenRecorderService::findRecorders(std::string_view matches) {
+std::vector<ScreenRecorderService::RecorderProcess>
+ScreenRecorderService::findRecorders(std::string_view matches) {
   std::vector<RecorderProcess> found;
   for (const auto part : matches | std::views::split('\n')) {
     const auto line = std::string_view(part);
     int pid = 0;
-    if (line.empty() || std::from_chars(line.data(), line.data() + line.size(), pid).ec != std::errc{} || pid <= 0) {
+    if (line.empty()
+        || std::from_chars(line.data(), line.data() + line.size(), pid).ec != std::errc{}
+        || pid <= 0) {
       continue;
     }
     // pgrep identifies the executable, while NUL-separated argv distinguishes flags from paths.
@@ -362,7 +403,11 @@ bool ScreenRecorderService::alive(const RecorderProcess& process) {
   return !process.startTime.empty() && processStartTime(process.pid) == process.startTime;
 }
 
-void ScreenRecorderService::signalProcess(const RecorderProcess& process, int signal, bool forceAfterDelay) {
+void ScreenRecorderService::signalProcess(
+    const RecorderProcess& process,
+    int signal,
+    bool forceAfterDelay
+) {
   if (!alive(process) || ::kill(process.pid, signal) != 0 || !forceAfterDelay) {
     return;
   }
@@ -423,9 +468,14 @@ void ScreenRecorderService::saveReplay() {
   if (!config.replayFilenamePattern.empty()) {
     const auto now = std::chrono::system_clock::now();
     const auto directory = capture::recorder::recordingDirectory(config);
-    const auto filename = formatLocalUnixTime(std::chrono::system_clock::to_time_t(now), config.replayFilenamePattern);
+    const auto filename = formatLocalUnixTime(
+        std::chrono::system_clock::to_time_t(now),
+        config.replayFilenamePattern
+    );
     const auto path = directory / std::filesystem::path(filename + ".mp4").relative_path();
-    m_replaySaves.push_back({directory, path, std::chrono::floor<std::chrono::seconds>(now) - 1s, 51});
+    m_replaySaves.push_back(
+        {directory, path, std::chrono::floor<std::chrono::seconds>(now) - 1s, 51}
+    );
     if (!m_replaySaveTimer.active()) {
       m_replaySaveTimer.startRepeating(200ms, [this] { pollReplayFiles(); });
     }
@@ -452,7 +502,13 @@ void ScreenRecorderService::pollReplayFiles() {
     }
     // Match mv -n, including when two saves race for the same formatted name.
     if (!newest.empty()
-        && (::renameat2(AT_FDCWD, newest.c_str(), AT_FDCWD, save.destination.c_str(), RENAME_NOREPLACE) == 0
+        && (::renameat2(
+                AT_FDCWD,
+                newest.c_str(),
+                AT_FDCWD,
+                save.destination.c_str(),
+                RENAME_NOREPLACE
+            ) == 0
             || errno == EEXIST)) {
       return true;
     }
@@ -493,7 +549,9 @@ void ScreenRecorderService::applyProcesses(std::string_view matches) {
   std::erase_if(m_stopping, [](const auto& stopped) { return !alive(stopped); });
   m_processes = findRecorders(matches);
   std::erase_if(m_processes, [this](const auto& process) {
-    return std::ranges::any_of(m_stopping, [&process](const auto& stopped) { return stopped.pid == process.pid; });
+    return std::ranges::any_of(m_stopping, [&process](const auto& stopped) {
+      return stopped.pid == process.pid;
+    });
   });
   const bool replays = std::ranges::any_of(m_processes, &RecorderProcess::replay);
   auto detected = replays ? State::Replaying : m_processes.empty() ? State::Idle : State::Recording;
@@ -590,7 +648,11 @@ void ScreenRecorderService::recordingEnded(bool unexpected) {
         .summary = notificationText("recording-saved"),
         .body = path.string(),
         .origin = NotificationOrigin::Internal,
-        .actions = {"open", notificationText("action-open"), "reveal", notificationText("action-show-in-folder")},
+        .actions =
+            {"open",
+             notificationText("action-open"),
+             "reveal",
+             notificationText("action-show-in-folder")},
         .actionHandler = [path](const std::string& action, const std::string& token) {
           if (action == "open") {
             (void)net::openFile(path, token);

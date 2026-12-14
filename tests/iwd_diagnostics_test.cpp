@@ -14,31 +14,49 @@ int main() {
   connected.kind = NetworkConnectivity::Wireless;
   connected.connected = true;
   iwd_diagnostics::applyStationDiagnostics(
-      connected, {{"Frequency", sdbus::Variant{std::uint32_t{2437}}}, {"RSSI", sdbus::Variant{std::int16_t{-70}}}}
+      connected,
+      {{"Frequency", sdbus::Variant{std::uint32_t{2437}}},
+       {"RSSI", sdbus::Variant{std::int16_t{-70}}}}
   );
   TEST_CHECK(connected.frequencyMhz == 2437);
   TEST_CHECK(connected.signalStrength == 60);
   TEST_CHECK(network_display::wifiFrequencyBandLabel(connected.frequencyMhz) != nullptr);
-  TEST_CHECK(std::string_view(network_display::wifiFrequencyBandLabel(connected.frequencyMhz)) == "2.4 GHz");
+  TEST_CHECK(
+      std::string_view(network_display::wifiFrequencyBandLabel(connected.frequencyMhz)) == "2.4 GHz"
+  );
 
   NetworkState five;
-  iwd_diagnostics::applyStationDiagnostics(five, {{"Frequency", sdbus::Variant{std::uint16_t{5180}}}});
+  iwd_diagnostics::applyStationDiagnostics(
+      five,
+      {{"Frequency", sdbus::Variant{std::uint16_t{5180}}}}
+  );
   TEST_CHECK(five.frequencyMhz == 5180);
-  TEST_CHECK(std::string_view(network_display::wifiFrequencyBandLabel(five.frequencyMhz)) == "5 GHz");
+  TEST_CHECK(
+      std::string_view(network_display::wifiFrequencyBandLabel(five.frequencyMhz)) == "5 GHz"
+  );
 
   NetworkState six;
-  iwd_diagnostics::applyStationDiagnostics(six, {{"Frequency", sdbus::Variant{std::int32_t{5955}}}});
+  iwd_diagnostics::applyStationDiagnostics(
+      six,
+      {{"Frequency", sdbus::Variant{std::int32_t{5955}}}}
+  );
   TEST_CHECK(six.frequencyMhz == 5955);
-  TEST_CHECK(std::string_view(network_display::wifiFrequencyBandLabel(six.frequencyMhz)) == "6 GHz");
+  TEST_CHECK(
+      std::string_view(network_display::wifiFrequencyBandLabel(six.frequencyMhz)) == "6 GHz"
+  );
 
   const std::array invalidFrequencies{
-      sdbus::Variant{std::uint32_t{0}}, sdbus::Variant{std::uint16_t{0}},    sdbus::Variant{std::int32_t{0}},
-      sdbus::Variant{std::int32_t{-1}}, sdbus::Variant{std::string{"2437"}},
+      sdbus::Variant{std::uint32_t{0}},
+      sdbus::Variant{std::uint16_t{0}},
+      sdbus::Variant{std::int32_t{0}},
+      sdbus::Variant{std::int32_t{-1}},
+      sdbus::Variant{std::string{"2437"}},
   };
   for (const auto& frequency : invalidFrequencies) {
     NetworkState state;
     iwd_diagnostics::applyStationDiagnostics(
-        state, {{"Frequency", frequency}, {"RSSI", sdbus::Variant{std::int16_t{-70}}}}
+        state,
+        {{"Frequency", frequency}, {"RSSI", sdbus::Variant{std::int16_t{-70}}}}
     );
     TEST_CHECK(state.frequencyMhz == 0);
     TEST_CHECK(network_display::wifiFrequencyBandLabel(state.frequencyMhz) == nullptr);
@@ -54,14 +72,18 @@ int main() {
   NetworkState invalidFields;
   invalidFields.frequencyMhz = 5180;
   iwd_diagnostics::applyStationDiagnostics(
-      invalidFields, {{"Frequency", sdbus::Variant{std::string{"2437"}}}, {"RSSI", sdbus::Variant{std::string{"-70"}}}}
+      invalidFields,
+      {{"Frequency", sdbus::Variant{std::string{"2437"}}},
+       {"RSSI", sdbus::Variant{std::string{"-70"}}}}
   );
   TEST_CHECK(invalidFields.frequencyMhz == 5180);
   TEST_CHECK(invalidFields.signalStrength == 0);
 
   NetworkState unsignedRssi;
   iwd_diagnostics::applyStationDiagnostics(
-      unsignedRssi, {{"Frequency", sdbus::Variant{std::uint32_t{2437}}}, {"RSSI", sdbus::Variant{std::uint16_t{70}}}}
+      unsignedRssi,
+      {{"Frequency", sdbus::Variant{std::uint32_t{2437}}},
+       {"RSSI", sdbus::Variant{std::uint16_t{70}}}}
   );
   TEST_CHECK(unsignedRssi.frequencyMhz == 2437);
   TEST_CHECK(unsignedRssi.signalStrength == 0);
@@ -83,7 +105,9 @@ int main() {
   NetworkState keepOrdered;
   keepOrdered.signalStrength = 80;
   iwd_diagnostics::applyStationDiagnostics(
-      keepOrdered, {{"Frequency", sdbus::Variant{std::uint32_t{2437}}}, {"RSSI", sdbus::Variant{std::int16_t{-90}}}}
+      keepOrdered,
+      {{"Frequency", sdbus::Variant{std::uint32_t{2437}}},
+       {"RSSI", sdbus::Variant{std::int16_t{-90}}}}
   );
   TEST_CHECK(keepOrdered.signalStrength == 80);
   TEST_CHECK(keepOrdered.frequencyMhz == 2437);

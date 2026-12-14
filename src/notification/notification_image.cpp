@@ -13,12 +13,19 @@ bool validNotificationImage(const NotificationImageData& img) {
   if (img.bitsPerSample != 8 || (img.channels != 3 && img.channels != 4)) {
     return false;
   }
-  const std::size_t minStride = static_cast<std::size_t>(img.width) * static_cast<std::size_t>(img.channels);
+  const std::size_t minStride =
+      static_cast<std::size_t>(img.width) * static_cast<std::size_t>(img.channels);
   const std::size_t rs = (img.rowStride > 0) ? static_cast<std::size_t>(img.rowStride) : minStride;
-  return rs >= minStride && img.data.size() >= (static_cast<std::size_t>(img.height) - 1U) * rs + minStride;
+  return rs >= minStride
+      && img.data.size() >= (static_cast<std::size_t>(img.height) - 1U) * rs + minStride;
 }
 
-bool packContiguousRgba(const NotificationImageData& img, std::vector<std::uint8_t>& outRgba, int& outW, int& outH) {
+bool packContiguousRgba(
+    const NotificationImageData& img,
+    std::vector<std::uint8_t>& outRgba,
+    int& outW,
+    int& outH
+) {
   if (!validNotificationImage(img)) {
     return false;
   }
@@ -30,7 +37,8 @@ bool packContiguousRgba(const NotificationImageData& img, std::vector<std::uint8
   outRgba.resize(static_cast<std::size_t>(outW) * static_cast<std::size_t>(outH) * 4);
   for (int y = 0; y < outH; ++y) {
     const std::uint8_t* row = img.data.data() + static_cast<std::size_t>(y) * rs;
-    std::uint8_t* dst = outRgba.data() + static_cast<std::size_t>(y) * static_cast<std::size_t>(outW) * 4;
+    std::uint8_t* dst =
+        outRgba.data() + static_cast<std::size_t>(y) * static_cast<std::size_t>(outW) * 4;
     if (c == 4) {
       std::memcpy(dst, row, static_cast<std::size_t>(outW) * 4);
     } else {
@@ -50,7 +58,8 @@ void downscaleRgbaIfNeeded(std::vector<std::uint8_t>& rgba, int& w, int& h, int 
   if (fitted.width == w && fitted.height == h) {
     return;
   }
-  auto resized = resizeToRgba(rgba.data(), w, h, ResizeSourceLayout::Rgba, fitted.width, fitted.height);
+  auto resized =
+      resizeToRgba(rgba.data(), w, h, ResizeSourceLayout::Rgba, fitted.width, fitted.height);
   if (resized.empty()) {
     return;
   }

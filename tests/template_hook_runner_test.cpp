@@ -62,10 +62,14 @@ namespace {
     std::string diagnostic;
     std::size_t pendingDuringCallback = 0;
     runner.enqueue("sleep 0.1", /*generation=*/1);
-    runner.enqueue("printf 'manual theme setup required\\n' >&2; exit 7", /*generation=*/1, [&](std::string error) {
-      diagnostic = std::move(error);
-      pendingDuringCallback = runner.pendingCount();
-    });
+    runner.enqueue(
+        "printf 'manual theme setup required\\n' >&2; exit 7",
+        /*generation=*/1,
+        [&](std::string error) {
+          diagnostic = std::move(error);
+          pendingDuringCallback = runner.pendingCount();
+        }
+    );
     runner.waitIdle();
 
     TEST_CHECK(diagnostic == "manual theme setup required");
@@ -75,7 +79,9 @@ namespace {
   void test_reports_exit_code_without_stderr() {
     nythera::theme::HookRunner runner;
     std::string diagnostic;
-    runner.enqueue("exit 9", /*generation=*/1, [&](std::string error) { diagnostic = std::move(error); });
+    runner.enqueue("exit 9", /*generation=*/1, [&](std::string error) {
+      diagnostic = std::move(error);
+    });
     runner.waitIdle();
 
     TEST_CHECK(diagnostic.contains("exit code 9"));
@@ -160,7 +166,8 @@ namespace {
     bool reportedFailure = false;
     // Ignores SIGTERM, so only the SIGKILL escalation can end it.
     runner->enqueue(
-        "trap '' TERM; echo $$ > " + pidFile.string() + "; exec sleep 600", /*generation=*/1,
+        "trap '' TERM; echo $$ > " + pidFile.string() + "; exec sleep 600",
+        /*generation=*/1,
         [&](const std::string&) { reportedFailure = true; }
     );
     const pid_t pid = waitForPid(pidFile);

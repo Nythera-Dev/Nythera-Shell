@@ -32,11 +32,17 @@ namespace {
   };
 
   BarWidgetMenuAnchor barWidgetContextMenuAnchor(
-      std::string_view barPosition, float widgetX, float widgetY, float widgetW, float widgetH, float contentScale
+      std::string_view barPosition,
+      float widgetX,
+      float widgetY,
+      float widgetW,
+      float widgetH,
+      float contentScale
   ) {
     const float centerX = widgetX + (widgetW * 0.5F);
     const float centerY = widgetY + (widgetH * 0.5F);
-    const std::int32_t gap = std::max(2, static_cast<std::int32_t>(std::lround(Style::spaceMd * contentScale)));
+    const std::int32_t gap =
+        std::max(2, static_cast<std::int32_t>(std::lround(Style::spaceMd * contentScale)));
     const std::int32_t iconSize =
         std::clamp(static_cast<std::int32_t>(std::lround(std::max(widgetW, widgetH))), 16, 40);
     const std::int32_t halfIcon = iconSize / 2;
@@ -100,13 +106,24 @@ namespace {
 } // namespace
 
 ScreenshotWidget::ScreenshotWidget(
-    wl_output* output, ScreenshotService& screenshots, ConfigService& configService, CompositorPlatform& platform,
-    RenderContext& renderContext, std::string barPosition, Options options
+    wl_output* output,
+    ScreenshotService& screenshots,
+    ConfigService& configService,
+    CompositorPlatform& platform,
+    RenderContext& renderContext,
+    std::string barPosition,
+    Options options
 )
-    : m_barGlyphId(std::move(options.glyph)), m_output(output), m_screenshots(screenshots),
-      m_configService(configService), m_platform(platform), m_renderContext(renderContext),
+    : m_barGlyphId(std::move(options.glyph)),
+      m_output(output),
+      m_screenshots(screenshots),
+      m_configService(configService),
+      m_platform(platform),
+      m_renderContext(renderContext),
       m_barPosition(std::move(barPosition)),
-      m_customImage(widget_custom_image::fromConfig(options.customImage, options.customImageColorize)) {}
+      m_customImage(
+          widget_custom_image::fromConfig(options.customImage, options.customImageColorize)
+      ) {}
 
 ScreenshotWidget::~ScreenshotWidget() = default;
 
@@ -150,10 +167,15 @@ void ScreenshotWidget::create() {
   setRoot(std::move(area));
 }
 
-void ScreenshotWidget::doLayout(Renderer& renderer, float /*containerWidth*/, float /*containerHeight*/) {
+void ScreenshotWidget::
+    doLayout(Renderer& renderer, float /*containerWidth*/, float /*containerHeight*/) {
   if (m_image != nullptr) {
     widget_custom_image::sync(
-        *m_image, renderer, m_customImage, m_contentScale, widgetIconColorOr(colorSpecFromRole(ColorRole::OnSurface))
+        *m_image,
+        renderer,
+        m_customImage,
+        m_contentScale,
+        widgetIconColorOr(colorSpecFromRole(ColorRole::OnSurface))
     );
     if (auto* node = root(); node != nullptr) {
       node->setSize(m_image->width(), m_image->height());
@@ -222,8 +244,14 @@ void ScreenshotWidget::openCaptureMenu() {
   float absY = 0.0F;
   Node::absolutePosition(m_hitArea, absX, absY);
   const auto& area = *m_hitArea;
-  const auto menuAnchor =
-      barWidgetContextMenuAnchor(m_barPosition, absX, absY, area.width(), area.height(), m_contentScale);
+  const auto menuAnchor = barWidgetContextMenuAnchor(
+      m_barPosition,
+      absX,
+      absY,
+      area.width(),
+      area.height(),
+      m_contentScale
+  );
 
   constexpr float kMenuWidth = 246.0F;
   const std::size_t maxVisible = std::max<std::size_t>(1, entries.size());

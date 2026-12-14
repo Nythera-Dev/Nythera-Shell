@@ -133,7 +133,10 @@ namespace security {
     using SecretItemListPtr = std::unique_ptr<GList, SecretItemListDeleter>;
 
     HashTablePtr makeAttributes(const SecretStoreAttributes& attributes) {
-      HashTablePtr table(g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free), &g_hash_table_unref);
+      HashTablePtr table(
+          g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free),
+          &g_hash_table_unref
+      );
       const auto insert = [&table](const char* key, const std::string& value) {
         g_hash_table_insert(table.get(), g_strdup(key), g_strdup(value.c_str()));
       };
@@ -149,7 +152,10 @@ namespace security {
       if (!g_dbus_error_is_remote_error(&error)) {
         return false;
       }
-      std::unique_ptr<char, decltype(&g_free)> remote(g_dbus_error_get_remote_error(&error), &g_free);
+      std::unique_ptr<char, decltype(&g_free)> remote(
+          g_dbus_error_get_remote_error(&error),
+          &g_free
+      );
       return remote != nullptr && std::string_view(remote.get()) == expected;
     }
 
@@ -203,36 +209,46 @@ namespace security {
 
     SecretStoreCollectionState inspectDefaultCollection(GCancellable* cancellable) {
       GError* rawError = nullptr;
-      const auto flags = static_cast<SecretServiceFlags>(SECRET_SERVICE_OPEN_SESSION | SECRET_SERVICE_LOAD_COLLECTIONS);
+      const auto flags = static_cast<SecretServiceFlags>(
+          SECRET_SERVICE_OPEN_SESSION | SECRET_SERVICE_LOAD_COLLECTIONS
+      );
       SecretService* rawService = secret_service_get_sync(flags, cancellable, &rawError);
       ErrorPtr error(rawError, &g_error_free);
       if (rawService == nullptr) {
         return SecretStoreCollectionState::Unknown;
       }
-      const auto service =
-          std::unique_ptr<SecretService, void (*)(SecretService*)>(rawService, [](SecretService* value) {
-            g_object_unref(value);
-          });
+      const auto service = std::unique_ptr<SecretService, void (*)(SecretService*)>(
+          rawService,
+          [](SecretService* value) { g_object_unref(value); }
+      );
 
       rawError = nullptr;
       SecretCollection* rawCollection = secret_collection_for_alias_sync(
-          service.get(), SECRET_COLLECTION_DEFAULT, SECRET_COLLECTION_NONE, cancellable, &rawError
+          service.get(),
+          SECRET_COLLECTION_DEFAULT,
+          SECRET_COLLECTION_NONE,
+          cancellable,
+          &rawError
       );
       error.reset(rawError);
       if (rawCollection == nullptr) {
-        return error == nullptr ? SecretStoreCollectionState::Missing : SecretStoreCollectionState::Unknown;
+        return error == nullptr ? SecretStoreCollectionState::Missing
+                                : SecretStoreCollectionState::Unknown;
       }
-      const auto collection =
-          std::unique_ptr<SecretCollection, void (*)(SecretCollection*)>(rawCollection, [](SecretCollection* value) {
-            g_object_unref(value);
-          });
-      return secret_collection_get_locked(collection.get()) != 0 ? SecretStoreCollectionState::Locked
-                                                                 : SecretStoreCollectionState::Unlocked;
+      const auto collection = std::unique_ptr<SecretCollection, void (*)(SecretCollection*)>(
+          rawCollection,
+          [](SecretCollection* value) { g_object_unref(value); }
+      );
+      return secret_collection_get_locked(collection.get()) != 0
+          ? SecretStoreCollectionState::Locked
+          : SecretStoreCollectionState::Unlocked;
     }
 
     SecretStoreBackendResult unlockDefaultCollection(GCancellable* cancellable) {
       GError* rawError = nullptr;
-      const auto flags = static_cast<SecretServiceFlags>(SECRET_SERVICE_OPEN_SESSION | SECRET_SERVICE_LOAD_COLLECTIONS);
+      const auto flags = static_cast<SecretServiceFlags>(
+          SECRET_SERVICE_OPEN_SESSION | SECRET_SERVICE_LOAD_COLLECTIONS
+      );
       SecretService* rawService = secret_service_get_sync(flags, cancellable, &rawError);
       ErrorPtr error(rawError, &g_error_free);
       if (rawService == nullptr) {
@@ -242,14 +258,18 @@ namespace security {
                                       .errorCategory = SecretStoreErrorCategory::Other,
                                   };
       }
-      const auto service =
-          std::unique_ptr<SecretService, void (*)(SecretService*)>(rawService, [](SecretService* value) {
-            g_object_unref(value);
-          });
+      const auto service = std::unique_ptr<SecretService, void (*)(SecretService*)>(
+          rawService,
+          [](SecretService* value) { g_object_unref(value); }
+      );
 
       rawError = nullptr;
       SecretCollection* rawCollection = secret_collection_for_alias_sync(
-          service.get(), SECRET_COLLECTION_DEFAULT, SECRET_COLLECTION_NONE, cancellable, &rawError
+          service.get(),
+          SECRET_COLLECTION_DEFAULT,
+          SECRET_COLLECTION_NONE,
+          cancellable,
+          &rawError
       );
       error.reset(rawError);
       if (rawCollection == nullptr) {
@@ -259,10 +279,10 @@ namespace security {
                                       .errorCategory = SecretStoreErrorCategory::Locked,
                                   };
       }
-      const auto collection =
-          std::unique_ptr<SecretCollection, void (*)(SecretCollection*)>(rawCollection, [](SecretCollection* value) {
-            g_object_unref(value);
-          });
+      const auto collection = std::unique_ptr<SecretCollection, void (*)(SecretCollection*)>(
+          rawCollection,
+          [](SecretCollection* value) { g_object_unref(value); }
+      );
 
       // Ask the Secret Service to unlock the default collection. Where the provider holds a
       // PAM-supplied password this returns silently; otherwise the user gets the keyring prompt.
@@ -289,18 +309,22 @@ namespace security {
       };
     }
 
-    SecretStoreBackendResult withDefaultCollectionState(SecretStoreBackendResult result, GCancellable* cancellable) {
+    SecretStoreBackendResult
+    withDefaultCollectionState(SecretStoreBackendResult result, GCancellable* cancellable) {
       result.defaultCollectionState = inspectDefaultCollection(cancellable);
       return result;
     }
 
     template <typename Function>
-    SecretStoreBackendResult withCancellable(SecretStoreCancellation& cancellation, Function&& function) {
+    SecretStoreBackendResult
+    withCancellable(SecretStoreCancellation& cancellation, Function&& function) {
       if (cancellation.cancelled()) {
         return cancelledResult();
       }
 
-      CancellablePtr native(g_cancellable_new(), [](GCancellable* value) { g_object_unref(value); });
+      CancellablePtr native(g_cancellable_new(), [](GCancellable* value) {
+        g_object_unref(value);
+      });
       cancellation.setCancelCallback([native] { g_cancellable_cancel(native.get()); });
       SecretStoreBackendResult result = function(native.get());
       cancellation.clearCancelCallback();
@@ -312,7 +336,8 @@ namespace security {
       SecretStoreBackendResult probe(SecretStoreCancellation& cancellation) override {
         return withCancellable(cancellation, [](GCancellable* cancellable) {
           GError* rawError = nullptr;
-          SecretService* service = secret_service_get_sync(SECRET_SERVICE_OPEN_SESSION, cancellable, &rawError);
+          SecretService* service =
+              secret_service_get_sync(SECRET_SERVICE_OPEN_SESSION, cancellable, &rawError);
           ErrorPtr error(rawError, &g_error_free);
           if (service == nullptr) {
             return resultFromError(error.get());
@@ -325,20 +350,25 @@ namespace security {
         });
       }
 
-      SecretStoreBackendResult
-      lookup(const SecretStoreAttributes& attributes, SecretStoreCancellation& cancellation) override {
+      SecretStoreBackendResult lookup(
+          const SecretStoreAttributes& attributes,
+          SecretStoreCancellation& cancellation
+      ) override {
         return withCancellable(cancellation, [&attributes](GCancellable* cancellable) {
           auto table = makeAttributes(attributes);
-          // KWallet's ksecretd answers GetSecret on a wallet it has not opened yet with an empty secret
-          // instead of an error, and counts each such request toward its "repeated failed attempts"
-          // warning. Stored secrets are never empty, so an empty one means the wallet must be opened.
+          // KWallet's ksecretd answers GetSecret on a wallet it has not opened yet with an empty
+          // secret instead of an error, and counts each such request toward its "repeated failed
+          // attempts" warning. Stored secrets are never empty, so an empty one means the wallet
+          // must be opened.
           const auto loadUnlocked = [cancellable](
-                                        const SecretItemListPtr& items, bool& lockedItemFound
+                                        const SecretItemListPtr& items,
+                                        bool& lockedItemFound
                                     ) -> std::optional<SecretStoreBackendResult> {
             for (GList* node = items.get(); node != nullptr; node = node->next) {
               auto* item = SECRET_ITEM(node->data);
 
-              // Treat GetSecret as authoritative: the item proxy's cached Locked property may be stale.
+              // Treat GetSecret as authoritative: the item proxy's cached Locked property may be
+              // stale.
               GError* rawError = nullptr;
               if (secret_item_load_secret_sync(item, cancellable, &rawError) == 0) {
                 ErrorPtr error(rawError, &g_error_free);
@@ -351,7 +381,8 @@ namespace security {
                 SecretStoreBackendResult errorResult = resultFromError(error.get());
                 if (errorResult.status == SecretStoreStatus::DeniedOrLocked
                     && errorResult.errorCategory == SecretStoreErrorCategory::Locked) {
-                  // A genuinely locked item does not rule out a readable match further down the list.
+                  // A genuinely locked item does not rule out a readable match further down the
+                  // list.
                   lockedItemFound = true;
                   continue;
                 }
@@ -387,21 +418,27 @@ namespace security {
           };
 
           GError* rawError = nullptr;
-          SecretService* rawService = secret_service_get_sync(SECRET_SERVICE_OPEN_SESSION, cancellable, &rawError);
+          SecretService* rawService =
+              secret_service_get_sync(SECRET_SERVICE_OPEN_SESSION, cancellable, &rawError);
           ErrorPtr error(rawError, &g_error_free);
           if (rawService == nullptr) {
             return withDefaultCollectionState(resultFromError(error.get()), cancellable);
           }
-          const auto service =
-              std::unique_ptr<SecretService, void (*)(SecretService*)>(rawService, [](SecretService* value) {
-                g_object_unref(value);
-              });
+          const auto service = std::unique_ptr<SecretService, void (*)(SecretService*)>(
+              rawService,
+              [](SecretService* value) { g_object_unref(value); }
+          );
 
           rawError = nullptr;
           const auto inspectFlags = static_cast<SecretSearchFlags>(SECRET_SEARCH_ALL);
-          SecretItemListPtr items(
-              secret_service_search_sync(service.get(), &schema(), table.get(), inspectFlags, cancellable, &rawError)
-          );
+          SecretItemListPtr items(secret_service_search_sync(
+              service.get(),
+              &schema(),
+              table.get(),
+              inspectFlags,
+              cancellable,
+              &rawError
+          ));
           error.reset(rawError);
           if (error != nullptr) {
             return withDefaultCollectionState(resultFromError(error.get()), cancellable);
@@ -437,10 +474,16 @@ namespace security {
           }
 
           rawError = nullptr;
-          const auto unlockFlags = static_cast<SecretSearchFlags>(SECRET_SEARCH_ALL | SECRET_SEARCH_UNLOCK);
-          SecretItemListPtr unlockedItems(
-              secret_service_search_sync(service.get(), &schema(), table.get(), unlockFlags, cancellable, &rawError)
-          );
+          const auto unlockFlags =
+              static_cast<SecretSearchFlags>(SECRET_SEARCH_ALL | SECRET_SEARCH_UNLOCK);
+          SecretItemListPtr unlockedItems(secret_service_search_sync(
+              service.get(),
+              &schema(),
+              table.get(),
+              unlockFlags,
+              cancellable,
+              &rawError
+          ));
           error.reset(rawError);
           if (error == nullptr) {
             bool remainsLocked = false;
@@ -475,41 +518,62 @@ namespace security {
       }
 
       SecretStoreBackendResult store(
-          const SecretStoreAttributes& attributes, std::span<const std::uint8_t> bytes, const std::string& label,
+          const SecretStoreAttributes& attributes,
+          std::span<const std::uint8_t> bytes,
+          const std::string& label,
           SecretStoreCancellation& cancellation
       ) override {
         // Empty secrets are refused: lookup treats an empty secret as an unopened KWallet wallet.
-        if (bytes.empty() || bytes.size() > static_cast<std::size_t>(std::numeric_limits<gssize>::max())) {
+        if (bytes.empty()
+            || bytes.size() > static_cast<std::size_t>(std::numeric_limits<gssize>::max())) {
           return invalidRequestResult();
         }
-        return withCancellable(cancellation, [&attributes, bytes, &label](GCancellable* cancellable) {
-          auto table = makeAttributes(attributes);
-          const auto* data = reinterpret_cast<const char*>(bytes.data());
-          SecretValuePtr value(
-              secret_value_new(data, static_cast<gssize>(bytes.size()), "application/octet-stream"), &secret_value_unref
-          );
-          GError* rawError = nullptr;
-          const gboolean stored = secret_password_storev_binary_sync(
-              &schema(), table.get(), SECRET_COLLECTION_DEFAULT, label.c_str(), value.get(), cancellable, &rawError
-          );
-          ErrorPtr error(rawError, &g_error_free);
-          if (stored != 0) {
-            return SecretStoreBackendResult{
-                .status = SecretStoreStatus::Success,
-                .errorCategory = SecretStoreErrorCategory::None,
-            };
-          }
-          return error != nullptr ? withDefaultCollectionState(resultFromError(error.get()), cancellable)
-                                  : cancelledResult();
-        });
+        return withCancellable(
+            cancellation,
+            [&attributes, bytes, &label](GCancellable* cancellable) {
+              auto table = makeAttributes(attributes);
+              const auto* data = reinterpret_cast<const char*>(bytes.data());
+              SecretValuePtr value(
+                  secret_value_new(
+                      data,
+                      static_cast<gssize>(bytes.size()),
+                      "application/octet-stream"
+                  ),
+                  &secret_value_unref
+              );
+              GError* rawError = nullptr;
+              const gboolean stored = secret_password_storev_binary_sync(
+                  &schema(),
+                  table.get(),
+                  SECRET_COLLECTION_DEFAULT,
+                  label.c_str(),
+                  value.get(),
+                  cancellable,
+                  &rawError
+              );
+              ErrorPtr error(rawError, &g_error_free);
+              if (stored != 0) {
+                return SecretStoreBackendResult{
+                    .status = SecretStoreStatus::Success,
+                    .errorCategory = SecretStoreErrorCategory::None,
+                };
+              }
+              return error != nullptr
+                  ? withDefaultCollectionState(resultFromError(error.get()), cancellable)
+                  : cancelledResult();
+            }
+        );
       }
 
-      SecretStoreBackendResult
-      erase(const SecretStoreAttributes& attributes, SecretStoreCancellation& cancellation) override {
+      SecretStoreBackendResult erase(
+          const SecretStoreAttributes& attributes,
+          SecretStoreCancellation& cancellation
+      ) override {
         return withCancellable(cancellation, [&attributes](GCancellable* cancellable) {
           auto table = makeAttributes(attributes);
           GError* rawError = nullptr;
-          const gboolean erased = secret_password_clearv_sync(&schema(), table.get(), cancellable, &rawError);
+          const gboolean erased =
+              secret_password_clearv_sync(&schema(), table.get(), cancellable, &rawError);
           ErrorPtr error(rawError, &g_error_free);
           if (erased != 0) {
             return SecretStoreBackendResult{
@@ -528,10 +592,15 @@ namespace security {
       }
     };
 
-    std::unique_ptr<SecretStoreBackend> makeLibsecretBackend() { return std::make_unique<LibsecretBackend>(); }
+    std::unique_ptr<SecretStoreBackend> makeLibsecretBackend() {
+      return std::make_unique<LibsecretBackend>();
+    }
   } // namespace
 
-  bool migrateLegacySecrets(const std::vector<SecretId>& ids, const std::function<void(const std::string&)>& log) {
+  bool migrateLegacySecrets(
+      const std::vector<SecretId>& ids,
+      const std::function<void(const std::string&)>& log
+  ) {
     SecretSchema legacy = schema();
     legacy.name = "dev.noctalia.Secret"; // Explicit legacy import contract, not a runtime identity.
     for (const auto& id : ids) {
@@ -539,7 +608,8 @@ namespace security {
       auto target = makeAttributes(attributes);
       GError* error = nullptr;
       SecretValuePtr present(
-          secret_password_lookupv_binary_sync(&schema(), target.get(), nullptr, &error), &secret_value_unref
+          secret_password_lookupv_binary_sync(&schema(), target.get(), nullptr, &error),
+          &secret_value_unref
       );
       if (error) {
         log("Cannot inspect destination keyring; original secrets unchanged");
@@ -552,7 +622,8 @@ namespace security {
       attributes.application = "noctalia";
       auto oldAttributes = makeAttributes(attributes);
       SecretValuePtr value(
-          secret_password_lookupv_binary_sync(&legacy, oldAttributes.get(), nullptr, &error), &secret_value_unref
+          secret_password_lookupv_binary_sync(&legacy, oldAttributes.get(), nullptr, &error),
+          &secret_value_unref
       );
       if (error) {
         log("Cannot read legacy keyring; original secrets unchanged");
@@ -563,7 +634,12 @@ namespace security {
         continue;
       }
       const gboolean stored = secret_password_storev_binary_sync(
-          &schema(), target.get(), SECRET_COLLECTION_DEFAULT, "Nythera migrated credential", value.get(), nullptr,
+          &schema(),
+          target.get(),
+          SECRET_COLLECTION_DEFAULT,
+          "Nythera migrated credential",
+          value.get(),
+          nullptr,
           &error
       );
       if (!stored || error) {
@@ -730,7 +806,9 @@ namespace security {
       return SecretStoreOperation(cancellation);
     }
 
-    void addPollFd(std::vector<pollfd>& fds) const { fds.push_back({.fd = m_eventFd, .events = POLLIN, .revents = 0}); }
+    void addPollFd(std::vector<pollfd>& fds) const {
+      fds.push_back({.fd = m_eventFd, .events = POLLIN, .revents = 0});
+    }
 
     void dispatch(const std::vector<pollfd>& fds, std::size_t startIdx) {
       if (startIdx >= fds.size() || (fds[startIdx].revents & (POLLIN | POLLERR | POLLHUP)) == 0) {
@@ -792,8 +870,12 @@ namespace security {
               result = m_backend->lookup(request.attributes, *request.cancellation);
               break;
             case OperationKind::Store:
-              result =
-                  m_backend->store(request.attributes, request.value.bytes(), request.label, *request.cancellation);
+              result = m_backend->store(
+                  request.attributes,
+                  request.value.bytes(),
+                  request.label,
+                  *request.cancellation
+              );
               break;
             case OperationKind::Erase:
               result = m_backend->erase(request.attributes, *request.cancellation);
@@ -846,7 +928,8 @@ namespace security {
     }
 
     void updateAvailability(SecretStoreStatus status) {
-      m_availabilityStatus = status == SecretStoreStatus::NotFound ? SecretStoreStatus::Success : status;
+      m_availabilityStatus =
+          status == SecretStoreStatus::NotFound ? SecretStoreStatus::Success : status;
     }
 
     void logResult(const Completion& completion) {
@@ -856,15 +939,21 @@ namespace security {
       }
       if (status == SecretStoreStatus::NotFound) {
         kLog.debug(
-            "operation={} scope={} status={} default-collection={}", operationName(completion.kind),
-            completion.id.scope, statusName(status), collectionStateName(completion.result.defaultCollectionState)
+            "operation={} scope={} status={} default-collection={}",
+            operationName(completion.kind),
+            completion.id.scope,
+            statusName(status),
+            collectionStateName(completion.result.defaultCollectionState)
         );
         return;
       }
       if (status == SecretStoreStatus::Cancelled) {
         kLog.debug(
-            "operation={} scope={} status={} category={} default-collection={}", operationName(completion.kind),
-            completion.id.scope, statusName(status), categoryName(completion.result.errorCategory),
+            "operation={} scope={} status={} category={} default-collection={}",
+            operationName(completion.kind),
+            completion.id.scope,
+            statusName(status),
+            categoryName(completion.result.errorCategory),
             collectionStateName(completion.result.defaultCollectionState)
         );
         return;
@@ -878,8 +967,11 @@ namespace security {
       m_lastLoggedStatus = status;
       m_lastErrorLog = now;
       kLog.warn(
-          "operation={} scope={} status={} category={} default-collection={}", operationName(completion.kind),
-          completion.id.scope, statusName(status), categoryName(completion.result.errorCategory),
+          "operation={} scope={} status={} category={} default-collection={}",
+          operationName(completion.kind),
+          completion.id.scope,
+          statusName(status),
+          categoryName(completion.result.errorCategory),
           collectionStateName(completion.result.defaultCollectionState)
       );
     }
@@ -924,8 +1016,12 @@ namespace security {
     );
   }
 
-  SecretStoreOperation
-  SecretStore::store(const SecretId& id, SecureBuffer value, std::string label, StatusCallback callback) {
+  SecretStoreOperation SecretStore::store(
+      const SecretId& id,
+      SecureBuffer value,
+      std::string label,
+      StatusCallback callback
+  ) {
     auto cancellation = std::make_shared<SecretStoreCancellation>();
     const bool valid = isValidSecretId(id);
     return m_impl->enqueue(
@@ -968,10 +1064,14 @@ namespace security {
     );
   }
 
-  std::optional<SecretStoreStatus> SecretStore::availabilityStatus() const { return m_impl->availabilityStatus(); }
+  std::optional<SecretStoreStatus> SecretStore::availabilityStatus() const {
+    return m_impl->availabilityStatus();
+  }
 
   void SecretStore::doAddPollFds(std::vector<pollfd>& fds) { m_impl->addPollFd(fds); }
 
-  void SecretStore::dispatch(const std::vector<pollfd>& fds, std::size_t startIdx) { m_impl->dispatch(fds, startIdx); }
+  void SecretStore::dispatch(const std::vector<pollfd>& fds, std::size_t startIdx) {
+    m_impl->dispatch(fds, startIdx);
+  }
 
 } // namespace security

@@ -12,14 +12,19 @@ class NotificationManager;
 
 class JobProgressService {
 public:
-  JobProgressService(SessionBus& bus, JobProgressManager& manager, NotificationManager& notifications);
+  JobProgressService(
+      SessionBus& bus,
+      JobProgressManager& manager,
+      NotificationManager& notifications
+  );
   ~JobProgressService();
   [[nodiscard]] bool ownsService() const noexcept { return m_owned; }
   void request(std::uint32_t id, const char* signal);
   static void requestThunk(void* context, std::uint32_t id, JobProgressControl control);
 
 private:
-  void clientGone(const std::string& name, const std::string& oldOwner, const std::string& newOwner);
+  void
+  clientGone(const std::string& name, const std::string& oldOwner, const std::string& newOwner);
   SessionBus& m_bus;
   JobProgressManager& m_manager;
   NotificationManager& m_notifications;

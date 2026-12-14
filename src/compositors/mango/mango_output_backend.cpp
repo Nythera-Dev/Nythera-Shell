@@ -13,14 +13,16 @@ namespace compositors::mango {
     static std::vector<std::string> s_knownConnectors;
     for (const auto& output : wayland.outputs()) {
       if (!output.connectorName.empty()
-          && std::ranges::find(s_knownConnectors, output.connectorName) == s_knownConnectors.end()) {
+          && std::ranges::find(s_knownConnectors, output.connectorName)
+              == s_knownConnectors.end()) {
         s_knownConnectors.push_back(output.connectorName);
       }
     }
 
     bool allAccepted = !s_knownConnectors.empty();
     for (const auto& connector : s_knownConnectors) {
-      const bool accepted = runtime.dispatch(std::string(on ? "wakeup_monitor," : "sleep_monitor,") + connector);
+      const bool accepted =
+          runtime.dispatch(std::string(on ? "wakeup_monitor," : "sleep_monitor,") + connector);
       allAccepted = accepted && allAccepted;
     }
     return allAccepted;

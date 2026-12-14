@@ -8,7 +8,9 @@
 
 namespace {
 
-  SessionPanelActionConfig action(std::string name) { return SessionPanelActionConfig{.action = std::move(name)}; }
+  SessionPanelActionConfig action(std::string name) {
+    return SessionPanelActionConfig{.action = std::move(name)};
+  }
 
   std::vector<std::string> names(const std::vector<SessionPanelActionConfig>& actions) {
     std::vector<std::string> out;
@@ -23,7 +25,11 @@ namespace {
 
 int main() {
   const std::vector defaults = {
-      action("lock"), action("logout"), action("lock_and_suspend"), action("reboot"), action("shutdown")
+      action("lock"),
+      action("logout"),
+      action("lock_and_suspend"),
+      action("reboot"),
+      action("shutdown")
   };
 
   TEST_CHECK(
@@ -39,7 +45,8 @@ int main() {
   TEST_CHECK(resolvedExplicit.size() == 4);
   TEST_CHECK(resolvedExplicit[1] == oldExplicit[2]);
 
-  const std::vector withSuspend = {action("logout"), action("lock_and_suspend"), action("suspend"), action("shutdown")};
+  const std::vector withSuspend =
+      {action("logout"), action("lock_and_suspend"), action("suspend"), action("shutdown")};
   TEST_CHECK(
       names(lockscreen::resolveSessionActions(withSuspend, defaults))
       == std::vector<std::string>({"logout", "suspend", "shutdown"})
@@ -47,7 +54,8 @@ int main() {
 
   auto disabledSuspend = action("suspend");
   disabledSuspend.enabled = false;
-  const std::vector withDisabledSuspend = {action("lock_and_suspend"), disabledSuspend, action("reboot")};
+  const std::vector withDisabledSuspend =
+      {action("lock_and_suspend"), disabledSuspend, action("reboot")};
   TEST_CHECK(
       names(lockscreen::resolveSessionActions(withDisabledSuspend, defaults))
       == std::vector<std::string>({"lock_and_suspend", "reboot"})

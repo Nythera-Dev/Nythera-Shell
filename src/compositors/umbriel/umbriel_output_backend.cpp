@@ -39,11 +39,14 @@ namespace {
 UmbrielOutputBackend::UmbrielOutputBackend(compositors::umbriel::UmbrielRuntime& runtime)
     : compositors::umbriel::UmbrielEventHandler(runtime) {}
 
-std::optional<std::string> UmbrielOutputBackend::focusedOutputName() const { return m_focusedOutput; }
+std::optional<std::string> UmbrielOutputBackend::focusedOutputName() const {
+  return m_focusedOutput;
+}
 
 std::unordered_map<std::string, bool> UmbrielOutputBackend::outputPowerStates() const {
   const auto response = m_runtime.requestCommand("outputs");
-  return response ? parseOutputPowerStates(response->at("ok")) : std::unordered_map<std::string, bool>{};
+  return response ? parseOutputPowerStates(response->at("ok"))
+                  : std::unordered_map<std::string, bool>{};
 }
 
 void UmbrielOutputBackend::setOutputPowerChangeCallback(std::function<void()> callback) {
@@ -93,7 +96,8 @@ void UmbrielOutputBackend::handleStreamReset() {
 
 namespace compositors::umbriel {
 
-  std::optional<OutputWorkArea> parseOutputWorkArea(const nlohmann::json& data, std::string_view output) {
+  std::optional<OutputWorkArea>
+  parseOutputWorkArea(const nlohmann::json& data, std::string_view output) {
     if (!data.is_array()) {
       return std::nullopt;
     }
@@ -103,7 +107,11 @@ namespace compositors::umbriel {
       }
       const auto name = item.find("name");
       const auto area = item.find("usable_area");
-      if (name == item.end() || !name->is_string() || *name != output || area == item.end() || !area->is_object()) {
+      if (name == item.end()
+          || !name->is_string()
+          || *name != output
+          || area == item.end()
+          || !area->is_object()) {
         continue;
       }
       const auto x = inspectorValue<int>(*area, "x");
@@ -117,11 +125,14 @@ namespace compositors::umbriel {
     return std::nullopt;
   }
 
-  std::optional<OutputWorkArea> outputWorkArea(const UmbrielRuntime& runtime, std::string_view output) {
+  std::optional<OutputWorkArea>
+  outputWorkArea(const UmbrielRuntime& runtime, std::string_view output) {
     const auto reply = runtime.requestCommand("outputs");
     return reply ? parseOutputWorkArea(reply->at("ok"), output) : std::nullopt;
   }
 
-  bool setOutputPower(UmbrielRuntime& runtime, bool on) { return runtime.requestAction(on ? "dpms-on" : "dpms-off"); }
+  bool setOutputPower(UmbrielRuntime& runtime, bool on) {
+    return runtime.requestAction(on ? "dpms-on" : "dpms-off");
+  }
 
 } // namespace compositors::umbriel

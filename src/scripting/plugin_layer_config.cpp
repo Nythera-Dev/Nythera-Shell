@@ -99,7 +99,8 @@ namespace scripting {
     return std::nullopt;
   }
 
-  bool parsePluginLayerTable(const ManifestTable& table, PluginLayerConfig& config, std::string& error) {
+  bool
+  parsePluginLayerTable(const ManifestTable& table, PluginLayerConfig& config, std::string& error) {
     if (const auto node = table["layer"]) {
       const auto* value = node.as_string();
       const auto level = value != nullptr ? parsePluginLayerLevel(value->get()) : std::nullopt;
@@ -129,11 +130,13 @@ namespace scripting {
       config.anchors = anchors;
     }
 
-    for (const auto& [key, target] : {std::pair{"width", &config.width}, std::pair{"height", &config.height}}) {
+    for (const auto& [key, target] :
+         {std::pair{"width", &config.width}, std::pair{"height", &config.height}}) {
       if (const auto node = table[key]) {
         const auto value = integerIn(node, 0, kMaxExtent);
         if (!value.has_value()) {
-          error = std::string(key) + " must be an integer between 0 and " + std::to_string(kMaxExtent);
+          error =
+              std::string(key) + " must be an integer between 0 and " + std::to_string(kMaxExtent);
           return false;
         }
         *target = static_cast<std::uint32_t>(*value);
@@ -158,7 +161,10 @@ namespace scripting {
           target = &config.marginLeft;
         }
         const auto* integer = value.as_integer();
-        if (target == nullptr || integer == nullptr || integer->get() < -kMaxExtent || integer->get() > kMaxExtent) {
+        if (target == nullptr
+            || integer == nullptr
+            || integer->get() < -kMaxExtent
+            || integer->get() > kMaxExtent) {
           error = "margins must be a table with integer top, right, bottom, left";
           return false;
         }
@@ -181,7 +187,8 @@ namespace scripting {
 
     if (const auto node = table["keyboard"]) {
       const auto* value = node.as_string();
-      const auto keyboard = value != nullptr ? parsePluginLayerKeyboard(value->get()) : std::nullopt;
+      const auto keyboard =
+          value != nullptr ? parsePluginLayerKeyboard(value->get()) : std::nullopt;
       if (!keyboard.has_value()) {
         error = R"(keyboard must be "none", "on_demand", or "exclusive")";
         return false;

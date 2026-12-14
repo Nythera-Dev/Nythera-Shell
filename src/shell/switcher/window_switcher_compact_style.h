@@ -2,4 +2,5 @@
 
 #include "shell/switcher/window_switcher_style.h"
 
-WindowSwitcherStyleLayout computeWindowSwitcherCompactLayout(const WindowSwitcherStyleContext& context);
+WindowSwitcherStyleLayout
+computeWindowSwitcherCompactLayout(const WindowSwitcherStyleContext& context);

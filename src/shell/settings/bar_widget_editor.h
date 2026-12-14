@@ -36,7 +36,8 @@ namespace settings {
     std::string& pendingDeleteWidgetName;
     std::string& pendingDeleteWidgetSettingPath;
     std::string& renamingWidgetName;
-    std::function<std::unique_ptr<Node>(const GestureActionSetting&, const std::string&, std::vector<std::string>)>
+    std::function<std::unique_ptr<
+        Node>(const GestureActionSetting&, const std::string&, std::vector<std::string>)>
         makeGestureActionRow;
     std::string& pendingGestureKey;
     std::string& pendingGestureVerb;
@@ -50,33 +51,53 @@ namespace settings {
     std::function<void(InputArea*)> focusArea;
     std::function<void(const std::vector<std::string>&)> openWidgetAddPopup;
     std::function<void(std::vector<std::string>, ConfigOverrideValue)> setOverride;
-    std::function<void(std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>)> setOverrides;
+    std::function<void(std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>)>
+        setOverrides;
     std::function<void(std::vector<std::string>)> clearOverride;
     std::function<void(std::vector<std::vector<std::string>>)> clearOverrides;
     // Reverts a lane and the capsule groups it holds to the config file.
     std::function<void(std::vector<std::string>)> resetBarLane;
-    std::function<void(std::string, std::string, std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>)>
+    std::function<void(
+        std::string,
+        std::string,
+        std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>
+    )>
         renameWidgetInstance;
-    std::function<void(std::string, std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>)>
+    std::function<
+        void(std::string, std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>)>
         deleteWidgetInstance;
     std::function<void()> closeHostedEditor;
-    std::function<void(std::vector<std::string> laneListPath, std::string widgetName)> openWidgetInspector;
-    std::function<void(std::vector<std::string> laneListPath, std::string groupId)> openCapsuleGroupInspector;
+    std::function<void(std::vector<std::string> laneListPath, std::string widgetName)>
+        openWidgetInspector;
+    std::function<void(std::vector<std::string> laneListPath, std::string groupId)>
+        openCapsuleGroupInspector;
     std::function<std::unique_ptr<Button>(const std::vector<std::string>&)> makeResetButton;
-    // Reset-styled button (with the usual confirm step) that runs `action` instead of a plain clear.
+    // Reset-styled button (with the usual confirm step) that runs `action` instead of a plain
+    // clear.
     std::function<std::unique_ptr<Button>(const std::vector<std::string>&, std::function<void()>)>
         makeResetActionButton;
     std::function<void(Flex&, const SettingEntry&, std::unique_ptr<Node>)> makeRow;
-    std::function<std::unique_ptr<Node>(bool, std::vector<std::string>, std::optional<bool> clearWhenValue)> makeToggle;
+    std::function<
+        std::unique_ptr<Node>(bool, std::vector<std::string>, std::optional<bool> clearWhenValue)>
+        makeToggle;
     std::function<std::unique_ptr<Node>(const SelectSetting&, std::vector<std::string>)> makeSelect;
-    std::function<std::unique_ptr<Node>(const SearchPickerSetting&, std::string, std::vector<std::string>)>
+    std::function<
+        std::unique_ptr<Node>(const SearchPickerSetting&, std::string, std::vector<std::string>)>
         makeSearchPicker;
-    std::function<std::unique_ptr<Node>(double, double, double, double, std::vector<std::string>, bool)> makeSlider;
-    std::function<std::unique_ptr<Node>(const OptionalNumberSetting&, std::vector<std::string>)> makeOptionalNumber;
-    std::function<std::unique_ptr<Node>(const OptionalStepperSetting&, std::vector<std::string>)> makeOptionalStepper;
-    std::function<std::unique_ptr<Node>(const StepperSetting&, std::vector<std::string>)> makeStepper;
-    std::function<std::unique_ptr<Node>(const std::string&, const std::string&, std::vector<std::string>)> makeText;
-    std::function<std::unique_ptr<Node>(const ColorSpecPickerSetting&, std::vector<std::string>)> makeColorSpecPicker;
+    std::function<
+        std::unique_ptr<Node>(double, double, double, double, std::vector<std::string>, bool)>
+        makeSlider;
+    std::function<std::unique_ptr<Node>(const OptionalNumberSetting&, std::vector<std::string>)>
+        makeOptionalNumber;
+    std::function<std::unique_ptr<Node>(const OptionalStepperSetting&, std::vector<std::string>)>
+        makeOptionalStepper;
+    std::function<std::unique_ptr<Node>(const StepperSetting&, std::vector<std::string>)>
+        makeStepper;
+    std::function<
+        std::unique_ptr<Node>(const std::string&, const std::string&, std::vector<std::string>)>
+        makeText;
+    std::function<std::unique_ptr<Node>(const ColorSpecPickerSetting&, std::vector<std::string>)>
+        makeColorSpecPicker;
     std::function<void(Flex&, const SettingEntry&, const ListSetting&)> makeListBlock;
     std::function<void(Flex&, const SettingEntry&, const StringMapSetting&)> makeStringMapBlock;
     bool supportsTaskbarWorkspaceGrouping = true;
@@ -97,22 +118,35 @@ namespace settings {
   // Drops the token addressing `removedIndex` in `laneKey` and shifts that lane's higher indices
   // down one. Tokens for other lanes are left alone.
   void reindexLaneSelectionAfterRemoval(
-      std::vector<std::string>& selection, std::string_view laneKey, std::size_t removedIndex
+      std::vector<std::string>& selection,
+      std::string_view laneKey,
+      std::size_t removedIndex
   );
 
-  void addBarWidgetLaneEditor(Flex& section, const SettingEntry& entry, const BarWidgetEditorContext& ctx);
+  void addBarWidgetLaneEditor(
+      Flex& section,
+      const SettingEntry& entry,
+      const BarWidgetEditorContext& ctx
+  );
 
   // Builds a BarWidgetEditorContext whose control factories delegate to `factory`. The returned
   // context references `factory` and `factory.context()`, so `factory` must outlive it.
   BarWidgetEditorContext makeBarWidgetEditorContext(SettingsControlFactory& factory);
 
-  // Builds the bar-widget settings inspector for `ctx.editingWidgetName` into `body`. `laneListPath`
-  // is the first-lane bar-widget list path (e.g. {"bar", name, "start"}) used to resolve lane moves.
-  void
-  buildWidgetInspectorBody(Flex& body, const std::vector<std::string>& laneListPath, const BarWidgetEditorContext& ctx);
-  // Builds the capsule-group style editor for `ctx.editingCapsuleGroupId` into `body`. `laneListPath`
-  // identifies the owning bar (path[1]).
-  void
-  buildCapsuleGroupBody(Flex& body, const std::vector<std::string>& laneListPath, const BarWidgetEditorContext& ctx);
+  // Builds the bar-widget settings inspector for `ctx.editingWidgetName` into `body`.
+  // `laneListPath` is the first-lane bar-widget list path (e.g. {"bar", name, "start"}) used to
+  // resolve lane moves.
+  void buildWidgetInspectorBody(
+      Flex& body,
+      const std::vector<std::string>& laneListPath,
+      const BarWidgetEditorContext& ctx
+  );
+  // Builds the capsule-group style editor for `ctx.editingCapsuleGroupId` into `body`.
+  // `laneListPath` identifies the owning bar (path[1]).
+  void buildCapsuleGroupBody(
+      Flex& body,
+      const std::vector<std::string>& laneListPath,
+      const BarWidgetEditorContext& ctx
+  );
 
 } // namespace settings

@@ -18,7 +18,9 @@ namespace nythera::bar {
 
   } // namespace
 
-  bool isAnchoredPanelVerb(std::string_view verb) noexcept { return std::ranges::contains(kAnchoredPanelVerbs, verb); }
+  bool isAnchoredPanelVerb(std::string_view verb) noexcept {
+    return std::ranges::contains(kAnchoredPanelVerbs, verb);
+  }
 
   PanelVerbArgs parsePanelVerbArgs(std::string_view args) noexcept {
     const std::string_view trimmed = StringUtils::trimLeftView(args);
@@ -48,7 +50,9 @@ namespace nythera::bar {
   } // namespace
 
   bool WidgetActionDispatcher::cycles(const WidgetAction& action) const noexcept {
-    return action.kind == WidgetAction::Kind::Ipc && m_ipc != nullptr && m_ipc->handlerCycles(action.verb);
+    return action.kind == WidgetAction::Kind::Ipc
+        && m_ipc != nullptr
+        && m_ipc->handlerCycles(action.verb);
   }
 
   bool WidgetActionDispatcher::run(const WidgetAction& action, IpcInvocationContext context) const {

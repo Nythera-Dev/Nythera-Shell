@@ -19,7 +19,9 @@ namespace compositors::hyprland {
 
   } // namespace
 
-  void HyprlandToplevelMapping::initialize(hyprland_toplevel_mapping_manager_v1* manager) { m_manager = manager; }
+  void HyprlandToplevelMapping::initialize(hyprland_toplevel_mapping_manager_v1* manager) {
+    m_manager = manager;
+  }
 
   void HyprlandToplevelMapping::cleanup() {
     for (auto& [_, request] : m_pending) {
@@ -37,9 +39,13 @@ namespace compositors::hyprland {
     }
   }
 
-  void HyprlandToplevelMapping::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+  void HyprlandToplevelMapping::setChangeCallback(ChangeCallback callback) {
+    m_changeCallback = std::move(callback);
+  }
 
-  void HyprlandToplevelMapping::syncWlrHandles(const std::vector<zwlr_foreign_toplevel_handle_v1*>& handles) {
+  void HyprlandToplevelMapping::syncWlrHandles(
+      const std::vector<zwlr_foreign_toplevel_handle_v1*>& handles
+  ) {
     if (m_manager == nullptr) {
       return;
     }
@@ -72,7 +78,9 @@ namespace compositors::hyprland {
 
     std::vector<hyprland_toplevel_window_mapping_handle_v1*> staleRequests;
     for (auto& [requestHandle, request] : m_pending) {
-      if (request.kind == TargetKind::Wlr && request.wlrToplevel != nullptr && !seen.contains(request.wlrToplevel)) {
+      if (request.kind == TargetKind::Wlr
+          && request.wlrToplevel != nullptr
+          && !seen.contains(request.wlrToplevel)) {
         staleRequests.push_back(requestHandle);
       }
     }
@@ -85,7 +93,9 @@ namespace compositors::hyprland {
     }
   }
 
-  void HyprlandToplevelMapping::syncExtHandles(const std::vector<ext_foreign_toplevel_handle_v1*>& handles) {
+  void HyprlandToplevelMapping::syncExtHandles(
+      const std::vector<ext_foreign_toplevel_handle_v1*>& handles
+  ) {
     if (m_manager == nullptr) {
       return;
     }
@@ -118,7 +128,9 @@ namespace compositors::hyprland {
 
     std::vector<hyprland_toplevel_window_mapping_handle_v1*> staleRequests;
     for (auto& [requestHandle, request] : m_pending) {
-      if (request.kind == TargetKind::Ext && request.extToplevel != nullptr && !seen.contains(request.extToplevel)) {
+      if (request.kind == TargetKind::Ext
+          && request.extToplevel != nullptr
+          && !seen.contains(request.extToplevel)) {
         staleRequests.push_back(requestHandle);
       }
     }
@@ -165,7 +177,8 @@ namespace compositors::hyprland {
     return it != m_wlrHandleByWindowId.end() ? it->second : nullptr;
   }
 
-  ext_foreign_toplevel_handle_v1* HyprlandToplevelMapping::extHandleForWindowId(const std::string_view windowId) const {
+  ext_foreign_toplevel_handle_v1*
+  HyprlandToplevelMapping::extHandleForWindowId(const std::string_view windowId) const {
     const auto normalized = normalizeWindowId(windowId);
     if (normalized.empty()) {
       return nullptr;
@@ -185,7 +198,8 @@ namespace compositors::hyprland {
       }
     }
 
-    auto* requestHandle = hyprland_toplevel_mapping_manager_v1_get_window_for_toplevel_wlr(m_manager, handle);
+    auto* requestHandle =
+        hyprland_toplevel_mapping_manager_v1_get_window_for_toplevel_wlr(m_manager, handle);
     if (requestHandle == nullptr) {
       kLog.warn("get_window_for_toplevel_wlr returned null");
       return;
@@ -211,7 +225,8 @@ namespace compositors::hyprland {
       }
     }
 
-    auto* requestHandle = hyprland_toplevel_mapping_manager_v1_get_window_for_toplevel(m_manager, handle);
+    auto* requestHandle =
+        hyprland_toplevel_mapping_manager_v1_get_window_for_toplevel(m_manager, handle);
     if (requestHandle == nullptr) {
       kLog.warn("get_window_for_toplevel returned null");
       return;
@@ -235,13 +250,17 @@ namespace compositors::hyprland {
     request.extToplevel = nullptr;
   }
 
-  void HyprlandToplevelMapping::setWlrWindowId(zwlr_foreign_toplevel_handle_v1* handle, const std::uint64_t address) {
+  void HyprlandToplevelMapping::setWlrWindowId(
+      zwlr_foreign_toplevel_handle_v1* handle,
+      const std::uint64_t address
+  ) {
     if (handle == nullptr) {
       return;
     }
 
     const auto windowId = formatWindowAddress(address);
-    if (const auto existing = m_windowIdByWlrHandle.find(handle); existing != m_windowIdByWlrHandle.end()) {
+    if (const auto existing = m_windowIdByWlrHandle.find(handle);
+        existing != m_windowIdByWlrHandle.end()) {
       m_wlrHandleByWindowId.erase(existing->second);
       m_extHandleByWindowId.erase(existing->second);
     }
@@ -250,13 +269,17 @@ namespace compositors::hyprland {
     notifyChanged();
   }
 
-  void HyprlandToplevelMapping::setExtWindowId(ext_foreign_toplevel_handle_v1* handle, const std::uint64_t address) {
+  void HyprlandToplevelMapping::setExtWindowId(
+      ext_foreign_toplevel_handle_v1* handle,
+      const std::uint64_t address
+  ) {
     if (handle == nullptr) {
       return;
     }
 
     const auto windowId = formatWindowAddress(address);
-    if (const auto existing = m_windowIdByExtHandle.find(handle); existing != m_windowIdByExtHandle.end()) {
+    if (const auto existing = m_windowIdByExtHandle.find(handle);
+        existing != m_windowIdByExtHandle.end()) {
       m_wlrHandleByWindowId.erase(existing->second);
       m_extHandleByWindowId.erase(existing->second);
     }
@@ -272,7 +295,9 @@ namespace compositors::hyprland {
   }
 
   void HyprlandToplevelMapping::handleWindowAddress(
-      void* data, hyprland_toplevel_window_mapping_handle_v1* requestHandle, const std::uint32_t addressHi,
+      void* data,
+      hyprland_toplevel_window_mapping_handle_v1* requestHandle,
+      const std::uint32_t addressHi,
       const std::uint32_t addressLo
   ) {
     auto* self = static_cast<HyprlandToplevelMapping*>(data);
@@ -285,7 +310,8 @@ namespace compositors::hyprland {
       return;
     }
 
-    const std::uint64_t address = (static_cast<std::uint64_t>(addressHi) << 32) | static_cast<std::uint64_t>(addressLo);
+    const std::uint64_t address =
+        (static_cast<std::uint64_t>(addressHi) << 32) | static_cast<std::uint64_t>(addressLo);
     MappingRequest request = it->second;
     self->m_pending.erase(it);
     const auto kind = request.kind;
@@ -302,7 +328,10 @@ namespace compositors::hyprland {
     }
   }
 
-  void HyprlandToplevelMapping::handleFailed(void* data, hyprland_toplevel_window_mapping_handle_v1* requestHandle) {
+  void HyprlandToplevelMapping::handleFailed(
+      void* data,
+      hyprland_toplevel_window_mapping_handle_v1* requestHandle
+  ) {
     auto* self = static_cast<HyprlandToplevelMapping*>(data);
     if (self == nullptr || requestHandle == nullptr) {
       return;

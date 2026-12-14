@@ -86,32 +86,46 @@ namespace scripting {
       }
       if (!supportsPluginApiVersion(manifest->pluginApiVersion)) {
         kLog.warn(
-            "ignoring plugin '{}' at {}: targets plugin API {}; supported range is {}-{}", manifest->id,
-            sub.path().string(), manifest->pluginApiVersion, kOldestSupportedPluginApiVersion, kCurrentPluginApiVersion
+            "ignoring plugin '{}' at {}: targets plugin API {}; supported range is {}-{}",
+            manifest->id,
+            sub.path().string(),
+            manifest->pluginApiVersion,
+            kOldestSupportedPluginApiVersion,
+            kCurrentPluginApiVersion
         );
         continue;
       }
       // Roots are scanned lowest-to-highest precedence, so a later copy of the same
       // canonical id overrides an earlier one (e.g. a sideloaded source shadowing a
       // built-in). One plugin runs per id — no duplicate providers/services/IPC.
-      const auto existing =
-          std::ranges::find_if(m_plugins, [&](const LoadedPlugin& p) { return p.manifest.id == manifest->id; });
+      const auto existing = std::ranges::find_if(m_plugins, [&](const LoadedPlugin& p) {
+        return p.manifest.id == manifest->id;
+      });
       if (existing != m_plugins.end()) {
         kLog.info(
-            "plugin '{}' at {} overrides earlier copy at {}", manifest->id, sub.path().string(), existing->dir.string()
+            "plugin '{}' at {} overrides earlier copy at {}",
+            manifest->id,
+            sub.path().string(),
+            existing->dir.string()
         );
         existing->manifest = std::move(*manifest);
         existing->dir = sub.path();
         continue;
       }
-      kLog.info("loaded plugin '{}' ({} entries) from {}", manifest->id, manifest->entries.size(), sub.path().string());
+      kLog.info(
+          "loaded plugin '{}' ({} entries) from {}",
+          manifest->id,
+          manifest->entries.size(),
+          sub.path().string()
+      );
       m_plugins.push_back(LoadedPlugin{.manifest = std::move(*manifest), .dir = sub.path()});
     }
   }
 
   const PluginRegistry::LoadedPlugin* PluginRegistry::findPlugin(std::string_view pluginId) const {
-    const auto it =
-        std::ranges::find_if(m_plugins, [pluginId](const LoadedPlugin& p) { return p.manifest.id == pluginId; });
+    const auto it = std::ranges::find_if(m_plugins, [pluginId](const LoadedPlugin& p) {
+      return p.manifest.id == pluginId;
+    });
     return it != m_plugins.end() ? &*it : nullptr;
   }
 
@@ -139,7 +153,9 @@ namespace scripting {
     };
   }
 
-  bool PluginRegistry::hasEntry(std::string_view fullEntryId) const { return resolve(fullEntryId).has_value(); }
+  bool PluginRegistry::hasEntry(std::string_view fullEntryId) const {
+    return resolve(fullEntryId).has_value();
+  }
 
   std::vector<ResolvedPluginEntry> PluginRegistry::entriesOfKind(PluginEntryKind kind) const {
     std::vector<ResolvedPluginEntry> out;
@@ -165,7 +181,8 @@ namespace scripting {
     return plugin != nullptr ? &plugin->manifest : nullptr;
   }
 
-  std::optional<std::filesystem::path> PluginRegistry::findPluginDir(std::string_view pluginId) const {
+  std::optional<std::filesystem::path>
+  PluginRegistry::findPluginDir(std::string_view pluginId) const {
     const LoadedPlugin* plugin = findPlugin(pluginId);
     if (plugin == nullptr) {
       return std::nullopt;

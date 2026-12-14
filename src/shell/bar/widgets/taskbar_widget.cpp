@@ -82,23 +82,42 @@ namespace {
   }
 
   ExternalBadgePosition externalBadgePosition(
-      WorkspaceLabelPlacement placement, bool vertical, float groupWidth, float groupHeight, float badgeWidth,
-      float badgeHeight, float outlineInset
+      WorkspaceLabelPlacement placement,
+      bool vertical,
+      float groupWidth,
+      float groupHeight,
+      float badgeWidth,
+      float badgeHeight,
+      float outlineInset
   ) {
     if (placement == WorkspaceLabelPlacement::Corner) {
       if (vertical) {
-        return {centeredOffset(groupWidth, badgeWidth, outlineInset, false), std::round(outlineInset)};
+        return {
+            centeredOffset(groupWidth, badgeWidth, outlineInset, false),
+            std::round(outlineInset)
+        };
       }
       return {std::round(badgeWidth * -0.2F), 0.0F};
     }
     if (vertical) {
-      return {centeredOffset(groupWidth, badgeWidth, outlineInset, false), std::round(outlineInset)};
+      return {
+          centeredOffset(groupWidth, badgeWidth, outlineInset, false),
+          std::round(outlineInset)
+      };
     }
-    return {std::round(-badgeWidth * 0.4F), centeredOffset(groupHeight, badgeHeight, outlineInset, false)};
+    return {
+        std::round(-badgeWidth * 0.4F),
+        centeredOffset(groupHeight, badgeHeight, outlineInset, false)
+    };
   }
 
   float fitBadgeFontSize(
-      Renderer& renderer, std::string_view label, float maxWidth, float maxHeight, float scale, const TextFont& font
+      Renderer& renderer,
+      std::string_view label,
+      float maxWidth,
+      float maxHeight,
+      float scale,
+      const TextFont& font
   ) {
     float fontSize = std::round(Style::fontSizeMini * scale);
     const float minFontSize = std::round(8.0F * scale);
@@ -119,7 +138,12 @@ namespace {
   using WorkspaceDiscSize = nythera::bar::TaskbarBadgeSize;
 
   WorkspaceDiscSize measureWorkspaceDiscSize(
-      Renderer& renderer, std::string_view label, float fontSize, float minHeight, float scale, const TextFont& font
+      Renderer& renderer,
+      std::string_view label,
+      float fontSize,
+      float minHeight,
+      float scale,
+      const TextFont& font
   ) {
     const auto metrics = renderer.measureText(label, fontSize, font);
     const float textW = std::max(0.0F, metrics.right - metrics.left);
@@ -148,7 +172,8 @@ namespace {
       return reinterpret_cast<std::uintptr_t>(window.extHandle);
     }
     if (!window.identifier.empty()) {
-      const std::uintptr_t key = static_cast<std::uintptr_t>(std::hash<std::string>{}(window.identifier));
+      const std::uintptr_t key =
+          static_cast<std::uintptr_t>(std::hash<std::string>{}(window.identifier));
       return key == 0 ? 1 : key;
     }
     if (!window.appId.empty() || !window.title.empty()) {
@@ -160,16 +185,29 @@ namespace {
   }
 
   bool isOrphanAppIdentity(
-      const std::string& appId, const std::string& appIdLower, const std::string& idLower,
-      const std::string& startupWmClassLower, const std::string& nameLower
+      const std::string& appId,
+      const std::string& appIdLower,
+      const std::string& idLower,
+      const std::string& startupWmClassLower,
+      const std::string& nameLower
   ) {
-    return appId.empty() && appIdLower.empty() && idLower.empty() && startupWmClassLower.empty() && nameLower.empty();
+    return appId.empty()
+        && appIdLower.empty()
+        && idLower.empty()
+        && startupWmClassLower.empty()
+        && nameLower.empty();
   }
 
-  std::uintptr_t syntheticAssignmentHandleKey(const WorkspaceWindowAssignment& assignment, std::size_t index) {
-    const std::string seed = assignment.windowId.empty()
-        ? assignment.workspaceKey + "\n" + assignment.appId + "\n" + assignment.title + "\n" + std::to_string(index)
-        : assignment.windowId;
+  std::uintptr_t
+  syntheticAssignmentHandleKey(const WorkspaceWindowAssignment& assignment, std::size_t index) {
+    const std::string seed = assignment.windowId.empty() ? assignment.workspaceKey
+            + "\n"
+            + assignment.appId
+            + "\n"
+            + assignment.title
+            + "\n"
+            + std::to_string(index)
+                                                         : assignment.windowId;
     std::uintptr_t value = static_cast<std::uintptr_t>(std::hash<std::string>{}(seed));
     if (value == 0) {
       value = static_cast<std::uintptr_t>(index + 1);
@@ -195,7 +233,11 @@ namespace {
 
   // Inner cross budget for workspace group capsules nested inside a bar widget capsule.
   float taskbarGroupedCrossBudget(
-      float shellCross, bool barCapsuleEnabled, bool workspaceGroupCapsule, float barCapsuleBorderWidth, float scale
+      float shellCross,
+      bool barCapsuleEnabled,
+      bool workspaceGroupCapsule,
+      float barCapsuleBorderWidth,
+      float scale
   ) {
     if (!barCapsuleEnabled || !workspaceGroupCapsule || shellCross <= 0.0F) {
       return shellCross;
@@ -209,22 +251,34 @@ namespace {
 } // namespace
 
 TaskbarWidget::TaskbarWidget(
-    CompositorPlatform& platform, ConfigService& config, wl_output* output, TaskbarWidgetOptions options,
+    CompositorPlatform& platform,
+    ConfigService& config,
+    wl_output* output,
+    TaskbarWidgetOptions options,
     TaskbarWidgetContext context
 )
-    : m_platform(platform), m_configService(config), m_output(output), m_configOptions(std::move(options)),
+    : m_platform(platform),
+      m_configService(config),
+      m_output(output),
+      m_configOptions(std::move(options)),
       m_showAllOutputs(m_configOptions.showAllOutputs),
       m_workspaceGroupActiveBorder(m_configOptions.workspaceGroupActiveBorderColor),
       m_workspaceGroupInactiveBorder(m_configOptions.workspaceGroupInactiveBorderColor),
-      m_focusedOutputOnly(m_configOptions.focusedOutputOnly), m_minimal(m_configOptions.minimal),
+      m_focusedOutputOnly(m_configOptions.focusedOutputOnly),
+      m_minimal(m_configOptions.minimal),
       m_showActiveIndicator(m_configOptions.showActiveIndicator),
-      m_activeIndicatorColor(m_configOptions.activeIndicatorColor), m_activeOpacity(m_configOptions.activeOpacity),
-      m_inactiveOpacity(m_configOptions.inactiveOpacity), m_pinnedOpacity(m_configOptions.pinnedOpacity),
-      m_focusedColor(m_configOptions.focusedColor), m_occupiedColor(m_configOptions.occupiedColor),
-      m_emptyColor(m_configOptions.emptyColor), m_urgentColor(m_configOptions.urgentColor),
+      m_activeIndicatorColor(m_configOptions.activeIndicatorColor),
+      m_activeOpacity(m_configOptions.activeOpacity),
+      m_inactiveOpacity(m_configOptions.inactiveOpacity),
+      m_pinnedOpacity(m_configOptions.pinnedOpacity),
+      m_focusedColor(m_configOptions.focusedColor),
+      m_occupiedColor(m_configOptions.occupiedColor),
+      m_emptyColor(m_configOptions.emptyColor),
+      m_urgentColor(m_configOptions.urgentColor),
       m_windowTitleMaxWidth(static_cast<float>(m_configOptions.windowTitleMaxWidth)),
       m_taskbarMaxWidth(static_cast<float>(m_configOptions.taskbarMaxWidth)),
-      m_barPosition(std::move(context.barPosition)), m_barName(std::move(context.barName)),
+      m_barPosition(std::move(context.barPosition)),
+      m_barName(std::move(context.barName)),
       m_widgetName(std::move(context.widgetName)) {
   syncWorkspaceGroupingCapability();
   buildDesktopIconIndex();
@@ -238,9 +292,12 @@ void TaskbarWidget::syncWorkspaceGroupingCapability() {
   const bool hideEmptyWorkspaces = supported && m_configOptions.hideEmptyWorkspaces;
   const bool workspaceGroupCapsule = !supported || m_configOptions.workspaceGroupCapsule;
   const bool groupSingleIconPerApp = supported && m_configOptions.groupSingleIconPerApp;
-  const auto workspaceGroupContent = supported ? m_configOptions.workspaceGroupContent : WorkspaceGroupContent::Icons;
-  const bool showWindowTitle =
-      m_configOptions.showWindowTitle && m_barPosition != "left" && m_barPosition != "right" && !groupByWorkspace;
+  const auto workspaceGroupContent =
+      supported ? m_configOptions.workspaceGroupContent : WorkspaceGroupContent::Icons;
+  const bool showWindowTitle = m_configOptions.showWindowTitle
+      && m_barPosition != "left"
+      && m_barPosition != "right"
+      && !groupByWorkspace;
 
   const bool changed = groupByWorkspace != m_groupByWorkspace
       || onlyActiveWorkspace != m_onlyActiveWorkspace
@@ -255,7 +312,8 @@ void TaskbarWidget::syncWorkspaceGroupingCapability() {
   m_groupByWorkspace = groupByWorkspace;
   m_onlyActiveWorkspace = onlyActiveWorkspace;
   m_showWorkspaceLabel = showWorkspaceLabel;
-  m_workspaceLabelPlacement = supported ? m_configOptions.workspaceLabelPlacement : WorkspaceLabelPlacement::Corner;
+  m_workspaceLabelPlacement =
+      supported ? m_configOptions.workspaceLabelPlacement : WorkspaceLabelPlacement::Corner;
   m_hideEmptyWorkspaces = hideEmptyWorkspaces;
   m_workspaceGroupCapsule = workspaceGroupCapsule;
   m_groupSingleIconPerApp = groupSingleIconPerApp;
@@ -285,8 +343,11 @@ bool TaskbarWidget::taskInWorkspaceGroup(const TaskModel& task, const WorkspaceM
   return !ws.workspace.name.empty() && task.workspaceKey == ws.workspace.name;
 }
 
-const TaskbarWidget::TaskModel*
-TaskbarWidget::resolveTask(const std::vector<TaskModel>& tasks, TaskRef ref, std::uint64_t currentGeneration) {
+const TaskbarWidget::TaskModel* TaskbarWidget::resolveTask(
+    const std::vector<TaskModel>& tasks,
+    TaskRef ref,
+    std::uint64_t currentGeneration
+) {
   if (ref.generation != currentGeneration || ref.index >= tasks.size()) {
     return nullptr;
   }
@@ -294,7 +355,8 @@ TaskbarWidget::resolveTask(const std::vector<TaskModel>& tasks, TaskRef ref, std
 }
 
 std::string_view TaskbarWidget::workspaceBindingWindowId(const TaskModel& task) {
-  return !task.exactWindowId.empty() ? std::string_view(task.exactWindowId) : std::string_view(task.workspaceWindowId);
+  return !task.exactWindowId.empty() ? std::string_view(task.exactWindowId)
+                                     : std::string_view(task.workspaceWindowId);
 }
 
 ToplevelInfo TaskbarWidget::toplevelInfoForTask(const TaskModel& task) {
@@ -312,14 +374,18 @@ bool TaskbarWidget::allWindowsMinimized(const TaskModel& task) {
   return task.running && task.instanceCount > 0 && task.minimizedCount == task.instanceCount;
 }
 
-std::string TaskbarWidget::taskTooltip(const TaskModel& task, std::size_t minimizedCount, std::size_t windowCount) {
+std::string TaskbarWidget::taskTooltip(
+    const TaskModel& task,
+    std::size_t minimizedCount,
+    std::size_t windowCount
+) {
   std::string text = displayTitle(task);
   if (minimizedCount > 0) {
     if (!text.empty()) {
       text += '\n';
     }
-    text +=
-        windowCount == 1 ? i18n::tr("common.minimized") : i18n::tr("common.minimized-count", "count", minimizedCount);
+    text += windowCount == 1 ? i18n::tr("common.minimized")
+                             : i18n::tr("common.minimized-count", "count", minimizedCount);
   }
   return text;
 }
@@ -357,7 +423,8 @@ void TaskbarWidget::closeTaskModel(const TaskModel& task) {
     );
     return;
   }
-  if (compositors::isKde() && (!task.title.empty() || !task.appId.empty() || !task.workspaceWindowId.empty())) {
+  if (compositors::isKde()
+      && (!task.title.empty() || !task.appId.empty() || !task.workspaceWindowId.empty())) {
     ToplevelInfo info{};
     info.title = task.title;
     info.appId = task.appId;
@@ -366,7 +433,9 @@ void TaskbarWidget::closeTaskModel(const TaskModel& task) {
   }
 }
 
-const std::vector<std::string>& TaskbarWidget::pinnedConfigIds() const noexcept { return m_configOptions.pinned; }
+const std::vector<std::string>& TaskbarWidget::pinnedConfigIds() const noexcept {
+  return m_configOptions.pinned;
+}
 
 bool TaskbarWidget::reorderEnabled() const {
   if (m_groupByWorkspace || m_widgetName.empty()) {
@@ -387,9 +456,11 @@ std::size_t TaskbarWidget::computeDragTargetIndex() const {
     return m_drag.sourceIndex;
   }
   const float slots = (m_drag.currentMain - m_drag.startMain) / m_tilePitchMain;
-  const auto shifted =
-      static_cast<std::ptrdiff_t>(m_drag.sourceIndex) + static_cast<std::ptrdiff_t>(std::lround(slots));
-  return static_cast<std::size_t>(std::clamp<std::ptrdiff_t>(shifted, 0, static_cast<std::ptrdiff_t>(pinnedCount) - 1));
+  const auto shifted = static_cast<std::ptrdiff_t>(m_drag.sourceIndex)
+      + static_cast<std::ptrdiff_t>(std::lround(slots));
+  return static_cast<std::size_t>(
+      std::clamp<std::ptrdiff_t>(shifted, 0, static_cast<std::ptrdiff_t>(pinnedCount) - 1)
+  );
 }
 
 bool TaskbarWidget::commitDragReorder() {
@@ -435,7 +506,8 @@ void TaskbarWidget::beginDrag() {
   m_drag.pinnedCount = pinnedConfigIds().size();
   // The press that started this gesture has already shown the tile's tooltip; it would hang over
   // the strip for the whole drag.
-  TooltipManager::instance().onHoverChange(nullptr, static_cast<zwlr_layer_surface_v1*>(nullptr), nullptr);
+  TooltipManager::instance()
+      .onHoverChange(nullptr, static_cast<zwlr_layer_surface_v1*>(nullptr), nullptr);
   requestDragLayout();
 }
 
@@ -530,10 +602,12 @@ void TaskbarWidget::applyDragLayout() {
   floatTile->setZIndex(kDragTileZIndex);
   // The dragged tile is still a child at sourceIndex, just outside the flow, so a target past the
   // source needs the gap one slot further along.
-  const std::size_t insertAt = m_drag.targetIndex > m_drag.sourceIndex ? m_drag.targetIndex + 1 : m_drag.targetIndex;
+  const std::size_t insertAt =
+      m_drag.targetIndex > m_drag.sourceIndex ? m_drag.targetIndex + 1 : m_drag.targetIndex;
   if (m_dragSpacer == nullptr) {
     // The fill is not redundant: a Box copies RectNode's default style, whose fill is opaque black,
-    // and only resolves a ColorSpec once one is set. Setting it also resolves the zero-width border.
+    // and only resolves a ColorSpec once one is set. Setting it also resolves the zero-width
+    // border.
     m_taskStrip->insertChildAt(
         insertAt,
         ui::box({
@@ -548,8 +622,11 @@ void TaskbarWidget::applyDragLayout() {
   }
   // Re-seating the spacer dirties the strip, so only move it when the slot actually changed.
   const auto& children = m_taskStrip->children();
-  const auto it = std::ranges::find_if(children, [this](const auto& child) { return child.get() == m_dragSpacer; });
-  if (it != children.end() && static_cast<std::size_t>(std::distance(children.begin(), it)) != insertAt) {
+  const auto it = std::ranges::find_if(children, [this](const auto& child) {
+    return child.get() == m_dragSpacer;
+  });
+  if (it != children.end()
+      && static_cast<std::size_t>(std::distance(children.begin(), it)) != insertAt) {
     m_taskStrip->insertChildAt(insertAt, m_taskStrip->removeChild(m_dragSpacer));
   }
 }
@@ -557,12 +634,15 @@ void TaskbarWidget::applyDragLayout() {
 bool TaskbarWidget::taskMatchesDesktopEntry(const TaskModel& task, const DesktopEntry& entry) {
   const std::string entryIdLower = StringUtils::toLower(entry.id);
   if (!entryIdLower.empty()
-      && (task.idLower == entryIdLower || task.appIdLower == entryIdLower || task.desktopEntryId == entry.id)) {
+      && (task.idLower == entryIdLower
+          || task.appIdLower == entryIdLower
+          || task.desktopEntryId == entry.id)) {
     return true;
   }
 
   if (!entry.startupWmClassLower.empty()
-      && (task.startupWmClassLower == entry.startupWmClassLower || task.appIdLower == entry.startupWmClassLower)) {
+      && (task.startupWmClassLower == entry.startupWmClassLower
+          || task.appIdLower == entry.startupWmClassLower)) {
     return true;
   }
   if (!entry.nameLower.empty() && task.nameLower == entry.nameLower) {
@@ -580,12 +660,14 @@ bool TaskbarWidget::taskMatchesDesktopEntry(const TaskModel& task, const Desktop
 std::optional<DesktopEntry> TaskbarWidget::desktopEntryForTask(const TaskModel& task) const {
   if (!task.desktopEntryId.empty()) {
     for (const auto& entry : desktopEntries()) {
-      if (entry.id == task.desktopEntryId || entry.idLower == StringUtils::toLower(task.desktopEntryId)) {
+      if (entry.id == task.desktopEntryId
+          || entry.idLower == StringUtils::toLower(task.desktopEntryId)) {
         return entry;
       }
     }
     for (const auto& entry : shell::dock::pinned_apps::resolveEntries(pinnedConfigIds())) {
-      if (entry.id == task.desktopEntryId || entry.idLower == StringUtils::toLower(task.desktopEntryId)) {
+      if (entry.id == task.desktopEntryId
+          || entry.idLower == StringUtils::toLower(task.desktopEntryId)) {
         return entry;
       }
     }
@@ -613,9 +695,11 @@ void TaskbarWidget::setEntryPinned(const DesktopEntry& entry, bool pinned) {
   }
 
   ConfigService* config = &m_configService;
-  DeferredCall::callLater([config, widgetName = m_widgetName, pinnedList = std::move(pinnedList)] mutable {
-    config->setOverride({"widget", widgetName, "pinned"}, std::move(pinnedList));
-  });
+  DeferredCall::callLater(
+      [config, widgetName = m_widgetName, pinnedList = std::move(pinnedList)] mutable {
+        config->setOverride({"widget", widgetName, "pinned"}, std::move(pinnedList));
+      }
+  );
 }
 
 void TaskbarWidget::launchDesktopEntry(const TaskModel& task) {
@@ -626,29 +710,39 @@ void TaskbarWidget::launchDesktopEntry(const TaskModel& task) {
   auto& platform = m_platform;
   auto& configService = m_configService;
   wl_output* const launchOutput = m_output;
-  DeferredCall::callLater([&platform, &configService, entry = std::move(*entry), launchOutput] mutable {
-    std::string token;
-    if (platform.hasXdgActivation()) {
-      token = platform.requestActivationToken(nullptr);
-    }
-    platform.prepareAppLaunchOnOutput(launchOutput);
-    (void)desktop_entry_launch::launchEntry(
-        entry,
-        desktop_entry_launch::LaunchOptions{
-            .activationToken = std::move(token),
-            .runAsSystemdService = configService.config().shell.launchAppsAsSystemdServices,
-            .customCommand = configService.config().shell.launchAppsCustomCommand,
-            .dbusActivatable = entry.dbusActivatable,
-            .dbusAppId = entry.id,
+  DeferredCall::callLater(
+      [&platform, &configService, entry = std::move(*entry), launchOutput] mutable {
+        std::string token;
+        if (platform.hasXdgActivation()) {
+          token = platform.requestActivationToken(nullptr);
         }
-    );
-  });
+        platform.prepareAppLaunchOnOutput(launchOutput);
+        (void)desktop_entry_launch::launchEntry(
+            entry,
+            desktop_entry_launch::LaunchOptions{
+                .activationToken = std::move(token),
+                .runAsSystemdService = configService.config().shell.launchAppsAsSystemdServices,
+                .customCommand = configService.config().shell.launchAppsCustomCommand,
+                .dbusActivatable = entry.dbusActivatable,
+                .dbusAppId = entry.id,
+            }
+        );
+      }
+  );
 }
 
 void TaskbarWidget::activateOrLaunchPinned(const TaskModel& task, bool primaryClick) {
-  auto windows = m_platform.enrichedWindowsForApp(task.idLower, task.startupWmClassLower, toplevelOutputFilter());
+  auto windows = m_platform.enrichedWindowsForApp(
+      task.idLower,
+      task.startupWmClassLower,
+      toplevelOutputFilter()
+  );
   if (windows.empty() && !task.appIdLower.empty() && task.appIdLower != task.idLower) {
-    windows = m_platform.enrichedWindowsForApp(task.appIdLower, task.startupWmClassLower, toplevelOutputFilter());
+    windows = m_platform.enrichedWindowsForApp(
+        task.appIdLower,
+        task.startupWmClassLower,
+        toplevelOutputFilter()
+    );
   }
   if (windows.empty()) {
     launchDesktopEntry(task);
@@ -849,10 +943,11 @@ void TaskbarWidget::doLayout(Renderer& renderer, float containerWidth, float con
   const float targetExtent = m_vertical ? m_root->height() : m_root->width();
   if (m_groupByWorkspace) {
     std::unordered_map<std::string, nythera::bar::TaskbarLayoutFrame> targets;
-    bool changed =
-        std::abs(targetExtent - m_layoutTargetExtent) > 0.5F || m_layoutNodes.size() != m_layoutTargets.size();
+    bool changed = std::abs(targetExtent - m_layoutTargetExtent) > 0.5F
+        || m_layoutNodes.size() != m_layoutTargets.size();
     for (const auto& [key, node] : m_layoutNodes) {
-      const nythera::bar::TaskbarLayoutFrame frame{node->x(), node->y(), node->width(), node->height()};
+      const nythera::bar::TaskbarLayoutFrame
+          frame{node->x(), node->y(), node->width(), node->height()};
       targets.emplace(key, frame);
       const auto previous = m_layoutTargets.find(key);
       changed = changed || previous == m_layoutTargets.end();
@@ -876,12 +971,16 @@ void TaskbarWidget::doLayout(Renderer& renderer, float containerWidth, float con
       if (m_layoutInitialized && m_animations != nullptr) {
         m_layoutProgress = 0.0F;
         m_animations->animate(
-            0.0F, 1.0F, Style::animNormal * 1.5F, Easing::EaseInOutCubic,
+            0.0F,
+            1.0F,
+            Style::animNormal * 1.5F,
+            Easing::EaseInOutCubic,
             [this](float value) {
               m_layoutProgress = value;
               requestUpdate();
             },
-            {}, this
+            {},
+            this
         );
         requestFrameTick();
       } else {
@@ -896,7 +995,8 @@ void TaskbarWidget::doLayout(Renderer& renderer, float containerWidth, float con
   }
   if (Node* container = root(); container != nullptr && container != m_root) {
     container->setFrameSize(
-        m_vertical ? m_root->width() : m_layoutExtent, m_vertical ? m_layoutExtent : m_root->height()
+        m_vertical ? m_root->width() : m_layoutExtent,
+        m_vertical ? m_layoutExtent : m_root->height()
     );
   }
 }
@@ -921,12 +1021,14 @@ void TaskbarWidget::finishBarLayout() {
     } else {
       from.width = 0.0F;
     }
-    const auto frame = nythera::bar::interpolateTaskbarFrame(from, target->second, m_layoutProgress);
+    const auto frame =
+        nythera::bar::interpolateTaskbarFrame(from, target->second, m_layoutProgress);
     node->setPosition(frame.x, frame.y);
     if (key.starts_with("group:")) {
       if (m_layoutProgress < 1.0F) {
         static_cast<Flex*>(node)->setFrameSize(
-            m_vertical ? target->second.width : frame.width, m_vertical ? frame.height : target->second.height
+            m_vertical ? target->second.width : frame.width,
+            m_vertical ? frame.height : target->second.height
         );
         m_layoutFramesApplied = true;
       }
@@ -987,7 +1089,9 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
     return;
   }
   const float effectiveIconScale =
-      m_groupByWorkspace && m_workspaceGroupContent != WorkspaceGroupContent::Icons ? 1.0F : m_configOptions.iconScale;
+      m_groupByWorkspace && m_workspaceGroupContent != WorkspaceGroupContent::Icons
+      ? 1.0F
+      : m_configOptions.iconScale;
   float iconSize = std::round(Style::baseGlyphSize * effectiveIconScale * m_contentScale);
   float tilePadding = Style::spaceXs * 0.35F * m_contentScale;
   float tileSize = std::round(iconSize + tilePadding * 2.0F);
@@ -996,12 +1100,16 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
   const bool barCapsule = barCapsuleSpec().enabled;
   const float shellCross = taskbarShellCross(barCross, barCapsule, capsuleThickness);
   const float crossExtent = taskbarGroupedCrossBudget(
-      shellCross, barCapsule, m_groupByWorkspace && m_workspaceGroupCapsule,
-      barCapsuleSpec().border.has_value() ? barCapsuleSpec().borderWidth : 0.0F, m_contentScale
+      shellCross,
+      barCapsule,
+      m_groupByWorkspace && m_workspaceGroupCapsule,
+      barCapsuleSpec().border.has_value() ? barCapsuleSpec().borderWidth : 0.0F,
+      m_contentScale
   );
   const float groupBorderInset = Style::borderWidth * m_contentScale;
   const float groupOutlineInset = m_workspaceGroupCapsule ? groupBorderInset : 0.0F;
-  const float groupedCrossInner = crossExtent > 0.0F && m_groupByWorkspace && m_workspaceGroupCapsule
+  const float groupedCrossInner =
+      crossExtent > 0.0F && m_groupByWorkspace && m_workspaceGroupCapsule
       ? std::max(0.0F, crossExtent - groupBorderInset * 2.0F)
       : crossExtent;
   const float groupedMinPad = std::round(std::max(1.0F, Style::spaceXs * 0.35F * m_contentScale));
@@ -1030,14 +1138,18 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
             (m_taskbarMaxWidth * m_contentScale - tileGap * static_cast<float>(m_tasks.size() - 1))
             / static_cast<float>(m_tasks.size())
         );
-  // If the title text is too narrow, all it shows is "..." which isn't useful, so we hide it instead.
+  // If the title text is too narrow, all it shows is "..." which isn't useful, so we hide it
+  // instead.
   const auto metric = renderer.measureText("...", Style::fontSizeCaption * fontScale(), labelFont);
   const float minWindowTitleWidth = (metric.right - metric.left) * 2;
   const float windowTitleGap = Style::spaceXs * m_contentScale;
-  const float windowTitleWidth =
-      std::min(m_windowTitleMaxWidth * m_contentScale, std::max(0.0F, maxTileWidth - tileSize - windowTitleGap));
+  const float windowTitleWidth = std::min(
+      m_windowTitleMaxWidth * m_contentScale,
+      std::max(0.0F, maxTileWidth - tileSize - windowTitleGap)
+  );
   const bool showWindowTitle = m_showWindowTitle && windowTitleWidth > minWindowTitleWidth;
-  const float tileWidthWithTitle = tileSize + (showWindowTitle ? windowTitleWidth + windowTitleGap : 0.0F);
+  const float tileWidthWithTitle =
+      tileSize + (showWindowTitle ? windowTitleWidth + windowTitleGap : 0.0F);
 
   auto attachHover = [this](InputArea& area, float width, float height) {
     auto hoverBox = ui::box({
@@ -1058,7 +1170,10 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
       m_animations->cancelForOwner(hoverBoxPtr);
       const ColorSpec fill = widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface));
       m_animations->animate(
-          *progress, 1.0F, Style::animFast, Easing::EaseOutCubic,
+          *progress,
+          1.0F,
+          Style::animFast,
+          Easing::EaseOutCubic,
           [this, hoverBoxPtr, fill, progress](float p) {
             *progress = p;
             hoverBoxPtr->setVisible(p > 0.001F);
@@ -1067,7 +1182,8 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
             hoverBoxPtr->setFill(c);
             requestRedraw();
           },
-          {}, hoverBoxPtr
+          {},
+          hoverBoxPtr
       );
       requestFrameTick();
     });
@@ -1078,7 +1194,10 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
       m_animations->cancelForOwner(hoverBoxPtr);
       const ColorSpec fill = widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface));
       m_animations->animate(
-          *progress, 0.0F, Style::animFast, Easing::EaseOutCubic,
+          *progress,
+          0.0F,
+          Style::animFast,
+          Easing::EaseOutCubic,
           [this, hoverBoxPtr, fill, progress](float p) {
             *progress = p;
             hoverBoxPtr->setVisible(p > 0.001F);
@@ -1087,7 +1206,8 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
             hoverBoxPtr->setFill(c);
             requestRedraw();
           },
-          {}, hoverBoxPtr
+          {},
+          hoverBoxPtr
       );
       requestFrameTick();
     });
@@ -1104,7 +1224,9 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
   };
 
   const std::size_t draggableTileCount = reorderEnabled() ? pinnedConfigIds().size() : 0;
-  auto createTaskTile = [&](TaskRef taskRef, std::vector<TaskRef> cycleCandidates = {}, std::string cycleKey = {},
+  auto createTaskTile = [&](TaskRef taskRef,
+                            std::vector<TaskRef> cycleCandidates = {},
+                            std::string cycleKey = {},
                             std::size_t badgeCount = 1) {
     // Unreachable at build time: every ref is built from a live m_tasks element at the current
     // generation. Kept as a release-safe guard so a stale ref cannot deref null.
@@ -1125,7 +1247,8 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
         }
       }
     }
-    const std::size_t windowCount = cycleCandidates.empty() ? task.instanceCount : cycleCandidates.size();
+    const std::size_t windowCount =
+        cycleCandidates.empty() ? task.instanceCount : cycleCandidates.size();
     auto area = ui::inputArea({});
     area->setFrameSize(tileWidthWithTitle, tileSize);
     float tileOpacity = task.active ? m_activeOpacity : m_inactiveOpacity;
@@ -1189,7 +1312,8 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
         }
         const float main = pointerMainOnStrip(*dragArea, data.localX, data.localY);
         if (!m_drag.active) {
-          const bool travelled = std::abs(main - m_drag.startMain) >= Style::dragStartThreshold * m_contentScale;
+          const bool travelled =
+              std::abs(main - m_drag.startMain) >= Style::dragStartThreshold * m_contentScale;
           if (!m_drag.armed && !travelled) {
             return;
           }
@@ -1227,7 +1351,10 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
         || !cycleCandidates.empty()
         || task.pinned) {
       auto* areaPtr = area.get();
-      area->setOnClick([this, taskRef, areaPtr, cycleCandidates = std::move(cycleCandidates),
+      area->setOnClick([this,
+                        taskRef,
+                        areaPtr,
+                        cycleCandidates = std::move(cycleCandidates),
                         cycleKey = std::move(cycleKey)](const InputArea::PointerData& data) {
         if (m_drag.active || m_drag.armed) {
           // A click arriving mid-gesture is a second button pressed during a drag: it must neither
@@ -1282,7 +1409,8 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
             if (cursor >= cycleCandidates.size()) {
               cursor = 0;
             }
-            const TaskModel* target = resolveTask(m_tasks, cycleCandidates[cursor], m_taskGeneration);
+            const TaskModel* target =
+                resolveTask(m_tasks, cycleCandidates[cursor], m_taskGeneration);
             cursor = (cursor + 1) % cycleCandidates.size();
             if (target != nullptr) {
               activateTaskModel(*target);
@@ -1294,7 +1422,9 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
         }
         if (data.button == BTN_RIGHT
             && areaPtr != nullptr
-            && (current->firstHandle != nullptr || !current->exactWindowId.empty() || compositors::isKde())) {
+            && (current->firstHandle != nullptr
+                || !current->exactWindowId.empty()
+                || compositors::isKde())) {
           openTaskContextMenu(*current, *areaPtr, cycleCandidates);
         }
       });
@@ -1323,14 +1453,20 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
       if (task.icon.symbolic) {
         image->setForegroundTint(widgetIconColorOr(colorSpecFromRole(ColorRole::OnSurface)));
       } else {
-        image->setAppIconColorization(
-            effectiveShellAppIconColorizationTint(m_configService.config().shell, m_configOptions.colorizeIcons)
-        );
+        image->setAppIconColorization(effectiveShellAppIconColorizationTint(
+            m_configService.config().shell,
+            m_configOptions.colorizeIcons
+        ));
       }
       const std::string iconPath = m_iconResolver.resolveVectorForSize(
-          task.icon.path, static_cast<int>(std::round(iconSize * renderer.renderScale()))
+          task.icon.path,
+          static_cast<int>(std::round(iconSize * renderer.renderScale()))
       );
-      image->setSourceFile(renderer, iconPath, {.targetSize = static_cast<int>(std::round(iconSize)), .mipmap = true});
+      image->setSourceFile(
+          renderer,
+          iconPath,
+          {.targetSize = static_cast<int>(std::round(iconSize)), .mipmap = true}
+      );
       const ImageLoadState iconState = image->loadState();
       if (iconState != ImageLoadState::Failed) {
         Image* imagePtr = image.get();
@@ -1368,8 +1504,10 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
       iconHost->addChild(std::move(glyph));
     }
 
-    const float markerWidth =
-        std::min(iconSize, std::round(std::clamp(iconSize * 0.6F, 10.0F * m_contentScale, 14.0F * m_contentScale)));
+    const float markerWidth = std::min(
+        iconSize,
+        std::round(std::clamp(iconSize * 0.6F, 10.0F * m_contentScale, 14.0F * m_contentScale))
+    );
     const float markerHeight = std::min(iconSize, std::round(7.0F * m_contentScale));
     const float minusWidth = std::max(0.0F, markerWidth - 4.0F * m_contentScale);
     const float minusHeight = std::min(markerHeight, std::round(2.0F * m_contentScale));
@@ -1393,7 +1531,10 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
         .height = minusHeight,
         .participatesInLayout = false,
     });
-    minus->setPosition(std::round((markerWidth - minusWidth) * 0.5F), std::round((markerHeight - minusHeight) * 0.5F));
+    minus->setPosition(
+        std::round((markerWidth - minusWidth) * 0.5F),
+        std::round((markerHeight - minusHeight) * 0.5F)
+    );
     minimizeIndicator->addChild(std::move(minus));
     iconHost->addChild(std::move(minimizeIndicator));
     content->addChild(std::move(iconHost));
@@ -1417,13 +1558,16 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
 
     if (badgeCount > 1) {
       const std::size_t dotCount = badgeCount >= 4 ? 3U : (badgeCount == 3 ? 2U : 1U);
-      const float dotSize = std::round(std::max(2.0F, Style::baseGlyphSize * 0.16F * m_contentScale));
+      const float dotSize =
+          std::round(std::max(2.0F, Style::baseGlyphSize * 0.16F * m_contentScale));
       const float dotGap = std::round(std::max(1.0F, dotSize * 0.55F));
-      const float runHeight =
-          dotSize * static_cast<float>(dotCount) + dotGap * static_cast<float>(dotCount > 0 ? dotCount - 1 : 0);
+      const float runHeight = dotSize * static_cast<float>(dotCount)
+          + dotGap * static_cast<float>(dotCount > 0 ? dotCount - 1 : 0);
       const float iconRightInset = std::round(std::max(1.0F, iconSize * 0.08F));
-      const float dotX = std::round(centeredOffset(tileSize, iconSize) + iconSize - dotSize - iconRightInset);
-      const float startY = std::round(centeredOffset(tileSize, iconSize) + (iconSize - runHeight) * 0.5F);
+      const float dotX =
+          std::round(centeredOffset(tileSize, iconSize) + iconSize - dotSize - iconRightInset);
+      const float startY =
+          std::round(centeredOffset(tileSize, iconSize) + (iconSize - runHeight) * 0.5F);
       const ColorSpec dotColor = colorSpecFromRole(ColorRole::Primary, kGroupedTaskDotOpacity);
 
       for (std::size_t i = 0; i < dotCount; ++i) {
@@ -1442,7 +1586,8 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
     if (m_showActiveIndicator) {
       const float d = std::max(4.0F, std::round(Style::baseGlyphSize * 0.32F * m_contentScale));
       const float groupedCapsuleInset =
-          (m_groupByWorkspace && m_workspaceGroupCapsule ? Style::borderWidth : 0.0F) * m_contentScale;
+          (m_groupByWorkspace && m_workspaceGroupCapsule ? Style::borderWidth : 0.0F)
+          * m_contentScale;
       const float bottomInset = 0.25F * m_contentScale + groupedCapsuleInset;
       if (showWindowTitle) {
         const float lineThickness = d * 0.5F;
@@ -1465,7 +1610,10 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
         });
         indicatorPtr = indicator.get();
         indicator->setVisible(task.active);
-        indicator->setPosition(std::round((tileSize - d) * 0.5F), std::round(tileSize - d - bottomInset));
+        indicator->setPosition(
+            std::round((tileSize - d) * 0.5F),
+            std::round(tileSize - d - bottomInset)
+        );
         area->addChild(std::move(indicator));
       }
     }
@@ -1486,7 +1634,8 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
           }
         }
       }
-      const std::size_t count = tooltipCandidates.empty() ? current->instanceCount : tooltipCandidates.size();
+      const std::size_t count =
+          tooltipCandidates.empty() ? current->instanceCount : tooltipCandidates.size();
       const std::string text = taskTooltip(*current, minimized, count);
       return !text.empty() ? TooltipContent{text} : TooltipContent{std::monostate{}};
     });
@@ -1498,7 +1647,10 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
         .minimizeIndicator = minimizeIndicatorPtr,
     });
     if (m_groupByWorkspace) {
-      m_layoutNodes.emplace_back("task:" + task.workspaceKey + ':' + std::to_string(task.handleKey), area.get());
+      m_layoutNodes.emplace_back(
+          "task:" + task.workspaceKey + ':' + std::to_string(task.handleKey),
+          area.get()
+      );
     }
     attachHover(*area, tileWidthWithTitle, tileSize);
     return area;
@@ -1508,13 +1660,17 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
     const float groupGap = Style::spaceXs * m_contentScale;
     const float groupPad = Style::spaceXs * m_contentScale;
 
-    const bool inlineBadge = m_showWorkspaceLabel && m_workspaceLabelPlacement == WorkspaceLabelPlacement::Inside;
+    const bool inlineBadge =
+        m_showWorkspaceLabel && m_workspaceLabelPlacement == WorkspaceLabelPlacement::Inside;
     const bool externalBadge = m_showWorkspaceLabel && !inlineBadge;
     const float badgeBase = std::round(std::max(11.0F, Style::baseGlyphSize * 0.72F) * fontScale());
     const float externalBadgeFontSize = std::round(Style::fontSizeMini * fontScale());
 
     const float externalBadgeCrossLimit = crossExtent > 0.0F
-        ? std::max(0.0F, (m_workspaceGroupCapsule ? groupedCrossInner : crossExtent) - 2.0F * groupOutlineInset)
+        ? std::max(
+              0.0F,
+              (m_workspaceGroupCapsule ? groupedCrossInner : crossExtent) - 2.0F * groupOutlineInset
+          )
         : 0.0F;
 
     float stripGap = groupGap;
@@ -1524,11 +1680,21 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
       const float badgeGap = std::round(std::max(1.0F, Style::spaceXs * 0.5F * m_contentScale));
       float maxMainStart = 0.0F;
       for (const auto& wsm : m_workspaces) {
-        auto measuredDisc =
-            measureWorkspaceDiscSize(renderer, wsm.label, externalBadgeFontSize, badgeBase, fontScale(), labelFont);
-        measuredDisc = clampWorkspaceDiscToCrossLimit(measuredDisc, externalBadgeCrossLimit, m_vertical);
+        auto measuredDisc = measureWorkspaceDiscSize(
+            renderer,
+            wsm.label,
+            externalBadgeFontSize,
+            badgeBase,
+            fontScale(),
+            labelFont
+        );
+        measuredDisc =
+            clampWorkspaceDiscToCrossLimit(measuredDisc, externalBadgeCrossLimit, m_vertical);
         const float badgeMain = m_vertical ? measuredDisc.height : measuredDisc.width;
-        maxMainStart = std::max(maxMainStart, externalBadgeMainStartInset(m_workspaceLabelPlacement, badgeMain));
+        maxMainStart = std::max(
+            maxMainStart,
+            externalBadgeMainStartInset(m_workspaceLabelPlacement, badgeMain)
+        );
       }
       stripPaddingMainStart = std::round(maxMainStart);
       if (m_vertical) {
@@ -1546,7 +1712,9 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
       m_taskStrip->setPadding(stripPaddingCrossStart, 0.0F, 0.0F, stripPaddingMainStart);
     }
 
-    auto createWorkspaceBadge = [&](const WorkspaceModel& ws, const WorkspaceDiscSize& disc, bool hover) {
+    auto createWorkspaceBadge = [&](const WorkspaceModel& ws,
+                                    const WorkspaceDiscSize& disc,
+                                    bool hover) {
       Button::ButtonPalette badgePalette{};
       const ColorSpec fill = m_minimal ? clearColorSpec() : workspaceFillColor(ws);
       const ColorSpec text = workspaceTextColor(ws);
@@ -1556,7 +1724,8 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
       badgePalette.disabled = badgePalette.normal;
       badgePalette.borderWidth = 0.0F;
 
-      const float badgeFontSize = fitBadgeFontSize(renderer, ws.label, disc.width, disc.height, fontScale(), labelFont);
+      const float badgeFontSize =
+          fitBadgeFontSize(renderer, ws.label, disc.width, disc.height, fontScale(), labelFont);
 
       auto badge = ui::button({
           .text = ws.label,
@@ -1593,9 +1762,11 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
       return badge;
     };
 
-    auto createWorkspaceWindowSummary = [&](const WorkspaceModel& ws, const std::vector<const TaskModel*>& tasks) {
-      const bool anyActive =
-          std::ranges::any_of(tasks, [](const TaskModel* task) { return task != nullptr && task->active; });
+    auto createWorkspaceWindowSummary = [&](const WorkspaceModel& ws,
+                                            const std::vector<const TaskModel*>& tasks) {
+      const bool anyActive = std::ranges::any_of(tasks, [](const TaskModel* task) {
+        return task != nullptr && task->active;
+      });
       const float summaryOpacity = anyActive ? m_activeOpacity : m_inactiveOpacity;
 
       auto area = ui::inputArea({});
@@ -1617,7 +1788,9 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
         }
       }
       if (minimizedCount > 0) {
-        area->setTooltip(ws.label + "\n" + i18n::tr("common.minimized-count", "count", minimizedCount));
+        area->setTooltip(
+            ws.label + "\n" + i18n::tr("common.minimized-count", "count", minimizedCount)
+        );
       }
 
       if (m_workspaceGroupContent == WorkspaceGroupContent::Count) {
@@ -1651,7 +1824,8 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
       constexpr std::size_t kMaxVisibleDots = 5;
       std::vector<const TaskModel*> visibleDots;
       visibleDots.reserve(std::min(tasks.size(), kMaxVisibleDots));
-      const std::size_t overflow = tasks.size() > kMaxVisibleDots ? tasks.size() - kMaxVisibleDots : 0;
+      const std::size_t overflow =
+          tasks.size() > kMaxVisibleDots ? tasks.size() - kMaxVisibleDots : 0;
       if (overflow == 0) {
         visibleDots = tasks;
       } else {
@@ -1676,7 +1850,8 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
         }
       }
 
-      const float dotSize = std::round(std::max(4.0F, Style::baseGlyphSize * 0.28F * m_contentScale));
+      const float dotSize =
+          std::round(std::max(4.0F, Style::baseGlyphSize * 0.28F * m_contentScale));
       const float dotGap = std::round(std::max(2.0F, Style::spaceXs * 0.5F * m_contentScale));
       const float overflowFontSize = std::round(Style::fontSizeCaption * 0.85F * fontScale());
       float overflowLabelWidth = 0.0F;
@@ -1716,7 +1891,8 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
         const ColorSpec fill = highlight
             ? activeDotFill
             : colorSpecFromRole(
-                  ColorRole::OnSurface, anyActive ? kGroupedTaskVisibleDotOpacity : kGroupedTaskDimmedDotOpacity
+                  ColorRole::OnSurface,
+                  anyActive ? kGroupedTaskVisibleDotOpacity : kGroupedTaskDimmedDotOpacity
               );
         const bool minimized = task != nullptr && allWindowsMinimized(*task);
         auto dot = ui::box({
@@ -1737,7 +1913,8 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
             .fontWeight = fontWeight,
             .fontFamily = fontFamily,
             .color = colorSpecFromRole(
-                ColorRole::OnSurface, anyActive ? kGroupedTaskVisibleOverflowOpacity : kGroupedTaskDimmedOverflowOpacity
+                ColorRole::OnSurface,
+                anyActive ? kGroupedTaskVisibleOverflowOpacity : kGroupedTaskDimmedOverflowOpacity
             ),
             .width = overflowLabelWidth,
             .height = std::max(dotSize, overflowLabelHeight),
@@ -1772,7 +1949,9 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
       std::unordered_map<std::uintptr_t, std::vector<TaskRef>> cycleCandidatesByHandle;
       std::unordered_map<std::uintptr_t, std::string> cycleKeyByHandle;
       std::unordered_map<std::uintptr_t, std::size_t> badgeCountByHandle;
-      if (m_workspaceGroupContent == WorkspaceGroupContent::Icons && m_groupSingleIconPerApp && !tasks.empty()) {
+      if (m_workspaceGroupContent == WorkspaceGroupContent::Icons
+          && m_groupSingleIconPerApp
+          && !tasks.empty()) {
         struct GroupedTaskItem {
           const TaskModel* representative = nullptr;
           std::string cycleKey;
@@ -1785,8 +1964,9 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
 
         const std::string cyclePrefix = ws.key + '\n';
         for (const TaskModel* task : tasks) {
-          std::string appKey =
-              !task->appIdLower.empty() ? task->appIdLower : (!task->idLower.empty() ? task->idLower : task->nameLower);
+          std::string appKey = !task->appIdLower.empty()
+              ? task->appIdLower
+              : (!task->idLower.empty() ? task->idLower : task->nameLower);
           if (appKey.empty()) {
             appKey = std::to_string(task->handleKey);
           }
@@ -1818,7 +1998,8 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
           renderedTasks.push_back(grouped.representative);
           badgeCountByHandle[grouped.representative->handleKey] = grouped.candidates.size();
           if (grouped.candidates.size() > 1) {
-            cycleCandidatesByHandle[grouped.representative->handleKey] = std::move(grouped.candidates);
+            cycleCandidatesByHandle[grouped.representative->handleKey] =
+                std::move(grouped.candidates);
             cycleKeyByHandle[grouped.representative->handleKey] = grouped.cycleKey;
             cycleKeysThisFrame.insert(grouped.cycleKey);
           }
@@ -1833,7 +2014,8 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
           focusedWorkspace ? kFocusedWorkspaceSurfaceOpacity : kUnfocusedWorkspaceSurfaceOpacity
       );
 
-      const auto borderColor = focusedWorkspace ? m_workspaceGroupActiveBorder : m_workspaceGroupInactiveBorder;
+      const auto borderColor =
+          focusedWorkspace ? m_workspaceGroupActiveBorder : m_workspaceGroupInactiveBorder;
 
       const float crossSize = std::round(tileSize + groupPad * 2.0F);
 
@@ -1843,14 +2025,23 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
       float groupPadLeft = groupPad;
       std::optional<WorkspaceDiscSize> externalBadgeDisc;
       if (externalBadge) {
-        externalBadgeDisc =
-            measureWorkspaceDiscSize(renderer, ws.label, externalBadgeFontSize, badgeBase, fontScale(), labelFont);
-        *externalBadgeDisc = clampWorkspaceDiscToCrossLimit(*externalBadgeDisc, externalBadgeCrossLimit, m_vertical);
+        externalBadgeDisc = measureWorkspaceDiscSize(
+            renderer,
+            ws.label,
+            externalBadgeFontSize,
+            badgeBase,
+            fontScale(),
+            labelFont
+        );
+        *externalBadgeDisc =
+            clampWorkspaceDiscToCrossLimit(*externalBadgeDisc, externalBadgeCrossLimit, m_vertical);
         if (!tasks.empty() || m_vertical) {
           const float contentStart = std::ceil(
               nythera::bar::taskbarBadgeContentStart(
-                  m_vertical, m_workspaceLabelPlacement == WorkspaceLabelPlacement::Corner,
-                  m_vertical ? externalBadgeDisc->height : externalBadgeDisc->width, groupOutlineInset,
+                  m_vertical,
+                  m_workspaceLabelPlacement == WorkspaceLabelPlacement::Corner,
+                  m_vertical ? externalBadgeDisc->height : externalBadgeDisc->width,
+                  groupOutlineInset,
                   Style::spaceXs * m_contentScale
               )
           );
@@ -1880,7 +2071,8 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
               .justify = FlexJustify::Center,
               .gap = groupGap,
               .fill = m_workspaceGroupCapsule ? surfaceFill : clearColorSpec(),
-              .radius = m_workspaceGroupCapsule ? resolvedBarCapsuleRadius(crossSize, crossSize) : 0.0F,
+              .radius =
+                  m_workspaceGroupCapsule ? resolvedBarCapsuleRadius(crossSize, crossSize) : 0.0F,
               .border = m_workspaceGroupCapsule ? borderColor : clearColorSpec(),
               .borderWidth = m_workspaceGroupCapsule ? Style::borderWidth * m_contentScale : 0.0F,
           }
@@ -1889,10 +2081,16 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
 
       if (inlineBadge && m_showWorkspaceLabel) {
         const float inlineBadgeFontSize = std::round(Style::fontSizeCaption * 0.85F * fontScale());
-        const float inlineBadgeHeight =
-            std::round(std::max(10.0F, iconSize - Style::spaceXs * m_contentScale) * fontScaleMultiplier());
+        const float inlineBadgeHeight = std::round(
+            std::max(10.0F, iconSize - Style::spaceXs * m_contentScale) * fontScaleMultiplier()
+        );
         WorkspaceDiscSize disc = measureWorkspaceDiscSize(
-            renderer, ws.label, inlineBadgeFontSize, inlineBadgeHeight, fontScale(), labelFont
+            renderer,
+            ws.label,
+            inlineBadgeFontSize,
+            inlineBadgeHeight,
+            fontScale(),
+            labelFont
         );
         disc.width = std::round(std::max(inlineBadgeHeight, disc.width));
         disc = clampWorkspaceDiscToCrossLimit(disc, externalBadgeCrossLimit, m_vertical);
@@ -1915,7 +2113,8 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
           });
           group->addChild(std::move(switcher));
         } else {
-          // Inline badge is clickable; reserve tile cross extent so empty groups match occupied ones.
+          // Inline badge is clickable; reserve tile cross extent so empty groups match occupied
+          // ones.
           if (m_vertical) {
             group->setMinWidth(groupPadLeft + tileSize + groupPadRight);
           } else {
@@ -1926,11 +2125,14 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
         for (const auto* task : renderedTasks) {
           const auto cycleIt = cycleCandidatesByHandle.find(task->handleKey);
           const auto cycleKeyIt = cycleKeyByHandle.find(task->handleKey);
-          const std::size_t badgeCount =
-              badgeCountByHandle.contains(task->handleKey) ? badgeCountByHandle[task->handleKey] : 1;
+          const std::size_t badgeCount = badgeCountByHandle.contains(task->handleKey)
+              ? badgeCountByHandle[task->handleKey]
+              : 1;
           group->addChild(createTaskTile(
-              taskRefFor(*task), cycleIt != cycleCandidatesByHandle.end() ? cycleIt->second : std::vector<TaskRef>{},
-              cycleKeyIt != cycleKeyByHandle.end() ? cycleKeyIt->second : std::string{}, badgeCount
+              taskRefFor(*task),
+              cycleIt != cycleCandidatesByHandle.end() ? cycleIt->second : std::vector<TaskRef>{},
+              cycleKeyIt != cycleKeyByHandle.end() ? cycleKeyIt->second : std::string{},
+              badgeCount
           ));
         }
       } else {
@@ -1944,7 +2146,12 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
         const auto groupSize = group->measure(renderer, {});
         const WorkspaceDiscSize disc = *externalBadgeDisc;
         const auto badgePos = externalBadgePosition(
-            m_workspaceLabelPlacement, m_vertical, groupSize.width, groupSize.height, disc.width, disc.height,
+            m_workspaceLabelPlacement,
+            m_vertical,
+            groupSize.width,
+            groupSize.height,
+            disc.width,
+            disc.height,
             groupOutlineInset
         );
         auto badge = createWorkspaceBadge(ws, disc, !emptyWorkspace);
@@ -1957,7 +2164,9 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
       m_layoutNodes.emplace_back("group:" + ws.key, group.get());
       m_taskStrip->addChild(std::move(group));
     }
-    std::erase_if(m_groupedAppCycleCursor, [&](const auto& item) { return !cycleKeysThisFrame.contains(item.first); });
+    std::erase_if(m_groupedAppCycleCursor, [&](const auto& item) {
+      return !cycleKeysThisFrame.contains(item.first);
+    });
     return;
   }
   m_taskStrip->setPadding(0.0F, 0.0F, 0.0F, 0.0F);
@@ -1967,10 +2176,14 @@ void TaskbarWidget::buildTaskButtons(Renderer& renderer) {
   for (std::size_t i = 0; i < m_tasks.size(); ++i) {
     const auto& task = m_tasks[i];
     if (task.pinned && task.running && task.instanceCount > 1) {
-      pinnedCycleKeysThisFrame.insert(!task.desktopEntryId.empty() ? task.desktopEntryId : task.idLower);
+      pinnedCycleKeysThisFrame.insert(
+          !task.desktopEntryId.empty() ? task.desktopEntryId : task.idLower
+      );
     }
     const std::size_t badgeCount = task.pinned ? std::max<std::size_t>(1, task.instanceCount) : 1;
-    m_taskStrip->addChild(createTaskTile(TaskRef{.index = i, .generation = m_taskGeneration}, {}, {}, badgeCount));
+    m_taskStrip->addChild(
+        createTaskTile(TaskRef{.index = i, .generation = m_taskGeneration}, {}, {}, badgeCount)
+    );
   }
   std::erase_if(m_groupedAppCycleCursor, [&](const auto& item) {
     return !pinnedCycleKeysThisFrame.contains(item.first);
@@ -2027,13 +2240,17 @@ void TaskbarWidget::updateModels() {
         item.workspace = workspaces[i];
         item.hostOutput = wo.output;
         const std::string fallbackLabel = workspaceLabel(item.workspace, i);
-        const std::string_view displayKey = i < displayKeys.size() ? displayKeys[i] : std::string_view{};
-        const std::string label = workspaceGroupLabel(item.workspace, i, displayKey, m_configOptions.labelSource);
-        const std::string baseKey = (compositors::isKde() || compositors::isUmbriel()) && !item.workspace.id.empty()
+        const std::string_view displayKey =
+            i < displayKeys.size() ? displayKeys[i] : std::string_view{};
+        const std::string label =
+            workspaceGroupLabel(item.workspace, i, displayKey, m_configOptions.labelSource);
+        const std::string baseKey =
+            (compositors::isKde() || compositors::isUmbriel()) && !item.workspace.id.empty()
             ? item.workspace.id
             : (i < displayKeys.size() && !displayKeys[i].empty() ? displayKeys[i] : fallbackLabel);
         item.key = keyPrefix + baseKey;
-        const auto displayLabel = nythera::bar::taskbarWorkspaceLabel(label, m_configOptions.maxLabelChars);
+        const auto displayLabel =
+            nythera::bar::taskbarWorkspaceLabel(label, m_configOptions.maxLabelChars);
         if (useMultiOutputWorkspaceKeys()) {
           const auto ordIt = monitorOrdinal.find(wo.output);
           if (ordIt != monitorOrdinal.end()) {
@@ -2111,7 +2328,8 @@ void TaskbarWidget::updateModels() {
     const std::string idLower = run.runningLower;
     const std::string startupLower =
         !run.entry.startupWmClass.empty() ? toLower(run.entry.startupWmClass) : run.runningLower;
-    const std::string nameLower = !run.entry.nameLower.empty() ? run.entry.nameLower : run.runningLower;
+    const std::string nameLower =
+        !run.entry.nameLower.empty() ? run.entry.nameLower : run.runningLower;
 
     const auto windows = m_platform.enrichedWindowsForApp(idLower, startupLower, topFilter);
     for (const auto& window : windows) {
@@ -2183,9 +2401,9 @@ void TaskbarWidget::updateModels() {
         }
       }
       if (handleKey == 0) {
-        handleKey = static_cast<std::uintptr_t>(
-            std::hash<std::string>{}(assignment.appId + "\n" + assignment.title + "\n" + assignment.workspaceKey)
-        );
+        handleKey = static_cast<std::uintptr_t>(std::hash<std::string>{}(
+            assignment.appId + "\n" + assignment.title + "\n" + assignment.workspaceKey
+        ));
         if (handleKey == 0) {
           handleKey = 1;
         }
@@ -2205,7 +2423,8 @@ void TaskbarWidget::updateModels() {
       task.workspaceWindowId = assignment.windowId;
       task.workspaceKey = assignment.workspaceKey;
       task.icon = resolveIcon(assignment.appId, {});
-      if (const auto entry = app_identity::findDesktopEntry(assignment.appId, desktopEntries()); entry.has_value()) {
+      if (const auto entry = app_identity::findDesktopEntry(assignment.appId, desktopEntries());
+          entry.has_value()) {
         task.displayName = entry->name;
       }
       nextTasks.push_back(std::move(task));
@@ -2226,7 +2445,8 @@ void TaskbarWidget::updateModels() {
       if (task.firstHandle == nullptr) {
         toplevelInfo.extHandle = reinterpret_cast<ext_foreign_toplevel_handle_v1*>(task.handleKey);
       }
-      if (const auto mappedId = m_platform.compositorWindowIdForToplevelInfo(toplevelInfo); mappedId.has_value()) {
+      if (const auto mappedId = m_platform.compositorWindowIdForToplevelInfo(toplevelInfo);
+          mappedId.has_value()) {
         task.workspaceWindowId = *mappedId;
       } else if (toplevelInfo.extHandle != nullptr) {
         task.workspaceWindowId.clear();
@@ -2261,8 +2481,10 @@ void TaskbarWidget::updateModels() {
         }
       }
       if (!task.active && activeToplevel.has_value()) {
-        const bool titleMatch = !activeToplevel->title.empty() && task.title == activeToplevel->title;
-        const bool appMatch = !activeToplevel->appId.empty() && toLower(task.appId) == toLower(activeToplevel->appId);
+        const bool titleMatch =
+            !activeToplevel->title.empty() && task.title == activeToplevel->title;
+        const bool appMatch =
+            !activeToplevel->appId.empty() && toLower(task.appId) == toLower(activeToplevel->appId);
         const bool idMatch = !activeToplevel->identifier.empty()
             && !task.workspaceWindowId.empty()
             && task.workspaceWindowId == activeToplevel->identifier;
@@ -2327,7 +2549,8 @@ void TaskbarWidget::updateModels() {
         task.workspaceKey = assigned.workspaceKey;
         task.workspaceWindowId = assigned.windowId;
 
-        for (std::size_t assignmentIndex = 0; assignmentIndex < workspaceAssignments.size(); ++assignmentIndex) {
+        for (std::size_t assignmentIndex = 0; assignmentIndex < workspaceAssignments.size();
+             ++assignmentIndex) {
           if (representedAssignments[assignmentIndex]) {
             continue;
           }
@@ -2344,12 +2567,18 @@ void TaskbarWidget::updateModels() {
               && toLower(assignment.appId) != task.nameLower
               && (!assignment.appId.empty()
                   || !isOrphanAppIdentity(
-                      task.appId, task.appIdLower, task.idLower, task.startupWmClassLower, task.nameLower
+                      task.appId,
+                      task.appIdLower,
+                      task.idLower,
+                      task.startupWmClassLower,
+                      task.nameLower
                   ))) {
             continue;
           }
 
-          if (!assigned.title.empty() && !assignment.title.empty() && assignment.title != assigned.title) {
+          if (!assigned.title.empty()
+              && !assignment.title.empty()
+              && assignment.title != assigned.title) {
             continue;
           }
           if (assignment.appId.empty()
@@ -2420,7 +2649,9 @@ void TaskbarWidget::updateModels() {
         }
       }
       std::unordered_map<std::string, const WorkspaceModel*> workspaceByAnyKey;
-      workspaceByAnyKey.reserve(std::max<std::size_t>(m_workspaces.size(), nextWorkspaces.size()) * 3);
+      workspaceByAnyKey.reserve(
+          std::max<std::size_t>(m_workspaces.size(), nextWorkspaces.size()) * 3
+      );
       for (const auto& ws : nextWorkspaces) {
         workspaceByAnyKey.emplace(ws.key, &ws);
         if (!ws.workspace.id.empty()) {
@@ -2449,7 +2680,8 @@ void TaskbarWidget::updateModels() {
         }
         return compositors::isHyprland() && compositors::hyprland::windowIdsEqual(lhs, rhs);
       };
-      auto assignmentIndexForWindowId = [&](std::string_view windowId) -> std::optional<std::size_t> {
+      auto assignmentIndexForWindowId =
+          [&](std::string_view windowId) -> std::optional<std::size_t> {
         if (windowId.empty()) {
           return std::nullopt;
         }
@@ -2463,10 +2695,20 @@ void TaskbarWidget::updateModels() {
       auto matchesApp = [&](const TaskModel& task, const WorkspaceWindowAssignment& assignment) {
         if (assignment.appId.empty()) {
           return isOrphanAppIdentity(
-              task.appId, task.appIdLower, task.idLower, task.startupWmClassLower, task.nameLower
+              task.appId,
+              task.appIdLower,
+              task.idLower,
+              task.startupWmClassLower,
+              task.nameLower
           );
         }
-        if (isOrphanAppIdentity(task.appId, task.appIdLower, task.idLower, task.startupWmClassLower, task.nameLower)) {
+        if (isOrphanAppIdentity(
+                task.appId,
+                task.appIdLower,
+                task.idLower,
+                task.startupWmClassLower,
+                task.nameLower
+            )) {
           return false;
         }
         const std::string assignmentAppLower = toLower(assignment.appId);
@@ -2516,12 +2758,15 @@ void TaskbarWidget::updateModels() {
         }
       }
 
-      auto assignMatch = [&](TaskModel& task, bool requireTitle,
-                             const std::function<bool(const WorkspaceWindowAssignment&)>& extraPredicate) -> bool {
+      auto assignMatch =
+          [&](TaskModel& task,
+              bool requireTitle,
+              const std::function<bool(const WorkspaceWindowAssignment&)>& extraPredicate) -> bool {
         if (!task.exactWindowId.empty()) {
           return false;
         }
-        if (const auto existing = assignmentIndexForWindowId(task.workspaceWindowId); existing.has_value()) {
+        if (const auto existing = assignmentIndexForWindowId(task.workspaceWindowId);
+            existing.has_value()) {
           if (!used[*existing] && extraPredicate(workspaceAssignments[*existing])) {
             const auto& assignment = workspaceAssignments[*existing];
             task.workspaceKey = assignment.workspaceKey;
@@ -2578,7 +2823,8 @@ void TaskbarWidget::updateModels() {
             continue;
           }
           const auto& assignment = workspaceAssignments[i];
-          if (!windowIdsMatch(assignment.windowId, previous->second) || !matchesApp(task, assignment)) {
+          if (!windowIdsMatch(assignment.windowId, previous->second)
+              || !matchesApp(task, assignment)) {
             continue;
           }
           task.workspaceKey = assignment.workspaceKey;
@@ -2676,7 +2922,11 @@ void TaskbarWidget::updateModels() {
           const std::string assignmentAppLower = toLower(assignment.appId);
           if (assignment.appId.empty()) {
             if (!isOrphanAppIdentity(
-                    task.appId, task.appIdLower, task.idLower, task.startupWmClassLower, task.nameLower
+                    task.appId,
+                    task.appIdLower,
+                    task.idLower,
+                    task.startupWmClassLower,
+                    task.nameLower
                 )) {
               continue;
             }
@@ -2706,7 +2956,8 @@ void TaskbarWidget::updateModels() {
           const std::string_view activationWindowId = !task.exactWindowId.empty()
               ? std::string_view(task.exactWindowId)
               : std::string_view(task.workspaceWindowId);
-          if (!activationWindowId.empty() && windowIdsMatch(activationWindowId, *focusedCompositorWindowId)) {
+          if (!activationWindowId.empty()
+              && windowIdsMatch(activationWindowId, *focusedCompositorWindowId)) {
             focusedTask = &task;
             break;
           }
@@ -2738,9 +2989,11 @@ void TaskbarWidget::updateModels() {
         if (bindingWindowId.empty()) {
           continue;
         }
-        for (std::size_t assignmentIndex = 0; assignmentIndex < workspaceAssignments.size(); ++assignmentIndex) {
+        for (std::size_t assignmentIndex = 0; assignmentIndex < workspaceAssignments.size();
+             ++assignmentIndex) {
           const auto& assignment = workspaceAssignments[assignmentIndex];
-          if (assignment.windowId != bindingWindowId || (task.exactWindowId.empty() && !matchesApp(task, assignment))) {
+          if (assignment.windowId != bindingWindowId
+              || (task.exactWindowId.empty() && !matchesApp(task, assignment))) {
             continue;
           }
           task.workspaceKey = assignment.workspaceKey;
@@ -2750,7 +3003,8 @@ void TaskbarWidget::updateModels() {
           break;
         }
       }
-      for (std::size_t assignmentIndex = 0; assignmentIndex < workspaceAssignments.size(); ++assignmentIndex) {
+      for (std::size_t assignmentIndex = 0; assignmentIndex < workspaceAssignments.size();
+           ++assignmentIndex) {
         const auto& assignment = workspaceAssignments[assignmentIndex];
         if (!assignment.windowId.empty() && claimedWindowIds.contains(assignment.windowId)) {
           continue;
@@ -2760,11 +3014,19 @@ void TaskbarWidget::updateModels() {
         auto appMatches = [&](const TaskModel& task) {
           if (assignment.appId.empty()) {
             return isOrphanAppIdentity(
-                task.appId, task.appIdLower, task.idLower, task.startupWmClassLower, task.nameLower
+                task.appId,
+                task.appIdLower,
+                task.idLower,
+                task.startupWmClassLower,
+                task.nameLower
             );
           }
           if (isOrphanAppIdentity(
-                  task.appId, task.appIdLower, task.idLower, task.startupWmClassLower, task.nameLower
+                  task.appId,
+                  task.appIdLower,
+                  task.idLower,
+                  task.startupWmClassLower,
+                  task.nameLower
               )) {
             return false;
           }
@@ -2780,7 +3042,8 @@ void TaskbarWidget::updateModels() {
             if (orderClaimed[i] || !task.exactWindowId.empty() || !appMatches(task)) {
               continue;
             }
-            if (!task.workspaceWindowId.empty() && !currentAssignmentWindowIds.contains(task.workspaceWindowId)) {
+            if (!task.workspaceWindowId.empty()
+                && !currentAssignmentWindowIds.contains(task.workspaceWindowId)) {
               continue;
             }
             if (requireWorkspace && task.workspaceKey != assignment.workspaceKey) {
@@ -2899,7 +3162,8 @@ void TaskbarWidget::updateModels() {
         task.workspaceWindowId = assignment.windowId;
         if (m_platform.hasExactWindowIdentity()) {
           task.exactWindowId = assignment.windowId;
-          task.active = focusedCompositorWindowId.has_value() && assignment.windowId == *focusedCompositorWindowId;
+          task.active = focusedCompositorWindowId.has_value()
+              && assignment.windowId == *focusedCompositorWindowId;
         }
         task.workspaceOrder = i;
         nextTasks.push_back(std::move(task));
@@ -2917,15 +3181,17 @@ void TaskbarWidget::updateModels() {
       const auto byId = runningByWorkspace.find(ws.workspace.id);
       const auto* list = byKey != runningByWorkspace.end()
           ? &byKey->second
-          : (byName != runningByWorkspace.end() ? &byName->second
-                                                : (byId != runningByWorkspace.end() ? &byId->second : nullptr));
+          : (byName != runningByWorkspace.end()
+                 ? &byName->second
+                 : (byId != runningByWorkspace.end() ? &byId->second : nullptr));
       if (list == nullptr) {
         continue;
       }
       for (const auto& appId : *list) {
         const std::string appLower = toLower(appId);
         const std::string startupWmClassLower = toLower(appId);
-        const auto windows = m_platform.enrichedWindowsForApp(appLower, startupWmClassLower, topFilter);
+        const auto windows =
+            m_platform.enrichedWindowsForApp(appLower, startupWmClassLower, topFilter);
         if (windows.empty()) {
           continue;
         }
@@ -2954,13 +3220,16 @@ void TaskbarWidget::updateModels() {
       std::ranges::any_of(workspaceAssignments, [](const WorkspaceWindowAssignment& assignment) {
         return !assignment.windowId.empty();
       });
-  if (assignmentMode != TaskbarAssignmentMode::WorkspaceOccurrenceTitle && !hasStableWorkspaceWindowAssignments) {
+  if (assignmentMode != TaskbarAssignmentMode::WorkspaceOccurrenceTitle
+      && !hasStableWorkspaceWindowAssignments) {
     std::unordered_set<std::uintptr_t> seenHandles;
     seenHandles.reserve(nextTasks.size());
     for (auto& task : nextTasks) {
       seenHandles.insert(task.handleKey);
       const auto previous = previousWorkspaceByHandle.find(task.handleKey);
-      if (previous == previousWorkspaceByHandle.end() || previous->second.empty() || task.workspaceKey.empty()) {
+      if (previous == previousWorkspaceByHandle.end()
+          || previous->second.empty()
+          || task.workspaceKey.empty()) {
         m_pendingWorkspaceTransitions.erase(task.handleKey);
         continue;
       }
@@ -2984,7 +3253,8 @@ void TaskbarWidget::updateModels() {
       }
     }
 
-    for (auto it = m_pendingWorkspaceTransitions.begin(); it != m_pendingWorkspaceTransitions.end();) {
+    for (auto it = m_pendingWorkspaceTransitions.begin();
+         it != m_pendingWorkspaceTransitions.end();) {
       if (!seenHandles.contains(it->first)) {
         it = m_pendingWorkspaceTransitions.erase(it);
       } else {
@@ -3039,15 +3309,20 @@ void TaskbarWidget::updateModels() {
         return !t.workspaceKey.empty() && !activeKeys.contains(t.workspaceKey);
       });
       if (m_groupByWorkspace) {
-        std::erase_if(nextWorkspaces, [](const WorkspaceModel& wsm) { return !wsm.workspace.active; });
+        std::erase_if(nextWorkspaces, [](const WorkspaceModel& wsm) {
+          return !wsm.workspace.active;
+        });
       }
     }
   }
 
   if (m_groupByWorkspace && m_hideEmptyWorkspaces && !nextWorkspaces.empty()) {
     m_allWorkspaces = nextWorkspaces;
-    const auto workspaceHasTask = [](const WorkspaceModel& wsm, const std::vector<TaskModel>& tasks) {
-      return std::ranges::any_of(tasks, [&](const auto& t) { return taskInWorkspaceGroup(t, wsm); });
+    const auto workspaceHasTask = [](const WorkspaceModel& wsm,
+                                     const std::vector<TaskModel>& tasks) {
+      return std::ranges::any_of(tasks, [&](const auto& t) {
+        return taskInWorkspaceGroup(t, wsm);
+      });
     };
     std::erase_if(nextWorkspaces, [&](const WorkspaceModel& wsm) {
       return !wsm.workspace.active && !workspaceHasTask(wsm, nextTasks);
@@ -3097,7 +3372,8 @@ void TaskbarWidget::updateModels() {
             textChanged = true;
           }
         }
-        if ((comparison.titlesChanged || comparison.minimizeStatesChanged) && tile.area != nullptr) {
+        if ((comparison.titlesChanged || comparison.minimizeStatesChanged)
+            && tile.area != nullptr) {
           tile.area->requestTooltipRefresh();
         }
         if (comparison.minimizeStatesChanged && tile.minimizeIndicator != nullptr) {
@@ -3152,7 +3428,11 @@ bool TaskbarWidget::onPointerEvent(const PointerEvent& event) {
   return consumed;
 }
 
-void TaskbarWidget::openTaskContextMenu(const TaskModel& task, InputArea& area, const std::vector<TaskRef>& members) {
+void TaskbarWidget::openTaskContextMenu(
+    const TaskModel& task,
+    InputArea& area,
+    const std::vector<TaskRef>& members
+) {
   auto* renderContext = PanelManager::instance().renderContext();
   if (renderContext == nullptr) {
     return;
@@ -3164,7 +3444,11 @@ void TaskbarWidget::openTaskContextMenu(const TaskModel& task, InputArea& area, 
     return;
   }
 
-  const auto windows = m_platform.enrichedWindowsForApp(task.idLower, task.startupWmClassLower, toplevelOutputFilter());
+  const auto windows = m_platform.enrichedWindowsForApp(
+      task.idLower,
+      task.startupWmClassLower,
+      toplevelOutputFilter()
+  );
   m_contextMenuHandles.clear();
   m_contextMenuInfoWindows.clear();
   m_contextMenuPrimaryHandle = task.firstHandle;
@@ -3182,7 +3466,8 @@ void TaskbarWidget::openTaskContextMenu(const TaskModel& task, InputArea& area, 
         .exactIdentity = !task.exactWindowId.empty(),
     };
     for (const auto& window : m_contextMenuInfoWindows) {
-      if (!m_contextMenuInfoPrimary.identifier.empty() && window.identifier == m_contextMenuInfoPrimary.identifier) {
+      if (!m_contextMenuInfoPrimary.identifier.empty()
+          && window.identifier == m_contextMenuInfoPrimary.identifier) {
         m_contextMenuInfoPrimary = window;
         break;
       }
@@ -3237,11 +3522,13 @@ void TaskbarWidget::openTaskContextMenu(const TaskModel& task, InputArea& area, 
   const bool closePrimaryEnabled =
       infoClose ? infoCanClose(m_contextMenuInfoPrimary) : m_contextMenuPrimaryHandle != nullptr;
   const std::size_t closeAllCount = infoClose
-      ? (m_contextMenuInfoWindows.empty() ? (closePrimaryEnabled ? 1U : 0U) : m_contextMenuInfoWindows.size())
+      ? (m_contextMenuInfoWindows.empty() ? (closePrimaryEnabled ? 1U : 0U)
+                                          : m_contextMenuInfoWindows.size())
       : m_contextMenuHandles.size();
 
   const bool pinAvailable = !m_groupByWorkspace && menuEntry.has_value() && !menuEntry->id.empty();
-  const bool isPinned = pinAvailable && shell::dock::pinned_apps::containsEntry(pinnedConfigIds(), *menuEntry);
+  const bool isPinned =
+      pinAvailable && shell::dock::pinned_apps::containsEntry(pinnedConfigIds(), *menuEntry);
 
   std::vector<ToplevelInfo> minimizeTargets;
   if (task.pinned) {
@@ -3249,7 +3536,8 @@ void TaskbarWidget::openTaskContextMenu(const TaskModel& task, InputArea& area, 
   } else if (!members.empty()) {
     minimizeTargets.reserve(members.size());
     for (const TaskRef member : members) {
-      if (const TaskModel* candidate = resolveTask(m_tasks, member, m_taskGeneration); candidate != nullptr) {
+      if (const TaskModel* candidate = resolveTask(m_tasks, member, m_taskGeneration);
+          candidate != nullptr) {
         minimizeTargets.push_back(toplevelInfoForTask(*candidate));
       }
     }
@@ -3298,13 +3586,22 @@ void TaskbarWidget::openTaskContextMenu(const TaskModel& task, InputArea& area, 
       label += ": " + (window.title.empty() ? window.appId : window.title);
     }
     entries.push_back(ContextMenuControlEntry{.id = minimizeId, .label = std::move(label)});
-    minimizeActions.emplace(minimizeId, MinimizeMenuAction{.window = window, .minimized = state->minimized});
+    minimizeActions.emplace(
+        minimizeId,
+        MinimizeMenuAction{.window = window, .minimized = state->minimized}
+    );
     --minimizeId;
   }
   if (showClose) {
     if (!entries.empty()) {
       entries.push_back(
-          ContextMenuControlEntry{.id = -3, .label = {}, .enabled = false, .separator = true, .hasSubmenu = false}
+          ContextMenuControlEntry{
+              .id = -3,
+              .label = {},
+              .enabled = false,
+              .separator = true,
+              .hasSubmenu = false
+          }
       );
     }
     entries.push_back(
@@ -3337,8 +3634,15 @@ void TaskbarWidget::openTaskContextMenu(const TaskModel& task, InputArea& area, 
     m_contextMenuPopup = std::make_unique<ContextMenuPopup>(m_platform.wayland(), *renderContext);
   }
   m_contextMenuPopup->setShadowConfig(m_configService.config().shell.shadow);
-  m_contextMenuPopup->setOnActivate([this, entryActions, entryAppName, entryWorkingDir, entryTerminal, menuEntry,
-                                     isPinned, infoClose, minimizeActions](const ContextMenuControlEntry& entry) {
+  m_contextMenuPopup->setOnActivate([this,
+                                     entryActions,
+                                     entryAppName,
+                                     entryWorkingDir,
+                                     entryTerminal,
+                                     menuEntry,
+                                     isPinned,
+                                     infoClose,
+                                     minimizeActions](const ContextMenuControlEntry& entry) {
     if (const auto action = minimizeActions.find(entry.id); action != minimizeActions.end()) {
       const auto state = m_platform.windowMinimizeState(action->second.window);
       if (state.has_value()) {
@@ -3363,14 +3667,22 @@ void TaskbarWidget::openTaskContextMenu(const TaskModel& task, InputArea& area, 
         auto& platform = m_platform;
         auto& configService = m_configService;
         const bool dbusActivatable = menuEntry.has_value() && menuEntry->dbusActivatable;
-        DeferredCall::callLater([action, appName = entryAppName, workingDir = entryWorkingDir, terminal = entryTerminal,
-                                 dbusActivatable, &platform, &configService] {
+        DeferredCall::callLater([action,
+                                 appName = entryAppName,
+                                 workingDir = entryWorkingDir,
+                                 terminal = entryTerminal,
+                                 dbusActivatable,
+                                 &platform,
+                                 &configService] {
           std::string token;
           if (platform.hasXdgActivation()) {
             token = platform.requestActivationToken(nullptr);
           }
           (void)desktop_entry_launch::launchAction(
-              action, appName, workingDir, terminal,
+              action,
+              appName,
+              workingDir,
+              terminal,
               desktop_entry_launch::LaunchOptions{
                   .activationToken = std::move(token),
                   .runAsSystemdService = configService.config().shell.launchAppsAsSystemdServices,
@@ -3420,14 +3732,16 @@ void TaskbarWidget::openTaskContextMenu(const TaskModel& task, InputArea& area, 
   float anchorH = std::max(1.0F, area.height() - (anchorInset * 2.0F));
 
   constexpr float kTaskMenuWidth = 240.0F;
-  const std::int32_t gap = std::max(2, static_cast<std::int32_t>(std::lround(Style::spaceMd * m_contentScale)));
+  const std::int32_t gap =
+      std::max(2, static_cast<std::int32_t>(std::lround(Style::spaceMd * m_contentScale)));
 
   std::optional<ContextMenuPopupPlacement> placement;
   if (m_barPosition == "top") {
     anchorY = absY + area.height() + static_cast<float>(gap);
     anchorH = 1.0F;
   } else if (m_barPosition == "bottom") {
-    // Mirror top: gap from the task tile edge, not the pointer (tray still uses pointer-centered icons).
+    // Mirror top: gap from the task tile edge, not the pointer (tray still uses pointer-centered
+    // icons).
     anchorX = absX;
     anchorY = absY;
     anchorW = area.width();
@@ -3537,7 +3851,10 @@ std::string TaskbarWidget::workspaceLabel(const Workspace& workspace, std::size_
 }
 
 std::string TaskbarWidget::workspaceGroupLabel(
-    const Workspace& workspace, std::size_t index, std::string_view displayKey, TaskbarLabelSource source
+    const Workspace& workspace,
+    std::size_t index,
+    std::string_view displayKey,
+    TaskbarLabelSource source
 ) {
   if (source == TaskbarLabelSource::Id) {
     return workspace.index > 0 ? std::to_string(workspace.index) : workspaceLabel(workspace, index);
@@ -3549,19 +3866,22 @@ std::string TaskbarWidget::workspaceGroupLabel(
 }
 
 TaskbarWidget::ModelComparison TaskbarWidget::compareModels(
-    bool groupByWorkspace, const std::vector<TaskModel>& previousTasks,
-    const std::vector<WorkspaceModel>& previousWorkspaces, const std::vector<TaskModel>& nextTasks,
+    bool groupByWorkspace,
+    const std::vector<TaskModel>& previousTasks,
+    const std::vector<WorkspaceModel>& previousWorkspaces,
+    const std::vector<TaskModel>& nextTasks,
     const std::vector<WorkspaceModel>& nextWorkspaces
 ) {
-  if (nextTasks.size() != previousTasks.size() || nextWorkspaces.size() != previousWorkspaces.size()) {
+  if (nextTasks.size() != previousTasks.size()
+      || nextWorkspaces.size() != previousWorkspaces.size()) {
     return {};
   }
   bool titlesChanged = false;
   bool activesChanged = false;
   bool minimizeStatesChanged = false;
   for (std::size_t i = 0; i < nextTasks.size(); ++i) {
-    const bool titleChanged =
-        nextTasks[i].title != previousTasks[i].title || nextTasks[i].displayName != previousTasks[i].displayName;
+    const bool titleChanged = nextTasks[i].title != previousTasks[i].title
+        || nextTasks[i].displayName != previousTasks[i].displayName;
     const bool activeChanged = nextTasks[i].active != previousTasks[i].active;
     const bool minimizeStateChanged = nextTasks[i].minimizeState != previousTasks[i].minimizeState
         || nextTasks[i].minimizedCount != previousTasks[i].minimizedCount;
@@ -3629,9 +3949,11 @@ void TaskbarWidget::buildDesktopIconIndex() {
   m_desktopEntriesVersion = desktopEntriesVersion();
 }
 
-ResolvedIcon TaskbarWidget::resolveIcon(const std::string& appId, const std::string& iconNameOrPath) {
+ResolvedIcon
+TaskbarWidget::resolveIcon(const std::string& appId, const std::string& iconNameOrPath) {
   const int iconTargetSize = nythera::bar::taskbarIconRasterSize(
-      Style::baseGlyphSize * m_configOptions.iconScale * m_contentScale, m_iconRenderScale
+      Style::baseGlyphSize * m_configOptions.iconScale * m_contentScale,
+      m_iconRenderScale
   );
 
   auto resolveIconName = [this, iconTargetSize](const std::string& name) -> ResolvedIcon {
@@ -3715,7 +4037,8 @@ bool TaskbarWidget::activeWorkspaceIndex(std::size_t& index) const {
   return false;
 }
 
-const std::vector<TaskbarWidget::WorkspaceModel>& TaskbarWidget::navigationWorkspaces() const noexcept {
+const std::vector<TaskbarWidget::WorkspaceModel>&
+TaskbarWidget::navigationWorkspaces() const noexcept {
   return (m_hideEmptyWorkspaces && !m_allWorkspaces.empty()) ? m_allWorkspaces : m_workspaces;
 }
 
@@ -3758,8 +4081,9 @@ void TaskbarWidget::activateAdjacentTask(int direction) {
     return;
   }
 
-  const auto activeTaskIndex =
-      static_cast<size_t>(std::ranges::find_if(m_tasks, [](const TaskModel& t) { return t.active; }) - m_tasks.begin());
+  const auto activeTaskIndex = static_cast<size_t>(
+      std::ranges::find_if(m_tasks, [](const TaskModel& t) { return t.active; }) - m_tasks.begin()
+  );
   if (activeTaskIndex >= m_tasks.size()) {
     return;
   }
@@ -3790,7 +4114,9 @@ void TaskbarWidget::activateAdjacentTask(int direction) {
   }
 }
 
-wl_output* TaskbarWidget::toplevelOutputFilter() const noexcept { return m_showAllOutputs ? nullptr : m_output; }
+wl_output* TaskbarWidget::toplevelOutputFilter() const noexcept {
+  return m_showAllOutputs ? nullptr : m_output;
+}
 
 bool TaskbarWidget::useMultiOutputWorkspaceKeys() const noexcept {
   if (!m_showAllOutputs) {
@@ -3825,7 +4151,8 @@ wl_output* TaskbarWidget::workspaceHostOutput(const WorkspaceModel& model) const
 
 bool TaskbarWidget::workspaceUsesFocusedStyle(const WorkspaceModel& model) const noexcept {
   return model.workspace.active
-      && (!m_focusedOutputOnly || m_platform.preferredInteractiveOutput() == workspaceHostOutput(model));
+      && (!m_focusedOutputOnly
+          || m_platform.preferredInteractiveOutput() == workspaceHostOutput(model));
 }
 
 ColorSpec TaskbarWidget::workspaceFillColor(const WorkspaceModel& model) const {

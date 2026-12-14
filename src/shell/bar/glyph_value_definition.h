@@ -9,9 +9,10 @@
 
 namespace nythera::bar {
 
-  // Shared fields for widgets that draw a glyph beside a value (`glyph_position`, `peek`, `peek_delay_ms`).
-  // `Options` must declare `glyphPosition`, `peek` and `peekDelayMs` as its own members: a common base struct
-  // would make `field<&Options::peek>` deduce the base as the options type.
+  // Shared fields for widgets that draw a glyph beside a value (`glyph_position`, `peek`,
+  // `peek_delay_ms`). `Options` must declare `glyphPosition`, `peek` and `peekDelayMs` as its own
+  // members: a common base struct would make `field<&Options::peek>` deduce the base as the options
+  // type.
 
   // Visible when every listed bool setting is true.
   inline settings::WidgetSettingVisibility whenAllTrue(std::initializer_list<std::string> keys) {
@@ -24,7 +25,9 @@ namespace nythera::bar {
 
   template <typename Options>
   WidgetDefinitionField<Options> glyphPositionField(
-      settings::WidgetSettingVisibility visibleWhen, std::string group = "widget", std::string descriptionKey = {}
+      settings::WidgetSettingVisibility visibleWhen,
+      std::string group = "widget",
+      std::string descriptionKey = {}
   ) {
     return field<&Options::glyphPosition>({
         .key = "glyph_position",

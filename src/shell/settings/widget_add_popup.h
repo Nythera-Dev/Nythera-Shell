@@ -38,14 +38,18 @@ namespace settings {
   class WidgetAddPopup final : public DialogPopupHost {
   public:
     using SelectCallback = std::function<void(
-        const std::vector<std::string>& lanePath, const std::string& value, const std::string& newInstanceType,
-        const std::string& newInstanceId, const std::vector<std::pair<std::string, std::string>>& initialSettings
+        const std::vector<std::string>& lanePath,
+        const std::string& value,
+        const std::string& newInstanceType,
+        const std::string& newInstanceId,
+        const std::vector<std::pair<std::string, std::string>>& initialSettings
     )>;
 
     WidgetAddPopup() = default;
     ~WidgetAddPopup() override;
 
-    void initialize(WaylandConnection& wayland, ConfigService& config, RenderContext& renderContext);
+    void
+    initialize(WaylandConnection& wayland, ConfigService& config, RenderContext& renderContext);
 
     void setOnSelect(SelectCallback callback);
     void setOnDismissed(std::function<void()> callback);
@@ -63,7 +67,8 @@ namespace settings {
   private:
     std::vector<SearchPickerOption> m_normalOptions;
     std::vector<SearchPickerOption> m_instanceOptions;
-    std::unordered_set<std::string> m_pluginEntries; // picker values that are plugin entry ids (one-click add)
+    std::unordered_set<std::string>
+        m_pluginEntries; // picker values that are plugin entry ids (one-click add)
     float m_scale = 1.0F;
     const Config* m_config = nullptr;
     std::vector<std::string> m_lanePath;

@@ -130,7 +130,8 @@ private:
     bool wallpaperPreviewActive = false;
     std::string wallpaperPreviewPath;
     SharedTextureCache::Lease wallpaperPreviewLease;
-    // Lease for wallpaperPreviewPath while it decodes; swapped into wallpaperPreviewLease once ready.
+    // Lease for wallpaperPreviewPath while it decodes; swapped into wallpaperPreviewLease once
+    // ready.
     SharedTextureCache::Lease wallpaperPreviewPendingLease;
     std::string wallpaperPreviewLoadedPath;
     std::string wallpaperPreviewPendingPath;
@@ -191,7 +192,9 @@ private:
   void resetModifierState();
   void requestExit();
   void startDrag(
-      DragMode mode, const std::string& widgetId, bool rebuildOnFinish,
+      DragMode mode,
+      const std::string& widgetId,
+      bool rebuildOnFinish,
       ScaleCorner scaleCorner = ScaleCorner::BottomRight
   );
   void startLassoDrag(const std::string& outputName);
@@ -202,7 +205,8 @@ private:
   void updateLassoVisual(OverlaySurface& surface);
   OverlaySurface* findSurface(wl_surface* surface);
   const OverlaySurface* findSurface(wl_surface* surface) const;
-  std::optional<LayerPopupParentContext> overlayPopupParentContext(const OverlaySurface& surface) const;
+  std::optional<LayerPopupParentContext>
+  overlayPopupParentContext(const OverlaySurface& surface) const;
   OverlaySurface* findSurface(const std::string& outputName);
   OverlaySurface* findSurfaceForWidget(const std::string& widgetId);
   EditorWidgetView* findView(const std::string& id);
@@ -215,7 +219,10 @@ private:
   float duplicateOffset() const;
   std::vector<DesktopWidgetState> selectedWidgetTemplates() const;
   std::vector<std::string> insertWidgetCopies(
-      const std::vector<DesktopWidgetState>& templates, float offsetX, float offsetY, bool selectInserted,
+      const std::vector<DesktopWidgetState>& templates,
+      float offsetX,
+      float offsetY,
+      bool selectInserted,
       const std::string& targetOutputName = {}
   );
   std::string currentPointerOutputName() const;

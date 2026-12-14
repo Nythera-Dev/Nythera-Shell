@@ -79,7 +79,8 @@ struct NotificationRequest {
   // reminders) whose whole value is lost if the toast is missed.
   bool persistInHistory = false;
   std::vector<std::string> actions;
-  // Internal origin only (ignored for external). Kept until the notification can no longer be invoked.
+  // Internal origin only (ignored for external). Kept until the notification can no longer be
+  // invoked.
   InternalNotificationActionHandler actionHandler;
   std::optional<std::string> icon = std::nullopt;
   bool iconIsAppIcon = false;
@@ -95,12 +96,12 @@ public:
   NotificationManager() = default;
 
   using EventCallback = std::function<void(const Notification&, NotificationEvent)>;
-  using ActionInvokeCallback =
-      std::function<void(uint32_t, const std::string&, const std::string&, const std::string& sender)>;
+  using ActionInvokeCallback = std::function<
+      void(uint32_t, const std::string&, const std::string&, const std::string& sender)>;
   using CloseCallback = std::function<void(uint32_t, CloseReason, const std::string& sender)>;
   using StateCallback = std::function<void()>;
-  using ReplyCallback =
-      std::function<void(uint32_t, const std::string&, const std::string&, const std::string& sender)>;
+  using ReplyCallback = std::function<
+      void(uint32_t, const std::string&, const std::string&, const std::string& sender)>;
 
   // Register a callback for notification events. Returns a token for removal.
   int addEventCallback(EventCallback callback);
@@ -114,9 +115,14 @@ public:
 
   // Adds an internal notification to the same store as external notifications.
   uint32_t addInternal(
-      std::string appName, std::string summary, std::string body, Urgency urgency = Urgency::Normal,
-      int32_t timeout = kDefaultNotificationTimeout, std::optional<std::string> icon = std::nullopt,
-      std::optional<NotificationImageData> imageData = std::nullopt, std::optional<std::string> category = std::nullopt,
+      std::string appName,
+      std::string summary,
+      std::string body,
+      Urgency urgency = Urgency::Normal,
+      int32_t timeout = kDefaultNotificationTimeout,
+      std::optional<std::string> icon = std::nullopt,
+      std::optional<NotificationImageData> imageData = std::nullopt,
+      std::optional<std::string> category = std::nullopt,
       std::optional<std::string> desktopEntry = std::nullopt,
       NotificationDndPolicy dndPolicy = NotificationDndPolicy::Respect
   );
@@ -127,11 +133,11 @@ public:
   void postError(std::string app, std::string title, std::string body) override;
   void postInfo(std::string app, std::string title, std::string body) override;
 
-  // Rewrites the body text of a live notification in place. Unlike addOrReplace it leaves the expiry,
-  // the filter verdict, and the history entry's position and seen flag untouched, so text that is
-  // refreshed repeatedly (a calendar reminder counting down to its event) does not keep shoving
-  // itself back to the top of the notification list or reset its own age. Returns false once the
-  // notification is no longer live, which is how such a caller learns to stop.
+  // Rewrites the body text of a live notification in place. Unlike addOrReplace it leaves the
+  // expiry, the filter verdict, and the history entry's position and seen flag untouched, so text
+  // that is refreshed repeatedly (a calendar reminder counting down to its event) does not keep
+  // shoving itself back to the top of the notification list or reset its own age. Returns false
+  // once the notification is no longer live, which is how such a caller learns to stop.
   bool updateBody(uint32_t id, std::string body);
 
   void setActionInvokeCallback(ActionInvokeCallback callback);
@@ -142,14 +148,22 @@ public:
   void setCloseCallback(CloseCallback callback);
   void setReplyCallback(ReplyCallback callback);
   bool hasPendingDBusClose(uint32_t id) const noexcept;
-  [[nodiscard]] bool invokeAction(uint32_t id, const std::string& actionKey, bool closeAfterInvoke = true);
+  [[nodiscard]] bool
+  invokeAction(uint32_t id, const std::string& actionKey, bool closeAfterInvoke = true);
   [[nodiscard]] bool invokeAction(
-      uint32_t id, const std::string& actionKey, const std::string& activationToken, bool closeAfterInvoke = true
+      uint32_t id,
+      const std::string& actionKey,
+      const std::string& activationToken,
+      bool closeAfterInvoke = true
   );
   // Passes non-blank reply text and the notification's D-Bus sender to the reply callback.
-  [[nodiscard]] bool invokeInlineReply(uint32_t id, const std::string& replyText, bool closeAfterInvoke = true);
+  [[nodiscard]] bool
+  invokeInlineReply(uint32_t id, const std::string& replyText, bool closeAfterInvoke = true);
   [[nodiscard]] bool invokeInlineReply(
-      uint32_t id, const std::string& replyText, const std::string& activationToken, bool closeAfterInvoke = true
+      uint32_t id,
+      const std::string& replyText,
+      const std::string& activationToken,
+      bool closeAfterInvoke = true
   );
 
   // Closes a notification by ID. Returns false if not found.
@@ -207,13 +221,18 @@ public:
 
 private:
   void cleanupOldHistoryEntries();
-  void upsertHistory(const Notification& notification, bool active, std::optional<CloseReason> closeReason);
+  void upsertHistory(
+      const Notification& notification,
+      bool active,
+      std::optional<CloseReason> closeReason
+  );
   void markHistoryClosed(uint32_t id, CloseReason reason);
   void rebuildHistoryIndex();
   void schedulePersistHistory();
   void persistHistoryToDisk();
   void emitPendingDBusClose(uint32_t id, CloseReason reason);
-  // Live notification, or an expired one still awaiting its deferred NotificationClosed; nullptr otherwise.
+  // Live notification, or an expired one still awaiting its deferred NotificationClosed; nullptr
+  // otherwise.
   const Notification* findInvokable(uint32_t id) const;
   void dismissAfterInvoke(uint32_t id);
   bool computeHasUnreadNotificationHistory() const noexcept;
@@ -228,8 +247,14 @@ private:
     std::optional<std::int32_t> overrideDuration;
   };
   ExternalNotificationDispatch evaluateExternalDispatch(
-      NotificationOrigin origin, Urgency urgency, std::string_view appName, const std::optional<std::string>& category,
-      const std::optional<std::string>& desktopEntry, std::string_view summary, std::string_view body, bool transient,
+      NotificationOrigin origin,
+      Urgency urgency,
+      std::string_view appName,
+      const std::optional<std::string>& category,
+      const std::optional<std::string>& desktopEntry,
+      std::string_view summary,
+      std::string_view body,
+      bool transient,
       bool persistInHistory
   ) const;
   uint32_t suppressExternal(std::string_view appName, Urgency urgency);
@@ -251,8 +276,9 @@ private:
   std::unordered_set<uint32_t> m_suppressedIds;
   std::deque<uint32_t> m_suppressedOrder;
   std::vector<NotificationFilterConfig> m_filters;
-  /// Expired notifications with actions: NotificationClosed deferred until dismiss, action, or history removal.
-  /// Maps id -> D-Bus sender, so the deferred signal still reaches the notification's owner.
+  /// Expired notifications with actions: NotificationClosed deferred until dismiss, action, or
+  /// history removal. Maps id -> D-Bus sender, so the deferred signal still reaches the
+  /// notification's owner.
   std::unordered_map<uint32_t, std::string> m_pendingDBusClose;
   std::deque<NotificationHistoryEntry> m_history;
   std::unordered_map<uint32_t, size_t> m_historyIndex;

@@ -3,4 +3,5 @@
 #include "shell/bar/widget_definition.h"
 #include "shell/bar/widgets/launcher_widget.h"
 
-[[nodiscard]] const nythera::bar::WidgetDefinition<LauncherWidget::Options>& launcherWidgetDefinition();
+[[nodiscard]] const nythera::bar::WidgetDefinition<LauncherWidget::Options>&
+launcherWidgetDefinition();

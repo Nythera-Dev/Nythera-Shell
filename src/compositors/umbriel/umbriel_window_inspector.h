@@ -10,7 +10,8 @@
 #include <utility>
 
 namespace compositors::umbriel {
-  template <typename T> std::optional<T> inspectorValue(const nlohmann::json& entry, std::string_view key) {
+  template <typename T>
+  std::optional<T> inspectorValue(const nlohmann::json& entry, std::string_view key) {
     const auto it = entry.find(key);
     if (it == entry.end()) {
       return std::nullopt;
@@ -22,7 +23,8 @@ namespace compositors::umbriel {
     } else {
       if (it->is_number_integer()) {
         if (it->is_number_unsigned()
-            && it->get<std::uint64_t>() > static_cast<std::uint64_t>(std::numeric_limits<T>::max())) {
+            && it->get<std::uint64_t>()
+                > static_cast<std::uint64_t>(std::numeric_limits<T>::max())) {
           return std::nullopt;
         }
         const auto value = it->get<std::int64_t>();
@@ -68,17 +70,23 @@ namespace compositors::umbriel {
     return details;
   }
 
-  inline InspectorWindowCapabilities
-  inspectorCapabilities(const InspectorWindowDetails& details, const std::vector<InspectorWorkspace>& workspaces) {
-    const auto workspace = std::ranges::find(workspaces, details.workspaceId, &InspectorWorkspace::id);
+  inline InspectorWindowCapabilities inspectorCapabilities(
+      const InspectorWindowDetails& details,
+      const std::vector<InspectorWorkspace>& workspaces
+  ) {
+    const auto workspace =
+        std::ranges::find(workspaces, details.workspaceId, &InspectorWorkspace::id);
     const bool tiledLayout = workspace != workspaces.end()
-        && (workspace->layout == "scrolling" || workspace->layout == "dwindle" || workspace->layout == "master");
+        && (workspace->layout == "scrolling"
+            || workspace->layout == "dwindle"
+            || workspace->layout == "master");
     return {
         .floating = details.floating.has_value() && tiledLayout && details.scratchpad.empty(),
         .pinned = details.active && details.pinned.has_value() && details.scratchpad.empty(),
         .fullscreen = details.active && details.fullscreen.has_value(),
         .maximized = details.active && details.maximized.has_value(),
-        .moveToWorkspace = details.active && workspace != workspaces.end() && details.scratchpad.empty(),
+        .moveToWorkspace =
+            details.active && workspace != workspaces.end() && details.scratchpad.empty(),
         .kill = details.pid.has_value() || details.xwayland.value_or(false),
     };
   }
@@ -88,8 +96,12 @@ namespace compositors::umbriel {
   }
 
   inline std::optional<nlohmann::json> inspectorActionFields(
-      std::string_view id, const InspectorWindowDetails& details, const std::vector<InspectorWorkspace>& workspaces,
-      InspectorWindowAction action, std::string_view destination, std::string_view effectiveFocusedId
+      std::string_view id,
+      const InspectorWindowDetails& details,
+      const std::vector<InspectorWorkspace>& workspaces,
+      InspectorWindowAction action,
+      std::string_view destination,
+      std::string_view effectiveFocusedId
   ) {
     if (id.empty() || (inspectorActionNeedsFocus(action) && effectiveFocusedId != id)) {
       return std::nullopt;
@@ -135,7 +147,12 @@ namespace compositors::umbriel {
           if (!workspace->id.starts_with("ws-")) {
             fields["output"] = workspace->output;
           }
-        } else if (!*workspace->named && workspace->index && *workspace->index > 0 && *workspace->index <= 64) {
+        } else if (
+            !*workspace->named
+            && workspace->index
+            && *workspace->index > 0
+            && *workspace->index <= 64
+        ) {
           fields["workspace"] = *workspace->index;
           fields["output"] = workspace->output;
         } else {

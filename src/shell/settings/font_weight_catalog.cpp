@@ -27,7 +27,9 @@ namespace settings {
   } // namespace
 
   std::vector<WidgetSettingSelectOption> buildLabelFontWeightSelectOptions(
-      std::string_view fontFamily, FontWeightSelectKind kind, std::optional<int> preserveConfiguredWeight
+      std::string_view fontFamily,
+      FontWeightSelectKind kind,
+      std::optional<int> preserveConfiguredWeight
   ) {
     const std::vector<FontWeight> available = text::availableLabelFontWeights(fontFamily);
 
@@ -51,7 +53,8 @@ namespace settings {
       appendOption(weight);
     }
 
-    if (preserveConfiguredWeight.has_value() && !vectorContainsWeight(available, *preserveConfiguredWeight)) {
+    if (preserveConfiguredWeight.has_value()
+        && !vectorContainsWeight(available, *preserveConfiguredWeight)) {
       for (const FontWeightI18nOption& option : kFontWeightOptions) {
         if (static_cast<int>(option.weight) == *preserveConfiguredWeight) {
           appendOption(option.weight);

@@ -16,7 +16,8 @@ namespace scripting {
     PluginScriptWatcher(const PluginScriptWatcher&) = delete;
     PluginScriptWatcher& operator=(const PluginScriptWatcher&) = delete;
 
-    void start(FileWatcher* watcher, std::filesystem::path entryPath, FileWatcher::Callback callback);
+    void
+    start(FileWatcher* watcher, std::filesystem::path entryPath, FileWatcher::Callback callback);
     void stop();
     void setModulePaths(std::span<const std::filesystem::path> paths);
 

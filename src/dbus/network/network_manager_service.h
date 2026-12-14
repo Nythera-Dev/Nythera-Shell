@@ -26,7 +26,7 @@ public:
   using ChangeCallback = std::function<void(const NetworkState&, NetworkChangeOrigin)>;
 
   struct SavedWifi {
-    std::int32_t priority = 0;      // highest connection.autoconnect-priority among this SSID's profiles
+    std::int32_t priority = 0; // highest connection.autoconnect-priority among this SSID's profiles
     std::vector<std::string> paths; // settings connection object paths, sorted
     bool operator==(const SavedWifi&) const = default;
   };
@@ -40,13 +40,17 @@ public:
   void setChangeCallback(ChangeCallback callback) override;
   void refresh() override;
 
-  // Follows the org.freedesktop.NetworkManager bus name: NetworkManager may start after the shell or
-  // restart mid-session. Nothing is sent to it while it is off the bus.
+  // Follows the org.freedesktop.NetworkManager bus name: NetworkManager may start after the shell
+  // or restart mid-session. Nothing is sent to it while it is off the bus.
   bool available() const noexcept override { return m_nm != nullptr; }
   const NetworkState& state() const noexcept override { return m_state; }
   bool hasStateSnapshot() const noexcept override { return m_hasStateSnapshot; }
-  const std::vector<AccessPointInfo>& accessPoints() const noexcept override { return m_accessPoints; }
-  const std::vector<VpnConnectionInfo>& vpnConnections() const noexcept override { return m_vpnConnections; }
+  const std::vector<AccessPointInfo>& accessPoints() const noexcept override {
+    return m_accessPoints;
+  }
+  const std::vector<VpnConnectionInfo>& vpnConnections() const noexcept override {
+    return m_vpnConnections;
+  }
 
   // Trigger a Wi-Fi scan on every wifi device. Results arrive via PropertiesChanged.
   void requestScan() override;
@@ -60,7 +64,8 @@ public:
 
   bool supportsEnterprise() const noexcept override { return true; }
   bool activateEnterpriseAccessPoint(
-      const AccessPointInfo& ap, const network_enterprise::EnterpriseCredentials& credentials
+      const AccessPointInfo& ap,
+      const network_enterprise::EnterpriseCredentials& credentials
   ) override;
 
   // Activate / deactivate a saved VPN connection profile. Deactivate also
@@ -82,7 +87,8 @@ public:
   // Delete every saved connection whose 802-11-wireless SSID matches.
   void forgetSsid(const std::string& ssid) override;
 
-  // Whether any saved connection matches the SSID (uses cached snapshot refreshed on every refresh()).
+  // Whether any saved connection matches the SSID (uses cached snapshot refreshed on every
+  // refresh()).
   bool hasSavedConnection(const std::string& ssid) const override;
   std::optional<std::int32_t> connectionPriority(const std::string& ssid) const override;
   void setConnectionPriority(const std::string& ssid, std::int32_t priority) override;
@@ -96,16 +102,24 @@ private:
   void refreshVpnAndActiveConnections(const std::function<void()>& onComplete);
   void reconcileVpnActiveWatchers(const std::set<std::string>& activePaths);
   void finishSavedConnections(
-      std::map<std::string, SavedWifi>& wifi, std::vector<std::string>& wiredConnectionPaths,
-      std::vector<std::string>& cellularConnectionPaths, const std::function<void()>& onComplete
+      std::map<std::string, SavedWifi>& wifi,
+      std::vector<std::string>& wiredConnectionPaths,
+      std::vector<std::string>& cellularConnectionPaths,
+      const std::function<void()>& onComplete
   );
-  void finishRefreshAccessPoints(std::vector<AccessPointInfo>& aps, const std::function<void()>& onComplete);
+  void finishRefreshAccessPoints(
+      std::vector<AccessPointInfo>& aps,
+      const std::function<void()>& onComplete
+  );
   bool addAndActivateAccessPoint(
-      const AccessPointInfo& ap, const std::optional<std::string>& psk,
+      const AccessPointInfo& ap,
+      const std::optional<std::string>& psk,
       const std::optional<network_enterprise::EnterpriseCredentials>& credentials = std::nullopt
   );
   void watchPendingAccessPointActivation(
-      const std::string& ssid, const std::string& devicePath, const std::string& connectionPath,
+      const std::string& ssid,
+      const std::string& devicePath,
+      const std::string& connectionPath,
       const std::string& activePath
   );
   void handlePendingAccessPointActivationState(const std::string& activePath, std::uint32_t state);
@@ -119,21 +133,32 @@ private:
   // may be a bridge/bond slave or a link that has not become the default route.
   // Only mid-activation links are surfaced (resolving state).
   void resolvePhysicalPrimary(
-      bool allowActivatedAsPrimary, const std::function<void(std::string connectionPath, std::string devicePath)>& done
+      bool allowActivatedAsPrimary,
+      const std::function<void(std::string connectionPath, std::string devicePath)>& done
   );
   void adoptActiveConnection(const std::string& connectionPath, const std::string& devicePath);
   void rebindActiveDevice(const std::string& devicePath);
   void rebindActiveAccessPoint(const std::string& apPath);
   void ensureWifiDeviceSubscribed(const std::string& devicePath);
   void collectWifiDevices(
-      const std::function<void(std::vector<std::string> devicePaths, std::int64_t lastScanBaseline)>& done
+      const std::function<
+          void(std::vector<std::string> devicePaths, std::int64_t lastScanBaseline)>& done
   );
-  void tryActivateWiredConnection(const std::shared_ptr<std::vector<std::string>>& candidates, std::size_t index);
-  void tryActivateCellularConnection(const std::shared_ptr<std::vector<std::string>>& candidates, std::size_t index);
+  void tryActivateWiredConnection(
+      const std::shared_ptr<std::vector<std::string>>& candidates,
+      std::size_t index
+  );
+  void tryActivateCellularConnection(
+      const std::shared_ptr<std::vector<std::string>>& candidates,
+      std::size_t index
+  );
   // Shared deactivate-by-profile-paths machinery used by the VPN and cellular
   // toggles. Deactivates active (or stuck-activating) connections whose profile
   // path is in the set. Returns false only on an immediate dispatch error.
-  bool deactivateConnectionsByProfilePaths(const std::set<std::string>& profilePaths, std::string_view kindTag);
+  bool deactivateConnectionsByProfilePaths(
+      const std::set<std::string>& profilePaths,
+      std::string_view kindTag
+  );
   // Subscribe to the running NetworkManager and read its state.
   void attach();
   // Drop every proxy, cached object path, and derived state of the instance that left.
@@ -162,7 +187,8 @@ private:
   std::map<std::string, SavedWifi> m_savedWifi; // keyed by SSID
   std::vector<std::string> m_savedWiredConnectionPaths;
   std::vector<std::string> m_savedCellularConnectionPaths;
-  std::unordered_map<std::string, std::unique_ptr<PendingAccessPointActivation>> m_pendingApActivations;
+  std::unordered_map<std::string, std::unique_ptr<PendingAccessPointActivation>>
+      m_pendingApActivations;
   // Finished activations whose proxy may still be executing its own handler;
   // freed at the next refresh completion (an async reply context).
   std::vector<std::unique_ptr<PendingAccessPointActivation>> m_retiredApActivations;

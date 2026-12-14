@@ -84,7 +84,8 @@ namespace {
   constexpr Logger kLog("app");
 
   float elapsedMs(std::chrono::steady_clock::time_point start) {
-    return std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - start).count();
+    return std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - start)
+        .count();
   }
 
   template <typename Fn> void runStartupPhase(std::string_view label, Fn&& fn) {
@@ -115,9 +116,17 @@ namespace {
 
 Application::Application()
     : m_lockKeysService(m_wayland),
-      m_calendarService(m_configService, m_httpClient, m_secretStore, m_storageKeyProvider, &m_notificationManager),
-      m_gammaService(m_wayland), m_thumbnailService(shellThumbnailCacheDir()),
-      m_locationService(m_configService, m_httpClient), m_weatherService(m_configService, m_httpClient) {
+      m_calendarService(
+          m_configService,
+          m_httpClient,
+          m_secretStore,
+          m_storageKeyProvider,
+          &m_notificationManager
+      ),
+      m_gammaService(m_wayland),
+      m_thumbnailService(shellThumbnailCacheDir()),
+      m_locationService(m_configService, m_httpClient),
+      m_weatherService(m_configService, m_httpClient) {
   m_notificationManager.loadPersistedHistory();
   notify::setInstance(&m_notificationManager);
 
@@ -188,7 +197,9 @@ void Application::run(const std::function<void()>& startupReadyCallback) {
     // Opt-in auto-update: pull each flagged git source in the background, once now
     // and then every 6h so a long-running session isn't stuck on the startup snapshot.
     runPluginAutoUpdate();
-    m_pluginAutoUpdateTimer.startRepeating(std::chrono::hours(6), [this] { runPluginAutoUpdate(); });
+    m_pluginAutoUpdateTimer.startRepeating(std::chrono::hours(6), [this] {
+      runPluginAutoUpdate();
+    });
   });
   runStartupPhase("initUi", [this] { initUi(); });
   runStartupPhase("initPluginServices", [this] {
@@ -227,7 +238,9 @@ void Application::run(const std::function<void()>& startupReadyCallback) {
     m_pluginManager.setOnSourceUpdated([this](const std::string& sourceName) {
       m_settingsWindow.invalidatePluginSourceCache(sourceName);
     });
-    m_pluginManager.setOnEnabled([this](std::string_view pluginId) { m_pluginServiceHost.enablePlugin(pluginId); });
+    m_pluginManager.setOnEnabled([this](std::string_view pluginId) {
+      m_pluginServiceHost.enablePlugin(pluginId);
+    });
   });
   runStartupPhase("initIpc", [this] { initIpc(); });
   runStartupPhase("buildPollSources", [this] { (void)buildPollSources(); });
@@ -244,8 +257,13 @@ void Application::run(const std::function<void()>& startupReadyCallback) {
   runStartupPhase("allocator_trim", [] {
 #ifdef NYTHERA_USE_JEMALLOC
     // jemalloc exports no malloc_trim; purge unused pages in every arena.
-    const int purgeResult =
-        mallctl("arena." NYTHERA_STRINGIFY(MALLCTL_ARENAS_ALL) ".purge", nullptr, nullptr, nullptr, 0);
+    const int purgeResult = mallctl(
+        "arena." NYTHERA_STRINGIFY(MALLCTL_ARENAS_ALL) ".purge",
+        nullptr,
+        nullptr,
+        nullptr,
+        0
+    );
     if (purgeResult != 0) {
       kLog.warn("failed to purge jemalloc arenas: {}", std::strerror(purgeResult));
     }
@@ -258,8 +276,11 @@ void Application::run(const std::function<void()>& startupReadyCallback) {
   m_polkitInitTimer.start(std::chrono::milliseconds(1000), [this] { syncPolkitAgent(); });
 
   m_mainLoop = std::make_unique<MainLoop>(
-      m_wayland, [this] { return currentPollSources(); }, [] { return s_shutdownRequested.load(); },
-      [this] { m_bar.closeAllInstances(); }, [] { s_shutdownRequested = true; }
+      m_wayland,
+      [this] { return currentPollSources(); },
+      [] { return s_shutdownRequested.load(); },
+      [this] { m_bar.closeAllInstances(); },
+      [] { s_shutdownRequested = true; }
   );
   if (startupReadyCallback) {
     startupReadyCallback();

@@ -54,14 +54,25 @@ namespace {
   }
 
   // Zero bounds request native size.
-  int effectiveCaptureBound(int bound) noexcept { return bound > 0 ? bound : std::numeric_limits<int>::max(); }
+  int effectiveCaptureBound(int bound) noexcept {
+    return bound > 0 ? bound : std::numeric_limits<int>::max();
+  }
 } // namespace
 
 std::optional<ScreencopyImage> capture::makeToplevelThumbnail(
-    std::span<const std::uint8_t> pixels, int width, int height, std::uint32_t format, int maxWidth, int maxHeight,
+    std::span<const std::uint8_t> pixels,
+    int width,
+    int height,
+    std::uint32_t format,
+    int maxWidth,
+    int maxHeight,
     std::int32_t transform
 ) {
-  if (width <= 0 || height <= 0 || maxWidth <= 0 || maxHeight <= 0 || formatPreference(format) == 0) {
+  if (width <= 0
+      || height <= 0
+      || maxWidth <= 0
+      || maxHeight <= 0
+      || formatPreference(format) == 0) {
     return std::nullopt;
   }
   const auto widthSize = static_cast<std::size_t>(width);
@@ -78,7 +89,14 @@ std::optional<ScreencopyImage> capture::makeToplevelThumbnail(
   ScreencopyImage image;
   image.width = swapsAxes ? oriented.height : oriented.width;
   image.height = swapsAxes ? oriented.width : oriented.height;
-  image.rgba = resizeToRgba(pixels.data(), width, height, resizeLayoutFor(format), image.width, image.height);
+  image.rgba = resizeToRgba(
+      pixels.data(),
+      width,
+      height,
+      resizeLayoutFor(format),
+      image.width,
+      image.height
+  );
   if (image.rgba.empty()) {
     return std::nullopt;
   }
@@ -149,7 +167,12 @@ struct ToplevelThumbnailCapturePending {
     }
   }
 
-  static void bufferSize(void* data, ext_image_copy_capture_session_v1*, std::uint32_t width, std::uint32_t height) {
+  static void bufferSize(
+      void* data,
+      ext_image_copy_capture_session_v1*,
+      std::uint32_t width,
+      std::uint32_t height
+  ) {
     auto& pending = *static_cast<ToplevelThumbnailCapturePending*>(data);
     pending.beginConstraints();
     pending.width = width;
@@ -170,7 +193,8 @@ struct ToplevelThumbnailCapturePending {
     static_cast<ToplevelThumbnailCapturePending*>(data)->beginConstraints();
   }
 
-  static void dmabufFormat(void* data, ext_image_copy_capture_session_v1*, std::uint32_t, wl_array*) {
+  static void
+  dmabufFormat(void* data, ext_image_copy_capture_session_v1*, std::uint32_t, wl_array*) {
     static_cast<ToplevelThumbnailCapturePending*>(data)->beginConstraints();
   }
 
@@ -183,23 +207,44 @@ struct ToplevelThumbnailCapturePending {
   }
 
   static void stopped(void* data, ext_image_copy_capture_session_v1*) {
-    static_cast<ToplevelThumbnailCapturePending*>(data)->owner->fail("toplevel capture session stopped");
+    static_cast<ToplevelThumbnailCapturePending*>(data)->owner->fail(
+        "toplevel capture session stopped"
+    );
   }
 
-  static void frameTransform(void* data, ext_image_copy_capture_frame_v1*, std::uint32_t transform) {
-    static_cast<ToplevelThumbnailCapturePending*>(data)->transform = static_cast<std::int32_t>(transform);
+  static void
+  frameTransform(void* data, ext_image_copy_capture_frame_v1*, std::uint32_t transform) {
+    static_cast<ToplevelThumbnailCapturePending*>(data)->transform =
+        static_cast<std::int32_t>(transform);
   }
 
-  static void damage(void*, ext_image_copy_capture_frame_v1*, std::int32_t, std::int32_t, std::int32_t, std::int32_t) {}
-  static void presentationTime(void*, ext_image_copy_capture_frame_v1*, std::uint32_t, std::uint32_t, std::uint32_t) {}
+  static void damage(
+      void*,
+      ext_image_copy_capture_frame_v1*,
+      std::int32_t,
+      std::int32_t,
+      std::int32_t,
+      std::int32_t
+  ) {}
+  static void presentationTime(
+      void*,
+      ext_image_copy_capture_frame_v1*,
+      std::uint32_t,
+      std::uint32_t,
+      std::uint32_t
+  ) {}
 
   static void ready(void* data, ext_image_copy_capture_frame_v1*) {
     auto& pending = *static_cast<ToplevelThumbnailCapturePending*>(data);
     try {
       auto thumbnail = capture::makeToplevelThumbnail(
-          std::span(static_cast<const std::uint8_t*>(pending.mapped), pending.mappedSize), pending.bufferWidth,
-          pending.bufferHeight, pending.bufferFormat, effectiveCaptureBound(pending.maxWidth),
-          effectiveCaptureBound(pending.maxHeight), pending.transform
+          std::span(static_cast<const std::uint8_t*>(pending.mapped), pending.mappedSize),
+          pending.bufferWidth,
+          pending.bufferHeight,
+          pending.bufferFormat,
+          effectiveCaptureBound(pending.maxWidth),
+          effectiveCaptureBound(pending.maxHeight),
+          pending.transform
       );
       if (!thumbnail.has_value()) {
         pending.owner->fail("failed to decode toplevel thumbnail");
@@ -300,7 +345,8 @@ struct ToplevelThumbnailCapturePending {
       }
     }
     frame = ext_image_copy_capture_session_v1_create_frame(session);
-    if (frame == nullptr || ext_image_copy_capture_frame_v1_add_listener(frame, &frameListener, this) != 0) {
+    if (frame == nullptr
+        || ext_image_copy_capture_frame_v1_add_listener(frame, &frameListener, this) != 0) {
       owner->fail("failed to create toplevel capture frame");
       return;
     }
@@ -326,13 +372,22 @@ bool ToplevelThumbnailCapture::available() const noexcept {
 }
 
 void ToplevelThumbnailCapture::capture(
-    ext_foreign_toplevel_handle_v1* handle, int maxWidth, int maxHeight, CompletionCallback onComplete
+    ext_foreign_toplevel_handle_v1* handle,
+    int maxWidth,
+    int maxHeight,
+    CompletionCallback onComplete
 ) {
   // Zero bounds on both axes request native size.
   const bool nativeSize = maxWidth == 0 && maxHeight == 0;
-  if (busy() || !available() || handle == nullptr || (!nativeSize && (maxWidth <= 0 || maxHeight <= 0))) {
+  if (busy()
+      || !available()
+      || handle == nullptr
+      || (!nativeSize && (maxWidth <= 0 || maxHeight <= 0))) {
     if (onComplete) {
-      onComplete(std::nullopt, busy() ? "toplevel capture already in progress" : "toplevel capture unavailable");
+      onComplete(
+          std::nullopt,
+          busy() ? "toplevel capture already in progress" : "toplevel capture unavailable"
+      );
     }
     return;
   }
@@ -349,17 +404,23 @@ void ToplevelThumbnailCapture::capture(
   m_pending->maxWidth = maxWidth;
   m_pending->maxHeight = maxHeight;
   m_pending->source = ext_foreign_toplevel_image_capture_source_manager_v1_create_source(
-      m_imageCapture.foreignToplevelSourceManager(), handle
+      m_imageCapture.foreignToplevelSourceManager(),
+      handle
   );
   if (m_pending->source == nullptr) {
     fail("failed to create foreign-toplevel capture source");
     return;
   }
-  m_pending->session =
-      ext_image_copy_capture_manager_v1_create_session(m_imageCapture.copyCaptureManager(), m_pending->source, 0);
+  m_pending->session = ext_image_copy_capture_manager_v1_create_session(
+      m_imageCapture.copyCaptureManager(),
+      m_pending->source,
+      0
+  );
   if (m_pending->session == nullptr
       || ext_image_copy_capture_session_v1_add_listener(
-             m_pending->session, &ToplevelThumbnailCapturePending::sessionListener, m_pending.get()
+             m_pending->session,
+             &ToplevelThumbnailCapturePending::sessionListener,
+             m_pending.get()
          ) != 0) {
     fail("failed to create toplevel image capture session");
     return;
@@ -373,7 +434,10 @@ void ToplevelThumbnailCapture::capture(
 }
 
 void ToplevelThumbnailCapture::startLive(
-    ext_foreign_toplevel_handle_v1* handle, int maxWidth, int maxHeight, std::chrono::milliseconds interval,
+    ext_foreign_toplevel_handle_v1* handle,
+    int maxWidth,
+    int maxHeight,
+    std::chrono::milliseconds interval,
     CompletionCallback onFrame
 ) {
   cancelInFlight();

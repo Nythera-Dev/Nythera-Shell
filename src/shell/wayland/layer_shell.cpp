@@ -14,7 +14,10 @@ namespace {
 LayerShell::LayerShell(WaylandConnection& /*connection*/) {}
 
 void LayerShell::onGlobal(
-    wl_registry* registry, std::uint32_t name, std::string_view interface, std::uint32_t version
+    wl_registry* registry,
+    std::uint32_t name,
+    std::string_view interface,
+    std::uint32_t version
 ) {
   if (interface == zwlr_layer_shell_v1_interface.name) {
     const auto bindVersion = std::min(version, kLayerShellVersion);
@@ -71,7 +74,8 @@ PopupKeyboardGrab LayerShell::popupKeyboardGrab(wl_surface* surface) {
       return {};
     }
     zwlr_layer_surface_v1_set_keyboard_interactivity(
-        layerSurface, static_cast<std::uint32_t>(LayerShellKeyboard::OnDemand)
+        layerSurface,
+        static_cast<std::uint32_t>(LayerShellKeyboard::OnDemand)
     );
     wl_surface_commit(surface);
     return [this, surface, layerSurface] {
@@ -81,7 +85,8 @@ PopupKeyboardGrab LayerShell::popupKeyboardGrab(wl_surface* surface) {
         return;
       }
       zwlr_layer_surface_v1_set_keyboard_interactivity(
-          layerSurface, static_cast<std::uint32_t>(LayerShellKeyboard::None)
+          layerSurface,
+          static_cast<std::uint32_t>(LayerShellKeyboard::None)
       );
       wl_surface_commit(surface);
     };

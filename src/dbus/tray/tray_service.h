@@ -89,9 +89,14 @@ public:
   void notifyMenuClosed(const std::string& itemId, std::int32_t entryId = 0);
   std::vector<std::string> registeredItems() const;
   // Returns true if Activate was dispatched; only then may onReply run, at most once.
+  [[nodiscard]] bool activateItem(
+      const std::string& itemId,
+      std::int32_t x = 0,
+      std::int32_t y = 0,
+      ActivateReplyCallback onReply = {}
+  );
   [[nodiscard]] bool
-  activateItem(const std::string& itemId, std::int32_t x = 0, std::int32_t y = 0, ActivateReplyCallback onReply = {});
-  [[nodiscard]] bool openContextMenu(const std::string& itemId, std::int32_t x = 0, std::int32_t y = 0);
+  openContextMenu(const std::string& itemId, std::int32_t x = 0, std::int32_t y = 0);
 
 private:
   struct MenuCache {
@@ -110,7 +115,8 @@ private:
     bool rootAboutToShowPrimed = false;
   };
 
-  void onRegisterStatusNotifierItem(const std::string& serviceOrPath, const std::string& senderBusName);
+  void
+  onRegisterStatusNotifierItem(const std::string& serviceOrPath, const std::string& senderBusName);
   void onRegisterStatusNotifierHost(const std::string& host);
   void startWithWatcherDetection();
   void startAsWatcherOwner();
@@ -124,7 +130,8 @@ private:
   void notifyWatcherItemUnregistered(const std::string& itemId);
   void removeItemById(const std::string& itemId);
   void discoverExistingItems();
-  void tryRegisterItemForBusName(const std::string& busName, std::function<void(bool)> callback = {});
+  void
+  tryRegisterItemForBusName(const std::string& busName, std::function<void(bool)> callback = {});
   void scheduleBusOnlyRegistrationProbe(const std::string& busName, int retriesRemaining);
   void scheduleMetadataRefreshRetry(const std::string& itemId, int retriesRemaining);
   bool isMetadataReady(const TrayItemInfo& item) const;
@@ -136,13 +143,23 @@ private:
   void requestProcessNameForItem(const std::string& itemId, const std::string& busName);
   std::uint32_t connectionPidForBusName(const std::string& busName) const;
   void refreshItemMetadata(const std::string& itemId);
-  void ensureMenuCache(const std::string& itemId, const std::string& busName, const std::string& menuPath);
+  void ensureMenuCache(
+      const std::string& itemId,
+      const std::string& busName,
+      const std::string& menuPath
+  );
   void dropMenuCache(const std::string& itemId);
   void fetchMenuProperties(
-      const std::string& itemId, const std::vector<std::int32_t>& entryIds, std::function<void(bool)> callback
+      const std::string& itemId,
+      const std::vector<std::int32_t>& entryIds,
+      std::function<void(bool)> callback
   );
   void requestMenuSubtree(const std::string& itemId, std::int32_t parentId, bool force = false);
-  void requestMenuLayoutAfterAboutToShow(const std::string& itemId, std::int32_t parentId, std::uint64_t generation);
+  void requestMenuLayoutAfterAboutToShow(
+      const std::string& itemId,
+      std::int32_t parentId,
+      std::uint64_t generation
+  );
   void sendMenuEvent(const std::string& itemId, std::int32_t entryId, const std::string& eventName);
   [[nodiscard]] bool ensureItemProxy(const std::string& itemId);
   void removeItemsForBusName(const std::string& busName);

@@ -33,7 +33,10 @@ namespace {
 } // namespace
 
 bool OverviewLauncherCapture::initialize(
-    WaylandConnection& wayland, RenderContext* renderContext, CompositorPlatform& platform, PanelManager& panelManager
+    WaylandConnection& wayland,
+    RenderContext* renderContext,
+    CompositorPlatform& platform,
+    PanelManager& panelManager
 ) {
   if ((!compositors::isNiri() && !compositors::isUmbriel()) || !platform.tracksOverviewState()) {
     return true;
@@ -84,7 +87,9 @@ bool OverviewLauncherCapture::surfacesMatchOutputs() const {
   }
   for (std::size_t i = 0; i < outputs.size(); ++i) {
     const auto* instance = m_instances[i].get();
-    if (instance == nullptr || instance->output != outputs[i].output || instance->surface == nullptr) {
+    if (instance == nullptr
+        || instance->output != outputs[i].output
+        || instance->surface == nullptr) {
       return false;
     }
   }
@@ -92,7 +97,8 @@ bool OverviewLauncherCapture::surfacesMatchOutputs() const {
 }
 
 void OverviewLauncherCapture::sync() {
-  const bool overviewOpen = m_platform != nullptr && m_platform->hasOverviewState() && m_platform->isOverviewOpen();
+  const bool overviewOpen =
+      m_platform != nullptr && m_platform->hasOverviewState() && m_platform->isOverviewOpen();
   if (m_launcherOpenedFromOverview) {
     if (m_panelManager == nullptr || !m_panelManager->isOpenPanel("launcher")) {
       m_launcherOpenedFromOverview = false;
@@ -147,7 +153,10 @@ void OverviewLauncherCapture::ensureSurfaces() {
     inst->surface->setClickThrough(true);
 
     if (!inst->surface->initialize(output.output)) {
-      kLog.warn("failed to initialize overview type-to-launch capture surface on {}", output.connectorName);
+      kLog.warn(
+          "failed to initialize overview type-to-launch capture surface on {}",
+          output.connectorName
+      );
       continue;
     }
 
@@ -157,12 +166,15 @@ void OverviewLauncherCapture::ensureSurfaces() {
 
 void OverviewLauncherCapture::destroySurfaces() { m_instances.clear(); }
 
-OverviewLauncherCapture::Instance* OverviewLauncherCapture::instanceForKeyboardSurface(wl_surface* surface) noexcept {
+OverviewLauncherCapture::Instance*
+OverviewLauncherCapture::instanceForKeyboardSurface(wl_surface* surface) noexcept {
   if (surface == nullptr) {
     return nullptr;
   }
   for (auto& instance : m_instances) {
-    if (instance != nullptr && instance->surface != nullptr && instance->surface->wlSurface() == surface) {
+    if (instance != nullptr
+        && instance->surface != nullptr
+        && instance->surface->wlSurface() == surface) {
       return instance.get();
     }
   }
@@ -177,7 +189,9 @@ bool OverviewLauncherCapture::sendOverviewAction(const char* actionName) const {
     return m_platform->umbrielRuntime().requestAction(actionName);
   }
   if (compositors::isNiri()) {
-    return m_platform->niriRuntime().requestAction(nlohmann::json{{actionName, nlohmann::json::object()}});
+    return m_platform->niriRuntime().requestAction(
+        nlohmann::json{{actionName, nlohmann::json::object()}}
+    );
   }
   return false;
 }
@@ -188,7 +202,8 @@ bool OverviewLauncherCapture::handleOverviewKey(const KeyboardEvent& event) cons
   }
   const bool isUmbriel = compositors::isUmbriel();
 
-  if (KeySymbol::isEnter(event.sym) || KeybindMatcher::matches(KeybindAction::Cancel, event.sym, event.modifiers)) {
+  if (KeySymbol::isEnter(event.sym)
+      || KeybindMatcher::matches(KeybindAction::Cancel, event.sym, event.modifiers)) {
     const auto* action = isUmbriel ? "overview-toggle" : "ToggleOverview";
     sendOverviewAction(action);
     return true;
@@ -218,7 +233,8 @@ bool OverviewLauncherCapture::handleOverviewKey(const KeyboardEvent& event) cons
 }
 
 bool OverviewLauncherCapture::handleKeyboardEvent(const KeyboardEvent& event) {
-  if (m_panelManager != nullptr && (m_panelManager->isOpen() || m_panelManager->isPanelTransitionActive())) {
+  if (m_panelManager != nullptr
+      && (m_panelManager->isOpen() || m_panelManager->isPanelTransitionActive())) {
     if (!m_instances.empty()) {
       destroySurfaces();
     }
@@ -258,7 +274,8 @@ bool OverviewLauncherCapture::handleKeyboardEvent(const KeyboardEvent& event) {
     }
   }
   m_openLauncher(initialQuery, target, {});
-  m_launcherOpenedFromOverview = m_panelManager != nullptr && m_panelManager->isOpenPanel("launcher");
+  m_launcherOpenedFromOverview =
+      m_panelManager != nullptr && m_panelManager->isOpenPanel("launcher");
   sync();
   return true;
 }

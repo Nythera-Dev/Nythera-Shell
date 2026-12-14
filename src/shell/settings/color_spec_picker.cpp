@@ -30,7 +30,8 @@ namespace settings {
       return labels;
     }
 
-    std::optional<std::size_t> choiceIndex(const std::vector<Choice>& choices, std::string_view value) {
+    std::optional<std::size_t>
+    choiceIndex(const std::vector<Choice>& choices, std::string_view value) {
       for (std::size_t i = 0; i < choices.size(); ++i) {
         if (choices[i].value == value) {
           return i;
@@ -50,34 +51,47 @@ namespace settings {
     return roles;
   }
 
-  std::string colorSpecConfigValue(const ColorSpec& color) { return colorSpecToConfigString(color); }
+  std::string colorSpecConfigValue(const ColorSpec& color) {
+    return colorSpecToConfigString(color);
+  }
 
   std::string optionalColorSpecConfigValue(const std::optional<ColorSpec>& color) {
     return color.has_value() ? colorSpecConfigValue(*color) : std::string{};
   }
 
   std::unique_ptr<Select> makeColorSpecSelect(
-      ColorSpecSelectOptions options, std::function<void(std::string)> setValue, std::function<void()> clearValue
+      ColorSpecSelectOptions options,
+      std::function<void(std::string)> setValue,
+      std::function<void()> clearValue
   ) {
-    const std::vector<ColorRole> roles = options.roles.empty() ? allColorSpecRoles() : std::move(options.roles);
+    const std::vector<ColorRole> roles =
+        options.roles.empty() ? allColorSpecRoles() : std::move(options.roles);
 
     std::vector<Choice> choices;
     std::vector<ColorSpec> indicators;
-    choices.reserve(roles.size() + (options.allowNone ? 1U : 0U) + (options.allowCustomColor ? 1U : 0U));
+    choices.reserve(
+        roles.size() + (options.allowNone ? 1U : 0U) + (options.allowCustomColor ? 1U : 0U)
+    );
     indicators.reserve(choices.capacity());
 
     if (options.allowNone) {
       choices.push_back(
           Choice{
               .value = {},
-              .label = options.noneLabel.empty() ? i18n::tr("settings.options.theme-role.default") : options.noneLabel,
+              .label = options.noneLabel.empty() ? i18n::tr("settings.options.theme-role.default")
+                                                 : options.noneLabel,
           }
       );
       indicators.push_back(clearColorSpec());
     }
 
     for (const auto role : roles) {
-      choices.push_back(Choice{.value = std::string(colorRoleToken(role)), .label = std::string(colorRoleToken(role))});
+      choices.push_back(
+          Choice{
+              .value = std::string(colorRoleToken(role)),
+              .label = std::string(colorRoleToken(role))
+          }
+      );
       indicators.push_back(colorSpecFromRole(role));
     }
 
@@ -88,11 +102,14 @@ namespace settings {
       choices.push_back(
           Choice{
               .value = std::string(kCustomColorValue),
-              .label = selectedIsFixedColor ? colorSpecToConfigString(fixedColorSpec(selectedFixedColor))
-                                            : i18n::tr("settings.options.theme-role.custom"),
+              .label = selectedIsFixedColor
+                  ? colorSpecToConfigString(fixedColorSpec(selectedFixedColor))
+                  : i18n::tr("settings.options.theme-role.custom"),
           }
       );
-      indicators.push_back(selectedIsFixedColor ? fixedColorSpec(selectedFixedColor) : clearColorSpec());
+      indicators.push_back(
+          selectedIsFixedColor ? fixedColorSpec(selectedFixedColor) : clearColorSpec()
+      );
     }
 
     auto customInitialColor = std::make_shared<std::optional<Color>>();
@@ -100,7 +117,9 @@ namespace settings {
     if (selectedIsFixedColor) {
       *customInitialColor = selectedFixedColor;
       selectedValue = std::string(kCustomColorValue);
-    } else if (const auto selectedRole = colorRoleFromToken(selectedValue); selectedRole.has_value()) {
+    } else if (
+        const auto selectedRole = colorRoleFromToken(selectedValue); selectedRole.has_value()
+    ) {
       *customInitialColor = colorForRole(*selectedRole);
     }
 
@@ -112,21 +131,30 @@ namespace settings {
         .selectedIndex = selectedIndex,
         .clearSelection = selectedUnknown,
         .placeholder = selectedUnknown
-            ? std::optional<std::string>(i18n::tr("settings.controls.select.unknown-value", "value", selectedValue))
+            ? std::optional<std::string>(
+                  i18n::tr("settings.controls.select.unknown-value", "value", selectedValue)
+              )
             : std::nullopt,
         .fontSize = options.fontSize > 0.0F ? std::optional<float>(options.fontSize) : std::nullopt,
-        .controlHeight = options.controlHeight > 0.0F ? std::optional<float>(options.controlHeight) : std::nullopt,
-        .glyphSize = options.glyphSize > 0.0F ? std::optional<float>(options.glyphSize) : std::nullopt,
+        .controlHeight = options.controlHeight > 0.0F ? std::optional<float>(options.controlHeight)
+                                                      : std::nullopt,
+        .glyphSize =
+            options.glyphSize > 0.0F ? std::optional<float>(options.glyphSize) : std::nullopt,
         .optionIndicators = std::move(indicators),
         .notifyOnReselect = options.allowCustomColor,
         .width = options.width > 0.0F ? std::optional<float>(options.width) : std::nullopt,
         .height = options.width > 0.0F
-            ? std::optional<float>(options.controlHeight > 0.0F ? options.controlHeight : Style::controlHeight)
+            ? std::optional<float>(
+                  options.controlHeight > 0.0F ? options.controlHeight : Style::controlHeight
+              )
             : std::nullopt,
         .flexGrow = options.flexGrow ? std::optional<float>(1.0F) : std::nullopt,
-        .onSelectionChanged = [choices = std::move(choices), setValue = std::move(setValue),
-                               clearValue = std::move(clearValue), customInitialColor](
-                                  std::size_t index, std::string_view /*label*/
+        .onSelectionChanged = [choices = std::move(choices),
+                               setValue = std::move(setValue),
+                               clearValue = std::move(clearValue),
+                               customInitialColor](
+                                  std::size_t index,
+                                  std::string_view /*label*/
                               ) mutable {
           if (index >= choices.size()) {
             return;
@@ -140,7 +168,8 @@ namespace settings {
               dialogOptions.initialColor = *last;
             }
             (void)ColorPickerDialog::open(
-                std::move(dialogOptions), [setValue, customInitialColor](std::optional<Color> result) {
+                std::move(dialogOptions),
+                [setValue, customInitialColor](std::optional<Color> result) {
                   if (!result.has_value()) {
                     return;
                   }

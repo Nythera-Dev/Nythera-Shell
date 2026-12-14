@@ -32,6 +32,7 @@ namespace nythera::system::cpu_stat {
   // absent from the file, so the "cpuN" labels are not necessarily contiguous and an entry's
   // position is not its core id. nullopt when the file is unreadable, holds no cpuN rows, or
   // holds one that does not parse.
-  std::optional<std::vector<Totals>> readCoreTotals(const std::filesystem::path& statPath = "/proc/stat");
+  std::optional<std::vector<Totals>>
+  readCoreTotals(const std::filesystem::path& statPath = "/proc/stat");
 
 } // namespace nythera::system::cpu_stat

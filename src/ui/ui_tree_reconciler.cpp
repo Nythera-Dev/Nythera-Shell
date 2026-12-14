@@ -92,11 +92,20 @@ namespace ui {
       kStreamCallbackCount,
     };
     constexpr std::array<const char*, kStreamCallbackCount> kPixelStreamCallbackProps = {
-        "onPointerMove", "onPointerDown", "onPointerUp", "onPointerCancel", "onRightClick",
-        "onMiddleClick", "onScroll",      "onTextInput", "onKeyEvent",
+        "onPointerMove",
+        "onPointerDown",
+        "onPointerUp",
+        "onPointerCancel",
+        "onRightClick",
+        "onMiddleClick",
+        "onScroll",
+        "onTextInput",
+        "onKeyEvent",
     };
 
-    bool isDragDropType(std::string_view type) { return type == "drag_source" || type == "drop_zone"; }
+    bool isDragDropType(std::string_view type) {
+      return type == "drag_source" || type == "drop_zone";
+    }
 
     struct DragDropPropError {
       std::string prop;
@@ -168,8 +177,11 @@ namespace ui {
     void warnMistypedOptionalProp(const UiTreeNode& node, const char* key, const char* expected) {
       if (node.props.contains(key)) {
         kLog.warn(
-            "ui tree: '{}' key '{}': prop '{}' expects {}; default used", node.type,
-            node.key.empty() ? "<unkeyed>" : node.key, key, expected
+            "ui tree: '{}' key '{}': prop '{}' expects {}; default used",
+            node.type,
+            node.key.empty() ? "<unkeyed>" : node.key,
+            key,
+            expected
         );
       }
     }
@@ -191,8 +203,11 @@ namespace ui {
         if (const auto res = std::from_chars(alphaText.data(), end, alpha);
             res.ec != std::errc{} || res.ptr != end || alpha < 0.0F || alpha > 1.0F) {
           kLog.warn(
-              "ui node '{}': invalid alpha '{}' in color '{}' for prop '{}' (expected 0.0-1.0)", node.type, alphaText,
-              *token, key
+              "ui node '{}': invalid alpha '{}' in color '{}' for prop '{}' (expected 0.0-1.0)",
+              node.type,
+              alphaText,
+              *token,
+              key
           );
           return std::nullopt;
         }
@@ -201,7 +216,12 @@ namespace ui {
         return colorSpecFromRole(*role, alpha);
       }
       if (base.size() != token->size()) {
-        kLog.warn("ui node '{}': alpha suffix requires a color role, got '{}' for prop '{}'", node.type, base, key);
+        kLog.warn(
+            "ui node '{}': alpha suffix requires a color role, got '{}' for prop '{}'",
+            node.type,
+            base,
+            key
+        );
         return std::nullopt;
       }
       Color fixed;
@@ -336,7 +356,8 @@ namespace ui {
       if (token == nullptr) {
         if (node.props.contains("controlSize")) {
           kLog.warn(
-              "ui node '{}': controlSize expects 'sm'/'md'/'lg', not a number - use 'height' for exact pixels",
+              "ui node '{}': controlSize expects 'sm'/'md'/'lg', not a number - use 'height' for "
+              "exact pixels",
               node.type
           );
         }
@@ -417,14 +438,19 @@ namespace ui {
 
     // Only these types can carry an InputArea wrapper (see createControl).
     bool wrappableType(const std::string& type) {
-      return type == "box" || type == "image" || type == "row" || type == "column" || type == "graph";
+      return type == "box"
+          || type == "image"
+          || type == "row"
+          || type == "column"
+          || type == "graph";
     }
 
     // The props that make a wrappable type need its InputArea: pointer tracking
     // for a graph, click/hover for the rest.
     bool wantsInputAreaWrapper(const UiTreeNode& want) {
       if (want.type == "graph") {
-        return callbackProp(want, "onPointerMove") != nullptr || callbackProp(want, "onPointerLeave") != nullptr;
+        return callbackProp(want, "onPointerMove") != nullptr
+            || callbackProp(want, "onPointerLeave") != nullptr;
       }
       return callbackProp(want, "onClick") != nullptr
           || callbackProp(want, "onHover") != nullptr
@@ -458,7 +484,8 @@ namespace ui {
         setSize(rect.width, rect.height);
         if (!children().empty()) {
           children().front()->arrange(
-              renderer, LayoutRect{.x = 0.0F, .y = 0.0F, .width = rect.width, .height = rect.height}
+              renderer,
+              LayoutRect{.x = 0.0F, .y = 0.0F, .width = rect.width, .height = rect.height}
           );
         }
       }
@@ -481,7 +508,8 @@ namespace ui {
       inputArea->setOnClick([sink](const InputArea::PointerData&) { sink(); });
       inputArea->setFocusable(true);
       inputArea->setOnKeyDown([sink](const InputArea::KeyData& key) {
-        if (key.pressed && KeybindMatcher::matches(KeybindAction::Validate, key.sym, key.modifiers)) {
+        if (key.pressed
+            && KeybindMatcher::matches(KeybindAction::Validate, key.sym, key.modifiers)) {
           sink();
         }
       });
@@ -509,79 +537,235 @@ namespace ui {
     // Known prop keys per control type — an unknown prop is a loud skip, not a
     // silent no-op, so typos in plugin code surface immediately.
     const std::unordered_set<std::string>& knownProps(const std::string& type) {
-      static const std::unordered_set<std::string> kCommon = {"width", "height", "flexGrow", "opacity", "visible"};
-      static const std::unordered_set<std::string> kFlex = {"width",     "height",  "flexGrow",    "opacity",
-                                                            "visible",   "gap",     "padding",     "paddingH",
-                                                            "paddingV",  "align",   "justify",     "fill",
-                                                            "radius",    "border",  "borderWidth", "minWidth",
-                                                            "minHeight", "onClick", "onHover",     "tooltip"};
-      static const std::unordered_set<std::string> kBox = {"width",   "height",  "flexGrow", "opacity",     "visible",
-                                                           "fill",    "radius",  "border",   "borderWidth", "softness",
-                                                           "onClick", "onHover", "tooltip"};
-      static const std::unordered_set<std::string> kLabel = {"width",      "height",   "flexGrow", "opacity",
-                                                             "visible",    "text",     "fontSize", "color",
-                                                             "fontWeight", "maxWidth", "maxLines", "textAlign",
-                                                             "fontFamily", "baseline"};
-      static const std::unordered_set<std::string> kGlyph = {"width",   "height", "flexGrow", "opacity",
-                                                             "visible", "name",   "size",     "color"};
-      static const std::unordered_set<std::string> kImage = {"width",   "height",  "flexGrow", "opacity", "visible",
-                                                             "path",    "radius",  "fit",      "border",  "borderWidth",
-                                                             "onClick", "onHover", "tooltip"};
+      static const std::unordered_set<std::string> kCommon =
+          {"width", "height", "flexGrow", "opacity", "visible"};
+      static const std::unordered_set<std::string> kFlex = {
+          "width",       "height",   "flexGrow",  "opacity", "visible", "gap",    "padding",
+          "paddingH",    "paddingV", "align",     "justify", "fill",    "radius", "border",
+          "borderWidth", "minWidth", "minHeight", "onClick", "onHover", "tooltip"
+      };
+      static const std::unordered_set<std::string> kBox = {
+          "width",
+          "height",
+          "flexGrow",
+          "opacity",
+          "visible",
+          "fill",
+          "radius",
+          "border",
+          "borderWidth",
+          "softness",
+          "onClick",
+          "onHover",
+          "tooltip"
+      };
+      static const std::unordered_set<std::string> kLabel = {
+          "width",
+          "height",
+          "flexGrow",
+          "opacity",
+          "visible",
+          "text",
+          "fontSize",
+          "color",
+          "fontWeight",
+          "maxWidth",
+          "maxLines",
+          "textAlign",
+          "fontFamily",
+          "baseline"
+      };
+      static const std::unordered_set<std::string> kGlyph =
+          {"width", "height", "flexGrow", "opacity", "visible", "name", "size", "color"};
+      static const std::unordered_set<std::string> kImage = {
+          "width",
+          "height",
+          "flexGrow",
+          "opacity",
+          "visible",
+          "path",
+          "radius",
+          "fit",
+          "border",
+          "borderWidth",
+          "onClick",
+          "onHover",
+          "tooltip"
+      };
       static const std::unordered_set<std::string> kPixelStream = {
-          "width",         "height",        "flexGrow",      "opacity",     "visible",         "path",
-          "radius",        "onPointerMove", "onPointerDown", "onPointerUp", "onPointerCancel", "onRightClick",
-          "onMiddleClick", "onScroll",      "onTextInput",   "onKeyEvent",
+          "width",
+          "height",
+          "flexGrow",
+          "opacity",
+          "visible",
+          "path",
+          "radius",
+          "onPointerMove",
+          "onPointerDown",
+          "onPointerUp",
+          "onPointerCancel",
+          "onRightClick",
+          "onMiddleClick",
+          "onScroll",
+          "onTextInput",
+          "onKeyEvent",
       };
       static const std::unordered_set<std::string> kColorPicker = {
-          "width",  "flexGrow", "opacity", "visible",  "value",       "alpha",
-          "inputs", "swatches", "enabled", "onChange", "onChangeEnd",
+          "width",
+          "flexGrow",
+          "opacity",
+          "visible",
+          "value",
+          "alpha",
+          "inputs",
+          "swatches",
+          "enabled",
+          "onChange",
+          "onChangeEnd",
       };
-      static const std::unordered_set<std::string> kSeparator = {"width",   "height",  "flexGrow",
-                                                                 "opacity", "visible", "thickness",
-                                                                 "color",   "spacing", "orientation"};
-      static const std::unordered_set<std::string> kProgress = {"width",   "height",   "flexGrow",   "opacity",
-                                                                "visible", "progress", "fill",       "track",
-                                                                "radius",  "marker",   "markerColor"};
-      static const std::unordered_set<std::string> kButton = {"width",       "height",  "flexGrow",     "opacity",
-                                                              "visible",     "text",    "glyph",        "fontSize",
-                                                              "glyphSize",   "variant", "contentAlign", "enabled",
-                                                              "selected",    "onClick", "onRightClick", "tooltip",
-                                                              "controlSize", "onHover"};
+      static const std::unordered_set<std::string> kSeparator = {
+          "width",
+          "height",
+          "flexGrow",
+          "opacity",
+          "visible",
+          "thickness",
+          "color",
+          "spacing",
+          "orientation"
+      };
+      static const std::unordered_set<std::string> kProgress = {
+          "width",
+          "height",
+          "flexGrow",
+          "opacity",
+          "visible",
+          "progress",
+          "fill",
+          "track",
+          "radius",
+          "marker",
+          "markerColor"
+      };
+      static const std::unordered_set<std::string> kButton = {
+          "width",
+          "height",
+          "flexGrow",
+          "opacity",
+          "visible",
+          "text",
+          "glyph",
+          "fontSize",
+          "glyphSize",
+          "variant",
+          "contentAlign",
+          "enabled",
+          "selected",
+          "onClick",
+          "onRightClick",
+          "tooltip",
+          "controlSize",
+          "onHover"
+      };
       static const std::unordered_set<std::string> kGraph = {
-          "width", "height", "flexGrow",  "opacity",     "visible",       "values",        "values2",
-          "color", "color2", "lineWidth", "fillOpacity", "onPointerMove", "onPointerLeave"
+          "width",
+          "height",
+          "flexGrow",
+          "opacity",
+          "visible",
+          "values",
+          "values2",
+          "color",
+          "color2",
+          "lineWidth",
+          "fillOpacity",
+          "onPointerMove",
+          "onPointerLeave"
       };
-      static const std::unordered_set<std::string> kInput = {"width",       "height",   "flexGrow",    "opacity",
-                                                             "visible",     "value",    "placeholder", "fontSize",
-                                                             "enabled",     "password", "multiline",   "focus",
-                                                             "onChange",    "onSubmit", "controlSize", "submitOnEnter",
-                                                             "frameVisible"};
-      static const std::unordered_set<std::string> kMarkdown = {"width",   "height",  "flexGrow",
-                                                                "opacity", "visible", "text"};
-      static const std::unordered_set<std::string> kSelect = {"width",       "height",   "flexGrow",      "opacity",
-                                                              "visible",     "options",  "selectedIndex", "enabled",
-                                                              "placeholder", "onChange", "controlSize"};
-      static const std::unordered_set<std::string> kSlider = {"width",      "height",  "flexGrow", "opacity",
-                                                              "visible",    "min",     "max",      "step",
-                                                              "value",      "enabled", "onChange", "onDragEnd",
-                                                              "controlSize"};
-      static const std::unordered_set<std::string> kToggle = {"width",   "height",  "flexGrow", "opacity",
-                                                              "visible", "checked", "enabled",  "onChange"};
+      static const std::unordered_set<std::string> kInput = {
+          "width",
+          "height",
+          "flexGrow",
+          "opacity",
+          "visible",
+          "value",
+          "placeholder",
+          "fontSize",
+          "enabled",
+          "password",
+          "multiline",
+          "focus",
+          "onChange",
+          "onSubmit",
+          "controlSize",
+          "submitOnEnter",
+          "frameVisible"
+      };
+      static const std::unordered_set<std::string> kMarkdown =
+          {"width", "height", "flexGrow", "opacity", "visible", "text"};
+      static const std::unordered_set<std::string> kSelect = {
+          "width",
+          "height",
+          "flexGrow",
+          "opacity",
+          "visible",
+          "options",
+          "selectedIndex",
+          "enabled",
+          "placeholder",
+          "onChange",
+          "controlSize"
+      };
+      static const std::unordered_set<std::string> kSlider = {
+          "width",
+          "height",
+          "flexGrow",
+          "opacity",
+          "visible",
+          "min",
+          "max",
+          "step",
+          "value",
+          "enabled",
+          "onChange",
+          "onDragEnd",
+          "controlSize"
+      };
+      static const std::unordered_set<std::string> kToggle =
+          {"width", "height", "flexGrow", "opacity", "visible", "checked", "enabled", "onChange"};
       static const std::unordered_set<std::string> kScroll = {
-          "width",   "height",        "flexGrow", "opacity",           "visible",  "fill",     "radius",
-          "border",  "borderWidth",   "gap",      "padding",           "paddingH", "paddingV", "align",
-          "justify", "stickToBottom", "onScroll", "scrollToBottomRev", "revealKey"
+          "width",
+          "height",
+          "flexGrow",
+          "opacity",
+          "visible",
+          "fill",
+          "radius",
+          "border",
+          "borderWidth",
+          "gap",
+          "padding",
+          "paddingH",
+          "paddingV",
+          "align",
+          "justify",
+          "stickToBottom",
+          "onScroll",
+          "scrollToBottomRev",
+          "revealKey"
       };
       static const std::unordered_set<std::string> kDragSource = {
-          "width",           "height",         "flexGrow",   "opacity",  "visible", "gap",     "padding",
-          "paddingH",        "paddingV",       "align",      "justify",  "fill",    "radius",  "border",
-          "borderWidth",     "minWidth",       "minHeight",  "dragType", "payload", "enabled", "tooltip",
-          "previewAncestor", "liftFromLayout", "grabCursor", "onClick"
+          "width",   "height",   "flexGrow",    "opacity",         "visible",        "gap",
+          "padding", "paddingH", "paddingV",    "align",           "justify",        "fill",
+          "radius",  "border",   "borderWidth", "minWidth",        "minHeight",      "dragType",
+          "payload", "enabled",  "tooltip",     "previewAncestor", "liftFromLayout", "grabCursor",
+          "onClick"
       };
       static const std::unordered_set<std::string> kDropZone = {
-          "width",     "height",  "flexGrow", "opacity", "visible",   "gap",     "padding",      "paddingH",
-          "paddingV",  "align",   "justify",  "fill",    "radius",    "border",  "borderWidth",  "minWidth",
-          "minHeight", "accepts", "value",    "onDrop",  "direction", "enabled", "expandOnDrag", "hitSlop"
+          "width",   "height",   "flexGrow",    "opacity",  "visible",      "gap",
+          "padding", "paddingH", "paddingV",    "align",    "justify",      "fill",
+          "radius",  "border",   "borderWidth", "minWidth", "minHeight",    "accepts",
+          "value",   "onDrop",   "direction",   "enabled",  "expandOnDrag", "hitSlop"
       };
 
       if (type == "column" || type == "row") {
@@ -657,13 +841,14 @@ namespace ui {
     std::string dragEndCallbackName;      // last-wired slider onDragEnd target
     std::string pointerMoveCallbackName;  // last-wired graph onPointerMove target
     std::string pointerLeaveCallbackName; // last-wired graph onPointerLeave target
-    std::string pointerStreamKey; // coalescing stream shared by this graph's or pixel stream's pointer callbacks
+    std::string pointerStreamKey; // coalescing stream shared by this graph's or pixel stream's
+                                  // pointer callbacks
     // Last-wired ui.pixelStream callback targets, indexed by PixelStreamCallback.
     std::array<std::string, kStreamCallbackCount> pixelStreamCallbackNames;
-    std::string imagePath;              // last-applied resolved image source
-    std::string colorValue;             // last-applied colorPicker value prop
-    std::string lastText;               // markdown source cache - setMarkdown re-parses, only call on change
-    std::string revealKey;              // last-applied scroll revealKey, empty while no child carries it
+    std::string imagePath;  // last-applied resolved image source
+    std::string colorValue; // last-applied colorPicker value prop
+    std::string lastText;   // markdown source cache - setMarkdown re-parses, only call on change
+    std::string revealKey;  // last-applied scroll revealKey, empty while no child carries it
     float lastMarkdownScale = 0.0F;     // content scale baked into the parsed markdown
     float lastMarkdownFontScale = 0.0F; // text-only multiplier baked into the parsed markdown
     float imageTargetSize = 0.0F;
@@ -676,12 +861,17 @@ namespace ui {
   };
 
   UiTreeReconciler::UiTreeReconciler()
-      : m_defaultFontWeight(FontWeight::Normal), m_dragDropController(std::make_unique<DragDropController>()) {
-    m_dragDropController->setDropCallback([this](std::string callback, std::string payload, std::string target) {
-      if (m_sink) {
-        m_sink(ControlCallback{std::move(callback), std::move(payload), std::move(target), false});
-      }
-    });
+      : m_defaultFontWeight(FontWeight::Normal),
+        m_dragDropController(std::make_unique<DragDropController>()) {
+    m_dragDropController->setDropCallback(
+        [this](std::string callback, std::string payload, std::string target) {
+          if (m_sink) {
+            m_sink(
+                ControlCallback{std::move(callback), std::move(payload), std::move(target), false}
+            );
+          }
+        }
+    );
   }
 
   UiTreeReconciler::~UiTreeReconciler() { reset(); }
@@ -703,7 +893,9 @@ namespace ui {
     m_dragDropEnabled = enabled;
   }
 
-  void UiTreeReconciler::setDragDropOverlayRoot(Node* root) { m_dragDropController->setOverlayRoot(root); }
+  void UiTreeReconciler::setDragDropOverlayRoot(Node* root) {
+    m_dragDropController->setOverlayRoot(root);
+  }
 
   void UiTreeReconciler::cancelDragDrop() { m_dragDropController->cancel(); }
 
@@ -725,7 +917,10 @@ namespace ui {
 
   std::unique_ptr<Node> UiTreeReconciler::createControl(const UiTreeNode& desired) {
     if (isDragDropType(desired.type) && !m_dragDropEnabled) {
-      kLog.error("ui tree: '{}' is only supported in plugin panels and bar widgets; node skipped", desired.type);
+      kLog.error(
+          "ui tree: '{}' is only supported in plugin panels and bar widgets; node skipped",
+          desired.type
+      );
       return nullptr;
     }
     // ui.* flex containers default to stretching children across the cross axis
@@ -776,7 +971,10 @@ namespace ui {
     }
     if (desired.type == "image") {
       if (wantsInputAreaWrapper(desired)) {
-        return wrapClickable(std::make_unique<Image>(), callbackProp(desired, "onClick") != nullptr);
+        return wrapClickable(
+            std::make_unique<Image>(),
+            callbackProp(desired, "onClick") != nullptr
+        );
       }
       return std::make_unique<Image>();
     }
@@ -830,7 +1028,10 @@ namespace ui {
   }
 
   bool UiTreeReconciler::syncChildren(
-      Node& parent, std::vector<Slot>& slots, const std::vector<UiTreeNode>& desired, Renderer& renderer
+      Node& parent,
+      std::vector<Slot>& slots,
+      const std::vector<UiTreeNode>& desired,
+      Renderer& renderer
   ) {
     // Fast path: the (type, key) sequence is unchanged — update props in place.
     bool sequenceMatches = slots.size() == desired.size();
@@ -930,7 +1131,11 @@ namespace ui {
       Node* container = childContainer(want.type, slot.node);
       if (slot.node != nullptr && !want.children.empty()) {
         if (container == nullptr) {
-          kLog.warn("ui tree: '{}' cannot have children, {} dropped", want.type, want.children.size());
+          kLog.warn(
+              "ui tree: '{}' cannot have children, {} dropped",
+              want.type,
+              want.children.size()
+          );
         } else {
           structureChanged |= syncChildren(*container, slot.children, want.children, renderer);
         }
@@ -1001,8 +1206,9 @@ namespace ui {
         releaseHover(node);
         slot.hoverCallbackName = *onHover;
         if (inputArea != nullptr) {
-          inputArea->setOnEnter([this, name = slot.hoverCallbackName, key = desired.key,
-                                 node](const InputArea::PointerData&) { openHover(name, key, node); });
+          inputArea->setOnEnter([this, name = slot.hoverCallbackName, key = desired.key, node](
+                                    const InputArea::PointerData&
+                                ) { openHover(name, key, node); });
           inputArea->setOnLeave([this, node] { releaseHover(node); });
         }
       }
@@ -1030,7 +1236,8 @@ namespace ui {
   // hover is enough to close it when that node is dropped, rewired, or reset
   // away. None of those reach the dispatcher's leave path, which only tracks
   // areas still in the scene.
-  void UiTreeReconciler::openHover(const std::string& name, const std::string& key, const Node* owner) {
+  void
+  UiTreeReconciler::openHover(const std::string& name, const std::string& key, const Node* owner) {
     if (m_hoveredOwner == owner) {
       return;
     }
@@ -1070,7 +1277,9 @@ namespace ui {
     if (slot.node == m_hoveredOwner) {
       return true;
     }
-    return std::ranges::any_of(slot.children, [&](const Slot& child) { return subtreeOwnsHover(child); });
+    return std::ranges::any_of(slot.children, [&](const Slot& child) {
+      return subtreeOwnsHover(child);
+    });
   }
 
   // Both edges of a graph's pointer session are wired together: the enter/motion
@@ -1078,7 +1287,8 @@ namespace ui {
   // holds a single pending event per graph and the newest one always wins. A
   // fresh key per rewire keeps a superseded stream from swallowing the leave the
   // old wiring owes.
-  void UiTreeReconciler::syncGraphPointerCallbacks(Slot& slot, const UiTreeNode& desired, Node* node) {
+  void
+  UiTreeReconciler::syncGraphPointerCallbacks(Slot& slot, const UiTreeNode& desired, Node* node) {
     const std::string* move = callbackProp(desired, "onPointerMove");
     const std::string* leave = callbackProp(desired, "onPointerLeave");
     const std::string moveName = move != nullptr ? *move : std::string{};
@@ -1105,17 +1315,27 @@ namespace ui {
 
     // Position is normalized to [0,1] over the graph's content area, which fills
     // the whole control (Graph::setSize puts the render node at 0,0, no inset).
-    auto report = [this, name = moveName, key = slot.pointerStreamKey,
-                   inputArea](const InputArea::PointerData& pointer) {
+    auto report = [this, name = moveName, key = slot.pointerStreamKey, inputArea](
+                      const InputArea::PointerData& pointer
+                  ) {
       if (!m_sink || name.empty() || inputArea->width() <= 0.0F || inputArea->height() <= 0.0F) {
         return;
       }
       const float normX = std::clamp(pointer.localX / inputArea->width(), 0.0F, 1.0F);
       const float normY = std::clamp(pointer.localY / inputArea->height(), 0.0F, 1.0F);
-      m_sink(ControlCallback{name, std::format("{:.4F}", normX), std::format("{:.4F}", normY), true, key});
+      m_sink(
+          ControlCallback{
+              name,
+              std::format("{:.4F}", normX),
+              std::format("{:.4F}", normY),
+              true,
+              key
+          }
+      );
     };
-    inputArea->setOnEnter([this, node, leaveName, key = slot.pointerStreamKey,
-                           report](const InputArea::PointerData& pointer) {
+    inputArea->setOnEnter([this, node, leaveName, key = slot.pointerStreamKey, report](
+                              const InputArea::PointerData& pointer
+                          ) {
       openPointer(node, leaveName, key);
       report(pointer);
     });
@@ -1123,7 +1343,11 @@ namespace ui {
     inputArea->setOnLeave([this, node] { releasePointer(node); });
   }
 
-  void UiTreeReconciler::openPointer(const Node* owner, std::string leaveCallback, std::string streamKey) {
+  void UiTreeReconciler::openPointer(
+      const Node* owner,
+      std::string leaveCallback,
+      std::string streamKey
+  ) {
     if (m_pointerOwner == owner) {
       return;
     }
@@ -1159,7 +1383,11 @@ namespace ui {
     }
   }
 
-  void UiTreeReconciler::applyColorPickerProps(Slot& slot, const UiTreeNode& desired, ColorPicker& picker) {
+  void UiTreeReconciler::applyColorPickerProps(
+      Slot& slot,
+      const UiTreeNode& desired,
+      ColorPicker& picker
+  ) {
     constexpr std::size_t kMaxSwatches = 16;
     picker.setScale(m_scale);
     if (const double* width = numProp(desired, "width")) {
@@ -1201,13 +1429,15 @@ namespace ui {
     }
     picker.setSwatches(std::move(swatches));
 
-    // Reads the picker's current alpha mode, so callbacks wired earlier stay correct when it changes.
+    // Reads the picker's current alpha mode, so callbacks wired earlier stay correct when it
+    // changes.
     const auto format = [owner = &picker](const Color& color) {
       return owner->alphaEnabled() ? formatRgbaHex(color) : formatRgbHex(color);
     };
     // Like a slider's value: applied only when the prop itself changes, so re-applying an
     // unchanged tree never undoes the user's edits, and never mid-drag.
-    if (const std::string* value = strProp(desired, "value"); value != nullptr && !picker.dragging()) {
+    if (const std::string* value = strProp(desired, "value");
+        value != nullptr && !picker.dragging()) {
       Color color{};
       if (*value == slot.colorValue) {
         // Unchanged since the last render.
@@ -1234,11 +1464,12 @@ namespace ui {
     if (changeName != slot.callbackName) {
       slot.callbackName = changeName;
       picker.setOnColorChanged(
-          changeName.empty() ? std::function<void(const Color&)>{} : [this, changeName, format](const Color& color) {
-            if (m_sink) {
-              m_sink(ControlCallback{changeName, format(color), "", true});
-            }
-          }
+          changeName.empty() ? std::function<void(const Color&)>{}
+                             : [this, changeName, format](const Color& color) {
+                                 if (m_sink) {
+                                   m_sink(ControlCallback{changeName, format(color), "", true});
+                                 }
+                               }
       );
     }
     const std::string* onChangeEnd = callbackProp(desired, "onChangeEnd");
@@ -1246,16 +1477,21 @@ namespace ui {
     if (endName != slot.dragEndCallbackName) {
       slot.dragEndCallbackName = endName;
       picker.setOnColorCommitted(
-          endName.empty() ? std::function<void(const Color&)>{} : [this, endName, format](const Color& color) {
-            if (m_sink) {
-              m_sink(ControlCallback{endName, format(color)});
-            }
-          }
+          endName.empty() ? std::function<void(const Color&)>{}
+                          : [this, endName, format](const Color& color) {
+                              if (m_sink) {
+                                m_sink(ControlCallback{endName, format(color)});
+                              }
+                            }
       );
     }
   }
 
-  void UiTreeReconciler::syncPixelStreamCallbacks(Slot& slot, const UiTreeNode& desired, PixelStreamView& view) {
+  void UiTreeReconciler::syncPixelStreamCallbacks(
+      Slot& slot,
+      const UiTreeNode& desired,
+      PixelStreamView& view
+  ) {
     std::array<std::string, kStreamCallbackCount> names;
     for (std::size_t i = 0; i < names.size(); ++i) {
       if (const std::string* name = callbackProp(desired, kPixelStreamCallbackProps[i])) {
@@ -1283,8 +1519,9 @@ namespace ui {
     }
     if (buttons != 0 || wants(kStreamMove) || wants(kStreamScroll)) {
       view.setPointerHandler(
-          [this, owner = static_cast<const Node*>(&view), stream = slot.pointerStreamKey,
-           names](const PixelStreamView::PointerEvent& event) {
+          [this, owner = static_cast<const Node*>(&view), stream = slot.pointerStreamKey, names](
+              const PixelStreamView::PointerEvent& event
+          ) {
             if (!m_sink) {
               return;
             }
@@ -1300,7 +1537,15 @@ namespace ui {
             switch (event.kind) {
             case PixelStreamView::PointerKind::Move:
               if (!names[kStreamMove].empty()) {
-                m_sink(ControlCallback{names[kStreamMove], coordinate(event.x), coordinate(event.y), true, segment});
+                m_sink(
+                    ControlCallback{
+                        names[kStreamMove],
+                        coordinate(event.x),
+                        coordinate(event.y),
+                        true,
+                        segment
+                    }
+                );
               }
               break;
             case PixelStreamView::PointerKind::Down:
@@ -1326,19 +1571,27 @@ namespace ui {
               break;
             case PixelStreamView::PointerKind::Scroll:
               if (!names[kStreamScroll].empty()) {
-                m_sink(ControlCallback{names[kStreamScroll], std::format("{}", event.dx), std::format("{}", event.dy)});
+                m_sink(
+                    ControlCallback{
+                        names[kStreamScroll],
+                        std::format("{}", event.dx),
+                        std::format("{}", event.dy)
+                    }
+                );
               }
               break;
             }
           },
-          buttons, wants(kStreamScroll)
+          buttons,
+          wants(kStreamScroll)
       );
     } else {
       view.setPointerHandler({}, 0, false);
     }
 
     if (wants(kStreamTextInput) || wants(kStreamKeyEvent)) {
-      view.setKeyHandler([this, text = names[kStreamTextInput],
+      view.setKeyHandler([this,
+                          text = names[kStreamTextInput],
                           keyEvent = names[kStreamKeyEvent]](const InputArea::KeyData& key) {
         // Composition previews are not input yet; Super chords belong to the compositor.
         if (!m_sink || key.preedit || (key.modifiers & KeyMod::Super) != 0) {
@@ -1355,7 +1608,8 @@ namespace ui {
         if (keyEvent.empty()) {
           return;
         }
-        if (std::string chord = keyChordToString(KeyChord{.sym = key.sym, .modifiers = key.modifiers});
+        if (std::string chord =
+                keyChordToString(KeyChord{.sym = key.sym, .modifiers = key.modifiers});
             !chord.empty()) {
           m_sink(ControlCallback{keyEvent, std::move(chord), key.pressed ? "true" : "false"});
         }
@@ -1372,7 +1626,9 @@ namespace ui {
     if (slot.node == m_pointerOwner) {
       return true;
     }
-    return std::ranges::any_of(slot.children, [&](const Slot& child) { return subtreeOwnsPointer(child); });
+    return std::ranges::any_of(slot.children, [&](const Slot& child) {
+      return subtreeOwnsPointer(child);
+    });
   }
 
   void UiTreeReconciler::applyProps(Slot& slot, const UiTreeNode& desired, Renderer& renderer) {
@@ -1390,7 +1646,9 @@ namespace ui {
     }
 
     const auto scaled = [this](double v) { return static_cast<float>(v) * m_scale; };
-    const auto scaledFont = [this](double v) { return static_cast<float>(v) * m_scale * m_fontScale; };
+    const auto scaledFont = [this](double v) {
+      return static_cast<float>(v) * m_scale * m_fontScale;
+    };
 
     // Common node props.
     if (const bool* visible = boolProp(desired, "visible")) {
@@ -1418,8 +1676,11 @@ namespace ui {
       auto* source = static_cast<DragSource*>(node);
       if (auto error = validateDragDropProps(desired)) {
         kLog.warn(
-            "ui tree: '{}' key '{}': prop '{}' {}; control disabled", desired.type,
-            desired.key.empty() ? "<unkeyed>" : desired.key, error->prop, error->reason
+            "ui tree: '{}' key '{}': prop '{}' {}; control disabled",
+            desired.type,
+            desired.key.empty() ? "<unkeyed>" : desired.key,
+            error->prop,
+            error->reason
         );
         source->setDragType({});
         source->setPayload({});
@@ -1427,7 +1688,9 @@ namespace ui {
       } else {
         source->setDragType(*strProp(desired, "dragType"));
         source->setPayload(*strProp(desired, "payload"));
-        source->setEnabled(boolProp(desired, "enabled") == nullptr || *boolProp(desired, "enabled"));
+        source->setEnabled(
+            boolProp(desired, "enabled") == nullptr || *boolProp(desired, "enabled")
+        );
       }
       const std::string* tooltip = strProp(desired, "tooltip");
       if (tooltip == nullptr) {
@@ -1438,8 +1701,15 @@ namespace ui {
       if (previewAncestor == nullptr) {
         warnMistypedOptionalProp(desired, "previewAncestor", "an integer from 0 to 8");
         source->setPreviewAncestor(0);
-      } else if (*previewAncestor < 0.0 || *previewAncestor > 8.0 || std::floor(*previewAncestor) != *previewAncestor) {
-        kLog.warn("ui tree: 'drag_source' key '{}': previewAncestor expects an integer from 0 to 8", desired.key);
+      } else if (
+          *previewAncestor < 0.0
+          || *previewAncestor > 8.0
+          || std::floor(*previewAncestor) != *previewAncestor
+      ) {
+        kLog.warn(
+            "ui tree: 'drag_source' key '{}': previewAncestor expects an integer from 0 to 8",
+            desired.key
+        );
         source->setPreviewAncestor(0);
       } else {
         source->setPreviewAncestor(static_cast<std::size_t>(*previewAncestor));
@@ -1471,8 +1741,11 @@ namespace ui {
       auto* zone = static_cast<DropZone*>(node);
       if (auto error = validateDragDropProps(desired)) {
         kLog.warn(
-            "ui tree: '{}' key '{}': prop '{}' {}; control disabled", desired.type,
-            desired.key.empty() ? "<unkeyed>" : desired.key, error->prop, error->reason
+            "ui tree: '{}' key '{}': prop '{}' {}; control disabled",
+            desired.type,
+            desired.key.empty() ? "<unkeyed>" : desired.key,
+            error->prop,
+            error->reason
         );
         zone->setAccepts({});
         zone->setValue({});
@@ -1515,7 +1788,11 @@ namespace ui {
         } else if (*direction == "row") {
           zone->setDirection(FlexDirection::Horizontal);
         } else {
-          kLog.warn("ui tree: 'drop_zone' key '{}': unknown direction '{}'", desired.key, *direction);
+          kLog.warn(
+              "ui tree: 'drop_zone' key '{}': unknown direction '{}'",
+              desired.key,
+              *direction
+          );
           zone->setDirection(FlexDirection::Vertical);
         }
       }
@@ -1528,7 +1805,8 @@ namespace ui {
       if (padding != nullptr || paddingV != nullptr || paddingH != nullptr) {
         const float fallback = padding != nullptr ? scaled(*padding) : 0.0F;
         flex->setPadding(
-            paddingV != nullptr ? scaled(*paddingV) : fallback, paddingH != nullptr ? scaled(*paddingH) : fallback
+            paddingV != nullptr ? scaled(*paddingV) : fallback,
+            paddingH != nullptr ? scaled(*paddingH) : fallback
         );
       }
       if (auto align = parseAlign(desired)) {
@@ -1548,7 +1826,9 @@ namespace ui {
       }
       if (const double* radius = numProp(desired, "radius")) {
         if (desired.type == "drop_zone") {
-          static_cast<DropZone*>(node)->setZoneRadius(Style::scaledRadius(static_cast<float>(*radius), m_scale));
+          static_cast<DropZone*>(node)->setZoneRadius(
+              Style::scaledRadius(static_cast<float>(*radius), m_scale)
+          );
         } else {
           flex->setRadius(scaled(*radius));
         }
@@ -1559,10 +1839,14 @@ namespace ui {
         const double* borderWidth = numProp(desired, "borderWidth");
         if (desired.type == "drop_zone") {
           static_cast<DropZone*>(node)->setZoneBorder(
-              *border, borderWidth != nullptr ? scaled(*borderWidth) : Style::borderWidth
+              *border,
+              borderWidth != nullptr ? scaled(*borderWidth) : Style::borderWidth
           );
         } else {
-          flex->setBorder(*border, borderWidth != nullptr ? scaled(*borderWidth) : Style::borderWidth);
+          flex->setBorder(
+              *border,
+              borderWidth != nullptr ? scaled(*borderWidth) : Style::borderWidth
+          );
         }
       } else if (desired.type == "drop_zone") {
         static_cast<DropZone*>(node)->clearZoneBorder();
@@ -1693,10 +1977,14 @@ namespace ui {
     if (desired.type == "pixel_stream") {
       auto* view = static_cast<PixelStreamView*>(node);
       view->setSize(
-          width != nullptr ? scaled(*width) : view->width(), height != nullptr ? scaled(*height) : view->height()
+          width != nullptr ? scaled(*width) : view->width(),
+          height != nullptr ? scaled(*height) : view->height()
       );
       const std::string* path = strProp(desired, "path");
-      view->setPath(path != nullptr && !path->empty() ? (m_resolver ? m_resolver(*path) : *path) : std::string{});
+      view->setPath(
+          path != nullptr && !path->empty() ? (m_resolver ? m_resolver(*path) : *path)
+                                            : std::string{}
+      );
       const double* radius = numProp(desired, "radius");
       view->setRadius(radius != nullptr ? std::max(0.0F, scaled(*radius)) : 0.0F);
       syncPixelStreamCallbacks(slot, desired, *view);
@@ -1724,7 +2012,10 @@ namespace ui {
       }
       if (auto border = parseColor(desired, "border")) {
         const double* borderWidth = numProp(desired, "borderWidth");
-        image->setBorder(*border, borderWidth != nullptr ? scaled(*borderWidth) : Style::borderWidth);
+        image->setBorder(
+            *border,
+            borderWidth != nullptr ? scaled(*borderWidth) : Style::borderWidth
+        );
       } else {
         image->setBorder(clearColorSpec(), 0.0F);
       }
@@ -1740,7 +2031,12 @@ namespace ui {
         if (resolved != slot.imagePath || targetSize > slot.imageTargetSize) {
           slot.imagePath = resolved;
           slot.imageTargetSize = targetSize;
-          if (!image->setSourceFile(renderer, resolved, static_cast<int>(std::round(targetSize)), true)) {
+          if (!image->setSourceFile(
+                  renderer,
+                  resolved,
+                  static_cast<int>(std::round(targetSize)),
+                  true
+              )) {
             kLog.warn("ui tree: image failed to load '{}'", resolved);
           }
         }
@@ -1799,7 +2095,8 @@ namespace ui {
         progress->setMarkerColor(*markerColor);
       }
       progress->setSize(
-          width != nullptr ? scaled(*width) : node->width(), height != nullptr ? scaled(*height) : node->height()
+          width != nullptr ? scaled(*width) : node->width(),
+          height != nullptr ? scaled(*height) : node->height()
       );
       return;
     }
@@ -1882,16 +2179,19 @@ namespace ui {
       if (const std::string* onRightClick = strProp(desired, "onRightClick");
           onRightClick != nullptr && *onRightClick != slot.rightCallbackName) {
         slot.rightCallbackName = *onRightClick;
-        button->setOnRightClickWithPointer(
-            [this, name = slot.rightCallbackName](float x, float y, std::uint32_t serial, std::uint32_t time) {
-              if (m_sink) {
-                ControlCallback callback{name};
-                callback.pointerContext =
-                    ControlCallback::PointerContext{.x = x, .y = y, .serial = serial, .time = time};
-                m_sink(callback);
-              }
-            }
-        );
+        button->setOnRightClickWithPointer([this, name = slot.rightCallbackName](
+                                               float x,
+                                               float y,
+                                               std::uint32_t serial,
+                                               std::uint32_t time
+                                           ) {
+          if (m_sink) {
+            ControlCallback callback{name};
+            callback.pointerContext =
+                ControlCallback::PointerContext{.x = x, .y = y, .serial = serial, .time = time};
+            m_sink(callback);
+          }
+        });
       }
       // Compact hosts (bar widgets): drop the settings-tier control chrome
       // (min-height, wide padding) and hug the content — a bar capsule is
@@ -1979,14 +2279,18 @@ namespace ui {
       const double* minV = numProp(desired, "min");
       const double* maxV = numProp(desired, "max");
       if (minV != nullptr || maxV != nullptr) {
-        slider->setRange(minV != nullptr ? *minV : slider->minValue(), maxV != nullptr ? *maxV : slider->maxValue());
+        slider->setRange(
+            minV != nullptr ? *minV : slider->minValue(),
+            maxV != nullptr ? *maxV : slider->maxValue()
+        );
       }
       if (const double* step = numProp(desired, "step")) {
         slider->setStep(*step);
       }
       // Don't fight an in-progress drag, and only re-apply a changed value.
-      if (const double* value = numProp(desired, "value");
-          value && !slider->dragging() && (!slot.lastScalar.has_value() || *slot.lastScalar != *value)) {
+      if (const double* value = numProp(desired, "value"); value
+          && !slider->dragging()
+          && (!slot.lastScalar.has_value() || *slot.lastScalar != *value)) {
         slot.lastScalar = *value;
         slider->setValue(*value);
       }
@@ -2040,11 +2344,13 @@ namespace ui {
       select->setFontSize(Style::fontSizeBody * m_scale * m_fontScale);
       if (onChangeProp != nullptr && *onChangeProp != slot.callbackName) {
         slot.callbackName = *onChangeProp;
-        select->setOnSelectionChanged([this, name = slot.callbackName](std::size_t idx, std::string_view text) {
-          if (m_sink) {
-            m_sink(ControlCallback{name, std::format("{}", idx), std::string(text)});
-          }
-        });
+        select->setOnSelectionChanged(
+            [this, name = slot.callbackName](std::size_t idx, std::string_view text) {
+              if (m_sink) {
+                m_sink(ControlCallback{name, std::format("{}", idx), std::string(text)});
+              }
+            }
+        );
       }
       if (width != nullptr) {
         const float w = scaled(*width);
@@ -2073,7 +2379,8 @@ namespace ui {
         }
         // `focus` requests keyboard focus once, when the control is created
         // (a fresh key makes a new control) — never on later re-renders.
-        if (const bool* focus = boolProp(desired, "focus"); focus != nullptr && *focus && m_focusSink) {
+        if (const bool* focus = boolProp(desired, "focus");
+            focus != nullptr && *focus && m_focusSink) {
           m_focusSink(input->inputArea());
         }
         slot.seeded = true;
@@ -2178,12 +2485,18 @@ namespace ui {
         slot.callbackName = *onScroll;
         scroll->setOnScrollChanged([this, name = slot.callbackName, scroll](float offset) {
           if (m_sink) {
-            m_sink(ControlCallback{name, std::format("{}", offset), std::format("{}", scroll->maxScrollOffset())});
+            m_sink(
+                ControlCallback{
+                    name,
+                    std::format("{}", offset),
+                    std::format("{}", scroll->maxScrollOffset())
+                }
+            );
           }
         });
       }
-      if (const double* scrollToBottomRev = numProp(desired, "scrollToBottomRev");
-          scrollToBottomRev && (!slot.lastScalar.has_value() || *slot.lastScalar != *scrollToBottomRev)) {
+      if (const double* scrollToBottomRev = numProp(desired, "scrollToBottomRev"); scrollToBottomRev
+          && (!slot.lastScalar.has_value() || *slot.lastScalar != *scrollToBottomRev)) {
         slot.lastScalar = *scrollToBottomRev;
         // Deferred: children reconcile after applyProps, so an immediate
         // setScrollOffset would clamp against the previous scroll extent.
@@ -2208,7 +2521,8 @@ namespace ui {
       if (padding != nullptr || paddingV != nullptr || paddingH != nullptr) {
         const float fallback = padding != nullptr ? scaled(*padding) : 0.0F;
         content->setPadding(
-            paddingV != nullptr ? scaled(*paddingV) : fallback, paddingH != nullptr ? scaled(*paddingH) : fallback
+            paddingV != nullptr ? scaled(*paddingV) : fallback,
+            paddingH != nullptr ? scaled(*paddingH) : fallback
         );
       }
       if (width != nullptr) {
@@ -2225,7 +2539,8 @@ namespace ui {
     // spacer (and any future no-prop control): common props only.
     if (width != nullptr || height != nullptr) {
       node->setSize(
-          width != nullptr ? scaled(*width) : node->width(), height != nullptr ? scaled(*height) : node->height()
+          width != nullptr ? scaled(*width) : node->width(),
+          height != nullptr ? scaled(*height) : node->height()
       );
     }
   }

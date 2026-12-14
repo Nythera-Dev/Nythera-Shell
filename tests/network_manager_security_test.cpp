@@ -49,18 +49,25 @@ int main() {
   TEST_CHECK(network_manager_security::keyManagementFor(kWpa3Personal) == KeyManagement::Sae);
   TEST_CHECK(network_manager_security::keyManagementFor(kOwe) == KeyManagement::Owe);
   TEST_CHECK(network_manager_security::keyManagementFor(kOweTm) == KeyManagement::Owe);
-  TEST_CHECK(network_manager_security::keyManagementFor(kWpa2Enterprise) == KeyManagement::Enterprise);
-  TEST_CHECK(network_manager_security::keyManagementFor(kWpa3Enterprise192) == KeyManagement::EnterpriseSuiteB);
+  TEST_CHECK(
+      network_manager_security::keyManagementFor(kWpa2Enterprise) == KeyManagement::Enterprise
+  );
+  TEST_CHECK(
+      network_manager_security::keyManagementFor(kWpa3Enterprise192)
+      == KeyManagement::EnterpriseSuiteB
+  );
 
   // Priority. An AP advertising 802.1X needs EAP credentials, so enterprise must
   // win over SAE and PSK no matter which other key-mgmt bits are also set;
   // classifying such an AP as personal is what makes it prompt for a password
   // that can never authenticate.
   TEST_CHECK(
-      network_manager_security::keyManagementFor(kCiphers | 0x00000200U | 0x00000400U) == KeyManagement::Enterprise
+      network_manager_security::keyManagementFor(kCiphers | 0x00000200U | 0x00000400U)
+      == KeyManagement::Enterprise
   );
   TEST_CHECK(
-      network_manager_security::keyManagementFor(kCiphers | 0x00000200U | 0x00000100U) == KeyManagement::Enterprise
+      network_manager_security::keyManagementFor(kCiphers | 0x00000200U | 0x00000100U)
+      == KeyManagement::Enterprise
   );
   // Suite-B is not negotiable down to plain wpa-eap, so it outranks 802_1X.
   TEST_CHECK(
@@ -68,17 +75,27 @@ int main() {
       == KeyManagement::EnterpriseSuiteB
   );
   // Mixed OWE + PSK/SAE/802.1X stays on the passworded path.
-  TEST_CHECK(network_manager_security::keyManagementFor(kCiphers | 0x00000800U | 0x00000100U) == KeyManagement::Psk);
-  TEST_CHECK(network_manager_security::keyManagementFor(kCiphers | 0x00000800U | 0x00000400U) == KeyManagement::Sae);
   TEST_CHECK(
-      network_manager_security::keyManagementFor(kCiphers | 0x00000800U | 0x00000200U) == KeyManagement::Enterprise
+      network_manager_security::keyManagementFor(kCiphers | 0x00000800U | 0x00000100U)
+      == KeyManagement::Psk
+  );
+  TEST_CHECK(
+      network_manager_security::keyManagementFor(kCiphers | 0x00000800U | 0x00000400U)
+      == KeyManagement::Sae
+  );
+  TEST_CHECK(
+      network_manager_security::keyManagementFor(kCiphers | 0x00000800U | 0x00000200U)
+      == KeyManagement::Enterprise
   );
 
   TEST_CHECK(network_manager_security::keyManagementName(KeyManagement::Psk) == "wpa-psk");
   TEST_CHECK(network_manager_security::keyManagementName(KeyManagement::Sae) == "sae");
   TEST_CHECK(network_manager_security::keyManagementName(KeyManagement::Owe) == "owe");
   TEST_CHECK(network_manager_security::keyManagementName(KeyManagement::Enterprise) == "wpa-eap");
-  TEST_CHECK(network_manager_security::keyManagementName(KeyManagement::EnterpriseSuiteB) == "wpa-eap-suite-b-192");
+  TEST_CHECK(
+      network_manager_security::keyManagementName(KeyManagement::EnterpriseSuiteB)
+      == "wpa-eap-suite-b-192"
+  );
 
   TEST_CHECK(!network_manager_security::isEnterprise(KeyManagement::Psk));
   TEST_CHECK(!network_manager_security::isEnterprise(KeyManagement::Sae));

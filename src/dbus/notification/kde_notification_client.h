@@ -19,9 +19,15 @@ public:
 
 private:
   void onWatcherNotify(
-      uint32_t id, const std::string& appName, uint32_t replacesId, const std::string& appIcon,
-      const std::string& summary, const std::string& body, const std::vector<std::string>& actions,
-      const std::map<std::string, sdbus::Variant>& hints, int32_t timeout
+      uint32_t id,
+      const std::string& appName,
+      uint32_t replacesId,
+      const std::string& appIcon,
+      const std::string& summary,
+      const std::string& body,
+      const std::vector<std::string>& actions,
+      const std::map<std::string, sdbus::Variant>& hints,
+      int32_t timeout
   );
   void onWatcherCloseNotification(uint32_t id);
   void proxyCloseNotification(uint32_t id);

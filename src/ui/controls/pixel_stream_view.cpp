@@ -67,7 +67,11 @@ PixelStreamView::PixelStreamView() {
       return;
     }
     m_dragging = false;
-    emit(PointerKind::Up, std::clamp(position->first, 0.0F, 1.0F), std::clamp(position->second, 0.0F, 1.0F));
+    emit(
+        PointerKind::Up,
+        std::clamp(position->first, 0.0F, 1.0F),
+        std::clamp(position->second, 0.0F, 1.0F)
+    );
   });
 
   // Right/middle report a click: pressed on the image and released over the view.
@@ -76,7 +80,8 @@ PixelStreamView::PixelStreamView() {
       return;
     }
     emit(
-        pointer.button == BTN_RIGHT ? PointerKind::RightClick : PointerKind::MiddleClick, m_clickPosition.first,
+        pointer.button == BTN_RIGHT ? PointerKind::RightClick : PointerKind::MiddleClick,
+        m_clickPosition.first,
         m_clickPosition.second
     );
   });
@@ -92,13 +97,18 @@ PixelStreamView::PixelStreamView() {
     }
     const auto position = imagePosition(pointer.localX, pointer.localY);
     const float steps = pointer.scrollSteps();
-    if (!position.has_value() || !insideImage(position->first, position->second) || !std::isfinite(steps)) {
+    if (!position.has_value()
+        || !insideImage(position->first, position->second)
+        || !std::isfinite(steps)) {
       return false;
     }
     if (steps != 0.0F) {
       // wl_pointer axis 0 is vertical, 1 horizontal.
       emit(
-          PointerKind::Scroll, position->first, position->second, pointer.axis == 1 ? steps : 0.0F,
+          PointerKind::Scroll,
+          position->first,
+          position->second,
+          pointer.axis == 1 ? steps : 0.0F,
           pointer.axis == 0 ? steps : 0.0F
       );
     }
@@ -136,7 +146,11 @@ void PixelStreamView::setPath(const std::string& path) {
 
 void PixelStreamView::setRadius(float radius) { m_image->setRadius(radius); }
 
-void PixelStreamView::setPointerHandler(PointerHandler handler, std::uint32_t buttons, bool scroll) {
+void PixelStreamView::setPointerHandler(
+    PointerHandler handler,
+    std::uint32_t buttons,
+    bool scroll
+) {
   if (!handler) {
     cancelDrag();
   }
@@ -187,7 +201,8 @@ void PixelStreamView::onStreamChanged() {
   markLayoutDirty();
 }
 
-std::optional<std::pair<float, float>> PixelStreamView::imagePosition(float localX, float localY) const {
+std::optional<std::pair<float, float>>
+PixelStreamView::imagePosition(float localX, float localY) const {
   if (m_displayWidth <= 0 || m_displayHeight <= 0 || width() <= 0.0F || height() <= 0.0F) {
     return std::nullopt;
   }
@@ -215,12 +230,25 @@ void PixelStreamView::doLayout(Renderer& renderer) {
     m_displayHeight = 0;
   }
   if (const auto frame = m_client.frame(); frame.has_value()) {
-    const bool sameSize = m_texture.valid() && m_texture.width == frame->width && m_texture.height == frame->height;
+    const bool sameSize =
+        m_texture.valid() && m_texture.width == frame->width && m_texture.height == frame->height;
     const bool uploaded = (sameSize
                            && textures.updateSubImage(
-                               m_texture, frame->pixels, 0, 0, frame->width, frame->height, TextureDataFormat::Rgba
+                               m_texture,
+                               frame->pixels,
+                               0,
+                               0,
+                               frame->width,
+                               frame->height,
+                               TextureDataFormat::Rgba
                            ))
-        || textures.replace(m_texture, frame->pixels, frame->width, frame->height, TextureDataFormat::Rgba);
+        || textures.replace(
+            m_texture,
+            frame->pixels,
+            frame->width,
+            frame->height,
+            TextureDataFormat::Rgba
+        );
     if (uploaded) {
       m_image->setExternalTexture(renderer, m_texture);
       m_image->markPaintDirty();

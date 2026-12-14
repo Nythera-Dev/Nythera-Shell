@@ -7,7 +7,8 @@
 
 namespace {
 
-  ScreencopyImage solidImage(int width, int height, std::uint8_t r, std::uint8_t g, std::uint8_t b) {
+  ScreencopyImage
+  solidImage(int width, int height, std::uint8_t r, std::uint8_t g, std::uint8_t b) {
     ScreencopyImage image{
         .width = width,
         .height = height,
@@ -32,7 +33,12 @@ namespace {
 
   Pixel pixelAt(const ScreencopyImage& image, int x, int y) {
     const std::size_t offset = ((static_cast<std::size_t>(y) * image.width) + x) * 4U;
-    return Pixel{image.rgba[offset], image.rgba[offset + 1], image.rgba[offset + 2], image.rgba[offset + 3]};
+    return Pixel{
+        image.rgba[offset],
+        image.rgba[offset + 1],
+        image.rgba[offset + 2],
+        image.rgba[offset + 3]
+    };
   }
 
   capture::ScreenshotBackdrop plainBackdrop() {

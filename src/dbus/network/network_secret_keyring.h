@@ -45,10 +45,12 @@ namespace nm_keyring {
   // a GetSecrets reply, reading each secret's flags from `connection`. Secrets
   // without flags are left alone. Only settings known to carry secrets are read,
   // since some ordinary properties also have a "-flags" companion.
-  [[nodiscard]] SecretChanges secretChanges(const SecretsDict& connection, const SecretsDict& secrets);
+  [[nodiscard]] SecretChanges
+  secretChanges(const SecretsDict& connection, const SecretsDict& secrets);
 
   // Turns stored secrets of one setting back into a GetSecrets reply.
-  [[nodiscard]] SecretsDict secretsReply(const std::string& setting, const std::map<std::string, std::string>& values);
+  [[nodiscard]] SecretsDict
+  secretsReply(const std::string& setting, const std::map<std::string, std::string>& values);
 
   // Serialized keyring access. Operations run in order on a worker thread, since
   // the secret service may block on an unlock prompt; lookup results come back

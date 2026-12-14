@@ -113,7 +113,8 @@ namespace {
       return s.ssid;
     }
     if (s.kind == NetworkConnectivity::Wired && s.connected) {
-      return s.interfaceName.empty() ? i18n::tr("control-center.network.wired-connection") : s.interfaceName;
+      return s.interfaceName.empty() ? i18n::tr("control-center.network.wired-connection")
+                                     : s.interfaceName;
     }
     if (s.kind == NetworkConnectivity::Cellular && s.connected) {
       if (modem != nullptr && !modem->operatorName.empty()) {
@@ -124,7 +125,11 @@ namespace {
     return i18n::tr("control-center.network.not-connected");
   }
 
-  std::string currentDetail(const NetworkState& s, const std::string& externalIp, const CellularModemInfo* modem) {
+  std::string currentDetail(
+      const NetworkState& s,
+      const std::string& externalIp,
+      const CellularModemInfo* modem
+  ) {
     if (!s.connected) {
       if (s.kind == NetworkConnectivity::Cellular && modem != nullptr) {
         return cellularStateText(modem->state);
@@ -146,7 +151,8 @@ namespace {
       if (s.signalStrength > 0) {
         append(std::to_string(static_cast<int>(s.signalStrength)) + "%");
       }
-      if (const char* band = network_display::wifiFrequencyBandLabel(s.frequencyMhz); band != nullptr) {
+      if (const char* band = network_display::wifiFrequencyBandLabel(s.frequencyMhz);
+          band != nullptr) {
         append(band);
       }
     }
@@ -155,7 +161,8 @@ namespace {
         out += "  •  ";
       }
       out += std::to_string(static_cast<int>(modem->signalQuality)) + "%";
-      if (const char* tech = cellularAccessTechnologyName(modem->accessTechnologies); tech[0] != '\0') {
+      if (const char* tech = cellularAccessTechnologyName(modem->accessTechnologies);
+          tech[0] != '\0') {
         out += "  •  ";
         out += tech;
       }
@@ -184,7 +191,8 @@ namespace {
   std::string cellularDetailFor(const CellularModemInfo& modem) {
     std::string out = cellularStateText(modem.state);
     if (modem.enabled()) {
-      if (const char* tech = cellularAccessTechnologyName(modem.accessTechnologies); tech[0] != '\0') {
+      if (const char* tech = cellularAccessTechnologyName(modem.accessTechnologies);
+          tech[0] != '\0') {
         out += "  •  ";
         out += tech;
       }
@@ -193,7 +201,9 @@ namespace {
     return out;
   }
 
-  std::string percentText(std::uint8_t percent) { return std::to_string(static_cast<int>(percent)) + "%"; }
+  std::string percentText(std::uint8_t percent) {
+    return std::to_string(static_cast<int>(percent)) + "%";
+  }
 
   std::unique_ptr<Flex> makeWifiBucketHeaderRow(const std::string& title, float scale) {
     auto row = ui::row({
@@ -243,13 +253,20 @@ namespace {
 class AccessPointRow : public Collapsible {
 public:
   AccessPointRow(
-      float scale, AccessPointInfo ap, bool saved, std::optional<std::int32_t> priority,
-      std::function<void(const AccessPointInfo&)> onActivate, std::function<void()> onDisconnect,
+      float scale,
+      AccessPointInfo ap,
+      bool saved,
+      std::optional<std::int32_t> priority,
+      std::function<void(const AccessPointInfo&)> onActivate,
+      std::function<void()> onDisconnect,
       std::function<void(const AccessPointInfo&)> onForget,
       std::function<void(const AccessPointInfo&, std::int32_t)> onPriority
   )
-      : m_ap(std::move(ap)), m_onActivate(std::move(onActivate)), m_onDisconnect(std::move(onDisconnect)),
-        m_onForget(std::move(onForget)), m_onPriority(std::move(onPriority)) {
+      : m_ap(std::move(ap)),
+        m_onActivate(std::move(onActivate)),
+        m_onDisconnect(std::move(onDisconnect)),
+        m_onForget(std::move(onForget)),
+        m_onPriority(std::move(onPriority)) {
     applyExpandableRowStyle(*this, scale);
 
     auto header = makeExpandableRowHeader(scale);
@@ -342,7 +359,8 @@ public:
   // Returns true when a value actually changed, i.e. the row needs relayout.
   bool syncLiveMetrics(const AccessPointInfo& ap) {
     bool changed = false;
-    if (m_signalGlyph != nullptr && m_signalGlyph->setGlyph(network_display::wifiGlyphForSignal(ap.strength))) {
+    if (m_signalGlyph != nullptr
+        && m_signalGlyph->setGlyph(network_display::wifiGlyphForSignal(ap.strength))) {
       changed = true;
     }
     if (m_signalValue != nullptr && m_signalValue->setText(percentText(ap.strength))) {
@@ -367,10 +385,14 @@ namespace {
   class VpnConnectionRow : public Flex {
   public:
     VpnConnectionRow(
-        float scale, VpnConnectionInfo vpn, std::function<void(const VpnConnectionInfo&)> onActivate,
+        float scale,
+        VpnConnectionInfo vpn,
+        std::function<void(const VpnConnectionInfo&)> onActivate,
         std::function<void(const VpnConnectionInfo&)> onDeactivate
     )
-        : m_vpn(std::move(vpn)), m_onActivate(std::move(onActivate)), m_onDeactivate(std::move(onDeactivate)) {
+        : m_vpn(std::move(vpn)),
+          m_onActivate(std::move(onActivate)),
+          m_onDeactivate(std::move(onDeactivate)) {
       setDirection(FlexDirection::Horizontal);
       setAlign(FlexAlign::Center);
       setGap(Style::spaceSm * scale);
@@ -450,7 +472,9 @@ namespace {
       return measureByLayout(renderer, constraints);
     }
 
-    void doArrange(Renderer& renderer, const LayoutRect& rect) override { arrangeByLayout(renderer, rect); }
+    void doArrange(Renderer& renderer, const LayoutRect& rect) override {
+      arrangeByLayout(renderer, rect);
+    }
 
   private:
     void triggerAction() {
@@ -566,7 +590,10 @@ private:
 };
 
 NetworkTab::NetworkTab(
-    INetworkService* network, NetworkSecretAgent* secrets, ExternalIpService* externalIp, ModemManagerService* modem
+    INetworkService* network,
+    NetworkSecretAgent* secrets,
+    ExternalIpService* externalIp,
+    ModemManagerService* modem
 )
     : m_network(network), m_secrets(secrets), m_externalIpService(externalIp), m_modem(modem) {
   if (m_secrets != nullptr) {
@@ -600,7 +627,9 @@ std::unique_ptr<Flex> NetworkTab::create() {
 
   auto currentCard = ui::column({
       .out = &m_currentCard,
-      .configure = [scale, opacity = panelCardOpacity()](Flex& card) { applySectionCardStyle(card, scale, opacity); },
+      .configure = [scale, opacity = panelCardOpacity()](Flex& card) {
+        applySectionCardStyle(card, scale, opacity);
+      },
   });
   addTitle(*currentCard, i18n::tr("control-center.network.current-connection"), scale);
 
@@ -828,7 +857,11 @@ std::unique_ptr<Flex> NetworkTab::create() {
           .text = i18n::tr("control-center.network.connect"),
           .variant = ButtonVariant::Default,
           .onClick =
-              [this] { submitPasswordPrompt(m_passwordInput != nullptr ? m_passwordInput->value() : std::string{}); },
+              [this] {
+                submitPasswordPrompt(
+                    m_passwordInput != nullptr ? m_passwordInput->value() : std::string{}
+                );
+              },
       }),
       ui::button({
           .text = i18n::tr("common.actions.cancel"),
@@ -993,9 +1026,13 @@ void NetworkTab::syncPasswordCard() {
     if (m_pendingSsid.empty()) {
       m_passwordTitle->setText(i18n::tr("control-center.network.password-prompt"));
     } else if (m_pendingEnterprise || m_pendingVpn) {
-      m_passwordTitle->setText(i18n::tr("control-center.network.enterprise-prompt-for", "ssid", m_pendingSsid));
+      m_passwordTitle->setText(
+          i18n::tr("control-center.network.enterprise-prompt-for", "ssid", m_pendingSsid)
+      );
     } else {
-      m_passwordTitle->setText(i18n::tr("control-center.network.password-prompt-for", "ssid", m_pendingSsid));
+      m_passwordTitle->setText(
+          i18n::tr("control-center.network.password-prompt-for", "ssid", m_pendingSsid)
+      );
     }
   }
 }
@@ -1052,7 +1089,8 @@ void NetworkTab::setCredentialError(const std::string& message) {
   PanelManager::instance().requestLayout();
 }
 
-network_enterprise::EnterpriseCredentials NetworkTab::collectEnterpriseCredentials(const std::string& password) const {
+network_enterprise::EnterpriseCredentials
+NetworkTab::collectEnterpriseCredentials(const std::string& password) const {
   const auto selectedIndexOf = [](const Select* select) -> std::size_t {
     return select != nullptr ? select->selectedIndex() : kDefaultOptionIndex;
   };
@@ -1194,7 +1232,8 @@ void NetworkTab::clearPasswordPrompt() {
   if (m_passwordRevealButton != nullptr) {
     m_passwordRevealButton->setGlyph("eye");
   }
-  for (Input* input : {m_identityInput, m_anonymousIdentityInput, m_caCertInput, m_domainMatchInput}) {
+  for (Input* input :
+       {m_identityInput, m_anonymousIdentityInput, m_caCertInput, m_domainMatchInput}) {
     if (input != nullptr) {
       input->setValue("");
     }
@@ -1209,7 +1248,9 @@ void NetworkTab::clearPasswordPrompt() {
   setCredentialError({});
 }
 
-bool NetworkTab::networkAvailable() const noexcept { return m_network != nullptr && m_network->available(); }
+bool NetworkTab::networkAvailable() const noexcept {
+  return m_network != nullptr && m_network->available();
+}
 
 void NetworkTab::syncCurrentCard() {
   if (m_currentTitle == nullptr || m_currentDetail == nullptr) {
@@ -1229,7 +1270,8 @@ void NetworkTab::syncCurrentCard() {
   const NetworkState& s = m_network->state();
   if (m_actionPending) {
     const bool flipped = s.connected != m_actionPendingConnected;
-    const bool timedOut = std::chrono::steady_clock::now() - m_actionPendingSince > kActionPendingTimeout;
+    const bool timedOut =
+        std::chrono::steady_clock::now() - m_actionPendingSince > kActionPendingTimeout;
     if (flipped || timedOut) {
       m_actionPending = false;
       m_actionPendingTimer.stop();
@@ -1246,7 +1288,8 @@ void NetworkTab::syncCurrentCard() {
     }
   }
   static const std::string kNoExternalIp;
-  const std::string& externalIp = m_externalIpService != nullptr ? m_externalIpService->externalIp() : kNoExternalIp;
+  const std::string& externalIp =
+      m_externalIpService != nullptr ? m_externalIpService->externalIp() : kNoExternalIp;
   const CellularModemInfo* modem = m_modem != nullptr ? m_modem->primaryModem() : nullptr;
   m_currentTitle->setText(currentTitle(s, modem));
   m_currentDetail->setText(currentDetail(s, externalIp, modem));
@@ -1254,7 +1297,9 @@ void NetworkTab::syncCurrentCard() {
     const bool canReconnectWired = !s.connected && m_network->canActivateWiredConnection();
     m_disconnectButton->setVisible(s.connected || canReconnectWired || m_actionPending);
     m_disconnectButton->setGlyph(s.connected ? "plug-off" : "plug");
-    m_disconnectButton->setVariant(s.connected ? ButtonVariant::Destructive : ButtonVariant::Default);
+    m_disconnectButton->setVariant(
+        s.connected ? ButtonVariant::Destructive : ButtonVariant::Default
+    );
     m_disconnectButton->setEnabled(!m_actionPending);
   }
   if (m_wifiToggle != nullptr) {
@@ -1319,8 +1364,10 @@ void NetworkTab::handleWirelessEnabledCompletion(std::uint64_t generation, bool 
 // each carries, and how each activates. The signal strength is absent by design —
 // it refreshes in place through syncApRows(), so a scan update no longer tears the
 // list down. Access points arrive sorted, so a change in row order changes the key.
-std::string
-NetworkTab::structureKey(const std::vector<AccessPointInfo>& aps, const std::vector<VpnConnectionInfo>& vpns) const {
+std::string NetworkTab::structureKey(
+    const std::vector<AccessPointInfo>& aps,
+    const std::vector<VpnConnectionInfo>& vpns
+) const {
   std::string key;
   for (const auto& ap : aps) {
     key += ap.ssid;
@@ -1332,7 +1379,8 @@ NetworkTab::structureKey(const std::vector<AccessPointInfo>& aps, const std::vec
     key += ap.active ? '1' : '0';
     key.push_back(':');
     key += (m_network != nullptr && m_network->hasSavedConnection(ap.ssid)) ? '1' : '0';
-    if (const auto priority = m_network != nullptr ? m_network->connectionPriority(ap.ssid) : std::nullopt) {
+    if (const auto priority =
+            m_network != nullptr ? m_network->connectionPriority(ap.ssid) : std::nullopt) {
       key.push_back(':');
       key += std::to_string(*priority);
     }
@@ -1387,7 +1435,8 @@ void NetworkTab::rebuildApList(Renderer& renderer) {
   if (m_network != nullptr) {
     aps = sortedAccessPoints(m_network->accessPoints());
   }
-  const auto& vpns = m_network != nullptr ? m_network->vpnConnections() : std::vector<VpnConnectionInfo>{};
+  const auto& vpns =
+      m_network != nullptr ? m_network->vpnConnections() : std::vector<VpnConnectionInfo>{};
   const std::string nextStructure = structureKey(aps, vpns);
   if (listWidth == m_lastListWidth && nextStructure == m_lastStructureKey) {
     return;
@@ -1453,7 +1502,10 @@ void NetworkTab::rebuildApList(Renderer& renderer) {
         for (const auto& ap : bucket) {
           const bool saved = m_network != nullptr && m_network->hasSavedConnection(ap.ssid);
           auto row = std::make_unique<AccessPointRow>(
-              scale, ap, saved, m_network != nullptr ? m_network->connectionPriority(ap.ssid) : std::nullopt,
+              scale,
+              ap,
+              saved,
+              m_network != nullptr ? m_network->connectionPriority(ap.ssid) : std::nullopt,
               [this](const AccessPointInfo& clicked) {
                 if (clicked.active || m_network == nullptr) {
                   return;
@@ -1537,7 +1589,9 @@ void NetworkTab::rebuildApList(Renderer& renderer) {
 
     if (!vpns.empty()) {
       auto vpnCard = ui::column({
-          .configure = [scale, opacity](Flex& card) { applySectionCardStyle(card, scale, opacity); },
+          .configure = [scale, opacity](Flex& card) {
+            applySectionCardStyle(card, scale, opacity);
+          },
       });
 
       auto vpnHeader = makeCardHeaderRow(i18n::tr("control-center.network.vpns"), scale);
@@ -1564,7 +1618,8 @@ void NetworkTab::rebuildApList(Renderer& renderer) {
       if (m_vpnVisible) {
         for (const auto& vpn : vpns) {
           auto row = std::make_unique<VpnConnectionRow>(
-              scale, vpn,
+              scale,
+              vpn,
               [this](const VpnConnectionInfo& clicked) {
                 if (m_network != nullptr) {
                   m_network->activateVpnConnection(clicked);
@@ -1587,7 +1642,9 @@ void NetworkTab::rebuildApList(Renderer& renderer) {
 
     if (m_modem != nullptr && !m_modem->modems().empty()) {
       auto cellularCard = ui::column({
-          .configure = [scale, opacity](Flex& card) { applySectionCardStyle(card, scale, opacity); },
+          .configure = [scale, opacity](Flex& card) {
+            applySectionCardStyle(card, scale, opacity);
+          },
       });
 
       auto cellularHeader = makeCardHeaderRow(i18n::tr("control-center.network.cellular"), scale);
@@ -1613,7 +1670,9 @@ void NetworkTab::rebuildApList(Renderer& renderer) {
 
     {
       auto wifiCard = ui::column({
-          .configure = [scale, opacity](Flex& card) { applySectionCardStyle(card, scale, opacity); },
+          .configure = [scale, opacity](Flex& card) {
+            applySectionCardStyle(card, scale, opacity);
+          },
       });
 
       auto wifiHeader = makeCardHeaderRow(i18n::tr("control-center.network.wifi"), scale);
@@ -1691,7 +1750,8 @@ bool NetworkTab::syncCellularCard() {
     // Connecting, so the requested position is held instead of snapping back
     // while the modem works. Give up once it lands or the request times out.
     const bool reached = cellularToggleChecked() == m_cellularToggleTarget;
-    const bool timedOut = std::chrono::steady_clock::now() - m_cellularTogglePendingSince > kCellularPendingTimeout;
+    const bool timedOut =
+        std::chrono::steady_clock::now() - m_cellularTogglePendingSince > kCellularPendingTimeout;
     if (reached || timedOut) {
       m_cellularTogglePending = false;
       m_cellularTogglePendingTimer.stop();
@@ -1716,7 +1776,9 @@ bool NetworkTab::cellularToggleChecked() const {
     return m_network->state().cellularActive;
   }
   if (m_modem != nullptr) {
-    return std::ranges::any_of(m_modem->modems(), [](const CellularModemInfo& modem) { return modem.enabled(); });
+    return std::ranges::any_of(m_modem->modems(), [](const CellularModemInfo& modem) {
+      return modem.enabled();
+    });
   }
   return false;
 }

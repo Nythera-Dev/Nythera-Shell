@@ -115,7 +115,8 @@ namespace settings {
       }
     }
 
-    template <auto DefinitionAccessor> constexpr TypedWidgetDefinitionProjection projectWidgetDefinition() {
+    template <auto DefinitionAccessor>
+    constexpr TypedWidgetDefinitionProjection projectWidgetDefinition() {
       return TypedWidgetDefinitionProjection{
           .type = [] { return DefinitionAccessor().type; },
           .schemaFields = [] { return DefinitionAccessor().schemaFields(); },
@@ -125,8 +126,9 @@ namespace settings {
           },
           .glyph = [](const WidgetConfig* config) -> std::string {
             const auto& definition = DefinitionAccessor();
-            return definition.glyph ? definition.glyph(resolveProjectedOptions<DefinitionAccessor>(config))
-                                    : std::string{};
+            return definition.glyph
+                ? definition.glyph(resolveProjectedOptions<DefinitionAccessor>(config))
+                : std::string{};
           },
           .validateConfig = [](const WidgetConfig* config) -> std::optional<std::string> {
             const auto& definition = DefinitionAccessor();
@@ -174,11 +176,14 @@ namespace settings {
         projectWidgetDefinition<workspacesWidgetDefinition>(),
     };
 
-    const TypedWidgetDefinitionProjection* findTypedWidgetDefinitionProjection(std::string_view type) {
-      const auto* projection =
-          std::ranges::find_if(kTypedWidgetDefinitions, [type](const TypedWidgetDefinitionProjection& candidate) {
+    const TypedWidgetDefinitionProjection*
+    findTypedWidgetDefinitionProjection(std::string_view type) {
+      const auto* projection = std::ranges::find_if(
+          kTypedWidgetDefinitions,
+          [type](const TypedWidgetDefinitionProjection& candidate) {
             return candidate.type() == type;
-          });
+          }
+      );
       return projection != kTypedWidgetDefinitions.end() ? &*projection : nullptr;
     }
 
@@ -186,15 +191,21 @@ namespace settings {
     // setting is a definition bug, not a silent no-op.
     void applyCommonOverrides(
         std::vector<WidgetSettingSpec>& commonSpecs,
-        const std::vector<nythera::bar::WidgetCommonSettingOverride>& overrides, std::string_view type
+        const std::vector<nythera::bar::WidgetCommonSettingOverride>& overrides,
+        std::string_view type
     ) {
       for (const auto& entry : overrides) {
-        const auto spec = std::ranges::find_if(commonSpecs, [&entry](const WidgetSettingSpec& candidate) {
-          return candidate.schema.key == entry.key;
-        });
+        const auto spec =
+            std::ranges::find_if(commonSpecs, [&entry](const WidgetSettingSpec& candidate) {
+              return candidate.schema.key == entry.key;
+            });
         if (spec == commonSpecs.end()) {
           throw std::logic_error(
-              std::format("widget definition '{}' overrides unknown common setting '{}'", type, entry.key)
+              std::format(
+                  "widget definition '{}' overrides unknown common setting '{}'",
+                  type,
+                  entry.key
+              )
           );
         }
         if (entry.defaultValue.has_value()) {
@@ -206,7 +217,10 @@ namespace settings {
         if (entry.visibleWhen.has_value() && entry.replaceVisibleWhen.has_value()) {
           throw std::logic_error(
               std::format(
-                  "widget definition '{}' common override '{}' both refines and replaces visibility", type, entry.key
+                  "widget definition '{}' common override '{}' both refines and replaces "
+                  "visibility",
+                  type,
+                  entry.key
               )
           );
         }
@@ -216,54 +230,95 @@ namespace settings {
           if (!entry.visibleWhen->any.empty()) {
             throw std::logic_error(
                 std::format(
-                    "widget definition '{}' common override '{}' declares alternatives; refinements are 'all' only",
-                    type, entry.key
+                    "widget definition '{}' common override '{}' declares alternatives; "
+                    "refinements are 'all' only",
+                    type,
+                    entry.key
                 )
             );
           }
           auto refined = spec->visibleWhen.value_or(WidgetSettingVisibility{});
-          refined.all.insert(refined.all.end(), entry.visibleWhen->all.begin(), entry.visibleWhen->all.end());
+          refined.all.insert(
+              refined.all.end(),
+              entry.visibleWhen->all.begin(),
+              entry.visibleWhen->all.end()
+          );
           spec->visibleWhen = std::move(refined);
         }
       }
     }
 
     const std::vector<WidgetTypeSpec> kWidgetTypeSpecs = {
-        {.type = "active_window", .labelKey = "settings.widgets.types.active-window", .glyph = "app-window"},
-        {.type = "audio_visualizer", .labelKey = "settings.widgets.types.audio-visualizer", .glyph = "wave-sine"},
+        {.type = "active_window",
+         .labelKey = "settings.widgets.types.active-window",
+         .glyph = "app-window"},
+        {.type = "audio_visualizer",
+         .labelKey = "settings.widgets.types.audio-visualizer",
+         .glyph = "wave-sine"},
         {.type = "battery", .labelKey = "settings.widgets.types.battery", .glyph = "battery-4"},
         {.type = "bluetooth", .labelKey = "settings.widgets.types.bluetooth", .glyph = "bluetooth"},
-        {.type = "brightness", .labelKey = "settings.widgets.types.brightness", .glyph = "brightness-high"},
+        {.type = "brightness",
+         .labelKey = "settings.widgets.types.brightness",
+         .glyph = "brightness-high"},
         {.type = "clock", .labelKey = "settings.widgets.types.clock", .glyph = "clock"},
-        {.type = "color_picker", .labelKey = "settings.widgets.types.color-picker", .glyph = "color-picker"},
-        {.type = "control-center", .labelKey = "settings.widgets.types.control-center", .glyph = "nythera"},
+        {.type = "color_picker",
+         .labelKey = "settings.widgets.types.color-picker",
+         .glyph = "color-picker"},
+        {.type = "control-center",
+         .labelKey = "settings.widgets.types.control-center",
+         .glyph = "nythera"},
         {.type = "clipboard", .labelKey = "settings.widgets.types.clipboard", .glyph = "clipboard"},
-        {.type = "custom_button", .labelKey = "settings.widgets.types.custom-button", .glyph = "circuit-pushbutton"},
-        {.type = "caffeine", .labelKey = "settings.widgets.types.caffeine", .glyph = "caffeine-off"},
-        {.type = "keyboard_layout", .labelKey = "settings.widgets.types.keyboard-layout", .glyph = "keyboard"},
+        {.type = "custom_button",
+         .labelKey = "settings.widgets.types.custom-button",
+         .glyph = "circuit-pushbutton"},
+        {.type = "caffeine",
+         .labelKey = "settings.widgets.types.caffeine",
+         .glyph = "caffeine-off"},
+        {.type = "keyboard_layout",
+         .labelKey = "settings.widgets.types.keyboard-layout",
+         .glyph = "keyboard"},
         {.type = "launcher", .labelKey = "settings.widgets.types.launcher", .glyph = "search"},
         {.type = "lock_keys", .labelKey = "settings.widgets.types.lock-keys", .glyph = "lock"},
         {.type = "media", .labelKey = "settings.widgets.types.media", .glyph = "disc"},
         {.type = "network", .labelKey = "settings.widgets.types.network", .glyph = "wifi-off"},
-        {.type = "nightlight", .labelKey = "settings.widgets.types.nightlight", .glyph = "nightlight-off"},
-        {.type = "notifications", .labelKey = "settings.widgets.types.notifications", .glyph = "bell"},
-        {.type = "power_profile", .labelKey = "settings.widgets.types.power-profile", .glyph = "balanced"},
+        {.type = "nightlight",
+         .labelKey = "settings.widgets.types.nightlight",
+         .glyph = "nightlight-off"},
+        {.type = "notifications",
+         .labelKey = "settings.widgets.types.notifications",
+         .glyph = "bell"},
+        {.type = "power_profile",
+         .labelKey = "settings.widgets.types.power-profile",
+         .glyph = "balanced"},
         {.type = "privacy", .labelKey = "settings.widgets.types.privacy", .glyph = "shield-lock"},
         {.type = "screen_recorder", .labelKey = "screen-recorder.title", .glyph = "video"},
-        {.type = "screenshot", .labelKey = "settings.widgets.types.screenshot", .glyph = "screenshot"},
+        {.type = "screenshot",
+         .labelKey = "settings.widgets.types.screenshot",
+         .glyph = "screenshot"},
         {.type = "session", .labelKey = "settings.widgets.types.session", .glyph = "shutdown"},
         {.type = "settings", .labelKey = "settings.widgets.types.settings", .glyph = "settings"},
-        {.type = "spacer", .labelKey = "settings.widgets.types.spacer", .glyph = "arrows-horizontal"},
+        {.type = "spacer",
+         .labelKey = "settings.widgets.types.spacer",
+         .glyph = "arrows-horizontal"},
         {.type = "sysmon", .labelKey = "settings.widgets.types.sysmon", .glyph = "cpu-usage"},
         {.type = "taskbar", .labelKey = "settings.widgets.types.taskbar", .glyph = "apps"},
-        {.type = "test", .labelKey = "settings.widgets.types.test", .glyph = "flask", .visibleInPicker = false},
+        {.type = "test",
+         .labelKey = "settings.widgets.types.test",
+         .glyph = "flask",
+         .visibleInPicker = false},
         {.type = "text", .labelKey = "settings.widgets.types.text", .glyph = "letter-t"},
-        {.type = "theme_mode", .labelKey = "settings.widgets.types.theme-mode", .glyph = "theme-mode"},
+        {.type = "theme_mode",
+         .labelKey = "settings.widgets.types.theme-mode",
+         .glyph = "theme-mode"},
         {.type = "tray", .labelKey = "settings.widgets.types.tray", .glyph = "apps"},
         {.type = "volume", .labelKey = "settings.widgets.types.volume", .glyph = "volume-high"},
-        {.type = "wallpaper", .labelKey = "settings.widgets.types.wallpaper", .glyph = "wallpaper-selector"},
+        {.type = "wallpaper",
+         .labelKey = "settings.widgets.types.wallpaper",
+         .glyph = "wallpaper-selector"},
         {.type = "weather", .labelKey = "settings.widgets.types.weather", .glyph = "weather-cloud"},
-        {.type = "workspaces", .labelKey = "settings.widgets.types.workspaces", .glyph = "layout-grid"},
+        {.type = "workspaces",
+         .labelKey = "settings.widgets.types.workspaces",
+         .glyph = "layout-grid"},
     };
 
     const WidgetTypeSpec* findWidgetTypeSpec(std::string_view type) {
@@ -287,7 +342,8 @@ namespace settings {
       if (auto pw = resolvePluginWidget(type)) {
         return pw->manifest->icon.empty() ? std::string("apps") : pw->manifest->icon;
       }
-      if (const auto* projection = findTypedWidgetDefinitionProjection(type); projection != nullptr) {
+      if (const auto* projection = findTypedWidgetDefinitionProjection(type);
+          projection != nullptr) {
         if (auto glyph = projection->glyph(config); !glyph.empty()) {
           return glyph;
         }
@@ -298,7 +354,8 @@ namespace settings {
     // Resolve a widget `type` to a plugin [[widget]] entry, or nullopt for built-ins.
     std::optional<scripting::ResolvedPluginEntry>
     resolvePluginWidget(std::string_view type, scripting::PluginRegistry* pluginRegistry) {
-      auto& registry = pluginRegistry != nullptr ? *pluginRegistry : scripting::PluginRegistry::instance();
+      auto& registry =
+          pluginRegistry != nullptr ? *pluginRegistry : scripting::PluginRegistry::instance();
       registry.ensureScanned();
       auto entry = registry.resolve(type);
       if (entry.has_value() && entry->entry->kind == scripting::PluginEntryKind::Widget) {
@@ -314,9 +371,10 @@ namespace settings {
       if (entry.manifest->name.empty()) {
         return entry.fullId();
       }
-      const auto widgetEntries = std::ranges::count_if(entry.manifest->entries, [](const scripting::PluginEntry& e) {
-        return e.kind == scripting::PluginEntryKind::Widget;
-      });
+      const auto widgetEntries =
+          std::ranges::count_if(entry.manifest->entries, [](const scripting::PluginEntry& e) {
+            return e.kind == scripting::PluginEntryKind::Widget;
+          });
       if (widgetEntries > 1) {
         return entry.manifest->name + " · " + entry.entry->id;
       }
@@ -337,15 +395,20 @@ namespace settings {
       return text;
     }
 
-    WidgetSettingSpec
-    baseSpec(std::string_view key, WidgetControlKind control, WidgetSettingValue defaultValue, bool advanced) {
+    WidgetSettingSpec baseSpec(
+        std::string_view key,
+        WidgetControlKind control,
+        WidgetSettingValue defaultValue,
+        bool advanced
+    ) {
       WidgetSettingSpec spec;
       spec.schema.key = std::string(key);
       spec.schema.type = schemaTypeForControl(control);
       spec.schema.defaultValue = std::move(defaultValue);
       spec.control = control;
       spec.labelKey = std::string("settings.widgets.settings.") + i18n::keySegment(key) + ".label";
-      spec.descriptionKey = std::string("settings.widgets.settings.") + i18n::keySegment(key) + ".description";
+      spec.descriptionKey =
+          std::string("settings.widgets.settings.") + i18n::keySegment(key) + ".description";
       spec.advanced = advanced;
       return spec;
     }
@@ -360,7 +423,11 @@ namespace settings {
     }
 
     WidgetSettingSpec intSpec(
-        std::string_view key, std::int64_t defaultValue, double minValue, double maxValue, double step = 1.0,
+        std::string_view key,
+        std::int64_t defaultValue,
+        double minValue,
+        double maxValue,
+        double step = 1.0,
         bool advanced = false
     ) {
       auto spec = baseSpec(key, WidgetControlKind::Int, defaultValue, advanced);
@@ -371,7 +438,11 @@ namespace settings {
     }
 
     WidgetSettingSpec doubleSpec(
-        std::string_view key, double defaultValue, double minValue, double maxValue, double step = 1.0,
+        std::string_view key,
+        double defaultValue,
+        double minValue,
+        double maxValue,
+        double step = 1.0,
         bool advanced = false
     ) {
       auto spec = baseSpec(key, WidgetControlKind::Double, defaultValue, advanced);
@@ -381,15 +452,20 @@ namespace settings {
       return spec;
     }
 
-    WidgetSettingSpec
-    optionalDoubleSpec(std::string_view key, double minValue, double maxValue, bool advanced = false) {
+    WidgetSettingSpec optionalDoubleSpec(
+        std::string_view key,
+        double minValue,
+        double maxValue,
+        bool advanced = false
+    ) {
       auto spec = baseSpec(key, WidgetControlKind::OptionalDouble, 0.0, advanced);
       spec.schema.minValue = minValue;
       spec.schema.maxValue = maxValue;
       return spec;
     }
 
-    WidgetSettingSpec colorSpec(std::string_view key, std::string defaultValue = {}, bool advanced = false) {
+    WidgetSettingSpec
+    colorSpec(std::string_view key, std::string defaultValue = {}, bool advanced = false) {
       return baseSpec(key, WidgetControlKind::ColorSpec, std::move(defaultValue), advanced);
     }
 
@@ -398,7 +474,9 @@ namespace settings {
     }
 
     WidgetSettingSpec selectSpec(
-        std::string_view key, std::string defaultValue, std::vector<WidgetSettingSelectOption> options,
+        std::string_view key,
+        std::string defaultValue,
+        std::vector<WidgetSettingSelectOption> options,
         bool advanced = false
     ) {
       auto spec = baseSpec(key, WidgetControlKind::Select, std::move(defaultValue), advanced);
@@ -438,8 +516,12 @@ namespace settings {
     }
 
     void addPickerEntry(
-        std::vector<WidgetPickerEntry>& entries, std::unordered_set<std::string>& seen, std::string value,
-        std::string label, std::string icon, WidgetReferenceKind kind
+        std::vector<WidgetPickerEntry>& entries,
+        std::unordered_set<std::string>& seen,
+        std::string value,
+        std::string label,
+        std::string icon,
+        WidgetReferenceKind kind
     ) {
       if (!seen.insert(value).second) {
         return;
@@ -455,8 +537,10 @@ namespace settings {
     }
 
     void collectLaneUnknowns(
-        const std::vector<std::string>& widgets, std::vector<WidgetPickerEntry>& entries,
-        std::unordered_set<std::string>& seen, const Config& cfg
+        const std::vector<std::string>& widgets,
+        std::vector<WidgetPickerEntry>& entries,
+        std::unordered_set<std::string>& seen,
+        const Config& cfg
     ) {
       for (const auto& name : widgets) {
         if (isBuiltInWidgetType(name) || cfg.widgets.contains(name)) {
@@ -472,17 +556,22 @@ namespace settings {
 
   bool isBuiltInWidgetType(std::string_view type) { return findWidgetTypeSpec(type) != nullptr; }
 
-  std::optional<std::string> validateWidgetSemantics(std::string_view type, const WidgetConfig* config) {
+  std::optional<std::string>
+  validateWidgetSemantics(std::string_view type, const WidgetConfig* config) {
     const auto* projection = findTypedWidgetDefinitionProjection(type);
     return projection != nullptr ? projection->validateConfig(config) : std::nullopt;
   }
 
   bool widgetTypeRequiresNamedConfig(std::string_view type) {
-    return type == "custom_button" || type == "spacer" || type == "text" || resolvePluginWidget(type).has_value();
+    return type == "custom_button"
+        || type == "spacer"
+        || type == "text"
+        || resolvePluginWidget(type).has_value();
   }
 
   std::string widgetTypeForReference(const Config& cfg, std::string_view name) {
-    if (const auto it = cfg.widgets.find(std::string(name)); it != cfg.widgets.end() && !it->second.type.empty()) {
+    if (const auto it = cfg.widgets.find(std::string(name));
+        it != cfg.widgets.end() && !it->second.type.empty()) {
       return it->second.type;
     }
     if (isBuiltInWidgetType(name)) {
@@ -491,7 +580,8 @@ namespace settings {
     return {};
   }
 
-  WidgetReferenceInfo widgetReferenceInfo(const Config& cfg, std::string_view name, bool includeManifestVersion) {
+  WidgetReferenceInfo
+  widgetReferenceInfo(const Config& cfg, std::string_view name, bool includeManifestVersion) {
     if (const auto* spec = findWidgetTypeSpec(name)) {
       if (const auto it = cfg.widgets.find(std::string(name));
           it != cfg.widgets.end() && !it->second.type.empty() && it->second.type != name) {
@@ -510,7 +600,8 @@ namespace settings {
 
     if (const auto it = cfg.widgets.find(std::string(name)); it != cfg.widgets.end()) {
       std::string title = widgetInstanceDisplayLabel(name);
-      std::string detail = it->second.type.empty() ? tr("settings.entities.widget.detail.custom") : it->second.type;
+      std::string detail =
+          it->second.type.empty() ? tr("settings.entities.widget.detail.custom") : it->second.type;
       if (auto pw = resolvePluginWidget(it->second.type)) {
         if (!pw->manifest->name.empty()) {
           title = pluginWidgetDisplayLabel(*pw);
@@ -542,11 +633,17 @@ namespace settings {
         continue;
       }
       const auto configIt = cfg.widgets.find(std::string(spec.type));
-      const WidgetConfig* widgetConfig = configIt != cfg.widgets.end() ? &configIt->second : nullptr;
+      const WidgetConfig* widgetConfig =
+          configIt != cfg.widgets.end() ? &configIt->second : nullptr;
       addPickerEntry(
-          entries, seen, std::string(spec.type), tr(spec.labelKey),
+          entries,
+          seen,
+          std::string(spec.type),
+          tr(spec.labelKey),
           widgetGlyph(
-              widgetConfig != nullptr && !widgetConfig->type.empty() ? widgetConfig->type : spec.type, widgetConfig
+              widgetConfig != nullptr && !widgetConfig->type.empty() ? widgetConfig->type
+                                                                     : spec.type,
+              widgetConfig
           ),
           WidgetReferenceKind::BuiltIn
       );
@@ -563,12 +660,20 @@ namespace settings {
         continue;
       }
       std::string label = widgetInstanceDisplayLabel(name);
-      addPickerEntry(entries, seen, name, label, widgetGlyph(widget.type, &widget), WidgetReferenceKind::Named);
+      addPickerEntry(
+          entries,
+          seen,
+          name,
+          label,
+          widgetGlyph(widget.type, &widget),
+          WidgetReferenceKind::Named
+      );
     }
 
     // Plugin [[widget]] entries appear as one-click adds (value = entry id).
     scripting::PluginRegistry::instance().ensureScanned();
-    for (const auto& entry : scripting::PluginRegistry::instance().entriesOfKind(scripting::PluginEntryKind::Widget)) {
+    for (const auto& entry :
+         scripting::PluginRegistry::instance().entriesOfKind(scripting::PluginEntryKind::Widget)) {
       const std::string entryId = entry.fullId();
       if (!seen.insert(entryId).second) {
         continue;
@@ -611,7 +716,8 @@ namespace settings {
     return entries;
   }
 
-  std::vector<WidgetSettingSpec> commonWidgetSettingSpecs(std::string_view shellFontFamily, bool populateFontCatalogs) {
+  std::vector<WidgetSettingSpec>
+  commonWidgetSettingSpecs(std::string_view shellFontFamily, bool populateFontCatalogs) {
     const WidgetSettingVisibility capsuleOn{"capsule", {"true"}};
 
     auto enabled = boolSpec("enabled", true);
@@ -628,22 +734,31 @@ namespace settings {
     auto widgetIconColor = withGroup(colorSpec("icon_color", {}, true), "colors");
     std::vector<WidgetSettingSelectOption> fontWeightOptions;
     if (populateFontCatalogs) {
-      fontWeightOptions =
-          buildLabelFontWeightSelectOptions(shellFontFamily, FontWeightSelectKind::WidgetInheritDefault);
+      fontWeightOptions = buildLabelFontWeightSelectOptions(
+          shellFontFamily,
+          FontWeightSelectKind::WidgetInheritDefault
+      );
     } else {
       fontWeightOptions.push_back({"", "settings.options.font-weight.default"});
       for (const FontWeightI18nOption& option : kFontWeightOptions) {
-        fontWeightOptions.push_back({std::to_string(static_cast<int>(option.weight)), std::string(option.labelKey)});
+        fontWeightOptions.push_back(
+            {std::to_string(static_cast<int>(option.weight)), std::string(option.labelKey)}
+        );
       }
     }
-    auto fontWeight = withGroup(selectSpec("font_weight", "", std::move(fontWeightOptions), true), "size-text");
+    auto fontWeight =
+        withGroup(selectSpec("font_weight", "", std::move(fontWeightOptions), true), "size-text");
     fontWeight.integerValue = true;
 
-    auto customLabel = withGroup(baseSpec("custom_label", WidgetControlKind::String, std::string{}, false), "content");
+    auto customLabel = withGroup(
+        baseSpec("custom_label", WidgetControlKind::String, std::string{}, false),
+        "content"
+    );
     auto showGlyph = withGroup(boolSpec("show_glyph", true), "content");
 
-    // Font picker rendered as a filterable search picker but validated as a free string: a font configured
-    // elsewhere but absent here must still load. Empty value = inherit the bar/shell font.
+    // Font picker rendered as a filterable search picker but validated as a free string: a font
+    // configured elsewhere but absent here must still load. Empty value = inherit the bar/shell
+    // font.
     auto fontFamily = baseSpec("font_family", WidgetControlKind::Select, std::string{}, true);
     fontFamily.schema.type = schema::WidgetSettingType::String;
     if (populateFontCatalogs) {
@@ -663,8 +778,11 @@ namespace settings {
     const auto& borderWidthRange = nythera::config::schema::kBarCapsuleBorderWidthRange;
     auto capsuleBorderWidth = withGroup(
         doubleSpec(
-            "capsule_border_width", static_cast<double>(Style::borderWidth), static_cast<double>(*borderWidthRange.min),
-            static_cast<double>(*borderWidthRange.max), static_cast<double>(*borderWidthRange.step)
+            "capsule_border_width",
+            static_cast<double>(Style::borderWidth),
+            static_cast<double>(*borderWidthRange.min),
+            static_cast<double>(*borderWidthRange.max),
+            static_cast<double>(*borderWidthRange.step)
         ),
         "capsule"
     );
@@ -674,7 +792,14 @@ namespace settings {
     capsuleForeground.visibleWhen = capsuleOn;
 
     auto capsulePadding = withGroup(
-        intSpec("capsule_padding", static_cast<std::int64_t>(Style::barCapsulePadding), 0.0, 48.0, 1.0), "capsule"
+        intSpec(
+            "capsule_padding",
+            static_cast<std::int64_t>(Style::barCapsulePadding),
+            0.0,
+            48.0,
+            1.0
+        ),
+        "capsule"
     );
     capsulePadding.visibleWhen = capsuleOn;
     auto capsuleRadius = withGroup(optionalDoubleSpec("capsule_radius", 0.0, 80.0), "capsule");
@@ -688,7 +813,8 @@ namespace settings {
     auto actions = withGroup(stringMapSpec("actions"), "actions");
     auto scrollRepeat = withGroup(
         selectSpec(
-            "scroll_repeat", "auto",
+            "scroll_repeat",
+            "auto",
             {{"auto", "settings.widgets.options.auto"},
              {"gesture", "settings.widgets.options.scroll-gesture"},
              {"steps", "settings.widgets.options.scroll-steps"}}
@@ -716,7 +842,9 @@ namespace settings {
     // The gesture-actions spec carries this type's resolved defaults so the editor can show what
     // each gesture already does, rather than a column of blanks.
     void applyGestureActionDefaults(
-        std::vector<WidgetSettingSpec>& specs, std::string_view type, const WidgetConfig* config
+        std::vector<WidgetSettingSpec>& specs,
+        std::string_view type,
+        const WidgetConfig* config
     ) {
       const auto it = std::ranges::find(specs, "actions", [](const WidgetSettingSpec& spec) {
         return std::string_view(spec.schema.key);
@@ -731,7 +859,10 @@ namespace settings {
   namespace {
 
     std::vector<WidgetSettingSpec> typeWidgetSettingSpecs(
-        std::string_view type, const WidgetConfig* config, std::string_view shellFontFamily, bool populateFontCatalogs
+        std::string_view type,
+        const WidgetConfig* config,
+        std::string_view shellFontFamily,
+        bool populateFontCatalogs
     ) {
       std::vector<WidgetSettingSpec> specs;
       const auto* projection = findTypedWidgetDefinitionProjection(type);
@@ -740,7 +871,11 @@ namespace settings {
         applyCommonOverrides(commonSpecs, projection->commonOverrides(), type);
         const auto typedFields = projection->schemaFields();
         std::erase_if(commonSpecs, [&](const WidgetSettingSpec& spec) {
-          return std::ranges::contains(typedFields, spec.schema.key, &schema::WidgetSettingField::key);
+          return std::ranges::contains(
+              typedFields,
+              spec.schema.key,
+              &schema::WidgetSettingField::key
+          );
         });
       }
 
@@ -749,7 +884,9 @@ namespace settings {
       }
 
       specs.insert(
-          specs.end(), std::make_move_iterator(commonSpecs.begin()), std::make_move_iterator(commonSpecs.end())
+          specs.end(),
+          std::make_move_iterator(commonSpecs.begin()),
+          std::make_move_iterator(commonSpecs.end())
       );
       applyGestureActionDefaults(specs, type, config);
       return specs;
@@ -758,7 +895,8 @@ namespace settings {
   } // namespace
 
   std::vector<WidgetSettingSpec> manifestSettingSpecs(
-      const std::vector<scripting::ManifestField>& fields, const scripting::PluginTranslationCatalog* translations
+      const std::vector<scripting::ManifestField>& fields,
+      const scripting::PluginTranslationCatalog* translations
   ) {
     // Host-injected panel shell fields carry no label key; their labels come from
     // pluginPanelShellSettingSpecs() and callers drop the specs produced here.
@@ -817,7 +955,9 @@ namespace settings {
         spec.literalLabels = true;
         for (const auto& opt : field.options) {
           spec.schema.enumValues.push_back(opt.value);
-          spec.options.push_back(WidgetSettingSelectOption{.value = opt.value, .labelKey = translate(opt.labelKey)});
+          spec.options.push_back(
+              WidgetSettingSelectOption{.value = opt.value, .labelKey = translate(opt.labelKey)}
+          );
         }
         break;
       case scripting::ManifestFieldType::Color:
@@ -837,7 +977,8 @@ namespace settings {
       spec.schema.type = schemaTypeForControl(spec.control);
 
       if (field.visibleWhen.has_value()) {
-        spec.visibleWhen = WidgetSettingVisibility{field.visibleWhen->key, field.visibleWhen->values};
+        spec.visibleWhen =
+            WidgetSettingVisibility{field.visibleWhen->key, field.visibleWhen->values};
       }
       specs.push_back(std::move(spec));
     }
@@ -850,7 +991,8 @@ namespace settings {
     }
     const std::string placementKey = scripting::panelShellSettingKey(entry.id, "placement");
     const std::string positionKey = scripting::panelShellSettingKey(entry.id, "position");
-    const std::string openNearClickKey = scripting::panelShellSettingKey(entry.id, "open_near_click");
+    const std::string openNearClickKey =
+        scripting::panelShellSettingKey(entry.id, "open_near_click");
     const std::string layerKey = scripting::panelShellSettingKey(entry.id, "layer");
     const std::string entryTitle = entry.id;
     const auto entryPrefix = [&](std::string_view suffix) {
@@ -868,7 +1010,8 @@ namespace settings {
       spec.control = WidgetControlKind::Select;
       spec.segmented = true;
       spec.literalLabels = true;
-      spec.schema.defaultValue = field != nullptr ? field->defaultValue() : entry.panelPlacementDefault;
+      spec.schema.defaultValue =
+          field != nullptr ? field->defaultValue() : entry.panelPlacementDefault;
       spec.options = {
           {"attached", tr("settings.options.shell.panel-placement.attached")},
           {"floating", tr("settings.options.shell.panel-placement.floating")},
@@ -887,7 +1030,8 @@ namespace settings {
       spec.literalDescription = tr("settings.plugins.panels.position.description");
       spec.control = WidgetControlKind::Select;
       spec.literalLabels = true;
-      spec.schema.defaultValue = field != nullptr ? field->defaultValue() : entry.panelPositionDefault;
+      spec.schema.defaultValue =
+          field != nullptr ? field->defaultValue() : entry.panelPositionDefault;
       spec.options = {
           {"auto", tr("settings.options.panel-position.auto")},
           {"center", tr("settings.options.screen-position.center")},
@@ -935,7 +1079,8 @@ namespace settings {
       spec.literalLabel = entryPrefix(tr("settings.plugins.panels.open-near-click.label"));
       spec.literalDescription = tr("settings.plugins.panels.open-near-click.description");
       spec.control = WidgetControlKind::Bool;
-      spec.schema.defaultValue = field != nullptr ? field->defaultValue() : entry.panelOpenNearClickDefault;
+      spec.schema.defaultValue =
+          field != nullptr ? field->defaultValue() : entry.panelOpenNearClickDefault;
       spec.schema.type = schema::WidgetSettingType::Bool;
       spec.visibleWhen = WidgetSettingVisibility{
           {placementKey, {"attached"}},
@@ -969,8 +1114,11 @@ namespace settings {
   }
 
   bool widgetSettingIsVisible(
-      const Config& config, std::string_view widgetName, const WidgetSettingSpec& spec,
-      const std::vector<WidgetSettingSpec>& allSpecs, const WidgetSettingCapabilities& capabilities
+      const Config& config,
+      std::string_view widgetName,
+      const WidgetSettingSpec& spec,
+      const std::vector<WidgetSettingSpec>& allSpecs,
+      const WidgetSettingCapabilities& capabilities
   ) {
     const auto capabilityAvailable = [&](WidgetSettingCapability capability) {
       switch (capability) {
@@ -997,7 +1145,8 @@ namespace settings {
         return dependency->schema.defaultValue;
       }
       if (widget != nullptr) {
-        if (const auto setting = widget->settings.find(std::string(key)); setting != widget->settings.end()) {
+        if (const auto setting = widget->settings.find(std::string(key));
+            setting != widget->settings.end()) {
           return setting->second;
         }
       }
@@ -1049,17 +1198,23 @@ namespace settings {
   }
 
   std::vector<WidgetSettingSpec> widgetSettingSpecs(
-      std::string_view type, const WidgetConfig* config, std::string_view shellFontFamily, bool populateFontCatalogs
+      std::string_view type,
+      const WidgetConfig* config,
+      std::string_view shellFontFamily,
+      bool populateFontCatalogs
   ) {
     if (auto pw = resolvePluginWidget(type)) {
       scripting::PluginTranslationCatalog translations;
       translations.load(pw->pluginDir);
-      std::vector<WidgetSettingSpec> specs = manifestSettingSpecs(pw->entry->settings, &translations);
+      std::vector<WidgetSettingSpec> specs =
+          manifestSettingSpecs(pw->entry->settings, &translations);
       // Host-owned gate for pointer-axis / onScroll handlers (same key as built-in widgets).
       specs.push_back(boolSpec("enable_scroll", true));
       auto commonSpecs = commonWidgetSettingSpecs(shellFontFamily, populateFontCatalogs);
       specs.insert(
-          specs.end(), std::make_move_iterator(commonSpecs.begin()), std::make_move_iterator(commonSpecs.end())
+          specs.end(),
+          std::make_move_iterator(commonSpecs.begin()),
+          std::make_move_iterator(commonSpecs.end())
       );
       applyGestureActionDefaults(specs, type, config);
       return specs;
@@ -1100,12 +1255,16 @@ namespace settings {
 
   } // namespace
 
-  std::optional<WidgetSettingSpec> findWidgetSettingSpec(std::string_view widgetType, std::string_view settingKey) {
+  std::optional<WidgetSettingSpec>
+  findWidgetSettingSpec(std::string_view widgetType, std::string_view settingKey) {
     return findWidgetSettingSpec(widgetType, settingKey, nullptr);
   }
 
-  std::optional<WidgetSettingSpec>
-  findWidgetSettingSpec(std::string_view widgetType, std::string_view settingKey, const WidgetConfig* config) {
+  std::optional<WidgetSettingSpec> findWidgetSettingSpec(
+      std::string_view widgetType,
+      std::string_view settingKey,
+      const WidgetConfig* config
+  ) {
     const std::string key(settingKey);
     for (const auto& spec : widgetSettingSpecs(widgetType, config, "sans-serif")) {
       if (spec.schema.key == key) {
@@ -1148,8 +1307,11 @@ namespace settings {
     return out;
   }
 
-  nythera::config::schema::WidgetSettingSchema
-  widgetSettingSchema(std::string_view type, const WidgetConfig* config, scripting::PluginRegistry* pluginRegistry) {
+  nythera::config::schema::WidgetSettingSchema widgetSettingSchema(
+      std::string_view type,
+      const WidgetConfig* config,
+      scripting::PluginRegistry* pluginRegistry
+  ) {
     nythera::config::schema::WidgetSettingSchema out;
     if (auto pluginEntry = resolvePluginWidget(type, pluginRegistry)) {
       for (const auto& spec : manifestSettingSpecs(pluginEntry->entry->settings)) {
@@ -1183,7 +1345,8 @@ namespace settings {
   findWidgetSettingField(std::string_view widgetType, std::string_view settingKey) {
     if (auto fields = typedWidgetSettingSchema(widgetType)) {
       const auto field = std::ranges::find(*fields, settingKey, &schema::WidgetSettingField::key);
-      return field != fields->end() ? std::optional<schema::WidgetSettingField>(*field) : std::nullopt;
+      return field != fields->end() ? std::optional<schema::WidgetSettingField>(*field)
+                                    : std::nullopt;
     }
     if (const auto spec = findWidgetSettingSpec(widgetType, settingKey)) {
       return spec->schema;
@@ -1192,7 +1355,8 @@ namespace settings {
   }
 
   bool configOverrideValueMatchesWidgetSetting(
-      const ConfigOverrideValue& overrideValue, const WidgetSettingValue& settingValue
+      const ConfigOverrideValue& overrideValue,
+      const WidgetSettingValue& settingValue
   ) {
     const auto matchesBool = [&](bool value) {
       if (const auto* settingBool = std::get_if<bool>(&settingValue)) {
@@ -1252,17 +1416,21 @@ namespace settings {
   }
 
   bool widgetSettingOverrideIsEffective(
-      std::string_view widgetName, std::string_view settingKey, const Config& withOverride,
+      std::string_view widgetName,
+      std::string_view settingKey,
+      const Config& withOverride,
       const Config& withoutOverride
   ) {
-    const auto widgetInConfig = [](const Config& cfg, std::string_view name) -> const WidgetConfig* {
+    const auto widgetInConfig = [](const Config& cfg,
+                                   std::string_view name) -> const WidgetConfig* {
       const auto widgetIt = cfg.widgets.find(std::string(name));
       if (widgetIt == cfg.widgets.end()) {
         return nullptr;
       }
       return &widgetIt->second;
     };
-    const auto valueInConfig = [&](const Config& cfg, std::string_view name,
+    const auto valueInConfig = [&](const Config& cfg,
+                                   std::string_view name,
                                    std::string_view key) -> std::optional<WidgetSettingValue> {
       const auto* widget = widgetInConfig(cfg, name);
       if (widget == nullptr) {
@@ -1274,9 +1442,8 @@ namespace settings {
       }
       return settingIt->second;
     };
-    const auto tableInConfig = [&](
-                                   const Config& cfg, std::string_view name, std::string_view key
-                               ) -> std::optional<std::unordered_map<std::string, std::string>> {
+    const auto tableInConfig = [&](const Config& cfg, std::string_view name, std::string_view key)
+        -> std::optional<std::unordered_map<std::string, std::string>> {
       const auto* widget = widgetInConfig(cfg, name);
       if (widget == nullptr) {
         return std::nullopt;
@@ -1291,7 +1458,10 @@ namespace settings {
     std::string widgetType(widgetName);
     if (const auto* withWidget = widgetInConfig(withOverride, widgetName); withWidget != nullptr) {
       widgetType = withWidget->type;
-    } else if (const auto* withoutWidget = widgetInConfig(withoutOverride, widgetName); withoutWidget != nullptr) {
+    } else if (
+        const auto* withoutWidget = widgetInConfig(withoutOverride, widgetName);
+        withoutWidget != nullptr
+    ) {
       widgetType = withoutWidget->type;
     }
 
@@ -1340,13 +1510,15 @@ namespace settings {
     // The manifest-declared default for a plugin-level setting key, mirroring the
     // plugin settings editor's spec assembly: plugin [[setting]] fields first, then
     // each [[panel]] entry's shell placement specs and panel-declared fields.
-    std::optional<WidgetSettingValue> pluginSettingDefault(std::string_view pluginId, std::string_view settingKey) {
+    std::optional<WidgetSettingValue>
+    pluginSettingDefault(std::string_view pluginId, std::string_view settingKey) {
       const auto* manifest = scripting::PluginRegistry::instance().findManifest(pluginId);
       if (manifest == nullptr) {
         return std::nullopt;
       }
-      const auto fieldDefault =
-          [&](const std::vector<scripting::ManifestField>& fields) -> std::optional<WidgetSettingValue> {
+      const auto fieldDefault = [&](
+                                    const std::vector<scripting::ManifestField>& fields
+                                ) -> std::optional<WidgetSettingValue> {
         const auto it = std::ranges::find_if(fields, [&](const scripting::ManifestField& field) {
           return field.key == settingKey;
         });
@@ -1377,7 +1549,10 @@ namespace settings {
   } // namespace
 
   bool pluginSettingOverrideIsEffective(
-      std::string_view pluginId, std::string_view settingKey, const Config& withOverride, const Config& withoutOverride
+      std::string_view pluginId,
+      std::string_view settingKey,
+      const Config& withOverride,
+      const Config& withoutOverride
   ) {
     const auto valueInConfig = [&](const Config& cfg) -> std::optional<WidgetSettingValue> {
       const auto pluginIt = cfg.plugins.pluginSettings.find(std::string(pluginId));
@@ -1404,7 +1579,10 @@ namespace settings {
       }
       return !widgetSettingValuesEqual(*withValue, *withoutValue);
     }
-    return !widgetSettingValuesEqual(withValue.value_or(*defaultValue), withoutValue.value_or(*defaultValue));
+    return !widgetSettingValuesEqual(
+        withValue.value_or(*defaultValue),
+        withoutValue.value_or(*defaultValue)
+    );
   }
 
 } // namespace settings

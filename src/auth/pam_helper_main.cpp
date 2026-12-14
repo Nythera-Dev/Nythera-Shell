@@ -60,13 +60,20 @@ namespace {
     std::free(replies);
   }
 
-  int pamConversation(int numMsg, const pam_message** msg, pam_response** response, void* appdataPtr) {
+  int pamConversation(
+      int numMsg,
+      const pam_message** msg,
+      pam_response** response,
+      void* appdataPtr
+  ) {
     if (numMsg <= 0 || msg == nullptr || response == nullptr || appdataPtr == nullptr) {
       return PAM_CONV_ERR;
     }
 
     auto* data = static_cast<PamConversationData*>(appdataPtr);
-    auto* replies = static_cast<pam_response*>(std::calloc(static_cast<std::size_t>(numMsg), sizeof(pam_response)));
+    auto* replies = static_cast<pam_response*>(
+        std::calloc(static_cast<std::size_t>(numMsg), sizeof(pam_response))
+    );
     if (replies == nullptr) {
       return PAM_BUF_ERR;
     }
@@ -161,7 +168,9 @@ namespace {
       // stack: pam_unix reports PAM_AUTHINFO_UNAVAIL, pam_tcb reports
       // PAM_CRED_INSUFFICIENT. pam_authenticate already proved identity.
       const int acctRc = pam_acct_mgmt(pamh.h, 0);
-      if (acctRc != PAM_SUCCESS && acctRc != PAM_AUTHINFO_UNAVAIL && acctRc != PAM_CRED_INSUFFICIENT) {
+      if (acctRc != PAM_SUCCESS
+          && acctRc != PAM_AUTHINFO_UNAVAIL
+          && acctRc != PAM_CRED_INSUFFICIENT) {
         rc = acctRc;
       }
     }
@@ -172,7 +181,10 @@ namespace {
       pamh.lastRc = pam_setcred(pamh.h, PAM_REFRESH_CRED);
     }
 
-    return Outcome{.status = rc == PAM_SUCCESS ? pam_helper::Status::Success : pam_helper::Status::Failed, .pamRc = rc};
+    return Outcome{
+        .status = rc == PAM_SUCCESS ? pam_helper::Status::Success : pam_helper::Status::Failed,
+        .pamRc = rc
+    };
   }
 
 } // namespace
@@ -187,12 +199,17 @@ int main(int argc, char* /*argv*/[]) {
     return pam_helper::kExitProtocolError;
   }
   if (version != pam_helper::kProtocolVersion) {
-    (void)pam_helper::writeAll(STDOUT_FILENO, &pam_helper::kProtocolVersion, sizeof(pam_helper::kProtocolVersion));
+    (void)pam_helper::writeAll(
+        STDOUT_FILENO,
+        &pam_helper::kProtocolVersion,
+        sizeof(pam_helper::kProtocolVersion)
+    );
     return pam_helper::kExitProtocolError;
   }
 
   std::uint32_t len = 0;
-  if (!pam_helper::readAll(STDIN_FILENO, &len, sizeof(len)) || len > pam_helper::kMaxPasswordBytes) {
+  if (!pam_helper::readAll(STDIN_FILENO, &len, sizeof(len))
+      || len > pam_helper::kMaxPasswordBytes) {
     return pam_helper::kExitProtocolError;
   }
   std::string password(len, '\0');
@@ -206,10 +223,15 @@ int main(int argc, char* /*argv*/[]) {
 
   const auto status = static_cast<std::uint8_t>(outcome.status);
   const auto pamRc = static_cast<std::int32_t>(outcome.pamRc);
-  if (!pam_helper::writeAll(STDOUT_FILENO, &pam_helper::kProtocolVersion, sizeof(pam_helper::kProtocolVersion))
+  if (!pam_helper::writeAll(
+          STDOUT_FILENO,
+          &pam_helper::kProtocolVersion,
+          sizeof(pam_helper::kProtocolVersion)
+      )
       || !pam_helper::writeAll(STDOUT_FILENO, &status, sizeof(status))
       || !pam_helper::writeAll(STDOUT_FILENO, &pamRc, sizeof(pamRc))) {
     return pam_helper::kExitProtocolError;
   }
-  return outcome.status == pam_helper::Status::Success ? pam_helper::kExitSuccess : pam_helper::kExitFailure;
+  return outcome.status == pam_helper::Status::Success ? pam_helper::kExitSuccess
+                                                       : pam_helper::kExitFailure;
 }

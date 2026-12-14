@@ -19,14 +19,16 @@ namespace {
   using cpu_stat::Totals;
 
   std::filesystem::path makeTempDir() {
-    std::string pattern = (std::filesystem::temp_directory_path() / "nythera-cpu-stat-XXXXXX").string();
+    std::string pattern =
+        (std::filesystem::temp_directory_path() / "nythera-cpu-stat-XXXXXX").string();
     std::vector<char> writable(pattern.begin(), pattern.end());
     writable.push_back('\0');
     const char* result = ::mkdtemp(writable.data());
     return result != nullptr ? std::filesystem::path(result) : std::filesystem::path{};
   }
 
-  std::filesystem::path writeStat(const std::filesystem::path& dir, std::string_view name, std::string_view text) {
+  std::filesystem::path
+  writeStat(const std::filesystem::path& dir, std::string_view name, std::string_view text) {
     const auto path = dir / name;
     std::ofstream out(path, std::ios::trunc);
     out << text;
@@ -60,27 +62,51 @@ namespace {
   void testUsageBetween() {
     // 100 jiffies elapsed, 25 of them idle -> 75% busy.
     TEST_NEAR(
-        cpu_stat::usageBetween(Totals{.total = 1000, .idle = 800}, Totals{.total = 1100, .idle = 825}), 75.0, 0.001
+        cpu_stat::usageBetween(
+            Totals{.total = 1000, .idle = 800},
+            Totals{.total = 1100, .idle = 825}
+        ),
+        75.0,
+        0.001
     );
     TEST_NEAR(
-        cpu_stat::usageBetween(Totals{.total = 1000, .idle = 800}, Totals{.total = 1100, .idle = 900}), 0.0, 0.001
+        cpu_stat::usageBetween(
+            Totals{.total = 1000, .idle = 800},
+            Totals{.total = 1100, .idle = 900}
+        ),
+        0.0,
+        0.001
     );
     TEST_NEAR(
-        cpu_stat::usageBetween(Totals{.total = 1000, .idle = 800}, Totals{.total = 1100, .idle = 800}), 100.0, 0.001
+        cpu_stat::usageBetween(
+            Totals{.total = 1000, .idle = 800},
+            Totals{.total = 1100, .idle = 800}
+        ),
+        100.0,
+        0.001
     );
 
     // An empty window has no answer; reporting 0% would render as "idle", which is a lie.
-    TEST_CHECK(
-        !cpu_stat::usageBetween(Totals{.total = 1000, .idle = 800}, Totals{.total = 1000, .idle = 800}).has_value()
-    );
+    TEST_CHECK(!cpu_stat::usageBetween(
+                    Totals{.total = 1000, .idle = 800},
+                    Totals{.total = 1000, .idle = 800}
+    )
+                    .has_value());
 
     // Counters going backwards (suspend/resume, container reset) must not underflow into a vast
     // bogus percentage.
-    TEST_CHECK(
-        !cpu_stat::usageBetween(Totals{.total = 2000, .idle = 900}, Totals{.total = 1000, .idle = 400}).has_value()
-    );
+    TEST_CHECK(!cpu_stat::usageBetween(
+                    Totals{.total = 2000, .idle = 900},
+                    Totals{.total = 1000, .idle = 400}
+    )
+                    .has_value());
     TEST_NEAR(
-        cpu_stat::usageBetween(Totals{.total = 1000, .idle = 900}, Totals{.total = 1100, .idle = 500}), 100.0, 0.001
+        cpu_stat::usageBetween(
+            Totals{.total = 1000, .idle = 900},
+            Totals{.total = 1100, .idle = 500}
+        ),
+        100.0,
+        0.001
     );
   }
 
@@ -112,16 +138,19 @@ namespace {
     const auto gapped = cpu_stat::readCoreTotals(writeStat(dir, "stat-offlined", kOfflined));
 
     // A machine with a single core still reports a cpu0 row.
-    const auto single =
-        cpu_stat::readCoreTotals(writeStat(dir, "stat-single", "cpu  8 0 0 2 0 0 0 0\ncpu0 8 0 0 2 0 0 0 0\n"));
+    const auto single = cpu_stat::readCoreTotals(
+        writeStat(dir, "stat-single", "cpu  8 0 0 2 0 0 0 0\ncpu0 8 0 0 2 0 0 0 0\n")
+    );
 
     // Aggregate row only (no per-core rows) is not an empty list but a failure: callers must be
     // able to tell "no per-core data" from "zero cores".
-    const auto noCores = cpu_stat::readCoreTotals(writeStat(dir, "stat-nocores", "cpu  8 0 0 2 0 0 0 0\nintr 1\n"));
+    const auto noCores =
+        cpu_stat::readCoreTotals(writeStat(dir, "stat-nocores", "cpu  8 0 0 2 0 0 0 0\nintr 1\n"));
 
     // A cpuN row that does not parse must not shorten the vector silently.
-    const auto broken =
-        cpu_stat::readCoreTotals(writeStat(dir, "stat-broken", "cpu  8 0 0 2 0 0 0 0\ncpu0 8 0 0 2\ncpu1 x\n"));
+    const auto broken = cpu_stat::readCoreTotals(
+        writeStat(dir, "stat-broken", "cpu  8 0 0 2 0 0 0 0\ncpu0 8 0 0 2\ncpu1 x\n")
+    );
 
     const auto missing = cpu_stat::readTotals(dir / "does-not-exist");
     const auto missingCores = cpu_stat::readCoreTotals(dir / "does-not-exist");

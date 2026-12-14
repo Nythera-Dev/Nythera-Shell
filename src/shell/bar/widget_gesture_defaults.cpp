@@ -28,9 +28,12 @@ namespace nythera::bar {
     };
 
     // Widgets whose whole-widget gestures are declared here rather than wired by hand in create().
-    constexpr std::array<GestureBinding, 1> kBattery{{{Gesture::Left, "panel-toggle control-center power"}}};
+    constexpr std::array<GestureBinding, 1> kBattery{
+        {{Gesture::Left, "panel-toggle control-center power"}}
+    };
     constexpr std::array<GestureBinding, 2> kBluetooth{
-        {{Gesture::Left, "panel-toggle control-center bluetooth"}, {Gesture::Right, "bluetooth-toggle"}}
+        {{Gesture::Left, "panel-toggle control-center bluetooth"},
+         {Gesture::Right, "bluetooth-toggle"}}
     };
     constexpr std::array<GestureBinding, 3> kBrightness{
         {{Gesture::Left, "panel-toggle control-center monitor"},
@@ -38,15 +41,21 @@ namespace nythera::bar {
          {Gesture::ScrollDown, "brightness-down"}}
     };
     constexpr std::array<GestureBinding, 1> kClipboard{{{Gesture::Left, "panel-toggle clipboard"}}};
-    constexpr std::array<GestureBinding, 1> kClock{{{Gesture::Left, "panel-toggle control-center calendar"}}};
+    constexpr std::array<GestureBinding, 1> kClock{
+        {{Gesture::Left, "panel-toggle control-center calendar"}}
+    };
     constexpr std::array<GestureBinding, 1> kColorPicker{{{Gesture::Left, "color-pick"}}};
-    constexpr std::array<GestureBinding, 1> kControlCenter{{{Gesture::Left, "panel-toggle control-center home"}}};
+    constexpr std::array<GestureBinding, 1> kControlCenter{
+        {{Gesture::Left, "panel-toggle control-center home"}}
+    };
     constexpr std::array<GestureBinding, 1> kLauncher{{{Gesture::Left, "panel-toggle launcher"}}};
     constexpr std::array<GestureBinding, 2> kNetwork{
         {{Gesture::Left, "panel-toggle control-center network"}, {Gesture::Right, "network-toggle"}}
     };
     constexpr std::array<GestureBinding, 1> kCaffeine{{{Gesture::Left, "caffeine-toggle"}}};
-    constexpr std::array<GestureBinding, 1> kKeyboardLayout{{{Gesture::Left, "keyboard-layout-cycle"}}};
+    constexpr std::array<GestureBinding, 1> kKeyboardLayout{
+        {{Gesture::Left, "keyboard-layout-cycle"}}
+    };
     // Thumb buttons skip tracks; scroll up matches forward.
     constexpr std::array<GestureBinding, 6> kMedia{
         {{Gesture::Left, "panel-toggle control-center media"},
@@ -61,7 +70,8 @@ namespace nythera::bar {
         {{Gesture::Left, "nightlight-toggle"}, {Gesture::Right, "nightlight-force-toggle"}}
     };
     constexpr std::array<GestureBinding, 2> kNotification{
-        {{Gesture::Left, "panel-toggle control-center notifications"}, {Gesture::Right, "notification-dnd-toggle"}}
+        {{Gesture::Left, "panel-toggle control-center notifications"},
+         {Gesture::Right, "notification-dnd-toggle"}}
     };
     // Left steps toward performance, right back toward power-saver; scroll up matches left.
     constexpr std::array<GestureBinding, 4> kPowerProfile{
@@ -76,10 +86,13 @@ namespace nythera::bar {
         {{Gesture::ScrollUp, "taskbar-cycle prev"}, {Gesture::ScrollDown, "taskbar-cycle next"}}
     };
     constexpr std::array<GestureBinding, 2> kWorkspaces{
-        {{Gesture::ScrollUp, "workspace-switch prev"}, {Gesture::ScrollDown, "workspace-switch next"}}
+        {{Gesture::ScrollUp, "workspace-switch prev"},
+         {Gesture::ScrollDown, "workspace-switch next"}}
     };
     constexpr std::array<GestureBinding, 1> kSettings{{{Gesture::Left, "settings-open"}}};
-    constexpr std::array<GestureBinding, 1> kSysmon{{{Gesture::Left, "panel-toggle control-center system"}}};
+    constexpr std::array<GestureBinding, 1> kSysmon{
+        {{Gesture::Left, "panel-toggle control-center system"}}
+    };
     constexpr std::array<GestureBinding, 1> kWallpaper{{{Gesture::Left, "panel-toggle wallpaper"}}};
     constexpr std::array<GestureBinding, 1> kThemeMode{{{Gesture::Left, "theme-mode-toggle"}}};
     constexpr std::array<GestureBinding, 4> kVolumeOutput{
@@ -95,7 +108,9 @@ namespace nythera::bar {
          {Gesture::ScrollUp, "mic-volume-up"},
          {Gesture::ScrollDown, "mic-volume-down"}}
     };
-    constexpr std::array<GestureBinding, 1> kWeather{{{Gesture::Left, "panel-toggle control-center weather"}}};
+    constexpr std::array<GestureBinding, 1> kWeather{
+        {{Gesture::Left, "panel-toggle control-center weather"}}
+    };
 
     constexpr std::array<TypeDefaults, 25> kTypeDefaults{{
         {"battery", kBattery},
@@ -173,7 +188,8 @@ namespace nythera::bar {
 
   std::span<const GestureBinding> deadZoneGestureDefaults() noexcept { return kDeadZoneDefaults; }
 
-  std::vector<GestureBinding> gestureDefaultsForType(std::string_view type, const WidgetConfig* config) {
+  std::vector<GestureBinding>
+  gestureDefaultsForType(std::string_view type, const WidgetConfig* config) {
     const auto collect = [](std::span<const GestureBinding> bindings) {
       return std::vector<GestureBinding>(bindings.begin(), bindings.end());
     };

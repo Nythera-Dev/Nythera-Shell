@@ -36,15 +36,16 @@ struct AudioNode {
   std::string iconName;
   std::string mediaClass; // "Audio/Sink", "Audio/Source"
   // Explicit output route of a program stream (metadata "target.object"): routePinned is set while
-  // the stream does not follow the default sink; routeSinkId is the resolved sink node id, or 0 when
-  // the pinned target no longer exists.
+  // the stream does not follow the default sink; routeSinkId is the resolved sink node id, or 0
+  // when the pinned target no longer exists.
   bool routePinned = false;
   std::uint32_t routeSinkId = 0;
   float volume = 1.0F;
   bool muted = false;
   std::uint32_t channelCount = 0;
   bool isDefault = false;
-  bool available = true; // false for a device whose active route is unavailable (e.g. unplugged HDMI)
+  bool available =
+      true; // false for a device whose active route is unavailable (e.g. unplugged HDMI)
 
   bool operator==(const AudioNode&) const = default;
 };
@@ -86,7 +87,8 @@ struct PrivacyState {
 class PipeWireService {
 public:
   using ChangeCallback = std::function<void()>;
-  using VolumePreviewCallback = std::function<void(bool isInput, std::uint32_t id, float volume, bool muted)>;
+  using VolumePreviewCallback =
+      std::function<void(bool isInput, std::uint32_t id, float volume, bool muted)>;
 
   PipeWireService();
   ~PipeWireService();
@@ -95,7 +97,9 @@ public:
   PipeWireService& operator=(const PipeWireService&) = delete;
 
   void setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
-  void setVolumePreviewCallback(VolumePreviewCallback callback) { m_volumePreviewCallback = std::move(callback); }
+  void setVolumePreviewCallback(VolumePreviewCallback callback) {
+    m_volumePreviewCallback = std::move(callback);
+  }
 
   // WirePlumber mixer used for device volume/mute (keeps pavucontrol/pulse in sync). Writes made
   // before it finishes connecting are queued and flushed on activation.
@@ -139,7 +143,8 @@ public:
   void setProgramOutputMuted(std::uint32_t id, bool muted);
   void moveProgramOutput(std::uint32_t programStreamId, std::uint32_t targetSinkId);
 
-  // Registers audio-related IPC commands (set/raise/lower-volume, mute, set/raise/lower-mic-volume, mute-mic).
+  // Registers audio-related IPC commands (set/raise/lower-volume, mute, set/raise/lower-mic-volume,
+  // mute-mic).
   void registerIpc(IpcService& ipc, const ConfigService& config);
 
   std::uint64_t changeSerial() const noexcept { return m_changeSerial; }
@@ -175,8 +180,8 @@ public:
     bool hasReadablePropsParam = false;
     bool hasReadableRouteParam = false;
     float volume = 1.0F;
-    // Software / node-route mute from PipeWire props (SPA_PARAM_Props, node routes). For device nodes
-    // swMute mirrors the authoritative mixer-api mute.
+    // Software / node-route mute from PipeWire props (SPA_PARAM_Props, node routes). For device
+    // nodes swMute mirrors the authoritative mixer-api mute.
     bool swMute = false;
     bool nodeRouteMute = false;
     // Monitor-port mute (SPA_PROP_monitorMute). Route-less virtual sources such as EasyEffects'
@@ -224,16 +229,29 @@ public:
   void onCoreInfo(const struct pw_core_info* info);
   void onCoreDone(std::uint32_t id, int sequence);
   void onCoreError(std::uint32_t id, int sequence, int result, const char* message);
-  void onRegistryGlobal(std::uint32_t id, const char* type, std::uint32_t version, const struct spa_dict* props);
+  void onRegistryGlobal(
+      std::uint32_t id,
+      const char* type,
+      std::uint32_t version,
+      const struct spa_dict* props
+  );
   void onRegistryGlobalRemove(std::uint32_t id);
   void onClientInfo(std::uint32_t id, const struct pw_client_info* info);
   void onDeviceInfo(std::uint32_t id, const struct pw_device_info* info);
   void onDeviceParam(
-      std::uint32_t id, std::uint32_t paramId, std::uint32_t index, std::uint32_t next, const struct spa_pod* param
+      std::uint32_t id,
+      std::uint32_t paramId,
+      std::uint32_t index,
+      std::uint32_t next,
+      const struct spa_pod* param
   );
   void onNodeInfo(std::uint32_t id, const struct pw_node_info* info);
   void onNodeParam(
-      std::uint32_t id, std::uint32_t paramId, std::uint32_t index, std::uint32_t next, const struct spa_pod* param
+      std::uint32_t id,
+      std::uint32_t paramId,
+      std::uint32_t index,
+      std::uint32_t next,
+      const struct spa_pod* param
   );
   void parseDefaultNodes(const struct spa_dict* props);
 
@@ -257,7 +275,11 @@ private:
   // Resolves a metadata "target.object" value to a sink node id, or 0 when no sink matches.
   std::uint32_t resolveTargetObjectSink(const std::string& target) const;
   void refreshNodeIdentity(NodeData& nd);
-  void applyVolumePropsFromDict(NodeData& nd, const spa_dict* props, bool applyMixerFieldsFromDict = true);
+  void applyVolumePropsFromDict(
+      NodeData& nd,
+      const spa_dict* props,
+      bool applyMixerFieldsFromDict = true
+  );
   void recomputeEffectiveMute(NodeData& nd);
   void setNodeVolume(std::uint32_t id, float volume);
   void setNodeMuted(std::uint32_t id, bool muted);
@@ -266,7 +288,13 @@ private:
   // repeat-rate-independent velocity ramp accumulated on a gesture-local target while held.
   // `gesture` identifies the control and direction (e.g. sink-up vs mic-down) so switching gesture
   // restarts the ramp from `current`.
-  float relativeAdjustTarget(int gesture, float baseStep, float direction, float current, float maxVolume);
+  float relativeAdjustTarget(
+      int gesture,
+      float baseStep,
+      float direction,
+      float current,
+      float maxVolume
+  );
   struct RelativeAdjust {
     std::chrono::steady_clock::time_point lastAt;
     float target = 0.0F;

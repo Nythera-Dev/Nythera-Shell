@@ -53,7 +53,11 @@ public:
   void initialize(WaylandConnection& wayland);
 
   // Map a fullscreen shield on each of the given outputs.
-  void activate(const std::vector<wl_output*>& outputs, LayerShellLayer layer, const ExcludeProvider& excludeProvider);
+  void activate(
+      const std::vector<wl_output*>& outputs,
+      LayerShellLayer layer,
+      const ExcludeProvider& excludeProvider
+  );
   // Exclude the panel's output-local input rect from its co-output shield.
   void setPanelInputRect(wl_output* output, InputRect rect);
   void setLayer(LayerShellLayer layer);
@@ -66,7 +70,11 @@ public:
 
   // Public so the C-callback bridge in panel_click_shield.cpp can dispatch.
   static void handleConfigure(
-      void* data, zwlr_layer_surface_v1* layerSurface, std::uint32_t serial, std::uint32_t width, std::uint32_t height
+      void* data,
+      zwlr_layer_surface_v1* layerSurface,
+      std::uint32_t serial,
+      std::uint32_t width,
+      std::uint32_t height
   );
   static void handleClosed(void* data, zwlr_layer_surface_v1* layerSurface);
 
@@ -86,7 +94,8 @@ private:
   };
 
   bool ensureSharedBuffer();
-  std::unique_ptr<Shield> createShield(wl_output* output, LayerShellLayer layer, std::vector<InputRect> excludeRects);
+  std::unique_ptr<Shield>
+  createShield(wl_output* output, LayerShellLayer layer, std::vector<InputRect> excludeRects);
   void destroyShield(Shield& shield);
   void applyConfigured(Shield& shield, std::uint32_t width, std::uint32_t height);
   void applyInputRegion(Shield& shield);

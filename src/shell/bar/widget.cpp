@@ -112,9 +112,13 @@ void Widget::updateGestureAreaEnabled() noexcept {
   }
 }
 
-float Widget::width() const noexcept { return outerNode() != nullptr ? outerNode()->width() : 0.0F; }
+float Widget::width() const noexcept {
+  return outerNode() != nullptr ? outerNode()->width() : 0.0F;
+}
 
-float Widget::height() const noexcept { return outerNode() != nullptr ? outerNode()->height() : 0.0F; }
+float Widget::height() const noexcept {
+  return outerNode() != nullptr ? outerNode()->height() : 0.0F;
+}
 
 std::unique_ptr<Node> Widget::releaseRoot() {
   m_outerPtr = m_outer.get();
@@ -125,7 +129,8 @@ void Widget::setRoot(std::unique_ptr<Node> root) {
   m_innerRoot = root.get();
   m_innerArea = dynamic_cast<InputArea*>(m_innerRoot);
   m_innerBaseButtons = m_innerArea != nullptr ? m_innerArea->acceptedButtons() : 0;
-  m_innerBaseScrollDirections = m_innerArea != nullptr ? m_innerArea->acceptedScrollDirections() : 0;
+  m_innerBaseScrollDirections =
+      m_innerArea != nullptr ? m_innerArea->acceptedScrollDirections() : 0;
 
   auto gestureArea = ui::inputArea({});
   m_gestureArea = gestureArea.get();
@@ -187,7 +192,9 @@ void Widget::layoutCustomLabel(Renderer& renderer, float containerWidth, float c
   }
 
   const bool isVerticalBar = containerHeight > containerWidth;
-  m_customLabel->setFontSize((isVerticalBar ? Style::fontSizeCaption : Style::fontSizeBody) * fontScale());
+  m_customLabel->setFontSize(
+      (isVerticalBar ? Style::fontSizeCaption : Style::fontSizeBody) * fontScale()
+  );
   m_customLabel->setColor(widgetIconColorOr(colorSpecFromRole(ColorRole::OnSurface)));
   m_customLabel->measure(renderer);
 
@@ -196,7 +203,9 @@ void Widget::layoutCustomLabel(Renderer& renderer, float containerWidth, float c
   const float contentWidth = m_innerRoot->width();
   const float contentHeight = m_innerRoot->height();
   // The gap only separates label from content; with empty content it would trail the label.
-  const float gap = (isVerticalBar ? contentHeight : contentWidth) > 0.0F ? Style::spaceXs * m_contentScale : 0.0F;
+  const float gap = (isVerticalBar ? contentHeight : contentWidth) > 0.0F
+      ? Style::spaceXs * m_contentScale
+      : 0.0F;
 
   if (isVerticalBar) {
     const float width = std::max(labelWidth, contentWidth);
@@ -237,22 +246,30 @@ void Widget::setPeek(bool enabled, int delayMs) noexcept {
   m_peekDelayMs = static_cast<float>(std::max(0, delayMs));
 }
 
-float Widget::applyPeek(float contentMain, float glyphMain, GlyphPosition glyphPosition, bool vertical) {
+float Widget::applyPeek(
+    float contentMain,
+    float glyphMain,
+    GlyphPosition glyphPosition,
+    bool vertical
+) {
   Node* rootNode = root();
-  const bool active = m_peekEnabled && rootNode != nullptr && glyphMain > 0.0F && contentMain > glyphMain;
+  const bool active =
+      m_peekEnabled && rootNode != nullptr && glyphMain > 0.0F && contentMain > glyphMain;
   if (rootNode != nullptr) {
     rootNode->setClipChildren(active);
   }
   if (!active) {
     return 0.0F;
   }
-  const float shown = std::min(contentMain, std::ceil(glyphMain + (contentMain - glyphMain) * m_peekProgress));
+  const float shown =
+      std::min(contentMain, std::ceil(glyphMain + (contentMain - glyphMain) * m_peekProgress));
   if (vertical) {
     rootNode->setSize(rootNode->width(), shown);
   } else {
     rootNode->setSize(shown, rootNode->height());
   }
-  // With the glyph after the value, pin the glyph to the trailing edge and clip the value off the leading one.
+  // With the glyph after the value, pin the glyph to the trailing edge and clip the value off the
+  // leading one.
   return glyphPosition == GlyphPosition::After ? shown - contentMain : 0.0F;
 }
 
@@ -270,8 +287,9 @@ void Widget::layoutGlyphValue(const GlyphValueLayout& layout) {
     return node == nullptr ? 0.0F : (layout.vertical ? node->width() : node->height());
   };
 
-  const float gap =
-      glyph != nullptr && value != nullptr ? (layout.vertical ? layout.verticalGap : layout.horizontalGap) : 0.0F;
+  const float gap = glyph != nullptr && value != nullptr
+      ? (layout.vertical ? layout.verticalGap : layout.horizontalGap)
+      : 0.0F;
   const float glyphMain = mainOf(glyph);
   const float contentMain = glyphMain + gap + mainOf(value);
   const float cross = std::max(crossOf(glyph), crossOf(value));
@@ -307,7 +325,9 @@ void Widget::setFrameTickRequestCallback(FrameTickRequestCallback callback) {
   m_frameTickRequestCallback = std::move(callback);
 }
 
-void Widget::setPanelToggleCallback(PanelToggleCallback callback) { m_panelToggleCallback = std::move(callback); }
+void Widget::setPanelToggleCallback(PanelToggleCallback callback) {
+  m_panelToggleCallback = std::move(callback);
+}
 
 void Widget::requestUpdate() {
   if (m_updateCallback) {
@@ -328,8 +348,11 @@ void Widget::requestFrameTick() {
 }
 
 void Widget::requestPanelToggle(
-    std::string_view panelId, std::string_view context, std::optional<float> anchorSurfaceX,
-    std::optional<float> anchorSurfaceY, PanelActivation activation
+    std::string_view panelId,
+    std::string_view context,
+    std::optional<float> anchorSurfaceX,
+    std::optional<float> anchorSurfaceY,
+    PanelActivation activation
 ) {
   if (m_panelToggleCallback) {
     m_panelToggleCallback(panelId, context, anchorSurfaceX, anchorSurfaceY, activation);
@@ -337,14 +360,17 @@ void Widget::requestPanelToggle(
 }
 
 void Widget::applyCommonOptions(
-    const CommonWidgetOptions& options, FontWeight barFontWeight, const std::string& barFontFamily,
+    const CommonWidgetOptions& options,
+    FontWeight barFontWeight,
+    const std::string& barFontFamily,
     std::string_view logContext
 ) {
   setAnchor(options.anchor);
   setNonInteractive(!options.interactive);
   m_showTooltip = options.showTooltip;
-  m_labelFontWeight =
-      options.labelFontWeight.has_value() ? static_cast<FontWeight>(*options.labelFontWeight) : barFontWeight;
+  m_labelFontWeight = options.labelFontWeight.has_value()
+      ? static_cast<FontWeight>(*options.labelFontWeight)
+      : barFontWeight;
   std::string labelFontFamily = StringUtils::trim(options.labelFontFamily);
   if (labelFontFamily.empty()) {
     m_labelFontFamily = barFontFamily;
@@ -357,7 +383,8 @@ void Widget::applyCommonOptions(
   m_showGlyph = options.showGlyph;
 
   m_scrollRepeatMode = nythera::bar::ScrollRepeatMode::Auto;
-  if (const auto mode = nythera::bar::parseScrollRepeatMode(options.scrollRepeat); mode.has_value()) {
+  if (const auto mode = nythera::bar::parseScrollRepeatMode(options.scrollRepeat);
+      mode.has_value()) {
     m_scrollRepeatMode = *mode;
   } else {
     kLog.error("{}.scroll_repeat: unknown mode \"{}\"", logContext, options.scrollRepeat);
@@ -365,8 +392,10 @@ void Widget::applyCommonOptions(
 }
 
 void Widget::resolveGestureBindings(
-    std::string_view widgetType, const WidgetConfig* widgetConfig,
-    const nythera::bar::WidgetActionBindings::ActionTable* barActions, std::string_view barContext,
+    std::string_view widgetType,
+    const WidgetConfig* widgetConfig,
+    const nythera::bar::WidgetActionBindings::ActionTable* barActions,
+    std::string_view barContext,
     const nythera::bar::WidgetActionDispatcher* dispatcher
 ) {
   m_actionDispatcher = dispatcher;
@@ -407,7 +436,8 @@ void Widget::installGestureHandlers() {
     for (const auto button : nythera::bar::buttonsForGesture(gesture)) {
       mask |= InputArea::buttonMask(button);
     }
-    if (const auto direction = nythera::bar::scrollDirectionForGesture(gesture); direction.has_value()) {
+    if (const auto direction = nythera::bar::scrollDirectionForGesture(gesture);
+        direction.has_value()) {
       scrollMask |= InputArea::scrollDirectionMask(*direction);
     }
   }
@@ -438,9 +468,11 @@ void Widget::installGestureHandlers() {
       summary += ", ";
     }
     summary += std::format(
-        "{}={}", gestureConfigKey(gesture),
-        action->kind == nythera::bar::WidgetAction::Kind::Exec ? std::format("exec {}", action->args)
-                                                               : action->commandLine()
+        "{}={}",
+        gestureConfigKey(gesture),
+        action->kind == nythera::bar::WidgetAction::Kind::Exec
+            ? std::format("exec {}", action->args)
+            : action->commandLine()
     );
   }
   kLog.debug("widget.{}: {}", m_configName, summary.empty() ? "no gesture bindings" : summary);
@@ -470,7 +502,8 @@ void Widget::installGestureHandlers() {
 
 bool Widget::bindingRepeatsEveryScrollStep(nythera::bar::Gesture gesture) const {
   const auto* action = m_gestureBindings.find(gesture);
-  const bool actionCycles = action != nullptr && m_actionDispatcher != nullptr && m_actionDispatcher->cycles(*action);
+  const bool actionCycles =
+      action != nullptr && m_actionDispatcher != nullptr && m_actionDispatcher->cycles(*action);
   return nythera::bar::scrollRepeatsEveryStep(m_scrollRepeatMode, actionCycles);
 }
 
@@ -484,16 +517,20 @@ bool Widget::dispatchGesture(nythera::bar::Gesture gesture) {
 
   // Panel actions re-enter through the bar's panel callback so the panel anchors at this widget
   // rather than at the compositor's focused output.
-  if (action->kind == nythera::bar::WidgetAction::Kind::Ipc && nythera::bar::isAnchoredPanelVerb(action->verb)) {
+  if (action->kind == nythera::bar::WidgetAction::Kind::Ipc
+      && nythera::bar::isAnchoredPanelVerb(action->verb)) {
     const auto args = nythera::bar::parsePanelVerbArgs(action->args);
     if (args.panelId.empty()) {
       kLog.error(
-          "widget.{}.actions.{}: \"{}\" needs a panel id", m_configName, gestureConfigKey(gesture), action->verb
+          "widget.{}.actions.{}: \"{}\" needs a panel id",
+          m_configName,
+          gestureConfigKey(gesture),
+          action->verb
       );
       return false;
     }
-    const auto activation =
-        action->verb == "panel-open" ? Widget::PanelActivation::Open : Widget::PanelActivation::Toggle;
+    const auto activation = action->verb == "panel-open" ? Widget::PanelActivation::Open
+                                                         : Widget::PanelActivation::Toggle;
     requestPanelToggle(args.panelId, args.panelContext, std::nullopt, std::nullopt, activation);
     return true;
   }

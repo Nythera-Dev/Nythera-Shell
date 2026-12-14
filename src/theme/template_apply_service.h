@@ -32,7 +32,8 @@ namespace nythera::theme {
     static constexpr std::chrono::milliseconds kDefaultHookShutdownGrace{5000};
 
     explicit TemplateApplyService(
-        ConfigService& config, std::chrono::milliseconds hookShutdownGrace = kDefaultHookShutdownGrace
+        ConfigService& config,
+        std::chrono::milliseconds hookShutdownGrace = kDefaultHookShutdownGrace
     );
     ~TemplateApplyService();
 
@@ -44,10 +45,15 @@ namespace nythera::theme {
     // non-superseded application reports it, so a later apply() that coalesces with,
     // supersedes, or deduplicates against this one still passes it on.
     void apply(
-        const GeneratedPalette& palette, std::string_view defaultMode, bool force = false, bool paletteChanged = false
+        const GeneratedPalette& palette,
+        std::string_view defaultMode,
+        bool force = false,
+        bool paletteChanged = false
     ) const;
     // The notification handler. Sticky: set once.
-    void setAfterApplyCallback(std::function<void(std::string_view appliedMode, bool paletteChanged)> callback) const;
+    void setAfterApplyCallback(
+        std::function<void(std::string_view appliedMode, bool paletteChanged)> callback
+    ) const;
     // Hook warnings are delivered on the main thread after an application finishes.
     void setWarningCallback(std::function<void(std::string_view)> callback) const;
     // While held, no new application starts: requests keep coalescing into the pending one,
@@ -82,7 +88,8 @@ namespace nythera::theme {
     };
 
     [[nodiscard]] bool reapplyLast() const;
-    [[nodiscard]] ApplyRequest makeRequest(const GeneratedPalette& palette, std::string_view defaultMode) const;
+    [[nodiscard]] ApplyRequest
+    makeRequest(const GeneratedPalette& palette, std::string_view defaultMode) const;
     [[nodiscard]] static bool sameInputs(const ApplyRequest& a, const ApplyRequest& b);
     // Diffs `enabled` against the ids Nythera has applied and returns the ids that still
     // owe an undo.
@@ -97,7 +104,9 @@ namespace nythera::theme {
     std::vector<std::string> undoCommunityTemplates(const ApplyRequest& request) const;
     // Renders and runs one undo hook synchronously. False when it must be retried later.
     [[nodiscard]] bool runUndoHook(
-        const ApplyRequest& request, const std::filesystem::path& configPath, std::string_view hook,
+        const ApplyRequest& request,
+        const std::filesystem::path& configPath,
+        std::string_view hook,
         std::string_view label
     ) const;
     void applyRequest(const ApplyRequest& request) const;
@@ -117,10 +126,12 @@ namespace nythera::theme {
     mutable bool m_shutdown = false;
     mutable bool m_inFlight = false;
     mutable bool m_held = false;
-    mutable std::function<void(std::string_view appliedMode, bool paletteChanged)> m_afterApplyCallback;
+    mutable std::function<void(std::string_view appliedMode, bool paletteChanged)>
+        m_afterApplyCallback;
     mutable std::function<void(std::string_view)> m_warningCallback;
     mutable std::set<std::string> m_pendingWarnings;
-    std::shared_ptr<std::atomic<std::uint64_t>> m_warningGeneration = std::make_shared<std::atomic<std::uint64_t>>(0);
+    std::shared_ptr<std::atomic<std::uint64_t>> m_warningGeneration =
+        std::make_shared<std::atomic<std::uint64_t>>(0);
     // A palette change has been reported to apply() and not yet passed on to the handler.
     mutable bool m_paletteChangedOwed = false;
     // Raised once the shutdown grace elapses. Synchronous hooks and m_hookRunner share it, so

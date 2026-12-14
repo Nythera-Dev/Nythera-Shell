@@ -109,10 +109,12 @@ struct BluetoothAgent::Impl {
     fireCallback();
   }
 
-  void onDisplayPasskey(const sdbus::ObjectPath& device, std::uint32_t passkey, std::uint16_t entered) {
+  void
+  onDisplayPasskey(const sdbus::ObjectPath& device, std::uint32_t passkey, std::uint16_t entered) {
     // DisplayPasskey is fire-and-forget per the Agent1 spec. Show it, replace
     // any pending display state, but do not hold a reply context.
-    if (pending.kind == BluetoothPairingKind::DisplayPasskey && pending.devicePath == std::string(device)) {
+    if (pending.kind == BluetoothPairingKind::DisplayPasskey
+        && pending.devicePath == std::string(device)) {
       pending.passkey = passkey;
       pending.entered = entered;
       if (requestCallback) {
@@ -132,7 +134,8 @@ struct BluetoothAgent::Impl {
     }
   }
 
-  void onRequestConfirmation(sdbus::Result<>&& result, sdbus::ObjectPath device, std::uint32_t passkey) {
+  void
+  onRequestConfirmation(sdbus::Result<>&& result, sdbus::ObjectPath device, std::uint32_t passkey) {
     if (hasPending()) {
       rejectIfBusy(result, "RequestConfirmation");
       return;
@@ -190,23 +193,37 @@ BluetoothAgent::BluetoothAgent(SystemBus& bus) : m_impl(std::make_unique<Impl>(b
               }),
           sdbus::registerMethod("DisplayPinCode")
               .withInputParamNames("device", "pincode")
-              .implementedAs([this](sdbus::Result<>&& result, sdbus::ObjectPath device, std::string pincode) {
-                m_impl->onDisplayPinCode(std::move(result), std::move(device), std::move(pincode));
-              }),
+              .implementedAs(
+                  [this](sdbus::Result<>&& result, sdbus::ObjectPath device, std::string pincode) {
+                    m_impl->onDisplayPinCode(
+                        std::move(result),
+                        std::move(device),
+                        std::move(pincode)
+                    );
+                  }
+              ),
           sdbus::registerMethod("RequestPasskey")
               .withInputParamNames("device")
               .withOutputParamNames("passkey")
-              .implementedAs([this](sdbus::Result<std::uint32_t>&& result, sdbus::ObjectPath device) {
-                m_impl->onRequestPasskey(std::move(result), std::move(device));
-              }),
+              .implementedAs(
+                  [this](sdbus::Result<std::uint32_t>&& result, sdbus::ObjectPath device) {
+                    m_impl->onRequestPasskey(std::move(result), std::move(device));
+                  }
+              ),
           sdbus::registerMethod("DisplayPasskey")
               .withInputParamNames("device", "passkey", "entered")
-              .implementedAs([this](const sdbus::ObjectPath& device, std::uint32_t passkey, std::uint16_t entered) {
-                m_impl->onDisplayPasskey(device, passkey, entered);
-              }),
+              .implementedAs([this](
+                                 const sdbus::ObjectPath& device,
+                                 std::uint32_t passkey,
+                                 std::uint16_t entered
+                             ) { m_impl->onDisplayPasskey(device, passkey, entered); }),
           sdbus::registerMethod("RequestConfirmation")
               .withInputParamNames("device", "passkey")
-              .implementedAs([this](sdbus::Result<>&& result, sdbus::ObjectPath device, std::uint32_t passkey) {
+              .implementedAs([this](
+                                 sdbus::Result<>&& result,
+                                 sdbus::ObjectPath device,
+                                 std::uint32_t passkey
+                             ) {
                 m_impl->onRequestConfirmation(std::move(result), std::move(device), passkey);
               }),
           sdbus::registerMethod("RequestAuthorization")
@@ -216,9 +233,12 @@ BluetoothAgent::BluetoothAgent(SystemBus& bus) : m_impl(std::make_unique<Impl>(b
               }),
           sdbus::registerMethod("AuthorizeService")
               .withInputParamNames("device", "uuid")
-              .implementedAs([this](sdbus::Result<>&& result, sdbus::ObjectPath device, std::string uuid) {
-                m_impl->onAuthorizeService(std::move(result), std::move(device), std::move(uuid));
-              }),
+              .implementedAs(
+                  [this](sdbus::Result<>&& result, sdbus::ObjectPath device, std::string uuid) {
+                    m_impl
+                        ->onAuthorizeService(std::move(result), std::move(device), std::move(uuid));
+                  }
+              ),
           sdbus::registerMethod("Cancel").implementedAs([this] { m_impl->onCancel(); })
       )
       .forInterface(kAgentInterface);
@@ -228,7 +248,9 @@ BluetoothAgent::BluetoothAgent(SystemBus& bus) : m_impl(std::make_unique<Impl>(b
     agentManager->callMethod("RegisterAgent")
         .onInterface(kAgentManagerInterface)
         .withArguments(kAgentObjectPath, std::string(kCapability));
-    agentManager->callMethod("RequestDefaultAgent").onInterface(kAgentManagerInterface).withArguments(kAgentObjectPath);
+    agentManager->callMethod("RequestDefaultAgent")
+        .onInterface(kAgentManagerInterface)
+        .withArguments(kAgentObjectPath);
     kLog.info("registered BlueZ agent at {}", std::string(kAgentObjectPath));
   } catch (const sdbus::Error& e) {
     kLog.warn("BlueZ agent registration failed: {}", e.what());
@@ -242,7 +264,9 @@ BluetoothAgent::~BluetoothAgent() {
   m_impl->cancelPending();
   try {
     auto agentManager = sdbus::createProxy(m_impl->bus.connection(), kBluezBusName, kBluezRoot);
-    agentManager->callMethod("UnregisterAgent").onInterface(kAgentManagerInterface).withArguments(kAgentObjectPath);
+    agentManager->callMethod("UnregisterAgent")
+        .onInterface(kAgentManagerInterface)
+        .withArguments(kAgentObjectPath);
   } catch (const sdbus::Error& e) {
     kLog.debug("BlueZ agent unregister failed: {}", e.what());
   }
@@ -292,7 +316,9 @@ void BluetoothAgent::cancelPending() {
   }
 }
 
-bool BluetoothAgent::hasPendingRequest() const noexcept { return m_impl != nullptr && m_impl->hasPending(); }
+bool BluetoothAgent::hasPendingRequest() const noexcept {
+  return m_impl != nullptr && m_impl->hasPending();
+}
 
 BluetoothPairingRequest BluetoothAgent::pendingRequest() const {
   return m_impl != nullptr ? m_impl->pending : BluetoothPairingRequest{};

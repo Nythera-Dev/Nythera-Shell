@@ -88,8 +88,13 @@ void WeatherEffectProgram::initProgram(WeatherEffectType type, const char* fragS
 }
 
 void WeatherEffectProgram::draw(
-    TextureId particles, float surfaceWidth, float surfaceHeight, float width, float height,
-    const WeatherEffectStyle& style, const Mat3& transform
+    TextureId particles,
+    float surfaceWidth,
+    float surfaceHeight,
+    float width,
+    float height,
+    const WeatherEffectStyle& style,
+    const Mat3& transform
 ) const {
   if (style.type == WeatherEffectType::None || width <= 0.0F || height <= 0.0F) {
     return;
@@ -106,7 +111,18 @@ void WeatherEffectProgram::draw(
   const auto& pd = m_programs[*idx];
 
   static constexpr float kQuad[] = {
-      0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 0.0F, 1.0F, 1.0F,
+      0.0F,
+      0.0F,
+      1.0F,
+      0.0F,
+      0.0F,
+      1.0F,
+      0.0F,
+      1.0F,
+      1.0F,
+      0.0F,
+      1.0F,
+      1.0F,
   };
 
   glUseProgram(pd.program.id());
@@ -128,7 +144,13 @@ void WeatherEffectProgram::draw(
     glUniform4f(pd.bgColorLoc, style.bgColor.r, style.bgColor.g, style.bgColor.b, style.bgColor.a);
   }
   if (pd.accentColorLoc >= 0) {
-    glUniform4f(pd.accentColorLoc, style.accentColor.r, style.accentColor.g, style.accentColor.b, style.accentColor.a);
+    glUniform4f(
+        pd.accentColorLoc,
+        style.accentColor.r,
+        style.accentColor.g,
+        style.accentColor.b,
+        style.accentColor.a
+    );
   }
   if (pd.radiusLoc >= 0) {
     glUniform1f(pd.radiusLoc, style.radius);

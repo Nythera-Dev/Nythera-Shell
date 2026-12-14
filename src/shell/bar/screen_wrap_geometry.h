@@ -16,7 +16,14 @@ namespace screen_wrap {
   };
 
   inline Geometry geometry(
-      int width, int height, int rail, int radius, int thickness, std::string_view edge, bool full, int outline = 0
+      int width,
+      int height,
+      int rail,
+      int radius,
+      int thickness,
+      std::string_view edge,
+      bool full,
+      int outline = 0
   ) {
     width = std::max(1, width);
     height = std::max(1, height);
@@ -24,7 +31,8 @@ namespace screen_wrap {
     Geometry g{width, height, rail, rail, rail, rail, 0, {}};
     if (full) {
       const bool vertical = edge == "left" || edge == "right";
-      const int depth = std::clamp(thickness, rail, std::max(rail, (vertical ? width : height) - rail - 2));
+      const int depth =
+          std::clamp(thickness, rail, std::max(rail, (vertical ? width : height) - rail - 2));
       if (edge == "left") {
         g.left = depth;
       } else if (edge == "right") {
@@ -35,11 +43,15 @@ namespace screen_wrap {
         g.top = depth;
       }
     }
-    g.radius =
-        std::clamp(radius, 0, std::max(0, std::min(width - g.left - g.right, height - g.top - g.bottom) / 2 - 1));
+    g.radius = std::clamp(
+        radius,
+        0,
+        std::max(0, std::min(width - g.left - g.right, height - g.top - g.bottom) / 2 - 1)
+    );
     // An inside outline needs buffer space even with square (zero-radius) corners.
     const int padding = std::clamp(
-        std::max(g.radius, outline), 0,
+        std::max(g.radius, outline),
+        0,
         std::max(0, std::min(width - g.left - g.right, height - g.top - g.bottom) / 2 - 1)
     );
     const int topEnd = g.top + padding;

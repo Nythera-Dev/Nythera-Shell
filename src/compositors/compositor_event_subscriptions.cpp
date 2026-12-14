@@ -38,17 +38,23 @@ namespace compositors {
     }
 
     [[nodiscard]] CompositorEventSubscriptions::Payload makePayload(nlohmann::json value) {
-      return std::make_shared<const CompositorEventPayload>(CompositorEventPayload{.value = std::move(value)});
+      return std::make_shared<const CompositorEventPayload>(
+          CompositorEventPayload{.value = std::move(value)}
+      );
     }
 
     [[nodiscard]] CompositorEventSubscriptions::Payload makePayload(std::string value) {
-      return std::make_shared<const CompositorEventPayload>(CompositorEventPayload{.value = std::move(value)});
+      return std::make_shared<const CompositorEventPayload>(
+          CompositorEventPayload{.value = std::move(value)}
+      );
     }
 
   } // namespace
 
   bool supportsEventSubscriptions(CompositorKind kind) noexcept {
-    return kind == CompositorKind::Umbriel || kind == CompositorKind::Niri || kind == CompositorKind::Hyprland;
+    return kind == CompositorKind::Umbriel
+        || kind == CompositorKind::Niri
+        || kind == CompositorKind::Hyprland;
   }
 
   CompositorEventSubscriptions::CompositorEventSubscriptions(CompositorRuntimeRegistry& runtimes)
@@ -61,7 +67,10 @@ namespace compositors {
   }
 
   void CompositorEventSubscriptions::subscribe(
-      std::uint64_t hostId, int subscriptionId, std::vector<std::string> events, Delivery delivery
+      std::uint64_t hostId,
+      int subscriptionId,
+      std::vector<std::string> events,
+      Delivery delivery
   ) {
     unsubscribe(hostId, subscriptionId);
     if (!delivery || !supportsEventSubscriptions(m_kind)) {
@@ -79,13 +88,16 @@ namespace compositors {
   }
 
   void CompositorEventSubscriptions::unsubscribe(std::uint64_t hostId, int subscriptionId) {
-    std::erase_if(m_subscriptions, [hostId, subscriptionId](const std::unique_ptr<Subscription>& subscription) {
-      if (subscription->hostId != hostId || subscription->subscriptionId != subscriptionId) {
-        return false;
-      }
-      closeSocket(*subscription);
-      return true;
-    });
+    std::erase_if(
+        m_subscriptions,
+        [hostId, subscriptionId](const std::unique_ptr<Subscription>& subscription) {
+          if (subscription->hostId != hostId || subscription->subscriptionId != subscriptionId) {
+            return false;
+          }
+          closeSocket(*subscription);
+          return true;
+        }
+    );
   }
 
   void CompositorEventSubscriptions::release(std::uint64_t hostId) {
@@ -105,7 +117,8 @@ namespace compositors {
       if (subscription->fd >= 0) {
         continue;
       }
-      const auto remaining = std::chrono::ceil<std::chrono::milliseconds>(subscription->nextConnectAt - now).count();
+      const auto remaining =
+          std::chrono::ceil<std::chrono::milliseconds>(subscription->nextConnectAt - now).count();
       const int remainingMs = static_cast<int>(std::max<std::int64_t>(0, remaining));
       timeout = timeout < 0 ? remainingMs : std::min(timeout, remainingMs);
     }
@@ -123,7 +136,8 @@ namespace compositors {
     }
   }
 
-  void CompositorEventSubscriptions::dispatch(const std::vector<pollfd>& fds, std::size_t startIdx) {
+  void
+  CompositorEventSubscriptions::dispatch(const std::vector<pollfd>& fds, std::size_t startIdx) {
     for (std::size_t i = 0; i < m_polledSerials.size() && startIdx + i < fds.size(); ++i) {
       const pollfd& polled = fds[startIdx + i];
       if (polled.revents == 0) {
@@ -133,7 +147,8 @@ namespace compositors {
       if (subscription == nullptr || subscription->fd != polled.fd) {
         continue;
       }
-      // A hangup still drains whatever the compositor wrote before closing; reading then reports EOF.
+      // A hangup still drains whatever the compositor wrote before closing; reading then reports
+      // EOF.
       if ((polled.revents & (POLLIN | POLLHUP)) != 0) {
         readSocket(*subscription);
       } else {
@@ -149,7 +164,8 @@ namespace compositors {
     }
   }
 
-  CompositorEventSubscriptions::Subscription* CompositorEventSubscriptions::find(std::uint64_t serial) const {
+  CompositorEventSubscriptions::Subscription*
+  CompositorEventSubscriptions::find(std::uint64_t serial) const {
     const auto it = std::ranges::find(m_subscriptions, serial, &Subscription::serial);
     return it != m_subscriptions.end() ? it->get() : nullptr;
   }
@@ -184,8 +200,8 @@ namespace compositors {
       return;
     }
 
-    // The handshake requests are a few dozen bytes on a fresh socket, so a short write means the compositor is not
-    // reading and the attempt fails like a refused connect.
+    // The handshake requests are a few dozen bytes on a fresh socket, so a short write means the
+    // compositor is not reading and the attempt fails like a refused connect.
     bool sent = true;
     if (m_kind == CompositorKind::Umbriel) {
       sent = sendAll(fd, umbrielSubscribeRequest(subscription.events));
@@ -216,7 +232,11 @@ namespace compositors {
   }
 
   void CompositorEventSubscriptions::desync(Subscription& subscription) const {
-    kLog.warn("event queue full for plugin host {} on {}; resubscribing", subscription.hostId, compositors::id(m_kind));
+    kLog.warn(
+        "event queue full for plugin host {} on {}; resubscribing",
+        subscription.hostId,
+        compositors::id(m_kind)
+    );
     closeSocket(subscription);
     subscription.resetPending = true;
     // A slow subscriber is not a compositor failure, so the backoff does not grow.
@@ -243,12 +263,16 @@ namespace compositors {
     while (true) {
       const ssize_t readBytes = ::read(subscription.fd, buffer.data(), buffer.size());
       if (readBytes > 0) {
-        subscription.readBuffer.insert(subscription.readBuffer.end(), buffer.begin(), buffer.begin() + readBytes);
+        subscription.readBuffer
+            .insert(subscription.readBuffer.end(), buffer.begin(), buffer.begin() + readBytes);
         if (!handleLines(subscription)) {
           return;
         }
         if (subscription.readBuffer.size() > kReadBufferMaxBytes) {
-          kLog.warn("compositor event stream line exceeded {} bytes; reconnecting", kReadBufferMaxBytes);
+          kLog.warn(
+              "compositor event stream line exceeded {} bytes; reconnecting",
+              kReadBufferMaxBytes
+          );
           disconnect(subscription);
           return;
         }
@@ -260,8 +284,8 @@ namespace compositors {
       if (readBytes < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
         return;
       }
-      // EOF or a read error. Complete lines were already delivered above, so an Umbriel `err` reply sent just
-      // before the compositor closed the connection is not lost.
+      // EOF or a read error. Complete lines were already delivered above, so an Umbriel `err` reply
+      // sent just before the compositor closed the connection is not lost.
       disconnect(subscription);
       return;
     }
@@ -283,7 +307,10 @@ namespace compositors {
         return false;
       }
     }
-    readBuffer.erase(readBuffer.begin(), readBuffer.begin() + static_cast<std::ptrdiff_t>(lineStart));
+    readBuffer.erase(
+        readBuffer.begin(),
+        readBuffer.begin() + static_cast<std::ptrdiff_t>(lineStart)
+    );
     return true;
   }
 
@@ -293,7 +320,8 @@ namespace compositors {
       const auto split = line.find(kHyprlandSeparator);
       if (split != std::string_view::npos
           && !deliverMessage(
-              subscription, line.substr(0, split),
+              subscription,
+              line.substr(0, split),
               makePayload(std::string(line.substr(split + kHyprlandSeparator.size())))
           )) {
         desync(subscription);
@@ -312,7 +340,8 @@ namespace compositors {
     }
 
     if (m_kind == CompositorKind::Niri) {
-      // The first line answers the EventStream request; every later line is a single-key {Name: payload} object.
+      // The first line answers the EventStream request; every later line is a single-key {Name:
+      // payload} object.
       if (subscription.awaitingReply) {
         subscription.awaitingReply = false;
         if (json.contains("Err")) {
@@ -335,11 +364,13 @@ namespace compositors {
       return true;
     }
 
-    // Umbriel: {"event": E, "data": D} per line, or one {"err": message} reply when the subscription is rejected.
+    // Umbriel: {"event": E, "data": D} per line, or one {"err": message} reply when the
+    // subscription is rejected.
     if (const auto err = json.find("err"); err != json.end()) {
       std::string message = err->is_string() ? err->get<std::string>() : err->dump();
       kLog.warn("umbriel rejected an event stream subscription: {}", message);
-      // The connection closes either way; a refused message still leaves the "reset" below to deliver.
+      // The connection closes either way; a refused message still leaves the "reset" below to
+      // deliver.
       (void)subscription.delivery(kErrorEvent, makePayload(std::move(message)));
       disconnect(subscription);
       return false;
@@ -350,14 +381,22 @@ namespace compositors {
     }
     const auto& name = event->get_ref<const std::string&>();
     const auto data = json.find("data");
-    if (!deliverMessage(subscription, name, makePayload(data != json.end() ? std::move(*data) : nlohmann::json()))) {
+    if (!deliverMessage(
+            subscription,
+            name,
+            makePayload(data != json.end() ? std::move(*data) : nlohmann::json())
+        )) {
       desync(subscription);
       return false;
     }
     return true;
   }
 
-  bool CompositorEventSubscriptions::deliverMessage(Subscription& subscription, std::string_view event, Payload data) {
+  bool CompositorEventSubscriptions::deliverMessage(
+      Subscription& subscription,
+      std::string_view event,
+      Payload data
+  ) {
     if (!subscription.delivery(event, std::move(data))) {
       return false;
     }

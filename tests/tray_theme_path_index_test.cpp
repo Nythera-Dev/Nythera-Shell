@@ -29,7 +29,11 @@ int main() {
   fs::create_directories(root / "sealed/share/icons");
   fs::create_directory_symlink(root / "share/icons", root / "twin-icons");
   setenv("XDG_DATA_HOME", (root / "share").c_str(), 1);
-  setenv("XDG_DATA_DIRS", ((root / "share").string() + ":" + (root / "sealed/share").string()).c_str(), 1);
+  setenv(
+      "XDG_DATA_DIRS",
+      ((root / "share").string() + ":" + (root / "sealed/share").string()).c_str(),
+      1
+  );
 
   TEST_CHECK(tray::isSystemIconRoot(root / "share/icons"));
   TEST_CHECK(tray::isSystemIconRoot(root / "share/pixmaps"));
@@ -70,7 +74,9 @@ int main() {
   const tray::ThemePathIndex index = tray::buildThemePathIndex(appTheme);
   TEST_CHECK(index.contains("shallow-icon"));
   TEST_CHECK(index.contains("deep-icon"));
-  TEST_CHECK(index.at("deep-icon") == (appTheme / "hicolor/48x48/apps/symbolic/deep-icon.png").string());
+  TEST_CHECK(
+      index.at("deep-icon") == (appTheme / "hicolor/48x48/apps/symbolic/deep-icon.png").string()
+  );
   TEST_CHECK(!index.contains("buried-icon"));
   TEST_CHECK(!index.contains("cursor-icon"));
   TEST_CHECK(!index.contains("not-an-icon"));
@@ -111,7 +117,8 @@ int main() {
   // added after the scan stays invisible, so no second walk happened.
   std::ofstream(appTheme / "48x48/apps/late-icon.png") << "x";
   TEST_CHECK(
-      store.resolve(appTheme.string(), "deep-icon") == (appTheme / "hicolor/48x48/apps/symbolic/deep-icon.png").string()
+      store.resolve(appTheme.string(), "deep-icon")
+      == (appTheme / "hicolor/48x48/apps/symbolic/deep-icon.png").string()
   );
   for (int i = 0; i < 20; ++i) {
     TEST_CHECK(store.resolve(appTheme.string(), "late-icon").empty());

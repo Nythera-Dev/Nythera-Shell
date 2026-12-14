@@ -31,7 +31,10 @@ class INetworkService;
 class NetworkTab : public Tab {
 public:
   NetworkTab(
-      INetworkService* network, NetworkSecretAgent* secrets, ExternalIpService* externalIp, ModemManagerService* modem
+      INetworkService* network,
+      NetworkSecretAgent* secrets,
+      ExternalIpService* externalIp,
+      ModemManagerService* modem
   );
   ~NetworkTab() override;
 
@@ -72,13 +75,17 @@ private:
   void cancelPasswordPrompt();
   void clearPasswordPrompt();
   // Reads the enterprise form back out. Password comes from the shared field.
-  network_enterprise::EnterpriseCredentials collectEnterpriseCredentials(const std::string& password) const;
+  network_enterprise::EnterpriseCredentials
+  collectEnterpriseCredentials(const std::string& password) const;
   // Shows a message inside the credential card; empty hides the row. The prompt
   // stays open so the user can correct what is wrong.
   void setCredentialError(const std::string& message);
   // Reason this access point cannot be joined with a password, empty when it can.
   std::string enterpriseBlockReason(const AccessPointInfo& ap) const;
-  std::string structureKey(const std::vector<AccessPointInfo>& aps, const std::vector<VpnConnectionInfo>& vpns) const;
+  std::string structureKey(
+      const std::vector<AccessPointInfo>& aps,
+      const std::vector<VpnConnectionInfo>& vpns
+  ) const;
 
   INetworkService* m_network = nullptr;
   NetworkSecretAgent* m_secrets = nullptr;

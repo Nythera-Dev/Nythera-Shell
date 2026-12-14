@@ -94,7 +94,8 @@ int DmenuIpcService::pollTimeoutMs() const {
     if (!session->receiving) {
       continue;
     }
-    const auto remaining = std::chrono::ceil<std::chrono::milliseconds>(session->receiveDeadline - now).count();
+    const auto remaining =
+        std::chrono::ceil<std::chrono::milliseconds>(session->receiveDeadline - now).count();
     const int remainingMs = static_cast<int>(std::max<std::int64_t>(0, remaining));
     timeout = timeout < 0 ? remainingMs : std::min(timeout, remainingMs);
   }
@@ -116,7 +117,9 @@ void DmenuIpcService::doAddPollFds(std::vector<pollfd>& fds) {
 
 void DmenuIpcService::dispatch(const std::vector<pollfd>& fds, std::size_t startIdx) {
   std::size_t idx = startIdx;
-  if (m_listenFd >= 0 && idx < fds.size() && (fds[idx].revents & (POLLIN | POLLERR | POLLHUP)) != 0) {
+  if (m_listenFd >= 0
+      && idx < fds.size()
+      && (fds[idx].revents & (POLLIN | POLLERR | POLLHUP)) != 0) {
     acceptConnections();
     ++idx;
   } else if (m_listenFd >= 0) {
@@ -141,18 +144,20 @@ void DmenuIpcService::dispatch(const std::vector<pollfd>& fds, std::size_t start
   }
 
   for (const int connFd : readyReadFds) {
-    const auto it = std::ranges::find_if(m_sessions, [connFd](const std::unique_ptr<Session>& session) {
-      return session->connFd == connFd && session->receiving;
-    });
+    const auto it =
+        std::ranges::find_if(m_sessions, [connFd](const std::unique_ptr<Session>& session) {
+          return session->connFd == connFd && session->receiving;
+        });
     if (it != m_sessions.end()) {
       drainSession(**it);
     }
   }
 
   for (const int connFd : readyWriteFds) {
-    const auto it = std::ranges::find_if(m_sessions, [connFd](const std::unique_ptr<Session>& session) {
-      return session->connFd == connFd && session->sending;
-    });
+    const auto it =
+        std::ranges::find_if(m_sessions, [connFd](const std::unique_ptr<Session>& session) {
+          return session->connFd == connFd && session->sending;
+        });
     if (it != m_sessions.end()) {
       flushSessionResponse(**it);
     }
@@ -208,7 +213,11 @@ void DmenuIpcService::closeExpiredSessions() {
     if (!session->receiving || now < session->receiveDeadline) {
       return false;
     }
-    kLog.warn("closing session {}: no end of input within {}s", session->token, kReceiveTimeout.count());
+    kLog.warn(
+        "closing session {}: no end of input within {}s",
+        session->token,
+        kReceiveTimeout.count()
+    );
     ::close(session->connFd);
     return true;
   });
@@ -217,7 +226,9 @@ void DmenuIpcService::closeExpiredSessions() {
 void DmenuIpcService::flushSessionResponse(Session& session) {
   while (session.responseSent < session.response.size()) {
     const auto n = ::send(
-        session.connFd, session.response.data() + session.responseSent, session.response.size() - session.responseSent,
+        session.connFd,
+        session.response.data() + session.responseSent,
+        session.response.size() - session.responseSent,
         MSG_NOSIGNAL
     );
     if (n > 0) {
@@ -283,8 +294,11 @@ void DmenuIpcService::finalizeSession(Session& session) {
   const int connFd = session.connFd;
 
   auto provider = std::make_unique<DmenuStdinProvider>(
-      std::move(lines), providerId,
-      [this, connFd](std::optional<std::string> selection) { completeSession(connFd, std::move(selection)); }
+      std::move(lines),
+      providerId,
+      [this, connFd](std::optional<std::string> selection) {
+        completeSession(connFd, std::move(selection));
+      }
   );
   m_launcherPanel->addProvider(std::move(provider));
   m_launcherPanel->setScopedProvider(providerId, prompt);
@@ -292,8 +306,9 @@ void DmenuIpcService::finalizeSession(Session& session) {
 }
 
 void DmenuIpcService::completeSession(int connFd, std::optional<std::string> selection) {
-  const auto it =
-      std::ranges::find_if(m_sessions, [connFd](const std::unique_ptr<Session>& s) { return s->connFd == connFd; });
+  const auto it = std::ranges::find_if(m_sessions, [connFd](const std::unique_ptr<Session>& s) {
+    return s->connFd == connFd;
+  });
   if (it == m_sessions.end()) {
     return;
   }
@@ -319,8 +334,9 @@ void DmenuIpcService::completeSession(int connFd, std::optional<std::string> sel
 }
 
 void DmenuIpcService::discardSession(int connFd) {
-  const auto it =
-      std::ranges::find_if(m_sessions, [connFd](const std::unique_ptr<Session>& s) { return s->connFd == connFd; });
+  const auto it = std::ranges::find_if(m_sessions, [connFd](const std::unique_ptr<Session>& s) {
+    return s->connFd == connFd;
+  });
   if (it == m_sessions.end()) {
     return;
   }

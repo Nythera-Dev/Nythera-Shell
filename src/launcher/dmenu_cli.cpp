@@ -37,7 +37,9 @@ namespace nythera::launcher {
 
   int runDmenuCli(int argc, char** argv) {
     auto parsed = cli::parseOrReport(
-        cli::kDmenuCmd, "nythera dmenu", std::span<char* const>{argv + 2, static_cast<std::size_t>(argc - 2)}
+        cli::kDmenuCmd,
+        "nythera dmenu",
+        std::span<char* const>{argv + 2, static_cast<std::size_t>(argc - 2)}
     );
     if (!parsed) {
       return 1;

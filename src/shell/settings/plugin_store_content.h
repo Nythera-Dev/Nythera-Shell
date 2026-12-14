@@ -61,8 +61,11 @@ namespace settings {
   class PluginStoreContent {
   public:
     PluginStoreContent(
-        std::vector<StoreCatalogEntry> catalog, ConfigService* config, PluginStoreCallbacks callbacks,
-        scripting::PluginFileCache* fileCache, ScrollViewState* scrollState,
+        std::vector<StoreCatalogEntry> catalog,
+        ConfigService* config,
+        PluginStoreCallbacks callbacks,
+        scripting::PluginFileCache* fileCache,
+        ScrollViewState* scrollState,
         scripting::PluginRecommendations* recommendations
     );
     ~PluginStoreContent();
@@ -76,7 +79,8 @@ namespace settings {
     std::optional<std::uint64_t> recommendationCount(const StoreCatalogEntry& entry) const;
     bool isRecommended(const StoreCatalogEntry& entry) const;
 
-    void onFileReady(const std::string& pluginId, const std::string& filename, const std::string& path);
+    void
+    onFileReady(const std::string& pluginId, const std::string& filename, const std::string& path);
 
     void setOnRebuildNeeded(std::function<void()> cb);
     // Relayout without a rebuild, for README images that finished loading.
@@ -91,7 +95,13 @@ namespace settings {
     // Arrow/page/validate navigation for the catalog grid and detail install action.
     // Returns true when the event was consumed. Pass the sheet's focused InputArea so
     // chrome controls (search, category chips) keep their own Enter/arrow handling.
-    bool handleKeyEvent(std::uint32_t sym, std::uint32_t modifiers, bool pressed, bool preedit, InputArea* focused);
+    bool handleKeyEvent(
+        std::uint32_t sym,
+        std::uint32_t modifiers,
+        bool pressed,
+        bool preedit,
+        InputArea* focused
+    );
 
   private:
     void buildGridView(Flex& body, Renderer& renderer);

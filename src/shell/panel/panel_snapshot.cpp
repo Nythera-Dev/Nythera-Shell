@@ -50,13 +50,22 @@ void PanelSnapshot::setStrength(float strength) {
   }
   const int divisor = strength > 0 ? 3 : 1;
   const auto blurred = m_blur.get(
-      m_render.backend(), m_source, static_cast<std::uint32_t>(std::max(1, m_source.width / divisor)),
-      static_cast<std::uint32_t>(std::max(1, m_source.height / divisor)), strength, 2
+      m_render.backend(),
+      m_source,
+      static_cast<std::uint32_t>(std::max(1, m_source.width / divisor)),
+      static_cast<std::uint32_t>(std::max(1, m_source.height / divisor)),
+      strength,
+      2
   );
   m_backdrop.texture = blurred.id;
 }
 
-void PanelSnapshot::capture(wl_output* output, LogicalRect region, float strength, std::function<void()> ready) {
+void PanelSnapshot::capture(
+    wl_output* output,
+    LogicalRect region,
+    float strength,
+    std::function<void()> ready
+) {
   clear();
   m_ready = std::move(ready);
   m_strength = strength;
@@ -72,18 +81,29 @@ void PanelSnapshot::capture(wl_output* output, LogicalRect region, float strengt
     finish();
   });
   m_capture.capture(
-      output, region, false, [this, output, region, started](std::optional<ScreencopyImage> image, std::string error) {
+      output,
+      region,
+      false,
+      [this, output, region, started](std::optional<ScreencopyImage> image, std::string error) {
         if (image && m_render.backend().makeCurrentNoSurface()) {
           (void)screencopy::orientCaptureNative(*image, m_capture.wayland(), output);
-          m_source = m_render.textureManager().loadFromRgba(image->rgba.data(), image->width, image->height);
+          m_source = m_render.textureManager()
+                         .loadFromRgba(image->rgba.data(), image->width, image->height);
           m_backdrop.source = {
-              static_cast<float>(region.x), static_cast<float>(region.y), static_cast<float>(region.width),
+              static_cast<float>(region.x),
+              static_cast<float>(region.y),
+              static_cast<float>(region.width),
               static_cast<float>(region.height)
           };
           setStrength(m_strength);
           kLog.info(
-              "{}x{} captured and blurred once in {} ms", image->width, image->height,
-              std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count()
+              "{}x{} captured and blurred once in {} ms",
+              image->width,
+              image->height,
+              std::chrono::duration_cast<std::chrono::milliseconds>(
+                  std::chrono::steady_clock::now() - started
+              )
+                  .count()
           );
         } else {
           kLog.warn("capture failed: {}; retaining normal panel backdrop", error);
@@ -93,7 +113,12 @@ void PanelSnapshot::capture(wl_output* output, LogicalRect region, float strengt
   );
 }
 
-LogicalRect panelSnapshotRegion(LogicalRect body, int outputWidth, int outputHeight, const ScreenFrameContour& frame) {
+LogicalRect panelSnapshotRegion(
+    LogicalRect body,
+    int outputWidth,
+    int outputHeight,
+    const ScreenFrameContour& frame
+) {
   const float inset = frame.rail >= 0 ? frame.rail + frame.radius : 0;
   float left = inset, top = inset, right = static_cast<float>(outputWidth) - inset,
         bottom = static_cast<float>(outputHeight) - inset;
@@ -114,7 +139,9 @@ LogicalRect panelSnapshotRegion(LogicalRect body, int outputWidth, int outputHei
   const int x = std::max(body.x, static_cast<int>(std::ceil(left)));
   const int y = std::max(body.y, static_cast<int>(std::ceil(top)));
   return {
-      x, y, std::max(0, std::min(body.x + body.width, static_cast<int>(std::floor(right))) - x),
+      x,
+      y,
+      std::max(0, std::min(body.x + body.width, static_cast<int>(std::floor(right))) - x),
       std::max(0, std::min(body.y + body.height, static_cast<int>(std::floor(bottom))) - y)
   };
 }

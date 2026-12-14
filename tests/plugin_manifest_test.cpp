@@ -27,7 +27,8 @@ namespace {
   }
 
   std::filesystem::path makeTempDir() {
-    std::string pattern = (std::filesystem::temp_directory_path() / "nythera-plugin-manifest-XXXXXX").string();
+    std::string pattern =
+        (std::filesystem::temp_directory_path() / "nythera-plugin-manifest-XXXXXX").string();
     std::vector<char> buffer(pattern.begin(), pattern.end());
     buffer.push_back('\0');
     char* result = ::mkdtemp(buffer.data());
@@ -66,7 +67,10 @@ int main() {
     TEST_CHECK(!scripting::supportsPluginApiVersion(scripting::kCurrentPluginApiVersion + 1));
   }
   const auto defaultManifestPath = root / "defaults/plugin.toml";
-  TEST_CHECK(writeManifest(defaultManifestPath, "id = \"me/defaults\"\nname = \"Defaults\"\nplugin_api = 3\n"));
+  TEST_CHECK(writeManifest(
+      defaultManifestPath,
+      "id = \"me/defaults\"\nname = \"Defaults\"\nplugin_api = 3\n"
+  ));
 
   std::string error;
   const auto defaults = scripting::parsePluginManifest(defaultManifestPath, &error);
@@ -86,9 +90,10 @@ int main() {
   TEST_CHECK(!scripting::isValidPluginVersion("1.2.three"));
 
   const auto missingVersionPath = root / "missing-version/plugin.toml";
-  TEST_CHECK(
-      writeText(missingVersionPath, "id = \"me/missing-version\"\nname = \"Missing Version\"\nplugin_api = 3\n")
-  );
+  TEST_CHECK(writeText(
+      missingVersionPath,
+      "id = \"me/missing-version\"\nname = \"Missing Version\"\nplugin_api = 3\n"
+  ));
   error.clear();
   const auto missingVersion = scripting::parsePluginManifest(missingVersionPath, &error);
   TEST_CHECK(!missingVersion.has_value());
@@ -152,7 +157,8 @@ int main() {
       "label_key = \"settings.label.label\"\n"
   ));
   error.clear();
-  const auto translatedSettingsManifest = scripting::parsePluginManifest(translatedSettingsManifestPath, &error);
+  const auto translatedSettingsManifest =
+      scripting::parsePluginManifest(translatedSettingsManifestPath, &error);
   TEST_CHECK(translatedSettingsManifest.has_value());
   {
     TEST_CHECK(translatedSettingsManifest->settings.size() == 1);
@@ -190,7 +196,8 @@ int main() {
       "default = \"~/Documents/Notes\"\n"
   ));
   error.clear();
-  const auto pathSettingsManifest = scripting::parsePluginManifest(pathSettingsManifestPath, &error);
+  const auto pathSettingsManifest =
+      scripting::parsePluginManifest(pathSettingsManifestPath, &error);
   TEST_CHECK(pathSettingsManifest.has_value());
   {
     TEST_CHECK(pathSettingsManifest->settings.size() == 1);
@@ -199,7 +206,10 @@ int main() {
     TEST_CHECK(fileSetting.extensions.size() == 2);
     TEST_CHECK(pathSettingsManifest->entries.size() == 1);
     TEST_CHECK(pathSettingsManifest->entries.front().settings.size() == 1);
-    TEST_CHECK(pathSettingsManifest->entries.front().settings.front().type == scripting::ManifestFieldType::Folder);
+    TEST_CHECK(
+        pathSettingsManifest->entries.front().settings.front().type
+        == scripting::ManifestFieldType::Folder
+    );
   }
 
   const auto literalLabelPath = root / "literal-label/plugin.toml";
@@ -215,7 +225,9 @@ int main() {
   error.clear();
   const auto literalLabel = scripting::parsePluginManifest(literalLabelPath, &error);
   TEST_CHECK(!literalLabel.has_value());
-  TEST_CHECK(error == "setting 'mode' uses 'label'; use 'label_key' that points to translation key instead");
+  TEST_CHECK(
+      error == "setting 'mode' uses 'label'; use 'label_key' that points to translation key instead"
+  );
 
   const auto literalDescriptionPath = root / "literal-description/plugin.toml";
   TEST_CHECK(writeManifest(
@@ -232,7 +244,9 @@ int main() {
   const auto literalDescription = scripting::parsePluginManifest(literalDescriptionPath, &error);
   TEST_CHECK(!literalDescription.has_value());
   TEST_CHECK(
-      error == "setting 'mode' uses 'description'; use 'description_key' that points to translation key instead"
+      error
+      == "setting 'mode' uses 'description'; use 'description_key' that points to translation key "
+         "instead"
   );
 
   const auto missingLabelKeyPath = root / "missing-label-key/plugin.toml";
@@ -266,7 +280,9 @@ int main() {
   const auto literalOptionLabel = scripting::parsePluginManifest(literalOptionLabelPath, &error);
   TEST_CHECK(!literalOptionLabel.has_value());
   TEST_CHECK(
-      error == "setting 'mode' option 'auto' uses 'label'; use 'label_key' that points to translation key instead"
+      error
+      == "setting 'mode' option 'auto' uses 'label'; use 'label_key' that points to translation "
+         "key instead"
   );
 
   const auto missingOptionLabelKeyPath = root / "missing-option-label-key/plugin.toml";
@@ -283,7 +299,8 @@ int main() {
       "options = [\"auto\", \"manual\"]\n"
   ));
   error.clear();
-  const auto missingOptionLabelKey = scripting::parsePluginManifest(missingOptionLabelKeyPath, &error);
+  const auto missingOptionLabelKey =
+      scripting::parsePluginManifest(missingOptionLabelKeyPath, &error);
   TEST_CHECK(!missingOptionLabelKey.has_value());
   TEST_CHECK(error == "setting 'mode' option must be a table with value and label_key");
 
@@ -337,12 +354,15 @@ int main() {
       "default = \"en\"\n"
   ));
   error.clear();
-  const auto launcherSettingManifest = scripting::parsePluginManifest(launcherSettingManifestPath, &error);
+  const auto launcherSettingManifest =
+      scripting::parsePluginManifest(launcherSettingManifestPath, &error);
   TEST_CHECK(!launcherSettingManifest.has_value());
   TEST_CHECK(
       error
-      == "entry 'translate' of kind 'launcher_provider' declares [[launcher_provider.setting]], but entry-level "
-         "settings are only supported for widget, desktop_widget, and panel entries; move it to a plugin-level "
+      == "entry 'translate' of kind 'launcher_provider' declares [[launcher_provider.setting]], "
+         "but entry-level "
+         "settings are only supported for widget, desktop_widget, and panel entries; move it to a "
+         "plugin-level "
          "[[setting]]"
   );
 
@@ -475,7 +495,8 @@ int main() {
     TEST_CHECK(std::abs(setting.step - 0.05) <= std::numeric_limits<double>::epsilon());
   }
 
-  const auto checkInvalidNumericSetting = [&](std::string_view fixtureName, std::string_view settingBody,
+  const auto checkInvalidNumericSetting = [&](std::string_view fixtureName,
+                                              std::string_view settingBody,
                                               std::string_view expectedError) {
     const auto manifestPath = root / std::filesystem::path(fixtureName) / "plugin.toml";
     const std::string manifest = "id = \"me/"
@@ -495,22 +516,28 @@ int main() {
   };
 
   checkInvalidNumericSetting(
-      "double-string-default", "type = \"double\"\ndefault = \"fast\"\n",
+      "double-string-default",
+      "type = \"double\"\ndefault = \"fast\"\n",
       "setting 'value' double default must be a finite number"
   );
   checkInvalidNumericSetting(
-      "double-zero-step", "type = \"double\"\ndefault = 0.5\nstep = 0.0\n",
+      "double-zero-step",
+      "type = \"double\"\ndefault = 0.5\nstep = 0.0\n",
       "setting 'value' step must be greater than zero"
   );
   checkInvalidNumericSetting(
-      "double-inverted-range", "type = \"double\"\ndefault = 0.5\nmin = 1.0\nmax = 0.0\n",
+      "double-inverted-range",
+      "type = \"double\"\ndefault = 0.5\nmin = 1.0\nmax = 0.0\n",
       "setting 'value' min must be less than or equal to max"
   );
   checkInvalidNumericSetting(
-      "int-float-min", "type = \"int\"\ndefault = 2\nmin = 0.5\n", "setting 'value' min must be an integer"
+      "int-float-min",
+      "type = \"int\"\ndefault = 2\nmin = 0.5\n",
+      "setting 'value' min must be an integer"
   );
   checkInvalidNumericSetting(
-      "string-numeric-bound", "type = \"string\"\ndefault = \"value\"\nmin = 0\n",
+      "string-numeric-bound",
+      "type = \"string\"\ndefault = \"value\"\nmin = 0\n",
       "setting 'value' min is only valid for int or double"
   );
 
@@ -554,7 +581,9 @@ int main() {
   error.clear();
   const auto badFill = scripting::parsePluginManifest(badFillManifestPath, &error);
   TEST_CHECK(!badFill.has_value());
-  TEST_CHECK(error == R"(panel entry 'panel': height must be a positive number, "fill", or "content")");
+  TEST_CHECK(
+      error == R"(panel entry 'panel': height must be a positive number, "fill", or "content")"
+  );
 
   // height = "content" fits the panel to its tree, capped by the required max_height.
   const auto contentPanelManifestPath = root / "content-panel/plugin.toml";
@@ -586,14 +615,19 @@ int main() {
        R"(panel entry 'panel': height = "content" requires plugin_api >= 42)"},
       {"plugin_api = 42\n[[panel]]\nid = \"panel\"\nentry = \"panel.luau\"\nheight = \"content\"\n",
        R"(panel entry 'panel': height = "content" requires max_height)"},
-      {"plugin_api = 42\n[[panel]]\nid = \"panel\"\nentry = \"panel.luau\"\nheight = 300\nmax_height = 500\n",
+      {"plugin_api = 42\n[[panel]]\nid = \"panel\"\nentry = \"panel.luau\"\nheight = "
+       "300\nmax_height = 500\n",
        R"(panel entry 'panel': max_height requires height = "content")"},
-      {"plugin_api = 42\n[[panel]]\nid = \"panel\"\nentry = \"panel.luau\"\nheight = \"content\"\nmax_height = 0\n",
+      {"plugin_api = 42\n[[panel]]\nid = \"panel\"\nentry = \"panel.luau\"\nheight = "
+       "\"content\"\nmax_height = 0\n",
        "panel entry 'panel': max_height must be a positive number"},
   };
   for (std::size_t i = 0; i < contentErrors.size(); ++i) {
     const auto path = root / ("content-error-" + std::to_string(i)) / "plugin.toml";
-    TEST_CHECK(writeManifest(path, "id = \"me/content-error\"\nname = \"Content Error\"\n" + contentErrors[i].first));
+    TEST_CHECK(writeManifest(
+        path,
+        "id = \"me/content-error\"\nname = \"Content Error\"\n" + contentErrors[i].first
+    ));
     error.clear();
     TEST_CHECK(!scripting::parsePluginManifest(path, &error).has_value());
     TEST_CHECK(error == contentErrors[i].second);
@@ -630,7 +664,9 @@ int main() {
   error.clear();
   const auto fillAttached = scripting::parsePluginManifest(fillAttachedManifestPath, &error);
   TEST_CHECK(!fillAttached.has_value());
-  TEST_CHECK(error == R"(panel entry 'panel': width/height "fill" requires placement = "floating")");
+  TEST_CHECK(
+      error == R"(panel entry 'panel': width/height "fill" requires placement = "floating")"
+  );
 
   const auto missingNameManifestPath = root / "missing-name/plugin.toml";
   TEST_CHECK(writeManifest(missingNameManifestPath, "id = \"me/missing-name\"\nplugin_api = 3\n"));
@@ -640,23 +676,29 @@ int main() {
   TEST_CHECK(error == "missing mandatory key 'name'");
 
   const auto missingPluginApiPath = root / "missing-plugin-api/plugin.toml";
-  TEST_CHECK(writeManifest(missingPluginApiPath, "id = \"me/missing-api\"\nname = \"Missing API\"\n"));
+  TEST_CHECK(
+      writeManifest(missingPluginApiPath, "id = \"me/missing-api\"\nname = \"Missing API\"\n")
+  );
   error.clear();
   const auto missingPluginApi = scripting::parsePluginManifest(missingPluginApiPath, &error);
   TEST_CHECK(!missingPluginApi.has_value());
   TEST_CHECK(error == "missing mandatory key 'plugin_api'");
 
   const auto invalidPluginApiPath = root / "invalid-plugin-api/plugin.toml";
-  TEST_CHECK(
-      writeManifest(invalidPluginApiPath, "id = \"me/invalid-api\"\nname = \"Invalid API\"\nplugin_api = \"3\"\n")
-  );
+  TEST_CHECK(writeManifest(
+      invalidPluginApiPath,
+      "id = \"me/invalid-api\"\nname = \"Invalid API\"\nplugin_api = \"3\"\n"
+  ));
   error.clear();
   const auto invalidPluginApi = scripting::parsePluginManifest(invalidPluginApiPath, &error);
   TEST_CHECK(!invalidPluginApi.has_value());
   TEST_CHECK(error == "invalid 'plugin_api' (expected a positive integer)");
 
   const auto zeroPluginApiPath = root / "zero-plugin-api/plugin.toml";
-  TEST_CHECK(writeManifest(zeroPluginApiPath, "id = \"me/zero-api\"\nname = \"Zero API\"\nplugin_api = 0\n"));
+  TEST_CHECK(writeManifest(
+      zeroPluginApiPath,
+      "id = \"me/zero-api\"\nname = \"Zero API\"\nplugin_api = 0\n"
+  ));
   error.clear();
   const auto zeroPluginApi = scripting::parsePluginManifest(zeroPluginApiPath, &error);
   TEST_CHECK(!zeroPluginApi.has_value());
@@ -725,7 +767,9 @@ int main() {
   error.clear();
   const auto badKeyboard = scripting::parsePluginManifest(badKeyboardPath, &error);
   TEST_CHECK(!badKeyboard.has_value());
-  TEST_CHECK(error == R"(panel entry 'panel': keyboard_focus must be "on_demand", "exclusive" or "none")");
+  TEST_CHECK(
+      error == R"(panel entry 'panel': keyboard_focus must be "on_demand", "exclusive" or "none")"
+  );
 
   const auto keyboardDismissPath = root / "keyboard-dismiss/plugin.toml";
   TEST_CHECK(writeManifest(
@@ -741,7 +785,10 @@ int main() {
   error.clear();
   const auto keyboardDismiss = scripting::parsePluginManifest(keyboardDismissPath, &error);
   TEST_CHECK(!keyboardDismiss.has_value());
-  TEST_CHECK(error == R"(panel entry 'panel': keyboard_focus = "none" requires dismiss_on_outside_click = false)");
+  TEST_CHECK(
+      error
+      == R"(panel entry 'panel': keyboard_focus = "none" requires dismiss_on_outside_click = false)"
+  );
 
   const auto keyboardPanelPath = root / "keyboard-panel/plugin.toml";
   TEST_CHECK(writeManifest(
@@ -807,7 +854,9 @@ int main() {
   error.clear();
   const auto persistentDismiss = scripting::parsePluginManifest(persistentDismissPath, &error);
   TEST_CHECK(!persistentDismiss.has_value());
-  TEST_CHECK(error == "panel entry 'panel': persistent = true requires dismiss_on_outside_click = false");
+  TEST_CHECK(
+      error == "panel entry 'panel': persistent = true requires dismiss_on_outside_click = false"
+  );
 
   const auto persistentExclusivePath = root / "persistent-exclusive/plugin.toml";
   TEST_CHECK(writeManifest(
@@ -825,7 +874,10 @@ int main() {
   error.clear();
   const auto persistentExclusive = scripting::parsePluginManifest(persistentExclusivePath, &error);
   TEST_CHECK(!persistentExclusive.has_value());
-  TEST_CHECK(error == R"(panel entry 'panel': persistent = true is incompatible with keyboard_focus = "exclusive")");
+  TEST_CHECK(
+      error
+      == R"(panel entry 'panel': persistent = true is incompatible with keyboard_focus = "exclusive")"
+  );
 
   const auto persistentAttachedPath = root / "persistent-attached/plugin.toml";
   TEST_CHECK(writeManifest(
@@ -871,12 +923,14 @@ int main() {
     TEST_CHECK(entry.panelWidthFill);
     // A persistent panel gets no placement / open_near_click settings: it is always
     // floating and never opened from a bar widget's anchor.
-    const bool hasPlacement = std::ranges::any_of(entry.settings, [](const scripting::ManifestField& field) {
-      return field.key == "panel_placement";
-    });
-    const bool hasPosition = std::ranges::any_of(entry.settings, [](const scripting::ManifestField& field) {
-      return field.key == "panel_position";
-    });
+    const bool hasPlacement =
+        std::ranges::any_of(entry.settings, [](const scripting::ManifestField& field) {
+          return field.key == "panel_placement";
+        });
+    const bool hasPosition =
+        std::ranges::any_of(entry.settings, [](const scripting::ManifestField& field) {
+          return field.key == "panel_position";
+        });
     TEST_CHECK(!hasPlacement);
     TEST_CHECK(hasPosition);
   }
@@ -909,7 +963,9 @@ int main() {
   ));
   error.clear();
   TEST_CHECK(!scripting::parsePluginManifest(badCapturePath, &error).has_value());
-  TEST_CHECK(error == "panel entry 'panel': capture_keys entry 'nonsensekey' is not a valid key chord");
+  TEST_CHECK(
+      error == "panel entry 'panel': capture_keys entry 'nonsensekey' is not a valid key chord"
+  );
 
   // A Super chord belongs to the compositor; parseKeyChordSpec throws rather than returning
   // nullopt for it, so this covers the other rejection path.
@@ -943,7 +999,10 @@ int main() {
   ));
   error.clear();
   TEST_CHECK(!scripting::parsePluginManifest(captureNoFocusPath, &error).has_value());
-  TEST_CHECK(error == R"(panel entry 'panel': capture_keys requires keyboard_focus "on_demand" or "exclusive")");
+  TEST_CHECK(
+      error
+      == R"(panel entry 'panel': capture_keys requires keyboard_focus "on_demand" or "exclusive")"
+  );
 
   const auto capturePath = root / "capture/plugin.toml";
   TEST_CHECK(writeManifest(
@@ -984,15 +1043,18 @@ int main() {
     const auto& entry = noCapture->entries.front();
     TEST_CHECK(entry.panelCaptureKeys.empty());
     TEST_CHECK(entry.panelLayerDefault == "follow");
-    const auto layerField = std::ranges::find(entry.settings, "panel_layer", &scripting::ManifestField::key);
+    const auto layerField =
+        std::ranges::find(entry.settings, "panel_layer", &scripting::ManifestField::key);
     TEST_CHECK(layerField != entry.settings.end());
     TEST_CHECK(layerField->stringDefault == "follow");
     const auto seededDefaults = scripting::seedEntrySettings(entry, {});
     const auto defaultShellConfig = scripting::resolvePluginPanelShellConfig(entry, seededDefaults);
     TEST_CHECK(defaultShellConfig.layer == "follow");
     TEST_CHECK(scripting::panelLayerFollowsFloating(defaultShellConfig.layer));
-    const auto unknownSettings = scripting::seedEntrySettings(entry, {{"panel_layer", std::string("bottom")}});
-    const auto unknownShellConfig = scripting::resolvePluginPanelShellConfig(entry, unknownSettings);
+    const auto unknownSettings =
+        scripting::seedEntrySettings(entry, {{"panel_layer", std::string("bottom")}});
+    const auto unknownShellConfig =
+        scripting::resolvePluginPanelShellConfig(entry, unknownSettings);
     TEST_CHECK(unknownShellConfig.layer == "follow");
   }
 
@@ -1043,10 +1105,12 @@ int main() {
   if (!overlayLayer->entries.empty()) {
     const auto& entry = overlayLayer->entries.front();
     TEST_CHECK(entry.panelLayerDefault == "overlay");
-    const auto layerField = std::ranges::find(entry.settings, "panel_layer", &scripting::ManifestField::key);
+    const auto layerField =
+        std::ranges::find(entry.settings, "panel_layer", &scripting::ManifestField::key);
     TEST_CHECK(layerField != entry.settings.end());
     TEST_CHECK(layerField->stringDefault == "overlay");
-    const auto settings = scripting::seedEntrySettings(entry, {{"panel_layer", std::string("top")}});
+    const auto settings =
+        scripting::seedEntrySettings(entry, {{"panel_layer", std::string("top")}});
     const auto shellConfig = scripting::resolvePluginPanelShellConfig(entry, settings);
     TEST_CHECK(shellConfig.layer == "top");
     TEST_CHECK(!scripting::panelLayerFollowsFloating(shellConfig.layer));
@@ -1117,7 +1181,8 @@ int main() {
   if (!actions->entries.empty()) {
     const auto& declared = actions->entries.front().widgetActions;
     TEST_CHECK(declared.size() == 2);
-    const auto middle = std::ranges::find(declared, "middle", &std::pair<std::string, std::string>::first);
+    const auto middle =
+        std::ranges::find(declared, "middle", &std::pair<std::string, std::string>::first);
     TEST_CHECK(middle != declared.end());
     TEST_CHECK(middle->second == "exec playerctl pause");
   }
@@ -1238,7 +1303,12 @@ int main() {
             | scripting::PluginLayerAnchor::Right)
     );
     TEST_CHECK(config.width == 0 && config.height == 32);
-    TEST_CHECK(config.marginTop == 4 && config.marginLeft == -2 && config.marginRight == 0 && config.marginBottom == 0);
+    TEST_CHECK(
+        config.marginTop == 4
+        && config.marginLeft == -2
+        && config.marginRight == 0
+        && config.marginBottom == 0
+    );
     TEST_CHECK(config.exclusiveZoneAuto);
     TEST_CHECK(config.keyboard == scripting::PluginLayerKeyboard::OnDemand);
     TEST_CHECK(config.output == "DP-1");
@@ -1260,13 +1330,17 @@ int main() {
   TEST_CHECK(error == "layer entry 'bar' requires plugin_api >= 36");
 
   const std::pair<std::string_view, std::string_view> badLayers[] = {
-      {"layer = \"desktop\"", R"(layer entry 'bar': layer must be "background", "bottom", "top", or "overlay")"},
+      {"layer = \"desktop\"",
+       R"(layer entry 'bar': layer must be "background", "bottom", "top", or "overlay")"},
       {R"(anchors = ["top", "top"])",
        R"(layer entry 'bar': anchors must list distinct values from "top", "bottom", "left", "right")"},
       {"width = -1", "layer entry 'bar': width must be an integer between 0 and 65536"},
-      {"margins = { middle = 3 }", "layer entry 'bar': margins must be a table with integer top, right, bottom, left"},
-      {"exclusive_zone = -2", R"(layer entry 'bar': exclusive_zone must be "auto" or an integer >= -1)"},
-      {"keyboard = \"grab\"", R"(layer entry 'bar': keyboard must be "none", "on_demand", or "exclusive")"},
+      {"margins = { middle = 3 }",
+       "layer entry 'bar': margins must be a table with integer top, right, bottom, left"},
+      {"exclusive_zone = -2",
+       R"(layer entry 'bar': exclusive_zone must be "auto" or an integer >= -1)"},
+      {"keyboard = \"grab\"",
+       R"(layer entry 'bar': keyboard must be "none", "on_demand", or "exclusive")"},
       {"output = \"\"", R"(layer entry 'bar': output must be "all", "focused", or an output name)"},
       {"visible = \"yes\"", "layer entry 'bar': visible must be a bool"},
   };
@@ -1383,7 +1457,8 @@ int main() {
   for (const std::string_view expected : {
            R"(widget entry 'w': actions.middle: "exec" needs a command line)",
            "widget entry 'w': actions.wiggle is not a gesture",
-           "entry 'w' setting 'size': description_key 'settings.missing' is missing from translations/en.json",
+           "entry 'w' setting 'size': description_key 'settings.missing' is missing from "
+           "translations/en.json",
        }) {
     TEST_CHECK(std::ranges::contains(lintProblems, expected));
   }

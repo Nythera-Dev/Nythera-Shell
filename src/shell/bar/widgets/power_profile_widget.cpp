@@ -9,7 +9,8 @@
 
 #include <memory>
 
-PowerProfileWidget::PowerProfileWidget(PowerProfilesService* powerProfiles) : m_powerProfiles(powerProfiles) {}
+PowerProfileWidget::PowerProfileWidget(PowerProfilesService* powerProfiles)
+    : m_powerProfiles(powerProfiles) {}
 
 void PowerProfileWidget::create() {
   auto area = ui::inputArea({});
@@ -27,7 +28,8 @@ void PowerProfileWidget::create() {
   setRoot(std::move(area));
 }
 
-void PowerProfileWidget::doLayout(Renderer& renderer, float /*containerWidth*/, float /*containerHeight*/) {
+void PowerProfileWidget::
+    doLayout(Renderer& renderer, float /*containerWidth*/, float /*containerHeight*/) {
   auto* rootNode = root();
   if (m_glyph == nullptr || rootNode == nullptr) {
     return;
@@ -51,8 +53,10 @@ void PowerProfileWidget::syncState(Renderer& renderer) {
     return;
   }
 
-  const std::string profile = m_powerProfiles != nullptr ? m_powerProfiles->activeProfile() : std::string{};
-  const bool available = m_powerProfiles != nullptr && (!profile.empty() || !m_powerProfiles->profiles().empty());
+  const std::string profile =
+      m_powerProfiles != nullptr ? m_powerProfiles->activeProfile() : std::string{};
+  const bool available =
+      m_powerProfiles != nullptr && (!profile.empty() || !m_powerProfiles->profiles().empty());
 
   if (profile == m_lastProfile && available == m_available) {
     return;

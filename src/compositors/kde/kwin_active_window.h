@@ -37,13 +37,18 @@ namespace compositors::kde {
 
     std::optional<ActiveToplevel> current() const;
     std::vector<std::string> runningAppIds() const;
-    std::vector<ToplevelInfo> windowsForApp(const std::string& idLower, const std::string& wmClassLower) const;
+    std::vector<ToplevelInfo>
+    windowsForApp(const std::string& idLower, const std::string& wmClassLower) const;
     std::vector<WorkspaceWindow> trackedWorkspaceWindows() const;
     std::optional<std::string> focusedOutputName() const;
     void activateWindow(
-        const std::string& title, const std::string& appId, const std::string& uuid = {}, bool warpPointer = false
+        const std::string& title,
+        const std::string& appId,
+        const std::string& uuid = {},
+        bool warpPointer = false
     );
-    void closeWindow(const std::string& title, const std::string& appId, const std::string& uuid = {});
+    void
+    closeWindow(const std::string& title, const std::string& appId, const std::string& uuid = {});
     std::optional<WindowMinimizeState> windowMinimizeState(std::string_view uuid) const;
     bool minimizeWindow(const std::string& uuid);
     bool isAvailable() const noexcept { return m_scriptInstalled; }
@@ -62,7 +67,11 @@ namespace compositors::kde {
     [[nodiscard]] bool installScript(const std::string& scriptPath);
     void uninstallScript();
     [[nodiscard]] bool runTransientScript(const std::string& source, std::string_view label);
-    void onNotifyActiveWindow(const std::string& caption, const std::string& resourceClass, const std::string& uuid);
+    void onNotifyActiveWindow(
+        const std::string& caption,
+        const std::string& resourceClass,
+        const std::string& uuid
+    );
     void onNotifyWindowList(const std::string& payload);
     void notifyChanged() const;
 

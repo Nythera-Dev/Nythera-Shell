@@ -24,7 +24,8 @@ namespace nythera::theme {
     // Raising `cancel` terminates the process group of every running hook. The owner sets it
     // to bound shutdown; without one, running hooks are always waited out.
     explicit HookRunner(
-        std::size_t maxConcurrent = kDefaultMaxConcurrent, std::shared_ptr<std::atomic<bool>> cancel = nullptr
+        std::size_t maxConcurrent = kDefaultMaxConcurrent,
+        std::shared_ptr<std::atomic<bool>> cancel = nullptr
     );
     ~HookRunner();
 
@@ -66,8 +67,11 @@ namespace nythera::theme {
     };
 
     static void pump(const std::shared_ptr<State>& state);
-    [[nodiscard]] static bool
-    launch(const std::shared_ptr<State>& state, const std::string& command, const FailureCallback& onFailure);
+    [[nodiscard]] static bool launch(
+        const std::shared_ptr<State>& state,
+        const std::string& command,
+        const FailureCallback& onFailure
+    );
 
     std::shared_ptr<State> m_state;
   };

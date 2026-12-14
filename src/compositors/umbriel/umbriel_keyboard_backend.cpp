@@ -64,13 +64,17 @@ std::optional<KeyboardLayoutState> UmbrielKeyboardBackend::layoutState() const {
 
 std::optional<std::string> UmbrielKeyboardBackend::currentLayoutName() const {
   const auto state = layoutState();
-  if (!state.has_value() || state->currentIndex < 0 || state->currentIndex >= static_cast<int>(state->names.size())) {
+  if (!state.has_value()
+      || state->currentIndex < 0
+      || state->currentIndex >= static_cast<int>(state->names.size())) {
     return std::nullopt;
   }
   return state->names[static_cast<std::size_t>(state->currentIndex)];
 }
 
-void UmbrielKeyboardBackend::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void UmbrielKeyboardBackend::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void UmbrielKeyboardBackend::handleEvent(std::string_view event, const nlohmann::json& /*data*/) {
   if (event != "keyboard_layout") {

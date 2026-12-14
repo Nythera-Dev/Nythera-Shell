@@ -6,8 +6,11 @@ namespace scripting {
 
   PluginScriptWatcher::~PluginScriptWatcher() { stop(); }
 
-  void
-  PluginScriptWatcher::start(FileWatcher* watcher, std::filesystem::path entryPath, FileWatcher::Callback callback) {
+  void PluginScriptWatcher::start(
+      FileWatcher* watcher,
+      std::filesystem::path entryPath,
+      FileWatcher::Callback callback
+  ) {
     stop();
     m_watcher = watcher;
     m_entryPath = std::move(entryPath);

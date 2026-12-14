@@ -101,16 +101,21 @@ void Application::recoverGraphicsAfterReset() {
     if (m_graphicsRecoveryAttempts >= kMaxGraphicsRecoveryAttempts) {
       kLog.error(
           "graphics context recovery failed after {} attempts; rendering stays disabled: {}",
-          m_graphicsRecoveryAttempts, e.what()
+          m_graphicsRecoveryAttempts,
+          e.what()
       );
       return;
     }
 
-    const auto delay =
-        std::min(kGraphicsRecoveryBaseDelay * (1 << (m_graphicsRecoveryAttempts - 1)), kGraphicsRecoveryMaxDelay);
+    const auto delay = std::min(
+        kGraphicsRecoveryBaseDelay * (1 << (m_graphicsRecoveryAttempts - 1)),
+        kGraphicsRecoveryMaxDelay
+    );
     kLog.warn(
-        "graphics context recovery failed (attempt {}); retrying in {}ms: {}", m_graphicsRecoveryAttempts,
-        delay.count(), e.what()
+        "graphics context recovery failed (attempt {}); retrying in {}ms: {}",
+        m_graphicsRecoveryAttempts,
+        delay.count(),
+        e.what()
     );
     m_graphicsRecoveryScheduled = true;
     m_graphicsRecoveryTimer.start(delay, [this] { recoverGraphicsAfterReset(); });
@@ -168,7 +173,10 @@ void Application::onUpowerStateChangedForHooks() {
   }
 }
 
-void Application::onNetworkStateChangedForEvents(const NetworkState& state, NetworkChangeOrigin origin) {
+void Application::onNetworkStateChangedForEvents(
+    const NetworkState& state,
+    NetworkChangeOrigin origin
+) {
   if (!m_prevWirelessEnabledForEvents.has_value()) {
     m_prevWirelessEnabledForEvents = state.wirelessEnabled;
     return;
@@ -187,7 +195,10 @@ void Application::onNetworkStateChangedForEvents(const NetworkState& state, Netw
   m_prevWirelessEnabledForEvents = state.wirelessEnabled;
 }
 
-void Application::onBluetoothStateChangedForEvents(const BluetoothState& state, BluetoothStateChangeOrigin origin) {
+void Application::onBluetoothStateChangedForEvents(
+    const BluetoothState& state,
+    BluetoothStateChangeOrigin origin
+) {
   if (!m_prevBluetoothPoweredForEvents.has_value()) {
     m_prevBluetoothPoweredForEvents = state.powered;
     return;
@@ -206,7 +217,10 @@ void Application::onBluetoothStateChangedForEvents(const BluetoothState& state, 
   m_prevBluetoothPoweredForEvents = state.powered;
 }
 
-void Application::onPowerProfileChangedForEvents(const PowerProfilesState& state, PowerProfilesChangeOrigin origin) {
+void Application::onPowerProfileChangedForEvents(
+    const PowerProfilesState& state,
+    PowerProfilesChangeOrigin origin
+) {
   if (state.activeProfile.empty()) {
     return;
   }

@@ -46,7 +46,8 @@ private:
   };
 
   static ChargeLimitMode classifyChargeLimit(const UPowerChargeLimitState& state) noexcept;
-  static ChargeLimitControlState chargeLimitControlState(const UPowerChargeLimitState& state) noexcept;
+  static ChargeLimitControlState
+  chargeLimitControlState(const UPowerChargeLimitState& state) noexcept;
   static bool shouldShowChargeLimit(const UPowerChargeLimitState& state) noexcept;
 
   void doLayout(Renderer& renderer, float contentWidth, float bodyHeight) override;

@@ -41,13 +41,20 @@ namespace capture {
 
     // One running-sum box blur pass over rows (stride 1) or columns (stride width).
     void boxBlurPass(
-        const std::vector<float>& src, std::vector<float>& dst, int lines, int length, std::size_t lineStride,
-        std::size_t step, int radius
+        const std::vector<float>& src,
+        std::vector<float>& dst,
+        int lines,
+        int length,
+        std::size_t lineStride,
+        std::size_t step,
+        int radius
     ) {
       const float scale = 1.0F / static_cast<float>((2 * radius) + 1);
       for (int line = 0; line < lines; ++line) {
         const std::size_t base = static_cast<std::size_t>(line) * lineStride;
-        auto at = [&](int i) { return i < 0 || i >= length ? 0.0F : src[base + (static_cast<std::size_t>(i) * step)]; };
+        auto at = [&](int i) {
+          return i < 0 || i >= length ? 0.0F : src[base + (static_cast<std::size_t>(i) * step)];
+        };
         float sum = 0.0F;
         for (int i = -radius; i <= radius; ++i) {
           sum += at(i);
@@ -74,8 +81,10 @@ namespace capture {
       const int upper = lower + 2;
       const auto passes = static_cast<float>(kPasses);
       const auto lowerF = static_cast<float>(lower);
-      const float idealCount =
-          ((12.0F * sigma * sigma) - (passes * lowerF * lowerF) - (4.0F * passes * lowerF) - (3.0F * passes))
+      const float idealCount = ((12.0F * sigma * sigma)
+                                - (passes * lowerF * lowerF)
+                                - (4.0F * passes * lowerF)
+                                - (3.0F * passes))
           / ((-4.0F * lowerF) - 4.0F);
       const int lowerCount = static_cast<int>(std::round(idealCount));
 
@@ -112,7 +121,8 @@ namespace capture {
 
   } // namespace
 
-  std::optional<ScreenshotBackdrop> resolveScreenshotBackdrop(const ScreenshotBackdropSettings& config) {
+  std::optional<ScreenshotBackdrop>
+  resolveScreenshotBackdrop(const ScreenshotBackdropSettings& config) {
     if (!config.enabled) {
       return std::nullopt;
     }
@@ -132,7 +142,8 @@ namespace capture {
     };
   }
 
-  ScreencopyImage applyScreenshotBackdrop(const ScreencopyImage& source, const ScreenshotBackdrop& backdrop) {
+  ScreencopyImage
+  applyScreenshotBackdrop(const ScreencopyImage& source, const ScreenshotBackdrop& backdrop) {
     if (source.width <= 0 || source.height <= 0 || source.rgba.empty()) {
       return source;
     }
@@ -146,11 +157,15 @@ namespace capture {
     const auto y0 = static_cast<float>(padding);
     const auto imageW = static_cast<float>(source.width);
     const auto imageH = static_cast<float>(source.height);
-    const float radius = std::clamp(static_cast<float>(backdrop.cornerRadius), 0.0F, std::min(imageW, imageH) * 0.5F);
+    const float radius = std::clamp(
+        static_cast<float>(backdrop.cornerRadius),
+        0.0F,
+        std::min(imageW, imageH) * 0.5F
+    );
 
     std::vector<float> shadowMask;
-    const float shadowAlpha =
-        std::clamp(backdrop.shadowOpacity, 0.0F, 1.0F) * std::clamp(backdrop.shadowColor.a, 0.0F, 1.0F);
+    const float shadowAlpha = std::clamp(backdrop.shadowOpacity, 0.0F, 1.0F)
+        * std::clamp(backdrop.shadowColor.a, 0.0F, 1.0F);
     if (backdrop.shadow && shadowAlpha > 0.0F) {
       shadowMask.assign(pixelCount, 0.0F);
       const float sx = x0 + static_cast<float>(backdrop.shadowOffsetX);
@@ -161,8 +176,10 @@ namespace capture {
       const int maxY = std::min(height, static_cast<int>(std::ceil(sy + imageH)));
       for (int y = minY; y < maxY; ++y) {
         for (int x = minX; x < maxX; ++x) {
-          shadowMask[(static_cast<std::size_t>(y) * static_cast<std::size_t>(width)) + static_cast<std::size_t>(x)] =
-              roundedRectCoverage(x, y, sx, sy, imageW, imageH, radius);
+          shadowMask
+              [(static_cast<std::size_t>(y) * static_cast<std::size_t>(width))
+               + static_cast<std::size_t>(x)] =
+                  roundedRectCoverage(x, y, sx, sy, imageW, imageH, radius);
         }
       }
       gaussianBlur(shadowMask, width, height, std::max(backdrop.shadowBlur, 0));
@@ -174,7 +191,8 @@ namespace capture {
     // CSS convention: 0° points up, 90° left to right, 135° top-left to bottom-right.
     const float dirX = std::sin(angle);
     const float dirY = -std::cos(angle);
-    const float extent = (std::abs(dirX) * static_cast<float>(width)) + (std::abs(dirY) * static_cast<float>(height));
+    const float extent = (std::abs(dirX) * static_cast<float>(width))
+        + (std::abs(dirY) * static_cast<float>(height));
     const float centreX = static_cast<float>(width) * 0.5F;
     const float centreY = static_cast<float>(height) * 0.5F;
 
@@ -189,23 +207,30 @@ namespace capture {
       for (int x = 0; x < width; ++x) {
         Rgba pixel{};
         if (backdrop.gradient) {
-          const float projected =
-              ((static_cast<float>(x) + 0.5F - centreX) * dirX) + ((static_cast<float>(y) + 0.5F - centreY) * dirY);
-          const float t = extent > 0.0F ? std::clamp((projected / extent) + 0.5F, 0.0F, 1.0F) : 0.0F;
+          const float projected = ((static_cast<float>(x) + 0.5F - centreX) * dirX)
+              + ((static_cast<float>(y) + 0.5F - centreY) * dirY);
+          const float t =
+              extent > 0.0F ? std::clamp((projected / extent) + 0.5F, 0.0F, 1.0F) : 0.0F;
           const float dither = ((kBayer4[y & 3][x & 3] + 0.5F) / 16.0F - 0.5F) / 255.0F;
           const Color& a = backdrop.gradientStart;
           const Color& b = backdrop.gradientEnd;
           pixel = over(
-              Rgba{}, a.r + ((b.r - a.r) * t) + dither, a.g + ((b.g - a.g) * t) + dither,
-              a.b + ((b.b - a.b) * t) + dither, std::clamp(a.a + ((b.a - a.a) * t), 0.0F, 1.0F)
+              Rgba{},
+              a.r + ((b.r - a.r) * t) + dither,
+              a.g + ((b.g - a.g) * t) + dither,
+              a.b + ((b.b - a.b) * t) + dither,
+              std::clamp(a.a + ((b.a - a.a) * t), 0.0F, 1.0F)
           );
         }
 
-        const std::size_t index =
-            (static_cast<std::size_t>(y) * static_cast<std::size_t>(width)) + static_cast<std::size_t>(x);
+        const std::size_t index = (static_cast<std::size_t>(y) * static_cast<std::size_t>(width))
+            + static_cast<std::size_t>(x);
         if (!shadowMask.empty() && shadowMask[index] > 0.0F) {
           pixel = over(
-              pixel, backdrop.shadowColor.r, backdrop.shadowColor.g, backdrop.shadowColor.b,
+              pixel,
+              backdrop.shadowColor.r,
+              backdrop.shadowColor.g,
+              backdrop.shadowColor.b,
               shadowMask[index] * shadowAlpha
           );
         }
@@ -215,20 +240,25 @@ namespace capture {
         if (sxPix >= 0 && syPix >= 0 && sxPix < source.width && syPix < source.height) {
           const float coverage = roundedRectCoverage(x, y, x0, y0, imageW, imageH, radius);
           if (coverage > 0.0F) {
-            const std::size_t src = ((static_cast<std::size_t>(syPix) * static_cast<std::size_t>(source.width))
-                                     + static_cast<std::size_t>(sxPix))
+            const std::size_t src =
+                ((static_cast<std::size_t>(syPix) * static_cast<std::size_t>(source.width))
+                 + static_cast<std::size_t>(sxPix))
                 * 4U;
             const float alpha = (static_cast<float>(source.rgba[src + 3]) / 255.0F) * coverage;
             if (alpha >= 1.0F) {
               std::copy_n(
-                  source.rgba.begin() + static_cast<std::ptrdiff_t>(src), 4,
+                  source.rgba.begin() + static_cast<std::ptrdiff_t>(src),
+                  4,
                   out.rgba.begin() + static_cast<std::ptrdiff_t>(index * 4U)
               );
               continue;
             }
             pixel = over(
-                pixel, static_cast<float>(source.rgba[src]) / 255.0F, static_cast<float>(source.rgba[src + 1]) / 255.0F,
-                static_cast<float>(source.rgba[src + 2]) / 255.0F, alpha
+                pixel,
+                static_cast<float>(source.rgba[src]) / 255.0F,
+                static_cast<float>(source.rgba[src + 1]) / 255.0F,
+                static_cast<float>(source.rgba[src + 2]) / 255.0F,
+                alpha
             );
           }
         }

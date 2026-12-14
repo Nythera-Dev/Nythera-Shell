@@ -29,9 +29,14 @@ namespace settings {
     SettingsDialogPresenter& operator=(const SettingsDialogPresenter&) = delete;
 
     void initialize(
-        SettingsModalHost& host, AnimationManager& animations, ThumbnailService& thumbnails,
-        ColorPickerDialogPresenter& colorFallback, GlyphPickerDialogPresenter& glyphFallback,
-        FileDialogPresenter& fileFallback, std::function<bool()> shouldUseModal, std::function<float()> uiScale,
+        SettingsModalHost& host,
+        AnimationManager& animations,
+        ThumbnailService& thumbnails,
+        ColorPickerDialogPresenter& colorFallback,
+        GlyphPickerDialogPresenter& glyphFallback,
+        FileDialogPresenter& fileFallback,
+        std::function<bool()> shouldUseModal,
+        std::function<float()> uiScale,
         std::function<void()> dismissSelectDropdown
     );
     void shutdown();

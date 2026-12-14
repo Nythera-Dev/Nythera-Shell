@@ -14,7 +14,9 @@ public:
   void update(float deltaSeconds);
   void reset();
 
-  [[nodiscard]] std::span<const WeatherEffectParticle> particles() const noexcept { return m_particles; }
+  [[nodiscard]] std::span<const WeatherEffectParticle> particles() const noexcept {
+    return m_particles;
+  }
 
 private:
   struct SimFlake {

@@ -128,7 +128,9 @@ std::unique_ptr<Flex> MonitorTab::createHeaderActions() {
                   m_brightness->requestDdcRescan();
                 }
               },
-          .configure = [scale](Button& button) { panel_button_style::configureHeaderIconButton(button, scale); },
+          .configure = [scale](
+                           Button& button
+                       ) { panel_button_style::configureHeaderIconButton(button, scale); },
       })
   );
   syncHeaderActions();
@@ -138,7 +140,9 @@ std::unique_ptr<Flex> MonitorTab::createHeaderActions() {
 // The rescan only re-runs ddcutil detect, so it is meaningless without DDC/CI.
 void MonitorTab::syncHeaderActions() {
   if (m_rescanButton != nullptr) {
-    m_rescanButton->setVisible(m_configService != nullptr && m_configService->config().brightness.enableDdcutil);
+    m_rescanButton->setVisible(
+        m_configService != nullptr && m_configService->config().brightness.enableDdcutil
+    );
   }
 }
 
@@ -179,8 +183,10 @@ void MonitorTab::doLayout(Renderer& renderer, float contentWidth, float bodyHeig
   m_rootLayout->layout(renderer);
 
   const float scale = contentScale();
-  const float cardWidth =
-      std::max(1.0F, m_cardsScroll != nullptr ? m_cardsScroll->contentViewportWidth() : contentWidth);
+  const float cardWidth = std::max(
+      1.0F,
+      m_cardsScroll != nullptr ? m_cardsScroll->contentViewportWidth() : contentWidth
+  );
   const float cardInnerWidth = std::max(1.0F, cardWidth - Style::spaceMd * scale * 2.0F);
   const float headerTextMaxWidth =
       std::max(1.0F, cardInnerWidth - Style::fontSizeTitle * scale - Style::spaceSm * scale);
@@ -230,7 +236,8 @@ void MonitorTab::doUpdate(Renderer& renderer) {
       if (card.valueLabel != nullptr) {
         card.valueLabel->setText(formatBrightnessValue(*display, display->brightness));
       }
-      if (!card.slider->dragging() && std::abs(display->brightness - card.lastBrightness) >= kBrightnessSyncEpsilon) {
+      if (!card.slider->dragging()
+          && std::abs(display->brightness - card.lastBrightness) >= kBrightnessSyncEpsilon) {
         m_syncingSlider = true;
         card.slider->setValue(display->brightness);
         m_syncingSlider = false;
@@ -249,11 +256,14 @@ void MonitorTab::doUpdate(Renderer& renderer) {
 
     const float minBrightness = m_configService->config().brightness.minimumBrightness;
     const float displayedBrightness = std::clamp(
-        isPending ? m_pendingBrightness : (holdState ? m_lastSentBrightness : display->brightness), minBrightness, 1.0F
+        isPending ? m_pendingBrightness : (holdState ? m_lastSentBrightness : display->brightness),
+        minBrightness,
+        1.0F
     );
 
     if (!isDragging
-        && (!card.lastControllable || std::abs(displayedBrightness - card.lastBrightness) >= kBrightnessSyncEpsilon)) {
+        && (!card.lastControllable
+            || std::abs(displayedBrightness - card.lastBrightness) >= kBrightnessSyncEpsilon)) {
       m_syncingSlider = true;
       card.slider->setValue(displayedBrightness);
       m_syncingSlider = false;
@@ -371,7 +381,8 @@ void MonitorTab::rebuildCards(Renderer& /*renderer*/) {
               if (m_syncingSlider) {
                 return;
               }
-              const auto* currentDisplay = m_brightness != nullptr ? m_brightness->findDisplay(displayId) : nullptr;
+              const auto* currentDisplay =
+                  m_brightness != nullptr ? m_brightness->findDisplay(displayId) : nullptr;
               if (currentDisplay == nullptr || !currentDisplay->controllable) {
                 return;
               }

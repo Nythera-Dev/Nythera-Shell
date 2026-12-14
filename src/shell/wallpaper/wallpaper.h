@@ -42,7 +42,10 @@ public:
   ~Wallpaper();
 
   bool initialize(
-      WaylandConnection& wayland, ConfigService* config, RenderContext* renderContext, SharedTextureCache* textureCache,
+      WaylandConnection& wayland,
+      ConfigService* config,
+      RenderContext* renderContext,
+      SharedTextureCache* textureCache,
       nythera::theme::ThemeService* themeService = nullptr
   );
   void onOutputChange();
@@ -73,7 +76,9 @@ public:
   [[nodiscard]] std::optional<WallpaperDrawParams> backingSource(wl_output* output) const;
   // Fired for the affected output only while a wallpaper transition advances,
   // and when it starts or ends. Does not signal unrelated wallpaper listeners.
-  [[nodiscard]] Signal<wl_output*>& backingTransitionChanged() noexcept { return m_backingTransitionChanged; }
+  [[nodiscard]] Signal<wl_output*>& backingTransitionChanged() noexcept {
+    return m_backingTransitionChanged;
+  }
   // Path of currentTexture(); when no instance shows an image while wallpaper is enabled,
   // falls back to the palette wallpaper path so consumers still show what drives colors.
   std::string currentPath() const;
@@ -109,27 +114,39 @@ private:
   bool isConnectorKnown(std::string_view connector) const;
   // Persist a resolved image path to a single connector, or to every connected
   // output plus the default when no connector is given.
-  void applyResolvedWallpaper(const std::optional<std::string>& connector, const std::string& resolvedPath);
+  void applyResolvedWallpaper(
+      const std::optional<std::string>& connector,
+      const std::string& resolvedPath
+  );
   void reload();
   void syncInstances();
   void applyStartupAutomation(std::int64_t secondStamp);
   void resetAutomationState();
   void runAutomation(std::int64_t secondStamp);
   bool automationAllowed() const noexcept;
-  SwitchOutcome switchWallpaperTo(PickWallpaper action, std::optional<std::string_view> connector = std::nullopt);
+  SwitchOutcome
+  switchWallpaperTo(PickWallpaper action, std::optional<std::string_view> connector = std::nullopt);
   ThemeMode directoryThemeMode() const noexcept;
   std::string pickRandomWallpaperPath(
-      const std::vector<std::string>& candidates, const std::string& currentPath, std::string_view scope,
+      const std::vector<std::string>& candidates,
+      const std::string& currentPath,
+      std::string_view scope,
       std::string_view source
   );
   std::string pickAutomationWallpaperPath(
-      const WallpaperAutomationConfig& automation, std::vector<std::string> candidates, const std::string& currentPath,
-      std::string_view scope, std::string_view source
+      const WallpaperAutomationConfig& automation,
+      std::vector<std::string> candidates,
+      const std::string& currentPath,
+      std::string_view scope,
+      std::string_view source
   );
   void createInstance(const WaylandOutput& output);
   void loadWallpaper(WallpaperInstance& instance, const std::string& path);
   void beginWallpaperChange(
-      WallpaperInstance& instance, const std::string& path, WallpaperSourceKind kind, SharedTextureCache::Lease image,
+      WallpaperInstance& instance,
+      const std::string& path,
+      WallpaperSourceKind kind,
+      SharedTextureCache::Lease image,
       const Color& color
   );
   void onImageChanged(WallpaperInstance& instance);
@@ -139,7 +156,11 @@ private:
   void refreshTextureCoverage(WallpaperInstance& instance);
   TransitionRedirect redirectActiveTransition(WallpaperInstance& instance, const std::string& path);
   void startTransition(WallpaperInstance& instance);
-  void startTransitionAnimation(WallpaperInstance& instance, float fromTime, WallpaperTransitionDirection direction);
+  void startTransitionAnimation(
+      WallpaperInstance& instance,
+      float fromTime,
+      WallpaperTransitionDirection direction
+  );
   void finishTransition(WallpaperInstance& instance);
   void promotePendingWallpaper(WallpaperInstance& instance);
   void discardPendingWallpaper(WallpaperInstance& instance);

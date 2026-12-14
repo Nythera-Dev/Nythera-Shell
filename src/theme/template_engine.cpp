@@ -54,7 +54,8 @@ namespace nythera::theme {
     using ScopeMap = std::unordered_map<std::string, ScopeValue>;
 
     struct ScopeValue {
-      using Storage = std::variant<std::monostate, bool, double, std::string, RichColor, ScopeArray, ScopeMap>;
+      using Storage =
+          std::variant<std::monostate, bool, double, std::string, RichColor, ScopeArray, ScopeMap>;
       Storage value;
 
       ScopeValue() = default;
@@ -150,20 +151,44 @@ namespace nythera::theme {
     constexpr std::string_view kUnknownPrefix = "{{";
 
     const std::unordered_set<std::string> kKnownFormats = {
-        "hex", "hex_stripped", "rgb",  "rgb_csv", "rgba", "hsl",        "hsla",
-        "red", "green",        "blue", "alpha",   "hue",  "saturation", "lightness",
+        "hex",
+        "hex_stripped",
+        "rgb",
+        "rgb_csv",
+        "rgba",
+        "hsl",
+        "hsla",
+        "red",
+        "green",
+        "blue",
+        "alpha",
+        "hue",
+        "saturation",
+        "lightness",
     };
 
     const std::unordered_map<std::string, int> kSupportedFilters = {
-        {"grayscale", 0},      {"invert", 0},   {"set_alpha", 1},  {"set_lightness", 1},  {"set_hue", 1},
-        {"set_saturation", 1}, {"set_red", 1},  {"set_green", 1},  {"set_blue", 1},       {"lighten", 1},
-        {"darken", 1},         {"saturate", 1}, {"desaturate", 1}, {"auto_lightness", 1}, {"rotate_hue", 1},
+        {"grayscale", 0},
+        {"invert", 0},
+        {"set_alpha", 1},
+        {"set_lightness", 1},
+        {"set_hue", 1},
+        {"set_saturation", 1},
+        {"set_red", 1},
+        {"set_green", 1},
+        {"set_blue", 1},
+        {"lighten", 1},
+        {"darken", 1},
+        {"saturate", 1},
+        {"desaturate", 1},
+        {"auto_lightness", 1},
+        {"rotate_hue", 1},
     };
 
     const std::unordered_set<std::string> kColorArgFilters = {"blend", "harmonize"};
 
-    constexpr std::array<int, 18> kPaletteTones = {0,  5,  10, 15, 20, 25, 30, 35, 40,
-                                                   50, 60, 70, 80, 90, 95, 98, 99, 100};
+    constexpr std::array<int, 18> kPaletteTones =
+        {0, 5, 10, 15, 20, 25, 30, 35, 40, 50, 60, 70, 80, 90, 95, 98, 99, 100};
     constexpr std::array<std::string_view, 2> kTemplateModes = {"dark", "light"};
 
     struct Lab {
@@ -186,7 +211,8 @@ namespace nythera::theme {
       std::string name;
       std::string inputPath;
       std::vector<std::string> outputPaths;
-      // Rendered like hooks, then run via sh -lc; non-comment stdout lines become extra output paths.
+      // Rendered like hooks, then run via sh -lc; non-comment stdout lines become extra output
+      // paths.
       std::string outputPathDynamic;
       std::string inputPathDynamic;
       std::string compareTo;
@@ -204,7 +230,8 @@ namespace nythera::theme {
       bool hookAsync = true;
     };
 
-    std::optional<std::filesystem::path> inferClientConfigRoot(const std::filesystem::path& outputPath) {
+    std::optional<std::filesystem::path>
+    inferClientConfigRoot(const std::filesystem::path& outputPath) {
       std::vector<std::filesystem::path> parts;
       parts.reserve(16);
       for (const auto& part : outputPath) {
@@ -491,7 +518,10 @@ namespace nythera::theme {
       if (space == std::string::npos) {
         return {filterStr, std::nullopt};
       }
-      return {StringUtils::trim(filterStr.substr(0, space)), StringUtils::trim(filterStr.substr(space + 1))};
+      return {
+          StringUtils::trim(filterStr.substr(0, space)),
+          StringUtils::trim(filterStr.substr(space + 1))
+      };
     }
 
     double parseNumber(const std::optional<std::string>& arg, double fallback = 0.0) {
@@ -580,7 +610,8 @@ namespace nythera::theme {
       return out;
     }
 
-    std::string findClosestColor(std::string_view compareTo, const std::vector<CompareColorEntry>& colors) {
+    std::string
+    findClosestColor(std::string_view compareTo, const std::vector<CompareColorEntry>& colors) {
       if (colors.empty()) {
         return {};
       }
@@ -600,12 +631,20 @@ namespace nythera::theme {
       return closestName;
     }
 
-    RichColor applyColorArgFilter(RichColor value, const std::string& name, const std::optional<std::string>& arg) {
+    RichColor applyColorArgFilter(
+        RichColor value,
+        const std::string& name,
+        const std::optional<std::string>& arg
+    ) {
       if (!arg) {
         return value;
       }
       std::smatch match;
-      if (!std::regex_search(*arg, match, std::regex(R"(["']?(#[0-9a-fA-F]{6})["']?\s*(?:,\s*(.+))?)"))) {
+      if (!std::regex_search(
+              *arg,
+              match,
+              std::regex(R"(["']?(#[0-9a-fA-F]{6})["']?\s*(?:,\s*(.+))?)")
+          )) {
         return value;
       }
       const Color target = Color::fromHex(match[1].str());
@@ -634,11 +673,16 @@ namespace nythera::theme {
       return value;
     }
 
-    RichColor applyColorFilter(RichColor color, const std::string& name, const std::optional<std::string>& arg) {
+    RichColor applyColorFilter(
+        RichColor color,
+        const std::string& name,
+        const std::optional<std::string>& arg
+    ) {
       auto [h, s, l] = color.color.toHsl();
       if (name == "grayscale") {
-        const int gray =
-            static_cast<int>(std::lround(0.299 * color.color.r + 0.587 * color.color.g + 0.114 * color.color.b));
+        const int gray = static_cast<int>(
+            std::lround(0.299 * color.color.r + 0.587 * color.color.g + 0.114 * color.color.b)
+        );
         color.color = Color(gray, gray, gray);
         return color;
       }
@@ -699,7 +743,8 @@ namespace nythera::theme {
         return {evaluateNodes(nodes, scope), m_errorCount};
       }
 
-      RenderFileResult renderFile(const std::filesystem::path& inputPath, const std::filesystem::path& outputPath) {
+      RenderFileResult
+      renderFile(const std::filesystem::path& inputPath, const std::filesystem::path& outputPath) {
         RenderFileResult result;
         std::ifstream in(inputPath);
         if (!in) {
@@ -715,8 +760,10 @@ namespace nythera::theme {
         if (rendered.errorCount > 0) {
           if (m_options.verbose) {
             kLog.warn(
-                "failed to render template {} -> {}: {} template error(s); output not written", inputPath.string(),
-                outputPath.string(), rendered.errorCount
+                "failed to render template {} -> {}: {} template error(s); output not written",
+                inputPath.string(),
+                outputPath.string(),
+                rendered.errorCount
             );
           }
           return result;
@@ -737,10 +784,16 @@ namespace nythera::theme {
         }
         // Atomic replacement creates a new inode; preserve the existing file's permissions.
         std::optional<std::filesystem::perms> mode;
-        if (const auto status = std::filesystem::status(outputPath, ec); !ec && std::filesystem::exists(status)) {
+        if (const auto status = std::filesystem::status(outputPath, ec);
+            !ec && std::filesystem::exists(status)) {
           mode = status.permissions();
         }
-        if (!writeTextFileAtomic(outputPath, rendered.text, mode, AtomicWriteFallback::ExistingFile)) {
+        if (!writeTextFileAtomic(
+                outputPath,
+                rendered.text,
+                mode,
+                AtomicWriteFallback::ExistingFile
+            )) {
           if (m_options.verbose) {
             kLog.warn("failed to write template output {}", outputPath.string());
           }
@@ -765,7 +818,8 @@ namespace nythera::theme {
         std::vector<Token> tokens;
         std::string input(text);
         size_t lastEnd = 0;
-        for (auto it = std::sregex_iterator(input.begin(), input.end(), kBlockRegex); it != std::sregex_iterator();
+        for (auto it = std::sregex_iterator(input.begin(), input.end(), kBlockRegex);
+             it != std::sregex_iterator();
              ++it) {
           auto start = static_cast<size_t>(it->position());
           size_t end = start + static_cast<size_t>(it->length());
@@ -773,7 +827,8 @@ namespace nythera::theme {
           lineStart = (lineStart == std::string::npos) ? 0 : (lineStart + 1);
           size_t adjustedStart = start;
           size_t adjustedEnd = end;
-          if (StringUtils::trim(std::string_view(input).substr(lineStart, start - lineStart)).empty()) {
+          if (StringUtils::trim(std::string_view(input).substr(lineStart, start - lineStart))
+                  .empty()) {
             size_t afterEnd = end;
             while (afterEnd < input.size() && (input[afterEnd] == ' ' || input[afterEnd] == '\t')) {
               ++afterEnd;
@@ -786,7 +841,9 @@ namespace nythera::theme {
           if (adjustedStart > lastEnd) {
             tokens.emplace_back(input.substr(lastEnd, adjustedStart - lastEnd));
           }
-          tokens.emplace_back(std::make_pair(std::string("block"), StringUtils::trim((*it)[1].str())));
+          tokens.emplace_back(
+              std::make_pair(std::string("block"), StringUtils::trim((*it)[1].str()))
+          );
           lastEnd = adjustedEnd;
         }
         if (lastEnd < input.size()) {
@@ -795,8 +852,11 @@ namespace nythera::theme {
         return tokens;
       }
 
-      std::vector<Node>
-      parseNodes(const std::vector<Token>& tokens, size_t& pos, const std::unordered_set<std::string>& stopKeywords) {
+      std::vector<Node> parseNodes(
+          const std::vector<Token>& tokens,
+          size_t& pos,
+          const std::unordered_set<std::string>& stopKeywords
+      ) {
         std::vector<Node> nodes;
         while (pos < tokens.size()) {
           if (const auto* text = std::get_if<std::string>(&tokens[pos])) {
@@ -914,8 +974,12 @@ namespace nythera::theme {
 
       ScopeArray getPaletteEntries(const std::string& paletteName) {
         static const std::unordered_map<std::string, std::string> paletteColorMap = {
-            {"primary", "primary"}, {"secondary", "secondary"}, {"tertiary", "tertiary"},
-            {"error", "error"},     {"neutral", "surface"},     {"neutral_variant", "surface_variant"},
+            {"primary", "primary"},
+            {"secondary", "secondary"},
+            {"tertiary", "tertiary"},
+            {"error", "error"},
+            {"neutral", "surface"},
+            {"neutral_variant", "surface_variant"},
         };
 
         const auto mapped = paletteColorMap.find(paletteName);
@@ -1013,7 +1077,8 @@ namespace nythera::theme {
         } else if (base == "config_file") {
           resolved = ScopeValue(m_options.configFile);
         } else if (
-            auto fromScope = resolveFromScope(base, scope); !std::holds_alternative<std::monostate>(fromScope.value)
+            auto fromScope = resolveFromScope(base, scope);
+            !std::holds_alternative<std::monostate>(fromScope.value)
         ) {
           resolved = std::move(fromScope);
         } else if (base.starts_with("colors.")) {
@@ -1061,9 +1126,14 @@ namespace nythera::theme {
         return resolved;
       }
 
-      std::string processColorExpression(const std::string& base, const std::vector<std::string>& filters) {
+      std::string
+      processColorExpression(const std::string& base, const std::vector<std::string>& filters) {
         std::smatch match;
-        if (!std::regex_match(base, match, std::regex(R"(^colors\.([a-z_0-9]+)\.([a-z_0-9]+)\.([a-z_0-9]+)$)"))) {
+        if (!std::regex_match(
+                base,
+                match,
+                std::regex(R"(^colors\.([a-z_0-9]+)\.([a-z_0-9]+)\.([a-z_0-9]+)$)")
+            )) {
           logError();
           return "{{" + base + "}}";
         }
@@ -1128,14 +1198,23 @@ namespace nythera::theme {
 
       // Direct palette tone access: palettes.<family>.<tone>.<format>
       // Tone can be a plain integer (40) or underscore-prefixed (_40) for matugen compatibility.
-      std::string processPaletteExpression(const std::string& base, const std::vector<std::string>& filters) {
+      std::string
+      processPaletteExpression(const std::string& base, const std::vector<std::string>& filters) {
         static const std::unordered_map<std::string, std::string> paletteColorMap = {
-            {"primary", "primary"}, {"secondary", "secondary"}, {"tertiary", "tertiary"},
-            {"error", "error"},     {"neutral", "surface"},     {"neutral_variant", "surface_variant"},
+            {"primary", "primary"},
+            {"secondary", "secondary"},
+            {"tertiary", "tertiary"},
+            {"error", "error"},
+            {"neutral", "surface"},
+            {"neutral_variant", "surface_variant"},
         };
 
         std::smatch match;
-        if (!std::regex_match(base, match, std::regex(R"(^palettes\.([a-z_]+)\.(_?\d+)\.([a-z_]+)$)"))) {
+        if (!std::regex_match(
+                base,
+                match,
+                std::regex(R"(^palettes\.([a-z_]+)\.(_?\d+)\.([a-z_]+)$)")
+            )) {
           logError();
           return "{{" + base + "}}";
         }
@@ -1222,7 +1301,8 @@ namespace nythera::theme {
         std::string input(text);
         std::string output;
         size_t last = 0;
-        for (auto it = std::sregex_iterator(input.begin(), input.end(), kExprRegex); it != std::sregex_iterator();
+        for (auto it = std::sregex_iterator(input.begin(), input.end(), kExprRegex);
+             it != std::sregex_iterator();
              ++it) {
           output.append(input, last, static_cast<size_t>(it->position()) - last);
           const std::string expr = StringUtils::trim((*it)[1].str());
@@ -1339,7 +1419,8 @@ namespace nythera::theme {
 
   } // namespace
 
-  TemplateEngine::TemplateEngine(ThemeData themeData) : TemplateEngine(std::move(themeData), Options{}) {}
+  TemplateEngine::TemplateEngine(ThemeData themeData)
+      : TemplateEngine(std::move(themeData), Options{}) {}
 
   TemplateEngine::TemplateEngine(ThemeData themeData, Options options)
       : m_themeData(std::move(themeData)), m_options(std::move(options)) {}
@@ -1360,8 +1441,10 @@ namespace nythera::theme {
     return EngineImpl(m_themeData, m_options).render(templateText);
   }
 
-  RenderFileResult
-  TemplateEngine::renderFile(const std::filesystem::path& inputPath, const std::filesystem::path& outputPath) {
+  RenderFileResult TemplateEngine::renderFile(
+      const std::filesystem::path& inputPath,
+      const std::filesystem::path& outputPath
+  ) {
     return EngineImpl(m_themeData, m_options).renderFile(inputPath, outputPath);
   }
 
@@ -1400,7 +1483,9 @@ namespace nythera::theme {
         rotation = -rotation;
       }
       material_color_utilities::Hct result(
-          std::fmod(srcHct.get_hue() + rotation + 360.0, 360.0), srcHct.get_chroma(), srcHct.get_tone()
+          std::fmod(srcHct.get_hue() + rotation + 360.0, 360.0),
+          srcHct.get_chroma(),
+          srcHct.get_tone()
       );
       return Color::fromArgb(result.ToInt()).toHex();
     }
@@ -1487,7 +1572,8 @@ namespace nythera::theme {
           continue;
         }
         std::string base;
-        if (const char* env = std::getenv(std::string(b.envVar).c_str()); env != nullptr && env[0] != '\0') {
+        if (const char* env = std::getenv(std::string(b.envVar).c_str());
+            env != nullptr && env[0] != '\0') {
           base = env;
         } else if (const char* home = std::getenv("HOME"); home != nullptr && home[0] != '\0') {
           base = std::string(home) + "/" + std::string(b.homeDefault);
@@ -1499,7 +1585,8 @@ namespace nythera::theme {
       return path;
     }
 
-    std::filesystem::path resolveConfigPath(const std::filesystem::path& configPath, const std::string& path) {
+    std::filesystem::path
+    resolveConfigPath(const std::filesystem::path& configPath, const std::string& path) {
       std::filesystem::path expanded = FileUtils::expandUserPath(expandXdgBaseDir(path));
       if (expanded.is_absolute()) {
         return expanded;
@@ -1510,12 +1597,15 @@ namespace nythera::theme {
     }
 
     void appendPathsFromDynamicStdout(
-        const std::filesystem::path& configPath, std::vector<std::string>& outputs, const std::string& stdoutText
+        const std::filesystem::path& configPath,
+        std::vector<std::string>& outputs,
+        const std::string& stdoutText
     ) {
       std::string_view remaining(stdoutText);
       while (!remaining.empty()) {
         const std::size_t nl = remaining.find('\n');
-        const std::string_view line = nl == std::string_view::npos ? remaining : remaining.substr(0, nl);
+        const std::string_view line =
+            nl == std::string_view::npos ? remaining : remaining.substr(0, nl);
         remaining = nl == std::string_view::npos ? std::string_view{} : remaining.substr(nl + 1);
         std::string trimmed = StringUtils::trim(line);
         if (trimmed.empty() || trimmed.front() == '#') {
@@ -1526,7 +1616,9 @@ namespace nythera::theme {
     }
 
     std::optional<ParsedTemplateEntry> parseTemplateEntry(
-        const std::filesystem::path& configPath, std::string_view name, const toml::table& tpl,
+        const std::filesystem::path& configPath,
+        std::string_view name,
+        const toml::table& tpl,
         std::string_view defaultMode
     ) {
       std::string inputPath;
@@ -1603,7 +1695,9 @@ namespace nythera::theme {
   } // namespace
 
   bool TemplateEngine::processConfigFile(const std::filesystem::path& configPath) {
-    auto cancelRequested = [this] { return m_options.cancelRequested && m_options.cancelRequested(); };
+    auto cancelRequested = [this] {
+      return m_options.cancelRequested && m_options.cancelRequested();
+    };
     if (cancelRequested()) {
       return true;
     }
@@ -1618,7 +1712,10 @@ namespace nythera::theme {
     return processConfigTable(root, configPath);
   }
 
-  bool TemplateEngine::processConfigTable(const toml::table& root, const std::filesystem::path& configPath) {
+  bool TemplateEngine::processConfigTable(
+      const toml::table& root,
+      const std::filesystem::path& configPath
+  ) {
     if (m_options.cancelRequested && m_options.cancelRequested()) {
       return true;
     }
@@ -1680,9 +1777,11 @@ namespace nythera::theme {
 
           for (std::string_view mode : kTemplateModes) {
             const std::string& colorHex = (mode == "dark") ? darkHex : lightHex;
-            const std::string paletteHex = (blend && !sourceHex.empty()) ? harmonizeHex(colorHex, sourceHex) : colorHex;
+            const std::string paletteHex =
+                (blend && !sourceHex.empty()) ? harmonizeHex(colorHex, sourceHex) : colorHex;
             const auto scheme = makeCustomColorScheme(
-                m_options.schemeType, material_color_utilities::Hct(Color::fromHex(paletteHex).toArgb())
+                m_options.schemeType,
+                material_color_utilities::Hct(Color::fromHex(paletteHex).toArgb())
             );
             const auto& palette = scheme.primary_palette;
 
@@ -1706,8 +1805,13 @@ namespace nythera::theme {
     }
   }
 
-  bool TemplateEngine::processConfigTemplates(const toml::table& root, const std::filesystem::path& configPath) {
-    auto cancelRequested = [this] { return m_options.cancelRequested && m_options.cancelRequested(); };
+  bool TemplateEngine::processConfigTemplates(
+      const toml::table& root,
+      const std::filesystem::path& configPath
+  ) {
+    auto cancelRequested = [this] {
+      return m_options.cancelRequested && m_options.cancelRequested();
+    };
     if (cancelRequested()) {
       return true;
     }
@@ -1728,7 +1832,8 @@ namespace nythera::theme {
       if (tpl == nullptr) {
         continue;
       }
-      if (auto entry = parseTemplateEntry(configPath, templateName.str(), *tpl, m_options.defaultMode)) {
+      if (auto entry =
+              parseTemplateEntry(configPath, templateName.str(), *tpl, m_options.defaultMode)) {
         entries.push_back(std::move(*entry));
       }
     }
@@ -1745,9 +1850,11 @@ namespace nythera::theme {
       if (!entry.compareTo.empty() && !entry.colorsToCompare.empty()) {
         Options compareOptions = m_options;
         compareOptions.closestColor.clear();
-        compareOptions.configDir = configPath.has_parent_path() ? configPath.parent_path().string() : "";
+        compareOptions.configDir =
+            configPath.has_parent_path() ? configPath.parent_path().string() : "";
         compareOptions.configFile = configPath.string();
-        const auto compareRendered = EngineImpl(m_themeData, compareOptions).render(entry.compareTo);
+        const auto compareRendered =
+            EngineImpl(m_themeData, compareOptions).render(entry.compareTo);
         if (compareRendered.errorCount == 0) {
           closestColor = findClosestColor(compareRendered.text, entry.colorsToCompare);
         }
@@ -1755,7 +1862,8 @@ namespace nythera::theme {
 
       Options renderOptions = m_options;
       renderOptions.closestColor = closestColor;
-      renderOptions.configDir = configPath.has_parent_path() ? configPath.parent_path().string() : "";
+      renderOptions.configDir =
+          configPath.has_parent_path() ? configPath.parent_path().string() : "";
       renderOptions.configFile = configPath.string();
 
       // Dynamic path commands are user commands too, so the shutdown flag bounds them like hooks.
@@ -1764,7 +1872,8 @@ namespace nythera::theme {
 
       std::string effectiveInput = entry.inputPath;
       if (!entry.inputPathDynamic.empty()) {
-        const auto cmdRendered = EngineImpl(m_themeData, renderOptions).render(entry.inputPathDynamic);
+        const auto cmdRendered =
+            EngineImpl(m_themeData, renderOptions).render(entry.inputPathDynamic);
         if (cmdRendered.errorCount == 0 && !cmdRendered.text.empty()) {
           const auto dynResult = process::runSync(cmdRendered.text, pathCommandOptions);
           if (dynResult.exitCode == 0) {
@@ -1780,7 +1889,8 @@ namespace nythera::theme {
 
       std::vector<std::string> effectiveOutputs = entry.outputPaths;
       if (!entry.outputPathDynamic.empty()) {
-        const auto cmdRendered = EngineImpl(m_themeData, renderOptions).render(entry.outputPathDynamic);
+        const auto cmdRendered =
+            EngineImpl(m_themeData, renderOptions).render(entry.outputPathDynamic);
         if (cmdRendered.errorCount == 0 && !cmdRendered.text.empty()) {
           const auto dynResult = process::runSync(cmdRendered.text, pathCommandOptions);
           if (dynResult.exitCode == 0) {
@@ -1801,7 +1911,8 @@ namespace nythera::theme {
 
         HookRunner::FailureCallback onFailure;
         if (renderOptions.hookWarningCallback) {
-          onFailure = [callback = renderOptions.hookWarningCallback, name = entry.name](const std::string& message) {
+          onFailure = [callback = renderOptions.hookWarningCallback,
+                       name = entry.name](const std::string& message) {
             const std::string diagnostic = StringUtils::trim(message);
             if (diagnostic.starts_with("Warning:")) {
               callback(std::format("{}: {}", name, diagnostic));
@@ -1809,7 +1920,8 @@ namespace nythera::theme {
           };
         }
         if (async && renderOptions.hookRunner != nullptr) {
-          renderOptions.hookRunner->enqueue(hookRendered.text, renderOptions.generation, std::move(onFailure));
+          renderOptions.hookRunner
+              ->enqueue(hookRendered.text, renderOptions.generation, std::move(onFailure));
         } else {
           // A started hook is allowed to finish (a supersede waits it out; killing
           // mid-write could corrupt an app's config). Only the shutdown flag, raised
@@ -1839,7 +1951,9 @@ namespace nythera::theme {
         }
         if (effectiveOutputs.size() != 1) {
           kLog.warn(
-              "post action '{}' for template {} requires exactly one output, got {}", entry.postAction, entry.name,
+              "post action '{}' for template {} requires exactly one output, got {}",
+              entry.postAction,
+              entry.name,
               effectiveOutputs.size()
           );
           return false;
@@ -1848,18 +1962,32 @@ namespace nythera::theme {
         if (entry.postAction == "kde-color-scheme") {
           const KdeColorSchemeApplyResult result = applyKdeColorScheme(effectiveOutputs.front());
           if (!result.success) {
-            kLog.warn("post action '{}' for template {} failed: {}", entry.postAction, entry.name, result.error);
+            kLog.warn(
+                "post action '{}' for template {} failed: {}",
+                entry.postAction,
+                entry.name,
+                result.error
+            );
             return false;
           }
           if (!result.notificationError.empty()) {
-            kLog.warn("applied KDE color scheme but failed to notify applications: {}", result.notificationError);
+            kLog.warn(
+                "applied KDE color scheme but failed to notify applications: {}",
+                result.notificationError
+            );
           }
           return true;
         }
 
-        const FirefoxThemeApplyResult result = applyFirefoxTheme(effectiveOutputs.front(), m_options.defaultMode);
+        const FirefoxThemeApplyResult result =
+            applyFirefoxTheme(effectiveOutputs.front(), m_options.defaultMode);
         if (!result.success) {
-          kLog.warn("post action '{}' for template {} failed: {}", entry.postAction, entry.name, result.error);
+          kLog.warn(
+              "post action '{}' for template {} failed: {}",
+              entry.postAction,
+              entry.name,
+              result.error
+          );
           return false;
         }
         if (!result.warning.empty()) {
@@ -1885,14 +2013,18 @@ namespace nythera::theme {
         }
 
         if (effectiveInput.empty()) {
-          kLog.warn("failed to resolve input path for template {} -> {}; skipping", entry.name, outputPath);
+          kLog.warn(
+              "failed to resolve input path for template {} -> {}; skipping",
+              entry.name,
+              outputPath
+          );
           outputsOk = false;
           ok = false;
           continue;
         }
 
-        const auto fileResult =
-            EngineImpl(m_themeData, renderOptions).renderFile(effectiveInput, std::filesystem::path(outputPath));
+        const auto fileResult = EngineImpl(m_themeData, renderOptions)
+                                    .renderFile(effectiveInput, std::filesystem::path(outputPath));
         if (!fileResult.success) {
           outputsOk = false;
           ok = false;
@@ -1904,7 +2036,8 @@ namespace nythera::theme {
         return ok;
       }
 
-      if ((hasOutputs && outputsOk) || (!hasOutputs && (!entry.postHook.empty() || !entry.postAction.empty()))) {
+      if ((hasOutputs && outputsOk)
+          || (!hasOutputs && (!entry.postHook.empty() || !entry.postAction.empty()))) {
         if (!runPostAction()) {
           ok = false;
         }

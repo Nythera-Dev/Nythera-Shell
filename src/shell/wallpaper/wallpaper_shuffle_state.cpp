@@ -15,8 +15,11 @@ namespace wallpaper {
   }
 
   std::string ShuffleState::pick(
-      std::string_view scope, std::string_view source, const std::vector<std::string>& candidates,
-      std::string_view currentPath, float randomUnit
+      std::string_view scope,
+      std::string_view source,
+      const std::vector<std::string>& candidates,
+      std::string_view currentPath,
+      float randomUnit
   ) {
     if (candidates.empty()) {
       return {};
@@ -63,8 +66,10 @@ namespace wallpaper {
       randomUnit = 0.0F;
     }
     randomUnit = std::clamp(randomUnit, 0.0F, 1.0F);
-    const std::size_t index =
-        std::min(static_cast<std::size_t>(randomUnit * static_cast<float>(available.size())), available.size() - 1);
+    const std::size_t index = std::min(
+        static_cast<std::size_t>(randomUnit * static_cast<float>(available.size())),
+        available.size() - 1
+    );
     const std::string picked = *available[index];
     seen.insert(picked);
     save();

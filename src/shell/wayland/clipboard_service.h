@@ -105,11 +105,12 @@ public:
   std::optional<std::string> imageDataUri(std::size_t index);
   struct ImageThumbnailLookup {
     const ClipboardThumbnailer::Thumbnail* thumbnail = nullptr;
-    // False when the entry cannot use the thumbnailer (not a stored raster image); use imageDataUri() then.
+    // False when the entry cannot use the thumbnailer (not a stored raster image); use
+    // imageDataUri() then.
     bool supported = false;
   };
-  // Small list preview of a stored image, decoded off the main thread. While it is pending the result has
-  // supported set and no thumbnail; the thumbnail-ready callback fires once it lands.
+  // Small list preview of a stored image, decoded off the main thread. While it is pending the
+  // result has supported set and no thumbnail; the thumbnail-ready callback fires once it lands.
   ImageThumbnailLookup imageThumbnail(std::size_t index, int targetPx);
   void setThumbnailReadyCallback(std::function<void()> callback);
   std::optional<std::string> exportEntryForExternalTool(std::size_t index);
@@ -218,7 +219,11 @@ private:
   [[nodiscard]] bool loadPersistedHistory();
   [[nodiscard]] bool loadEncryptedHistory();
   [[nodiscard]] bool migrateLegacyHistory();
-  bool parseManifest(std::span<const std::uint8_t> contents, bool legacy, std::deque<ClipboardEntry>& entries) const;
+  bool parseManifest(
+      std::span<const std::uint8_t> contents,
+      bool legacy,
+      std::deque<ClipboardEntry>& entries
+  ) const;
   void mergePersistedHistory(std::deque<ClipboardEntry> entries);
   [[nodiscard]] bool removeLegacyStorage();
   bool persistHistory(bool force = false);
@@ -241,8 +246,12 @@ private:
   static bool isEmptyTextPayload(const std::vector<std::uint8_t>& data);
   static std::string buildTextPreview(const std::vector<std::uint8_t>& data);
   bool copyData(std::vector<std::string> mimeTypes, std::vector<std::uint8_t> data);
-  bool copyData(std::vector<std::string> mimeTypes, std::shared_ptr<const std::vector<std::uint8_t>> data);
-  bool queueOutgoingWrite(void* source, int fd, std::shared_ptr<const std::vector<std::uint8_t>> data);
+  bool copyData(
+      std::vector<std::string> mimeTypes,
+      std::shared_ptr<const std::vector<std::uint8_t>> data
+  );
+  bool
+  queueOutgoingWrite(void* source, int fd, std::shared_ptr<const std::vector<std::uint8_t>> data);
   void dispatchWriteEvents(int fd, short revents);
   void drainOutgoingWrite(std::size_t index);
   void closeActiveWrite(std::size_t index);
@@ -269,7 +278,8 @@ private:
   std::optional<SelectionBackup> m_selectionBackup;
   // Text of the live selection, or nullopt when it is empty or not text.
   std::optional<std::string> m_selectionText;
-  std::size_t m_maxHistoryEntries = static_cast<std::size_t>(nythera::config::kClipboardHistoryDefaultEntries);
+  std::size_t m_maxHistoryEntries =
+      static_cast<std::size_t>(nythera::config::kClipboardHistoryDefaultEntries);
   security::StorageKeyProvider& m_storageKeyProvider;
   std::optional<security::SecureKey> m_dataKey;
   ClipboardThumbnailer m_thumbnailer;

@@ -17,7 +17,9 @@ public:
   }
 
 protected:
-  void doAddPollFds(std::vector<pollfd>& fds) override { m_pollFdCount = m_clipboard.addPollFds(fds); }
+  void doAddPollFds(std::vector<pollfd>& fds) override {
+    m_pollFdCount = m_clipboard.addPollFds(fds);
+  }
 
 private:
   ClipboardService& m_clipboard;

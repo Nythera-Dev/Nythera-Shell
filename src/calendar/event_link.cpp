@@ -16,7 +16,8 @@ namespace calendar {
         return false;
       }
       for (std::size_t i = 0; i < a.size(); ++i) {
-        if (std::tolower(static_cast<unsigned char>(a[i])) != std::tolower(static_cast<unsigned char>(b[i]))) {
+        if (std::tolower(static_cast<unsigned char>(a[i]))
+            != std::tolower(static_cast<unsigned char>(b[i]))) {
           return false;
         }
       }
@@ -26,7 +27,8 @@ namespace calendar {
     // Length of the http(s) scheme prefix at the start of `text`, or 0 when it starts with neither.
     std::size_t schemePrefixLength(std::string_view text) {
       for (const std::string_view scheme : std::array<std::string_view, 2>{"https://", "http://"}) {
-        if (text.size() > scheme.size() && equalsIgnoreCase(text.substr(0, scheme.size()), scheme)) {
+        if (text.size() > scheme.size()
+            && equalsIgnoreCase(text.substr(0, scheme.size()), scheme)) {
           return scheme.size();
         }
       }
@@ -83,7 +85,8 @@ namespace calendar {
           continue;
         }
         std::string_view candidate = text.substr(i);
-        if (const std::size_t end = candidate.find_first_of(kLinkTerminators); end != std::string_view::npos) {
+        if (const std::size_t end = candidate.find_first_of(kLinkTerminators);
+            end != std::string_view::npos) {
           candidate = candidate.substr(0, end);
         }
         candidate = trimTrailingPunctuation(candidate);
@@ -95,14 +98,18 @@ namespace calendar {
     }
   } // namespace
 
-  std::string
-  resolveEventLink(std::string_view location, std::string_view preferredLink, std::string_view urlProperty) {
+  std::string resolveEventLink(
+      std::string_view location,
+      std::string_view preferredLink,
+      std::string_view urlProperty
+  ) {
     for (const std::string_view candidate : std::array{location, preferredLink}) {
       if (std::string link = extractEmbeddedLink(candidate); !link.empty()) {
         return link;
       }
     }
-    const std::string_view trimmed = StringUtils::trimRightView(StringUtils::trimLeftView(urlProperty));
+    const std::string_view trimmed =
+        StringUtils::trimRightView(StringUtils::trimLeftView(urlProperty));
     return isValidLink(trimmed) ? std::string(trimmed) : std::string{};
   }
 

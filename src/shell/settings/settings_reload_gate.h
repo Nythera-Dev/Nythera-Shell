@@ -9,7 +9,9 @@ namespace nythera::settings {
   public:
     class ScopedOwnMutation {
     public:
-      explicit ScopedOwnMutation(ExternalReloadGate& gate) noexcept : m_gate(&gate) { ++m_gate->m_ownMutationDepth; }
+      explicit ScopedOwnMutation(ExternalReloadGate& gate) noexcept : m_gate(&gate) {
+        ++m_gate->m_ownMutationDepth;
+      }
       ~ScopedOwnMutation() {
         if (m_gate != nullptr && m_gate->m_ownMutationDepth > 0) {
           --m_gate->m_ownMutationDepth;
@@ -18,14 +20,18 @@ namespace nythera::settings {
 
       ScopedOwnMutation(const ScopedOwnMutation&) = delete;
       ScopedOwnMutation& operator=(const ScopedOwnMutation&) = delete;
-      ScopedOwnMutation(ScopedOwnMutation&& other) noexcept : m_gate(other.m_gate) { other.m_gate = nullptr; }
+      ScopedOwnMutation(ScopedOwnMutation&& other) noexcept : m_gate(other.m_gate) {
+        other.m_gate = nullptr;
+      }
       ScopedOwnMutation& operator=(ScopedOwnMutation&&) = delete;
 
     private:
       ExternalReloadGate* m_gate = nullptr;
     };
 
-    [[nodiscard]] ScopedOwnMutation scopedOwnMutation() noexcept { return ScopedOwnMutation(*this); }
+    [[nodiscard]] ScopedOwnMutation scopedOwnMutation() noexcept {
+      return ScopedOwnMutation(*this);
+    }
 
     [[nodiscard]] bool onExternalReload(bool windowOpen, bool activeUserEdit) noexcept {
       if (m_ownMutationDepth > 0 || !windowOpen) {

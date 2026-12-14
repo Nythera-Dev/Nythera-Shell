@@ -67,11 +67,15 @@ public:
   static PanelManager& instance();
   static PanelManager* current() noexcept;
 
-  void initialize(CompositorPlatform& platform, ConfigService* config, RenderContext* renderContext);
+  void
+  initialize(CompositorPlatform& platform, ConfigService* config, RenderContext* renderContext);
 
-  // Optional: invoked from shell UI (e.g. control center) to spawn the standalone settings toplevel.
+  // Optional: invoked from shell UI (e.g. control center) to spawn the standalone settings
+  // toplevel.
   void setOpenSettingsWindowCallback(std::function<void(std::string)> callback);
-  void setOpenWidgetSettingsCallback(std::function<void(std::string barName, std::string widgetName)> callback);
+  void setOpenWidgetSettingsCallback(
+      std::function<void(std::string barName, std::string widgetName)> callback
+  );
   // Returns false when the plugin is unknown, disabled, or exposes no settings.
   void setOpenPluginSettingsCallback(std::function<bool(std::string pluginId)> callback);
   void setCloseSettingsWindowCallback(std::function<void()> callback);
@@ -85,29 +89,42 @@ public:
   void closeSettingsWindow();
   void toggleSettingsWindow(std::string context = "");
   void setAttachedPanelGeometryCallback(
-      std::function<void(wl_output*, std::string_view, std::optional<AttachedPanelGeometry>)> callback
+      std::function<void(wl_output*, std::string_view, std::optional<AttachedPanelGeometry>)>
+          callback
   );
   // Callback to query the bar surface rects on a given output, in output-local
   // coordinates. The click shield's input region excludes these rects so
   // clicks on bar widgets keep flowing to the bar while a panel is open.
-  void setClickShieldExcludeRectsProvider(std::function<std::vector<InputRect>(wl_output*)> provider);
+  void
+  setClickShieldExcludeRectsProvider(std::function<std::vector<InputRect>(wl_output*)> provider);
   // Callback returning every bar wl_surface. Used to seed the Hyprland focus
   // grab whitelist so bar widgets keep receiving clicks while a panel is open.
   void setFocusGrabBarSurfacesProvider(std::function<std::vector<wl_surface*>()> provider);
   void setPanelClosedCallback(std::function<void()> callback);
   void setPanelOpenedCallback(std::function<void()> callback);
-  void setAttachedPanelAvailabilityCallback(std::function<bool(wl_output*, std::string_view)> callback);
-  void setBarConfigProvider(std::function<std::optional<BarConfig>(wl_output*, std::string_view)> provider);
+  void
+  setAttachedPanelAvailabilityCallback(std::function<bool(wl_output*, std::string_view)> callback);
+  void setBarConfigProvider(
+      std::function<std::optional<BarConfig>(wl_output*, std::string_view)> provider
+  );
   void setBarFrameProvider(std::function<ScreenFrameStyle(wl_output*, std::string_view)> provider) {
     m_barFrameProvider = std::move(provider);
-    m_persistentHost.setBarFrameProvider([this](wl_output* output) { return m_barFrameProvider(output, ""); });
+    m_persistentHost.setBarFrameProvider([this](wl_output* output) {
+      return m_barFrameProvider(output, "");
+    });
   }
-  void setAttachedPanelStateCallback(std::function<void(wl_output*, std::string_view, bool)> callback);
-  void setAttachedPanelBarSettledCallback(std::function<bool(wl_output*, std::string_view)> callback);
+  void
+  setAttachedPanelStateCallback(std::function<void(wl_output*, std::string_view, bool)> callback);
+  void
+  setAttachedPanelBarSettledCallback(std::function<bool(wl_output*, std::string_view)> callback);
   // Called when an auto-hide bar finishes revealing for an attached panel open.
   void onAttachedBarRevealSettled(wl_output* output, std::string_view barName);
   // Keeps an open attached panel in sync with a runtime bar-layer-set change.
-  void onAttachedBarLayerChanged(wl_output* output, std::string_view barName, std::string_view layerPolicy);
+  void onAttachedBarLayerChanged(
+      wl_output* output,
+      std::string_view barName,
+      std::string_view layerPolicy
+  );
 
   void registerPanel(const std::string& id, std::unique_ptr<Panel> content);
   // Drops a previously registered panel, closing it first if it is open. Used to
@@ -118,7 +135,8 @@ public:
 
   void openPanel(const std::string& panelId, PanelOpenRequest request = {});
   void closePanel(bool animateClose = true);
-  // Call outside input dispatch to clear the displayed buffer before closing and running the action.
+  // Call outside input dispatch to clear the displayed buffer before closing and running the
+  // action.
   void closePanelForCapture(std::function<void()> afterClose);
   void togglePanel(const std::string& panelId, const PanelOpenRequest& request);
   // Opens the panel on the request's context, like togglePanel, but never closes
@@ -129,8 +147,12 @@ public:
 
   bool onPointerEvent(const PointerEvent& event);
   void beginPanelResize(float sceneX, float sceneY);
-  [[nodiscard]] bool resizeFromLeft() const noexcept { return m_attachedToBar && m_attachedBarPosition == "right"; }
-  [[nodiscard]] bool resizeFromTop() const noexcept { return m_attachedToBar && m_attachedBarPosition == "bottom"; }
+  [[nodiscard]] bool resizeFromLeft() const noexcept {
+    return m_attachedToBar && m_attachedBarPosition == "right";
+  }
+  [[nodiscard]] bool resizeFromTop() const noexcept {
+    return m_attachedToBar && m_attachedBarPosition == "bottom";
+  }
   bool onKeyboardEvent(const KeyboardEvent& event);
   void onKeyboardFocusLost(wl_surface* surface);
 
@@ -144,16 +166,22 @@ public:
   [[nodiscard]] std::string_view attachedSourceBarName() const noexcept;
   [[nodiscard]] const std::string& activePanelId() const noexcept;
   [[nodiscard]] Panel* activePanel() const noexcept { return m_activePanel; }
-  [[nodiscard]] bool isDynamicIslandPanel(wl_output* output, std::string_view barName) const noexcept {
-    return m_islandPresentation && m_output == output && m_sourceBarName == barName && m_activePanel != nullptr;
+  [[nodiscard]] bool
+  isDynamicIslandPanel(wl_output* output, std::string_view barName) const noexcept {
+    return m_islandPresentation
+        && m_output == output
+        && m_sourceBarName == barName
+        && m_activePanel != nullptr;
   }
   [[nodiscard]] bool pointerHoldsPanel() const noexcept;
   void promoteIslandInteraction();
   // True when a panel is open and it reports the given context as active (e.g. control-center tab).
   bool isActivePanelContext(std::string_view context) const noexcept;
-  std::optional<LayerPopupParentContext> popupParentContextForSurface(wl_surface* surface) const noexcept;
+  std::optional<LayerPopupParentContext>
+  popupParentContextForSurface(wl_surface* surface) const noexcept;
   std::optional<LayerPopupParentContext> fallbackPopupParentContext() const noexcept;
-  std::optional<LayerPopupParentContext> popupParentContextForPanel(std::string_view panelId) const noexcept;
+  std::optional<LayerPopupParentContext>
+  popupParentContextForPanel(std::string_view panelId) const noexcept;
 
   RenderContext* renderContext() const noexcept { return m_renderContext; }
   WaylandConnection* wayland() const noexcept;
@@ -208,7 +236,13 @@ private:
   bool handleResizePointer(const PointerEvent& event);
   friend class PanelResizeTestAccess;
   [[nodiscard]] static InputRect resizeTarget(
-      InputRect initial, bool left, bool top, float deltaX, float deltaY, int outputWidth, int outputHeight,
+      InputRect initial,
+      bool left,
+      bool top,
+      float deltaX,
+      float deltaY,
+      int outputWidth,
+      int outputHeight,
       float contentScale
   );
   struct ResizeDrag {
@@ -244,15 +278,25 @@ private:
   }
   [[nodiscard]] bool stagesIslandExpansion() const noexcept { return m_fullWidthIslandReveal; }
   void publishAttachedPanelGeometry(
-      float revealProgress, const std::optional<attached_panel::IslandRevealBounds>& reveal = std::nullopt
+      float revealProgress,
+      const std::optional<attached_panel::IslandRevealBounds>& reveal = std::nullopt
   );
   // Restyle the attached-panel decoration nodes (bg fill, drop shadow, contact shadow)
-  // using the cached attached background opacity and bar position. Geometry/positions are not touched.
-  // Safe to call any time after buildScene has run.
+  // using the cached attached background opacity and bar position. Geometry/positions are not
+  // touched. Safe to call any time after buildScene has run.
   void applyAttachedDecorationStyle();
   [[nodiscard]] float activeDetachedBackgroundOpacity() const noexcept;
   // Submit a wl_region matching the panel body after applying the current reveal clip.
-  void applyPanelCompositorBlur(int bodyX, int bodyY, int bodyW, int bodyH, int clipX, int clipY, int clipW, int clipH);
+  void applyPanelCompositorBlur(
+      int bodyX,
+      int bodyY,
+      int bodyW,
+      int bodyH,
+      int clipX,
+      int clipY,
+      int clipW,
+      int clipH
+  );
   // Positions the background, shadows, and content node around the current card and sets
   // the content size the panel lays out at.
   void placePanelChrome();
@@ -364,8 +408,9 @@ private:
   bool m_detachedOpenAnimationPending = false;
   wl_callback* m_captureCloseFrame = nullptr;
   std::function<void()> m_afterCaptureClose;
-  std::string m_attachedBarPosition; // "top" / "bottom" / "left" / "right" while attached, empty otherwise
-  std::string m_sourceBarName;       // name of the bar that opened the current panel
+  std::string
+      m_attachedBarPosition; // "top" / "bottom" / "left" / "right" while attached, empty otherwise
+  std::string m_sourceBarName; // name of the bar that opened the current panel
   std::optional<AttachedPanelGeometry> m_attachedPanelGeometry;
   bool m_islandPresentation = false;
   bool m_regularIslandAttachment = false;

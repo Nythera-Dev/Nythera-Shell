@@ -86,7 +86,12 @@ namespace {
     std::size_t budget = 1000;
     std::vector<CalendarEvent> events;
     if (collections.size() == 2) {
-      events = calendar::loadVdirCollectionEvents(collections[1], now - hours{24 * 365}, now + hours{24 * 365}, budget);
+      events = calendar::loadVdirCollectionEvents(
+          collections[1],
+          now - hours{24 * 365},
+          now + hours{24 * 365},
+          budget
+      );
     }
 
     std::filesystem::remove_all(tempDir);
@@ -145,10 +150,11 @@ namespace {
     TEST_CHECK(collections[0].id == "subcal");
   }
 
-  // A bounded RRULE keeps the parser from fast-forwarding to the window start, so each file's expansion
-  // walks day by day from 2000 up to the window end: roughly ten thousand recurrence-work units for the
-  // ~730 events that land inside the window. Sixteen such files cost more than the parser's 100k
-  // per-parse budget, so a budget shared across the collection would silently truncate the later files.
+  // A bounded RRULE keeps the parser from fast-forwarding to the window start, so each file's
+  // expansion walks day by day from 2000 up to the window end: roughly ten thousand recurrence-work
+  // units for the ~730 events that land inside the window. Sixteen such files cost more than the
+  // parser's 100k per-parse budget, so a budget shared across the collection would silently
+  // truncate the later files.
   std::string recurringIcs(int index) {
     return std::format(
         "BEGIN:VCALENDAR\r\n"
@@ -162,7 +168,8 @@ namespace {
         "SUMMARY:Recurring {}\r\n"
         "END:VEVENT\r\n"
         "END:VCALENDAR\r\n",
-        index, index
+        index,
+        index
     );
   }
 
@@ -188,9 +195,13 @@ namespace {
       const auto windowEnd = now + hours{24 * 365};
 
       std::size_t oneBudget = std::numeric_limits<std::size_t>::max();
-      oneEvents = calendar::loadVdirCollectionEvents(oneCollections[0], windowStart, windowEnd, oneBudget).size();
+      oneEvents =
+          calendar::loadVdirCollectionEvents(oneCollections[0], windowStart, windowEnd, oneBudget)
+              .size();
       std::size_t manyBudget = std::numeric_limits<std::size_t>::max();
-      manyEvents = calendar::loadVdirCollectionEvents(manyCollections[0], windowStart, windowEnd, manyBudget).size();
+      manyEvents =
+          calendar::loadVdirCollectionEvents(manyCollections[0], windowStart, windowEnd, manyBudget)
+              .size();
     }
 
     std::filesystem::remove_all(oneDir);
@@ -212,7 +223,12 @@ namespace {
     std::vector<CalendarEvent> events;
     if (collections.size() == 1) {
       const auto now = system_clock::now();
-      events = calendar::loadVdirCollectionEvents(collections[0], now - hours{24 * 365}, now + hours{24 * 365}, budget);
+      events = calendar::loadVdirCollectionEvents(
+          collections[0],
+          now - hours{24 * 365},
+          now + hours{24 * 365},
+          budget
+      );
     }
 
     std::filesystem::remove_all(tempDir);

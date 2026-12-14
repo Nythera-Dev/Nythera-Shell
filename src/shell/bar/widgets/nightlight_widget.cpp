@@ -37,7 +37,8 @@ void NightLightWidget::create() {
   setRoot(std::move(area));
 }
 
-void NightLightWidget::doLayout(Renderer& renderer, float /*containerWidth*/, float /*containerHeight*/) {
+void NightLightWidget::
+    doLayout(Renderer& renderer, float /*containerWidth*/, float /*containerHeight*/) {
   if (m_glyph == nullptr) {
     return;
   }

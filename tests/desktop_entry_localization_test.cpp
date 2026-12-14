@@ -21,7 +21,8 @@ namespace {
     return *match;
   }
 
-  const LauncherResult& findResult(const std::vector<LauncherResult>& results, std::string_view title) {
+  const LauncherResult&
+  findResult(const std::vector<LauncherResult>& results, std::string_view title) {
     const auto match = std::ranges::find(results, title, &LauncherResult::title);
     TEST_CHECK(match != results.end());
     return *match;
@@ -75,7 +76,10 @@ int main(int argc, char* argv[]) {
   AppProvider provider(nullptr, nullptr);
   provider.initialize();
   const auto translatedSearch = provider.query("Диск");
-  TEST_CHECK(findResult(translatedSearch, "Disk Locale Probe").id == (applications / "nythera-locale-probe.desktop"));
+  TEST_CHECK(
+      findResult(translatedSearch, "Disk Locale Probe").id
+      == (applications / "nythera-locale-probe.desktop")
+  );
   TEST_CHECK(findResult(translatedSearch, "Disk Locale Probe").appIcon);
 
   const std::uint64_t englishVersion = desktopEntriesVersion();

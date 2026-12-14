@@ -77,7 +77,9 @@ void Application::initIpc() {
         Application::s_shutdownRequested = true;
         return "restarting Nythera\n";
       },
-      IpcService::HandlerOptions{.actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden}
+      IpcService::HandlerOptions{
+          .actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden
+      }
   );
 
   m_ipcService.bind(
@@ -89,7 +91,9 @@ void Application::initIpc() {
         Application::s_shutdownRequested = true;
         return "stopping Nythera\n";
       },
-      IpcService::HandlerOptions{.actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden}
+      IpcService::HandlerOptions{
+          .actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden
+      }
   );
 
   m_ipcService.bind(
@@ -108,7 +112,9 @@ void Application::initIpc() {
         json += "\n}\n";
         return json;
       },
-      IpcService::HandlerOptions{.actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden}
+      IpcService::HandlerOptions{
+          .actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden
+      }
   );
 
   m_ipcService.bind(
@@ -128,13 +134,19 @@ void Application::initIpc() {
         kLog.info("log level set to {}", logLevelName(*level));
         return "ok\n";
       },
-      IpcService::HandlerOptions{.actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden}
+      IpcService::HandlerOptions{
+          .actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden
+      }
   );
 
   m_ipcService.bind(
       nythera::cli::msg::logLevelStatus,
-      [](const std::string&) -> std::string { return std::string(logLevelName(currentLogLevel())) + "\n"; },
-      IpcService::HandlerOptions{.actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden}
+      [](const std::string&) -> std::string {
+        return std::string(logLevelName(currentLogLevel())) + "\n";
+      },
+      IpcService::HandlerOptions{
+          .actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden
+      }
   );
 
   auto applyNotificationDnd = [this](bool enabled) {
@@ -146,7 +158,8 @@ void Application::initIpc() {
   };
 
   m_ipcService.bind(
-      nythera::cli::msg::notificationDndSet, [this, applyNotificationDnd](const std::string& args) -> std::string {
+      nythera::cli::msg::notificationDndSet,
+      [this, applyNotificationDnd](const std::string& args) -> std::string {
         const auto parts = nythera::ipc::splitWords(args);
         if (parts.size() != 1) {
           return "error: notification-dnd-set requires <on|off|true|false|1|0>\n";
@@ -172,7 +185,8 @@ void Application::initIpc() {
   );
 
   m_ipcService.bind(
-      nythera::cli::msg::notificationDndToggle, [this, applyNotificationDnd](const std::string&) -> std::string {
+      nythera::cli::msg::notificationDndToggle,
+      [this, applyNotificationDnd](const std::string&) -> std::string {
         const bool nextState = !m_notificationManager.doNotDisturb();
         applyNotificationDnd(nextState);
         m_osdOverlay.show(dndOsdContent(nextState));
@@ -182,185 +196,212 @@ void Application::initIpc() {
 
   m_ipcService.bind(
       nythera::cli::msg::notificationDndStatus,
-      [this](const std::string&) -> std::string { return m_notificationManager.doNotDisturb() ? "on\n" : "off\n"; },
-      IpcService::HandlerOptions{.actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden}
+      [this](const std::string&) -> std::string {
+        return m_notificationManager.doNotDisturb() ? "on\n" : "off\n";
+      },
+      IpcService::HandlerOptions{
+          .actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden
+      }
   );
 
-  m_ipcService.bind(nythera::cli::msg::notificationClearActive, [this](const std::string&) -> std::string {
-    std::vector<uint32_t> activeIds;
-    activeIds.reserve(m_notificationManager.all().size());
-    for (const auto& notification : m_notificationManager.all()) {
-      activeIds.push_back(notification.id);
-    }
-    for (const uint32_t id : activeIds) {
-      m_notificationManager.close(id, CloseReason::Dismissed);
-    }
-    if (m_panelManager.isOpenPanel("control-center")) {
-      m_panelManager.refresh();
-    }
-    return "ok\n";
-  });
-
-  m_ipcService.bind(nythera::cli::msg::notificationInvokeLatest, [this](const std::string&) -> std::string {
-    // Mirror the toast left-click behavior for the most recent active notification:
-    // invoke its "default" action so the source application raises/focuses its window.
-    // all() stores notifications oldest-first (push_back), so iterate in reverse for newest.
-    const auto& notifications = m_notificationManager.all();
-    for (const auto& notification : std::views::reverse(notifications)) {
-      const auto& actions = notification.actions; // pairs: [key, label, ...]; "default" must be first.
-      if (actions.size() >= 2 && actions[0] == "default") {
-        if (!m_notificationManager.invokeAction(notification.id, "default", true)) {
-          return "error: invokeAction failed\n";
+  m_ipcService.bind(
+      nythera::cli::msg::notificationClearActive,
+      [this](const std::string&) -> std::string {
+        std::vector<uint32_t> activeIds;
+        activeIds.reserve(m_notificationManager.all().size());
+        for (const auto& notification : m_notificationManager.all()) {
+          activeIds.push_back(notification.id);
+        }
+        for (const uint32_t id : activeIds) {
+          m_notificationManager.close(id, CloseReason::Dismissed);
         }
         if (m_panelManager.isOpenPanel("control-center")) {
           m_panelManager.refresh();
         }
         return "ok\n";
       }
-    }
-    return "ok\n"; // No active notification carries a default action; nothing to do.
-  });
+  );
 
-  m_ipcService.bind(nythera::cli::msg::notificationClearHistory, [this](const std::string&) -> std::string {
-    m_notificationManager.clearHistory();
-    if (m_panelManager.isOpenPanel("control-center")) {
-      m_panelManager.refresh();
-    }
-    return "ok\n";
-  });
-
-  m_ipcService.bind(nythera::cli::msg::notificationShow, [this](const std::string& args) -> std::string {
-    const std::string input = StringUtils::trim(args);
-    if (input.empty()) {
-      return "error: notification-show requires <summary> or <json-payload>\n";
-    }
-
-    std::string appName = "Nythera";
-    std::string summary;
-    std::string body;
-    Urgency urgency = Urgency::Normal;
-    int32_t timeoutMs = kDefaultNotificationTimeout;
-    std::optional<std::string> icon;
-    std::optional<std::string> category;
-    std::optional<std::string> desktopEntry;
-
-    auto parseUrgency = [](const std::string& value, Urgency& outUrgency) -> bool {
-      if (value == "low") {
-        outUrgency = Urgency::Low;
-        return true;
-      }
-      if (value == "normal") {
-        outUrgency = Urgency::Normal;
-        return true;
-      }
-      if (value == "critical") {
-        outUrgency = Urgency::Critical;
-        return true;
-      }
-      return false;
-    };
-
-    if (!input.empty() && input.front() == '{') {
-      const nlohmann::json payload = nlohmann::json::parse(input, nullptr, false);
-      if (payload.is_discarded() || !payload.is_object()) {
-        return "error: notification-show JSON payload must be an object\n";
-      }
-
-      if (const auto it = payload.find("app_name"); it != payload.end()) {
-        if (!it->is_string()) {
-          return "error: notification-show field 'app_name' must be a string\n";
+  m_ipcService.bind(
+      nythera::cli::msg::notificationInvokeLatest,
+      [this](const std::string&) -> std::string {
+        // Mirror the toast left-click behavior for the most recent active notification:
+        // invoke its "default" action so the source application raises/focuses its window.
+        // all() stores notifications oldest-first (push_back), so iterate in reverse for newest.
+        const auto& notifications = m_notificationManager.all();
+        for (const auto& notification : std::views::reverse(notifications)) {
+          const auto& actions =
+              notification.actions; // pairs: [key, label, ...]; "default" must be first.
+          if (actions.size() >= 2 && actions[0] == "default") {
+            if (!m_notificationManager.invokeAction(notification.id, "default", true)) {
+              return "error: invokeAction failed\n";
+            }
+            if (m_panelManager.isOpenPanel("control-center")) {
+              m_panelManager.refresh();
+            }
+            return "ok\n";
+          }
         }
-        appName = it->get<std::string>();
+        return "ok\n"; // No active notification carries a default action; nothing to do.
       }
+  );
 
-      if (const auto it = payload.find("summary"); it != payload.end()) {
-        if (!it->is_string()) {
-          return "error: notification-show field 'summary' must be a string\n";
+  m_ipcService.bind(
+      nythera::cli::msg::notificationClearHistory,
+      [this](const std::string&) -> std::string {
+        m_notificationManager.clearHistory();
+        if (m_panelManager.isOpenPanel("control-center")) {
+          m_panelManager.refresh();
         }
-        summary = it->get<std::string>();
+        return "ok\n";
       }
+  );
 
-      if (const auto it = payload.find("body"); it != payload.end()) {
-        if (!it->is_string()) {
-          return "error: notification-show field 'body' must be a string\n";
+  m_ipcService.bind(
+      nythera::cli::msg::notificationShow,
+      [this](const std::string& args) -> std::string {
+        const std::string input = StringUtils::trim(args);
+        if (input.empty()) {
+          return "error: notification-show requires <summary> or <json-payload>\n";
         }
-        body = it->get<std::string>();
-      }
 
-      if (const auto it = payload.find("urgency"); it != payload.end()) {
-        if (!it->is_string()) {
-          return "error: notification-show field 'urgency' must be low, normal, or critical\n";
+        std::string appName = "Nythera";
+        std::string summary;
+        std::string body;
+        Urgency urgency = Urgency::Normal;
+        int32_t timeoutMs = kDefaultNotificationTimeout;
+        std::optional<std::string> icon;
+        std::optional<std::string> category;
+        std::optional<std::string> desktopEntry;
+
+        auto parseUrgency = [](const std::string& value, Urgency& outUrgency) -> bool {
+          if (value == "low") {
+            outUrgency = Urgency::Low;
+            return true;
+          }
+          if (value == "normal") {
+            outUrgency = Urgency::Normal;
+            return true;
+          }
+          if (value == "critical") {
+            outUrgency = Urgency::Critical;
+            return true;
+          }
+          return false;
+        };
+
+        if (!input.empty() && input.front() == '{') {
+          const nlohmann::json payload = nlohmann::json::parse(input, nullptr, false);
+          if (payload.is_discarded() || !payload.is_object()) {
+            return "error: notification-show JSON payload must be an object\n";
+          }
+
+          if (const auto it = payload.find("app_name"); it != payload.end()) {
+            if (!it->is_string()) {
+              return "error: notification-show field 'app_name' must be a string\n";
+            }
+            appName = it->get<std::string>();
+          }
+
+          if (const auto it = payload.find("summary"); it != payload.end()) {
+            if (!it->is_string()) {
+              return "error: notification-show field 'summary' must be a string\n";
+            }
+            summary = it->get<std::string>();
+          }
+
+          if (const auto it = payload.find("body"); it != payload.end()) {
+            if (!it->is_string()) {
+              return "error: notification-show field 'body' must be a string\n";
+            }
+            body = it->get<std::string>();
+          }
+
+          if (const auto it = payload.find("urgency"); it != payload.end()) {
+            if (!it->is_string()) {
+              return "error: notification-show field 'urgency' must be low, normal, or critical\n";
+            }
+            const std::string urgencyValue = StringUtils::toLower(it->get<std::string>());
+            if (!parseUrgency(urgencyValue, urgency)) {
+              return "error: notification-show field 'urgency' must be low, normal, or critical\n";
+            }
+          }
+
+          if (const auto it = payload.find("timeout_ms"); it != payload.end()) {
+            if (!it->is_number_integer()) {
+              return "error: notification-show field 'timeout_ms' must be an integer\n";
+            }
+            const auto timeoutValue = it->get<std::int64_t>();
+            if (timeoutValue < 0 || timeoutValue > std::numeric_limits<std::int32_t>::max()) {
+              return "error: notification-show field 'timeout_ms' must be between 0 and "
+                     "2147483647\n";
+            }
+            timeoutMs = static_cast<std::int32_t>(timeoutValue);
+          }
+
+          if (const auto it = payload.find("icon"); it != payload.end()) {
+            if (!it->is_string()) {
+              return "error: notification-show field 'icon' must be a string\n";
+            }
+            icon = it->get<std::string>();
+          }
+
+          if (const auto it = payload.find("category"); it != payload.end()) {
+            if (!it->is_string()) {
+              return "error: notification-show field 'category' must be a string\n";
+            }
+            category = it->get<std::string>();
+          }
+
+          if (const auto it = payload.find("desktop_entry"); it != payload.end()) {
+            if (!it->is_string()) {
+              return "error: notification-show field 'desktop_entry' must be a string\n";
+            }
+            desktopEntry = it->get<std::string>();
+          }
+        } else {
+          constexpr std::string_view kBodyDelimiter = " -- ";
+          const std::size_t delimiterPos = input.find(kBodyDelimiter);
+          if (delimiterPos == std::string::npos) {
+            summary = input;
+          } else {
+            summary = StringUtils::trim(input.substr(0, delimiterPos));
+            body = StringUtils::trim(input.substr(delimiterPos + kBodyDelimiter.size()));
+          }
         }
-        const std::string urgencyValue = StringUtils::toLower(it->get<std::string>());
-        if (!parseUrgency(urgencyValue, urgency)) {
-          return "error: notification-show field 'urgency' must be low, normal, or critical\n";
+
+        summary = StringUtils::trim(summary);
+        if (summary.empty()) {
+          return "error: notification-show requires a non-empty summary\n";
         }
-      }
 
-      if (const auto it = payload.find("timeout_ms"); it != payload.end()) {
-        if (!it->is_number_integer()) {
-          return "error: notification-show field 'timeout_ms' must be an integer\n";
+        if (icon.has_value()) {
+          const std::string& iconValue = *icon;
+          const bool hasExplicitPrefix = iconValue.starts_with("nythera-glyph:");
+          const bool looksLikePath =
+              iconValue.starts_with('/') || iconValue.starts_with("~/") || iconValue.contains('/');
+          const bool looksLikeFileUri = iconValue.starts_with("file:");
+          const bool looksLikeRemoteUrl =
+              iconValue.starts_with("http://") || iconValue.starts_with("https://");
+          if (!hasExplicitPrefix && !looksLikePath && !looksLikeFileUri && !looksLikeRemoteUrl) {
+            icon = "nythera-glyph:" + iconValue;
+          }
         }
-        const auto timeoutValue = it->get<std::int64_t>();
-        if (timeoutValue < 0 || timeoutValue > std::numeric_limits<std::int32_t>::max()) {
-          return "error: notification-show field 'timeout_ms' must be between 0 and 2147483647\n";
-        }
-        timeoutMs = static_cast<std::int32_t>(timeoutValue);
-      }
 
-      if (const auto it = payload.find("icon"); it != payload.end()) {
-        if (!it->is_string()) {
-          return "error: notification-show field 'icon' must be a string\n";
-        }
-        icon = it->get<std::string>();
+        m_notificationManager.addInternal(
+            std::move(appName),
+            std::move(summary),
+            std::move(body),
+            urgency,
+            timeoutMs,
+            std::move(icon),
+            std::nullopt,
+            std::move(category),
+            std::move(desktopEntry)
+        );
+        return "ok\n";
       }
-
-      if (const auto it = payload.find("category"); it != payload.end()) {
-        if (!it->is_string()) {
-          return "error: notification-show field 'category' must be a string\n";
-        }
-        category = it->get<std::string>();
-      }
-
-      if (const auto it = payload.find("desktop_entry"); it != payload.end()) {
-        if (!it->is_string()) {
-          return "error: notification-show field 'desktop_entry' must be a string\n";
-        }
-        desktopEntry = it->get<std::string>();
-      }
-    } else {
-      constexpr std::string_view kBodyDelimiter = " -- ";
-      const std::size_t delimiterPos = input.find(kBodyDelimiter);
-      if (delimiterPos == std::string::npos) {
-        summary = input;
-      } else {
-        summary = StringUtils::trim(input.substr(0, delimiterPos));
-        body = StringUtils::trim(input.substr(delimiterPos + kBodyDelimiter.size()));
-      }
-    }
-
-    summary = StringUtils::trim(summary);
-    if (summary.empty()) {
-      return "error: notification-show requires a non-empty summary\n";
-    }
-
-    if (icon.has_value()) {
-      const std::string& iconValue = *icon;
-      const bool hasExplicitPrefix = iconValue.starts_with("nythera-glyph:");
-      const bool looksLikePath = iconValue.starts_with('/') || iconValue.starts_with("~/") || iconValue.contains('/');
-      const bool looksLikeFileUri = iconValue.starts_with("file:");
-      const bool looksLikeRemoteUrl = iconValue.starts_with("http://") || iconValue.starts_with("https://");
-      if (!hasExplicitPrefix && !looksLikePath && !looksLikeFileUri && !looksLikeRemoteUrl) {
-        icon = "nythera-glyph:" + iconValue;
-      }
-    }
-
-    m_notificationManager.addInternal(
-        std::move(appName), std::move(summary), std::move(body), urgency, timeoutMs, std::move(icon), std::nullopt,
-        std::move(category), std::move(desktopEntry)
-    );
-    return "ok\n";
-  });
+  );
 
   m_ipcService.bind(nythera::cli::msg::clipboardClear, [this](const std::string&) -> std::string {
     // Pinned entries survive; with nothing pinned this clears the whole history.
@@ -368,21 +409,28 @@ void Application::initIpc() {
     return "ok\n";
   });
 
-  m_ipcService.bind(nythera::cli::msg::clipboardCopy, [this](const std::string& args) -> std::string {
-    if (args.empty()) {
-      return "error: clipboard-copy requires <text>\n";
-    }
-    if (!m_clipboardService.copyText(args)) {
-      return "error: failed to set the clipboard selection\n";
-    }
-    return "ok\n";
-  });
+  m_ipcService.bind(
+      nythera::cli::msg::clipboardCopy,
+      [this](const std::string& args) -> std::string {
+        if (args.empty()) {
+          return "error: clipboard-copy requires <text>\n";
+        }
+        if (!m_clipboardService.copyText(args)) {
+          return "error: failed to set the clipboard selection\n";
+        }
+        return "ok\n";
+      }
+  );
 
   m_ipcService.bind(
-      nythera::cli::msg::clipboardText, // The response is the clipboard payload itself, so it carries no trailing
-                                        // newline.
-      [this](const std::string&) -> std::string { return m_clipboardService.clipboardText().value_or(""); },
-      IpcService::HandlerOptions{.actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden}
+      nythera::cli::msg::clipboardText, // The response is the clipboard payload itself, so it
+                                        // carries no trailing newline.
+      [this](const std::string&) -> std::string {
+        return m_clipboardService.clipboardText().value_or("");
+      },
+      IpcService::HandlerOptions{
+          .actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden
+      }
   );
 
   m_ipcService.bind(nythera::cli::msg::dpmsOn, [this](const std::string&) -> std::string {
@@ -399,59 +447,66 @@ void Application::initIpc() {
     return "ok\n";
   });
 
-  m_ipcService.bindCycle(nythera::cli::msg::workspaceSwitch, [this](const std::string& args) -> std::string {
-    const auto parts = nythera::ipc::splitWords(args);
-    if (parts.size() != 1 || (parts[0] != "next" && parts[0] != "prev")) {
-      return "error: workspace-switch requires <next|prev>\n";
-    }
-    // A bar widget gesture targets its own monitor; a keybind targets the focused one.
-    wl_output* output = nullptr;
-    if (const auto& context = m_ipcService.invocationContext(); context.has_value()) {
-      output = context->output;
-    }
-    if (output == nullptr) {
-      output = m_compositorPlatform.preferredInteractiveOutput();
-    }
-    const auto workspaces = m_compositorPlatform.workspaces(output);
-    if (workspaces.empty()) {
-      return "error: no workspaces on the target monitor\n";
-    }
+  m_ipcService.bindCycle(
+      nythera::cli::msg::workspaceSwitch,
+      [this](const std::string& args) -> std::string {
+        const auto parts = nythera::ipc::splitWords(args);
+        if (parts.size() != 1 || (parts[0] != "next" && parts[0] != "prev")) {
+          return "error: workspace-switch requires <next|prev>\n";
+        }
+        // A bar widget gesture targets its own monitor; a keybind targets the focused one.
+        wl_output* output = nullptr;
+        if (const auto& context = m_ipcService.invocationContext(); context.has_value()) {
+          output = context->output;
+        }
+        if (output == nullptr) {
+          output = m_compositorPlatform.preferredInteractiveOutput();
+        }
+        const auto workspaces = m_compositorPlatform.workspaces(output);
+        if (workspaces.empty()) {
+          return "error: no workspaces on the target monitor\n";
+        }
 
-    const bool forward = parts[0] == "next";
-    const auto active = std::ranges::find(workspaces, true, &Workspace::active);
-    std::size_t target = 0;
-    if (active == workspaces.end()) {
-      target = forward ? 0 : workspaces.size() - 1;
-    } else {
-      const auto current = static_cast<std::size_t>(std::ranges::distance(workspaces.begin(), active));
-      if (forward) {
-        if (current + 1 >= workspaces.size()) {
-          return "ok\n";
+        const bool forward = parts[0] == "next";
+        const auto active = std::ranges::find(workspaces, true, &Workspace::active);
+        std::size_t target = 0;
+        if (active == workspaces.end()) {
+          target = forward ? 0 : workspaces.size() - 1;
+        } else {
+          const auto current =
+              static_cast<std::size_t>(std::ranges::distance(workspaces.begin(), active));
+          if (forward) {
+            if (current + 1 >= workspaces.size()) {
+              return "ok\n";
+            }
+            target = current + 1;
+          } else {
+            if (current == 0) {
+              return "ok\n";
+            }
+            target = current - 1;
+          }
         }
-        target = current + 1;
-      } else {
-        if (current == 0) {
-          return "ok\n";
-        }
-        target = current - 1;
+        m_compositorPlatform.activateWorkspace(output, workspaces[target]);
+        return "ok\n";
       }
-    }
-    m_compositorPlatform.activateWorkspace(output, workspaces[target]);
-    return "ok\n";
-  });
+  );
 
-  m_ipcService.bindCycle(nythera::cli::msg::keyboardLayoutCycle, [this](const std::string& args) -> std::string {
-    if (!nythera::ipc::splitWords(args).empty()) {
-      return "error: keyboard-layout-cycle takes no arguments\n";
-    }
-    if (!m_compositorPlatform.hasKeyboardLayoutBackend()) {
-      return "error: this compositor has no keyboard layout backend\n";
-    }
-    if (!m_compositorPlatform.cycleKeyboardLayout()) {
-      return "error: failed to cycle the keyboard layout\n";
-    }
-    return "ok\n";
-  });
+  m_ipcService.bindCycle(
+      nythera::cli::msg::keyboardLayoutCycle,
+      [this](const std::string& args) -> std::string {
+        if (!nythera::ipc::splitWords(args).empty()) {
+          return "error: keyboard-layout-cycle takes no arguments\n";
+        }
+        if (!m_compositorPlatform.hasKeyboardLayoutBackend()) {
+          return "error: this compositor has no keyboard layout backend\n";
+        }
+        if (!m_compositorPlatform.cycleKeyboardLayout()) {
+          return "error: failed to cycle the keyboard layout\n";
+        }
+        return "ok\n";
+      }
+  );
 
   auto workspaceAlertStatus = [this] {
     const auto tokens = m_workspaceAlertService.tokens();
@@ -461,52 +516,64 @@ void Application::initIpc() {
     return StringUtils::join(tokens, "\n") + "\n";
   };
 
-  m_ipcService.bind(nythera::cli::msg::workspaceAlertAdd, [this](const std::string& args) -> std::string {
-    const std::string workspace = StringUtils::trim(args);
-    if (workspace.empty()) {
-      return "error: workspace-alert-add requires <workspace>\n";
-    }
-    if (!m_compositorPlatform.isKnownWorkspaceAlertKey(workspace)) {
-      return "error: unknown workspace '" + workspace + "'\n";
-    }
-    // Store unconditionally. The overlay only marks inactive rows, so
-    // alerting the active workspace simply shows once the user leaves it and
-    // auto-clears on return; on per-output compositors this also lets an
-    // inactive duplicate alert even when the same workspace is active elsewhere.
-    m_workspaceAlertService.add(workspace);
-    m_bar.refresh();
-    return "ok\n";
-  });
-  m_ipcService.bind(nythera::cli::msg::workspaceAlertAddWindow, [this](const std::string& args) -> std::string {
-    const auto parts = nythera::ipc::splitWords(args);
-    if (parts.size() != 1) {
-      return "error: workspace-alert-add-window requires <window-id>\n";
-    }
-    const auto workspace = m_compositorPlatform.workspaceAlertKeyForWindow(parts[0]);
-    if (!workspace.has_value()) {
-      return "error: could not resolve workspace for window id '" + parts[0] + "'\n";
-    }
-    m_workspaceAlertService.add(*workspace);
-    m_bar.refresh();
-    return "ok\n";
-  });
-  m_ipcService.bind(nythera::cli::msg::workspaceAlertClear, [this](const std::string& args) -> std::string {
-    const std::string workspace = StringUtils::trim(args);
-    if (workspace.empty()) {
-      return "error: workspace-alert-clear requires <workspace>\n";
-    }
-    m_workspaceAlertService.clear(workspace);
-    m_bar.refresh();
-    return "ok\n";
-  });
-  m_ipcService.bind(nythera::cli::msg::workspaceAlertClearAll, [this](const std::string& args) -> std::string {
-    if (!nythera::ipc::splitWords(args).empty()) {
-      return "error: workspace-alert-clear-all takes no arguments\n";
-    }
-    m_workspaceAlertService.clearAll();
-    m_bar.refresh();
-    return "ok\n";
-  });
+  m_ipcService.bind(
+      nythera::cli::msg::workspaceAlertAdd,
+      [this](const std::string& args) -> std::string {
+        const std::string workspace = StringUtils::trim(args);
+        if (workspace.empty()) {
+          return "error: workspace-alert-add requires <workspace>\n";
+        }
+        if (!m_compositorPlatform.isKnownWorkspaceAlertKey(workspace)) {
+          return "error: unknown workspace '" + workspace + "'\n";
+        }
+        // Store unconditionally. The overlay only marks inactive rows, so
+        // alerting the active workspace simply shows once the user leaves it and
+        // auto-clears on return; on per-output compositors this also lets an
+        // inactive duplicate alert even when the same workspace is active elsewhere.
+        m_workspaceAlertService.add(workspace);
+        m_bar.refresh();
+        return "ok\n";
+      }
+  );
+  m_ipcService.bind(
+      nythera::cli::msg::workspaceAlertAddWindow,
+      [this](const std::string& args) -> std::string {
+        const auto parts = nythera::ipc::splitWords(args);
+        if (parts.size() != 1) {
+          return "error: workspace-alert-add-window requires <window-id>\n";
+        }
+        const auto workspace = m_compositorPlatform.workspaceAlertKeyForWindow(parts[0]);
+        if (!workspace.has_value()) {
+          return "error: could not resolve workspace for window id '" + parts[0] + "'\n";
+        }
+        m_workspaceAlertService.add(*workspace);
+        m_bar.refresh();
+        return "ok\n";
+      }
+  );
+  m_ipcService.bind(
+      nythera::cli::msg::workspaceAlertClear,
+      [this](const std::string& args) -> std::string {
+        const std::string workspace = StringUtils::trim(args);
+        if (workspace.empty()) {
+          return "error: workspace-alert-clear requires <workspace>\n";
+        }
+        m_workspaceAlertService.clear(workspace);
+        m_bar.refresh();
+        return "ok\n";
+      }
+  );
+  m_ipcService.bind(
+      nythera::cli::msg::workspaceAlertClearAll,
+      [this](const std::string& args) -> std::string {
+        if (!nythera::ipc::splitWords(args).empty()) {
+          return "error: workspace-alert-clear-all takes no arguments\n";
+        }
+        m_workspaceAlertService.clearAll();
+        m_bar.refresh();
+        return "ok\n";
+      }
+  );
   m_ipcService.bind(
       nythera::cli::msg::workspaceAlertStatus,
       [workspaceAlertStatus](const std::string& args) -> std::string {
@@ -515,7 +582,9 @@ void Application::initIpc() {
         }
         return workspaceAlertStatus();
       },
-      IpcService::HandlerOptions{.actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden}
+      IpcService::HandlerOptions{
+          .actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden
+      }
   );
 
   registerSessionIpc(m_ipcService, m_sessionActionRunner, m_lockScreen, m_configService);
@@ -526,7 +595,9 @@ void Application::initIpc() {
     });
   }
   if (m_networkService != nullptr) {
-    m_networkService->registerIpc(m_ipcService, [this](bool enabled) { m_osdOverlay.show(wifiOsdContent(enabled)); });
+    m_networkService->registerIpc(m_ipcService, [this](bool enabled) {
+      m_osdOverlay.show(wifiOsdContent(enabled));
+    });
   }
   if (m_bluetoothService != nullptr) {
     m_bluetoothService->registerIpc(m_ipcService, [this](bool enabled) {
@@ -538,41 +609,52 @@ void Application::initIpc() {
   registerConfigMonitorStatusIpc(m_ipcService, m_appConfigMonitors);
 
   if (m_brightnessService != nullptr) {
-    m_brightnessService->registerIpc(m_ipcService, [this](BrightnessService::BatchChangePhase phase) {
-      if (phase == BrightnessService::BatchChangePhase::Begin) {
-        m_brightnessOsd.beginBatch();
-      } else {
-        m_brightnessOsd.endBatch();
-      }
-    });
+    m_brightnessService->registerIpc(
+        m_ipcService,
+        [this](BrightnessService::BatchChangePhase phase) {
+          if (phase == BrightnessService::BatchChangePhase::Begin) {
+            m_brightnessOsd.beginBatch();
+          } else {
+            m_brightnessOsd.endBatch();
+          }
+        }
+    );
   }
   if (m_keyboardBacklightService != nullptr) {
     m_keyboardBacklightService->registerIpc(m_ipcService);
   }
-  m_ipcService.bind(nythera::cli::msg::keyboardBacklightOsd, [this](const std::string& args) -> std::string {
-    const auto parts = nythera::ipc::splitWords(args);
-    if (parts.size() != 1) {
-      return "error: keyboard-backlight-osd requires <value>\n";
-    }
-    const auto value = nythera::ipc::parseNormalizedOrPercent(parts[0]);
-    if (!value.has_value()) {
-      return "error: invalid keyboard backlight value (use percent like 65 or 65%, or normalized like 0.65)\n";
-    }
-    m_keyboardBacklightOsd.showValue(*value);
-    return "ok\n";
-  });
-  m_ipcService.bind(nythera::cli::msg::brightnessOsd, [this](const std::string& args) -> std::string {
-    const auto parts = nythera::ipc::splitWords(args);
-    if (parts.size() != 1) {
-      return "error: brightness-osd requires <value>\n";
-    }
-    const auto value = nythera::ipc::parseNormalizedOrPercent(parts[0]);
-    if (!value.has_value()) {
-      return "error: invalid brightness value (use percent like 65 or 65%, or normalized like 0.65)\n";
-    }
-    m_brightnessOsd.showValue(*value);
-    return "ok\n";
-  });
+  m_ipcService.bind(
+      nythera::cli::msg::keyboardBacklightOsd,
+      [this](const std::string& args) -> std::string {
+        const auto parts = nythera::ipc::splitWords(args);
+        if (parts.size() != 1) {
+          return "error: keyboard-backlight-osd requires <value>\n";
+        }
+        const auto value = nythera::ipc::parseNormalizedOrPercent(parts[0]);
+        if (!value.has_value()) {
+          return "error: invalid keyboard backlight value (use percent like 65 or 65%, or "
+                 "normalized like 0.65)\n";
+        }
+        m_keyboardBacklightOsd.showValue(*value);
+        return "ok\n";
+      }
+  );
+  m_ipcService.bind(
+      nythera::cli::msg::brightnessOsd,
+      [this](const std::string& args) -> std::string {
+        const auto parts = nythera::ipc::splitWords(args);
+        if (parts.size() != 1) {
+          return "error: brightness-osd requires <value>\n";
+        }
+        const auto value = nythera::ipc::parseNormalizedOrPercent(parts[0]);
+        if (!value.has_value()) {
+          return "error: invalid brightness value (use percent like 65 or 65%, or normalized like "
+                 "0.65)\n";
+        }
+        m_brightnessOsd.showValue(*value);
+        return "ok\n";
+      }
+  );
   m_ipcService.bind(nythera::cli::msg::volumeOsd, [this](const std::string& args) -> std::string {
     const auto parts = nythera::ipc::splitWords(args);
     if (parts.size() > 1) {
@@ -587,40 +669,49 @@ void Application::initIpc() {
     }
     float volume = sink->volume;
     if (parts.size() == 1) {
-      const auto value =
-          nythera::ipc::parseNormalizedOrPercent(parts[0], maxAudioVolume(m_configService.config().audio) * 100.0F);
+      const auto value = nythera::ipc::parseNormalizedOrPercent(
+          parts[0],
+          maxAudioVolume(m_configService.config().audio) * 100.0F
+      );
       if (!value.has_value()) {
-        return "error: invalid volume value (use percent like 65 or 65%, or normalized like 0.65)\n";
+        return "error: invalid volume value (use percent like 65 or 65%, or normalized like "
+               "0.65)\n";
       }
       volume = *value;
     }
     m_audioOsd.showOutputValue(volume, sink->muted);
     return "ok\n";
   });
-  m_ipcService.bind(nythera::cli::msg::micVolumeOsd, [this](const std::string& args) -> std::string {
-    const auto parts = nythera::ipc::splitWords(args);
-    if (parts.size() > 1) {
-      return "error: mic-volume-osd accepts at most one optional [value]\n";
-    }
-    if (m_pipewireService == nullptr) {
-      return "error: audio unavailable\n";
-    }
-    const auto* source = m_pipewireService->defaultSource();
-    if (source == nullptr) {
-      return "error: no default input\n";
-    }
-    float volume = source->volume;
-    if (parts.size() == 1) {
-      const auto value =
-          nythera::ipc::parseNormalizedOrPercent(parts[0], maxAudioVolume(m_configService.config().audio) * 100.0F);
-      if (!value.has_value()) {
-        return "error: invalid mic volume value (use percent like 65 or 65%, or normalized like 0.65)\n";
+  m_ipcService.bind(
+      nythera::cli::msg::micVolumeOsd,
+      [this](const std::string& args) -> std::string {
+        const auto parts = nythera::ipc::splitWords(args);
+        if (parts.size() > 1) {
+          return "error: mic-volume-osd accepts at most one optional [value]\n";
+        }
+        if (m_pipewireService == nullptr) {
+          return "error: audio unavailable\n";
+        }
+        const auto* source = m_pipewireService->defaultSource();
+        if (source == nullptr) {
+          return "error: no default input\n";
+        }
+        float volume = source->volume;
+        if (parts.size() == 1) {
+          const auto value = nythera::ipc::parseNormalizedOrPercent(
+              parts[0],
+              maxAudioVolume(m_configService.config().audio) * 100.0F
+          );
+          if (!value.has_value()) {
+            return "error: invalid mic volume value (use percent like 65 or 65%, or normalized "
+                   "like 0.65)\n";
+          }
+          volume = *value;
+        }
+        m_audioOsd.showInputValue(volume, source->muted);
+        return "ok\n";
       }
-      volume = *value;
-    }
-    m_audioOsd.showInputValue(volume, source->muted);
-    return "ok\n";
-  });
+  );
   m_configService.registerIpc(m_ipcService);
   scripting::PluginIpcRouter::instance().setPlatform(&m_compositorPlatform);
   m_ipcService.bind(nythera::cli::msg::plugin, [](const std::string& args) -> std::string {
@@ -639,15 +730,25 @@ void Application::initIpc() {
           // Local-only: IPC handlers run on the main loop, so the listing must never
           // clone or lazy-fetch; it reflects the last-fetched local catalog.
           for (const auto& s : m_pluginManager.list(scripting::CatalogAccess::LocalOnly)) {
-            const std::string dependencies =
-                s.dependencies.empty() ? std::string{} : " requires " + StringUtils::join(s.dependencies, ", ");
-            const std::string heldBack = s.heldBack
-                ? std::format(" held-back (v{} needs plugin API {})", s.latestVersion, s.latestPluginApiVersion)
-                : std::string{};
+            const std::string dependencies = s.dependencies.empty()
+                ? std::string{}
+                : " requires " + StringUtils::join(s.dependencies, ", ");
+            const std::string heldBack = s.heldBack ? std::format(
+                                                          " held-back (v{} needs plugin API {})",
+                                                          s.latestVersion,
+                                                          s.latestPluginApiVersion
+                                                      )
+                                                    : std::string{};
             out += std::format(
-                "{} [{}] {} {}{}{}{}{}\n", s.id, s.source, s.version.empty() ? "-" : s.version,
-                s.enabled ? "enabled" : "disabled", s.compatible ? "" : " incompatible", heldBack,
-                s.deprecated ? " deprecated" : "", dependencies
+                "{} [{}] {} {}{}{}{}{}\n",
+                s.id,
+                s.source,
+                s.version.empty() ? "-" : s.version,
+                s.enabled ? "enabled" : "disabled",
+                s.compatible ? "" : " incompatible",
+                heldBack,
+                s.deprecated ? " deprecated" : "",
+                dependencies
             );
           }
           return out.empty() ? "(no plugins)\n" : out;
@@ -684,7 +785,12 @@ void Application::initIpc() {
           if (sub == "list") {
             std::string out;
             for (const auto& s : m_configService.config().plugins.sources) {
-              out += std::format("{} {} {}\n", s.name, enumToKey(kPluginSourceKinds, s.kind), s.location);
+              out += std::format(
+                  "{} {} {}\n",
+                  s.name,
+                  enumToKey(kPluginSourceKinds, s.kind),
+                  s.location
+              );
             }
             return out.empty() ? "(no sources)\n" : out;
           }
@@ -697,7 +803,8 @@ void Application::initIpc() {
               return "error: source kind must be 'git' or 'path'\n";
             }
             if (!isValidPluginSourceName(parts[2])) {
-              return "error: source name must use letters, digits, '.', '_' or '-', starting with a letter or digit\n";
+              return "error: source name must use letters, digits, '.', '_' or '-', starting with "
+                     "a letter or digit\n";
             }
             PluginSourceConfig source{
                 .kind = *kind,
@@ -721,7 +828,9 @@ void Application::initIpc() {
         }
         return "error: unknown plugins subcommand '" + cmd + "'\n";
       },
-      IpcService::HandlerOptions{.actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden}
+      IpcService::HandlerOptions{
+          .actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden
+      }
   );
   m_bar.registerIpc(m_ipcService);
   m_desktopWidgetsController.registerIpc(m_ipcService);
@@ -734,7 +843,10 @@ void Application::initIpc() {
   m_dock.registerIpc(m_ipcService);
   m_wallpaper.registerIpc(m_ipcService);
   greeter::registerIpc(
-      m_ipcService, m_configService, [this] { return m_themeService.resolvedShellMode(); }, &m_compositorPlatform,
+      m_ipcService,
+      m_configService,
+      [this] { return m_themeService.resolvedShellMode(); },
+      &m_compositorPlatform,
       [this] { return m_logindService != nullptr; }
   );
   if (m_mprisService) {
@@ -745,7 +857,9 @@ void Application::initIpc() {
   }
   if (m_easyEffectsService) {
     m_easyEffectsService->registerIpc(
-        m_ipcService, m_configService, [this](AudioEffectsProfileKind kind, std::string_view profile) {
+        m_ipcService,
+        m_configService,
+        [this](AudioEffectsProfileKind kind, std::string_view profile) {
           m_osdOverlay.show(effectsProfileOsdContent(kind, profile));
         }
     );
@@ -760,7 +874,10 @@ void Application::initIpc() {
   }
 }
 
-bool Application::runShellCommand(const std::string& command, const std::vector<process::EnvOverride>& env) {
+bool Application::runShellCommand(
+    const std::string& command,
+    const std::vector<process::EnvOverride>& env
+) {
   if (!process::runAsync(command, env)) {
     kLog.warn("command failed to launch: {}", command);
     return false;
@@ -770,7 +887,8 @@ bool Application::runShellCommand(const std::string& command, const std::vector<
 
 bool Application::runShellCommandBlocking(const std::string& command) {
   // Bounded so a hung hook can't block logout, reboot, or shutdown forever.
-  const auto result = process::runSync(command, process::RunOptions{.timeout = std::chrono::seconds(30)});
+  const auto result =
+      process::runSync(command, process::RunOptions{.timeout = std::chrono::seconds(30)});
   if (!result) {
     kLog.warn("command failed: {} exit_code={} stderr={}", command, result.exitCode, result.err);
     return false;

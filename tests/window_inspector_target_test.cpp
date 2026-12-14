@@ -2,7 +2,12 @@
 #include "test_check.h"
 
 int main() {
-  ToplevelInfo target{.title = "Shared title", .appId = "app", .identifier = "window-1", .exactIdentity = true};
+  ToplevelInfo target{
+      .title = "Shared title",
+      .appId = "app",
+      .identifier = "window-1",
+      .exactIdentity = true
+  };
   ToplevelInfo other = target;
   other.identifier = "window-2";
   TEST_CHECK(!window_inspector::sameTarget(target, other));

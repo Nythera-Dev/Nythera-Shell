@@ -9,9 +9,9 @@
 
 namespace capture {
 
-  // Resolved presentation for a screenshot with a backdrop: the capture sits on a padded canvas with
-  // rounded corners, an optional soft drop shadow and an optional linear-gradient fill.
-  // All lengths are in image pixels.
+  // Resolved presentation for a screenshot with a backdrop: the capture sits on a padded canvas
+  // with rounded corners, an optional soft drop shadow and an optional linear-gradient fill. All
+  // lengths are in image pixels.
   struct ScreenshotBackdrop {
     bool gradient = true;
     Color gradientStart;
@@ -29,7 +29,8 @@ namespace capture {
     bool operator==(const ScreenshotBackdrop&) const = default;
   };
 
-  // Editable backdrop as the annotation editor holds it: colors may be theme roles, resolved at use.
+  // Editable backdrop as the annotation editor holds it: colors may be theme roles, resolved at
+  // use.
   struct ScreenshotBackdropSettings {
     bool enabled = false;
     bool gradient = true;
@@ -48,11 +49,14 @@ namespace capture {
     bool operator==(const ScreenshotBackdropSettings&) const = default;
   };
 
-  // Resolves theme roles against the current palette. Returns nullopt when the backdrop is disabled.
-  std::optional<ScreenshotBackdrop> resolveScreenshotBackdrop(const ScreenshotBackdropSettings& config);
+  // Resolves theme roles against the current palette. Returns nullopt when the backdrop is
+  // disabled.
+  std::optional<ScreenshotBackdrop>
+  resolveScreenshotBackdrop(const ScreenshotBackdropSettings& config);
 
-  // Returns a copy of a top-down, straight-alpha RGBA image with the backdrop applied. An empty source is
-  // returned unchanged.
-  ScreencopyImage applyScreenshotBackdrop(const ScreencopyImage& source, const ScreenshotBackdrop& backdrop);
+  // Returns a copy of a top-down, straight-alpha RGBA image with the backdrop applied. An empty
+  // source is returned unchanged.
+  ScreencopyImage
+  applyScreenshotBackdrop(const ScreencopyImage& source, const ScreenshotBackdrop& backdrop);
 
 } // namespace capture

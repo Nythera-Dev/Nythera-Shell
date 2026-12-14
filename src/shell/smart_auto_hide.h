@@ -9,11 +9,11 @@
 #include <utility>
 #include <vector>
 
-// Smart auto-hide pins a bar or dock visible while the output has nothing on screen and lets it hide
-// once something appears. "Something on screen" is the active workspace's unminimised windows plus any
-// overlay the compositor presents over it — an overlay (Umbriel's scratchpad) is on screen without being
-// a workspace member, so the workspace alone cannot answer. The rule is pure so each backend's answer is
-// testable, and the bar and dock reach the same verdict.
+// Smart auto-hide pins a bar or dock visible while the output has nothing on screen and lets it
+// hide once something appears. "Something on screen" is the active workspace's unminimised windows
+// plus any overlay the compositor presents over it — an overlay (Umbriel's scratchpad) is on screen
+// without being a workspace member, so the workspace alone cannot answer. The rule is pure so each
+// backend's answer is testable, and the bar and dock reach the same verdict.
 namespace shell::smart_auto_hide {
 
   struct OutputContent {
@@ -26,9 +26,11 @@ namespace shell::smart_auto_hide {
   // `anyUnminimizedToplevel` answers for backends that publish no per-workspace assignments. It is
   // only called in that case: the answer costs a walk of every running application.
   template <typename AnyUnminimizedToplevel>
-  [[nodiscard]] bool outputHasContent(const OutputContent& content, AnyUnminimizedToplevel&& anyUnminimizedToplevel) {
-    const auto active =
-        std::ranges::find_if(content.workspaces, [](const Workspace& workspace) { return workspace.active; });
+  [[nodiscard]] bool
+  outputHasContent(const OutputContent& content, AnyUnminimizedToplevel&& anyUnminimizedToplevel) {
+    const auto active = std::ranges::find_if(content.workspaces, [](const Workspace& workspace) {
+      return workspace.active;
+    });
     if (active == content.workspaces.end()) {
       // No reported active workspace (hotplug, transition): answer "empty", which keeps the surface
       // revealed instead of flapping.
@@ -58,15 +60,19 @@ namespace shell::smart_auto_hide {
 
   // `anyUnminimizedToplevel` stays a callable so the content checks above can answer without it.
   template <typename AnyUnminimizedToplevel>
-  [[nodiscard]] bool
-  wantsPinnedVisible(const OutputContent& content, bool overviewOpen, AnyUnminimizedToplevel&& anyUnminimizedToplevel) {
+  [[nodiscard]] bool wantsPinnedVisible(
+      const OutputContent& content,
+      bool overviewOpen,
+      AnyUnminimizedToplevel&& anyUnminimizedToplevel
+  ) {
     if (overviewOpen) {
       return true;
     }
     return !outputHasContent(content, std::forward<AnyUnminimizedToplevel>(anyUnminimizedToplevel));
   }
 
-  [[nodiscard]] inline OutputContent outputContent(const CompositorPlatform& platform, wl_output* output) {
+  [[nodiscard]] inline OutputContent
+  outputContent(const CompositorPlatform& platform, wl_output* output) {
     return OutputContent{
         .workspaces = platform.workspaces(output),
         .assignments = platform.workspaceWindowAssignments(output),
@@ -74,7 +80,8 @@ namespace shell::smart_auto_hide {
     };
   }
 
-  [[nodiscard]] inline bool smartWantsPinnedVisible(const CompositorPlatform& platform, wl_output* output) {
+  [[nodiscard]] inline bool
+  smartWantsPinnedVisible(const CompositorPlatform& platform, wl_output* output) {
     const bool overviewOpen = platform.hasOverviewState() && platform.isOverviewOpen();
     return wantsPinnedVisible(outputContent(platform, output), overviewOpen, [&platform, output] {
       return platform.hasUnminimizedToplevels(output);

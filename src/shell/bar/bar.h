@@ -102,8 +102,10 @@ public:
   void requestRedraw();
   bool onPointerEvent(const PointerEvent& event);
   bool isRunning() const noexcept;
-  std::optional<LayerPopupParentContext> popupParentContextForSurface(wl_surface* surface) const noexcept;
-  std::optional<LayerPopupParentContext> preferredPopupParentContext(wl_output* output) const noexcept;
+  std::optional<LayerPopupParentContext>
+  popupParentContextForSurface(wl_surface* surface) const noexcept;
+  std::optional<LayerPopupParentContext>
+  preferredPopupParentContext(wl_output* output) const noexcept;
   // Returns the bar surface rects on the given output in output-local logical
   // coordinates. Used by the panel click shield to keep clicks on bar widgets
   // flowing to the bar instead of dismissing the active panel.
@@ -114,13 +116,18 @@ public:
   // Bar surfaces that are visually shown and can anchor a Wayland idle inhibitor.
   [[nodiscard]] std::vector<wl_surface*> caffeineAnchorSurfaces() const;
   void setAttachedPanelGeometry(
-      wl_output* output, std::string_view barName, const std::optional<AttachedPanelGeometry>& geometry
+      wl_output* output,
+      std::string_view barName,
+      const std::optional<AttachedPanelGeometry>& geometry
   );
   void setAttachedPanelOpen(wl_output* output, std::string_view barName, bool open);
-  [[nodiscard]] bool canAttachPanelToBar(wl_output* output, std::string_view barName) const noexcept;
-  [[nodiscard]] std::optional<BarConfig> configForBar(wl_output* output, std::string_view barName) const;
-  // Highest layer-shell layer occupied by any enabled bar on the given output (defaults to Top when no bar is present).
-  // Hot corners use this to sit on the highest bar's layer so they are always activable.
+  [[nodiscard]] bool
+  canAttachPanelToBar(wl_output* output, std::string_view barName) const noexcept;
+  [[nodiscard]] std::optional<BarConfig>
+  configForBar(wl_output* output, std::string_view barName) const;
+  // Highest layer-shell layer occupied by any enabled bar on the given output (defaults to Top when
+  // no bar is present). Hot corners use this to sit on the highest bar's layer so they are always
+  // activable.
   [[nodiscard]] LayerShellLayer highestLayerForOutput(wl_output* output) const noexcept;
   // True when an attached panel may start its reveal animation: non-autohide bars, or autohide
   // bars that have finished sliding into their resting position.
@@ -143,7 +150,8 @@ private:
   static bool widgetsWantSecondTicks(const std::vector<std::unique_ptr<Widget>>& widgets);
   static bool instanceWantsSecondTicks(const BarInstance& instance);
   void syncInstances();
-  void createInstance(const WaylandOutput& output, std::size_t barIndex, const BarConfig& barConfig);
+  void
+  createInstance(const WaylandOutput& output, std::size_t barIndex, const BarConfig& barConfig);
   TaskbarWidget* findTaskbarWidget(const IpcInvocationContext& context) const;
   void populateWidgets(BarInstance& instance);
   void attachWidgetsToSections(BarInstance& instance);
@@ -181,7 +189,8 @@ private:
   std::string setBarAutoHideIpc(std::string_view args);
   std::string setBarLayerIpc(std::string_view args);
   [[nodiscard]] std::optional<std::string> collectBarIpcInstances(
-      std::optional<std::string> barName, std::optional<std::string> monitorSelector,
+      std::optional<std::string> barName,
+      std::optional<std::string> monitorSelector,
       std::vector<BarInstance*>& instancesOut
   );
   BarInstance* instanceForSurface(wl_surface* surface) const noexcept;

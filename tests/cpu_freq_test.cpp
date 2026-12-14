@@ -25,10 +25,18 @@ int main() {
 
     writeStat(root / "cpu0/cpufreq/scaling_cur_freq", "1800000");
     writeStat(root / "cpu1/cpufreq/scaling_cur_freq", "2400000");
-    TEST_NEAR(nythera::system::cpu_freq::Reader(root).read().curMhz, 2100.0, 0.5); // average across cores
+    TEST_NEAR(
+        nythera::system::cpu_freq::Reader(root).read().curMhz,
+        2100.0,
+        0.5
+    ); // average across cores
 
     writeStat(root / "cpu0/cpufreq/scaling_cur_freq", "0");
-    TEST_NEAR(nythera::system::cpu_freq::Reader(root).read().curMhz, 2400.0, 0.5); // zero entries skipped
+    TEST_NEAR(
+        nythera::system::cpu_freq::Reader(root).read().curMhz,
+        2400.0,
+        0.5
+    ); // zero entries skipped
 
     const std::filesystem::path emptyRoot = root / "empty";
     std::filesystem::create_directory(emptyRoot);
@@ -36,7 +44,11 @@ int main() {
 
     writeStat(root / "cpufreq/", ""); // stray non-cpuN dir at root must be ignored
     std::filesystem::create_directory(root / "offline");
-    TEST_NEAR(nythera::system::cpu_freq::Reader(root).read().curMhz, 2400.0, 0.5); // stray dirs ignored
+    TEST_NEAR(
+        nythera::system::cpu_freq::Reader(root).read().curMhz,
+        2400.0,
+        0.5
+    ); // stray dirs ignored
 
     writeStat(root / "cpu0/cpufreq/scaling_max_freq", "4800000");
     TEST_NEAR(nythera::system::cpu_freq::Reader(root).read().maxMhz, 4800.0, 0.5);
@@ -44,8 +56,8 @@ int main() {
     TEST_CHECK(!nythera::system::cpu_freq::Reader(emptyRoot).read().maxMhz.has_value());
 
     {
-      // A reader keeps its files open: rewritten values are seen without a rescan, and new cores show up
-      // after the periodic rescan.
+      // A reader keeps its files open: rewritten values are seen without a rescan, and new cores
+      // show up after the periodic rescan.
       nythera::system::cpu_freq::Reader reader(root);
       TEST_NEAR(reader.read().curMhz, 2400.0, 0.5);
       writeStat(root / "cpu1/cpufreq/scaling_cur_freq", "3000000");

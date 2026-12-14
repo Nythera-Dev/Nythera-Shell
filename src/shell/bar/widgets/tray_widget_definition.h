@@ -10,5 +10,6 @@ struct TrayWidgetDefinitionContext {
   float inlineEntryGap = Style::spaceXs;
 };
 
-[[nodiscard]] const nythera::bar::WidgetDefinition<TrayWidget::Options, TrayWidgetDefinitionContext>&
-trayWidgetDefinition();
+[[nodiscard]] const nythera::bar::
+    WidgetDefinition<TrayWidget::Options, TrayWidgetDefinitionContext>&
+    trayWidgetDefinition();

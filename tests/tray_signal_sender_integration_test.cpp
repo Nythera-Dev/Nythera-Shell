@@ -61,7 +61,8 @@ namespace {
   }
 
   // Serves an item that switches its icon and emits NewIcon for every byte read from `commands`.
-  // The tray drops same-process items on the same path as duplicates, so it runs in its own process.
+  // The tray drops same-process items on the same path as duplicates, so it runs in its own
+  // process.
   [[noreturn]] void runEmittingItem(const std::string& busName, int commands) {
     auto connection = sdbus::createSessionBusConnection();
     connection->requestName(sdbus::ServiceName{busName});
@@ -123,14 +124,17 @@ int main() {
   runDeferredCalls();
 
   TEST_CHECK(drainUntil(bus, [&]() {
-    return iconNameOf(tray, emitterName) == "emitter-icon" && iconNameOf(tray, observerName) == "observer-icon";
+    return iconNameOf(tray, emitterName) == "emitter-icon"
+        && iconNameOf(tray, observerName) == "observer-icon";
   }));
   // Let registration-time metadata retries and owner lookups finish.
   drainFor(bus, std::chrono::milliseconds(1500));
 
   observerReads = 0;
   TEST_CHECK(write(commandPipe[1], "x", 1) == 1);
-  TEST_CHECK(drainUntil(bus, [&]() { return iconNameOf(tray, emitterName) == "emitter-icon-changed"; }));
+  TEST_CHECK(drainUntil(bus, [&]() {
+    return iconNameOf(tray, emitterName) == "emitter-icon-changed";
+  }));
   drainFor(bus, std::chrono::milliseconds(300));
   TEST_CHECK(observerReads == 0);
 

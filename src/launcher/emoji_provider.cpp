@@ -34,7 +34,8 @@ namespace {
       return 0;
     }
     std::uint32_t codepoint = 0;
-    const auto [ptr, ec] = std::from_chars(query.data(), query.data() + query.size(), codepoint, 16);
+    const auto [ptr, ec] =
+        std::from_chars(query.data(), query.data() + query.size(), codepoint, 16);
     if (ec != std::errc{} || ptr != query.data() + query.size()) {
       return 0;
     }
@@ -98,7 +99,9 @@ void EmojiProvider::loadEntries(std::string_view assetName, bool unicode) const 
   }
 }
 
-std::string EmojiProvider::displayName() const { return i18n::tr("launcher.providers.emoji.title"); }
+std::string EmojiProvider::displayName() const {
+  return i18n::tr("launcher.providers.emoji.title");
+}
 
 std::vector<LauncherCategory> EmojiProvider::categories() const {
   return {

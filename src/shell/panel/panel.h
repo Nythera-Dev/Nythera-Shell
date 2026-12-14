@@ -46,7 +46,13 @@ public:
     (void)context;
     return false;
   }
-  virtual bool handleGlobalKey(std::uint32_t sym, std::uint32_t modifiers, bool pressed, bool preedit, bool repeat) {
+  virtual bool handleGlobalKey(
+      std::uint32_t sym,
+      std::uint32_t modifiers,
+      bool pressed,
+      bool preedit,
+      bool repeat
+  ) {
     (void)sym;
     (void)modifiers;
     (void)pressed;
@@ -114,7 +120,9 @@ public:
   virtual float attachedBackgroundOpacityOverride() const noexcept { return 1.0F; }
   // For floating/detached panels: when set, overrides the global shell.panel.transparency_mode
   // background opacity with a custom alpha.
-  virtual std::optional<float> detachedBackgroundOpacityOverride() const noexcept { return std::nullopt; }
+  virtual std::optional<float> detachedBackgroundOpacityOverride() const noexcept {
+    return std::nullopt;
+  }
   virtual bool wantsCloseAnimation() const noexcept { return true; }
   virtual bool dismissOnOutsideClick() const { return true; }
   virtual bool ignorePointerEvent() const { return false; }
@@ -128,7 +136,9 @@ public:
   float panelCardOpacity() const noexcept { return m_panelCardOpacity; }
 
   void setContentScale(float scale) noexcept { m_contentScale = scale; }
-  void setPendingOpenContext(std::string_view context) { m_pendingOpenContext = std::string(context); }
+  void setPendingOpenContext(std::string_view context) {
+    m_pendingOpenContext = std::string(context);
+  }
   std::string_view pendingOpenContext() const noexcept { return m_pendingOpenContext; }
   void setPanelCardOpacity(float opacity) noexcept {
     const float clamped = std::clamp(opacity, 0.0F, 1.0F);

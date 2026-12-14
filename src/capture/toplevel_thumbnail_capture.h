@@ -16,12 +16,18 @@ struct ext_foreign_toplevel_handle_v1;
 
 namespace capture {
   std::optional<ScreencopyImage> makeToplevelThumbnail(
-      std::span<const std::uint8_t> pixels, int width, int height, std::uint32_t format, int maxWidth, int maxHeight,
+      std::span<const std::uint8_t> pixels,
+      int width,
+      int height,
+      std::uint32_t format,
+      int maxWidth,
+      int maxHeight,
       std::int32_t transform
   );
 }
 
-// Window snapshots and retained live capture: positive bounds downscale; zero bounds keep native size.
+// Window snapshots and retained live capture: positive bounds downscale; zero bounds keep native
+// size.
 class ToplevelThumbnailCapture {
 public:
   using CompletionCallback = std::function<void(std::optional<ScreencopyImage>, std::string error)>;
@@ -31,10 +37,18 @@ public:
 
   bool available() const noexcept;
   bool busy() const noexcept { return m_pending != nullptr; }
-  void capture(ext_foreign_toplevel_handle_v1* handle, int maxWidth, int maxHeight, CompletionCallback onComplete);
+  void capture(
+      ext_foreign_toplevel_handle_v1* handle,
+      int maxWidth,
+      int maxHeight,
+      CompletionCallback onComplete
+  );
   // Retains the protocol session and shared-memory buffer between frames.
   void startLive(
-      ext_foreign_toplevel_handle_v1* handle, int maxWidth, int maxHeight, std::chrono::milliseconds interval,
+      ext_foreign_toplevel_handle_v1* handle,
+      int maxWidth,
+      int maxHeight,
+      std::chrono::milliseconds interval,
       CompletionCallback onFrame
   );
   void cancelInFlight();

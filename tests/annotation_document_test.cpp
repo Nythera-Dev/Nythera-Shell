@@ -17,7 +17,8 @@ namespace {
     };
   }
 
-  capture::Annotation shape(capture::AnnotationTool tool, double x0, double y0, double x1, double y1) {
+  capture::Annotation
+  shape(capture::AnnotationTool tool, double x0, double y0, double x1, double y1) {
     return capture::Annotation{
         .tool = tool,
         .width = 6.0,
@@ -83,21 +84,30 @@ int main() {
     doc.push(shape(capture::AnnotationTool::Rectangle, 400.0, 400.0, 450.0, 450.0));
 
     const std::size_t removed = doc.eraseAlong(
-        capture::AnnotationPoint{.x = 48.0, .y = 48.0}, capture::AnnotationPoint{.x = 52.0, .y = 52.0}, 4.0
+        capture::AnnotationPoint{.x = 48.0, .y = 48.0},
+        capture::AnnotationPoint{.x = 52.0, .y = 52.0},
+        4.0
     );
     TEST_CHECK(removed == 1);
-    TEST_CHECK(doc.annotations().size() == 1 && doc.annotations().front().tool == capture::AnnotationTool::Rectangle);
+    TEST_CHECK(
+        doc.annotations().size() == 1
+        && doc.annotations().front().tool == capture::AnnotationTool::Rectangle
+    );
 
     // A rectangle is an outline, so its edge erases and its interior does not.
     TEST_CHECK(
         doc.eraseAlong(
-            capture::AnnotationPoint{.x = 425.0, .y = 425.0}, capture::AnnotationPoint{.x = 426.0, .y = 425.0}, 4.0
+            capture::AnnotationPoint{.x = 425.0, .y = 425.0},
+            capture::AnnotationPoint{.x = 426.0, .y = 425.0},
+            4.0
         )
         == 0
     );
     TEST_CHECK(
         doc.eraseAlong(
-            capture::AnnotationPoint{.x = 400.0, .y = 425.0}, capture::AnnotationPoint{.x = 401.0, .y = 425.0}, 4.0
+            capture::AnnotationPoint{.x = 400.0, .y = 425.0},
+            capture::AnnotationPoint{.x = 401.0, .y = 425.0},
+            4.0
         )
         == 1
     );
@@ -112,7 +122,11 @@ int main() {
     doc.push(numbering(400.0, 400.0, "3"));
     doc.erase(0);
     doc.renumber();
-    TEST_CHECK(doc.annotations().size() == 2 && doc.annotations()[0].text == "1" && doc.annotations()[1].text == "2");
+    TEST_CHECK(
+        doc.annotations().size() == 2
+        && doc.annotations()[0].text == "1"
+        && doc.annotations()[1].text == "2"
+    );
   }
 
   {
@@ -135,7 +149,8 @@ int main() {
     TEST_NEAR(snapped.x, snapped.y, 1e-6);
     TEST_NEAR(std::hypot(snapped.x, snapped.y), std::hypot(raw.x, raw.y), 1e-6);
 
-    const capture::AnnotationPoint square = capture::snapSquare(start, capture::AnnotationPoint{.x = -20.0, .y = 5.0});
+    const capture::AnnotationPoint square =
+        capture::snapSquare(start, capture::AnnotationPoint{.x = -20.0, .y = 5.0});
     TEST_NEAR(square.x, -20.0, 1e-6);
     TEST_NEAR(square.y, 20.0, 1e-6);
   }

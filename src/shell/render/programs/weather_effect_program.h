@@ -19,8 +19,13 @@ public:
 
   // `particles` is WeatherEffectNode's particle texture; only the Rain and Snow programs sample it.
   void draw(
-      TextureId particles, float surfaceWidth, float surfaceHeight, float width, float height,
-      const WeatherEffectStyle& style, const Mat3& transform = Mat3::identity()
+      TextureId particles,
+      float surfaceWidth,
+      float surfaceHeight,
+      float width,
+      float height,
+      const WeatherEffectStyle& style,
+      const Mat3& transform = Mat3::identity()
   ) const;
 
 private:

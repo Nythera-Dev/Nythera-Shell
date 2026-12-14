@@ -28,7 +28,9 @@ namespace {
 
   std::uint32_t eventTimeMs() {
     using namespace std::chrono;
-    return static_cast<std::uint32_t>(duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count());
+    return static_cast<std::uint32_t>(
+        duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count()
+    );
   }
 
 } // namespace
@@ -73,7 +75,9 @@ void VirtualKeyboardService::cleanup() {
   m_keymapUploaded = false;
 }
 
-bool VirtualKeyboardService::isAvailable() const noexcept { return m_manager != nullptr && m_seat != nullptr; }
+bool VirtualKeyboardService::isAvailable() const noexcept {
+  return m_manager != nullptr && m_seat != nullptr;
+}
 
 bool VirtualKeyboardService::sendPasteShortcut(VirtualPasteShortcut shortcut) {
   if (!ensureKeyboard() || !ensureKeymap()) {
@@ -133,12 +137,11 @@ bool VirtualKeyboardService::ensureKeymap() {
     // Build a fixed, minimal US keymap rather than the session default. We only ever press v/Insert
     // plus Ctrl/Shift, so the active layout is irrelevant; pinning rules/model/layout and clearing
     // options keeps the serialized keymap small and free of locale-specific symbols. The compositor
-    // recompiles the text we send, and a default keymap carrying exotic compose options can fail that
-    // round-trip on an xkbcommon/xkeyboard-config version skew, leaving the virtual keyboard with no
-    // keymap and crashing the session on the first key event.
-    const xkb_rule_names names = {
-        .rules = "evdev", .model = "pc105", .layout = "us", .variant = nullptr, .options = ""
-    };
+    // recompiles the text we send, and a default keymap carrying exotic compose options can fail
+    // that round-trip on an xkbcommon/xkeyboard-config version skew, leaving the virtual keyboard
+    // with no keymap and crashing the session on the first key event.
+    const xkb_rule_names names =
+        {.rules = "evdev", .model = "pc105", .layout = "us", .variant = nullptr, .options = ""};
     m_xkbKeymap = xkb_keymap_new_from_names(m_xkbContext, &names, XKB_KEYMAP_COMPILE_NO_FLAGS);
   }
   if (m_xkbKeymap == nullptr) {
@@ -170,7 +173,12 @@ bool VirtualKeyboardService::ensureKeymap() {
     return false;
   }
 
-  zwp_virtual_keyboard_v1_keymap(m_keyboard, WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1, fd, static_cast<std::uint32_t>(size));
+  zwp_virtual_keyboard_v1_keymap(
+      m_keyboard,
+      WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1,
+      fd,
+      static_cast<std::uint32_t>(size)
+  );
   close(fd);
 
   m_ctrlMask = modifierMask(m_xkbKeymap, XKB_MOD_NAME_CTRL);
@@ -203,7 +211,10 @@ void VirtualKeyboardService::sendKey(std::uint32_t key, bool pressed) {
     return;
   }
   zwp_virtual_keyboard_v1_key(
-      m_keyboard, eventTimeMs(), key, pressed ? WL_KEYBOARD_KEY_STATE_PRESSED : WL_KEYBOARD_KEY_STATE_RELEASED
+      m_keyboard,
+      eventTimeMs(),
+      key,
+      pressed ? WL_KEYBOARD_KEY_STATE_PRESSED : WL_KEYBOARD_KEY_STATE_RELEASED
   );
 }
 

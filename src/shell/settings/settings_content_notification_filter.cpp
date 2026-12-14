@@ -24,7 +24,11 @@ namespace settings {
   namespace {
 
     void addToggleRow(
-        Flex& parent, float scale, const std::string& label, bool checked, const std::function<void(bool)>& onChange
+        Flex& parent,
+        float scale,
+        const std::string& label,
+        bool checked,
+        const std::function<void(bool)>& onChange
     ) {
       auto row = ui::row({
           .align = FlexAlign::Center,
@@ -33,7 +37,10 @@ namespace settings {
           .minHeight = Style::controlHeightSm * scale,
       });
       row->addChild(makeLabel(
-          std::move(label), Style::fontSizeBody * scale, colorSpecFromRole(ColorRole::OnSurface), FontWeight::Normal
+          std::move(label),
+          Style::fontSizeBody * scale,
+          colorSpecFromRole(ColorRole::OnSurface),
+          FontWeight::Normal
       ));
       row->addChild(
           ui::toggle({
@@ -48,7 +55,10 @@ namespace settings {
   } // namespace
 
   void buildNotificationFilterEntryDetailContent(
-      Flex& parent, SettingsContentContext& ctx, NotificationFilterConfig& row, const std::function<void()>& persist
+      Flex& parent,
+      SettingsContentContext& ctx,
+      NotificationFilterConfig& row,
+      const std::function<void()>& persist
   ) {
     const float scale = ctx.scale;
 
@@ -60,8 +70,10 @@ namespace settings {
     auto matchBlock = ui::column(
         {.align = FlexAlign::Stretch, .gap = Style::spaceXs * scale},
         makeLabel(
-            i18n::tr("settings.notifications.filter.match-label"), Style::fontSizeCaption * scale,
-            colorSpecFromRole(ColorRole::OnSurfaceVariant), FontWeight::Normal
+            i18n::tr("settings.notifications.filter.match-label"),
+            Style::fontSizeCaption * scale,
+            colorSpecFromRole(ColorRole::OnSurfaceVariant),
+            FontWeight::Normal
         )
     );
     Input* matchPtr = nullptr;
@@ -77,8 +89,10 @@ namespace settings {
     auto matchContentBlock = ui::column(
         {.align = FlexAlign::Stretch, .gap = Style::spaceXs * scale},
         makeLabel(
-            i18n::tr("settings.notifications.filter.match-content-label"), Style::fontSizeCaption * scale,
-            colorSpecFromRole(ColorRole::OnSurfaceVariant), FontWeight::Normal
+            i18n::tr("settings.notifications.filter.match-content-label"),
+            Style::fontSizeCaption * scale,
+            colorSpecFromRole(ColorRole::OnSurfaceVariant),
+            FontWeight::Normal
         )
     );
     Input* matchContentPtr = nullptr;
@@ -129,7 +143,9 @@ namespace settings {
 
     matchPtr->setOnSubmit([commitMatch](const std::string& /*text*/) { commitMatch(); });
     matchPtr->setOnFocusLoss(commitMatch);
-    matchContentPtr->setOnSubmit([commitMatchContent](const std::string& /*text*/) { commitMatchContent(); });
+    matchContentPtr->setOnSubmit([commitMatchContent](const std::string& /*text*/) {
+      commitMatchContent();
+    });
     matchContentPtr->setOnFocusLoss(commitMatchContent);
     matchBlock->addChild(std::move(matchInput));
     body->addChild(std::move(matchBlock));
@@ -139,8 +155,10 @@ namespace settings {
     auto flagsBlock = ui::column(
         {.align = FlexAlign::Stretch, .gap = Style::spaceSm * scale},
         makeLabel(
-            i18n::tr("settings.notifications.filter.flags-label"), Style::fontSizeCaption * scale,
-            colorSpecFromRole(ColorRole::OnSurfaceVariant), FontWeight::Normal
+            i18n::tr("settings.notifications.filter.flags-label"),
+            Style::fontSizeCaption * scale,
+            colorSpecFromRole(ColorRole::OnSurfaceVariant),
+            FontWeight::Normal
         )
     );
     const auto urgencyEnabled = [&row](std::string_view level) {
@@ -168,53 +186,79 @@ namespace settings {
     auto urgenciesBlock = ui::column(
         {.align = FlexAlign::Stretch, .gap = Style::spaceSm * scale},
         makeLabel(
-            i18n::tr("settings.notifications.filter.allowed-urgencies-label"), Style::fontSizeCaption * scale,
-            colorSpecFromRole(ColorRole::OnSurfaceVariant), FontWeight::Normal
+            i18n::tr("settings.notifications.filter.allowed-urgencies-label"),
+            Style::fontSizeCaption * scale,
+            colorSpecFromRole(ColorRole::OnSurfaceVariant),
+            FontWeight::Normal
         )
     );
     addToggleRow(
-        *urgenciesBlock, scale, i18n::tr("settings.options.notification-urgency.low"), urgencyEnabled("low"),
+        *urgenciesBlock,
+        scale,
+        i18n::tr("settings.options.notification-urgency.low"),
+        urgencyEnabled("low"),
         [setUrgency](bool value) { setUrgency("low", value); }
     );
     addToggleRow(
-        *urgenciesBlock, scale, i18n::tr("settings.options.notification-urgency.normal"), urgencyEnabled("normal"),
+        *urgenciesBlock,
+        scale,
+        i18n::tr("settings.options.notification-urgency.normal"),
+        urgencyEnabled("normal"),
         [setUrgency](bool value) { setUrgency("normal", value); }
     );
     addToggleRow(
-        *urgenciesBlock, scale, i18n::tr("settings.options.notification-urgency.critical"), urgencyEnabled("critical"),
+        *urgenciesBlock,
+        scale,
+        i18n::tr("settings.options.notification-urgency.critical"),
+        urgencyEnabled("critical"),
         [setUrgency](bool value) { setUrgency("critical", value); }
     );
     body->addChild(std::move(urgenciesBlock));
     addToggleRow(
-        *flagsBlock, scale, i18n::tr("settings.notifications.filter.show-toast"), row.showToast,
+        *flagsBlock,
+        scale,
+        i18n::tr("settings.notifications.filter.show-toast"),
+        row.showToast,
         [&row, persistDraft](bool value) {
           row.showToast = value;
           persistDraft();
         }
     );
     addToggleRow(
-        *flagsBlock, scale, i18n::tr("settings.notifications.filter.save-history"), row.saveHistory,
+        *flagsBlock,
+        scale,
+        i18n::tr("settings.notifications.filter.save-history"),
+        row.saveHistory,
         [&row, persistDraft](bool value) {
           row.saveHistory = value;
           persistDraft();
         }
     );
     addToggleRow(
-        *flagsBlock, scale, i18n::tr("settings.notifications.filter.play-sound"), row.playSound,
+        *flagsBlock,
+        scale,
+        i18n::tr("settings.notifications.filter.play-sound"),
+        row.playSound,
         [&row, persistDraft](bool value) {
           row.playSound = value;
           persistDraft();
         }
     );
     addToggleRow(
-        *flagsBlock, scale, i18n::tr("settings.notifications.filter.bypass-dnd"), row.bypassDnd,
+        *flagsBlock,
+        scale,
+        i18n::tr("settings.notifications.filter.bypass-dnd"),
+        row.bypassDnd,
         [&row, persistDraft](bool value) {
           row.bypassDnd = value;
           persistDraft();
         }
     );
     addToggleRow(
-        *flagsBlock, scale, i18n::tr("settings.notifications.filter.allow-permanent"), row.allowPermanent,
+        *flagsBlock,
+        scale,
+        i18n::tr("settings.notifications.filter.allow-permanent"),
+        row.allowPermanent,
         [&row, persistDraft](bool value) {
           row.allowPermanent = value;
           persistDraft();
@@ -228,8 +272,10 @@ namespace settings {
         .minHeight = Style::controlHeightSm * scale,
     });
     durationRow->addChild(makeLabel(
-        i18n::tr("settings.notifications.filter.override-duration"), Style::fontSizeBody * scale,
-        colorSpecFromRole(ColorRole::OnSurface), FontWeight::Normal
+        i18n::tr("settings.notifications.filter.override-duration"),
+        Style::fontSizeBody * scale,
+        colorSpecFromRole(ColorRole::OnSurface),
+        FontWeight::Normal
     ));
 
     auto durationControls = ui::row({.align = FlexAlign::Center, .gap = Style::spaceSm * scale});
@@ -283,8 +329,8 @@ namespace settings {
             .glyph = "check",
             .fontSize = Style::fontSizeBody * scale,
             .glyphSize = Style::fontSizeBody * scale,
-            .enabled =
-                !normalizeNotificationMatchToken(row.match).empty() || !StringUtils::trim(row.matchContent).empty(),
+            .enabled = !normalizeNotificationMatchToken(row.match).empty()
+                || !StringUtils::trim(row.matchContent).empty(),
             .variant = ButtonVariant::Default,
             .minHeight = Style::controlHeight * scale,
             .paddingV = Style::spaceSm * scale,
@@ -292,7 +338,8 @@ namespace settings {
             .styleRadius = Style::radiusMd,
             .styleRadiusScale = scale,
             .flexGrow = 1.0F,
-            .onClick = [commitMatch, applyHostedEditor = ctx.afterNotificationFilterApply,
+            .onClick = [commitMatch,
+                        applyHostedEditor = ctx.afterNotificationFilterApply,
                         closeHostedEditor = ctx.closeHostedEditor] {
               commitMatch();
               if (applyHostedEditor) {

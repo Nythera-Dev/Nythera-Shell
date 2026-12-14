@@ -38,7 +38,12 @@ public:
   bool busy() const noexcept { return m_busy; }
   WaylandConnection& wayland() noexcept { return m_wayland; }
 
-  void capture(wl_output* output, std::optional<LogicalRect> region, bool overlayCursor, CompletionCallback onComplete);
+  void capture(
+      wl_output* output,
+      std::optional<LogicalRect> region,
+      bool overlayCursor,
+      CompletionCallback onComplete
+  );
   void cancelInFlight();
 
   void fail(std::string message);

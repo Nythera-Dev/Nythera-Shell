@@ -71,7 +71,8 @@ namespace shell::dock {
     float launcherVisualScale = -1.0F;
     AnimationManager::Id launcherScaleAnimId = 0;
     // Auto-hide: tracks visibility [0,1] driven by hover. Starts hidden so a fade queued before the
-    // first scene build cannot animate from a visible state; the scene build sets the configured value.
+    // first scene build cannot animate from a visible state; the scene build sets the configured
+    // value.
     float hideOpacity = 0.0F;
     AnimationManager::Id hideAnimId = 0;
     Timer revealTimer;
@@ -106,11 +107,22 @@ namespace shell::dock {
   };
 
   void prepareFrame(
-      DockInstance& instance, DockInstanceDependencies deps, const DockInstanceCallbacks& callbacks, bool needsUpdate,
+      DockInstance& instance,
+      DockInstanceDependencies deps,
+      const DockInstanceCallbacks& callbacks,
+      bool needsUpdate,
       bool needsLayout
   );
-  void buildScene(DockInstance& instance, DockInstanceDependencies deps, const DockInstanceCallbacks& callbacks);
-  void resizeSurface(DockInstance& instance, const DockConfig& cfg, const ShellConfig::ShadowConfig& shadowConfig);
+  void buildScene(
+      DockInstance& instance,
+      DockInstanceDependencies deps,
+      const DockInstanceCallbacks& callbacks
+  );
+  void resizeSurface(
+      DockInstance& instance,
+      const DockConfig& cfg,
+      const ShellConfig::ShadowConfig& shadowConfig
+  );
   void applyPanelPalette(DockInstance& instance, const DockConfig& cfg);
   void syncDockSlideLayerTransform(DockInstance& instance, const DockConfig& cfg);
   void applyDockCompositorBlur(DockInstance& instance, const DockConfig& cfg);

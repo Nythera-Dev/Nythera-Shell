@@ -55,11 +55,17 @@ GammaService::GammaService(WaylandConnection& wayland) : m_wayland(wayland) {}
 
 GammaService::~GammaService() { restoreAll(); }
 
-void GammaService::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void GammaService::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
-void GammaService::setStateFeedbackCallback(StateFeedbackCallback callback) { m_stateFeedback = std::move(callback); }
+void GammaService::setStateFeedbackCallback(StateFeedbackCallback callback) {
+  m_stateFeedback = std::move(callback);
+}
 
-void GammaService::setStateSnapshotCallback(StateSnapshotCallback callback) { m_stateSnapshot = std::move(callback); }
+void GammaService::setStateSnapshotCallback(StateSnapshotCallback callback) {
+  m_stateSnapshot = std::move(callback);
+}
 
 void GammaService::notifyStateFeedback() {
   if (m_stateFeedback) {
@@ -74,11 +80,19 @@ void GammaService::notifyStateSnapshot() {
 }
 
 int GammaService::dayTemperature() const {
-  return std::clamp(m_config.dayTemperature, NightLightConfig::kTemperatureMin, NightLightConfig::kTemperatureMax);
+  return std::clamp(
+      m_config.dayTemperature,
+      NightLightConfig::kTemperatureMin,
+      NightLightConfig::kTemperatureMax
+  );
 }
 
 int GammaService::nightTemperature() const {
-  return std::clamp(m_config.nightTemperature, NightLightConfig::kTemperatureMin, NightLightConfig::kTemperatureMax);
+  return std::clamp(
+      m_config.nightTemperature,
+      NightLightConfig::kTemperatureMin,
+      NightLightConfig::kTemperatureMax
+  );
 }
 
 void GammaService::reload(const NightLightConfig& config, const LocationConfig& location) {
@@ -122,7 +136,10 @@ void GammaService::setLocationResolving(bool resolving) {
   apply();
 }
 
-void GammaService::setResolvedCoordinates(std::optional<double> latitude, std::optional<double> longitude) {
+void GammaService::setResolvedCoordinates(
+    std::optional<double> latitude,
+    std::optional<double> longitude
+) {
   if (latitude.has_value() && !std::isfinite(*latitude)) {
     latitude.reset();
   }
@@ -146,9 +163,13 @@ void GammaService::setForceEnabled(bool enabled) {
 
 void GammaService::toggleForceEnabled() { setForceEnabled(!forceEnabled()); }
 
-void GammaService::setTemperatureOverride(std::optional<int> kelvin, std::optional<std::uint64_t> owner) {
+void GammaService::setTemperatureOverride(
+    std::optional<int> kelvin,
+    std::optional<std::uint64_t> owner
+) {
   if (kelvin.has_value()) {
-    kelvin = std::clamp(*kelvin, NightLightConfig::kTemperatureMin, NightLightConfig::kTemperatureMax);
+    kelvin =
+        std::clamp(*kelvin, NightLightConfig::kTemperatureMin, NightLightConfig::kTemperatureMax);
   }
   if (m_temperatureOverride.set(kelvin, owner)) {
     apply();
@@ -194,7 +215,9 @@ bool GammaService::effectiveConfiguredEnabled() const {
   return m_config.enabled;
 }
 
-bool GammaService::effectiveEnabled() const { return effectiveConfiguredEnabled() || m_forceOverride.value_or(false); }
+bool GammaService::effectiveEnabled() const {
+  return effectiveConfiguredEnabled() || m_forceOverride.value_or(false);
+}
 
 bool GammaService::effectiveForce() const {
   if (m_forceOverride.has_value()) {
@@ -203,15 +226,22 @@ bool GammaService::effectiveForce() const {
   return m_config.force;
 }
 
-bool GammaService::networkLocationConfigured() const { return m_location.autoLocate || !m_location.address.empty(); }
+bool GammaService::networkLocationConfigured() const {
+  return m_location.autoLocate || !m_location.address.empty();
+}
 
 void GammaService::scheduleManualTimer() {
   const auto boundaryDelay =
-      day_night_schedule::evaluate(m_location, m_resolvedLatitude, m_resolvedLongitude).untilBoundary;
-  const auto delay =
-      std::min(boundaryDelay, std::chrono::duration_cast<std::chrono::milliseconds>(kScheduleRecheckInterval));
+      day_night_schedule::evaluate(m_location, m_resolvedLatitude, m_resolvedLongitude)
+          .untilBoundary;
+  const auto delay = std::min(
+      boundaryDelay,
+      std::chrono::duration_cast<std::chrono::milliseconds>(kScheduleRecheckInterval)
+  );
   kLog.debug(
-      "manual schedule: next phase boundary in {}s, recheck in {}s", boundaryDelay.count() / 1000, delay.count() / 1000
+      "manual schedule: next phase boundary in {}s, recheck in {}s",
+      boundaryDelay.count() / 1000,
+      delay.count() / 1000
   );
   m_scheduleTimer.start(delay, [this, boundaryTimer = delay == boundaryDelay] {
     if (boundaryTimer) {
@@ -223,11 +253,16 @@ void GammaService::scheduleManualTimer() {
 
 void GammaService::scheduleGeoTimer() {
   const auto boundaryDelay =
-      day_night_schedule::evaluate(m_location, m_resolvedLatitude, m_resolvedLongitude).untilBoundary;
-  const auto delay =
-      std::min(boundaryDelay, std::chrono::duration_cast<std::chrono::milliseconds>(kScheduleRecheckInterval));
+      day_night_schedule::evaluate(m_location, m_resolvedLatitude, m_resolvedLongitude)
+          .untilBoundary;
+  const auto delay = std::min(
+      boundaryDelay,
+      std::chrono::duration_cast<std::chrono::milliseconds>(kScheduleRecheckInterval)
+  );
   kLog.debug(
-      "geo schedule: next phase boundary in {}s, recheck in {}s", boundaryDelay.count() / 1000, delay.count() / 1000
+      "geo schedule: next phase boundary in {}s, recheck in {}s",
+      boundaryDelay.count() / 1000,
+      delay.count() / 1000
   );
   m_scheduleTimer.start(delay, [this, boundaryTimer = delay == boundaryDelay] {
     if (boundaryTimer) {
@@ -253,7 +288,8 @@ GammaService::RgbMultipliers GammaService::kelvinToRgb(int kelvin) {
     if (temp <= 19.0) {
       mul.b = 0.0;
     } else {
-      mul.b = std::clamp((138.5177312231 * std::log(temp - 10.0) - 305.0447927307) / 255.0, 0.0, 1.0);
+      mul.b =
+          std::clamp((138.5177312231 * std::log(temp - 10.0) - 305.0447927307) / 255.0, 0.0, 1.0);
     }
   } else {
     mul.r = std::clamp(329.698727446 * std::pow(temp - 60.0, -0.1332047592) / 255.0, 0.0, 1.0);
@@ -264,7 +300,11 @@ GammaService::RgbMultipliers GammaService::kelvinToRgb(int kelvin) {
   return mul;
 }
 
-void GammaService::fillGammaRamp(std::uint16_t* ramp, std::uint32_t size, const RgbMultipliers& mul) {
+void GammaService::fillGammaRamp(
+    std::uint16_t* ramp,
+    std::uint32_t size,
+    const RgbMultipliers& mul
+) {
   const double scale = 65535.0 / static_cast<double>(size - 1);
   for (std::uint32_t i = 0; i < size; ++i) {
     const double base = i * scale;
@@ -329,7 +369,8 @@ void GammaService::syncOutputs() {
     }
 
     auto* ctrl = zwlr_gamma_control_manager_v1_get_gamma_control(
-        m_wayland.extension<ShellGlobals>().gammaControlManager(), wo.output
+        m_wayland.extension<ShellGlobals>().gammaControlManager(),
+        wo.output
     );
     auto& og = m_outputs.emplace_back(
         OutputGamma{
@@ -371,7 +412,8 @@ void GammaService::applyGammaToOutput(OutputGamma& og, int kelvin) {
     return;
   }
 
-  auto* data = static_cast<std::uint16_t*>(mmap(nullptr, tableBytes, PROT_WRITE, MAP_SHARED, fd, 0));
+  auto* data =
+      static_cast<std::uint16_t*>(mmap(nullptr, tableBytes, PROT_WRITE, MAP_SHARED, fd, 0));
   if (data == MAP_FAILED) {
     ::close(fd);
     kLog.warn("mmap failed for gamma ramp");
@@ -408,15 +450,24 @@ void GammaService::applyGammaToAll(int kelvin) {
   wl_display_roundtrip(m_wayland.display());
   const auto done = std::chrono::steady_clock::now();
 
-  const auto ms = [](auto from, auto to) { return std::chrono::duration<double, std::milli>(to - from).count(); };
+  const auto ms = [](auto from, auto to) {
+    return std::chrono::duration<double, std::milli>(to - from).count();
+  };
   const int deltaKelvin = m_currentKelvin < 0 ? 0 : kelvin - m_lastProfiledKelvin;
   m_lastProfiledKelvin = kelvin;
   const double baselineMs = ms(baselineStart, baselineEnd);
   const double gammaMs = ms(submitEnd, done);
   kLog.info(
-      "profile: {}K (step {:+}K) outputs={} submit={:.2F}ms baseline-roundtrip={:.2F}ms gamma-roundtrip={:.2F}ms "
+      "profile: {}K (step {:+}K) outputs={} submit={:.2F}ms baseline-roundtrip={:.2F}ms "
+      "gamma-roundtrip={:.2F}ms "
       "marginal={:+.2F}ms",
-      kelvin, deltaKelvin, m_outputs.size(), ms(baselineEnd, submitEnd), baselineMs, gammaMs, gammaMs - baselineMs
+      kelvin,
+      deltaKelvin,
+      m_outputs.size(),
+      ms(baselineEnd, submitEnd),
+      baselineMs,
+      gammaMs,
+      gammaMs - baselineMs
   );
 }
 
@@ -453,7 +504,11 @@ std::chrono::milliseconds GammaService::transitionTickInterval() const {
   const auto ramp = std::chrono::duration_cast<std::chrono::milliseconds>(kRampDuration);
   const int uploads = std::max(1, swing / kTargetStepKelvin);
   const auto tick = ramp / uploads;
-  return std::clamp(tick, std::chrono::duration_cast<std::chrono::milliseconds>(kMinTickInterval), ramp / 4);
+  return std::clamp(
+      tick,
+      std::chrono::duration_cast<std::chrono::milliseconds>(kMinTickInterval),
+      ramp / 4
+  );
 }
 
 void GammaService::ensureTick() {
@@ -462,8 +517,10 @@ void GammaService::ensureTick() {
     if (gammaProfiling()) {
       const float ramp = kRampDurationMs;
       kLog.info(
-          "profile: ramp timer armed, ramp={}ms tick={}ms => {} uploads across the window", static_cast<long>(ramp),
-          interval.count(), static_cast<long>(ramp) / std::max<long>(1, interval.count())
+          "profile: ramp timer armed, ramp={}ms tick={}ms => {} uploads across the window",
+          static_cast<long>(ramp),
+          interval.count(),
+          static_cast<long>(ramp) / std::max<long>(1, interval.count())
       );
     }
     m_transitionTimer.startRepeating(interval, [this] { tickGamma(); });
@@ -516,17 +573,22 @@ GammaService::GammaTarget GammaService::computeTarget() const {
       kLog.warn("custom schedule is on but sunset/sunrise are not both set to an HH:MM time");
     }
 
-    const auto coords = day_night_schedule::resolveCoordinates(m_location, m_resolvedLatitude, m_resolvedLongitude);
+    const auto coords =
+        day_night_schedule::resolveCoordinates(m_location, m_resolvedLatitude, m_resolvedLongitude);
     if (!coords.latitude.has_value() || !coords.longitude.has_value()) {
       if (m_locationResolving || networkLocationConfigured()) {
         kLog.debug("night light schedule waiting for location resolution");
       } else if (m_location.latitude.has_value() != m_location.longitude.has_value()) {
         kLog.warn("need both latitude and longitude for manual location");
       } else if (!m_location.customSchedule && customTimesUsable) {
-        kLog.warn("sunrise/sunset times are set but the custom schedule is off; enable it in Location settings");
+        kLog.warn(
+            "sunrise/sunset times are set but the custom schedule is off; enable it in Location "
+            "settings"
+        );
       } else if (!m_location.customSchedule) {
         kLog.warn(
-            "no schedule: enable auto-locate, set an address, set latitude/longitude, or enable the custom schedule in "
+            "no schedule: enable auto-locate, set an address, set latitude/longitude, or enable "
+            "the custom schedule in "
             "location settings"
         );
       }
@@ -534,7 +596,8 @@ GammaService::GammaTarget GammaService::computeTarget() const {
     }
   }
 
-  const auto eval = day_night_schedule::evaluate(m_location, m_resolvedLatitude, m_resolvedLongitude);
+  const auto eval =
+      day_night_schedule::evaluate(m_location, m_resolvedLatitude, m_resolvedLongitude);
   const int currentPhaseTemp = eval.night ? nightTemp : dayTemp;
   const int otherPhaseTemp = eval.night ? dayTemp : nightTemp;
   const float fade = kRampDurationMs;
@@ -547,21 +610,24 @@ GammaService::GammaTarget GammaService::computeTarget() const {
   float progress = 0.0F;
   bool transitioning = false;
   if (since < half) {
-    // Second half of the transition into the current phase: previous phase -> current, progress 0.5->1.
+    // Second half of the transition into the current phase: previous phase -> current, progress
+    // 0.5->1.
     from = otherPhaseTemp;
     to = currentPhaseTemp;
     progress = 0.5F + since / fade;
     transitioning = true;
   } else if (until < half) {
-    // First half of the transition out of the current phase: current -> next phase, progress 0->0.5.
+    // First half of the transition out of the current phase: current -> next phase, progress
+    // 0->0.5.
     from = currentPhaseTemp;
     to = otherPhaseTemp;
     progress = 0.5F - until / fade;
     transitioning = true;
   }
 
-  const int kelvin =
-      static_cast<int>(std::lround(std::lerp(static_cast<float>(from), static_cast<float>(to), progress)));
+  const int kelvin = static_cast<int>(
+      std::lround(std::lerp(static_cast<float>(from), static_cast<float>(to), progress))
+  );
   return {.kelvin = kelvin, .transitioning = transitioning};
 }
 
@@ -582,7 +648,8 @@ void GammaService::apply() {
   if (effectiveEnabled() && manualMode) {
     scheduleManualTimer();
   } else if (effectiveEnabled() && !effectiveForce()) {
-    const auto coords = day_night_schedule::resolveCoordinates(m_location, m_resolvedLatitude, m_resolvedLongitude);
+    const auto coords =
+        day_night_schedule::resolveCoordinates(m_location, m_resolvedLatitude, m_resolvedLongitude);
     if (coords.latitude.has_value() && coords.longitude.has_value()) {
       scheduleGeoTimer();
     } else {
@@ -619,8 +686,12 @@ void GammaService::apply() {
     kLog.debug("target {}K (override)", t.kelvin);
   } else if (t.kelvin != m_targetKelvin) {
     kLog.info(
-        "target {}K (day={}K night={}K force={} ramping={})", t.kelvin, dayTemperature(), nightTemperature(),
-        effectiveForce(), t.transitioning
+        "target {}K (day={}K night={}K force={} ramping={})",
+        t.kelvin,
+        dayTemperature(),
+        nightTemperature(),
+        effectiveForce(),
+        t.transitioning
     );
   }
   m_targetKelvin = t.kelvin;

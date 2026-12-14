@@ -45,7 +45,8 @@ void ConfigService::registerIpc(IpcService& ipc) {
     }
 
     std::vector<DirectEdit> edits;
-    const auto collect = [&](auto&& self, std::vector<std::string>& keyPath, const toml::table& tbl) -> void {
+    const auto collect =
+        [&](auto&& self, std::vector<std::string>& keyPath, const toml::table& tbl) -> void {
       if (tbl.empty() && !keyPath.empty()) {
         edits.push_back({keyPath, "{}", std::nullopt});
         return;
@@ -67,7 +68,10 @@ void ConfigService::registerIpc(IpcService& ipc) {
       return "ok\n";
     }
     if (!persistDirectEdits(edits, nullptr, /*rejectWarnings=*/true, /*reloadOnSuccess=*/true)) {
-      return std::format("error: {}\n", m_lastMutationError.empty() ? "failed to write config" : m_lastMutationError);
+      return std::format(
+          "error: {}\n",
+          m_lastMutationError.empty() ? "failed to write config" : m_lastMutationError
+      );
     }
     return "ok\n";
   });

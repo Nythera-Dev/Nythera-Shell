@@ -27,19 +27,41 @@ namespace {
   class LayoutRenderer final : public Renderer {
   public:
     TextMetrics measureText(
-        std::string_view text, float size, const TextFont&, float maxWidth, int, TextAlign, TextEllipsize, bool
+        std::string_view text,
+        float size,
+        const TextFont&,
+        float maxWidth,
+        int,
+        TextAlign,
+        TextEllipsize,
+        bool
     ) override {
       const float width = static_cast<float>(text.size()) * size * 0.5F;
-      return {.width = maxWidth > 0 ? std::min(width, maxWidth) : width, .bottom = size, .lineCount = 1};
+      return {
+          .width = maxWidth > 0 ? std::min(width, maxWidth) : width,
+          .bottom = size,
+          .lineCount = 1
+      };
     }
     TextMetrics measureFont(float size, const TextFont&) override { return {.bottom = size}; }
     void measureTextCursorStops(
-        std::string_view, float, const std::vector<std::size_t>&, std::vector<float>&, const TextFont&
+        std::string_view,
+        float,
+        const std::vector<std::size_t>&,
+        std::vector<float>&,
+        const TextFont&
     ) override {}
     void measureTextCursorStopsWrapped(
-        std::string_view, float, const std::vector<std::size_t>&, float, std::vector<TextCursorStop>&, const TextFont&
+        std::string_view,
+        float,
+        const std::vector<std::size_t>&,
+        float,
+        std::vector<TextCursorStop>&,
+        const TextFont&
     ) override {}
-    TextMetrics measureGlyph(char32_t, float size) override { return {.width = size, .bottom = size}; }
+    TextMetrics measureGlyph(char32_t, float size) override {
+      return {.width = size, .bottom = size};
+    }
     TextureManager& textureManager() override { std::abort(); }
     float renderScale() const noexcept override { return 1; }
   };
@@ -77,7 +99,12 @@ public:
     // Unlike Main, Gaming has a further column to the right and a taller
     // window. Per-workspace fitting would move and rescale the monitor.
     panel.m_workspaces[1].tiles.push_back(
-        {.id = "far", .title = "Off-screen column", .x = 1800, .y = -350, .width = 1000, .height = 1200}
+        {.id = "far",
+         .title = "Off-screen column",
+         .x = 1800,
+         .y = -350,
+         .width = 1000,
+         .height = 1200}
     );
     panel.ensureWorkspace("DP-3:3", "Empty");
     panel.m_workspaces.front().visible = true;
@@ -96,7 +123,11 @@ public:
         float outlineX = 0, ignored = 0, viewportX = 0;
         Node::mapToScene(outline, outline->width() * 0.5F, 0, outlineX, ignored);
         Node::mapToScene(
-            panel.m_horizontal->viewportArea(), panel.m_horizontal->contentViewportWidth() * 0.5F, 0, viewportX, ignored
+            panel.m_horizontal->viewportArea(),
+            panel.m_horizontal->contentViewportWidth() * 0.5F,
+            0,
+            viewportX,
+            ignored
         );
         TEST_CHECK(std::abs(outlineX - viewportX) < 0.01F);
       } else {
@@ -104,7 +135,8 @@ public:
       }
       for (const auto& workspace : panel.m_workspaces) {
         TEST_CHECK(workspace.outputOutline != nullptr);
-        const auto* monitor = dynamic_cast<RectNode*>(workspace.outputOutline->children().front().get());
+        const auto* monitor =
+            dynamic_cast<RectNode*>(workspace.outputOutline->children().front().get());
         TEST_CHECK(monitor && monitor->width() > 0 && monitor->height() > 0);
         TEST_CHECK(!workspace.outputOutline->hitTestVisible());
         TEST_CHECK(workspace.outputOutline->visible() == workspace.visible);
@@ -116,7 +148,9 @@ public:
         TEST_CHECK(workspace.outputOutline->height() == reference->height());
         TEST_CHECK(
             std::abs(
-                workspace.outputOutline->x() + workspace.outputOutline->width() * 0.5F - workspace.scene->width() * 0.5F
+                workspace.outputOutline->x()
+                + workspace.outputOutline->width() * 0.5F
+                - workspace.scene->width() * 0.5F
             )
             < 0.001F
         );
@@ -153,14 +187,18 @@ public:
     TEST_CHECK(panel.m_horizontal->scrollOffset() == panel.m_horizontal->maxScrollOffset());
     const auto& far = panel.m_workspaces[1].tiles.back().frame;
     TEST_CHECK(
-        far.x + far.width - panel.m_horizontal->scrollOffset() <= panel.m_horizontal->contentViewportWidth() + 0.01F
+        far.x + far.width - panel.m_horizontal->scrollOffset()
+        <= panel.m_horizontal->contentViewportWidth() + 0.01F
     );
     panel.layout(renderer, 600, 420);
     TEST_CHECK(panel.m_workspaces.front().tiles.front().frame.width == windowWidth);
     const auto* firstScene = panel.m_workspaces[0].scene;
     const auto* secondScene = panel.m_workspaces[1].scene;
-    // Flex snaps child origins to physical pixels; fractional heights may leave a subpixel difference.
-    TEST_CHECK(std::abs(secondScene->y() - firstScene->y() - firstScene->height() - Style::spaceXs) <= 1.0F);
+    // Flex snaps child origins to physical pixels; fractional heights may leave a subpixel
+    // difference.
+    TEST_CHECK(
+        std::abs(secondScene->y() - firstScene->y() - firstScene->height() - Style::spaceXs) <= 1.0F
+    );
   }
   static void checkPanAndCloseTargets() {
     WaylandConnection wayland;
@@ -169,7 +207,9 @@ public:
     LayoutRenderer renderer;
     panel.create();
     panel.m_outputBounds = {0, 0, 1600, 900};
-    panel.ensureWorkspace("one").tiles = {{.id = "gone", .x = 0, .y = 0, .width = 3200, .height = 900}};
+    panel.ensureWorkspace("one").tiles = {
+        {.id = "gone", .x = 0, .y = 0, .width = 3200, .height = 900}
+    };
     panel.ensureWorkspace("two").tiles = panel.m_workspaces.front().tiles;
     panel.layout(renderer, 800, 240);
     panel.m_horizontal->setScrollOffset(0);
@@ -195,7 +235,9 @@ public:
     float x = 0, y = 0;
     Node::mapToScene(tile.close, 12, 12, x, y);
     // Scroll to the tile's far-right close target before exercising the real hit-test path.
-    panel.m_horizontal->setScrollOffset(std::max(0.0F, x - panel.m_horizontal->contentViewportWidth() * 0.65F));
+    panel.m_horizontal->setScrollOffset(
+        std::max(0.0F, x - panel.m_horizontal->contentViewportWidth() * 0.65F)
+    );
     Node::mapToScene(tile.close, 12, 12, x, y);
     TEST_CHECK(input.inputAreaAt(x, y) == tile.close);
     input.pointerButton(x, y, BTN_LEFT, true, 1, 1, false);
@@ -243,7 +285,8 @@ public:
                 WorkspaceMapPanel::
                     Tile>{{.x = 0, .y = 0, .width = 900, .height = 780}, {.x = 0, .y = 800, .width = 900, .height = 800}}
           : std::vector<WorkspaceMapPanel::Tile>{
-                {.x = -800, .y = 0, .width = 800, .height = 900}, {.x = 2400, .y = 0, .width = 1600, .height = 900}
+                {.x = -800, .y = 0, .width = 800, .height = 900},
+                {.x = 2400, .y = 0, .width = 1600, .height = 900}
             };
       panel.ensureWorkspace("two").tiles = first.tiles;
       panel.ensureWorkspace("empty");
@@ -258,7 +301,9 @@ public:
           TEST_CHECK(tile.frame.x >= 0 && tile.frame.y >= 0);
           TEST_CHECK(tile.frame.x + tile.frame.width <= workspace.scene->width() + 0.01F);
           TEST_CHECK(tile.frame.y + tile.frame.height <= workspace.scene->height() + 0.01F);
-          TEST_CHECK(std::abs(tile.frame.width / tile.width - tile.frame.height / tile.height) < 0.0001);
+          TEST_CHECK(
+              std::abs(tile.frame.width / tile.width - tile.frame.height / tile.height) < 0.0001
+          );
           TEST_CHECK(tile.close != nullptr);
         }
       }
@@ -298,7 +343,11 @@ public:
       input.setSceneRoot(panel.root());
       const float x = 20, y = panel.m_scroll->y() + 30;
       const auto* target = input.inputAreaAt(x, y);
-      TEST_CHECK(target != nullptr && target != workspace.tiles[0].area && target != workspace.tiles[0].close);
+      TEST_CHECK(
+          target != nullptr
+          && target != workspace.tiles[0].area
+          && target != workspace.tiles[0].close
+      );
       float beforeX = 0, beforeY = 0, afterX = 0, afterY = 0;
       Node::mapToScene(workspace.tiles[0].area, 0, 0, beforeX, beforeY);
       input.pointerButton(x, y, BTN_LEFT, true, 1, 1, false);
@@ -331,16 +380,28 @@ public:
     // Missing capture protocols leave the schematic usable and start no capture work.
     TEST_CHECK(!panel.m_capture.available() && !panel.m_capture.busy());
     float tileX = 0, ignored = 0, viewX = 0;
-    Node::mapToScene(workspace.tiles[1].area, workspace.tiles[1].area->width() * 0.5F, 0, tileX, ignored);
     Node::mapToScene(
-        panel.m_horizontal->viewportArea(), panel.m_horizontal->contentViewportWidth() * 0.5F, 0, viewX, ignored
+        workspace.tiles[1].area,
+        workspace.tiles[1].area->width() * 0.5F,
+        0,
+        tileX,
+        ignored
+    );
+    Node::mapToScene(
+        panel.m_horizontal->viewportArea(),
+        panel.m_horizontal->contentViewportWidth() * 0.5F,
+        0,
+        viewX,
+        ignored
     );
     panel.m_horizontal->setScrollOffset(panel.m_horizontal->scrollOffset() + tileX - viewX);
     TEST_CHECK(panel.snapshotVisible(workspace.tiles[1]));
     TEST_CHECK(!panel.snapshotVisible(workspace.tiles[0]));
     // Cache identity follows the compositor ID, even when window titles coincide.
     for (const auto* id : {"near", "far"}) {
-      panel.m_snapshots[id] = {.image = ScreencopyImage{.width = 1, .height = 1, .rgba = {0, 0, 0, 255}}};
+      panel.m_snapshots[id] = {
+          .image = ScreencopyImage{.width = 1, .height = 1, .rgba = {0, 0, 0, 255}}
+      };
     }
     panel.m_snapshotBytes = 8;
     panel.m_pendingCloses.emplace_back("near");
@@ -379,7 +440,9 @@ public:
     panel.schedulePreview(1h);
     TEST_CHECK(!panel.previewReady(std::chrono::steady_clock::now()));
     TEST_CHECK(panel.storeSnapshot("one", {.width = 1, .height = 1, .rgba = {0, 0, 0, 255}}));
-    TEST_CHECK(panel.storeSnapshot("one", {.width = 2, .height = 1, .rgba = {0, 0, 0, 255, 0, 0, 0, 255}}));
+    TEST_CHECK(
+        panel.storeSnapshot("one", {.width = 2, .height = 1, .rgba = {0, 0, 0, 255, 0, 0, 0, 255}})
+    );
     TEST_CHECK(panel.m_snapshotBytes == 8);
     ScreencopyImage oversized{.width = 2048, .height = 1024};
     oversized.rgba.resize(WorkspaceMapPanel::kSnapshotBudget);
@@ -394,8 +457,10 @@ public:
     const auto generation = panel.m_snapshotGeneration;
     panel.toggleLivePreviews();
     TEST_CHECK(!panel.m_livePreviews && !panel.m_previewTimer.active());
-    TEST_CHECK(panel.m_snapshotGeneration == generation); // Pause does not invalidate an in-flight frame.
-    TEST_CHECK(panel.m_snapshotBytes == 8);               // Pause retains the last frame.
+    TEST_CHECK(
+        panel.m_snapshotGeneration == generation
+    );                                      // Pause does not invalidate an in-flight frame.
+    TEST_CHECK(panel.m_snapshotBytes == 8); // Pause retains the last frame.
     panel.toggleLivePreviews();
     TEST_CHECK(panel.m_livePreviews && refreshes == 2);
     panel.schedulePreview(1h);
@@ -414,19 +479,24 @@ public:
     panel.onClose();
     TEST_CHECK(!panel.m_previewTimer.active() && panel.m_snapshots.empty());
     panel.onOpen("test-output");
-    TEST_CHECK(panel.m_livePreviews); // Reopening starts fresh captures instead of an empty paused cache.
+    TEST_CHECK(
+        panel.m_livePreviews
+    ); // Reopening starts fresh captures instead of an empty paused cache.
 
     WorkspaceMapPanel initialFramePanel(platform);
     LayoutRenderer renderer;
     initialFramePanel.create();
     initialFramePanel.m_snapshotOpen = true;
     initialFramePanel.m_outputBounds = {0, 0, 1600, 900};
-    initialFramePanel.ensureWorkspace("one").tiles = {{.id = "unseeded", .x = 0, .y = 0, .width = 800, .height = 600}};
+    initialFramePanel.ensureWorkspace("one").tiles = {
+        {.id = "unseeded", .x = 0, .y = 0, .width = 800, .height = 600}
+    };
     initialFramePanel.layout(renderer, 800, 300);
     initialFramePanel.m_livePreviews = false;
     TEST_CHECK(initialFramePanel.hasVisibleSnapshotGap());
     TEST_CHECK(initialFramePanel.previewReady(std::chrono::steady_clock::now()));
-    TEST_CHECK(initialFramePanel.storeSnapshot("unseeded", {.width = 1, .height = 1, .rgba = {0, 0, 0, 255}}));
+    TEST_CHECK(initialFramePanel
+                   .storeSnapshot("unseeded", {.width = 1, .height = 1, .rgba = {0, 0, 0, 255}}));
     TEST_CHECK(!initialFramePanel.hasVisibleSnapshotGap());
     TEST_CHECK(!initialFramePanel.previewReady(std::chrono::steady_clock::now()));
 
@@ -455,7 +525,9 @@ public:
     int closed = 0, refreshed = 0;
     std::uint32_t resizeSerial = 0;
     panel.setWindowCallbacks(
-        [&] { ++closed; }, [&] { ++refreshed; }, [&](std::uint32_t serial) { resizeSerial = serial; }
+        [&] { ++closed; },
+        [&] { ++refreshed; },
+        [&](std::uint32_t serial) { resizeSerial = serial; }
     );
     panel.create();
     panel.dismiss();
@@ -482,7 +554,8 @@ public:
   }
   static void checkRememberedSize() {
     const auto unique = std::chrono::steady_clock::now().time_since_epoch().count();
-    const auto directory = std::filesystem::temp_directory_path() / ("nythera-map-state-" + std::to_string(unique));
+    const auto directory =
+        std::filesystem::temp_directory_path() / ("nythera-map-state-" + std::to_string(unique));
     TEST_CHECK(setenv("NYTHERA_CONFIG_HOME", directory.c_str(), 1) == 0);
     TEST_CHECK(setenv("NYTHERA_STATE_HOME", directory.c_str(), 1) == 0);
     {
@@ -498,7 +571,8 @@ public:
       panel.setPendingOpenContext("DP-1");
       panel.onResizeFinished(480, 640);
       TEST_CHECK(
-          WorkspaceMapPanel::outputStateKey("DP-1", "width") != WorkspaceMapPanel::outputStateKey("DP_1", "width")
+          WorkspaceMapPanel::outputStateKey("DP-1", "width")
+          != WorkspaceMapPanel::outputStateKey("DP_1", "width")
       );
       panel.setPendingOpenContext("DP-3");
       TEST_CHECK(panel.preferredWidth() == 1100 && panel.preferredHeight() == 780);
@@ -510,9 +584,13 @@ public:
       ConfigService restored;
       WorkspaceMapPanel expandedRestored(platform, &restored, true);
       expandedRestored.setPendingOpenContext("DP-1");
-      TEST_CHECK(expandedRestored.preferredWidth() == 600 && expandedRestored.preferredHeight() == 1000);
+      TEST_CHECK(
+          expandedRestored.preferredWidth() == 600 && expandedRestored.preferredHeight() == 1000
+      );
       expandedRestored.setPendingOpenContext("DP-3");
-      TEST_CHECK(expandedRestored.preferredWidth() == 1800 && expandedRestored.preferredHeight() == 1000);
+      TEST_CHECK(
+          expandedRestored.preferredWidth() == 1800 && expandedRestored.preferredHeight() == 1000
+      );
       WorkspaceMapPanel reopened(platform, &restored);
       reopened.setPendingOpenContext("DP-1");
       TEST_CHECK(reopened.preferredWidth() == 480 && reopened.preferredHeight() == 640);
@@ -521,11 +599,15 @@ public:
       reopened.m_output = "DP-1";
       reopened.setPendingOpenContext("DP-3");
       TEST_CHECK(reopened.preferredWidth() == 1100 && reopened.preferredHeight() == 780);
-      TEST_CHECK(
-          restored.setStateString("workspace_map", WorkspaceMapPanel::outputStateKey("DP-3", "width"), "invalid")
-      );
       TEST_CHECK(restored.setStateString(
-          "workspace_map", WorkspaceMapPanel::outputStateKey("DP-3", "height"), "999999999999999999"
+          "workspace_map",
+          WorkspaceMapPanel::outputStateKey("DP-3", "width"),
+          "invalid"
+      ));
+      TEST_CHECK(restored.setStateString(
+          "workspace_map",
+          WorkspaceMapPanel::outputStateKey("DP-3", "height"),
+          "999999999999999999"
       ));
       WorkspaceMapPanel invalid(platform, &restored);
       invalid.setPendingOpenContext("DP-3");
@@ -545,7 +627,12 @@ public:
         {.x = 306, .y = 203, .width = 1374, .height = 1241},
     };
     const auto viewport = WorkspaceMapPanel::normalizeTiles(
-        tiles, portrait, 480, WorkspaceMapPanel::monitorMapHeight(portrait, 1), 3, true
+        tiles,
+        portrait,
+        480,
+        WorkspaceMapPanel::monitorMapHeight(portrait, 1),
+        3,
+        true
     );
     TEST_CHECK(viewport.width >= 239 && viewport.width <= 241);
     TEST_CHECK(tiles[0].frame.width > 220);
@@ -564,9 +651,12 @@ public:
     auto& first = panel.ensureWorkspace("DP-1:1", "1");
     first.visible = true;
     first.tiles = {
-        {.x = 306, .y = -1050, .width = 1374, .height = 1241}, {.x = 306, .y = 203, .width = 1374, .height = 1241}
+        {.x = 306, .y = -1050, .width = 1374, .height = 1241},
+        {.x = 306, .y = 203, .width = 1374, .height = 1241}
     };
-    panel.ensureWorkspace("DP-1:2", "2").tiles = {{.x = 306, .y = -424, .width = 1374, .height = 1241}};
+    panel.ensureWorkspace("DP-1:2", "2").tiles = {
+        {.x = 306, .y = -424, .width = 1374, .height = 1241}
+    };
     panel.ensureWorkspace("DP-1:3", "3");
     panel.layout(renderer, 400, 640);
     const auto& one = panel.m_workspaces[0];
@@ -596,8 +686,10 @@ public:
     // stacked unequal windows, and a small floating window crossing its edge.
     // Every position, dimension and gap must use the same affine transform.
     std::vector<WorkspaceMapPanel::Tile> tiles = {
-        {.x = -800, .y = -390, .width = 900, .height = 780}, {.x = 120, .y = -390, .width = 600, .height = 500},
-        {.x = 120, .y = 130, .width = 600, .height = 260},   {.x = 2000, .y = -200, .width = 300, .height = 180},
+        {.x = -800, .y = -390, .width = 900, .height = 780},
+        {.x = 120, .y = -390, .width = 600, .height = 500},
+        {.x = 120, .y = 130, .width = 600, .height = 260},
+        {.x = 2000, .y = -200, .width = 300, .height = 180},
         {.x = 900, .y = -100, .width = 20, .height = 10},
     };
     const LayoutRect output{100, -400, 2000, 800};

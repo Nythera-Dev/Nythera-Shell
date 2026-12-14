@@ -22,8 +22,11 @@ namespace {
 } // namespace
 
 DesktopLabelWidget::DesktopLabelWidget(Options options)
-    : m_title(std::move(options.title)), m_description(std::move(options.description)), m_color(options.color),
-      m_opacity(std::clamp(options.opacity, 0.0F, 1.0F)), m_shadow(options.shadow) {}
+    : m_title(std::move(options.title)),
+      m_description(std::move(options.description)),
+      m_color(options.color),
+      m_opacity(std::clamp(options.opacity, 0.0F, 1.0F)),
+      m_shadow(options.shadow) {}
 
 void DesktopLabelWidget::create() {
   auto rootNode = ui::node({});
@@ -55,8 +58,10 @@ void DesktopLabelWidget::create() {
 }
 
 bool DesktopLabelWidget::applySetting(
-    const std::string& key, const WidgetSettingValue& value,
-    const std::unordered_map<std::string, WidgetSettingValue>& /*allSettings*/, Renderer& renderer
+    const std::string& key,
+    const WidgetSettingValue& value,
+    const std::unordered_map<std::string, WidgetSettingValue>& /*allSettings*/,
+    Renderer& renderer
 ) {
   if (key == "title") {
     if (const auto* v = std::get_if<std::string>(&value)) {

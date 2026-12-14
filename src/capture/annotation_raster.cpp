@@ -63,9 +63,15 @@ namespace capture {
       pango_layout_get_pixel_size(layout, &layoutWidth, &layoutHeight);
       const double baseline = static_cast<double>(pango_layout_get_baseline(layout)) / PANGO_SCALE;
       PangoLayoutLine* line = pango_layout_get_line_readonly(layout, 0);
-      const bool rtl = line != nullptr && pango_layout_line_get_resolved_direction(line) == PANGO_DIRECTION_RTL;
+      const bool rtl =
+          line != nullptr && pango_layout_line_get_resolved_direction(line) == PANGO_DIRECTION_RTL;
       PangoRectangle strong{};
-      pango_layout_get_cursor_pos(layout, static_cast<int>(annotation.text.size()), &strong, nullptr);
+      pango_layout_get_cursor_pos(
+          layout,
+          static_cast<int>(annotation.text.size()),
+          &strong,
+          nullptr
+      );
 
       g_object_unref(layout);
       cairo_destroy(cr);
@@ -145,8 +151,15 @@ namespace capture {
       return (mean(sums[3]) << 24) | (mean(sums[2]) << 16) | (mean(sums[1]) << 8) | mean(sums[0]);
     }
 
-    void boxBlurHorizontal(const std::uint32_t* src, std::uint32_t* dst, int width, int height, int radius) {
-      const std::uint64_t reciprocal = averageReciprocal(static_cast<std::uint32_t>((radius * 2) + 1));
+    void boxBlurHorizontal(
+        const std::uint32_t* src,
+        std::uint32_t* dst,
+        int width,
+        int height,
+        int radius
+    ) {
+      const std::uint64_t reciprocal =
+          averageReciprocal(static_cast<std::uint32_t>((radius * 2) + 1));
       const auto rowStride = static_cast<std::size_t>(width);
       for (int y = 0; y < height; ++y) {
         const std::uint32_t* srcRow = src + (static_cast<std::size_t>(y) * rowStride);
@@ -158,18 +171,32 @@ namespace capture {
         for (int x = 0; x < width; ++x) {
           dstRow[static_cast<std::size_t>(x)] = averagePixel(sums, reciprocal);
           if (x + 1 < width) {
-            subtractPixel(srcRow[static_cast<std::size_t>(std::clamp(x - radius, 0, width - 1))], sums);
-            addPixel(srcRow[static_cast<std::size_t>(std::clamp(x + radius + 1, 0, width - 1))], sums);
+            subtractPixel(
+                srcRow[static_cast<std::size_t>(std::clamp(x - radius, 0, width - 1))],
+                sums
+            );
+            addPixel(
+                srcRow[static_cast<std::size_t>(std::clamp(x + radius + 1, 0, width - 1))],
+                sums
+            );
           }
         }
       }
     }
 
-    void boxBlurVertical(const std::uint32_t* src, std::uint32_t* dst, int width, int height, int radius) {
-      const std::uint64_t reciprocal = averageReciprocal(static_cast<std::uint32_t>((radius * 2) + 1));
+    void boxBlurVertical(
+        const std::uint32_t* src,
+        std::uint32_t* dst,
+        int width,
+        int height,
+        int radius
+    ) {
+      const std::uint64_t reciprocal =
+          averageReciprocal(static_cast<std::uint32_t>((radius * 2) + 1));
       const auto rowStride = static_cast<std::size_t>(width);
       const auto sampleAt = [&](int row, int column) {
-        return static_cast<std::size_t>(std::clamp(row, 0, height - 1)) * rowStride + static_cast<std::size_t>(column);
+        return static_cast<std::size_t>(std::clamp(row, 0, height - 1)) * rowStride
+            + static_cast<std::size_t>(column);
       };
       for (int x = 0; x < width; ++x) {
         std::array<std::uint32_t, 4> sums{};
@@ -204,7 +231,8 @@ namespace capture {
                - (3.0 * kPassCount))
               / ((-4.0 * lowerWidth) - 4.0)
           )),
-          0, kPassCount
+          0,
+          kPassCount
       );
       for (int i = 0; i < kPassCount; ++i) {
         radii[static_cast<std::size_t>(i)] = ((i < lowerPasses ? lowerWidth : upperWidth) - 1) / 2;
@@ -222,14 +250,21 @@ namespace capture {
       const int fromRegion = std::max(1, std::min(regionWidth, regionHeight) / 8);
       int step = std::min(fromSigma, fromRegion);
       const auto area = static_cast<std::int64_t>(regionWidth) * regionHeight;
-      while (step < kMaxBlurStep && area / (static_cast<std::int64_t>(step) * step) > kMaxBlurWorkPixels) {
+      while (step < kMaxBlurStep
+             && area / (static_cast<std::int64_t>(step) * step) > kMaxBlurWorkPixels) {
         ++step;
       }
       return step;
     }
 
-    [[nodiscard]] BlurResult
-    blurRegion(cairo_surface_t* source, int regionX, int regionY, int regionWidth, int regionHeight, double strength) {
+    [[nodiscard]] BlurResult blurRegion(
+        cairo_surface_t* source,
+        int regionX,
+        int regionY,
+        int regionWidth,
+        int regionHeight,
+        double strength
+    ) {
       cairo_surface_flush(source);
       const int srcWidth = cairo_image_surface_get_width(source);
       const int srcHeight = cairo_image_surface_get_height(source);
@@ -273,7 +308,10 @@ namespace capture {
               srcData + (static_cast<std::size_t>(sampleY) * static_cast<std::size_t>(srcStride))
           );
           for (const int dx : {nearTap, farTap}) {
-            addPixel(srcRow[static_cast<std::size_t>(std::clamp(baseX + dx, 0, srcWidth - 1))], sums);
+            addPixel(
+                srcRow[static_cast<std::size_t>(std::clamp(baseX + dx, 0, srcWidth - 1))],
+                sums
+            );
           }
         }
         return averagePixel(sums, tapReciprocal);
@@ -283,7 +321,8 @@ namespace capture {
         std::uint32_t* workRow = pixels.data() + (static_cast<std::size_t>(y) * workRowStride);
         const int baseY = regionY + ((y - padding) * step);
         for (int x = 0; x < workWidth; ++x) {
-          workRow[static_cast<std::size_t>(x)] = blockAverage(regionX + ((x - padding) * step), baseY);
+          workRow[static_cast<std::size_t>(x)] =
+              blockAverage(regionX + ((x - padding) * step), baseY);
         }
       }
 
@@ -292,7 +331,8 @@ namespace capture {
         boxBlurVertical(scratch.data(), pixels.data(), workWidth, workHeight, radius);
       }
 
-      cairo_surface_t* result = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, smallWidth, smallHeight);
+      cairo_surface_t* result =
+          cairo_image_surface_create(CAIRO_FORMAT_ARGB32, smallWidth, smallHeight);
       if (cairo_surface_status(result) != CAIRO_STATUS_SUCCESS) {
         cairo_surface_destroy(result);
         return BlurResult{};
@@ -300,10 +340,12 @@ namespace capture {
       unsigned char* dstData = cairo_image_surface_get_data(result);
       const int dstStride = cairo_image_surface_get_stride(result);
       for (int y = 0; y < smallHeight; ++y) {
-        const std::uint32_t* srcRow =
-            pixels.data() + (static_cast<std::size_t>(y + padding) * workRowStride) + static_cast<std::size_t>(padding);
+        const std::uint32_t* srcRow = pixels.data()
+            + (static_cast<std::size_t>(y + padding) * workRowStride)
+            + static_cast<std::size_t>(padding);
         std::memcpy(
-            dstData + (static_cast<std::size_t>(y) * static_cast<std::size_t>(dstStride)), srcRow,
+            dstData + (static_cast<std::size_t>(y) * static_cast<std::size_t>(dstStride)),
+            srcRow,
             static_cast<std::size_t>(smallWidth) * sizeof(std::uint32_t)
         );
       }
@@ -311,7 +353,8 @@ namespace capture {
       return BlurResult{.surface = result, .step = step};
     }
 
-    BlurResult cachedBlur(cairo_surface_t* source, int x, int y, int width, int height, double strength) {
+    BlurResult
+    cachedBlur(cairo_surface_t* source, int x, int y, int width, int height, double strength) {
       static std::uint64_t clock = 0;
       ++clock;
 
@@ -372,11 +415,21 @@ namespace capture {
       }
     }
 
-    void appendQuadraticCurve(cairo_t* cr, AnnotationPoint start, AnnotationPoint control, AnnotationPoint end) {
+    void appendQuadraticCurve(
+        cairo_t* cr,
+        AnnotationPoint start,
+        AnnotationPoint control,
+        AnnotationPoint end
+    ) {
       constexpr double kControlScale = 2.0 / 3.0;
       cairo_curve_to(
-          cr, start.x + ((control.x - start.x) * kControlScale), start.y + ((control.y - start.y) * kControlScale),
-          end.x + ((control.x - end.x) * kControlScale), end.y + ((control.y - end.y) * kControlScale), end.x, end.y
+          cr,
+          start.x + ((control.x - start.x) * kControlScale),
+          start.y + ((control.y - start.y) * kControlScale),
+          end.x + ((control.x - end.x) * kControlScale),
+          end.y + ((control.y - end.y) * kControlScale),
+          end.x,
+          end.y
       );
     }
 
@@ -406,7 +459,11 @@ namespace capture {
       const TextMetrics metrics = textMetrics(annotation);
       PangoLayout* layout = pango_cairo_create_layout(cr);
       applyTextLayout(layout, annotation);
-      cairo_move_to(cr, annotation.points.front().x + metrics.left, annotation.points.front().y + metrics.top);
+      cairo_move_to(
+          cr,
+          annotation.points.front().x + metrics.left,
+          annotation.points.front().y + metrics.top
+      );
       pango_cairo_show_layout(cr, layout);
       g_object_unref(layout);
     }
@@ -422,8 +479,9 @@ namespace capture {
       label.text = annotation.text.empty() ? std::string("?") : annotation.text;
       const TextMetrics metrics = textMetrics(label);
 
-      const Color shade =
-          readableTextColorForBackground(rgba(annotation.stroke.r, annotation.stroke.g, annotation.stroke.b));
+      const Color shade = readableTextColorForBackground(
+          rgba(annotation.stroke.r, annotation.stroke.g, annotation.stroke.b)
+      );
       cairo_set_source_rgba(cr, shade.r, shade.g, shade.b, annotation.stroke.a);
 
       PangoLayout* layout = pango_cairo_create_layout(cr);
@@ -433,7 +491,12 @@ namespace capture {
       g_object_unref(layout);
     }
 
-    void renderBlur(cairo_t* cr, const Annotation& annotation, cairo_surface_t* background, double scale) {
+    void renderBlur(
+        cairo_t* cr,
+        const Annotation& annotation,
+        cairo_surface_t* background,
+        double scale
+    ) {
       if (background == nullptr || cairo_surface_get_type(background) != CAIRO_SURFACE_TYPE_IMAGE) {
         return;
       }
@@ -461,8 +524,14 @@ namespace capture {
         return;
       }
 
-      const BlurResult blurred =
-          cachedBlur(background, blurX, blurY, blurWidth, blurHeight, annotation.width * std::max(scale, 0.01));
+      const BlurResult blurred = cachedBlur(
+          background,
+          blurX,
+          blurY,
+          blurWidth,
+          blurHeight,
+          annotation.width * std::max(scale, 0.01)
+      );
       if (blurred.surface == nullptr) {
         return;
       }
@@ -479,12 +548,19 @@ namespace capture {
       cairo_restore(cr);
     }
 
-    void argb32ToStraightRgba(const unsigned char* src, int srcStride, std::uint8_t* dst, int width, int height) {
+    void argb32ToStraightRgba(
+        const unsigned char* src,
+        int srcStride,
+        std::uint8_t* dst,
+        int width,
+        int height
+    ) {
       for (int y = 0; y < height; ++y) {
         const auto* row = reinterpret_cast<const std::uint32_t*>(
             src + (static_cast<std::size_t>(y) * static_cast<std::size_t>(srcStride))
         );
-        std::uint8_t* outRow = dst + (static_cast<std::size_t>(y) * static_cast<std::size_t>(width) * 4U);
+        std::uint8_t* outRow =
+            dst + (static_cast<std::size_t>(y) * static_cast<std::size_t>(width) * 4U);
         for (int x = 0; x < width; ++x) {
           const std::uint32_t pixel = row[static_cast<std::size_t>(x)];
           const auto a = static_cast<std::uint8_t>((pixel >> 24) & 0xFFU);
@@ -533,7 +609,12 @@ namespace capture {
     };
   }
 
-  void renderAnnotation(cairo_t* cr, const Annotation& annotation, cairo_surface_t* background, double scale) {
+  void renderAnnotation(
+      cairo_t* cr,
+      const Annotation& annotation,
+      cairo_surface_t* background,
+      double scale
+  ) {
     if (annotation.points.empty()) {
       return;
     }
@@ -543,7 +624,9 @@ namespace capture {
     cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND);
     cairo_set_line_width(cr, annotation.width);
     setSourceColor(
-        cr, annotation.stroke, annotation.tool == AnnotationTool::Highlighter ? kHighlighterAlpha : annotation.stroke.a
+        cr,
+        annotation.stroke,
+        annotation.tool == AnnotationTool::Highlighter ? kHighlighterAlpha : annotation.stroke.a
     );
 
     switch (annotation.tool) {
@@ -564,7 +647,10 @@ namespace capture {
       const AnnotationPoint first = annotation.points.front();
       if (annotation.points.size() == 1) {
         cairo_rectangle(
-            cr, first.x - (annotation.width / 4.0), first.y - (annotation.width / 2.0), annotation.width / 2.0,
+            cr,
+            first.x - (annotation.width / 4.0),
+            first.y - (annotation.width / 2.0),
+            annotation.width / 2.0,
             annotation.width
         );
         cairo_fill(cr);
@@ -626,11 +712,15 @@ namespace capture {
         cairo_stroke(cr);
         cairo_move_to(cr, end.x, end.y);
         cairo_line_to(
-            cr, end.x - (headSize * std::cos(angle - kHeadSpread)), end.y - (headSize * std::sin(angle - kHeadSpread))
+            cr,
+            end.x - (headSize * std::cos(angle - kHeadSpread)),
+            end.y - (headSize * std::sin(angle - kHeadSpread))
         );
         cairo_move_to(cr, end.x, end.y);
         cairo_line_to(
-            cr, end.x - (headSize * std::cos(angle + kHeadSpread)), end.y - (headSize * std::sin(angle + kHeadSpread))
+            cr,
+            end.x - (headSize * std::cos(angle + kHeadSpread)),
+            end.y - (headSize * std::sin(angle + kHeadSpread))
         );
         cairo_stroke(cr);
         return;
@@ -660,7 +750,10 @@ namespace capture {
   }
 
   void renderAnnotations(
-      cairo_t* cr, std::span<const Annotation> annotations, cairo_surface_t* background, double scale,
+      cairo_t* cr,
+      std::span<const Annotation> annotations,
+      cairo_surface_t* background,
+      double scale,
       std::optional<std::size_t> skipIndex
   ) {
     for (std::size_t i = 0; i < annotations.size(); ++i) {
@@ -675,12 +768,14 @@ namespace capture {
     if (image.width <= 0 || image.height <= 0) {
       return nullptr;
     }
-    const auto expected = static_cast<std::size_t>(image.width) * static_cast<std::size_t>(image.height) * 4U;
+    const auto expected =
+        static_cast<std::size_t>(image.width) * static_cast<std::size_t>(image.height) * 4U;
     if (image.rgba.size() < expected) {
       return nullptr;
     }
 
-    cairo_surface_t* surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, image.width, image.height);
+    cairo_surface_t* surface =
+        cairo_image_surface_create(CAIRO_FORMAT_ARGB32, image.width, image.height);
     if (cairo_surface_status(surface) != CAIRO_STATUS_SUCCESS) {
       cairo_surface_destroy(surface);
       return nullptr;
@@ -689,10 +784,11 @@ namespace capture {
     unsigned char* data = cairo_image_surface_get_data(surface);
     const int stride = cairo_image_surface_get_stride(surface);
     for (int y = 0; y < image.height; ++y) {
-      auto* dstRow =
-          reinterpret_cast<std::uint32_t*>(data + (static_cast<std::size_t>(y) * static_cast<std::size_t>(stride)));
-      const std::uint8_t* srcRow =
-          image.rgba.data() + (static_cast<std::size_t>(y) * static_cast<std::size_t>(image.width) * 4U);
+      auto* dstRow = reinterpret_cast<std::uint32_t*>(
+          data + (static_cast<std::size_t>(y) * static_cast<std::size_t>(stride))
+      );
+      const std::uint8_t* srcRow = image.rgba.data()
+          + (static_cast<std::size_t>(y) * static_cast<std::size_t>(image.width) * 4U);
       for (int x = 0; x < image.width; ++x) {
         const std::uint32_t r = srcRow[(x * 4) + 0];
         const std::uint32_t g = srcRow[(x * 4) + 1];
@@ -709,8 +805,14 @@ namespace capture {
     return surface;
   }
 
-  void
-  copyArgb32RectToRgba(cairo_surface_t* source, int x, int y, int width, int height, std::vector<std::uint8_t>& out) {
+  void copyArgb32RectToRgba(
+      cairo_surface_t* source,
+      int x,
+      int y,
+      int width,
+      int height,
+      std::vector<std::uint8_t>& out
+  ) {
     out.clear();
     if (source == nullptr || width <= 0 || height <= 0) {
       return;
@@ -720,34 +822,49 @@ namespace capture {
     const int stride = cairo_image_surface_get_stride(source);
     const int surfaceWidth = cairo_image_surface_get_width(source);
     const int surfaceHeight = cairo_image_surface_get_height(source);
-    if (data == nullptr || x < 0 || y < 0 || x + width > surfaceWidth || y + height > surfaceHeight) {
+    if (data == nullptr
+        || x < 0
+        || y < 0
+        || x + width > surfaceWidth
+        || y + height > surfaceHeight) {
       return;
     }
 
     out.resize(static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * 4U);
     argb32ToStraightRgba(
-        data + (static_cast<std::size_t>(y) * static_cast<std::size_t>(stride)) + (static_cast<std::size_t>(x) * 4U),
-        stride, out.data(), width, height
+        data
+            + (static_cast<std::size_t>(y) * static_cast<std::size_t>(stride))
+            + (static_cast<std::size_t>(x) * 4U),
+        stride,
+        out.data(),
+        width,
+        height
     );
   }
 
   ScreencopyImage composeExport(
-      const ScreencopyImage& background, double logicalWidth, double logicalHeight, const AnnotationDocument& document
+      const ScreencopyImage& background,
+      double logicalWidth,
+      double logicalHeight,
+      const AnnotationDocument& document
   ) {
     // Blur samples the untouched capture, so the annotated canvas is a separate surface.
     cairo_surface_t* source = frozenToCairo(background);
     if (source == nullptr) {
       return ScreencopyImage{};
     }
-    cairo_surface_t* canvas = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, background.width, background.height);
+    cairo_surface_t* canvas =
+        cairo_image_surface_create(CAIRO_FORMAT_ARGB32, background.width, background.height);
     if (cairo_surface_status(canvas) != CAIRO_STATUS_SUCCESS) {
       cairo_surface_destroy(canvas);
       cairo_surface_destroy(source);
       return ScreencopyImage{};
     }
 
-    const double scaleX = logicalWidth > 0.0 ? static_cast<double>(background.width) / logicalWidth : 1.0;
-    const double scaleY = logicalHeight > 0.0 ? static_cast<double>(background.height) / logicalHeight : 1.0;
+    const double scaleX =
+        logicalWidth > 0.0 ? static_cast<double>(background.width) / logicalWidth : 1.0;
+    const double scaleY =
+        logicalHeight > 0.0 ? static_cast<double>(background.height) / logicalHeight : 1.0;
 
     cairo_t* cr = cairo_create(canvas);
     cairo_set_source_surface(cr, source, 0.0, 0.0);
@@ -757,17 +874,33 @@ namespace capture {
     cairo_destroy(cr);
 
     cairo_surface_t* result = canvas;
-    if (const auto crop = document.crop(); crop.has_value() && crop->width > 0.0 && crop->height > 0.0) {
-      const int cropX = std::clamp(static_cast<int>(std::round(crop->x * scaleX)), 0, background.width - 1);
-      const int cropY = std::clamp(static_cast<int>(std::round(crop->y * scaleY)), 0, background.height - 1);
-      const int cropWidth = std::clamp(static_cast<int>(std::round(crop->width * scaleX)), 1, background.width - cropX);
-      const int cropHeight =
-          std::clamp(static_cast<int>(std::round(crop->height * scaleY)), 1, background.height - cropY);
+    if (const auto crop = document.crop();
+        crop.has_value() && crop->width > 0.0 && crop->height > 0.0) {
+      const int cropX =
+          std::clamp(static_cast<int>(std::round(crop->x * scaleX)), 0, background.width - 1);
+      const int cropY =
+          std::clamp(static_cast<int>(std::round(crop->y * scaleY)), 0, background.height - 1);
+      const int cropWidth = std::clamp(
+          static_cast<int>(std::round(crop->width * scaleX)),
+          1,
+          background.width - cropX
+      );
+      const int cropHeight = std::clamp(
+          static_cast<int>(std::round(crop->height * scaleY)),
+          1,
+          background.height - cropY
+      );
 
-      cairo_surface_t* cropped = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, cropWidth, cropHeight);
+      cairo_surface_t* cropped =
+          cairo_image_surface_create(CAIRO_FORMAT_ARGB32, cropWidth, cropHeight);
       if (cairo_surface_status(cropped) == CAIRO_STATUS_SUCCESS) {
         cairo_t* cropCr = cairo_create(cropped);
-        cairo_set_source_surface(cropCr, canvas, -static_cast<double>(cropX), -static_cast<double>(cropY));
+        cairo_set_source_surface(
+            cropCr,
+            canvas,
+            -static_cast<double>(cropX),
+            -static_cast<double>(cropY)
+        );
         cairo_paint(cropCr);
         cairo_destroy(cropCr);
         result = cropped;
@@ -787,7 +920,10 @@ namespace capture {
     };
     out.rgba.resize(static_cast<std::size_t>(outWidth) * static_cast<std::size_t>(outHeight) * 4U);
     argb32ToStraightRgba(
-        cairo_image_surface_get_data(result), cairo_image_surface_get_stride(result), out.rgba.data(), outWidth,
+        cairo_image_surface_get_data(result),
+        cairo_image_surface_get_stride(result),
+        out.rgba.data(),
+        outWidth,
         outHeight
     );
 

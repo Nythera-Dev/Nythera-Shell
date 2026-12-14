@@ -55,8 +55,10 @@ namespace calendar {
     return sources;
   }
 
-  std::vector<std::string>
-  selectedCalendarSourceIds(const std::vector<CalendarSource>& sources, const std::vector<std::string>& selectedIds) {
+  std::vector<std::string> selectedCalendarSourceIds(
+      const std::vector<CalendarSource>& sources,
+      const std::vector<std::string>& selectedIds
+  ) {
     if (selectedIds.empty()) {
       std::vector<std::string> ids;
       ids.reserve(sources.size());
@@ -80,8 +82,10 @@ namespace calendar {
   }
 
   std::vector<std::string> setCalendarSourceChecked(
-      const std::vector<CalendarSource>& sources, const std::vector<std::string>& selectedIds,
-      const std::string& sourceId, bool checked
+      const std::vector<CalendarSource>& sources,
+      const std::vector<std::string>& selectedIds,
+      const std::string& sourceId,
+      bool checked
   ) {
     if (sources.empty()) {
       return selectedIds;
@@ -103,7 +107,8 @@ namespace calendar {
       }
     }
 
-    // A selection equal to the defaults is stored as [], so a Google account follows its sidebar ticks again.
+    // A selection equal to the defaults is stored as [], so a Google account follows its sidebar
+    // ticks again.
     const bool matchesDefault = std::ranges::all_of(sources, [&](const CalendarSource& source) {
       return std::ranges::contains(next, source.id) == source.defaultSelected;
     });

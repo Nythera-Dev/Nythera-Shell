@@ -69,7 +69,8 @@ namespace settings {
 
   struct WidgetSettingSelectOption {
     std::string value;
-    std::string labelKey; // i18n key, unless the owning spec sets `literalLabels` (then a literal label)
+    std::string
+        labelKey; // i18n key, unless the owning spec sets `literalLabels` (then a literal label)
   };
 
   struct WidgetSettingVisibilityCondition {
@@ -80,13 +81,16 @@ namespace settings {
   };
 
   struct WidgetSettingVisibility {
-    std::vector<WidgetSettingVisibilityCondition> any; // visible if any alternative matches (empty = unconstrained)
-    std::vector<WidgetSettingVisibilityCondition> all; // additionally requires every condition to match
+    std::vector<WidgetSettingVisibilityCondition>
+        any; // visible if any alternative matches (empty = unconstrained)
+    std::vector<WidgetSettingVisibilityCondition>
+        all; // additionally requires every condition to match
 
     WidgetSettingVisibility() = default;
     WidgetSettingVisibility(std::string key, std::vector<std::string> values)
         : any{WidgetSettingVisibilityCondition{std::move(key), std::move(values)}} {}
-    WidgetSettingVisibility(std::initializer_list<WidgetSettingVisibilityCondition> alternatives) : any(alternatives) {}
+    WidgetSettingVisibility(std::initializer_list<WidgetSettingVisibilityCondition> alternatives)
+        : any(alternatives) {}
   };
 
   enum class WidgetSettingOptionSource : std::uint8_t {
@@ -111,11 +115,12 @@ namespace settings {
     std::string descriptionKey;
     std::string literalLabel;       // when non-empty, used verbatim instead of tr(labelKey)
     std::string literalDescription; // when non-empty, used verbatim instead of tr(descriptionKey)
-    bool literalLabels = false;     // when true, option.labelKey holds a literal label (not an i18n key)
+    bool literalLabels =
+        false; // when true, option.labelKey holds a literal label (not an i18n key)
     // Section this setting renders under. Doubles as the i18n key suffix, resolved against
     // settings.entities.widget.settings.groups.<group>. Shared across widgets: "widget", "content",
-    // "colors", "size-text", "capsule", "behavior", "actions". Anything meaningful to a single widget is
-    // prefixed with its type, e.g. "taskbar.grouping".
+    // "colors", "size-text", "capsule", "behavior", "actions". Anything meaningful to a single
+    // widget is prefixed with its type, e.g. "taskbar.grouping".
     std::string group = "widget";
     // Statically declared select options. A non-static option source appends
     // runtime options, with these values taking precedence on duplicates.
@@ -141,7 +146,8 @@ namespace settings {
   };
 
   // The schema (validation) value type behind a UI control kind.
-  [[nodiscard]] nythera::config::schema::WidgetSettingType schemaTypeForControl(WidgetControlKind control);
+  [[nodiscard]] nythera::config::schema::WidgetSettingType
+  schemaTypeForControl(WidgetControlKind control);
 
   [[nodiscard]] const std::vector<WidgetTypeSpec>& widgetTypeSpecs();
   [[nodiscard]] bool isBuiltInWidgetType(std::string_view type);
@@ -159,12 +165,17 @@ namespace settings {
   // discriminator for types whose gesture defaults depend on a setting (a volume widget bound to
   // the microphone). May be null when neither applies.
   std::vector<WidgetSettingSpec> widgetSettingSpecs(
-      std::string_view type, const WidgetConfig* config, std::string_view shellFontFamily,
+      std::string_view type,
+      const WidgetConfig* config,
+      std::string_view shellFontFamily,
       bool populateFontCatalogs = true
   );
   bool widgetSettingIsVisible(
-      const Config& config, std::string_view widgetName, const WidgetSettingSpec& spec,
-      const std::vector<WidgetSettingSpec>& allSpecs, const WidgetSettingCapabilities& capabilities
+      const Config& config,
+      std::string_view widgetName,
+      const WidgetSettingSpec& spec,
+      const std::vector<WidgetSettingSpec>& allSpecs,
+      const WidgetSettingCapabilities& capabilities
   );
   // Build settings specs from a plugin entry's declared setting schema.
   std::vector<WidgetSettingSpec> manifestSettingSpecs(
@@ -176,31 +187,45 @@ namespace settings {
   // Schema projection (the validity half of the specs), consumed by the config
   // layer (e.g. `config validate`). For plugin widgets the type alone resolves the
   // manifest, so the config arg is no longer required for them.
-  [[nodiscard]] nythera::config::schema::WidgetSettingSchema widgetSettingSchema(std::string_view type);
+  [[nodiscard]] nythera::config::schema::WidgetSettingSchema
+  widgetSettingSchema(std::string_view type);
   [[nodiscard]] nythera::config::schema::WidgetSettingSchema widgetSettingSchema(
-      std::string_view type, const WidgetConfig* config, scripting::PluginRegistry* pluginRegistry = nullptr
+      std::string_view type,
+      const WidgetConfig* config,
+      scripting::PluginRegistry* pluginRegistry = nullptr
   );
   // Semantic cross-field validation for a widget config entry. Nullopt means the
   // resolved options are valid or the widget type declares no semantic rule.
-  [[nodiscard]] std::optional<std::string> validateWidgetSemantics(std::string_view type, const WidgetConfig* config);
+  [[nodiscard]] std::optional<std::string>
+  validateWidgetSemantics(std::string_view type, const WidgetConfig* config);
   [[nodiscard]] std::optional<nythera::config::schema::WidgetSettingField>
   findWidgetSettingField(std::string_view widgetType, std::string_view settingKey);
 
-  std::optional<WidgetSettingSpec> findWidgetSettingSpec(std::string_view widgetType, std::string_view settingKey);
   std::optional<WidgetSettingSpec>
-  findWidgetSettingSpec(std::string_view widgetType, std::string_view settingKey, const WidgetConfig* config);
+  findWidgetSettingSpec(std::string_view widgetType, std::string_view settingKey);
+  std::optional<WidgetSettingSpec> findWidgetSettingSpec(
+      std::string_view widgetType,
+      std::string_view settingKey,
+      const WidgetConfig* config
+  );
   bool configOverrideValueMatchesWidgetSetting(
-      const ConfigOverrideValue& overrideValue, const WidgetSettingValue& settingValue
+      const ConfigOverrideValue& overrideValue,
+      const WidgetSettingValue& settingValue
   );
   bool widgetSettingOverrideIsEffective(
-      std::string_view widgetName, std::string_view settingKey, const Config& withOverride,
+      std::string_view widgetName,
+      std::string_view settingKey,
+      const Config& withOverride,
       const Config& withoutOverride
   );
   // Effectiveness of a [plugin_settings."author/plugin"] override: absent values
   // resolve to the manifest-declared default, so an override equal to the plugin
   // default is not "effective".
   bool pluginSettingOverrideIsEffective(
-      std::string_view pluginId, std::string_view settingKey, const Config& withOverride, const Config& withoutOverride
+      std::string_view pluginId,
+      std::string_view settingKey,
+      const Config& withOverride,
+      const Config& withoutOverride
   );
 
 } // namespace settings

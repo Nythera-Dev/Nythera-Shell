@@ -24,7 +24,8 @@ namespace nythera::theme::firefox_theme::manifest {
 
   Inspection inspect(const std::filesystem::path& manifestPath);
   bool install(
-      const std::filesystem::path& manifestPath, const std::filesystem::path& hostExecutable,
+      const std::filesystem::path& manifestPath,
+      const std::filesystem::path& hostExecutable,
       std::string* error = nullptr
   );
 

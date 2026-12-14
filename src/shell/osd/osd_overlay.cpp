@@ -114,7 +114,8 @@ namespace {
 
   bool isVerticalOrientation(const std::string& orientation) { return orientation == "vertical"; }
 
-  std::string effectiveOsdOrientation(const OsdContent& content, const std::string& configOrientation) {
+  std::string
+  effectiveOsdOrientation(const OsdContent& content, const std::string& configOrientation) {
     if (!content.showProgress) {
       return "horizontal";
     }
@@ -122,7 +123,8 @@ namespace {
   }
 
   std::string effectiveOsdPosition(
-      const std::string& effectiveOrientation, const std::string& horizontalPosition,
+      const std::string& effectiveOrientation,
+      const std::string& horizontalPosition,
       const std::string& verticalPosition
   ) {
     if (isVerticalOrientation(effectiveOrientation)) {
@@ -176,7 +178,9 @@ namespace {
 
   float innerGap(float s) { return (Style::spaceSm + Style::spaceXs * 0.5F) * s; }
 
-  [[nodiscard]] float horizontalTextInsets(float s) { return cardPadding(s) * 2.0F + glyphSize(s) + innerGap(s); }
+  [[nodiscard]] float horizontalTextInsets(float s) {
+    return cardPadding(s) * 2.0F + glyphSize(s) + innerGap(s);
+  }
 
   [[nodiscard]] float osdCardRadius(float cw, float ch, float layoutScale) {
     const float maxR = std::min(cw, ch) * 0.5F;
@@ -190,13 +194,17 @@ namespace {
 
   bool isBottomPosition(const std::string& position) { return position.starts_with("bottom_"); }
 
-  bool isCenterPosition(const std::string& position) { return position.starts_with("center_") || position == "center"; }
+  bool isCenterPosition(const std::string& position) {
+    return position.starts_with("center_") || position == "center";
+  }
 
   bool isLeftPosition(const std::string& position) { return position.ends_with("_left"); }
 
   bool isRightPosition(const std::string& position) { return position.ends_with("_right"); }
 
-  float cardBaseX(float surfaceWidth, float cardW) { return std::round((surfaceWidth - cardW) * 0.5F); }
+  float cardBaseX(float surfaceWidth, float cardW) {
+    return std::round((surfaceWidth - cardW) * 0.5F);
+  }
 
   float cardBaseYForPosition(const std::string& position, float surfaceHeight, float cardH) {
     if (isBottomPosition(position)) {
@@ -223,7 +231,12 @@ namespace {
 
 } // namespace
 
-OsdContent customOsdContent(std::string icon, std::string value, std::optional<double> progress, bool inactive) {
+OsdContent customOsdContent(
+    std::string icon,
+    std::string value,
+    std::optional<double> progress,
+    bool inactive
+) {
   return OsdContent{
       .kind = OsdKind::Custom,
       .icon = std::move(icon),
@@ -239,7 +252,10 @@ OsdOverlay::OsdOverlay() = default;
 OsdOverlay::~OsdOverlay() = default;
 
 void OsdOverlay::initialize(
-    WaylandConnection& wayland, CompositorPlatform& platform, ConfigService* config, RenderContext* renderContext
+    WaylandConnection& wayland,
+    CompositorPlatform& platform,
+    ConfigService* config,
+    RenderContext* renderContext
 ) {
   m_wayland = &wayland;
   m_platform = &platform;
@@ -319,7 +335,9 @@ void OsdOverlay::registerIpc(IpcService& ipc) {
         const auto delay = it->get<std::int64_t>();
         if (delay < *range.min || delay > *range.max) {
           return std::format(
-              "error: osd-show field 'hide_delay_ms' must be between {} and {}\n", *range.min, *range.max
+              "error: osd-show field 'hide_delay_ms' must be between {} and {}\n",
+              *range.min,
+              *range.max
           );
         }
         hideDelayMs = static_cast<std::int32_t>(delay);
@@ -384,7 +402,8 @@ void OsdOverlay::show(const OsdContent& content) {
     return;
   }
 
-  const bool followFocusedOutput = m_config != nullptr && m_config->config().osd.followFocusedOutput;
+  const bool followFocusedOutput =
+      m_config != nullptr && m_config->config().osd.followFocusedOutput;
   if (followFocusedOutput && !isVisible() && m_platform != nullptr) {
     m_targetOutput = m_platform->preferredInteractiveOutput();
   }
@@ -406,12 +425,16 @@ bool OsdOverlay::isVisible() const {
 }
 
 OsdOverlay::SurfaceMargins OsdOverlay::surfaceMarginsForPosition(
-    const std::string& position, const WaylandOutput& output, std::uint32_t surfaceWidth, std::uint32_t surfaceHeight
+    const std::string& position,
+    const WaylandOutput& output,
+    std::uint32_t surfaceWidth,
+    std::uint32_t surfaceHeight
 ) const {
   const int marginH = (m_config != nullptr) ? std::max(0, m_config->config().osd.offsetX) : 0;
   const int marginV = (m_config != nullptr) ? std::max(0, m_config->config().osd.offsetY) : 0;
   const float layoutScale = osdUiScale(m_config);
-  const std::int32_t sideMargin = shell::surface_edge_inset::resolve(marginH, Style::spaceMd * layoutScale).layerMargin;
+  const std::int32_t sideMargin =
+      shell::surface_edge_inset::resolve(marginH, Style::spaceMd * layoutScale).layerMargin;
 
   SurfaceMargins margins{
       .top = marginV,
@@ -449,8 +472,10 @@ OsdOverlay::SurfaceMargins OsdOverlay::surfaceMarginsForPosition(
     // Edge offsets do not apply: the popup sits at the exact screen center.
     const std::int32_t centeredLeft =
         std::max(0, (output.effectiveLogicalWidth() - static_cast<std::int32_t>(surfaceWidth)) / 2);
-    const std::int32_t centeredTop =
-        std::max(0, (output.effectiveLogicalHeight() - static_cast<std::int32_t>(surfaceHeight)) / 2);
+    const std::int32_t centeredTop = std::max(
+        0,
+        (output.effectiveLogicalHeight() - static_cast<std::int32_t>(surfaceHeight)) / 2
+    );
     return SurfaceMargins{.top = centeredTop, .right = 0, .bottom = 0, .left = centeredLeft};
   }
 
@@ -485,7 +510,10 @@ void OsdOverlay::onOutputChange() {
   ensureSurfaces();
   if (wasVisible) {
     for (auto& inst : m_instances) {
-      if (inst->surface != nullptr && !inst->visible && !inst->showPending && inst->showAnimId == 0) {
+      if (inst->surface != nullptr
+          && !inst->visible
+          && !inst->showPending
+          && inst->showAnimId == 0) {
         inst->showPending = true;
         inst->surface->requestUpdate();
       }
@@ -512,24 +540,29 @@ void OsdOverlay::ensureSurfaces() {
     return;
   }
 
-  const std::string configOrientation = (m_config != nullptr && !m_config->config().osd.orientation.empty())
+  const std::string configOrientation =
+      (m_config != nullptr && !m_config->config().osd.orientation.empty())
       ? m_config->config().osd.orientation
       : "horizontal";
-  const std::string horizontalPosition = (m_config != nullptr && !m_config->config().osd.position.empty())
+  const std::string horizontalPosition =
+      (m_config != nullptr && !m_config->config().osd.position.empty())
       ? m_config->config().osd.position
       : "top_center";
-  const std::string verticalPosition = (m_config != nullptr && !m_config->config().osd.positionVertical.empty())
+  const std::string verticalPosition =
+      (m_config != nullptr && !m_config->config().osd.positionVertical.empty())
       ? m_config->config().osd.positionVertical
       : "top_center";
   const bool showProgress = m_content.showProgress;
   const std::string orientation = effectiveOsdOrientation(m_content, configOrientation);
-  const std::string position = effectiveOsdPosition(orientation, horizontalPosition, verticalPosition);
+  const std::string position =
+      effectiveOsdPosition(orientation, horizontalPosition, verticalPosition);
   const float layoutScale = osdUiScale(m_config);
   m_followFocusedOutput = m_config != nullptr && m_config->config().osd.followFocusedOutput;
   if (!m_followFocusedOutput) {
     m_targetOutput = nullptr;
   } else {
-    const WaylandOutput* targetOutput = m_targetOutput != nullptr ? m_wayland->findOutputByWl(m_targetOutput) : nullptr;
+    const WaylandOutput* targetOutput =
+        m_targetOutput != nullptr ? m_wayland->findOutputByWl(m_targetOutput) : nullptr;
     if (targetOutput == nullptr || !targetOutput->done || !targetOutput->hasUsableGeometry()) {
       m_targetOutput = m_platform != nullptr ? m_platform->preferredInteractiveOutput() : nullptr;
     }
@@ -558,11 +591,15 @@ void OsdOverlay::ensureSurfaces() {
   m_lastLayoutScale = layoutScale;
   m_lastMonitorSelectors = selectedMonitors;
 
-  const bool anyConfiguredPresent =
-      selectedMonitors.empty()
-      || std::any_of(m_wayland->outputs().begin(), m_wayland->outputs().end(), [this](const WaylandOutput& output) {
-           return output.done && output.output != nullptr && output.hasUsableGeometry() && shouldRenderOnOutput(output);
-         });
+  const bool anyConfiguredPresent = selectedMonitors.empty()
+      || std::any_of(m_wayland->outputs().begin(),
+                     m_wayland->outputs().end(),
+                     [this](const WaylandOutput& output) {
+                       return output.done
+                           && output.output != nullptr
+                           && output.hasUsableGeometry()
+                           && shouldRenderOnOutput(output);
+                     });
 
   std::erase_if(m_instances, [this, anyConfiguredPresent](const std::unique_ptr<Instance>& inst) {
     if (inst->output == nullptr) {
@@ -596,17 +633,26 @@ void OsdOverlay::ensureSurfaces() {
       // Measure the longest explicit line before applying the output's width limit.
       const auto natural = renderer.measureText(m_content.value, fontSize, font);
       const float availableWidth = static_cast<float>(output.effectiveLogicalWidth())
-          - static_cast<float>(position == "center" || position.ends_with("_center") ? 0 : edgeInset.layerMargin)
+          - static_cast<float>(position == "center" || position.ends_with("_center")
+                                   ? 0
+                                   : edgeInset.layerMargin)
           - horizontalInnerPad * 2.0F;
-      contentWidth =
-          std::min(std::max(contentWidth, std::ceil(natural.width + insets)), std::max(1.0F, availableWidth));
-      const auto wrapped = renderer.measureText(m_content.value, fontSize, font, std::max(1.0F, contentWidth - insets));
-      contentHeight =
-          std::max(contentHeight, std::ceil(wrapped.bottom - wrapped.top + cardPadding(layoutScale) * 2.0F));
+      contentWidth = std::min(
+          std::max(contentWidth, std::ceil(natural.width + insets)),
+          std::max(1.0F, availableWidth)
+      );
+      const auto wrapped =
+          renderer
+              .measureText(m_content.value, fontSize, font, std::max(1.0F, contentWidth - insets));
+      contentHeight = std::max(
+          contentHeight,
+          std::ceil(wrapped.bottom - wrapped.top + cardPadding(layoutScale) * 2.0F)
+      );
     }
     const auto surfaceWidth = osdSurfaceWidth(contentWidth, horizontalInnerPad);
     const auto surfaceHeight = osdSurfaceHeight(layoutScale, contentHeight);
-    const SurfaceMargins outputMargins = surfaceMarginsForPosition(position, output, surfaceWidth, surfaceHeight);
+    const SurfaceMargins outputMargins =
+        surfaceMarginsForPosition(position, output, surfaceWidth, surfaceHeight);
 
     auto existingIt = std::ranges::find_if(m_instances, [&output](const auto& inst) {
       return inst != nullptr && inst->output == output.output;
@@ -621,7 +667,12 @@ void OsdOverlay::ensureSurfaces() {
           || inst.surface->marginRight() != outputMargins.right
           || inst.surface->marginBottom() != outputMargins.bottom
           || inst.surface->marginLeft() != outputMargins.left) {
-        inst.surface->setMargins(outputMargins.top, outputMargins.right, outputMargins.bottom, outputMargins.left);
+        inst.surface->setMargins(
+            outputMargins.top,
+            outputMargins.right,
+            outputMargins.bottom,
+            outputMargins.left
+        );
       }
       if (inst.surface->width() != surfaceWidth || inst.surface->height() != surfaceHeight) {
         inst.surface->requestSize(surfaceWidth, surfaceHeight);
@@ -662,7 +713,8 @@ void OsdOverlay::ensureSurfaces() {
         .anchor = anchor,
         .width = surfaceWidth,
         .height = surfaceHeight,
-        // Center margins are measured from the output origin, so bars' exclusive zones must not shift it.
+        // Center margins are measured from the output origin, so bars' exclusive zones must not
+        // shift it.
         .exclusiveZone = position == "center" ? -1 : 0,
         .marginTop = outputMargins.top,
         .marginRight = outputMargins.right,
@@ -677,9 +729,11 @@ void OsdOverlay::ensureSurfaces() {
     inst->surface = std::make_unique<LayerSurface>(*m_wayland, std::move(surfaceConfig));
     inst->surface->setRenderContext(m_renderContext);
     auto* instPtr = inst.get();
-    inst->surface->setConfigureCallback([instPtr](std::uint32_t /*width*/, std::uint32_t /*height*/) {
-      instPtr->surface->requestLayout();
-    });
+    inst->surface->setConfigureCallback(
+        [instPtr](std::uint32_t /*width*/, std::uint32_t /*height*/) {
+          instPtr->surface->requestLayout();
+        }
+    );
     inst->surface->setPrepareFrameCallback([this, instPtr](bool needsUpdate, bool needsLayout) {
       prepareFrame(*instPtr, needsUpdate, needsLayout);
     });
@@ -852,7 +906,8 @@ void OsdOverlay::buildScene(Instance& inst, std::uint32_t width, std::uint32_t h
       .fill = colorSpecFromRole(ColorRole::Primary),
       .track = colorSpecFromRole(ColorRole::SurfaceContainer),
       .radius = osdProgressRadius(s),
-      .orientation = vertical ? ProgressBarOrientation::Vertical : ProgressBarOrientation::Horizontal,
+      .orientation =
+          vertical ? ProgressBarOrientation::Vertical : ProgressBarOrientation::Horizontal,
       .width = vertical ? verticalProgressWidth(s) : 0.0F,
       .height = vertical ? 0.0F : ph,
       .flexGrow = 1.0F,
@@ -899,8 +954,12 @@ void OsdOverlay::updateInstanceContent(Instance& inst) {
   inst.glyph->setColor(colorSpecFromRole(accentRole));
   inst.progress->setVisible(m_content.showProgress);
   inst.progress->setFill(colorSpecFromRole(accentRole));
-  inst.progress->setOrientation(vertical ? ProgressBarOrientation::Vertical : ProgressBarOrientation::Horizontal);
-  inst.row->setJustify((vertical || !m_content.showProgress) ? FlexJustify::Center : FlexJustify::Start);
+  inst.progress->setOrientation(
+      vertical ? ProgressBarOrientation::Vertical : ProgressBarOrientation::Horizontal
+  );
+  inst.row->setJustify(
+      (vertical || !m_content.showProgress) ? FlexJustify::Center : FlexJustify::Start
+  );
   inst.value->setFontSize(valueFontSize(s));
   const ColorRole valueRole = m_content.overLimit ? ColorRole::Error
       : m_content.inactive                        ? ColorRole::OnSurfaceVariant
@@ -920,16 +979,20 @@ void OsdOverlay::updateInstanceContent(Instance& inst) {
 
   // Progress OSDs: cap the label so a long custom label can't squeeze the bar to nothing.
   // Built-in "100%" values are far below this cap, so they are unaffected.
-  const float fullBar = cw - cardPadding(s) * 2.0F - glyphSize(s) - innerGap(s) * 2.0F - inst.progressValueMinWidth;
+  const float fullBar =
+      cw - cardPadding(s) * 2.0F - glyphSize(s) - innerGap(s) * 2.0F - inst.progressValueMinWidth;
   const float minBar = fullBar / 3.0F;
-  const float progressValueMax = std::max(inst.progressValueMinWidth, horizontalValueMax - innerGap(s) - minBar);
+  const float progressValueMax =
+      std::max(inst.progressValueMinWidth, horizontalValueMax - innerGap(s) - minBar);
 
   inst.value->setMaxWidth(
       vertical                      ? cw - cardPadding(s) * 2.0F
           : !m_content.showProgress ? std::max(0.0F, horizontalValueMax)
                                     : progressValueMax
   );
-  inst.value->setMinWidth((!vertical && m_content.showProgress) ? inst.progressValueMinWidth : 0.0F);
+  inst.value->setMinWidth(
+      (!vertical && m_content.showProgress) ? inst.progressValueMinWidth : 0.0F
+  );
   inst.value->setText(m_content.value);
   inst.progress->setRadius(osdProgressRadius(s));
   inst.progress->setProgress(m_content.progress);
@@ -954,9 +1017,16 @@ void OsdOverlay::updateBlurRegion(Instance& inst) const {
   // Each edge rounds to the nearest pixel so the blur does not overshoot the drawn card.
   const int rx = static_cast<int>(std::lround(inst.background->x()));
   const int ry = static_cast<int>(std::lround(inst.background->y()));
-  const int rw = std::max(1, static_cast<int>(std::lround(inst.background->x() + inst.background->width())) - rx);
-  const int rh = std::max(1, static_cast<int>(std::lround(inst.background->y() + inst.background->height())) - ry);
-  const float radius = osdCardRadius(inst.background->width(), inst.background->height(), inst.uiLayoutScale);
+  const int rw = std::max(
+      1,
+      static_cast<int>(std::lround(inst.background->x() + inst.background->width())) - rx
+  );
+  const int rh = std::max(
+      1,
+      static_cast<int>(std::lround(inst.background->y() + inst.background->height())) - ry
+  );
+  const float radius =
+      osdCardRadius(inst.background->width(), inst.background->height(), inst.uiLayoutScale);
   inst.surface->setBlurRegion(Surface::tessellateRoundedRect(rx, ry, rw, rh, radius));
 }
 
@@ -1037,7 +1107,11 @@ void OsdOverlay::animateInstance(Instance& inst) {
       inst.sceneRoot->setOpacity(1.0F);
       applyReveal(inst, 0.0F);
       inst.showAnimId = inst.animations.animate(
-          0.0F, 1.0F, Style::animNormal, Easing::EaseOutCubic, [this, &inst](float v) { applyReveal(inst, v); },
+          0.0F,
+          1.0F,
+          Style::animNormal,
+          Easing::EaseOutCubic,
+          [this, &inst](float v) { applyReveal(inst, v); },
           [&inst] {
             inst.showAnimId = 0;
             inst.visible = true;
@@ -1052,10 +1126,18 @@ void OsdOverlay::animateInstance(Instance& inst) {
       m_config != nullptr ? m_config->config().osd.hideDelayMs : OsdConfig{}.hideDelayMs
   );
   inst.hideAnimId = inst.animations.animateTimer(
-      1.0F, 0.0F, static_cast<float>(hideDelayMs), Easing::Linear, [](float /*v*/) {},
+      1.0F,
+      0.0F,
+      static_cast<float>(hideDelayMs),
+      Easing::Linear,
+      [](float /*v*/) {},
       [this, &inst] {
         inst.hideAnimId = inst.animations.animate(
-            1.0F, 0.0F, Style::animNormal, Easing::EaseInQuad, [this, &inst](float v) { applyReveal(inst, v); },
+            1.0F,
+            0.0F,
+            Style::animNormal,
+            Easing::EaseInQuad,
+            [this, &inst](float v) { applyReveal(inst, v); },
             [this, &inst] {
               inst.hideAnimId = 0;
               inst.visible = false;

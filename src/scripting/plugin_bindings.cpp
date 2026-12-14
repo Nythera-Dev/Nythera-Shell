@@ -68,8 +68,12 @@ namespace {
       height = static_cast<float>(luaL_checknumber(L, 4));
     }
     if (auto* context = getContext(L)) {
-      context->patch.image =
-          scripting::ScriptImagePatch{.path = std::string(path, len), .watch = watch, .width = width, .height = height};
+      context->patch.image = scripting::ScriptImagePatch{
+          .path = std::string(path, len),
+          .watch = watch,
+          .width = width,
+          .height = height
+      };
       context->patch.glyph.reset();
     }
     return 0;
@@ -209,8 +213,10 @@ namespace {
     size_t len = 0;
     const char* role = luaL_checklstring(L, 1, &len);
     if (auto* context = getContext(L)) {
-      context->patch.textColor =
-          scripting::ScriptColorPatch{.role = std::string(role, len), .mode = std::string(optionalStringArg(L, 2))};
+      context->patch.textColor = scripting::ScriptColorPatch{
+          .role = std::string(role, len),
+          .mode = std::string(optionalStringArg(L, 2))
+      };
     }
     return 0;
   }
@@ -219,8 +225,10 @@ namespace {
     size_t len = 0;
     const char* role = luaL_checklstring(L, 1, &len);
     if (auto* context = getContext(L)) {
-      context->patch.glyphColor =
-          scripting::ScriptColorPatch{.role = std::string(role, len), .mode = std::string(optionalStringArg(L, 2))};
+      context->patch.glyphColor = scripting::ScriptColorPatch{
+          .role = std::string(role, len),
+          .mode = std::string(optionalStringArg(L, 2))
+      };
     }
     return 0;
   }
@@ -402,8 +410,13 @@ namespace {
   // decided by the first element and must be uniform; any other shape is
   // rejected. The segmented `options` prop is the one exception: it mixes bare
   // strings with { label, value?, glyph? } tables in a single array.
-  bool
-  readUiTreeValue(lua_State* L, int index, std::string_view nodeType, std::string_view propName, ui::UiTreeValue& out) {
+  bool readUiTreeValue(
+      lua_State* L,
+      int index,
+      std::string_view nodeType,
+      std::string_view propName,
+      ui::UiTreeValue& out
+  ) {
     switch (lua_type(L, index)) {
     case LUA_TBOOLEAN:
       out = lua_toboolean(L, index) != 0;
@@ -458,7 +471,8 @@ namespace {
               }
               option.value = *valueField.value;
             } else {
-              option.value = valueField.value.value_or(option.label); // absent value defaults to label
+              option.value =
+                  valueField.value.value_or(option.label); // absent value defaults to label
             }
           } else {
             lua_pop(L, 1);
@@ -476,7 +490,8 @@ namespace {
       // `accepts` prop, whose contract is a string array (empty = accepts
       // nothing) and which would otherwise fail its type validation.
       lua_rawgeti(L, index, 1);
-      const bool stringArray = (count == 0 && propName == "accepts") || (count > 0 && lua_type(L, -1) == LUA_TSTRING);
+      const bool stringArray =
+          (count == 0 && propName == "accepts") || (count > 0 && lua_type(L, -1) == LUA_TSTRING);
       lua_pop(L, 1);
       if (stringArray) {
         std::vector<std::string> strings;
@@ -534,7 +549,12 @@ namespace {
 
   // Moves the function on the top of the stack into the render's handler table
   // and returns the name the tree carries in its place.
-  std::string registerUiHandler(lua_State* L, const UiTreeRead& read, std::string_view path, std::string_view prop) {
+  std::string registerUiHandler(
+      lua_State* L,
+      const UiTreeRead& read,
+      std::string_view path,
+      std::string_view prop
+  ) {
     std::string name(scripting::kUiHandlerPrefix);
     name += path;
     name += '#';
@@ -549,11 +569,20 @@ namespace {
   // registers. Malformed input is loud: the offending node/prop is logged and
   // skipped.
   bool readUiTreeNode(
-      lua_State* L, int index, ui::UiTreeNode& out, int depth, const UiTreeRead& read, std::string_view parentPath,
+      lua_State* L,
+      int index,
+      ui::UiTreeNode& out,
+      int depth,
+      const UiTreeRead& read,
+      std::string_view parentPath,
       int position
   ) {
     if (depth > kUiTreeMaxDepth) {
-      kLog.warn("plugin {}: ui tree deeper than {} levels, subtree dropped", read.ownerId, kUiTreeMaxDepth);
+      kLog.warn(
+          "plugin {}: ui tree deeper than {} levels, subtree dropped",
+          read.ownerId,
+          kUiTreeMaxDepth
+      );
       return false;
     }
     if (!lua_istable(L, index)) {
@@ -602,7 +631,10 @@ namespace {
               out.props.emplace(std::string(propName), std::move(value));
             } else {
               kLog.warn(
-                  "plugin {}: ui node '{}' prop '{}' has an unsupported value type", read.ownerId, out.type, propName
+                  "plugin {}: ui node '{}' prop '{}' has an unsupported value type",
+                  read.ownerId,
+                  out.type,
+                  propName
               );
             }
           }
@@ -618,7 +650,9 @@ namespace {
       const int count = std::min(lua_objlen(L, children), kUiTreeMaxChildren);
       if (lua_objlen(L, children) > kUiTreeMaxChildren) {
         kLog.warn(
-            "plugin {}: ui node '{}' has more than {} children, extra dropped", read.ownerId, out.type,
+            "plugin {}: ui node '{}' has more than {} children, extra dropped",
+            read.ownerId,
+            out.type,
             kUiTreeMaxChildren
         );
       }
@@ -711,20 +745,30 @@ namespace {
   constexpr std::size_t kContextMenuMaxCallbackBytes = 128;
 
   std::string requiredExactStringField(
-      lua_State* L, int tableIndex, const char* field, std::size_t maxBytes, std::string_view description
+      lua_State* L,
+      int tableIndex,
+      const char* field,
+      std::size_t maxBytes,
+      std::string_view description
   ) {
     lua_getfield(L, tableIndex, field);
     if (lua_type(L, -1) != LUA_TSTRING) {
       luaL_error(
-          L, "panel.openContextMenu: %.*s must be a string", static_cast<int>(description.size()), description.data()
+          L,
+          "panel.openContextMenu: %.*s must be a string",
+          static_cast<int>(description.size()),
+          description.data()
       );
     }
     std::size_t len = 0;
     const char* value = lua_tolstring(L, -1, &len);
     if (len == 0 || len > maxBytes) {
       luaL_error(
-          L, "panel.openContextMenu: %.*s must contain 1..%zu bytes", static_cast<int>(description.size()),
-          description.data(), maxBytes
+          L,
+          "panel.openContextMenu: %.*s must contain 1..%zu bytes",
+          static_cast<int>(description.size()),
+          description.data(),
+          maxBytes
       );
     }
     std::string out(value, len);
@@ -736,7 +780,8 @@ namespace {
     luaL_checktype(L, 1, LUA_TTABLE);
 
     scripting::ScriptContextMenuRequest request;
-    request.onActivate = requiredExactStringField(L, 1, "onActivate", kContextMenuMaxCallbackBytes, "onActivate");
+    request.onActivate =
+        requiredExactStringField(L, 1, "onActivate", kContextMenuMaxCallbackBytes, "onActivate");
 
     lua_getfield(L, 1, "maxVisible");
     if (!lua_isnil(L, -1)) {
@@ -745,7 +790,11 @@ namespace {
           || std::trunc(value) != value
           || value < 1.0
           || value > static_cast<double>(kContextMenuMaxVisible)) {
-        luaL_error(L, "panel.openContextMenu: maxVisible must be an integer between 1 and %d", kContextMenuMaxVisible);
+        luaL_error(
+            L,
+            "panel.openContextMenu: maxVisible must be an integer between 1 and %d",
+            kContextMenuMaxVisible
+        );
       }
       const int integer = static_cast<int>(value);
       request.maxVisible = static_cast<std::size_t>(integer);
@@ -780,7 +829,11 @@ namespace {
     const int itemTable = lua_gettop(L);
     const int itemCount = lua_objlen(L, itemTable);
     if (itemCount < 1 || itemCount > kContextMenuMaxItems) {
-      luaL_error(L, "panel.openContextMenu: items must contain 1..%d entries", kContextMenuMaxItems);
+      luaL_error(
+          L,
+          "panel.openContextMenu: items must contain 1..%d entries",
+          kContextMenuMaxItems
+      );
     }
 
     std::set<std::string, std::less<>> ids;
@@ -809,15 +862,29 @@ namespace {
           item.kind = scripting::ScriptContextMenuItemKind::Header;
           item.enabled = false;
         } else {
-          luaL_error(L, "panel.openContextMenu: items[%d].kind must be 'item', 'separator', or 'header'", i);
+          luaL_error(
+              L,
+              "panel.openContextMenu: items[%d].kind must be 'item', 'separator', or 'header'",
+              i
+          );
         }
       }
       lua_pop(L, 1);
 
       if (item.kind == scripting::ScriptContextMenuItemKind::Action) {
-        item.id = requiredExactStringField(L, itemIndex, "id", kContextMenuMaxIdBytes, std::format("items[{}].id", i));
+        item.id = requiredExactStringField(
+            L,
+            itemIndex,
+            "id",
+            kContextMenuMaxIdBytes,
+            std::format("items[{}].id", i)
+        );
         item.label = requiredExactStringField(
-            L, itemIndex, "label", kContextMenuMaxLabelBytes, std::format("items[{}].label", i)
+            L,
+            itemIndex,
+            "label",
+            kContextMenuMaxLabelBytes,
+            std::format("items[{}].label", i)
         );
         if (!ids.insert(item.id).second) {
           luaL_error(L, "panel.openContextMenu: duplicate item id '%s'", item.id.c_str());
@@ -833,7 +900,11 @@ namespace {
         hasActionableItem = hasActionableItem || item.enabled;
       } else if (item.kind == scripting::ScriptContextMenuItemKind::Header) {
         item.label = requiredExactStringField(
-            L, itemIndex, "label", kContextMenuMaxLabelBytes, std::format("items[{}].label", i)
+            L,
+            itemIndex,
+            "label",
+            kContextMenuMaxLabelBytes,
+            std::format("items[{}].label", i)
         );
       }
       request.items.push_back(std::move(item));

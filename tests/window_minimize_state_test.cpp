@@ -37,13 +37,19 @@ namespace {
     };
   }
 
-  const WorkspaceWindow& windowForId(const std::vector<WorkspaceWindow>& windows, std::string_view id) {
+  const WorkspaceWindow&
+  windowForId(const std::vector<WorkspaceWindow>& windows, std::string_view id) {
     const auto it = std::ranges::find(windows, id, &WorkspaceWindow::windowId);
     TEST_CHECK(it != windows.end());
     return *it;
   }
 
-  void checkState(const UmbrielWorkspaceBackend& backend, std::string_view id, bool minimized, bool minimizable) {
+  void checkState(
+      const UmbrielWorkspaceBackend& backend,
+      std::string_view id,
+      bool minimized,
+      bool minimizable
+  ) {
     const auto windows = backend.workspaceWindows();
     const auto& window = windowForId(windows, id);
     TEST_CHECK(window.minimizeState.has_value());
@@ -58,7 +64,9 @@ namespace {
 
   void checkSnapshotChanges() {
     Fixture fixture;
-    auto snapshot = nlohmann::json::array({windowSnapshot("first", false, true), windowSnapshot("second", true, true)});
+    auto snapshot = nlohmann::json::array(
+        {windowSnapshot("first", false, true), windowSnapshot("second", true, true)}
+    );
     snapshot[0]["active"] = true;
     fixture.backend.handleEvent("windows", snapshot);
 
@@ -115,8 +123,9 @@ namespace {
     std::vector<Workspace> secondWorkspaces{{.id = "ws-2", .name = "1"}};
     fixture.backend.apply(firstWorkspaces, "DP-1");
     fixture.backend.apply(secondWorkspaces, "DP-2");
-    auto snapshot =
-        nlohmann::json::array({windowSnapshot("first", false, true), windowSnapshot("second", false, true)});
+    auto snapshot = nlohmann::json::array(
+        {windowSnapshot("first", false, true), windowSnapshot("second", false, true)}
+    );
     snapshot[1]["workspace"] = "ws-2";
     snapshot[1]["output"] = "DP-2";
     snapshot[1]["app_id"] = "other.app";
@@ -132,7 +141,10 @@ namespace {
     TEST_CHECK(secondOutput[0].windowId == "second");
     TEST_CHECK(secondOutput[0].workspaceKey == "ws-2");
     TEST_CHECK(fixture.backend.workspaceWindows().size() == 2);
-    TEST_CHECK(fixture.backend.appIdsByWorkspace("DP-1").at("ws-1") == std::vector<std::string>{"sample.app"});
+    TEST_CHECK(
+        fixture.backend.appIdsByWorkspace("DP-1").at("ws-1")
+        == std::vector<std::string>{"sample.app"}
+    );
 
     snapshot[0]["output"] = "DP-2";
     fixture.backend.handleEvent("windows", snapshot);
@@ -145,7 +157,10 @@ namespace {
     const auto& moved = windowForId(transferred, "first");
     TEST_CHECK(moved.workspaceKey == "ws-1");
     TEST_CHECK(moved.outputName == "DP-2");
-    TEST_CHECK(fixture.backend.appIdsByWorkspace("DP-2").at("ws-1") == std::vector<std::string>{"sample.app"});
+    TEST_CHECK(
+        fixture.backend.appIdsByWorkspace("DP-2").at("ws-1")
+        == std::vector<std::string>{"sample.app"}
+    );
 
     fixture.backend.handleEvent("windows", snapshot);
     TEST_CHECK(fixture.workspaceChanges == 2);
@@ -155,9 +170,8 @@ namespace {
   void checkMalformedStates() {
     Fixture fixture;
     const auto valid = nlohmann::json::array({windowSnapshot("first", true, true)});
-    const std::array<nlohmann::json, 5> invalidValues = {
-        nullptr, "true", 1, nlohmann::json::object(), nlohmann::json::array()
-    };
+    const std::array<nlohmann::json, 5> invalidValues =
+        {nullptr, "true", 1, nlohmann::json::object(), nlohmann::json::array()};
     for (const auto* key : {"minimized", "minimizable"}) {
       fixture.backend.handleEvent("windows", valid);
       auto snapshot = valid;
@@ -211,7 +225,10 @@ namespace {
     TEST_CHECK(secondOutput[0].occupied);
 
     // A pinned window has a workspace ID without making that workspace occupied.
-    fixture.backend.handleEvent("windows", nlohmann::json::array({windowSnapshot("pinned", false, false)}));
+    fixture.backend.handleEvent(
+        "windows",
+        nlohmann::json::array({windowSnapshot("pinned", false, false)})
+    );
     fixture.backend.apply(firstOutput, "DP-1");
     TEST_CHECK(!firstOutput[0].occupied);
     TEST_CHECK(firstOutput[1].occupied);

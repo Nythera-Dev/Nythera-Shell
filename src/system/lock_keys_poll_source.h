@@ -8,7 +8,9 @@ public:
   explicit LockKeysPollSource(LockKeysService& service) : m_service(service) {}
 
   int pollTimeoutMs() const override { return m_service.pollTimeoutMs(); }
-  void dispatch(const std::vector<pollfd>& /*fds*/, std::size_t /*startIdx*/) override { m_service.dispatchPoll(); }
+  void dispatch(const std::vector<pollfd>& /*fds*/, std::size_t /*startIdx*/) override {
+    m_service.dispatchPoll();
+  }
 
 protected:
   void doAddPollFds(std::vector<pollfd>& /*fds*/) override {}

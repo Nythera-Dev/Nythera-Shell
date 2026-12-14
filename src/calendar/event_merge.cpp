@@ -11,7 +11,9 @@ namespace calendar {
 
   namespace {
     int metadataRichness(const CalendarEvent& event) {
-      return (event.colorHex.empty() ? 0 : 1) + (event.url.empty() ? 0 : 1) + (event.location.empty() ? 0 : 1);
+      return (event.colorHex.empty() ? 0 : 1)
+          + (event.url.empty() ? 0 : 1)
+          + (event.location.empty() ? 0 : 1);
     }
 
     // A representative is "better" when it shows more: more filled-in fields, then a longer title
@@ -33,7 +35,10 @@ namespace calendar {
           continue;
         }
         try {
-          compiled.emplace_back(pattern, std::regex_constants::ECMAScript | std::regex_constants::icase);
+          compiled.emplace_back(
+              pattern,
+              std::regex_constants::ECMAScript | std::regex_constants::icase
+          );
         } catch (const std::regex_error&) {
           // Skip invalid patterns, same as notification content filters.
         }
@@ -43,7 +48,8 @@ namespace calendar {
 
     // Title with every ignore-pattern match removed and whitespace collapsed, so two titles that
     // differ only by an ignored fragment compare equal.
-    std::string dedupeKeyTitle(const std::string& title, const std::vector<std::regex>& ignorePatterns) {
+    std::string
+    dedupeKeyTitle(const std::string& title, const std::vector<std::regex>& ignorePatterns) {
       std::string stripped = title;
       for (const auto& pattern : ignorePatterns) {
         stripped = std::regex_replace(stripped, pattern, " ");
@@ -53,7 +59,8 @@ namespace calendar {
   } // namespace
 
   std::vector<CalendarEvent> mergeCalendarEvents(
-      const std::map<std::string, std::vector<CalendarEvent>>& eventsByAccount, bool dedupe,
+      const std::map<std::string, std::vector<CalendarEvent>>& eventsByAccount,
+      bool dedupe,
       const std::vector<std::string>& ignorePatterns
   ) {
     std::vector<CalendarEvent> merged;
@@ -69,7 +76,8 @@ namespace calendar {
       for (auto& event : merged) {
         keyed.emplace_back(dedupeKeyTitle(event.title, ignore), std::move(event));
       }
-      // The id is the last key so equally rich copies keep the same representative across refreshes.
+      // The id is the last key so equally rich copies keep the same representative across
+      // refreshes.
       std::ranges::sort(keyed, [](const auto& a, const auto& b) {
         return std::tie(a.second.start, a.second.end, a.second.allDay, a.first, a.second.id)
             < std::tie(b.second.start, b.second.end, b.second.allDay, b.first, b.second.id);

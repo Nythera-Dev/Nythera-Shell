@@ -43,7 +43,9 @@ UmbrielWorkspaceBackend::UmbrielWorkspaceBackend(compositors::umbriel::UmbrielRu
 
 UmbrielWorkspaceBackend::~UmbrielWorkspaceBackend() { cleanup(); }
 
-void UmbrielWorkspaceBackend::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void UmbrielWorkspaceBackend::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void UmbrielWorkspaceBackend::setWindowChangeCallback(ChangeCallback callback) {
   m_windowChangeCallback = std::move(callback);
@@ -53,7 +55,9 @@ void UmbrielWorkspaceBackend::setOverviewChangeCallback(ChangeCallback callback)
   m_overviewChangeCallback = std::move(callback);
 }
 
-bool UmbrielWorkspaceBackend::canTrackOverviewState() const noexcept { return m_runtime.available(); }
+bool UmbrielWorkspaceBackend::canTrackOverviewState() const noexcept {
+  return m_runtime.available();
+}
 
 int UmbrielWorkspaceBackend::pollFd() const noexcept { return m_runtime.pollFd(); }
 
@@ -77,7 +81,10 @@ UmbrielWorkspaceBackend::cachedWorkspaces(const std::string& outputName) const {
   return nullptr;
 }
 
-void UmbrielWorkspaceBackend::apply(std::vector<Workspace>& workspaces, const std::string& outputName) const {
+void UmbrielWorkspaceBackend::apply(
+    std::vector<Workspace>& workspaces,
+    const std::string& outputName
+) const {
   for (auto& workspace : workspaces) {
     workspace.occupied = m_occupiedWorkspaceIds.contains(workspace.id);
   }
@@ -103,11 +110,14 @@ bool UmbrielWorkspaceBackend::hasOnScreenOverlay(const std::string& outputName) 
     const Window& window = entry.second;
     // `visible` is Umbriel's own answer for "the user can see this", which excludes hidden tabs,
     // minimised windows and members of a hidden pad.
-    return !window.scratchpad.empty() && window.visible && (outputName.empty() || window.output == outputName);
+    return !window.scratchpad.empty()
+        && window.visible
+        && (outputName.empty() || window.output == outputName);
   });
 }
 
-std::vector<std::string> UmbrielWorkspaceBackend::workspaceKeys(const std::string& outputName) const {
+std::vector<std::string>
+UmbrielWorkspaceBackend::workspaceKeys(const std::string& outputName) const {
   std::vector<std::string> result;
   if (!outputName.empty()) {
     if (const auto* workspaces = cachedWorkspaces(outputName)) {
@@ -147,7 +157,8 @@ UmbrielWorkspaceBackend::appIdsByWorkspace(const std::string& outputName) const 
   return result;
 }
 
-std::vector<WorkspaceWindow> UmbrielWorkspaceBackend::workspaceWindows(const std::string& outputName) const {
+std::vector<WorkspaceWindow>
+UmbrielWorkspaceBackend::workspaceWindows(const std::string& outputName) const {
   std::vector<WorkspaceWindow> result;
   result.reserve(m_windows.size());
   for (const auto& [windowId, window] : m_windows) {
@@ -176,17 +187,25 @@ std::vector<WorkspaceWindow> UmbrielWorkspaceBackend::workspaceWindows(const std
 }
 
 bool UmbrielWorkspaceBackend::focusWindowById(const std::string& windowId, bool warpPointer) {
-  return m_runtime.requestAction(warpPointer ? "window-focus-warp" : "window-focus", {{"window", windowId}});
+  return m_runtime.requestAction(
+      warpPointer ? "window-focus-warp" : "window-focus",
+      {{"window", windowId}}
+  );
 }
 
-std::optional<std::string> UmbrielWorkspaceBackend::focusedWindowId() const { return m_focusedWindowId; }
+std::optional<std::string> UmbrielWorkspaceBackend::focusedWindowId() const {
+  return m_focusedWindowId;
+}
 
 bool UmbrielWorkspaceBackend::closeWindowById(const std::string& windowId) {
   return m_runtime.requestAction("window-close", {{"window", windowId}});
 }
 
 bool UmbrielWorkspaceBackend::hasVisibleLeftUnderlap(
-    const std::string& outputName, int usableLeft, int usableWidth, int screenLeft
+    const std::string& outputName,
+    int usableLeft,
+    int usableWidth,
+    int screenLeft
 ) const {
   if (outputName.empty() || usableWidth <= 0) {
     return false;
@@ -205,11 +224,13 @@ bool UmbrielWorkspaceBackend::hasVisibleLeftUnderlap(
   });
 }
 
-std::optional<WindowMinimizeState> UmbrielWorkspaceBackend::windowMinimizeState(std::string_view windowId) const {
+std::optional<WindowMinimizeState>
+UmbrielWorkspaceBackend::windowMinimizeState(std::string_view windowId) const {
   if (!m_runtime.available()) {
     return std::nullopt;
   }
-  const auto it = std::ranges::find_if(m_windows, [&](const auto& window) { return window.first == windowId; });
+  const auto it =
+      std::ranges::find_if(m_windows, [&](const auto& window) { return window.first == windowId; });
   return it != m_windows.end() ? it->second.minimizeState : std::nullopt;
 }
 
@@ -300,7 +321,8 @@ void UmbrielWorkspaceBackend::handleEvent(std::string_view event, const nlohmann
       m_occupiedWorkspaceIds = std::move(occupied);
       notifyChanged();
     }
-    if (hasInspectorEntries && (next != m_inspectorWorkspaces || rememberedFocus != m_inspectorRememberedFocus)) {
+    if (hasInspectorEntries
+        && (next != m_inspectorWorkspaces || rememberedFocus != m_inspectorRememberedFocus)) {
       m_inspectorRememberedFocus = std::move(rememberedFocus);
       m_inspectorWorkspaces = std::move(next);
       notifyWindowsChanged();
@@ -362,14 +384,14 @@ void UmbrielWorkspaceBackend::handleEvent(std::string_view event, const nlohmann
     if (next == m_windows) {
       return;
     }
-    const bool workspaceChanged =
-        focused != m_focusedWindowId || !std::ranges::equal(next, m_windows, [](const auto& a, const auto& b) {
-          return a.first == b.first
-              && a.second.workspaceId == b.second.workspaceId
-              && a.second.output == b.second.output
-              && a.second.appId == b.second.appId
-              && a.second.title == b.second.title;
-        });
+    const bool workspaceChanged = focused != m_focusedWindowId
+        || !std::ranges::equal(next, m_windows, [](const auto& a, const auto& b) {
+                                    return a.first == b.first
+                                        && a.second.workspaceId == b.second.workspaceId
+                                        && a.second.output == b.second.output
+                                        && a.second.appId == b.second.appId
+                                        && a.second.title == b.second.title;
+                                  });
     m_focusedWindowId = std::move(focused);
     m_windows = std::move(next);
     if (workspaceChanged) {
@@ -411,24 +433,31 @@ void UmbrielWorkspaceBackend::notifyOverviewChanged() const {
   }
 }
 
-std::optional<InspectorWindowDetails> UmbrielWorkspaceBackend::inspectorWindowDetails(std::string_view id) const {
+std::optional<InspectorWindowDetails>
+UmbrielWorkspaceBackend::inspectorWindowDetails(std::string_view id) const {
   const auto it = std::ranges::find_if(m_windows, [&](const auto& row) { return row.first == id; });
   return it != m_windows.end() ? std::optional(it->second.details) : std::nullopt;
 }
 
-std::vector<InspectorWorkspace> UmbrielWorkspaceBackend::inspectorWorkspaces() const { return m_inspectorWorkspaces; }
+std::vector<InspectorWorkspace> UmbrielWorkspaceBackend::inspectorWorkspaces() const {
+  return m_inspectorWorkspaces;
+}
 
-InspectorWindowCapabilities UmbrielWorkspaceBackend::inspectorWindowCapabilities(std::string_view id) const {
+InspectorWindowCapabilities
+UmbrielWorkspaceBackend::inspectorWindowCapabilities(std::string_view id) const {
   auto details = inspectorWindowDetails(id);
   if (details && !m_focusedWindowId && m_inspectorRememberedFocus == id) {
     details->active = true;
   }
-  return details && m_runtime.available() ? compositors::umbriel::inspectorCapabilities(*details, m_inspectorWorkspaces)
-                                          : InspectorWindowCapabilities{};
+  return details && m_runtime.available()
+      ? compositors::umbriel::inspectorCapabilities(*details, m_inspectorWorkspaces)
+      : InspectorWindowCapabilities{};
 }
 
 bool UmbrielWorkspaceBackend::runInspectorWindowAction(
-    std::string_view id, InspectorWindowAction action, std::string_view workspaceId
+    std::string_view id,
+    InspectorWindowAction action,
+    std::string_view workspaceId
 ) {
   const auto details = inspectorWindowDetails(id);
   if (!details || !m_runtime.available()) {
@@ -445,8 +474,14 @@ bool UmbrielWorkspaceBackend::runInspectorWindowAction(
     }
     focusedId = jsonString((*reply)["ok"], "id");
   }
-  const auto fields =
-      compositors::umbriel::inspectorActionFields(id, *details, m_inspectorWorkspaces, action, workspaceId, focusedId);
+  const auto fields = compositors::umbriel::inspectorActionFields(
+      id,
+      *details,
+      m_inspectorWorkspaces,
+      action,
+      workspaceId,
+      focusedId
+  );
   if (!fields) {
     return false;
   }

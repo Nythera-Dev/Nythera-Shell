@@ -34,7 +34,9 @@ namespace nythera::theme {
 
   namespace {
 
-    std::filesystem::path builtinTemplateConfigPath() { return paths::assetPath("templates/builtin.toml"); }
+    std::filesystem::path builtinTemplateConfigPath() {
+      return paths::assetPath("templates/builtin.toml");
+    }
 
     using TokenMap = std::unordered_map<std::string, uint32_t>;
 
@@ -44,7 +46,9 @@ namespace nythera::theme {
       std::string name;
     };
 
-    std::string templateNameOrId(const std::string& id, const std::string& name) { return name.empty() ? id : name; }
+    std::string templateNameOrId(const std::string& id, const std::string& name) {
+      return name.empty() ? id : name;
+    }
 
     void sortTemplateList(std::vector<TemplateListEntry>& entries) {
       std::ranges::sort(entries, [](const TemplateListEntry& lhs, const TemplateListEntry& rhs) {
@@ -87,7 +91,10 @@ namespace nythera::theme {
     }
 
     std::vector<TemplateListEntry> loadConfiguredUserTemplateList() {
-      ConfigService config{nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()};
+      ConfigService config{
+          nythera::config::shell::validator(),
+          nythera::config::shell::overrideEffectivenessChecker()
+      };
       const auto& userTemplates = config.config().theme.templates.userTemplates;
 
       std::vector<TemplateListEntry> out;
@@ -105,7 +112,8 @@ namespace nythera::theme {
       return out;
     }
 
-    std::unordered_map<std::string, TemplateListEntry> loadTemplateCatalog(const toml::table& root) {
+    std::unordered_map<std::string, TemplateListEntry>
+    loadTemplateCatalog(const toml::table& root) {
       std::unordered_map<std::string, TemplateListEntry> out;
       const toml::table* catalog = root["catalog"].as_table();
       if (catalog == nullptr) {
@@ -170,7 +178,11 @@ namespace nythera::theme {
       return out;
     }
 
-    void printTemplateListGroup(const char* title, const std::vector<TemplateListEntry>& entries, bool& firstGroup) {
+    void printTemplateListGroup(
+        const char* title,
+        const std::vector<TemplateListEntry>& entries,
+        bool& firstGroup
+    ) {
       if (entries.empty()) {
         return;
       }
@@ -185,7 +197,10 @@ namespace nythera::theme {
       std::size_t categoryWidth = std::strlen("Category");
       for (const auto& entry : entries) {
         idWidth = std::max(idWidth, entry.id.size());
-        categoryWidth = std::max(categoryWidth, entry.category.empty() ? std::size_t{1} : entry.category.size());
+        categoryWidth = std::max(
+            categoryWidth,
+            entry.category.empty() ? std::size_t{1} : entry.category.size()
+        );
       }
 
       const auto idColumn = static_cast<int>(idWidth);
@@ -193,7 +208,14 @@ namespace nythera::theme {
       std::println("  {:{}}  {:{}}  {}", "ID", idColumn, "Category", categoryColumn, "Name");
       for (const auto& entry : entries) {
         const std::string category = entry.category.empty() ? "-" : entry.category;
-        std::println("  {:{}}  {:{}}  {}", entry.id, idColumn, category, categoryColumn, entry.name);
+        std::println(
+            "  {:{}}  {:{}}  {}",
+            entry.id,
+            idColumn,
+            category,
+            categoryColumn,
+            entry.name
+        );
       }
     }
 
@@ -213,7 +235,12 @@ namespace nythera::theme {
         std::string userErr;
         userTemplates = loadTemplateConfigList(templateConfigPath, true, userErr);
         if (!userErr.empty()) {
-          std::println(stderr, "error: failed to load template config {}: {}", templateConfigPath.string(), userErr);
+          std::println(
+              stderr,
+              "error: failed to load template config {}: {}",
+              templateConfigPath.string(),
+              userErr
+          );
           return 1;
         }
         explicitConfigTitle += " (";
@@ -227,7 +254,9 @@ namespace nythera::theme {
       printTemplateListGroup("Built-in templates", builtins, firstGroup);
       printTemplateListGroup("Community templates (cached)", community, firstGroup);
       printTemplateListGroup(
-          configPath != nullptr ? explicitConfigTitle.c_str() : "User templates", userTemplates, firstGroup
+          configPath != nullptr ? explicitConfigTitle.c_str() : "User templates",
+          userTemplates,
+          firstGroup
       );
       if (firstGroup) {
         std::println("No templates found.");
@@ -287,12 +316,17 @@ namespace nythera::theme {
           if (!groupJson.contains(key) || !groupJson[key].is_string()) {
             continue;
           }
-          setToken(dst, std::string(group.tokenPrefix) + "_" + std::string(key), groupJson[key].get<std::string>());
+          setToken(
+              dst,
+              std::string(group.tokenPrefix) + "_" + std::string(key),
+              groupJson[key].get<std::string>()
+          );
         }
       }
     }
 
-    bool loadThemeJson(const std::filesystem::path& path, GeneratedPalette& palette, std::string& err) {
+    bool
+    loadThemeJson(const std::filesystem::path& path, GeneratedPalette& palette, std::string& err) {
       std::ifstream f(path);
       if (!f) {
         err = "cannot open theme json";
@@ -323,7 +357,8 @@ namespace nythera::theme {
       };
 
       const auto version = paletteJsonVersion(root);
-      auto loadFixedPalette = [&](const nlohmann::json& src, std::string_view mode, TokenMap& dst) -> bool {
+      auto loadFixedPalette =
+          [&](const nlohmann::json& src, std::string_view mode, TokenMap& dst) -> bool {
         if (!version) {
           err = version.error();
           return false;
@@ -339,8 +374,8 @@ namespace nythera::theme {
         return true;
       };
 
-      // Generated token maps share key names with format 2 palettes, so a palette is recognized by its "version";
-      // format 1 palettes had none but always carried mPrimary.
+      // Generated token maps share key names with format 2 palettes, so a palette is recognized by
+      // its "version"; format 1 palettes had none but always carried mPrimary.
       const bool versioned = root.is_object() && root.contains(kPaletteVersionJsonKey);
       auto isFixedPaletteMode = [versioned](const nlohmann::json& src) {
         return src.is_object() && (versioned || src.contains("mPrimary"));
@@ -366,7 +401,8 @@ namespace nythera::theme {
           }
         }
       } else if (isFixedPaletteMode(root)) {
-        if (!loadFixedPalette(root, "dark", palette.dark) || !loadFixedPalette(root, "light", palette.light)) {
+        if (!loadFixedPalette(root, "dark", palette.dark)
+            || !loadFixedPalette(root, "light", palette.light)) {
           return false;
         }
       } else {
@@ -385,7 +421,9 @@ namespace nythera::theme {
 
   int runCli(int argc, char* argv[]) {
     auto parsed = cli::parseOrReport(
-        cli::kThemeCmd, "nythera theme", std::span<char* const>{argv + 2, static_cast<std::size_t>(argc - 2)}
+        cli::kThemeCmd,
+        "nythera theme",
+        std::span<char* const>{argv + 2, static_cast<std::size_t>(argc - 2)}
     );
     if (!parsed) {
       return 1;
@@ -394,9 +432,11 @@ namespace nythera::theme {
       return 0;
     }
 
-    const char* imagePath = parsed->positionals.empty() ? nullptr : parsed->positionals.front().data();
+    const char* imagePath =
+        parsed->positionals.empty() ? nullptr : parsed->positionals.front().data();
     const std::string_view schemeName = parsed->valueOr("--scheme", "m3-tonal-spot");
-    const char* themeJsonPath = parsed->has("--theme-json") ? parsed->value("--theme-json").data() : nullptr;
+    const char* themeJsonPath =
+        parsed->has("--theme-json") ? parsed->value("--theme-json").data() : nullptr;
     Variant variant = Variant::Dark;
     for (const auto& [flag, value] : parsed->flagValues) {
       (void)value;
@@ -410,7 +450,8 @@ namespace nythera::theme {
       }
     }
     const bool pureBlack = parsed->has("--pure-black");
-    const bool standardTerminalColors = parsed->valueOr("--terminal-colors", "palette") == "standard";
+    const bool standardTerminalColors =
+        parsed->valueOr("--terminal-colors", "palette") == "standard";
     const char* outPath = parsed->has("-o") ? parsed->value("-o").data() : nullptr;
     const char* configPath = parsed->has("--config") ? parsed->value("--config").data() : nullptr;
     std::string builtinConfigPathStorage;
@@ -436,7 +477,10 @@ namespace nythera::theme {
     }
 
     if (!imagePath && !themeJsonPath) {
-      std::println(stderr, "error: theme requires an image path or --theme-json (try: nythera theme --help)");
+      std::println(
+          stderr,
+          "error: theme requires an image path or --theme-json (try: nythera theme --help)"
+      );
       return 1;
     }
 
@@ -493,7 +537,10 @@ namespace nythera::theme {
       options.closestColor.clear();
       options.schemeType = schemeName.starts_with("m3-") ? schemeName.substr(3) : schemeName;
       options.verbose = true;
-      ConfigService config{nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()};
+      ConfigService config{
+          nythera::config::shell::validator(),
+          nythera::config::shell::overrideEffectivenessChecker()
+      };
       options.configTable = config.configTable();
       TemplateEngine engine(TemplateEngine::makeThemeData(palette), std::move(options));
 
@@ -506,7 +553,10 @@ namespace nythera::theme {
           configRoot = toml::parse_file(templateConfigPath.string());
         } catch (const toml::parse_error& e) {
           std::println(
-              stderr, "error: failed to parse template config {}: {}", templateConfigPath.string(), e.description()
+              stderr,
+              "error: failed to parse template config {}: {}",
+              templateConfigPath.string(),
+              e.description()
           );
           return 1;
         }

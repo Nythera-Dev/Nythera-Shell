@@ -16,12 +16,14 @@ namespace vpn_auth {
     constexpr std::uint32_t kFlagAllowInteraction = 0x1;
     constexpr std::uint32_t kFlagRequestNew = 0x2;
 
-    bool keyFileBool(const freedesktop::KeyFile& file, std::string_view group, std::string_view key) {
+    bool
+    keyFileBool(const freedesktop::KeyFile& file, std::string_view group, std::string_view key) {
       const auto value = file.value(group, key);
       return value == "true" || value == "1";
     }
 
-    std::string keyFileString(const freedesktop::KeyFile& file, std::string_view group, std::string_view key) {
+    std::string
+    keyFileString(const freedesktop::KeyFile& file, std::string_view group, std::string_view key) {
       return freedesktop::unescapeValue(file.value(group, key).value_or(std::string_view{}));
     }
 
@@ -29,7 +31,8 @@ namespace vpn_auth {
       if (file.value(kConnectionGroup, "service") == serviceType) {
         return true;
       }
-      std::string_view aliases = file.value(kConnectionGroup, "aliases").value_or(std::string_view{});
+      std::string_view aliases =
+          file.value(kConnectionGroup, "aliases").value_or(std::string_view{});
       while (!aliases.empty()) {
         const std::size_t end = aliases.find(';');
         if (aliases.substr(0, end) == serviceType) {
@@ -40,7 +43,12 @@ namespace vpn_auth {
       return false;
     }
 
-    void appendEntries(std::string& out, std::string_view keyTag, std::string_view valueTag, const StringMap& entries) {
+    void appendEntries(
+        std::string& out,
+        std::string_view keyTag,
+        std::string_view valueTag,
+        const StringMap& entries
+    ) {
       for (const auto& [key, value] : entries) {
         out.append(keyTag).append("=").append(key).append("\n");
         out.append(valueTag).append("=").append(value).append("\n\n");
@@ -60,7 +68,8 @@ namespace vpn_auth {
     };
   }
 
-  std::optional<PluginInfo> findPlugin(std::string_view serviceType, const std::vector<std::filesystem::path>& dirs) {
+  std::optional<PluginInfo>
+  findPlugin(std::string_view serviceType, const std::vector<std::filesystem::path>& dirs) {
     if (serviceType.empty()) {
       return std::nullopt;
     }
@@ -81,7 +90,8 @@ namespace vpn_auth {
         const auto& file = parsed->file;
         return PluginInfo{
             .service = std::string(file.value(kConnectionGroup, "service").value_or(serviceType)),
-            .authDialog = std::string(file.value(kGnomeGroup, "auth-dialog").value_or(std::string_view{})),
+            .authDialog =
+                std::string(file.value(kGnomeGroup, "auth-dialog").value_or(std::string_view{})),
             .externalUiMode = keyFileBool(file, kGnomeGroup, "supports-external-ui-mode"),
             .supportsHints = keyFileBool(file, kGnomeGroup, "supports-hints"),
         };
@@ -92,7 +102,13 @@ namespace vpn_auth {
 
   std::vector<std::string> dialogArgs(const PluginInfo& plugin, const DialogRequest& request) {
     std::vector<std::string> args{
-        plugin.authDialog, "-u", request.connectionUuid, "-n", request.connectionId, "-s", request.serviceType,
+        plugin.authDialog,
+        "-u",
+        request.connectionUuid,
+        "-n",
+        request.connectionId,
+        "-s",
+        request.serviceType,
     };
     if (plugin.externalUiMode) {
       args.emplace_back("--external-ui-mode");

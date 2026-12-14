@@ -109,8 +109,14 @@ namespace {
     }
 
     static constexpr std::string_view kExcludedSubstrings[] = {
-        "xdg-desktop-portal", "xdgdesktopportal", "org.freedesktop.portal", "org.freedesktop.policykit", "polkit",
-        "gcr-prompter",       "kwallet",          "org.gnome.zenity",
+        "xdg-desktop-portal",
+        "xdgdesktopportal",
+        "org.freedesktop.portal",
+        "org.freedesktop.policykit",
+        "polkit",
+        "gcr-prompter",
+        "kwallet",
+        "org.gnome.zenity",
     };
     for (const std::string_view pattern : kExcludedSubstrings) {
       if (lower.contains(pattern) || normalizedContains(lower, pattern)) {
@@ -148,7 +154,10 @@ namespace {
   }
 
   template <typename HourlyMap>
-  void pruneExcludedAppKeys(std::unordered_map<std::string, std::chrono::seconds>& apps, HourlyMap& appHourly) {
+  void pruneExcludedAppKeys(
+      std::unordered_map<std::string, std::chrono::seconds>& apps,
+      HourlyMap& appHourly
+  ) {
     for (auto it = apps.begin(); it != apps.end();) {
       if (isScreenTimeExcludedAppKey(it->first)) {
         it = apps.erase(it);
@@ -180,7 +189,8 @@ namespace {
     }
 
     std::string baseKey = canonicalAppKey(appKey);
-    if (const auto entry = app_identity::findDesktopEntry(baseKey, desktopEntries()); entry.has_value()) {
+    if (const auto entry = app_identity::findDesktopEntry(baseKey, desktopEntries());
+        entry.has_value()) {
       if (!entry->name.empty()) {
         return entry->name;
       }
@@ -217,7 +227,8 @@ std::chrono::seconds ScreenTimeService::sumHourly(const DayRecord& day) {
   return total;
 }
 
-std::chrono::seconds ScreenTimeService::appSecondsForKey(const DayRecord& day, const std::string& appKey) {
+std::chrono::seconds
+ScreenTimeService::appSecondsForKey(const DayRecord& day, const std::string& appKey) {
   std::chrono::seconds total{0};
   for (const auto& [storedKey, seconds] : day.apps) {
     if (canonicalAppKey(storedKey) == appKey) {
@@ -228,7 +239,9 @@ std::chrono::seconds ScreenTimeService::appSecondsForKey(const DayRecord& day, c
 }
 
 void ScreenTimeService::distributeSecondsAcrossHourly(
-    std::chrono::seconds amount, const DayRecord& profile, std::vector<std::chrono::seconds>& buckets
+    std::chrono::seconds amount,
+    const DayRecord& profile,
+    std::vector<std::chrono::seconds>& buckets
 ) {
   if (amount.count() <= 0 || buckets.empty()) {
     return;
@@ -245,7 +258,8 @@ void ScreenTimeService::distributeSecondsAcrossHourly(
   std::size_t largestHour = 0;
   std::int64_t largestShare = -1;
   for (std::size_t hour = 0; hour < buckets.size() && hour < profile.hourly.size(); ++hour) {
-    const std::int64_t share = (amount.count() * profile.hourly[hour].count()) / profileTotal.count();
+    const std::int64_t share =
+        (amount.count() * profile.hourly[hour].count()) / profileTotal.count();
     buckets[hour] += std::chrono::seconds(share);
     assigned += share;
     if (share > largestShare) {
@@ -299,7 +313,9 @@ void ScreenTimeService::shutdown() {
   }
 }
 
-void ScreenTimeService::setChangeCallback(std::function<void()> callback) { m_changeCallback = std::move(callback); }
+void ScreenTimeService::setChangeCallback(std::function<void()> callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void ScreenTimeService::setEnabled(bool enabled) {
   if (m_enabled == enabled) {
@@ -416,7 +432,8 @@ void ScreenTimeService::tick() {
   scheduleNextTick();
 }
 
-const ScreenTimeService::DayRecord* ScreenTimeService::dayRecordForKey(const std::string& dayKey) const {
+const ScreenTimeService::DayRecord*
+ScreenTimeService::dayRecordForKey(const std::string& dayKey) const {
   if (dayKey == m_currentDayKey) {
     return &m_currentDay;
   }
@@ -509,7 +526,8 @@ ScreenTimeSnapshot ScreenTimeService::buildHourlySnapshot(const DayRecord& day) 
 
   std::vector<ScreenTimeAppUsage> rankedApps = std::move(snapshot.apps);
   snapshot.apps.assign(
-      rankedApps.begin(), rankedApps.begin() + static_cast<std::ptrdiff_t>(std::min(rankedApps.size(), kMaxListedApps))
+      rankedApps.begin(),
+      rankedApps.begin() + static_cast<std::ptrdiff_t>(std::min(rankedApps.size(), kMaxListedApps))
   );
 
   const std::size_t chartCount = std::min(rankedApps.size(), kMaxChartSeries);
@@ -636,7 +654,8 @@ ScreenTimeSnapshot ScreenTimeService::snapshot(int rangeDays) {
 
   std::vector<ScreenTimeAppUsage> rankedApps = std::move(snapshot.apps);
   snapshot.apps.assign(
-      rankedApps.begin(), rankedApps.begin() + static_cast<std::ptrdiff_t>(std::min(rankedApps.size(), kMaxListedApps))
+      rankedApps.begin(),
+      rankedApps.begin() + static_cast<std::ptrdiff_t>(std::min(rankedApps.size(), kMaxListedApps))
   );
 
   const std::size_t chartCount = std::min(rankedApps.size(), kMaxChartSeries);
@@ -695,18 +714,19 @@ void ScreenTimeService::flushActiveSession(std::chrono::steady_clock::time_point
   if (elapsed.count() <= 0) {
     return;
   }
-  // Advance by whole seconds so the sub-second remainder carries into the next flush; minute-aligned
-  // checkpoints routinely land a few milliseconds short of a full minute.
+  // Advance by whole seconds so the sub-second remainder carries into the next flush;
+  // minute-aligned checkpoints routinely land a few milliseconds short of a full minute.
   m_activeSince += elapsed;
 
   ensureCurrentDayLocked(localNow());
 
-  // Credit each local hour (and day) the interval actually covered, so a checkpoint firing just past a
-  // boundary does not move the preceding minute into the next hour or day.
+  // Credit each local hour (and day) the interval actually covered, so a checkpoint firing just
+  // past a boundary does not move the preceding minute into the next hour or day.
   const auto wallEnd = std::chrono::floor<std::chrono::seconds>(localNow() - (now - m_activeSince));
   for (auto cursor = wallEnd - elapsed; cursor < wallEnd;) {
     const std::tm tm = localTm(cursor);
-    const auto untilNextHour = std::chrono::seconds{std::max(1, 3600 - (tm.tm_min * 60) - tm.tm_sec)};
+    const auto untilNextHour =
+        std::chrono::seconds{std::max(1, 3600 - (tm.tm_min * 60) - tm.tm_sec)};
     const auto chunk = std::min(untilNextHour, wallEnd - cursor);
     const std::string dayKey = localDayKey(cursor);
     DayRecord& day = dayKey == m_currentDayKey ? m_currentDay : m_days[dayKey];
@@ -924,4 +944,6 @@ std::string ScreenTimeService::localDayKey(std::chrono::system_clock::time_point
   return std::format("{:04d}-{:02d}-{:02d}", tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday);
 }
 
-int ScreenTimeService::localHour(std::chrono::system_clock::time_point tp) { return localTm(tp).tm_hour; }
+int ScreenTimeService::localHour(std::chrono::system_clock::time_point tp) {
+  return localTm(tp).tm_hour;
+}

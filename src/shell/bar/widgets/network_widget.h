@@ -33,8 +33,12 @@ public:
   };
 
   NetworkWidget(
-      INetworkService* network, ExternalIpService* externalIp, SystemMonitorService* monitor,
-      ModemManagerService* modem, wl_output* output, Options options
+      INetworkService* network,
+      ExternalIpService* externalIp,
+      SystemMonitorService* monitor,
+      ModemManagerService* modem,
+      wl_output* output,
+      Options options
   );
 
   void create() override;

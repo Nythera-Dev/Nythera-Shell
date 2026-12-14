@@ -14,7 +14,8 @@
 namespace {
 
   std::filesystem::path makeTempDir() {
-    std::string pattern = (std::filesystem::temp_directory_path() / "nythera-plugin-i18n-XXXXXX").string();
+    std::string pattern =
+        (std::filesystem::temp_directory_path() / "nythera-plugin-i18n-XXXXXX").string();
     std::vector<char> buffer(pattern.begin(), pattern.end());
     buffer.push_back('\0');
     char* result = ::mkdtemp(buffer.data());
@@ -102,7 +103,9 @@ int main() {
   // active language should override English
   TEST_CHECK(catalog.translate("settings.mode.label") == "Mode FR");
   // English fallback should interpolate
-  TEST_CHECK(catalog.translate("settings.mode.description", {{"name", "display"}}) == "Choose display mode");
+  TEST_CHECK(
+      catalog.translate("settings.mode.description", {{"name", "display"}}) == "Choose display mode"
+  );
   TEST_CHECK(catalog.translate("settings.missing") == "settings.missing");
   return 0;
 }

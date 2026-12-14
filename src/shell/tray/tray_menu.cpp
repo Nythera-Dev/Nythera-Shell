@@ -61,7 +61,8 @@ namespace {
     return std::max<std::size_t>(1, std::min<std::size_t>(entryCount, kTrayMenuVisibleItems));
   }
 
-  // Convert an icon name like "audio-input-microphone-symbolic" to a readable label like "Audio Input Microphone".
+  // Convert an icon name like "audio-input-microphone-symbolic" to a readable label like "Audio
+  // Input Microphone".
   std::string iconNameToLabel(std::string_view iconName) {
     // Strip trailing "-symbolic"
     constexpr std::string_view kSymbolicSuffix = "-symbolic";
@@ -85,7 +86,8 @@ namespace {
     return out;
   }
 
-  std::optional<BarConfig> resolveTrayBarConfig(ConfigService* config, WaylandConnection* wayland, wl_output* output) {
+  std::optional<BarConfig>
+  resolveTrayBarConfig(ConfigService* config, WaylandConnection* wayland, wl_output* output) {
     if (config == nullptr) {
       return std::nullopt;
     }
@@ -126,15 +128,22 @@ namespace {
     std::int32_t offsetX = 0;
     std::int32_t offsetY = 2;
     popup_chrome::Attachment chromeAttachment{
-        .horizontal = popup_chrome::HorizontalAttachment::Center, .vertical = popup_chrome::VerticalAttachment::Top
+        .horizontal = popup_chrome::HorizontalAttachment::Center,
+        .vertical = popup_chrome::VerticalAttachment::Top
     };
     ContextSubmenuDirection submenuDirection = ContextSubmenuDirection::Right;
   };
 
-  PopupPlacement
-  popupPlacementForBar(const BarConfig& bar, std::int32_t anchorX, std::int32_t anchorY, float contentScale) {
-    const std::int32_t kGap =
-        std::max(2, static_cast<std::int32_t>(std::lround(Style::spaceMd * std::max(0.1F, contentScale))));
+  PopupPlacement popupPlacementForBar(
+      const BarConfig& bar,
+      std::int32_t anchorX,
+      std::int32_t anchorY,
+      float contentScale
+  ) {
+    const std::int32_t kGap = std::max(
+        2,
+        static_cast<std::int32_t>(std::lround(Style::spaceMd * std::max(0.1F, contentScale)))
+    );
     const std::int32_t iconSize = std::clamp(bar.thickness - 10, 16, 40);
     const std::int32_t halfIcon = iconSize / 2;
     PopupPlacement placement{
@@ -208,7 +217,10 @@ namespace {
 } // namespace
 
 void TrayMenu::initialize(
-    WaylandConnection& wayland, ConfigService* config, TrayService* tray, RenderContext* renderContext
+    WaylandConnection& wayland,
+    ConfigService* config,
+    TrayService* tray,
+    RenderContext* renderContext
 ) {
   m_wayland = &wayland;
   m_config = config;
@@ -332,7 +344,9 @@ void TrayMenu::close() {
   }
 }
 
-void TrayMenu::setClosedCallback(std::function<void()> callback) { m_closedCallback = std::move(callback); }
+void TrayMenu::setClosedCallback(std::function<void()> callback) {
+  m_closedCallback = std::move(callback);
+}
 
 void TrayMenu::onThemeChanged() {
   if (!m_visible) {
@@ -359,7 +373,9 @@ bool TrayMenu::onKeyboardEvent(const KeyboardEvent& event) {
   if (!m_visible) {
     return false;
   }
-  if (event.pressed && !event.preedit && KeybindMatcher::matches(KeybindAction::Cancel, event.sym, event.modifiers)) {
+  if (event.pressed
+      && !event.preedit
+      && KeybindMatcher::matches(KeybindAction::Cancel, event.sym, event.modifiers)) {
     DeferredCall::callLater([this] { close(); });
   }
   // The menu holds a modal grab while open; swallow keys so they don't leak.
@@ -385,7 +401,8 @@ bool TrayMenu::onPointerEvent(const PointerEvent& event) {
     case PointerEvent::Type::Enter:
       if (onSub) {
         sub->pointerInside = true;
-        sub->inputDispatcher.pointerEnter(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
+        sub->inputDispatcher
+            .pointerEnter(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
       }
       break;
     case PointerEvent::Type::Leave:
@@ -399,7 +416,8 @@ bool TrayMenu::onPointerEvent(const PointerEvent& event) {
         if (onSub) {
           sub->pointerInside = true;
         }
-        sub->inputDispatcher.pointerMotion(static_cast<float>(event.sx), static_cast<float>(event.sy), 0);
+        sub->inputDispatcher
+            .pointerMotion(static_cast<float>(event.sx), static_cast<float>(event.sy), 0);
         subConsumed = true;
       }
       break;
@@ -410,7 +428,12 @@ bool TrayMenu::onPointerEvent(const PointerEvent& event) {
         }
         const bool pressed = event.pressed;
         sub->inputDispatcher.pointerButton(
-            static_cast<float>(event.sx), static_cast<float>(event.sy), event.button, pressed, event.serial, event.time,
+            static_cast<float>(event.sx),
+            static_cast<float>(event.sy),
+            event.button,
+            pressed,
+            event.serial,
+            event.time,
             event.touch
         );
         subConsumed = true;
@@ -422,8 +445,14 @@ bool TrayMenu::onPointerEvent(const PointerEvent& event) {
           sub->pointerInside = true;
         }
         subConsumed = sub->inputDispatcher.pointerAxis(
-            static_cast<float>(event.sx), static_cast<float>(event.sy), event.axis, event.axisSource, event.axisValue,
-            event.axisDiscrete, event.axisValue120, event.axisLines
+            static_cast<float>(event.sx),
+            static_cast<float>(event.sy),
+            event.axis,
+            event.axisSource,
+            event.axisValue,
+            event.axisDiscrete,
+            event.axisValue120,
+            event.axisLines
         );
       }
       break;
@@ -452,7 +481,8 @@ bool TrayMenu::onPointerEvent(const PointerEvent& event) {
   case PointerEvent::Type::Enter:
     if (onThisSurface) {
       inst->pointerInside = true;
-      inst->inputDispatcher.pointerEnter(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
+      inst->inputDispatcher
+          .pointerEnter(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
     }
     break;
   case PointerEvent::Type::Leave:
@@ -466,7 +496,8 @@ bool TrayMenu::onPointerEvent(const PointerEvent& event) {
       if (onThisSurface) {
         inst->pointerInside = true;
       }
-      inst->inputDispatcher.pointerMotion(static_cast<float>(event.sx), static_cast<float>(event.sy), 0);
+      inst->inputDispatcher
+          .pointerMotion(static_cast<float>(event.sx), static_cast<float>(event.sy), 0);
       consumed = true;
     }
     break;
@@ -477,7 +508,12 @@ bool TrayMenu::onPointerEvent(const PointerEvent& event) {
       }
       const bool pressed = event.pressed;
       inst->inputDispatcher.pointerButton(
-          static_cast<float>(event.sx), static_cast<float>(event.sy), event.button, pressed, event.serial, event.time,
+          static_cast<float>(event.sx),
+          static_cast<float>(event.sy),
+          event.button,
+          pressed,
+          event.serial,
+          event.time,
           event.touch
       );
       consumed = true;
@@ -492,8 +528,14 @@ bool TrayMenu::onPointerEvent(const PointerEvent& event) {
         inst->pointerInside = true;
       }
       consumed = inst->inputDispatcher.pointerAxis(
-          static_cast<float>(event.sx), static_cast<float>(event.sy), event.axis, event.axisSource, event.axisValue,
-          event.axisDiscrete, event.axisValue120, event.axisLines
+          static_cast<float>(event.sx),
+          static_cast<float>(event.sy),
+          event.axis,
+          event.axisSource,
+          event.axisValue,
+          event.axisDiscrete,
+          event.axisValue120,
+          event.axisLines
       );
     }
     break;
@@ -631,9 +673,13 @@ uint32_t TrayMenu::submenuHeightPx(const std::vector<TrayMenuEntry>& submenuEntr
         }
     );
   }
-  return static_cast<uint32_t>(
-      std::ceil(ContextMenuControl::preferredHeight(entries, visibleEntryLimit(entries.size()), contentScale()))
-  );
+  return static_cast<uint32_t>(std::ceil(
+      ContextMenuControl::preferredHeight(
+          entries,
+          visibleEntryLimit(entries.size()),
+          contentScale()
+      )
+  ));
 }
 
 uint32_t TrayMenu::surfaceHeightPx() const {
@@ -653,9 +699,13 @@ uint32_t TrayMenu::surfaceHeightPx() const {
         }
     );
   }
-  return static_cast<uint32_t>(
-      std::ceil(ContextMenuControl::preferredHeight(entries, visibleEntryLimit(entries.size()), contentScale()))
-  );
+  return static_cast<uint32_t>(std::ceil(
+      ContextMenuControl::preferredHeight(
+          entries,
+          visibleEntryLimit(entries.size()),
+          contentScale()
+      )
+  ));
 }
 
 bool TrayMenu::ownsSurface(wl_surface* surface) const {
@@ -663,7 +713,9 @@ bool TrayMenu::ownsSurface(wl_surface* surface) const {
 }
 
 // Follows ui_scale like panels, not the bar's widget scale.
-float TrayMenu::contentScale() const noexcept { return shell::panel_surface::contentScale(m_config); }
+float TrayMenu::contentScale() const noexcept {
+  return shell::panel_surface::contentScale(m_config);
+}
 
 float TrayMenu::menuWidth() const noexcept { return kMenuWidth * contentScale(); }
 
@@ -682,8 +734,10 @@ void TrayMenu::ensureSurface() {
 
   if (parentLayerSurface == nullptr || output == nullptr || serial == 0) {
     kLog.debug(
-        "tray menu: missing popup anchor context (parent={}, output={}, serial={})", parentLayerSurface != nullptr,
-        output != nullptr, serial
+        "tray menu: missing popup anchor context (parent={}, output={}, serial={})",
+        parentLayerSurface != nullptr,
+        output != nullptr,
+        serial
     );
     return;
   }
@@ -711,7 +765,10 @@ void TrayMenu::ensureSurface() {
   inst->surface->setDismissedCallback([this] { close(); });
 
   const auto chrome = popup_chrome::computeGeometry(
-      menuWidth(), static_cast<float>(surfaceHeightPx()), popupShadowConfig(m_config), Style::popupShadowsEnabled()
+      menuWidth(),
+      static_cast<float>(surfaceHeightPx()),
+      popupShadowConfig(m_config),
+      Style::popupShadowsEnabled()
   );
   PopupPlacement placement{};
   if (const auto bar = resolveTrayBarConfig(m_config, m_wayland, output); bar.has_value()) {
@@ -749,17 +806,22 @@ void TrayMenu::ensureSurface() {
   // could not reach it. Flip a None parent to OnDemand before the popup maps; a
   // parent that already takes keyboard (the tray drawer panel) is left alone. The
   // focus-grab path carries keyboard itself, so only the plain grab path needs it.
-  const LayerSurface* parentOwner = m_wayland->extension<LayerShell>().layerSurfaceOwnerFor(parentWlSurface);
-  if (!useFocusGrab && parentOwner != nullptr && parentOwner->keyboardInteractivity() == LayerShellKeyboard::None) {
+  const LayerSurface* parentOwner =
+      m_wayland->extension<LayerShell>().layerSurfaceOwnerFor(parentWlSurface);
+  if (!useFocusGrab
+      && parentOwner != nullptr
+      && parentOwner->keyboardInteractivity() == LayerShellKeyboard::None) {
     m_keyboardBarLayerSurface = parentLayerSurface;
     m_keyboardBarWlSurface = parentWlSurface;
     zwlr_layer_surface_v1_set_keyboard_interactivity(
-        parentLayerSurface, static_cast<std::uint32_t>(LayerShellKeyboard::OnDemand)
+        parentLayerSurface,
+        static_cast<std::uint32_t>(LayerShellKeyboard::OnDemand)
     );
     wl_surface_commit(parentWlSurface);
   }
 
-  if (!inst->surface->initialize(LayerShell::popupAttach(parentLayerSurface), output, popupConfig)) {
+  if (!inst->surface
+           ->initialize(LayerShell::popupAttach(parentLayerSurface), output, popupConfig)) {
     kLog.debug("tray menu: failed to create popup surface");
     restoreBarKeyboardInteractivity();
     return;
@@ -815,11 +877,15 @@ void TrayMenu::resizeMainSurfaceToEntries() {
   }
 
   const auto chrome = popup_chrome::computeGeometry(
-      menuWidth(), static_cast<float>(surfaceHeightPx()), popupShadowConfig(m_config), Style::popupShadowsEnabled()
+      menuWidth(),
+      static_cast<float>(surfaceHeightPx()),
+      popupShadowConfig(m_config),
+      Style::popupShadowsEnabled()
   );
   const auto desiredWidth = chrome.surfaceWidth;
   const auto desiredHeight = chrome.surfaceHeight;
-  if (m_instance->surface->width() == desiredWidth && m_instance->surface->height() == desiredHeight) {
+  if (m_instance->surface->width() == desiredWidth
+      && m_instance->surface->height() == desiredHeight) {
     return;
   }
 
@@ -852,7 +918,10 @@ void TrayMenu::restoreBarKeyboardInteractivity() {
       || m_wayland->extension<LayerShell>().layerSurfaceFor(wlSurface) != layerSurface) {
     return;
   }
-  zwlr_layer_surface_v1_set_keyboard_interactivity(layerSurface, static_cast<std::uint32_t>(LayerShellKeyboard::None));
+  zwlr_layer_surface_v1_set_keyboard_interactivity(
+      layerSurface,
+      static_cast<std::uint32_t>(LayerShellKeyboard::None)
+  );
   wl_surface_commit(wlSurface);
 }
 
@@ -902,7 +971,10 @@ void TrayMenu::buildScene(MenuInstance& inst, uint32_t width, uint32_t height) {
   inst.sceneRoot->setSize(w, h);
   if (Style::popupShadowsEnabled()) {
     (void)popup_chrome::addShadow(
-        *inst.sceneRoot, inst.chrome, popupShadowConfig(m_config), Style::scaledRadiusLg(contentScale())
+        *inst.sceneRoot,
+        inst.chrome,
+        popupShadowConfig(m_config),
+        Style::scaledRadiusLg(contentScale())
     );
   }
   popup_chrome::addCardBackground(*inst.sceneRoot, inst.chrome, contentScale());
@@ -1027,38 +1099,64 @@ bool TrayMenu::toggleActiveItemPinned() {
   std::erase_if(pinned, [](const std::string& token) {
     return tray::looksGenericStatusItemName(token) || tray::isTransientUniqueIdentifier(token);
   });
-  const bool currentlyPinned =
-      std::ranges::any_of(pinned, [&](const std::string& token) { return tray::pinnedTokenMatchesItem(token, *item); });
+  const bool currentlyPinned = std::ranges::any_of(pinned, [&](const std::string& token) {
+    return tray::pinnedTokenMatchesItem(token, *item);
+  });
 
   if (currentlyPinned) {
-    std::erase_if(pinned, [&](const std::string& token) { return tray::pinnedTokenMatchesItem(token, *item); });
+    std::erase_if(pinned, [&](const std::string& token) {
+      return tray::pinnedTokenMatchesItem(token, *item);
+    });
     kLog.info(
-        "tray pin removed token for id={} itemName='{}' title='{}' sniTitle='{}' icon='{}' process='{}' "
+        "tray pin removed token for id={} itemName='{}' title='{}' sniTitle='{}' icon='{}' "
+        "process='{}' "
         "bus='{}'",
-        item->id, item->itemName, item->title, item->statusNotifierTitle, item->iconName, item->processName,
+        item->id,
+        item->itemName,
+        item->title,
+        item->statusNotifierTitle,
+        item->iconName,
+        item->processName,
         item->busName
     );
   } else {
     std::string token = tray::preferredPinToken(*item);
     if (token.empty()) {
       kLog.info(
-          "tray pin skipped: no stable token for id={} itemName='{}' title='{}' sniTitle='{}' icon='{}' "
+          "tray pin skipped: no stable token for id={} itemName='{}' title='{}' sniTitle='{}' "
+          "icon='{}' "
           "process='{}' bus='{}' objectPath='{}'",
-          item->id, item->itemName, item->title, item->statusNotifierTitle, item->iconName, item->processName,
-          item->busName, item->objectPath
+          item->id,
+          item->itemName,
+          item->title,
+          item->statusNotifierTitle,
+          item->iconName,
+          item->processName,
+          item->busName,
+          item->objectPath
       );
       return false;
     }
     kLog.info(
-        "tray pin added token='{}' for id={} itemName='{}' title='{}' sniTitle='{}' icon='{}' process='{}' "
+        "tray pin added token='{}' for id={} itemName='{}' title='{}' sniTitle='{}' icon='{}' "
+        "process='{}' "
         "bus='{}'",
-        token, item->id, item->itemName, item->title, item->statusNotifierTitle, item->iconName, item->processName,
+        token,
+        item->id,
+        item->itemName,
+        item->title,
+        item->statusNotifierTitle,
+        item->iconName,
+        item->processName,
         item->busName
     );
     pinned.push_back(token);
   }
 
-  return m_config->setOverride({"widget", std::string(tray::kCanonicalTrayWidgetName), "pinned"}, pinned);
+  return m_config->setOverride(
+      {"widget", std::string(tray::kCanonicalTrayWidgetName), "pinned"},
+      pinned
+  );
 }
 
 void TrayMenu::closeSubmenu() { closeSubmenusFrom(0); }
@@ -1088,7 +1186,11 @@ void TrayMenu::closeSubmenusFrom(std::size_t levelIndex) {
   }
 }
 
-void TrayMenu::openSubmenuAtLevel(std::size_t levelIndex, std::int32_t parentEntryId, float rowCenterY) {
+void TrayMenu::openSubmenuAtLevel(
+    std::size_t levelIndex,
+    std::int32_t parentEntryId,
+    float rowCenterY
+) {
   closeSubmenusFrom(levelIndex);
 
   if (m_tray == nullptr) {
@@ -1131,12 +1233,16 @@ void TrayMenu::openSubmenuAtLevel(std::size_t levelIndex, std::int32_t parentEnt
   const auto parentWidth = static_cast<std::int32_t>(std::lround(parentMenu->chrome.contentWidth));
   const auto parentX = parentMenu->surface->configuredX() + parentContentX;
   const float scale = contentScale();
-  const auto rowTop = static_cast<std::int32_t>(std::lround(rowCenterY - Style::controlHeightSm * scale * 0.5F));
-  const auto rowH = std::max(1, static_cast<std::int32_t>(std::lround(Style::controlHeightSm * scale)));
+  const auto rowTop =
+      static_cast<std::int32_t>(std::lround(rowCenterY - Style::controlHeightSm * scale * 0.5F));
+  const auto rowH =
+      std::max(1, static_cast<std::int32_t>(std::lround(Style::controlHeightSm * scale)));
   const auto subGap = std::max(1, static_cast<std::int32_t>(std::lround(4.0F * scale)));
 
   const auto chrome = popup_chrome::computeGeometry(
-      menuWidth(), static_cast<float>(submenuHeightPx(level.entries)), popupShadowConfig(m_config),
+      menuWidth(),
+      static_cast<float>(submenuHeightPx(level.entries)),
+      popupShadowConfig(m_config),
       Style::popupShadowsEnabled()
   );
 
@@ -1160,10 +1266,14 @@ void TrayMenu::openSubmenuAtLevel(std::size_t levelIndex, std::int32_t parentEnt
   // applyToConfig would put the bleed in offsetX, which compositors may not mirror on flip_x.
   // Put the gap and bleed in the anchor rect instead so either side keeps the same gap.
   const std::int32_t anchorX = parentContentX - subGap + chrome.bleed.right;
-  const std::int32_t anchorWidth = parentWidth + (2 * subGap) - chrome.bleed.left - chrome.bleed.right;
-  const std::int32_t anchorY = static_cast<std::int32_t>(std::lround(parentMenu->chrome.contentY())) + rowTop;
-  const std::uint32_t anchor = isRight ? XDG_POSITIONER_ANCHOR_TOP_RIGHT : XDG_POSITIONER_ANCHOR_TOP_LEFT;
-  const std::uint32_t gravity = isRight ? XDG_POSITIONER_GRAVITY_BOTTOM_RIGHT : XDG_POSITIONER_GRAVITY_BOTTOM_LEFT;
+  const std::int32_t anchorWidth =
+      parentWidth + (2 * subGap) - chrome.bleed.left - chrome.bleed.right;
+  const std::int32_t anchorY =
+      static_cast<std::int32_t>(std::lround(parentMenu->chrome.contentY())) + rowTop;
+  const std::uint32_t anchor =
+      isRight ? XDG_POSITIONER_ANCHOR_TOP_RIGHT : XDG_POSITIONER_ANCHOR_TOP_LEFT;
+  const std::uint32_t gravity =
+      isRight ? XDG_POSITIONER_GRAVITY_BOTTOM_RIGHT : XDG_POSITIONER_GRAVITY_BOTTOM_LEFT;
   const auto subDir = isRight ? ContextSubmenuDirection::Right : ContextSubmenuDirection::Left;
 
   auto inst = std::make_unique<MenuInstance>();
@@ -1175,10 +1285,14 @@ void TrayMenu::openSubmenuAtLevel(std::size_t levelIndex, std::int32_t parentEnt
   inst->chrome = chrome;
   auto* instPtr = inst.get();
 
-  inst->surface->setConfigureCallback([instPtr](uint32_t /*w*/, uint32_t /*h*/) { instPtr->surface->requestLayout(); });
-  inst->surface->setPrepareFrameCallback([this, levelIndex, instPtr](bool needsUpdate, bool needsLayout) {
-    prepareSubmenuFrame(levelIndex, *instPtr, needsUpdate, needsLayout);
+  inst->surface->setConfigureCallback([instPtr](uint32_t /*w*/, uint32_t /*h*/) {
+    instPtr->surface->requestLayout();
   });
+  inst->surface->setPrepareFrameCallback(
+      [this, levelIndex, instPtr](bool needsUpdate, bool needsLayout) {
+        prepareSubmenuFrame(levelIndex, *instPtr, needsUpdate, needsLayout);
+      }
+  );
   inst->surface->setDismissedCallback([this, levelIndex] { closeSubmenusFrom(levelIndex); });
 
   auto popupConfig = PopupSurfaceConfig{
@@ -1215,7 +1329,12 @@ void TrayMenu::openSubmenuAtLevel(std::size_t levelIndex, std::int32_t parentEnt
   }
 }
 
-void TrayMenu::prepareSubmenuFrame(std::size_t levelIndex, MenuInstance& inst, bool /*needsUpdate*/, bool needsLayout) {
+void TrayMenu::prepareSubmenuFrame(
+    std::size_t levelIndex,
+    MenuInstance& inst,
+    bool /*needsUpdate*/,
+    bool needsLayout
+) {
   if (m_renderContext == nullptr || inst.surface == nullptr) {
     return;
   }
@@ -1237,7 +1356,12 @@ void TrayMenu::prepareSubmenuFrame(std::size_t levelIndex, MenuInstance& inst, b
   }
 }
 
-void TrayMenu::buildSubmenuScene(std::size_t levelIndex, MenuInstance& inst, uint32_t width, uint32_t height) {
+void TrayMenu::buildSubmenuScene(
+    std::size_t levelIndex,
+    MenuInstance& inst,
+    uint32_t width,
+    uint32_t height
+) {
   uiAssertNotRendering("TrayMenu::buildSubmenuScene");
   const auto w = static_cast<float>(width);
   const auto h = static_cast<float>(height);
@@ -1246,7 +1370,10 @@ void TrayMenu::buildSubmenuScene(std::size_t levelIndex, MenuInstance& inst, uin
   inst.sceneRoot->setSize(w, h);
   if (Style::popupShadowsEnabled()) {
     (void)popup_chrome::addShadow(
-        *inst.sceneRoot, inst.chrome, popupShadowConfig(m_config), Style::scaledRadiusLg(contentScale())
+        *inst.sceneRoot,
+        inst.chrome,
+        popupShadowConfig(m_config),
+        Style::scaledRadiusLg(contentScale())
     );
   }
   popup_chrome::addCardBackground(*inst.sceneRoot, inst.chrome, contentScale());
@@ -1315,7 +1442,8 @@ void TrayMenu::buildSubmenuScene(std::size_t levelIndex, MenuInstance& inst, uin
       closeTrayDrawerPanelIfOpen();
     });
   });
-  menu->setOnSubmenuOpen([this, levelIndex](const ContextMenuControlEntry& entry, float rowCenterY) {
+  menu->setOnSubmenuOpen([this,
+                          levelIndex](const ContextMenuControlEntry& entry, float rowCenterY) {
     openSubmenuAtLevel(levelIndex + 1, entry.id, rowCenterY);
   });
   scrollView->content()->addChild(std::move(menu));

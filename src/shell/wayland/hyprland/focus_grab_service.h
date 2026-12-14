@@ -54,7 +54,12 @@ class FocusGrabService final : public WaylandExtension {
 public:
   explicit FocusGrabService(WaylandConnection& connection);
 
-  void onGlobal(wl_registry* registry, std::uint32_t name, std::string_view interface, std::uint32_t version) override;
+  void onGlobal(
+      wl_registry* registry,
+      std::uint32_t name,
+      std::string_view interface,
+      std::uint32_t version
+  ) override;
   void releaseGlobals() override;
 
   bool available() const noexcept { return m_manager != nullptr; }

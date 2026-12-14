@@ -10,7 +10,8 @@
 
 class ScreenshotCapture {
 public:
-  using CompletionCallback = std::function<void(std::optional<capture::ScreenshotImage>, std::string error)>;
+  using CompletionCallback =
+      std::function<void(std::optional<capture::ScreenshotImage>, std::string error)>;
 
   explicit ScreenshotCapture(WaylandConnection& wayland);
   ~ScreenshotCapture();
@@ -19,7 +20,10 @@ public:
   bool busy() const noexcept { return m_busy; }
 
   void capture(
-      wl_output* output, std::optional<LogicalRect> region, bool showCursor, bool retainCursor,
+      wl_output* output,
+      std::optional<LogicalRect> region,
+      bool showCursor,
+      bool retainCursor,
       CompletionCallback onComplete
   );
   void cancelInFlight();

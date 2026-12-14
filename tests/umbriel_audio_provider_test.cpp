@@ -85,7 +85,10 @@ namespace {
       return result;
     }
     void reply(std::string_view value = "{\"ok\":true}\n") const {
-      TEST_CHECK(send(m_client, value.data(), value.size(), MSG_NOSIGNAL) == static_cast<ssize_t>(value.size()));
+      TEST_CHECK(
+          send(m_client, value.data(), value.size(), MSG_NOSIGNAL)
+          == static_cast<ssize_t>(value.size())
+      );
     }
     void noPacket(UmbrielAudioProvider& provider, std::chrono::milliseconds duration) {
       const auto deadline = std::chrono::steady_clock::now() + duration;
@@ -208,7 +211,9 @@ int main(int argc, char** argv) {
   // Sessions without UMBRIEL_SOCKET use the runtime's Wayland socket path.
   Server runtimeServer(true);
   UmbrielRuntime fallbackRuntime;
-  UmbrielAudioProvider runtimeProvider(fallbackRuntime, [] { return UmbrielAudioProvider::Bands{}; });
+  UmbrielAudioProvider runtimeProvider(fallbackRuntime, [] {
+    return UmbrielAudioProvider::Bands{};
+  });
   runtimeProvider.setEnabled(true);
   checkBands(runtimeServer.packet(runtimeProvider), 0);
   runtimeProvider.setEnabled(false);

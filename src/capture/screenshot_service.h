@@ -51,15 +51,19 @@ public:
     bool appendModeSuffix = true;
     ScreenshotFormat format = ScreenshotFormat::Png;
     std::int32_t quality = 90;
-    // Set from the annotation editor's backdrop panel; applied to the final image just before encoding.
+    // Set from the annotation editor's backdrop panel; applied to the final image just before
+    // encoding.
     std::optional<capture::ScreenshotBackdrop> backdrop;
 
     bool operator==(const OutputOptions&) const = default;
   };
 
   ScreenshotService(
-      WaylandConnection& wayland, CompositorPlatform& platform, ConfigService& configService,
-      NotificationManager& notifications, ClipboardService* clipboard = nullptr
+      WaylandConnection& wayland,
+      CompositorPlatform& platform,
+      ConfigService& configService,
+      NotificationManager& notifications,
+      ClipboardService* clipboard = nullptr
   );
   ~ScreenshotService();
 
@@ -67,17 +71,25 @@ public:
 
   void captureFullscreen(const OutputOptions& options, wl_output* output = nullptr);
   void captureFullscreenInteractive(RenderContext& renderContext, const OutputOptions& options);
-  void beginRegionCapture(RenderContext& renderContext, const OutputOptions& options, bool rememberTarget = true);
+  void beginRegionCapture(
+      RenderContext& renderContext,
+      const OutputOptions& options,
+      bool rememberTarget = true
+  );
   void beginFullscreenCapture(RenderContext& renderContext, const OutputOptions& options);
   // freezeFirst selects the frozen annotator (screenshot-annotate); otherwise the overlay
   // starts transparent over the running desktop (annotate).
-  void beginAnnotation(RenderContext& renderContext, const OutputOptions& options, bool freezeFirst);
+  void
+  beginAnnotation(RenderContext& renderContext, const OutputOptions& options, bool freezeFirst);
   // Freezes every output and opens the color picker; the pick lands on the clipboard as #RRGGBB.
   void beginColorPick(RenderContext& renderContext);
   // Opens the annotator on an image decoded from disk, with no screencopy involved.
   // Returns the reason when the file cannot be decoded or no output can host the editor.
-  [[nodiscard]] std::expected<void, std::string>
-  beginImageFileAnnotation(RenderContext& renderContext, const std::string& path, const OutputOptions& options);
+  [[nodiscard]] std::expected<void, std::string> beginImageFileAnnotation(
+      RenderContext& renderContext,
+      const std::string& path,
+      const OutputOptions& options
+  );
   bool overlayBusy() const noexcept;
 
   void onOutputChange();
@@ -144,7 +156,10 @@ private:
   };
 
   void captureOutput(
-      wl_output* output, std::optional<LogicalRect> region, const std::string& labelBase, const OutputOptions& options,
+      wl_output* output,
+      std::optional<LogicalRect> region,
+      const std::string& labelBase,
+      const OutputOptions& options,
       int pathSuffix = 0
   );
   void captureWindow(ext_foreign_toplevel_handle_v1* handle, const OutputOptions& options);
@@ -153,8 +168,11 @@ private:
   void startFullscreenOverlay(RenderContext& renderContext);
   void beginFreezeCapture();
   void startNextFreezeCapture();
-  void
-  onFreezeFrameCaptured(FreezeRequest request, std::optional<capture::ScreenshotImage> image, const std::string& error);
+  void onFreezeFrameCaptured(
+      FreezeRequest request,
+      std::optional<capture::ScreenshotImage> image,
+      const std::string& error
+  );
   void finishFreezeCapture();
   void abortFreezeCapture(const std::string& message);
   void cancelRegionCapture();
@@ -162,7 +180,9 @@ private:
   void ensureColorPickerOverlay();
   void deliverPickedColor(const capture::PickedColor& color);
   void beginImageAnnotation(
-      capture::ScreenshotImage image, const OutputOptions& options, std::optional<std::filesystem::path> destPath
+      capture::ScreenshotImage image,
+      const OutputOptions& options,
+      std::optional<std::filesystem::path> destPath
   );
   capture::AnnotationToolState loadAnnotationToolState() const;
   void persistAnnotationToolState(std::string_view key, std::string_view value);
@@ -172,7 +192,9 @@ private:
   void completeFullscreenSelection(wl_output* output, const OutputOptions& options);
   void startNextGlobalRegionCapture();
   void onGlobalRegionFrameCaptured(
-      wl_output* output, LogicalRect localRegion, std::optional<capture::ScreenshotImage> image,
+      wl_output* output,
+      LogicalRect localRegion,
+      std::optional<capture::ScreenshotImage> image,
       const std::string& error
   );
   void finishGlobalRegionBatch();
@@ -181,21 +203,30 @@ private:
   void captureAllOutputs(const OutputOptions& options);
   void startNextAllOutputsCapture();
   void onAllOutputsFrameCaptured(
-      wl_output* output, const std::string& label, std::optional<capture::ScreenshotImage> image,
+      wl_output* output,
+      const std::string& label,
+      std::optional<capture::ScreenshotImage> image,
       const std::string& error
   );
   void finishAllOutputsBatch();
   void cancelAllOutputsBatch();
   void deliverCaptureResult(
-      capture::ScreenshotImage image, const OutputOptions& options, std::optional<std::filesystem::path> destPath
+      capture::ScreenshotImage image,
+      const OutputOptions& options,
+      std::optional<std::filesystem::path> destPath
   );
-  bool
-  finishDelivery(ScreencopyImage image, const OutputOptions& options, std::optional<std::filesystem::path> destPath);
+  bool finishDelivery(
+      ScreencopyImage image,
+      const OutputOptions& options,
+      std::optional<std::filesystem::path> destPath
+  );
   void applyEditorBackdrop(OutputOptions& options) const;
   void persistScreenshotBackdrop(const capture::ScreenshotBackdropSettings& backdrop);
   capture::ScreenshotBackdropSettings loadScreenshotBackdrop() const;
   void onCaptureComplete(
-      std::optional<capture::ScreenshotImage> image, const std::string& error, const OutputOptions& options,
+      std::optional<capture::ScreenshotImage> image,
+      const std::string& error,
+      const OutputOptions& options,
       std::optional<std::filesystem::path> destPath
   );
   wl_output* preferredCaptureOutput() const;
@@ -207,8 +238,11 @@ private:
   void rememberAnnotationCaptureTarget();
   ext_foreign_toplevel_handle_v1* liveAnnotationCaptureTarget() const;
   std::filesystem::path outputDirectory(const OutputOptions& options) const;
-  std::filesystem::path
-  makeScreenshotPath(const OutputOptions& options, const std::string& labelBase, int suffix = 0) const;
+  std::filesystem::path makeScreenshotPath(
+      const OutputOptions& options,
+      const std::string& labelBase,
+      int suffix = 0
+  ) const;
   void notifySaved(const std::filesystem::path& path);
   void notifyError(const std::string& message);
   void rememberRegion(const LogicalRect& region);
@@ -249,6 +283,8 @@ struct ScreenshotIpcRequest {
 // Applies `nythera msg <command>` flags on top of `base` (the [shell.screenshot] snapshot).
 // The error string is the complete IPC response: an "error: ...\n" line, or the help text.
 [[nodiscard]] std::expected<ScreenshotIpcRequest, std::string> parseScreenshotIpcRequest(
-    const nythera::cli::Command& command, std::string_view args, ScreenshotService::OutputOptions base,
+    const nythera::cli::Command& command,
+    std::string_view args,
+    ScreenshotService::OutputOptions base,
     std::optional<std::string_view> callerCwd
 );

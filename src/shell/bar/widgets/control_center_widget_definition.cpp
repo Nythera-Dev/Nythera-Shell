@@ -2,7 +2,8 @@
 
 #include "shell/bar/glyph_button_definition.h"
 
-const nythera::bar::WidgetDefinition<ControlCenterWidget::Options>& controlCenterWidgetDefinition() {
+const nythera::bar::WidgetDefinition<ControlCenterWidget::Options>&
+controlCenterWidgetDefinition() {
   using Options = ControlCenterWidget::Options;
 
   static const nythera::bar::WidgetDefinition<Options> definition{

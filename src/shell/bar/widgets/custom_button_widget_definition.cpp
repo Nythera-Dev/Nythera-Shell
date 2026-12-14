@@ -24,7 +24,8 @@ const nythera::bar::WidgetDefinition<CustomButtonWidget::Options>& customButtonW
           field<&Options::label>({
               .key = "label",
           }),
-          glyphPositionField<Options>(iconAndLabel), peekField<Options>(iconAndLabel),
+          glyphPositionField<Options>(iconAndLabel),
+          peekField<Options>(iconAndLabel),
           peekDelayField<Options>(iconAndLabel),
           field<&Options::tooltip>({
               .key = "tooltip",

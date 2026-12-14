@@ -22,14 +22,35 @@ namespace security {
     };
 
     constexpr std::array<char, crypto_kdf_CONTEXTBYTES> kClipboardContext = {
-        'N', 'O', 'C', 'T', 'C', 'L', 'I', 'P',
+        'N',
+        'O',
+        'C',
+        'T',
+        'C',
+        'L',
+        'I',
+        'P',
     };
     constexpr std::array<char, crypto_kdf_CONTEXTBYTES> kCalendarContext = {
-        'N', 'O', 'C', 'T', 'C', 'A', 'L', 'E',
+        'N',
+        'O',
+        'C',
+        'T',
+        'C',
+        'A',
+        'L',
+        'E',
     };
 
     constexpr std::array<char, crypto_kdf_CONTEXTBYTES> kNotificationContext = {
-        'N', 'O', 'C', 'T', 'N', 'O', 'T', 'I',
+        'N',
+        'O',
+        'C',
+        'T',
+        'N',
+        'O',
+        'T',
+        'I',
     };
 
     std::optional<std::uint8_t> decodeLowerHex(char value) {
@@ -47,7 +68,11 @@ namespace security {
 
   StorageKeyProvider::~StorageKeyProvider() { m_operation.cancel(); }
 
-  void StorageKeyProvider::configure(StorageKeySource source, std::string keyFile, bool encryptedDataExists) {
+  void StorageKeyProvider::configure(
+      StorageKeySource source,
+      std::string keyFile,
+      bool encryptedDataExists
+  ) {
     if (m_configured && m_source == source && m_keyFile == keyFile) {
       m_encryptedDataExists = m_encryptedDataExists || encryptedDataExists;
       return;
@@ -123,10 +148,14 @@ namespace security {
     });
   }
 
-  void StorageKeyProvider::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+  void StorageKeyProvider::setChangeCallback(ChangeCallback callback) {
+    m_changeCallback = std::move(callback);
+  }
 
   std::optional<SecureKey> StorageKeyProvider::deriveKey(StorageKeyPurpose purpose) const {
-    if (!m_masterKey.has_value() || m_state != StorageKeyState::Ready || !securityPrimitivesReady()) {
+    if (!m_masterKey.has_value()
+        || m_state != StorageKeyState::Ready
+        || !securityPrimitivesReady()) {
       return std::nullopt;
     }
 
@@ -135,7 +164,11 @@ namespace security {
                                                                          : kNotificationContext;
     SecureBuffer derived(SecureKey::Size);
     if (crypto_kdf_derive_from_key(
-            derived.bytes().data(), derived.size(), 1, context.data(), m_masterKey->bytes().data()
+            derived.bytes().data(),
+            derived.size(),
+            1,
+            context.data(),
+            m_masterKey->bytes().data()
         )
         != 0) {
       return std::nullopt;
@@ -153,16 +186,19 @@ namespace security {
     const int fd = ::open(m_keyFile.c_str(), O_RDONLY | O_CLOEXEC | O_NONBLOCK);
     if (fd < 0) {
       const int error = errno;
-      const StorageKeyState state = error == ENOENT || error == ENOTDIR ? StorageKeyState::MissingKey
-          : error == EACCES || error == EPERM                           ? StorageKeyState::DeniedOrLocked
-                                                                        : StorageKeyState::BackendError;
+      const StorageKeyState state = error == ENOENT || error == ENOTDIR
+          ? StorageKeyState::MissingKey
+          : error == EACCES || error == EPERM ? StorageKeyState::DeniedOrLocked
+                                              : StorageKeyState::BackendError;
       kLog.warn("failed to open configured storage key file: {}", std::strerror(error));
       setState(state);
       return;
     }
 
     struct stat info{};
-    if (::fstat(fd, &info) != 0 || !S_ISREG(info.st_mode) || (info.st_size != 64 && info.st_size != 65)) {
+    if (::fstat(fd, &info) != 0
+        || !S_ISREG(info.st_mode)
+        || (info.st_size != 64 && info.st_size != 65)) {
       ::close(fd);
       kLog.warn("storage key file must contain one 64-character lowercase hexadecimal key");
       setState(StorageKeyState::BackendError);
@@ -216,29 +252,32 @@ namespace security {
 
   void StorageKeyProvider::lookupKey() {
     setState(StorageKeyState::Opening);
-    m_operation = m_secretStore.lookup(kStorageMasterKeyId, [this](SecretStoreStatus status, SecureBuffer value) {
-      if (status == SecretStoreStatus::Success) {
-        const std::size_t size = value.size();
-        auto key = SecureKey::fromBuffer(std::move(value));
-        if (!key.has_value()) {
-          kLog.warn("storage master key has an invalid size ({} bytes)", size);
-          setState(StorageKeyState::BackendError);
-          return;
+    m_operation = m_secretStore.lookup(
+        kStorageMasterKeyId,
+        [this](SecretStoreStatus status, SecureBuffer value) {
+          if (status == SecretStoreStatus::Success) {
+            const std::size_t size = value.size();
+            auto key = SecureKey::fromBuffer(std::move(value));
+            if (!key.has_value()) {
+              kLog.warn("storage master key has an invalid size ({} bytes)", size);
+              setState(StorageKeyState::BackendError);
+              return;
+            }
+            activateKey(std::move(*key));
+            return;
+          }
+          if (status == SecretStoreStatus::NotFound) {
+            if (m_encryptedDataExists) {
+              kLog.warn("encrypted cache/history exists, but its storage master key is missing");
+              setState(StorageKeyState::MissingKey);
+            } else {
+              createKey();
+            }
+            return;
+          }
+          setState(stateForSecretStoreStatus(status));
         }
-        activateKey(std::move(*key));
-        return;
-      }
-      if (status == SecretStoreStatus::NotFound) {
-        if (m_encryptedDataExists) {
-          kLog.warn("encrypted cache/history exists, but its storage master key is missing");
-          setState(StorageKeyState::MissingKey);
-        } else {
-          createKey();
-        }
-        return;
-      }
-      setState(stateForSecretStoreStatus(status));
-    });
+    );
   }
 
   void StorageKeyProvider::createKey() {
@@ -252,7 +291,9 @@ namespace security {
     auto key = std::make_shared<SecureKey>(std::move(*generated));
     SecureBuffer storedValue(key->bytes());
     m_operation = m_secretStore.store(
-        kStorageMasterKeyId, std::move(storedValue), "Nythera encrypted storage key",
+        kStorageMasterKeyId,
+        std::move(storedValue),
+        "Nythera encrypted storage key",
         [this, key = std::move(key)](SecretStoreStatus status) mutable {
           if (status == SecretStoreStatus::Success) {
             activateKey(std::move(*key));

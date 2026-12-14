@@ -71,7 +71,8 @@ const nythera::bar::WidgetDefinition<ActiveWindowWidget::Options>& activeWindowW
                   },
               .presentation =
                   settings::WidgetSettingPresentation{
-                      .descriptionKey = "settings.widgets.settings.display.active-window-description",
+                      .descriptionKey =
+                          "settings.widgets.settings.display.active-window-description",
                   },
           }),
           field<&Options::verticalTitle>({

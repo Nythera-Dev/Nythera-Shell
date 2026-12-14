@@ -47,14 +47,20 @@ namespace greeter {
   // when no login session can host a Polkit prompt. onComplete runs on the worker thread
   // only after a successfully launched helper exits.
   GreeterSyncLaunch syncAppearanceToGreeterAsync(
-      const ConfigService& config, std::string_view resolvedThemeMode, SyncCompletion onComplete = {},
-      const CompositorPlatform* platform = nullptr, bool logindOnSystemBus = false
+      const ConfigService& config,
+      std::string_view resolvedThemeMode,
+      SyncCompletion onComplete = {},
+      const CompositorPlatform* platform = nullptr,
+      bool logindOnSystemBus = false
   );
 
   // No-op when appearanceSyncAvailable() is false (handler is not registered).
   void registerIpc(
-      IpcService& ipc, const ConfigService& config, std::function<std::string_view()> resolvedThemeMode,
-      const CompositorPlatform* platform, std::function<bool()> logindOnSystemBus = {}
+      IpcService& ipc,
+      const ConfigService& config,
+      std::function<std::string_view()> resolvedThemeMode,
+      const CompositorPlatform* platform,
+      std::function<bool()> logindOnSystemBus = {}
   );
 
 } // namespace greeter

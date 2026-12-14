@@ -17,6 +17,7 @@ namespace upower::detail {
   };
 
   ChargeThresholdProbe readChargeThresholdsFromSysfs(
-      std::string_view nativePath, const std::filesystem::path& powerSupplyRoot = "/sys/class/power_supply"
+      std::string_view nativePath,
+      const std::filesystem::path& powerSupplyRoot = "/sys/class/power_supply"
   );
 } // namespace upower::detail

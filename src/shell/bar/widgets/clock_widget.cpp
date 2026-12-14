@@ -27,8 +27,10 @@ namespace {
 } // namespace
 
 ClockWidget::ClockWidget(wl_output* /*output*/, Options options)
-    : m_format(std::move(options.format)), m_verticalFormat(std::move(options.verticalFormat)),
-      m_tooltipFormat(std::move(options.tooltipFormat)), m_timezone(std::move(options.timezone)),
+    : m_format(std::move(options.format)),
+      m_verticalFormat(std::move(options.verticalFormat)),
+      m_tooltipFormat(std::move(options.tooltipFormat)),
+      m_timezone(std::move(options.timezone)),
       m_labelShowsSeconds(formatShowsSeconds(m_format) || formatShowsSeconds(m_verticalFormat)),
       m_tooltipShowsSeconds(formatShowsSeconds(m_tooltipFormat)) {}
 
@@ -61,7 +63,8 @@ std::string ClockWidget::formatTimeText() const {
   // stack each whitespace- or colon-separated token on its own line so "21:15"
   // splits into "21" / "15". Matches Pango's lineBudget (1 + '\n' count) so
   // nothing gets ellipsized unless a single token is wider than the bar.
-  auto text = m_timezone.empty() ? formatLocalTime(m_format.c_str()) : formatTimezoneTime(m_format.c_str(), m_timezone);
+  auto text = m_timezone.empty() ? formatLocalTime(m_format.c_str())
+                                 : formatTimezoneTime(m_format.c_str(), m_timezone);
   std::string out;
   out.reserve(text.size());
   bool lastWasBreak = true;
@@ -135,9 +138,12 @@ void ClockWidget::doLayout(Renderer& renderer, float containerWidth, float conta
 
   const bool showSecondary = !m_isVertical && !m_lastSecondaryText.empty();
   const bool noCapsule = !barCapsuleSpec().enabled;
-  const float stackedPrimaryScale = noCapsule ? kStackedPrimaryScaleNoCapsule : kStackedPrimaryScale;
-  const float stackedSecondaryScale = noCapsule ? kStackedSecondaryScaleNoCapsule : kStackedSecondaryScale;
-  float primaryFontSize = Style::fontSizeBody * fontScale() * (showSecondary ? stackedPrimaryScale : 1.0F);
+  const float stackedPrimaryScale =
+      noCapsule ? kStackedPrimaryScaleNoCapsule : kStackedPrimaryScale;
+  const float stackedSecondaryScale =
+      noCapsule ? kStackedSecondaryScaleNoCapsule : kStackedSecondaryScale;
+  float primaryFontSize =
+      Style::fontSizeBody * fontScale() * (showSecondary ? stackedPrimaryScale : 1.0F);
   float secondaryFontSize = Style::fontSizeBody * fontScale() * stackedSecondaryScale;
   const FontWeight fontWeight = labelFontWeight();
 
@@ -160,7 +166,8 @@ void ClockWidget::doLayout(Renderer& renderer, float containerWidth, float conta
     m_secondaryLabel->measure(renderer);
   }
 
-  float width = showSecondary ? std::max(m_label->width(), m_secondaryLabel->width()) : m_label->width();
+  float width =
+      showSecondary ? std::max(m_label->width(), m_secondaryLabel->width()) : m_label->width();
   float height = showSecondary ? m_label->height() + m_secondaryLabel->height() : m_label->height();
   if (!m_isVertical && showSecondary && containerHeight > 0.0F && height > containerHeight) {
     const float fitScale = std::min(containerHeight / height, 1.0F);
@@ -175,13 +182,25 @@ void ClockWidget::doLayout(Renderer& renderer, float containerWidth, float conta
   }
 
   if (showSecondary) {
-    const auto primaryMetrics =
-        renderer.measureText(m_lastPrimaryText, primaryFontSize, m_label->font(), 0.0F, 1, TextAlign::Start);
+    const auto primaryMetrics = renderer.measureText(
+        m_lastPrimaryText,
+        primaryFontSize,
+        m_label->font(),
+        0.0F,
+        1,
+        TextAlign::Start
+    );
     const auto secondaryMetrics = renderer.measureText(
-        m_lastSecondaryText, secondaryFontSize, m_secondaryLabel->font(), 0.0F, 1, TextAlign::Start
+        m_lastSecondaryText,
+        secondaryFontSize,
+        m_secondaryLabel->font(),
+        0.0F,
+        1,
+        TextAlign::Start
     );
     const float primaryInkWidth = std::max(0.0F, primaryMetrics.inkRight - primaryMetrics.inkLeft);
-    const float secondaryInkWidth = std::max(0.0F, secondaryMetrics.inkRight - secondaryMetrics.inkLeft);
+    const float secondaryInkWidth =
+        std::max(0.0F, secondaryMetrics.inkRight - secondaryMetrics.inkLeft);
     width = std::max({width, primaryInkWidth, secondaryInkWidth});
     const float centerX = width * 0.5F;
     const float primaryInkCenterX = (primaryMetrics.inkLeft + primaryMetrics.inkRight) * 0.5F;

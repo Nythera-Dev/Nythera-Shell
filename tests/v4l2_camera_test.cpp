@@ -17,7 +17,12 @@ namespace {
     TEST_CHECK(file.good());
   }
 
-  void addProcess(const fs::path& proc, const std::string& pid, const std::string& app, const fs::path& device) {
+  void addProcess(
+      const fs::path& proc,
+      const std::string& pid,
+      const std::string& app,
+      const fs::path& device
+  ) {
     writeFile(proc / pid / "comm", app + '\n');
     fs::create_directories(proc / pid / "fd");
     fs::create_symlink(device, proc / pid / "fd/3");

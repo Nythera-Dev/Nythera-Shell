@@ -34,7 +34,9 @@ namespace scripting {
   namespace {
     constexpr Logger kLog("plugins");
 
-    std::filesystem::path sourceRootFor(const PluginSourceConfig& source) { return plugin_paths::registryRoot(source); }
+    std::filesystem::path sourceRootFor(const PluginSourceConfig& source) {
+      return plugin_paths::registryRoot(source);
+    }
 
     // Registry source roots in precedence order, lowest first: enabled configured
     // sources in config order, then the local data dir.
@@ -71,7 +73,10 @@ namespace scripting {
           if (!file) {
             continue;
           }
-          std::string contents{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+          std::string contents{
+              std::istreambuf_iterator<char>(file),
+              std::istreambuf_iterator<char>()
+          };
           const auto manifest = parsePluginManifest(path, nullptr);
           if (manifest.has_value()
               && std::ranges::contains(plugins.enabled, manifest->id)
@@ -94,14 +99,18 @@ namespace scripting {
       }
     }
 
-    bool sourceReplacementInvalidatesGitStorage(const PluginSourceConfig& previous, const PluginSourceConfig& next) {
+    bool sourceReplacementInvalidatesGitStorage(
+        const PluginSourceConfig& previous,
+        const PluginSourceConfig& next
+    ) {
       if (previous.kind == PluginSourceKind::Git && next.kind == PluginSourceKind::Git) {
         return previous.location != next.location;
       }
       return previous.kind == PluginSourceKind::Git || next.kind == PluginSourceKind::Git;
     }
 
-    std::filesystem::path materializedPluginDir(const PluginSourceConfig& source, std::string_view pluginId) {
+    std::filesystem::path
+    materializedPluginDir(const PluginSourceConfig& source, std::string_view pluginId) {
       const auto subdir = pluginSubdirFromId(pluginId);
       if (!subdir.has_value()) {
         return {};
@@ -110,13 +119,15 @@ namespace scripting {
       return root.empty() ? std::filesystem::path{} : root / *subdir;
     }
 
-    // Subdirs drop the author, so "a/foo" and "b/foo" share "foo/" across sources; the manifest id decides.
+    // Subdirs drop the author, so "a/foo" and "b/foo" share "foo/" across sources; the manifest id
+    // decides.
     bool dirHoldsPlugin(const std::filesystem::path& pluginDir, std::string_view pluginId) {
       const auto manifest = parsePluginManifest(pluginDir / "plugin.toml", nullptr);
       return manifest.has_value() && manifest->id == pluginId;
     }
 
-    std::filesystem::path uniqueTempRoot(const std::filesystem::path& root, std::string_view subdir) {
+    std::filesystem::path
+    uniqueTempRoot(const std::filesystem::path& root, std::string_view subdir) {
       for (int i = 0; i < 8; ++i) {
         std::string suffix = StringUtils::generateUuid();
         if (suffix.empty()) {
@@ -132,8 +143,10 @@ namespace scripting {
     }
 
     bool replaceDirectory(
-        const std::filesystem::path& stagedDir, const std::filesystem::path& finalDir,
-        const std::filesystem::path& materializedRoot, std::string* error
+        const std::filesystem::path& stagedDir,
+        const std::filesystem::path& finalDir,
+        const std::filesystem::path& materializedRoot,
+        std::string* error
     ) {
       if (!plugin_paths::pathIsInside(stagedDir, materializedRoot)
           || !plugin_paths::pathIsInside(finalDir, materializedRoot)) {
@@ -144,8 +157,8 @@ namespace scripting {
       }
 
       std::error_code ec;
-      const auto backupDir =
-          materializedRoot / (".old-" + finalDir.filename().string() + "-" + StringUtils::generateUuid());
+      const auto backupDir = materializedRoot
+          / (".old-" + finalDir.filename().string() + "-" + StringUtils::generateUuid());
       bool backedUp = false;
       if (std::filesystem::exists(finalDir, ec)) {
         std::filesystem::rename(finalDir, backupDir, ec);
@@ -191,7 +204,10 @@ namespace scripting {
     };
 
     MaterializeResult materializeFailure(
-        std::string error, int exitCode = -1, bool timedOut = false, bool incompatible = false,
+        std::string error,
+        int exitCode = -1,
+        bool timedOut = false,
+        bool incompatible = false,
         std::uint32_t pluginApiVersion = 0
     ) {
       MaterializeResult result;
@@ -204,8 +220,11 @@ namespace scripting {
     }
 
     MaterializeResult materializeGitPlugin(
-        const PluginSourceConfig& source, const std::filesystem::path& repoRoot, std::string_view rev,
-        std::string_view pluginId, bool requireCompatible = false
+        const PluginSourceConfig& source,
+        const std::filesystem::path& repoRoot,
+        std::string_view rev,
+        std::string_view pluginId,
+        bool requireCompatible = false
     ) {
       const auto subdir = pluginSubdirFromId(pluginId);
       if (!subdir.has_value()) {
@@ -227,11 +246,17 @@ namespace scripting {
         return materializeFailure("failed to allocate temporary plugin export directory");
       }
 
-      const auto cleanupTmp = [&] { (void)plugin_paths::removeTreeUnder(tmpRoot, materializedRoot); };
+      const auto cleanupTmp = [&] {
+        (void)plugin_paths::removeTreeUnder(tmpRoot, materializedRoot);
+      };
       const auto exported = plugin_git::exportSubdir(repoRoot, rev, *subdir, tmpRoot);
       if (!exported) {
         cleanupTmp();
-        return materializeFailure("export failed: " + exported.err, exported.exitCode, exported.timedOut);
+        return materializeFailure(
+            "export failed: " + exported.err,
+            exported.exitCode,
+            exported.timedOut
+        );
       }
 
       const auto stagedDir = tmpRoot / *subdir;
@@ -280,7 +305,8 @@ namespace scripting {
       std::vector<CatalogEntry> entries;
     };
 
-    ReadGitCatalogResult readGitCatalog(const std::filesystem::path& repoRoot, std::string_view rev = "HEAD") {
+    ReadGitCatalogResult
+    readGitCatalog(const std::filesystem::path& repoRoot, std::string_view rev = "HEAD") {
       const auto shown = plugin_git::showFile(repoRoot, "catalog.toml", rev);
       if (!shown) {
         return {.ok = false, .error = shown.err, .entries = {}};
@@ -292,14 +318,18 @@ namespace scripting {
     // Compares the resolved row, not the catalog tip: a held-back plugin sits on an older
     // version on purpose and must not read as a permanently pending update.
     bool materializedPluginMatchesCatalog(
-        const PluginSourceConfig& source, std::string_view pluginId, const CatalogEntry& entry
+        const PluginSourceConfig& source,
+        std::string_view pluginId,
+        const CatalogEntry& entry
     ) {
       std::string error;
-      const auto manifest = parsePluginManifest(materializedPluginDir(source, pluginId) / "plugin.toml", &error);
+      const auto manifest =
+          parsePluginManifest(materializedPluginDir(source, pluginId) / "plugin.toml", &error);
       if (!manifest.has_value() || manifest->id != pluginId) {
         return false;
       }
-      return manifest->version == entry.resolvedVersion && manifest->pluginApiVersion == entry.resolvedPluginApiVersion;
+      return manifest->version == entry.resolvedVersion
+          && manifest->pluginApiVersion == entry.resolvedPluginApiVersion;
     }
 
     // Announce which revision an export will land when it is not the catalog tip, so the
@@ -309,16 +339,25 @@ namespace scripting {
         return;
       }
       kLog.info(
-          "plugin source '{}': installing '{}' v{} (plugin API {}); v{} needs plugin API {} (supported range {}-{})",
-          source.name, entry.id, entry.resolvedVersion, entry.resolvedPluginApiVersion, entry.version,
-          entry.pluginApiVersion, kOldestSupportedPluginApiVersion, kCurrentPluginApiVersion
+          "plugin source '{}': installing '{}' v{} (plugin API {}); v{} needs plugin API {} "
+          "(supported range {}-{})",
+          source.name,
+          entry.id,
+          entry.resolvedVersion,
+          entry.resolvedPluginApiVersion,
+          entry.version,
+          entry.pluginApiVersion,
+          kOldestSupportedPluginApiVersion,
+          kCurrentPluginApiVersion
       );
     }
 
     // Version string of the exported (installed) copy on disk, or empty if absent.
-    std::string materializedPluginVersion(const PluginSourceConfig& source, std::string_view pluginId) {
+    std::string
+    materializedPluginVersion(const PluginSourceConfig& source, std::string_view pluginId) {
       std::string error;
-      const auto manifest = parsePluginManifest(materializedPluginDir(source, pluginId) / "plugin.toml", &error);
+      const auto manifest =
+          parsePluginManifest(materializedPluginDir(source, pluginId) / "plugin.toml", &error);
       return manifest.has_value() ? manifest->version : std::string{};
     }
   } // namespace
@@ -359,7 +398,11 @@ namespace scripting {
     if (localRoot.empty()) {
       return ids;
     }
-    PluginSourceConfig localSource{.kind = PluginSourceKind::Path, .name = "local", .location = localRoot.string()};
+    PluginSourceConfig localSource{
+        .kind = PluginSourceKind::Path,
+        .name = "local",
+        .location = localRoot.string()
+    };
     for (const auto& entry : discoverCatalog(localSource, CatalogAccess::LocalOnly).entries) {
       ids.insert(entry.id);
     }
@@ -384,13 +427,19 @@ namespace scripting {
   }
 
   bool PluginManager::materializeEnabledFromRepo(
-      const PluginSourceConfig& source, const std::filesystem::path& repoRoot, const std::vector<std::string>& enabled
+      const PluginSourceConfig& source,
+      const std::filesystem::path& repoRoot,
+      const std::vector<std::string>& enabled
   ) const {
     bool materialized = false;
     std::error_code ec;
     const auto catalogResult = readGitCatalog(repoRoot);
     if (!catalogResult.ok) {
-      kLog.warn("plugin source '{}': cannot read applied catalog: {}", source.name, catalogResult.error);
+      kLog.warn(
+          "plugin source '{}': cannot read applied catalog: {}",
+          source.name,
+          catalogResult.error
+      );
       return false;
     }
     const auto& catalog = catalogResult.entries;
@@ -404,12 +453,17 @@ namespace scripting {
       if (catalogEntry == nullptr) {
         continue; // this exact canonical id is not owned by this source
       }
-      const bool hasMaterialized = std::filesystem::exists(materializedPluginDir(source, id) / "plugin.toml", ec);
+      const bool hasMaterialized =
+          std::filesystem::exists(materializedPluginDir(source, id) / "plugin.toml", ec);
       if (!catalogEntry->compatible) {
         if (!hasMaterialized) {
           kLog.warn(
-              "plugin source '{}': cannot export enabled plugin '{}'; it targets plugin API {} (supported range {}-{})",
-              source.name, id, catalogEntry->pluginApiVersion, kOldestSupportedPluginApiVersion,
+              "plugin source '{}': cannot export enabled plugin '{}'; it targets plugin API {} "
+              "(supported range {}-{})",
+              source.name,
+              id,
+              catalogEntry->pluginApiVersion,
+              kOldestSupportedPluginApiVersion,
               kCurrentPluginApiVersion
           );
         }
@@ -419,25 +473,38 @@ namespace scripting {
         continue; // already materialized at the revision this host resolves to
       }
       if (!plugin_git::hasPath(repoRoot, *sub + "/plugin.toml", catalogEntry->resolvedRevision)) {
-        kLog.warn("plugin source '{}': catalog entry '{}' has no {}/plugin.toml", source.name, id, *sub);
+        kLog.warn(
+            "plugin source '{}': catalog entry '{}' has no {}/plugin.toml",
+            source.name,
+            id,
+            *sub
+        );
         continue;
       }
       kLog.info("exporting enabled plugin '{}' from source '{}'", id, source.name);
       logHeldBack(source, *catalogEntry);
-      const auto materializedPlugin = materializeGitPlugin(source, repoRoot, catalogEntry->resolvedRevision, id, true);
+      const auto materializedPlugin =
+          materializeGitPlugin(source, repoRoot, catalogEntry->resolvedRevision, id, true);
       if (materializedPlugin) {
         materialized = true;
       } else if (materializedPlugin.incompatible) {
         kLog.warn(
-            "plugin source '{}': cannot export enabled plugin '{}'; it targets plugin API {} (supported range {}-{})",
-            source.name, id, materializedPlugin.pluginApiVersion, kOldestSupportedPluginApiVersion,
+            "plugin source '{}': cannot export enabled plugin '{}'; it targets plugin API {} "
+            "(supported range {}-{})",
+            source.name,
+            id,
+            materializedPlugin.pluginApiVersion,
+            kOldestSupportedPluginApiVersion,
             kCurrentPluginApiVersion
         );
       } else if (materializedPlugin.timedOut) {
         kLog.warn("plugin source '{}': exporting '{}' timed out", source.name, id);
       } else {
         kLog.warn(
-            "plugin source '{}': exporting '{}' failed with exit code {}", source.name, id, materializedPlugin.exitCode
+            "plugin source '{}': exporting '{}' failed with exit code {}",
+            source.name,
+            id,
+            materializedPlugin.exitCode
         );
       }
     }
@@ -445,18 +512,26 @@ namespace scripting {
   }
 
   void PluginManager::spawnMaterializeEnabled(
-      PluginSourceConfig source, std::filesystem::path repoRoot, std::vector<std::string> enabled
+      PluginSourceConfig source,
+      std::filesystem::path repoRoot,
+      std::vector<std::string> enabled
   ) const {
     // `this` is an Application member and outlives the worker; the registry rescan and
     // bar rebuild marshal back to the main thread via DeferredCall.
-    std::thread([this, source = std::move(source), repoRoot = std::move(repoRoot),
+    std::thread([this,
+                 source = std::move(source),
+                 repoRoot = std::move(repoRoot),
                  enabled = std::move(enabled)] mutable {
       auto sourceLock = plugin_source_locks::acquire(source.name);
       if (const auto prepared = plugin_git::ensureRepo(repoRoot, source.location); !prepared) {
         if (prepared.timedOut) {
           kLog.warn("plugin source '{}': preparing the source cache timed out", source.name);
         } else {
-          kLog.warn("plugin source '{}': cannot prepare source cache: {}", source.name, prepared.err);
+          kLog.warn(
+              "plugin source '{}': cannot prepare source cache: {}",
+              source.name,
+              prepared.err
+          );
         }
         return; // offline / unreachable; list/enable will retry
       }
@@ -552,12 +627,18 @@ namespace scripting {
         } else {
           auto sourceLock = plugin_source_locks::acquire(offering->source.name);
           const auto repoRoot = plugin_paths::gitRepoRoot(offering->source);
-          if (const auto prepared = plugin_git::ensureRepo(repoRoot, offering->source.location); !prepared) {
+          if (const auto prepared = plugin_git::ensureRepo(repoRoot, offering->source.location);
+              !prepared) {
             error = "cannot prepare source cache: " + prepared.err;
           } else {
             logHeldBack(offering->source, offering->entry);
-            auto materialized =
-                materializeGitPlugin(offering->source, repoRoot, offering->entry.resolvedRevision, id, true);
+            auto materialized = materializeGitPlugin(
+                offering->source,
+                repoRoot,
+                offering->entry.resolvedRevision,
+                id,
+                true
+            );
             ok = materialized && materialized.manifest.id == id;
             incompatible = materialized.incompatible;
             timedOut = materialized.timedOut;
@@ -566,7 +647,8 @@ namespace scripting {
           }
         }
       } else if (offering.has_value()) {
-        const auto manifest = parsePluginManifest(sourceRootFor(offering->source) / subdir / "plugin.toml", &error);
+        const auto manifest =
+            parsePluginManifest(sourceRootFor(offering->source) / subdir / "plugin.toml", &error);
         if (manifest.has_value() && manifest->id != id) {
           error = "manifest id '" + manifest->id + "' does not match requested id";
         } else if (manifest.has_value() && !supportsPluginApiVersion(manifest->pluginApiVersion)) {
@@ -582,42 +664,64 @@ namespace scripting {
       }
 
       const double elapsedMs =
-          std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count();
+          std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started)
+              .count();
 
-      DeferredCall::callLater([this, id, ok, incompatible, timedOut, elapsedMs, pluginApiVersion,
+      DeferredCall::callLater([this,
+                               id,
+                               ok,
+                               incompatible,
+                               timedOut,
+                               elapsedMs,
+                               pluginApiVersion,
                                error = std::move(error)] mutable {
         m_enabling.erase(id);
         if (ok) {
           kLog.info("enabling plugin '{}' (resolved + exported in {:.0F}ms)", id, elapsedMs);
           const bool wasEnabled = std::ranges::contains(m_config.config().plugins.enabled, id);
           m_config.setPluginEnabled(id, true);
-          if (!wasEnabled && std::ranges::contains(m_config.config().plugins.enabled, id) && m_onEnabled) {
+          if (!wasEnabled
+              && std::ranges::contains(m_config.config().plugins.enabled, id)
+              && m_onEnabled) {
             m_onEnabled(id);
           }
           refresh();
         } else if (incompatible) {
           kLog.warn(
-              "cannot enable '{}': targets plugin API {} (supported range {}-{})", id, pluginApiVersion,
-              kOldestSupportedPluginApiVersion, kCurrentPluginApiVersion
+              "cannot enable '{}': targets plugin API {} (supported range {}-{})",
+              id,
+              pluginApiVersion,
+              kOldestSupportedPluginApiVersion,
+              kCurrentPluginApiVersion
           );
           notify::error(
-              "Nythera", i18n::tr("plugins.enable-failed.title"),
+              "Nythera",
+              i18n::tr("plugins.enable-failed.title"),
               i18n::tr(
-                  "plugins.enable-failed.body-incompatible", "plugin", id, "version", pluginApiVersion, "oldest",
-                  kOldestSupportedPluginApiVersion, "current", kCurrentPluginApiVersion
+                  "plugins.enable-failed.body-incompatible",
+                  "plugin",
+                  id,
+                  "version",
+                  pluginApiVersion,
+                  "oldest",
+                  kOldestSupportedPluginApiVersion,
+                  "current",
+                  kCurrentPluginApiVersion
               )
           );
         } else if (timedOut) {
           kLog.warn("cannot enable '{}': export timed out", id);
           notify::error(
-              "Nythera", i18n::tr("plugins.enable-failed.title"),
+              "Nythera",
+              i18n::tr("plugins.enable-failed.title"),
               i18n::tr("plugins.enable-failed.body-timeout", "plugin", id)
           );
         } else {
           const std::string reason = error.empty() ? "export failed" : error;
           kLog.warn("cannot enable '{}': {}", id, reason);
           notify::error(
-              "Nythera", i18n::tr("plugins.enable-failed.title"),
+              "Nythera",
+              i18n::tr("plugins.enable-failed.title"),
               i18n::tr("plugins.enable-failed.body-error", "plugin", id, "error", reason)
           );
         }
@@ -629,7 +733,9 @@ namespace scripting {
     return {.ok = true, .error = {}};
   }
 
-  bool PluginManager::isEnabling(std::string_view pluginId) const { return m_enabling.contains(std::string(pluginId)); }
+  bool PluginManager::isEnabling(std::string_view pluginId) const {
+    return m_enabling.contains(std::string(pluginId));
+  }
 
   bool PluginManager::isMaterialized(std::string_view pluginId) const {
     const auto subdir = pluginSubdirFromId(pluginId);
@@ -700,8 +806,12 @@ namespace scripting {
     return list(m_config.config().plugins, access);
   }
 
-  std::vector<PluginStatus> PluginManager::list(const PluginsConfig& plugins, CatalogAccess access) const {
-    const std::unordered_set<std::string> enabledSet(plugins.enabled.begin(), plugins.enabled.end());
+  std::vector<PluginStatus>
+  PluginManager::list(const PluginsConfig& plugins, CatalogAccess access) const {
+    const std::unordered_set<std::string> enabledSet(
+        plugins.enabled.begin(),
+        plugins.enabled.end()
+    );
 
     std::vector<PluginStatus> out;
     // A plugin id is canonical: if the same id ships from more than one source, only
@@ -709,7 +819,8 @@ namespace scripting {
     // > built-in default), so the catalog shows one row per id from that same source.
     // Visit highest precedence first and keep the first seen; the GUI re-sorts anyway.
     std::unordered_set<std::string> seen;
-    const auto collect = [&](const std::string& sourceName, const CatalogResult& catalog,
+    const auto collect = [&](const std::string& sourceName,
+                             const CatalogResult& catalog,
                              const PluginSourceConfig& source) {
       for (const auto& entry : catalog.entries) {
         if (!seen.insert(entry.id).second) {
@@ -764,7 +875,11 @@ namespace scripting {
     };
 
     if (const auto localRoot = plugin_paths::localSourceRoot(); !localRoot.empty()) {
-      PluginSourceConfig localSource{.kind = PluginSourceKind::Path, .name = "local", .location = localRoot.string()};
+      PluginSourceConfig localSource{
+          .kind = PluginSourceKind::Path,
+          .name = "local",
+          .location = localRoot.string()
+      };
       collect("local", discoverCatalog(localSource, access), localSource);
     }
     // Reverse config order: a later user source outranks earlier ones and the defaults.
@@ -900,7 +1015,9 @@ namespace scripting {
           continue;
         }
         logHeldBack(source, *catalogEntry);
-        if (const auto m = materializeGitPlugin(source, repoRoot, catalogEntry->resolvedRevision, id, true); !m) {
+        if (const auto m =
+                materializeGitPlugin(source, repoRoot, catalogEntry->resolvedRevision, id, true);
+            !m) {
           if (m.incompatible) {
             rememberWithheld(id, m.pluginApiVersion);
             continue;
@@ -917,8 +1034,15 @@ namespace scripting {
         applied = static_cast<bool>(result);
         applyError = result.err;
       }
-      DeferredCall::callLater([this, sourceName, ok = applied, err = std::move(applyError), newRev, curRev,
-                               sourceRevisionChanged, materialized, exportFailures = std::move(exportFailures),
+      DeferredCall::callLater([this,
+                               sourceName,
+                               ok = applied,
+                               err = std::move(applyError),
+                               newRev,
+                               curRev,
+                               sourceRevisionChanged,
+                               materialized,
+                               exportFailures = std::move(exportFailures),
                                withheldUpdates = std::move(withheldUpdates)] mutable {
         for (const auto& [id, exportError] : exportFailures) {
           kLog.warn("update '{}': export '{}' failed: {}", sourceName, id, exportError);
@@ -936,27 +1060,41 @@ namespace scripting {
         }
         for (const auto& [id, pluginApiVersion] : withheldUpdates) {
           kLog.warn(
-              "update '{}': kept previous '{}' export; new version targets plugin API {} (supported range {}-{})",
-              sourceName, id, pluginApiVersion, kOldestSupportedPluginApiVersion, kCurrentPluginApiVersion
+              "update '{}': kept previous '{}' export; new version targets plugin API {} "
+              "(supported range {}-{})",
+              sourceName,
+              id,
+              pluginApiVersion,
+              kOldestSupportedPluginApiVersion,
+              kCurrentPluginApiVersion
           );
         }
         if (!exportFailures.empty()) {
           if (sourceRevisionChanged) {
             kLog.warn(
-                "update '{}': advanced from {} to {} while keeping {} previous export(s); retrying on the next update",
-                sourceName, curRev, newRev, exportFailures.size()
+                "update '{}': advanced from {} to {} while keeping {} previous export(s); retrying "
+                "on the next update",
+                sourceName,
+                curRev,
+                newRev,
+                exportFailures.size()
             );
           } else {
             kLog.warn(
-                "update '{}': {} export(s) still need reconciliation at {}; retrying on the next update", sourceName,
-                exportFailures.size(), newRev
+                "update '{}': {} export(s) still need reconciliation at {}; retrying on the next "
+                "update",
+                sourceName,
+                exportFailures.size(),
+                newRev
             );
           }
         }
         if (sourceRevisionChanged) {
           kLog.info("updated source '{}' -> {}", sourceName, newRev);
           if (m_onSourceUpdated) {
-            m_onSourceUpdated(sourceName); // stale store thumbnails/READMEs re-fetch at the new HEAD
+            m_onSourceUpdated(
+                sourceName
+            ); // stale store thumbnails/READMEs re-fetch at the new HEAD
           }
         } else if (materialized) {
           kLog.info("reconciled source '{}' at {}", sourceName, newRev);
@@ -965,7 +1103,8 @@ namespace scripting {
         }
         if (sourceRevisionChanged || materialized) {
           m_lastManifests = manifestSnapshot(m_config.config().plugins);
-          PluginRegistry::instance().scan(); // re-parse manifests; live .luau changes hot-reload via file watch
+          PluginRegistry::instance()
+              .scan(); // re-parse manifests; live .luau changes hot-reload via file watch
           if (m_onChanged) {
             m_onChanged(); // rebuild bar + reconcile services for the new revision
           }
@@ -1015,7 +1154,9 @@ namespace scripting {
     }
   }
 
-  void PluginManager::setAutoUpdateMode(PluginAutoUpdateMode mode) { m_config.setPluginsAutoUpdate(mode); }
+  void PluginManager::setAutoUpdateMode(PluginAutoUpdateMode mode) {
+    m_config.setPluginsAutoUpdate(mode);
+  }
 
   void PluginManager::removeSource(std::string sourceName) {
     if (isDefaultPluginSourceName(sourceName)) {

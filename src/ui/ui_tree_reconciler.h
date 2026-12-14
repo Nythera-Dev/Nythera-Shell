@@ -50,10 +50,16 @@ namespace ui {
       };
 
       explicit ControlCallback(
-          std::string fnName, std::string firstArg = {}, std::string secondArg = {}, bool coalesceStream = false,
+          std::string fnName,
+          std::string firstArg = {},
+          std::string secondArg = {},
+          bool coalesceStream = false,
           std::string coalesceStreamKey = {}
       )
-          : fn(std::move(fnName)), arg1(std::move(firstArg)), arg2(std::move(secondArg)), coalesce(coalesceStream),
+          : fn(std::move(fnName)),
+            arg1(std::move(firstArg)),
+            arg2(std::move(secondArg)),
+            coalesce(coalesceStream),
             coalesceKey(std::move(coalesceStreamKey)) {}
 
       std::string fn;
@@ -119,8 +125,12 @@ namespace ui {
   private:
     struct Slot;
 
-    bool
-    syncChildren(Node& parent, std::vector<Slot>& slots, const std::vector<UiTreeNode>& desired, Renderer& renderer);
+    bool syncChildren(
+        Node& parent,
+        std::vector<Slot>& slots,
+        const std::vector<UiTreeNode>& desired,
+        Renderer& renderer
+    );
     void applyProps(Slot& slot, const UiTreeNode& desired, Renderer& renderer);
     // onClick/onHover wiring shared by the InputArea-wrapped controls
     // (row/column/box/image).
@@ -156,7 +166,8 @@ namespace ui {
     // Scroll revealKey. Runs after the scroll's children reconcile, since the key
     // names one of them.
     void syncScrollReveal(Slot& slot, const UiTreeNode& desired);
-    [[nodiscard]] static const Slot* findKeyedSlot(const std::vector<Slot>& slots, const std::string& key);
+    [[nodiscard]] static const Slot*
+    findKeyedSlot(const std::vector<Slot>& slots, const std::string& key);
 
     CallbackSink m_sink;
     PathResolver m_resolver;

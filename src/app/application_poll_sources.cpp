@@ -109,7 +109,8 @@ std::vector<PollSource*> Application::buildPollSources() {
   }
   if (m_pipewireSpectrum != nullptr) {
     if (m_pipewireSpectrumPollSource == nullptr) {
-      m_pipewireSpectrumPollSource = std::make_unique<PipeWireSpectrumPollSource>(*m_pipewireSpectrum);
+      m_pipewireSpectrumPollSource =
+          std::make_unique<PipeWireSpectrumPollSource>(*m_pipewireSpectrum);
     }
   } else {
     m_pipewireSpectrumPollSource.reset();

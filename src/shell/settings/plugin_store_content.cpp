@@ -70,7 +70,8 @@ namespace settings {
         return true;
       }
       return !std::ranges::search(haystack, needle, [](char a, char b) {
-                return std::tolower(static_cast<unsigned char>(a)) == std::tolower(static_cast<unsigned char>(b));
+                return std::tolower(static_cast<unsigned char>(a))
+                    == std::tolower(static_cast<unsigned char>(b));
               }).empty();
     }
 
@@ -92,7 +93,9 @@ namespace settings {
     // plugin file.
     std::optional<std::string> readmeImageFile(std::string_view src) {
       const std::size_t delimiter = src.find_first_of(":/?#");
-      if (src.empty() || src.front() == '/' || (delimiter != std::string_view::npos && src[delimiter] == ':')) {
+      if (src.empty()
+          || src.front() == '/'
+          || (delimiter != std::string_view::npos && src[delimiter] == ':')) {
         return std::nullopt;
       }
       src = src.substr(0, src.find_first_of("?#"));
@@ -150,12 +153,18 @@ namespace settings {
       void setFilteredIndices(const std::vector<std::size_t>* indices) { m_indices = indices; }
       void setCatalog(const std::vector<StoreCatalogEntry>* catalog) { m_catalog = catalog; }
       void setCallbacks(const PluginStoreCallbacks* callbacks) { m_callbacks = callbacks; }
-      void setThumbnailPaths(const std::unordered_map<std::string, std::string>* paths) { m_thumbnailPaths = paths; }
+      void setThumbnailPaths(const std::unordered_map<std::string, std::string>* paths) {
+        m_thumbnailPaths = paths;
+      }
       void setRenderer(Renderer* r) { m_renderer = r; }
 
-      std::size_t itemCount() const override { return m_indices != nullptr ? m_indices->size() : 0; }
+      std::size_t itemCount() const override {
+        return m_indices != nullptr ? m_indices->size() : 0;
+      }
 
-      [[nodiscard]] std::unique_ptr<Node> createTile() override { return std::make_unique<PluginStoreTile>(m_scale); }
+      [[nodiscard]] std::unique_ptr<Node> createTile() override {
+        return std::make_unique<PluginStoreTile>(m_scale);
+      }
 
       void bindTile(Node& tile, std::size_t index, bool selected, bool hovered) override {
         if (m_indices == nullptr || m_catalog == nullptr || index >= m_indices->size()) {
@@ -163,8 +172,9 @@ namespace settings {
         }
         auto* t = static_cast<PluginStoreTile*>(&tile);
         const auto& storeEntry = (*m_catalog)[(*m_indices)[index]];
-        const bool onDisk =
-            m_callbacks != nullptr && m_callbacks->isInstalled && m_callbacks->isInstalled(storeEntry.entry.id);
+        const bool onDisk = m_callbacks != nullptr
+            && m_callbacks->isInstalled
+            && m_callbacks->isInstalled(storeEntry.entry.id);
         std::string thumbPath;
         if (m_thumbnailPaths != nullptr) {
           auto it = m_thumbnailPaths->find(storeEntry.entry.id);
@@ -173,9 +183,16 @@ namespace settings {
           }
         }
         t->bind(
-            storeEntry.entry, storeEntry.source, onDisk, selected, hovered, thumbPath, m_renderer,
+            storeEntry.entry,
+            storeEntry.source,
+            onDisk,
+            selected,
+            hovered,
+            thumbPath,
+            m_renderer,
             m_content != nullptr ? m_content->recommendationCount(storeEntry) : std::nullopt,
-            m_content != nullptr && m_content->isRecommended(storeEntry), storeEntry.listed
+            m_content != nullptr && m_content->isRecommended(storeEntry),
+            storeEntry.listed
         );
       }
 
@@ -198,12 +215,19 @@ namespace settings {
   } // namespace
 
   PluginStoreContent::PluginStoreContent(
-      std::vector<StoreCatalogEntry> catalog, ConfigService* config, PluginStoreCallbacks callbacks,
-      scripting::PluginFileCache* fileCache, ScrollViewState* scrollState,
+      std::vector<StoreCatalogEntry> catalog,
+      ConfigService* config,
+      PluginStoreCallbacks callbacks,
+      scripting::PluginFileCache* fileCache,
+      ScrollViewState* scrollState,
       scripting::PluginRecommendations* recommendations
   )
-      : m_catalog(std::move(catalog)), m_recommendations(recommendations), m_config(config),
-        m_callbacks(std::move(callbacks)), m_fileCache(fileCache), m_scrollState(scrollState) {
+      : m_catalog(std::move(catalog)),
+        m_recommendations(recommendations),
+        m_config(config),
+        m_callbacks(std::move(callbacks)),
+        m_fileCache(fileCache),
+        m_scrollState(scrollState) {
     if (m_config != nullptr) {
       if (const std::optional<std::string> sort = m_config->stateString("plugin_store", "sort")) {
         m_sortMode = sortModeFromState(*sort);
@@ -255,9 +279,13 @@ namespace settings {
     }
   }
 
-  void PluginStoreContent::setOnRebuildNeeded(std::function<void()> cb) { m_onRebuildNeeded = std::move(cb); }
+  void PluginStoreContent::setOnRebuildNeeded(std::function<void()> cb) {
+    m_onRebuildNeeded = std::move(cb);
+  }
 
-  void PluginStoreContent::setOnLayoutNeeded(std::function<void()> cb) { m_onLayoutNeeded = std::move(cb); }
+  void PluginStoreContent::setOnLayoutNeeded(std::function<void()> cb) {
+    m_onLayoutNeeded = std::move(cb);
+  }
 
   bool PluginStoreContent::isDetailView() const noexcept { return m_detailIndex.has_value(); }
 
@@ -280,12 +308,14 @@ namespace settings {
       next = SortMode::AddedAtAsc;
       break;
     case SortMode::AddedAtAsc:
-      next = m_recommendations != nullptr && m_recommendations->metricsAvailable() ? SortMode::MostRecommended
-                                                                                   : SortMode::NameAsc;
+      next = m_recommendations != nullptr && m_recommendations->metricsAvailable()
+          ? SortMode::MostRecommended
+          : SortMode::NameAsc;
       break;
     case SortMode::MostRecommended:
-      next = m_recommendations != nullptr && m_recommendations->metricsAvailable() ? SortMode::Trending
-                                                                                   : SortMode::NameAsc;
+      next = m_recommendations != nullptr && m_recommendations->metricsAvailable()
+          ? SortMode::Trending
+          : SortMode::NameAsc;
       break;
     case SortMode::Trending:
       next = SortMode::NameAsc;
@@ -406,7 +436,8 @@ namespace settings {
     if (m_sortButton == nullptr) {
       return;
     }
-    const bool unavailable = (m_sortMode == SortMode::MostRecommended || m_sortMode == SortMode::Trending)
+    const bool unavailable =
+        (m_sortMode == SortMode::MostRecommended || m_sortMode == SortMode::Trending)
         && (m_recommendations == nullptr || !m_recommendations->metricsAvailable());
     const auto displayedMode = unavailable ? SortMode::NameAsc : m_sortMode;
     m_sortButton->setGlyph(sortModeGlyph(displayedMode));
@@ -446,8 +477,12 @@ namespace settings {
       if (!entry.listed) {
         continue;
       }
-      std::string path =
-          m_fileCache->resolve(entry.entry.id, entry.sourceConfig, entry.entry.resolvedRevision, "thumbnail.webp");
+      std::string path = m_fileCache->resolve(
+          entry.entry.id,
+          entry.sourceConfig,
+          entry.entry.resolvedRevision,
+          "thumbnail.webp"
+      );
       if (!path.empty()) {
         m_thumbnailPaths[entry.entry.id] = path;
       }
@@ -482,7 +517,8 @@ namespace settings {
     });
   }
 
-  std::optional<std::string> PluginStoreContent::recommendationKey(const StoreCatalogEntry& entry) const {
+  std::optional<std::string>
+  PluginStoreContent::recommendationKey(const StoreCatalogEntry& entry) const {
     if (m_config == nullptr || m_recommendations == nullptr) {
       return std::nullopt;
     }
@@ -496,7 +532,8 @@ namespace settings {
     return scripting::PluginRecommendations::pluginKey(entry.sourceConfig, entry.entry.id);
   }
 
-  std::optional<std::uint64_t> PluginStoreContent::recommendationCount(const StoreCatalogEntry& entry) const {
+  std::optional<std::uint64_t>
+  PluginStoreContent::recommendationCount(const StoreCatalogEntry& entry) const {
     const auto key = recommendationKey(entry);
     return key.has_value() ? m_recommendations->count(*key) : std::nullopt;
   }
@@ -510,8 +547,10 @@ namespace settings {
 
   void PluginStoreContent::sortEntries() {
     std::ranges::sort(m_filteredIndices, [this](std::size_t a, std::size_t b) {
-      const int nameOrder =
-          StringUtils::naturalCaseInsensitiveCompare(m_catalog[a].entry.name, m_catalog[b].entry.name);
+      const int nameOrder = StringUtils::naturalCaseInsensitiveCompare(
+          m_catalog[a].entry.name,
+          m_catalog[b].entry.name
+      );
       // Timestamps tie constantly (whole-day granularity, and every entry when a
       // source predates the catalog date fields), so name breaks the tie.
       const auto byDate = [&](auto aTime, auto bTime, bool ascending) {
@@ -539,16 +578,20 @@ namespace settings {
         }
         const auto leftKey = recommendationKey(left);
         const auto rightKey = recommendationKey(right);
-        const auto leftMetric = leftKey.has_value() ? m_recommendations->metric(*leftKey) : std::nullopt;
-        const auto rightMetric = rightKey.has_value() ? m_recommendations->metric(*rightKey) : std::nullopt;
+        const auto leftMetric =
+            leftKey.has_value() ? m_recommendations->metric(*leftKey) : std::nullopt;
+        const auto rightMetric =
+            rightKey.has_value() ? m_recommendations->metric(*rightKey) : std::nullopt;
         if (leftMetric.has_value() != rightMetric.has_value()) {
           return leftMetric.has_value();
         }
         if (leftMetric.has_value() && rightMetric.has_value()) {
-          if (m_sortMode == SortMode::MostRecommended && leftMetric->recommendations != rightMetric->recommendations) {
+          if (m_sortMode == SortMode::MostRecommended
+              && leftMetric->recommendations != rightMetric->recommendations) {
             return leftMetric->recommendations > rightMetric->recommendations;
           }
-          if (m_sortMode == SortMode::Trending && leftMetric->trendingScore != rightMetric->trendingScore) {
+          if (m_sortMode == SortMode::Trending
+              && leftMetric->trendingScore != rightMetric->trendingScore) {
             return leftMetric->trendingScore > rightMetric->trendingScore;
           }
         }
@@ -575,7 +618,9 @@ namespace settings {
     m_filteredIndices.clear();
     for (std::size_t i = 0; i < m_catalog.size(); ++i) {
       const auto& e = m_catalog[i];
-      if (!e.listed && m_recommendations != nullptr && !m_recommendations->state(e.key()).recommended) {
+      if (!e.listed
+          && m_recommendations != nullptr
+          && !m_recommendations->state(e.key()).recommended) {
         continue;
       }
       if (!m_selectedSource.empty() && e.source != m_selectedSource) {
@@ -585,7 +630,8 @@ namespace settings {
         continue;
       }
       if (!m_searchQuery.empty()) {
-        const std::string haystack = e.entry.name + " " + e.entry.description + " " + e.entry.author;
+        const std::string haystack =
+            e.entry.name + " " + e.entry.description + " " + e.entry.author;
         if (!containsIgnoreCase(haystack, m_searchQuery)) {
           continue;
         }
@@ -627,7 +673,11 @@ namespace settings {
               syncGridSelection();
               if (m_countLabel != nullptr) {
                 m_countLabel->setText(
-                    i18n::tr("settings.plugins.store.results-count", "count", std::to_string(m_filteredIndices.size()))
+                    i18n::tr(
+                        "settings.plugins.store.results-count",
+                        "count",
+                        std::to_string(m_filteredIndices.size())
+                    )
                 );
               }
             },
@@ -654,8 +704,9 @@ namespace settings {
         allSources.push_back({sourceDisplayName(source), "", ""});
       }
       const auto selectedSource = std::ranges::find(m_sources, m_selectedSource);
-      const std::size_t selectedSourceIndex =
-          selectedSource == m_sources.end() ? 0 : static_cast<std::size_t>(selectedSource - m_sources.begin()) + 1;
+      const std::size_t selectedSourceIndex = selectedSource == m_sources.end()
+          ? 0
+          : static_cast<std::size_t>(selectedSource - m_sources.begin()) + 1;
 
       toolbar->addChild(
           ui::segmented({
@@ -690,8 +741,9 @@ namespace settings {
       toolbar->addChild(
           ui::button({
               .text = i18n::tr("settings.plugins.store.categories"),
-              .glyph = m_tagFiltersCollapsed ? std::string(Style::rtl() ? "chevron-left" : "chevron-right")
-                                             : std::string("chevron-down"),
+              .glyph = m_tagFiltersCollapsed
+                  ? std::string(Style::rtl() ? "chevron-left" : "chevron-right")
+                  : std::string("chevron-down"),
               .fontSize = Style::fontSizeCaption * scale,
               .glyphSize = Style::fontSizeCaption * scale,
               .contentAlign = ButtonContentAlign::Start,
@@ -734,7 +786,11 @@ namespace settings {
     summaryRow.addChild(
         ui::label({
             .out = &m_countLabel,
-            .text = i18n::tr("settings.plugins.store.results-count", "count", std::to_string(m_filteredIndices.size())),
+            .text = i18n::tr(
+                "settings.plugins.store.results-count",
+                "count",
+                std::to_string(m_filteredIndices.size())
+            ),
             .fontSize = Style::fontSizeCaption * scale,
             .color = colorSpecFromRole(ColorRole::OnSurfaceVariant),
         })
@@ -854,9 +910,14 @@ namespace settings {
     dc->setAlign(FlexAlign::Stretch);
     dc->setGap(Style::spaceMd * scale);
 
-    auto header = ui::row({.align = FlexAlign::End, .gap = Style::spaceMd * scale, .fillWidth = true});
+    auto header =
+        ui::row({.align = FlexAlign::End, .gap = Style::spaceMd * scale, .fillWidth = true});
 
-    auto pill = [&](const std::string& text, ColorRole fg, ColorRole bg, float bgAlpha, float maxWidth = 0.0F) {
+    auto pill = [&](const std::string& text,
+                    ColorRole fg,
+                    ColorRole bg,
+                    float bgAlpha,
+                    float maxWidth = 0.0F) {
       Label* label = nullptr;
       auto badge = ui::row(
           {.align = FlexAlign::Center,
@@ -901,7 +962,11 @@ namespace settings {
           m_onRebuildNeeded();
         }
       });
-      img->setSourceFile(renderer, thumbIt->second, {.targetSize = thumbTargetSize, .mipmap = true});
+      img->setSourceFile(
+          renderer,
+          thumbIt->second,
+          {.targetSize = thumbTargetSize, .mipmap = true}
+      );
       if (img->hasImage()) {
         thumbnailHeight = std::min(thumbnailHeight, thumbnailWidth / img->aspectRatio());
         img->setSize(thumbnailWidth, thumbnailHeight);
@@ -926,9 +991,13 @@ namespace settings {
          .gap = Style::spaceXs * scale,
          .minHeight = thumbnailHeight,
          .flexGrow = 1.0F,
-         .configure = [scale](Flex& column) { column.setPadding(Style::spaceSm * scale, 0.0F, 0.0F, 0.0F); }}
+         .configure = [scale](Flex& column) {
+           column.setPadding(Style::spaceSm * scale, 0.0F, 0.0F, 0.0F);
+         }}
     );
-    auto title = ui::row({.align = FlexAlign::Center, .wrap = true, .gap = Style::spaceXs * scale, .fillWidth = true});
+    auto title = ui::row(
+        {.align = FlexAlign::Center, .wrap = true, .gap = Style::spaceXs * scale, .fillWidth = true}
+    );
     title->addChild(
         ui::label({
             .text = entry.name,
@@ -940,10 +1009,18 @@ namespace settings {
         })
     );
     for (const auto& tag : entry.tags) {
-      title->addChild(pill(tag, ColorRole::OnSurfaceVariant, ColorRole::SurfaceContainer, 1.0F, kTagBadgeMaxWidth));
+      title->addChild(pill(
+          tag,
+          ColorRole::OnSurfaceVariant,
+          ColorRole::SurfaceContainer,
+          1.0F,
+          kTagBadgeMaxWidth
+      ));
     }
     info->addChild(std::move(title));
-    auto meta = ui::row({.align = FlexAlign::Center, .wrap = true, .gap = Style::spaceXs * scale, .fillWidth = true});
+    auto meta = ui::row(
+        {.align = FlexAlign::Center, .wrap = true, .gap = Style::spaceXs * scale, .fillWidth = true}
+    );
     bool hasMeta = false;
     const auto addMetaItem = [&](std::unique_ptr<Node> item) {
       auto group = ui::row({.align = FlexAlign::Center, .gap = Style::spaceXs * scale});
@@ -980,20 +1057,41 @@ namespace settings {
     }
     if (storeEntry.source == "official") {
       addMetaItem(pill(
-          i18n::tr("settings.badges.official"), ColorRole::Primary, ColorRole::Primary, 0.15F, kSourceBadgeMaxWidth
+          i18n::tr("settings.badges.official"),
+          ColorRole::Primary,
+          ColorRole::Primary,
+          0.15F,
+          kSourceBadgeMaxWidth
       ));
     } else if (storeEntry.source == "community") {
       addMetaItem(pill(
-          i18n::tr("settings.badges.community"), ColorRole::Secondary, ColorRole::Secondary, 0.15F, kSourceBadgeMaxWidth
+          i18n::tr("settings.badges.community"),
+          ColorRole::Secondary,
+          ColorRole::Secondary,
+          0.15F,
+          kSourceBadgeMaxWidth
       ));
     } else {
-      addMetaItem(pill(storeEntry.source, ColorRole::Tertiary, ColorRole::Tertiary, 0.15F, kSourceBadgeMaxWidth));
+      addMetaItem(pill(
+          storeEntry.source,
+          ColorRole::Tertiary,
+          ColorRole::Tertiary,
+          0.15F,
+          kSourceBadgeMaxWidth
+      ));
     }
     if (entry.deprecated) {
-      addMetaItem(pill(i18n::tr("settings.badges.deprecated"), ColorRole::Error, ColorRole::Error, 0.15F));
+      addMetaItem(
+          pill(i18n::tr("settings.badges.deprecated"), ColorRole::Error, ColorRole::Error, 0.15F)
+      );
     }
     if (entry.heldBack) {
-      addMetaItem(pill(i18n::tr("settings.plugins.store.held-back"), ColorRole::Tertiary, ColorRole::Tertiary, 0.15F));
+      addMetaItem(pill(
+          i18n::tr("settings.plugins.store.held-back"),
+          ColorRole::Tertiary,
+          ColorRole::Tertiary,
+          0.15F
+      ));
     }
     info->addChild(std::move(meta));
 
@@ -1015,9 +1113,17 @@ namespace settings {
       info->addChild(
           ui::label({
               .text = i18n::tr(
-                  "settings.plugins.store.held-back-hint", "version", entry.resolvedVersion, "resolved",
-                  entry.resolvedPluginApiVersion, "latest", entry.version, "latestRequired", entry.pluginApiVersion,
-                  "current", scripting::kCurrentPluginApiVersion
+                  "settings.plugins.store.held-back-hint",
+                  "version",
+                  entry.resolvedVersion,
+                  "resolved",
+                  entry.resolvedPluginApiVersion,
+                  "latest",
+                  entry.version,
+                  "latestRequired",
+                  entry.pluginApiVersion,
+                  "current",
+                  scripting::kCurrentPluginApiVersion
               ),
               .fontSize = Style::fontSizeMini * scale,
               .color = colorSpecFromRole(ColorRole::Tertiary),
@@ -1028,8 +1134,13 @@ namespace settings {
       info->addChild(
           ui::label({
               .text = i18n::tr(
-                  "settings.plugins.store.incompatible-hint", "required", entry.pluginApiVersion, "oldest",
-                  scripting::kOldestSupportedPluginApiVersion, "current", scripting::kCurrentPluginApiVersion
+                  "settings.plugins.store.incompatible-hint",
+                  "required",
+                  entry.pluginApiVersion,
+                  "oldest",
+                  scripting::kOldestSupportedPluginApiVersion,
+                  "current",
+                  scripting::kCurrentPluginApiVersion
               ),
               .fontSize = Style::fontSizeMini * scale,
               .color = colorSpecFromRole(ColorRole::Error),
@@ -1039,7 +1150,8 @@ namespace settings {
     }
 
     info->addChild(ui::spacer());
-    auto installActions = ui::row({.align = FlexAlign::Center, .wrap = true, .gap = Style::spaceSm * scale});
+    auto installActions =
+        ui::row({.align = FlexAlign::Center, .wrap = true, .gap = Style::spaceSm * scale});
 
     if (const auto key = recommendationKey(storeEntry)) {
       const auto state = m_recommendations->state(*key);
@@ -1061,14 +1173,17 @@ namespace settings {
                 .enabled = actionable
                     && !state.pending
                     && state.error != scripting::RecommendationError::Protocol
-                    && (state.error != scripting::RecommendationError::NotRecommendable || state.recommended),
+                    && (state.error != scripting::RecommendationError::NotRecommendable
+                        || state.recommended),
                 .variant = state.recommended ? ButtonVariant::Primary : ButtonVariant::Default,
                 .tooltip = actionable
                     ? i18n::tr(
-                          state.pending ? "settings.plugins.store.recommendation-pending"
-                                        : (retry ? "settings.plugins.store.recommendation-retry"
-                                                 : (state.recommended ? "settings.plugins.store.remove-recommendation"
-                                                                      : "settings.plugins.store.recommend"))
+                          state.pending
+                              ? "settings.plugins.store.recommendation-pending"
+                              : (retry ? "settings.plugins.store.recommendation-retry"
+                                       : (state.recommended
+                                              ? "settings.plugins.store.remove-recommendation"
+                                              : "settings.plugins.store.recommend"))
                       )
                     : std::string(),
                 .minWidth = Style::controlHeight * scale,
@@ -1192,8 +1307,11 @@ namespace settings {
       if (m_fileCache != nullptr) {
         md->setImageSource({
             .renderer = &renderer,
-            .resolve = [this, id = entry.id, revision = entry.resolvedRevision,
-                        source = storeEntry.sourceConfig](const std::string& src) -> std::optional<std::string> {
+            .resolve = [this,
+                        id = entry.id,
+                        revision = entry.resolvedRevision,
+                        source = storeEntry.sourceConfig](const std::string& src)
+                -> std::optional<std::string> {
               const auto file = readmeImageFile(src);
               if (!file.has_value()) {
                 return std::nullopt;
@@ -1237,7 +1355,10 @@ namespace settings {
     if (storeEntry.listed && m_fileCache != nullptr) {
       m_detailReadmeLoading = true;
       std::string path = m_fileCache->resolve(
-          storeEntry.entry.id, storeEntry.sourceConfig, storeEntry.entry.resolvedRevision, "README.md"
+          storeEntry.entry.id,
+          storeEntry.sourceConfig,
+          storeEntry.entry.resolvedRevision,
+          "README.md"
       );
       if (!path.empty()) {
         std::ifstream f(path);
@@ -1277,7 +1398,9 @@ namespace settings {
     if (key.empty()) {
       return std::nullopt;
     }
-    const auto it = std::ranges::find_if(m_filteredIndices, [&](std::size_t i) { return m_catalog[i].key() == key; });
+    const auto it = std::ranges::find_if(m_filteredIndices, [&](std::size_t i) {
+      return m_catalog[i].key() == key;
+    });
     if (it == m_filteredIndices.end()) {
       return std::nullopt;
     }
@@ -1325,7 +1448,9 @@ namespace settings {
     }
     const auto& storeEntry = m_catalog[m_filteredIndices[*m_detailIndex]];
     const auto& entry = storeEntry.entry;
-    if (!storeEntry.listed || !entry.compatible || (m_callbacks.isInstalled && m_callbacks.isInstalled(entry.id))) {
+    if (!storeEntry.listed
+        || !entry.compatible
+        || (m_callbacks.isInstalled && m_callbacks.isInstalled(entry.id))) {
       return false;
     }
     if (m_callbacks.isEnabling && m_callbacks.isEnabling(entry.id)) {
@@ -1339,7 +1464,11 @@ namespace settings {
   }
 
   bool PluginStoreContent::handleKeyEvent(
-      std::uint32_t sym, std::uint32_t modifiers, bool pressed, bool preedit, InputArea* focused
+      std::uint32_t sym,
+      std::uint32_t modifiers,
+      bool pressed,
+      bool preedit,
+      InputArea* focused
   ) {
     if (!pressed || preedit) {
       return false;
@@ -1362,7 +1491,9 @@ namespace settings {
       return false;
     }
 
-    const int columns = m_grid != nullptr ? static_cast<int>(std::max<std::size_t>(1, m_grid->layoutColumnCount())) : 1;
+    const int columns = m_grid != nullptr
+        ? static_cast<int>(std::max<std::size_t>(1, m_grid->layoutColumnCount()))
+        : 1;
 
     if (KeySymbol::isPageUp(sym)) {
       const int stride = m_grid != nullptr ? static_cast<int>(m_grid->pageItemStride()) : columns;
@@ -1396,8 +1527,11 @@ namespace settings {
     return false;
   }
 
-  void
-  PluginStoreContent::onFileReady(const std::string& pluginId, const std::string& filename, const std::string& path) {
+  void PluginStoreContent::onFileReady(
+      const std::string& pluginId,
+      const std::string& filename,
+      const std::string& path
+  ) {
     if (filename == "thumbnail.webp") {
       m_thumbnailPaths[pluginId] = path;
       if (m_grid != nullptr && !isDetailView()) {

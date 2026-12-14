@@ -22,7 +22,8 @@
 
 namespace {
 
-  std::optional<std::unordered_map<std::string, std::string>> parseOsRelease(const std::filesystem::path& path) {
+  std::optional<std::unordered_map<std::string, std::string>>
+  parseOsRelease(const std::filesystem::path& path) {
     std::ifstream file(path);
     if (!file.is_open()) {
       return std::nullopt;
@@ -42,7 +43,8 @@ namespace {
       }
 
       auto key = std::string(trimmed.substr(0, eq));
-      auto value = StringUtils::unquote(StringUtils::trim(std::string_view(trimmed).substr(eq + 1)));
+      auto value =
+          StringUtils::unquote(StringUtils::trim(std::string_view(trimmed).substr(eq + 1)));
       values[std::move(key)] = std::move(value);
     }
 

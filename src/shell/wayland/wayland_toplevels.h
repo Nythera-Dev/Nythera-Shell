@@ -73,11 +73,17 @@ public:
   std::optional<ActiveToplevel> current() const;
   wl_output* currentOutput() const;
   bool anyFullscreen() const;
-  std::optional<ActiveToplevel>
-  matchByTitleAndAppId(std::string_view title, std::string_view appId, wl_output* preferredOutput) const;
+  std::optional<ActiveToplevel> matchByTitleAndAppId(
+      std::string_view title,
+      std::string_view appId,
+      wl_output* preferredOutput
+  ) const;
   std::vector<std::string> allAppIds(wl_output* outputFilter = nullptr) const;
-  std::vector<ToplevelInfo>
-  windowsForApp(const std::string& idLower, const std::string& wmClassLower, wl_output* outputFilter = nullptr) const;
+  std::vector<ToplevelInfo> windowsForApp(
+      const std::string& idLower,
+      const std::string& wmClassLower,
+      wl_output* outputFilter = nullptr
+  ) const;
   // Toplevels with no app id / class — still focusable via handle.
   std::vector<ToplevelInfo> windowsWithoutAppId(wl_output* outputFilter = nullptr) const;
   bool containsWlrHandle(zwlr_foreign_toplevel_handle_v1* handle) const;

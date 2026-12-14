@@ -47,7 +47,9 @@ namespace settings {
         return nullptr;
       }
       return ui::row(
-          {.align = FlexAlign::Center, .justify = FlexJustify::Start, .width = kSuffixSlotWidth * scale},
+          {.align = FlexAlign::Center,
+           .justify = FlexJustify::Start,
+           .width = kSuffixSlotWidth * scale},
           ui::label({
               .text = std::move(suffix),
               .fontSize = Style::fontSizeCaption * scale,
@@ -57,8 +59,8 @@ namespace settings {
     }
 
     // Horizontal space the leading invert slot occupies: corner glyph + gap + a Small toggle.
-    // Invertible sliders give this much (plus the row gap) back from their track so the toggle tucks
-    // in on the left without widening the control cluster.
+    // Invertible sliders give this much (plus the row gap) back from their track so the toggle
+    // tucks in on the left without widening the control cluster.
     constexpr float kInvertSlotContentWidth = Style::fontSizeBody
         + Style::spaceXs
         + Style::toggleThumbSizeSm
@@ -70,8 +72,12 @@ namespace settings {
     // the same glyph+toggle but invisible, so a slider without a toggle keeps its slider and value
     // box column-aligned with sibling sliders while showing no controls.
     std::unique_ptr<Node> makeInvertSlot(
-        SliderSetting::InvertSlot slot, bool enabled, const std::shared_ptr<bool>& inverted,
-        std::function<void(double)> commitValue, Slider* sliderPtr, float scale
+        SliderSetting::InvertSlot slot,
+        bool enabled,
+        const std::shared_ptr<bool>& inverted,
+        std::function<void(double)> commitValue,
+        Slider* sliderPtr,
+        float scale
     ) {
       if (slot == SliderSetting::InvertSlot::None) {
         return nullptr;
@@ -84,7 +90,9 @@ namespace settings {
           ui::glyph({
               .glyph = "border-corner-pill",
               .glyphSize = Style::fontSizeBody * scale,
-              .color = colorSpecFromRole(enabled ? ColorRole::OnSurfaceVariant : ColorRole::OutlineVariant),
+              .color = colorSpecFromRole(
+                  enabled ? ColorRole::OnSurfaceVariant : ColorRole::OutlineVariant
+              ),
               .visible = hidden,
           })
       );
@@ -96,10 +104,11 @@ namespace settings {
           .visible = hidden,
       };
       if (!placeholder && enabled) {
-        toggleProps.onChange = [inverted, commitValue = std::move(commitValue), sliderPtr](bool on) {
-          *inverted = on;
-          commitValue(sliderPtr->value());
-        };
+        toggleProps.onChange =
+            [inverted, commitValue = std::move(commitValue), sliderPtr](bool on) {
+              *inverted = on;
+              commitValue(sliderPtr->value());
+            };
       }
       row->addChild(ui::toggle(std::move(toggleProps)));
       return row;
@@ -124,7 +133,8 @@ namespace settings {
           return true;
         }
       }
-      if (auto* area = dynamic_cast<InputArea*>(&root); area && area->focusable() && area->tabStop()) {
+      if (auto* area = dynamic_cast<InputArea*>(&root);
+          area && area->focusable() && area->tabStop()) {
         area->setTabFocusKey(key);
         return true;
       }
@@ -169,23 +179,33 @@ namespace settings {
     || path == std::vector<std::string>{"theme", "templates", "enable_community_templates"};
   }
 
-  std::unique_ptr<Button> SettingsControlFactory::makeResetButton(const std::vector<std::string>& path) {
+  std::unique_ptr<Button>
+  SettingsControlFactory::makeResetButton(const std::vector<std::string>& path) {
     return makeGroupedResetButton(std::vector<std::vector<std::string>>{path});
   }
 
-  std::unique_ptr<Button>
-  SettingsControlFactory::makeResetButton(const std::vector<std::string>& path, std::function<void()> onConfirmed) {
-    return makeGroupedResetButton(std::vector<std::vector<std::string>>{path}, std::move(onConfirmed));
+  std::unique_ptr<Button> SettingsControlFactory::makeResetButton(
+      const std::vector<std::string>& path,
+      std::function<void()> onConfirmed
+  ) {
+    return makeGroupedResetButton(
+        std::vector<std::vector<std::string>>{path},
+        std::move(onConfirmed)
+    );
   }
 
   std::unique_ptr<Button> SettingsControlFactory::makeGroupedResetButton(
-      std::vector<std::vector<std::string>> paths, std::function<void()> onConfirmed
+      std::vector<std::vector<std::string>> paths,
+      std::function<void()> onConfirmed
   ) {
     auto& ctx = m_ctx;
     const float scale = m_scale;
-    const bool pendingConfirmation = ctx.isResetConfirmationPending && ctx.isResetConfirmationPending(paths);
+    const bool pendingConfirmation =
+        ctx.isResetConfirmationPending && ctx.isResetConfirmationPending(paths);
     return ui::button({
-        .text = i18n::tr(pendingConfirmation ? "settings.actions.confirm-reset" : "settings.actions.reset"),
+        .text = i18n::tr(
+            pendingConfirmation ? "settings.actions.confirm-reset" : "settings.actions.reset"
+        ),
         .fontSize = Style::fontSizeCaption * scale,
         .variant = pendingConfirmation ? ButtonVariant::Destructive : ButtonVariant::Ghost,
         .minHeight = Style::controlHeightSm * scale,
@@ -193,8 +213,11 @@ namespace settings {
         .paddingH = Style::spaceSm * scale,
         .styleRadius = Style::radiusMd,
         .styleRadiusScale = scale,
-        .onClick = [clearOverrides = ctx.clearOverrides, requestConfirmation = ctx.requestResetConfirmation,
-                    requestRebuild = ctx.requestRebuild, paths = std::move(paths), onConfirmed = std::move(onConfirmed),
+        .onClick = [clearOverrides = ctx.clearOverrides,
+                    requestConfirmation = ctx.requestResetConfirmation,
+                    requestRebuild = ctx.requestRebuild,
+                    paths = std::move(paths),
+                    onConfirmed = std::move(onConfirmed),
                     pendingConfirmation] mutable {
           if (!pendingConfirmation) {
             requestConfirmation(paths);
@@ -211,7 +234,10 @@ namespace settings {
   }
 
   std::unique_ptr<Flex> SettingsControlFactory::makeStatusBadge(
-      std::string_view label, const ColorSpec& fill, const ColorSpec& color, bool matchResetHeight
+      std::string_view label,
+      const ColorSpec& fill,
+      const ColorSpec& color,
+      bool matchResetHeight
   ) {
     const float scale = m_scale;
     return ui::row(
@@ -221,44 +247,59 @@ namespace settings {
          .fill = fill,
          .styleRadius = Style::radiusSm,
          .styleRadiusScale = scale,
-         .minHeight = matchResetHeight ? std::optional<float>{Style::controlHeightSm * scale} : std::nullopt},
+         .minHeight = matchResetHeight ? std::optional<float>{Style::controlHeightSm * scale}
+                                       : std::nullopt},
         makeLabel(label, Style::fontSizeCaption * scale, color, FontWeight::Bold)
     );
   }
 
   std::unique_ptr<Flex> SettingsControlFactory::makeOverrideBadge() {
     return makeStatusBadge(
-        i18n::tr("settings.badges.override"), colorSpecFromRole(ColorRole::PrimaryContainer),
-        colorSpecFromRole(ColorRole::OnPrimaryContainer), false
+        i18n::tr("settings.badges.override"),
+        colorSpecFromRole(ColorRole::PrimaryContainer),
+        colorSpecFromRole(ColorRole::OnPrimaryContainer),
+        false
     );
   }
 
   std::unique_ptr<Flex> SettingsControlFactory::makeAdvancedBadge() {
     return makeStatusBadge(
-        i18n::tr("settings.badges.advanced"), colorSpecFromRole(ColorRole::SurfaceContainer),
-        colorSpecFromRole(ColorRole::OnSurfaceVariant), false
+        i18n::tr("settings.badges.advanced"),
+        colorSpecFromRole(ColorRole::SurfaceContainer),
+        colorSpecFromRole(ColorRole::OnSurfaceVariant),
+        false
     );
   }
 
-  std::unique_ptr<Flex> SettingsControlFactory::makeOverrideResetActions(const std::vector<std::string>& path) {
+  std::unique_ptr<Flex>
+  SettingsControlFactory::makeOverrideResetActions(const std::vector<std::string>& path) {
     const float scale = m_scale;
     return ui::row(
-        {.align = FlexAlign::Center, .gap = Style::spaceSm * scale}, makeOverrideBadge(), makeResetButton(path)
+        {.align = FlexAlign::Center, .gap = Style::spaceSm * scale},
+        makeOverrideBadge(),
+        makeResetButton(path)
     );
   }
 
-  void SettingsControlFactory::makeRow(Flex& section, const SettingEntry& entry, std::unique_ptr<Node> control) {
+  void SettingsControlFactory::makeRow(
+      Flex& section,
+      const SettingEntry& entry,
+      std::unique_ptr<Node> control
+  ) {
     auto& ctx = m_ctx;
     const float scale = m_scale;
     const Config& cfg = m_ctx.config;
-    // Range sliders own a second config path (high/critical); both reset and report "override" together.
+    // Range sliders own a second config path (high/critical); both reset and report "override"
+    // together.
     const auto* rangeSlider = std::get_if<RangeSliderSetting>(&entry.control);
     const auto* selectSetting = std::get_if<SelectSetting>(&entry.control);
-    const bool overridden = ctx.configService != nullptr && settingEntryHasEffectiveOverride(entry, *ctx.configService);
+    const bool overridden =
+        ctx.configService != nullptr && settingEntryHasEffectiveOverride(entry, *ctx.configService);
     const bool redundantGuiOverride =
         ctx.configService != nullptr && ctx.configService->hasOverride(entry.path) && !overridden;
     const bool monitorSetting = isMonitorOverrideSettingPath(entry.path);
-    const bool monitorExplicit = monitorOverrideHasExplicitValue(cfg, entry.path) && !redundantGuiOverride;
+    const bool monitorExplicit =
+        monitorOverrideHasExplicitValue(cfg, entry.path) && !redundantGuiOverride;
     const bool monitorInherited = monitorSetting && !monitorExplicit;
 
     auto titleRow = ui::row({
@@ -266,21 +307,28 @@ namespace settings {
         .gap = Style::spaceSm * scale,
         .fillWidth = true,
     });
-    titleRow->addChild(
-        makeLabel(entry.title, Style::fontSizeBody * scale, colorSpecFromRole(ColorRole::OnSurface), FontWeight::Bold)
-    );
+    titleRow->addChild(makeLabel(
+        entry.title,
+        Style::fontSizeBody * scale,
+        colorSpecFromRole(ColorRole::OnSurface),
+        FontWeight::Bold
+    ));
     if (entry.advanced) {
       titleRow->addChild(makeAdvancedBadge());
     }
     if (monitorExplicit) {
       titleRow->addChild(makeStatusBadge(
-          i18n::tr("settings.badges.monitor"), colorSpecFromRole(ColorRole::SecondaryContainer),
-          colorSpecFromRole(ColorRole::OnSecondaryContainer), false
+          i18n::tr("settings.badges.monitor"),
+          colorSpecFromRole(ColorRole::SecondaryContainer),
+          colorSpecFromRole(ColorRole::OnSecondaryContainer),
+          false
       ));
     } else if (monitorInherited) {
       titleRow->addChild(makeStatusBadge(
-          i18n::tr("settings.badges.inherited"), colorSpecFromRole(ColorRole::SurfaceContainer),
-          colorSpecFromRole(ColorRole::OnSurfaceVariant), false
+          i18n::tr("settings.badges.inherited"),
+          colorSpecFromRole(ColorRole::SurfaceContainer),
+          colorSpecFromRole(ColorRole::OnSurfaceVariant),
+          false
       ));
     }
     titleRow->addChild(ui::spacer());
@@ -300,13 +348,13 @@ namespace settings {
     if (overridden) {
       actions->addChild(makeOverrideBadge());
       if (rangeSlider != nullptr) {
-        actions->addChild(
-            makeGroupedResetButton(std::vector<std::vector<std::string>>{entry.path, rangeSlider->highPath})
-        );
+        actions->addChild(makeGroupedResetButton(
+            std::vector<std::vector<std::string>>{entry.path, rangeSlider->highPath}
+        ));
       } else if (selectSetting != nullptr && !selectSetting->linkedPath.empty()) {
-        actions->addChild(
-            makeGroupedResetButton(std::vector<std::vector<std::string>>{entry.path, selectSetting->linkedPath})
-        );
+        actions->addChild(makeGroupedResetButton(
+            std::vector<std::vector<std::string>>{entry.path, selectSetting->linkedPath}
+        ));
       } else {
         actions->addChild(makeResetButton(entry.path));
       }
@@ -321,14 +369,18 @@ namespace settings {
          .paddingV = 2.0F * scale,
          .paddingH = 0.0F,
          .minHeight = Style::controlHeight * scale},
-        std::move(copy), std::move(actions)
+        std::move(copy),
+        std::move(actions)
     );
 
     section.addChild(std::move(row));
   }
 
   std::unique_ptr<Toggle> SettingsControlFactory::makeToggle(
-      bool checked, bool enabled, const std::vector<std::string>& path, std::optional<bool> clearWhenValue
+      bool checked,
+      bool enabled,
+      const std::vector<std::string>& path,
+      std::optional<bool> clearWhenValue
   ) {
     auto& ctx = m_ctx;
     const float scale = m_scale;
@@ -337,8 +389,11 @@ namespace settings {
           .checked = checked,
           .enabled = enabled,
           .scale = scale,
-          .onChange = [configService = ctx.configService, setOverride = ctx.setOverride,
-                       clearOverride = ctx.clearOverride, requestRebuild = ctx.requestRebuild, path,
+          .onChange = [configService = ctx.configService,
+                       setOverride = ctx.setOverride,
+                       clearOverride = ctx.clearOverride,
+                       requestRebuild = ctx.requestRebuild,
+                       path,
                        clearWhenValue](bool value) {
             if (clearWhenValue.has_value()
                 && value == *clearWhenValue
@@ -361,8 +416,10 @@ namespace settings {
     });
   }
 
-  std::unique_ptr<Node>
-  SettingsControlFactory::makeSelect(const SelectSetting& setting, const std::vector<std::string>& path) {
+  std::unique_ptr<Node> SettingsControlFactory::makeSelect(
+      const SelectSetting& setting,
+      const std::vector<std::string>& path
+  ) {
     auto& ctx = m_ctx;
     const float scale = m_scale;
     if (setting.segmented) {
@@ -378,8 +435,13 @@ namespace settings {
           .options = std::move(segmentedOptions),
           .selectedIndex = optionIndex(setting.options, setting.selectedValue),
           .scale = scale,
-          .onChange = [setOverride = ctx.setOverride, setOverrides = ctx.setOverrides,
-                       clearOverride = ctx.clearOverride, requestRebuild = ctx.requestRebuild, path, options, valueType,
+          .onChange = [setOverride = ctx.setOverride,
+                       setOverrides = ctx.setOverrides,
+                       clearOverride = ctx.clearOverride,
+                       requestRebuild = ctx.requestRebuild,
+                       path,
+                       options,
+                       valueType,
                        groupedCommit](std::size_t index) {
             if (index < options.size()) {
               if (groupedCommit) {
@@ -415,7 +477,9 @@ namespace settings {
         .selectedIndex = selectedIndex,
         .clearSelection = clearSelection,
         .placeholder = unknownValue ? std::optional<std::string>{i18n::tr(
-                                          "settings.controls.select.unknown-value", "value", setting.selectedValue
+                                          "settings.controls.select.unknown-value",
+                                          "value",
+                                          setting.selectedValue
                                       )}
                                     : std::nullopt,
         .fontSize = Style::fontSizeBody * scale,
@@ -424,15 +488,21 @@ namespace settings {
         .colorSwatchPreviews = optionSwatchPreviews(setting.options),
         .width = selectWidth * scale,
         .height = Style::controlHeight * scale,
-        .onSelectionChanged = [clearOverride = ctx.clearOverride, setOverride = ctx.setOverride,
-                               setOverrides = ctx.setOverrides, path, options, clearOnEmpty, valueType,
+        .onSelectionChanged = [clearOverride = ctx.clearOverride,
+                               setOverride = ctx.setOverride,
+                               setOverrides = ctx.setOverrides,
+                               path,
+                               options,
+                               clearOnEmpty,
+                               valueType,
                                groupedCommit](std::size_t index, std::string_view /*label*/) {
           if (index < options.size()) {
             if (groupedCommit) {
               setOverrides(groupedCommit(options[index].value, path));
               return;
             }
-            if (options[index].value.empty() && (clearOnEmpty || valueType == SelectValueType::Integer)) {
+            if (options[index].value.empty()
+                && (clearOnEmpty || valueType == SelectValueType::Integer)) {
               clearOverride(path);
               return;
             }
@@ -449,7 +519,9 @@ namespace settings {
   }
 
   std::unique_ptr<Node> SettingsControlFactory::makeSearchPicker(
-      const SearchPickerSetting& setting, std::string title, std::vector<std::string> path
+      const SearchPickerSetting& setting,
+      std::string title,
+      std::vector<std::string> path
   ) {
     auto& ctx = m_ctx;
     const float scale = m_scale;
@@ -464,9 +536,14 @@ namespace settings {
         .paddingH = Style::spaceMd * scale,
         .styleRadius = Style::radiusMd,
         .styleRadiusScale = scale,
-        .onClick = [openPopup = ctx.openSearchPickerPopup, title = std::move(title), options = setting.options,
-                    selectedValue = setting.selectedValue, placeholder = setting.placeholder,
-                    emptyText = setting.emptyText, path = std::move(path), onSelect = setting.onSelect,
+        .onClick = [openPopup = ctx.openSearchPickerPopup,
+                    title = std::move(title),
+                    options = setting.options,
+                    selectedValue = setting.selectedValue,
+                    placeholder = setting.placeholder,
+                    emptyText = setting.emptyText,
+                    path = std::move(path),
+                    onSelect = setting.onSelect,
                     keepOpenOnSelect = setting.keepOpenOnSelect] {
           if (openPopup) {
             openPopup(
@@ -487,10 +564,18 @@ namespace settings {
   }
 
   std::unique_ptr<Flex> SettingsControlFactory::makeSlider(
-      double value, double minValue, double maxValue, double step, const std::vector<std::string>& path,
+      double value,
+      double minValue,
+      double maxValue,
+      double step,
+      const std::vector<std::string>& path,
       bool integerValue,
-      const std::function<std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>(double)>& linkedCommit,
-      std::string valueSuffix, SliderSetting::InvertSlot invertSlot, bool invertEnabled,
+      const std::function<
+          std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>(double)>&
+          linkedCommit,
+      std::string valueSuffix,
+      SliderSetting::InvertSlot invertSlot,
+      bool invertEnabled,
       const std::function<void(double)>& preview
   ) {
     auto& ctx = m_ctx;
@@ -504,9 +589,10 @@ namespace settings {
     const double sliderValue = invertible ? magnitude : value;
 
     // Narrow the track by the leading slot so the cluster keeps its normal total width.
-    const float sliderWidth = (invertSlot == SliderSetting::InvertSlot::None
-                                   ? Style::sliderDefaultWidth
-                                   : Style::sliderDefaultWidth - kInvertSlotContentWidth - Style::spaceSm)
+    const float sliderWidth =
+        (invertSlot == SliderSetting::InvertSlot::None
+             ? Style::sliderDefaultWidth
+             : Style::sliderDefaultWidth - kInvertSlotContentWidth - Style::spaceSm)
         * scale;
 
     Input* valueInputPtr = nullptr;
@@ -532,22 +618,27 @@ namespace settings {
         .controlHeight = Style::controlHeight * scale,
         .width = sliderWidth,
         .height = Style::controlHeight * scale,
-        .onValueChanged = [valueInputPtr, integerValue, preview, invertible, inverted](double next) {
-          valueInputPtr->setInvalid(false);
-          valueInputPtr->setValue(formatSliderValue(next, integerValue));
-          if (preview) {
-            preview(invertible && *inverted ? -next : next);
-          }
-        },
+        .onValueChanged =
+            [valueInputPtr, integerValue, preview, invertible, inverted](double next) {
+              valueInputPtr->setInvalid(false);
+              valueInputPtr->setValue(formatSliderValue(next, integerValue));
+              if (preview) {
+                preview(invertible && *inverted ? -next : next);
+              }
+            },
     });
     valueInputPtr->setValue(formatSliderValue(sliderPtr->value(), integerValue));
 
     // Helper: commit either via single setOverride or as an atomic batch when linkedCommit
     // returns extra overrides (cross-field constraints).
-    const auto commit = [setOverride = ctx.setOverride, setOverrides = ctx.setOverrides, path, integerValue,
+    const auto commit = [setOverride = ctx.setOverride,
+                         setOverrides = ctx.setOverrides,
+                         path,
+                         integerValue,
                          linkedCommit](double v) {
-      ConfigOverrideValue primary =
-          integerValue ? ConfigOverrideValue{static_cast<std::int64_t>(std::lround(v))} : ConfigOverrideValue{v};
+      ConfigOverrideValue primary = integerValue
+          ? ConfigOverrideValue{static_cast<std::int64_t>(std::lround(v))}
+          : ConfigOverrideValue{v};
       if (linkedCommit) {
         auto extras = linkedCommit(v);
         if (!extras.empty()) {
@@ -567,34 +658,45 @@ namespace settings {
     // For invertible sliders the slider value is the magnitude; fold in the sign the toggle holds.
     std::function<void(double)> commitValue = commit;
     if (invertible) {
-      commitValue = [commit, inverted](double magValue) { commit(*inverted ? -magValue : magValue); };
+      commitValue = [commit, inverted](double magValue) {
+        commit(*inverted ? -magValue : magValue);
+      };
     }
 
     slider->setOnDragEnd([commitValue, sliderPtr] { commitValue(sliderPtr->value()); });
 
-    const auto commitInputText = [commitValue, sliderPtr, valueInputPtr, minValue, maxValue,
-                                  integerValue](const std::string& text) {
-      const auto parsed = parseDoubleInput(text);
-      if (!parsed.has_value() || *parsed < minValue || *parsed > maxValue) {
-        valueInputPtr->setInvalid(true);
-        return false;
-      }
-      const double v = *parsed;
+    const auto commitInputText =
+        [commitValue, sliderPtr, valueInputPtr, minValue, maxValue, integerValue](
+            const std::string& text
+        ) {
+          const auto parsed = parseDoubleInput(text);
+          if (!parsed.has_value() || *parsed < minValue || *parsed > maxValue) {
+            valueInputPtr->setInvalid(true);
+            return false;
+          }
+          const double v = *parsed;
+          valueInputPtr->setInvalid(false);
+          sliderPtr->setValue(v);
+          const double snapped = sliderPtr->value();
+          valueInputPtr->setValue(formatSliderValue(snapped, integerValue));
+          commitValue(snapped);
+          return true;
+        };
+
+    valueInput->setOnChange([valueInputPtr](const std::string& /*text*/) {
       valueInputPtr->setInvalid(false);
-      sliderPtr->setValue(v);
-      const double snapped = sliderPtr->value();
-      valueInputPtr->setValue(formatSliderValue(snapped, integerValue));
-      commitValue(snapped);
-      return true;
-    };
+    });
+    valueInput->setOnSubmit([commitInputText](const std::string& text) {
+      (void)commitInputText(text);
+    });
+    valueInput->setOnFocusLoss([commitInputText, valueInputPtr] {
+      (void)commitInputText(valueInputPtr->value());
+    });
 
-    valueInput->setOnChange([valueInputPtr](const std::string& /*text*/) { valueInputPtr->setInvalid(false); });
-    valueInput->setOnSubmit([commitInputText](const std::string& text) { (void)commitInputText(text); });
-    valueInput->setOnFocusLoss([commitInputText, valueInputPtr] { (void)commitInputText(valueInputPtr->value()); });
-
-    // Invert toggle leads, then slider, then the numeric value field on the right (reset from makeRow
-    // stays left of this cluster).
-    if (auto invert = makeInvertSlot(invertSlot, invertEnabled, inverted, commitValue, sliderPtr, scale)) {
+    // Invert toggle leads, then slider, then the numeric value field on the right (reset from
+    // makeRow stays left of this cluster).
+    if (auto invert =
+            makeInvertSlot(invertSlot, invertEnabled, inverted, commitValue, sliderPtr, scale)) {
       wrap->addChild(std::move(invert));
     }
     wrap->addChild(std::move(slider));
@@ -605,8 +707,10 @@ namespace settings {
     return wrap;
   }
 
-  std::unique_ptr<Flex>
-  SettingsControlFactory::makeRangeSlider(const RangeSliderSetting& setting, const std::vector<std::string>& lowPath) {
+  std::unique_ptr<Flex> SettingsControlFactory::makeRangeSlider(
+      const RangeSliderSetting& setting,
+      const std::vector<std::string>& lowPath
+  ) {
     auto& ctx = m_ctx;
     const float scale = m_scale;
     const bool integerValue = setting.integerValue;
@@ -659,8 +763,9 @@ namespace settings {
 
     const auto commitTo = [setOverride = ctx.setOverride,
                            integerValue](const std::vector<std::string>& path, double v) {
-      ConfigOverrideValue value =
-          integerValue ? ConfigOverrideValue{static_cast<std::int64_t>(std::lround(v))} : ConfigOverrideValue{v};
+      ConfigOverrideValue value = integerValue
+          ? ConfigOverrideValue{static_cast<std::int64_t>(std::lround(v))}
+          : ConfigOverrideValue{v};
       setOverride(path, std::move(value));
     };
 
@@ -671,7 +776,10 @@ namespace settings {
     });
 
     const auto commitInput = [commitTo, sliderPtr, integerValue](
-                                 Input* input, const std::vector<std::string>& path, double minValue, double maxValue,
+                                 Input* input,
+                                 const std::vector<std::string>& path,
+                                 double minValue,
+                                 double maxValue,
                                  bool isLow
                              ) {
       const auto parsed = parseDoubleInput(input->value());
@@ -694,24 +802,36 @@ namespace settings {
 
     const double minValue = setting.minValue;
     const double maxValue = setting.maxValue;
-    lowInput->setOnChange([lowInputPtr](const std::string& /*text*/) { lowInputPtr->setInvalid(false); });
-    lowInput->setOnSubmit([commitInput, lowInputPtr, lowPath, minValue, maxValue](const std::string& /*text*/) {
-      commitInput(lowInputPtr, lowPath, minValue, maxValue, true);
+    lowInput->setOnChange([lowInputPtr](const std::string& /*text*/) {
+      lowInputPtr->setInvalid(false);
     });
+    lowInput->setOnSubmit(
+        [commitInput, lowInputPtr, lowPath, minValue, maxValue](const std::string& /*text*/) {
+          commitInput(lowInputPtr, lowPath, minValue, maxValue, true);
+        }
+    );
     lowInput->setOnFocusLoss([commitInput, lowInputPtr, lowPath, minValue, maxValue] {
       commitInput(lowInputPtr, lowPath, minValue, maxValue, true);
     });
-    highInput->setOnChange([highInputPtr](const std::string& /*text*/) { highInputPtr->setInvalid(false); });
-    highInput->setOnSubmit([commitInput, highInputPtr, highPath, minValue, maxValue](const std::string& /*text*/) {
-      commitInput(highInputPtr, highPath, minValue, maxValue, false);
+    highInput->setOnChange([highInputPtr](const std::string& /*text*/) {
+      highInputPtr->setInvalid(false);
     });
+    highInput->setOnSubmit(
+        [commitInput, highInputPtr, highPath, minValue, maxValue](const std::string& /*text*/) {
+          commitInput(highInputPtr, highPath, minValue, maxValue, false);
+        }
+    );
     highInput->setOnFocusLoss([commitInput, highInputPtr, highPath, minValue, maxValue] {
       commitInput(highInputPtr, highPath, minValue, maxValue, false);
     });
 
     wrap->addChild(std::move(slider));
     wrap->addChild(std::move(lowInput));
-    wrap->addChild(makeLabel("–", Style::fontSizeCaption * scale, colorSpecFromRole(ColorRole::OnSurfaceVariant)));
+    wrap->addChild(makeLabel(
+        "–",
+        Style::fontSizeCaption * scale,
+        colorSpecFromRole(ColorRole::OnSurfaceVariant)
+    ));
     wrap->addChild(std::move(highInput));
     if (auto suffix = makeSuffixSlot(setting.valueSuffix, scale)) {
       wrap->addChild(std::move(suffix));
@@ -720,14 +840,17 @@ namespace settings {
   }
 
   std::unique_ptr<Node> SettingsControlFactory::makeGestureActionRow(
-      const GestureActionSetting& setting, const std::string& title, const std::vector<std::string>& path
+      const GestureActionSetting& setting,
+      const std::string& title,
+      const std::vector<std::string>& path
   ) {
     auto& ctx = m_ctx;
     const float scale = m_scale;
 
     // Shared by value: the context is a build-pass local, but these callbacks are stored in the
     // scene and fire long after it is gone.
-    const auto catalog = std::make_shared<const std::vector<GestureActionOption>>(ctx.actionCatalog);
+    const auto catalog =
+        std::make_shared<const std::vector<GestureActionOption>>(ctx.actionCatalog);
     const auto specFor = [catalog](std::string_view verb) -> std::string {
       const auto it = std::ranges::find_if(*catalog, [verb](const GestureActionOption& action) {
         return action.option.value == verb;
@@ -775,7 +898,11 @@ namespace settings {
             .value = {},
             .label = setting.defaultAction.empty()
                 ? i18n::tr("settings.widgets.actions.unset")
-                : std::format("{} ({})", i18n::tr("settings.widgets.actions.default"), setting.defaultAction),
+                : std::format(
+                      "{} ({})",
+                      i18n::tr("settings.widgets.actions.default"),
+                      setting.defaultAction
+                  ),
         }
     );
     options.push_back(
@@ -798,13 +925,18 @@ namespace settings {
     picker.options = std::move(options);
     picker.selectedValue = selected;
     picker.emptyText = i18n::tr("ui.controls.search-picker.empty");
-    picker.onSelect = [setOverride = ctx.setOverride, clearOverride = ctx.clearOverride,
-                       requestRebuild = ctx.requestRebuild, pendingKey = &ctx.pendingGestureKey,
-                       pendingVerb = &ctx.pendingGestureVerb, specFor, path,
+    picker.onSelect = [setOverride = ctx.setOverride,
+                       clearOverride = ctx.clearOverride,
+                       requestRebuild = ctx.requestRebuild,
+                       pendingKey = &ctx.pendingGestureKey,
+                       pendingVerb = &ctx.pendingGestureVerb,
+                       specFor,
+                       path,
                        key = setting.gestureKey](const std::string& value) {
       pendingKey->clear();
       pendingVerb->clear();
-      const bool needsArgument = value == kActionExecOption || (!value.empty() && specRequiresArgument(specFor(value)));
+      const bool needsArgument =
+          value == kActionExecOption || (!value.empty() && specRequiresArgument(specFor(value)));
       if (needsArgument) {
         // Nothing to store yet: the value is completed by the argument field.
         *pendingKey = key;
@@ -829,17 +961,24 @@ namespace settings {
       control->addChild(
           ui::input({
               .value = argument,
-              .placeholder = execMode ? i18n::tr("settings.widgets.actions.command-placeholder") : argsSpec,
+              .placeholder =
+                  execMode ? i18n::tr("settings.widgets.actions.command-placeholder") : argsSpec,
               .fontSize = Style::fontSizeBody * scale,
               .controlHeight = Style::controlHeight * scale,
               .horizontalPadding = Style::spaceSm * scale,
               .width = 220.0F * scale,
               .height = Style::controlHeight * scale,
               .onSubmit =
-                  [setOverride = ctx.setOverride, clearOverride = ctx.clearOverride,
-                   requestRebuild = ctx.requestRebuild, pendingKey = &ctx.pendingGestureKey,
-                   pendingVerb = &ctx.pendingGestureVerb, specFor, path, verb = actionVerb,
-                   defaultAction = setting.defaultAction, effectiveAction = effective,
+                  [setOverride = ctx.setOverride,
+                   clearOverride = ctx.clearOverride,
+                   requestRebuild = ctx.requestRebuild,
+                   pendingKey = &ctx.pendingGestureKey,
+                   pendingVerb = &ctx.pendingGestureVerb,
+                   specFor,
+                   path,
+                   verb = actionVerb,
+                   defaultAction = setting.defaultAction,
+                   effectiveAction = effective,
                    execMode](const std::string& text) {
                     const std::string trimmed = StringUtils::trim(text);
                     std::string commandLine;
@@ -861,7 +1000,8 @@ namespace settings {
                     // setOverride/clearOverride each queue a DeferredCall. Skip them
                     // when the value hasn't changed so rapid focus switches between
                     // argument text fields don't pile up deferred callbacks.
-                    const bool changed = shouldClear ? !effectiveAction.empty() : commandLine != effectiveAction;
+                    const bool changed =
+                        shouldClear ? !effectiveAction.empty() : commandLine != effectiveAction;
                     if (changed) {
                       if (shouldClear) {
                         clearOverride(path);
@@ -883,7 +1023,10 @@ namespace settings {
   }
 
   std::unique_ptr<Input> SettingsControlFactory::makeText(
-      const std::string& value, const std::string& placeholder, const std::vector<std::string>& path, float width
+      const std::string& value,
+      const std::string& placeholder,
+      const std::vector<std::string>& path,
+      float width
   ) {
     auto& ctx = m_ctx;
     const float scale = m_scale;
@@ -901,9 +1044,13 @@ namespace settings {
         .submitOnFocusLoss = true,
     });
     input->setOnChange([inputPtr](const std::string& /*text*/) { inputPtr->setInvalid(false); });
-    input->setOnSubmit([configService = ctx.configService, setOverride = ctx.setOverride, path, effectiveValue = value,
+    input->setOnSubmit([configService = ctx.configService,
+                        setOverride = ctx.setOverride,
+                        path,
+                        effectiveValue = value,
                         inputPtr](const std::string& text) {
-      if (configService != nullptr && !configService->validateOverride(path, ConfigOverrideValue{text})) {
+      if (configService != nullptr
+          && !configService->validateOverride(path, ConfigOverrideValue{text})) {
         inputPtr->setInvalid(true);
         // Send the rejected mutation through the normal error-reporting path so the
         // editor sheet shows the shared schema diagnostic beside this control.
@@ -919,16 +1066,24 @@ namespace settings {
     return input;
   }
 
-  std::unique_ptr<Node>
-  SettingsControlFactory::makePathBrowse(const TextSetting& setting, std::vector<std::string> path) {
-    auto input = makeText(setting.value, setting.placeholder, path, setting.width > 0.0F ? setting.width : 280.0F);
+  std::unique_ptr<Node> SettingsControlFactory::makePathBrowse(
+      const TextSetting& setting,
+      std::vector<std::string> path
+  ) {
+    auto input = makeText(
+        setting.value,
+        setting.placeholder,
+        path,
+        setting.width > 0.0F ? setting.width : 280.0F
+    );
     Input* inputPtr = input.get();
     const bool selectFolder = setting.browseMode == TextSettingBrowseMode::SelectFolder;
     const float scale = m_scale;
     auto& ctx = m_ctx;
 
     return ui::row(
-        {.align = FlexAlign::Center, .gap = Style::spaceSm * scale}, std::move(input),
+        {.align = FlexAlign::Center, .gap = Style::spaceSm * scale},
+        std::move(input),
         ui::button({
             .glyph = selectFolder ? "folder" : "file-text",
             .glyphSize = Style::fontSizeBody * scale,
@@ -940,14 +1095,19 @@ namespace settings {
             .styleRadius = Style::radiusMd,
             .styleRadiusScale = scale,
             .onClick =
-                [setOverride = ctx.setOverride, requestRebuild = ctx.requestRebuild, path = std::move(path), inputPtr,
-                 selectFolder, extensions = setting.browseFileExtensions,
+                [setOverride = ctx.setOverride,
+                 requestRebuild = ctx.requestRebuild,
+                 path = std::move(path),
+                 inputPtr,
+                 selectFolder,
+                 extensions = setting.browseFileExtensions,
                  fallbackDirectory = setting.browseFallbackDirectory] {
                   FileDialogOptions options;
                   options.mode = selectFolder ? FileDialogMode::SelectFolder : FileDialogMode::Open;
                   options.defaultViewMode = FileDialogViewMode::List;
-                  options.title = selectFolder ? i18n::tr("settings.controls.path-browse.folder-title")
-                                               : i18n::tr("settings.controls.path-browse.file-title");
+                  options.title = selectFolder
+                      ? i18n::tr("settings.controls.path-browse.folder-title")
+                      : i18n::tr("settings.controls.path-browse.file-title");
                   if (!selectFolder) {
                     options.extensions = extensions;
                   }
@@ -955,7 +1115,9 @@ namespace settings {
                   const std::string currentValue = inputPtr->value();
                   if (!currentValue.empty()) {
                     applyPathDialogStartValue(
-                        options, currentValue, selectFolder ? PathBrowseKind::Folder : PathBrowseKind::File
+                        options,
+                        currentValue,
+                        selectFolder ? PathBrowseKind::Folder : PathBrowseKind::File
                     );
                   } else {
                     applyPathDialogStartValue(options, fallbackDirectory, PathBrowseKind::Folder);
@@ -963,7 +1125,9 @@ namespace settings {
 
                   (void)FileDialog::open(
                       std::move(options),
-                      [setOverride, requestRebuild, path](std::optional<std::filesystem::path> picked) {
+                      [setOverride,
+                       requestRebuild,
+                       path](std::optional<std::filesystem::path> picked) {
                         if (!picked.has_value()) {
                           return;
                         }
@@ -980,7 +1144,8 @@ namespace settings {
   }
 
   std::unique_ptr<Input> SettingsControlFactory::makeOptionalNumber(
-      const OptionalNumberSetting& setting, const std::vector<std::string>& path
+      const OptionalNumberSetting& setting,
+      const std::vector<std::string>& path
   ) {
     auto& ctx = m_ctx;
     const float scale = m_scale;
@@ -996,8 +1161,12 @@ namespace settings {
         .height = Style::controlHeight * scale,
     });
     input->setOnChange([inputPtr](const std::string& /*text*/) { inputPtr->setInvalid(false); });
-    input->setOnSubmit([configService = ctx.configService, clearOverride = ctx.clearOverride,
-                        setOverride = ctx.setOverride, path, inputPtr, minValue = setting.minValue,
+    input->setOnSubmit([configService = ctx.configService,
+                        clearOverride = ctx.clearOverride,
+                        setOverride = ctx.setOverride,
+                        path,
+                        inputPtr,
+                        minValue = setting.minValue,
                         maxValue = setting.maxValue](const std::string& text) {
       if (isBlankInput(text)) {
         inputPtr->setInvalid(false);
@@ -1019,8 +1188,10 @@ namespace settings {
     return input;
   }
 
-  std::unique_ptr<Stepper>
-  SettingsControlFactory::makeStepper(const StepperSetting& setting, const std::vector<std::string>& path) {
+  std::unique_ptr<Stepper> SettingsControlFactory::makeStepper(
+      const StepperSetting& setting,
+      const std::vector<std::string>& path
+  ) {
     auto& ctx = m_ctx;
     const float scale = m_scale;
     const int minValue = std::min(setting.minValue, setting.maxValue);
@@ -1033,7 +1204,9 @@ namespace settings {
         .step = setting.step,
         .value = currentValue,
         .scale = scale,
-        .valueSuffix = setting.valueSuffix.empty() ? std::nullopt : std::optional<std::string>{setting.valueSuffix},
+        .valueSuffix = setting.valueSuffix.empty()
+            ? std::nullopt
+            : std::optional<std::string>{setting.valueSuffix},
         .onValueCommitted = [setOverride = ctx.setOverride, path](int value) {
           setOverride(path, static_cast<std::int64_t>(value));
         },
@@ -1041,7 +1214,8 @@ namespace settings {
   }
 
   std::unique_ptr<Flex> SettingsControlFactory::makeOptionalStepper(
-      const OptionalStepperSetting& setting, const std::vector<std::string>& path
+      const OptionalStepperSetting& setting,
+      const std::vector<std::string>& path
   ) {
     auto& ctx = m_ctx;
     const float scale = m_scale;
@@ -1049,7 +1223,8 @@ namespace settings {
 
     const int minValue = std::min(setting.minValue, setting.maxValue);
     const int maxValue = std::max(setting.minValue, setting.maxValue);
-    const int currentValue = std::clamp(setting.value.value_or(setting.fallbackValue), minValue, maxValue);
+    const int currentValue =
+        std::clamp(setting.value.value_or(setting.fallbackValue), minValue, maxValue);
 
     auto segmented = ui::segmented({
         .options =
@@ -1085,8 +1260,10 @@ namespace settings {
     return wrap;
   }
 
-  std::unique_ptr<Flex>
-  SettingsControlFactory::makeLength(const LengthSetting& setting, const std::vector<std::string>& path) {
+  std::unique_ptr<Flex> SettingsControlFactory::makeLength(
+      const LengthSetting& setting,
+      const std::vector<std::string>& path
+  ) {
     auto& ctx = m_ctx;
     const float scale = m_scale;
     const bool percent = setting.value.unit == LengthSpec::Unit::Percent;
@@ -1111,7 +1288,9 @@ namespace settings {
             .value = currentValue,
             .scale = scale,
             .valueSuffix = std::string(percent ? "%" : "px"),
-            .onValueCommitted = [commit, unit = setting.value.unit](int value) { commit(LengthSpec{value, unit}); },
+            .onValueCommitted = [commit, unit = setting.value.unit](int value) {
+              commit(LengthSpec{value, unit});
+            },
         })
     );
     wrap->addChild(
@@ -1136,7 +1315,8 @@ namespace settings {
   }
 
   std::unique_ptr<Node> SettingsControlFactory::makeColorSpecPicker(
-      const ColorSpecPickerSetting& setting, const std::vector<std::string>& path
+      const ColorSpecPickerSetting& setting,
+      const std::vector<std::string>& path
   ) {
     auto& ctx = m_ctx;
     const float scale = m_scale;
@@ -1152,8 +1332,11 @@ namespace settings {
         .width = 190.0F * scale,
     };
     return makeColorSpecSelect(
-        std::move(options), [setOverride = ctx.setOverride, path](std::string value) { setOverride(path, value); },
-        [configService = ctx.configService, clearOverride = ctx.clearOverride, requestRebuild = ctx.requestRebuild,
+        std::move(options),
+        [setOverride = ctx.setOverride, path](std::string value) { setOverride(path, value); },
+        [configService = ctx.configService,
+         clearOverride = ctx.clearOverride,
+         requestRebuild = ctx.requestRebuild,
          path] {
           if (configService != nullptr && configService->hasOverride(path)) {
             clearOverride(path);
@@ -1165,8 +1348,13 @@ namespace settings {
   }
 
   std::unique_ptr<Flex> SettingsControlFactory::makeCollectionBlock(
-      const SettingEntry& entry, bool overridden, bool reserveTitleHeight, bool titleMaxTwoLines, bool fillWidth,
-      bool flexGrow, bool compactTitleDescription
+      const SettingEntry& entry,
+      bool overridden,
+      bool reserveTitleHeight,
+      bool titleMaxTwoLines,
+      bool fillWidth,
+      bool flexGrow,
+      bool compactTitleDescription
   ) {
     const float scale = m_scale;
     ui::FlexProps blockProps{
@@ -1184,7 +1372,8 @@ namespace settings {
     auto titleRow = ui::row({
         .align = FlexAlign::Center,
         .gap = Style::spaceSm * scale,
-        .minHeight = reserveTitleHeight ? std::optional<float>{Style::controlHeightSm * scale} : std::nullopt,
+        .minHeight = reserveTitleHeight ? std::optional<float>{Style::controlHeightSm * scale}
+                                        : std::nullopt,
         .fillWidth = compactTitleDescription ? std::optional<bool>{true} : std::nullopt,
     });
     titleRow->addChild(
@@ -1218,7 +1407,8 @@ namespace settings {
     }
 
     if (!compactTitleDescription && overrideActions != nullptr) {
-      auto header = ui::row({.align = FlexAlign::Start, .gap = Style::spaceSm * scale, .fillWidth = true});
+      auto header =
+          ui::row({.align = FlexAlign::Start, .gap = Style::spaceSm * scale, .fillWidth = true});
       header->addChild(std::move(copy));
       header->addChild(std::move(overrideActions));
       block->addChild(std::move(header));
@@ -1229,8 +1419,12 @@ namespace settings {
   }
 
   std::unique_ptr<ListEditor> SettingsControlFactory::makeListEditor(
-      std::vector<std::string> items, std::vector<SelectOption> suggestedOptions, std::size_t maxItems,
-      const ListChangedCallback& onChanged, const std::string& title, const std::vector<std::string>& path
+      std::vector<std::string> items,
+      std::vector<SelectOption> suggestedOptions,
+      std::size_t maxItems,
+      const ListChangedCallback& onChanged,
+      const std::string& title,
+      const std::vector<std::string>& path
   ) {
     auto listEditor = std::make_unique<ListEditor>();
     listEditor->setScale(m_scale);
@@ -1250,8 +1444,11 @@ namespace settings {
     const auto binding = wireListEditor(*listEditor, std::move(items), onChanged);
 
     if (hasSuggestedOptions) {
-      listEditor->setOnAddPickerRequested([openPopup = m_ctx.openSearchPickerPopup, list = binding.items,
-                                           add = binding.add, suggestedOptions = std::move(suggestedOptions), title,
+      listEditor->setOnAddPickerRequested([openPopup = m_ctx.openSearchPickerPopup,
+                                           list = binding.items,
+                                           add = binding.add,
+                                           suggestedOptions = std::move(suggestedOptions),
+                                           title,
                                            path] {
         if (openPopup == nullptr) {
           return;
@@ -1282,25 +1479,35 @@ namespace settings {
     return listEditor;
   }
 
-  void SettingsControlFactory::makeListBlock(Flex& section, const SettingEntry& entry, const ListSetting& list) {
-    const bool overridden = (m_ctx.configService != nullptr && m_ctx.configService->hasEffectiveOverride(entry.path));
+  void SettingsControlFactory::makeListBlock(
+      Flex& section,
+      const SettingEntry& entry,
+      const ListSetting& list
+  ) {
+    const bool overridden =
+        (m_ctx.configService != nullptr && m_ctx.configService->hasEffectiveOverride(entry.path));
 
     auto block = makeCollectionBlock(entry, overridden);
     block->addChild(makeListEditor(
-        list.items, list.suggestedOptions, 0,
-        [setOverride = m_ctx.setOverride, path = entry.path](const std::vector<std::string>& items) {
-          setOverride(path, items);
-        },
-        entry.title, entry.path
+        list.items,
+        list.suggestedOptions,
+        0,
+        [setOverride = m_ctx.setOverride,
+         path = entry.path](const std::vector<std::string>& items) { setOverride(path, items); },
+        entry.title,
+        entry.path
     ));
 
     section.addChild(std::move(block));
   }
 
   void SettingsControlFactory::makeShortcutListBlock(
-      Flex& section, const SettingEntry& entry, const ShortcutListSetting& shortcuts
+      Flex& section,
+      const SettingEntry& entry,
+      const ShortcutListSetting& shortcuts
   ) {
-    const bool overridden = (m_ctx.configService != nullptr && m_ctx.configService->hasEffectiveOverride(entry.path));
+    const bool overridden =
+        (m_ctx.configService != nullptr && m_ctx.configService->hasEffectiveOverride(entry.path));
 
     auto block = makeCollectionBlock(entry, overridden);
 
@@ -1311,8 +1518,11 @@ namespace settings {
     }
 
     block->addChild(makeListEditor(
-        std::move(itemTypes), shortcuts.suggestedOptions, shortcuts.maxItems,
-        [setOverride = m_ctx.setOverride, path = entry.path](const std::vector<std::string>& items) {
+        std::move(itemTypes),
+        shortcuts.suggestedOptions,
+        shortcuts.maxItems,
+        [setOverride = m_ctx.setOverride,
+         path = entry.path](const std::vector<std::string>& items) {
           std::vector<ShortcutConfig> configs;
           configs.reserve(items.size());
           for (const auto& value : items) {
@@ -1320,23 +1530,30 @@ namespace settings {
           }
           setOverride(path, configs);
         },
-        entry.title, entry.path
+        entry.title,
+        entry.path
     ));
 
     section.addChild(std::move(block));
   }
 
-  void
-  SettingsControlFactory::makeStringMapBlock(Flex& section, const SettingEntry& entry, const StringMapSetting& map) {
+  void SettingsControlFactory::makeStringMapBlock(
+      Flex& section,
+      const SettingEntry& entry,
+      const StringMapSetting& map
+  ) {
     auto& ctx = m_ctx;
     const float scale = m_scale;
-    const bool overridden = (ctx.configService != nullptr && ctx.configService->hasEffectiveOverride(entry.path));
+    const bool overridden =
+        (ctx.configService != nullptr && ctx.configService->hasEffectiveOverride(entry.path));
 
     auto block = makeCollectionBlock(entry, overridden);
 
-    const auto setAndCommit = [setOverride = ctx.setOverride, clearOverride = ctx.clearOverride,
+    const auto setAndCommit = [setOverride = ctx.setOverride,
+                               clearOverride = ctx.clearOverride,
                                requestRebuild = ctx.requestRebuild,
-                               path = entry.path](const std::string& key, const std::string& value) {
+                               path =
+                                   entry.path](const std::string& key, const std::string& value) {
       auto entryPath = path;
       entryPath.push_back(key);
       if (value.empty()) {
@@ -1349,7 +1566,8 @@ namespace settings {
       }
     };
 
-    const auto removeAndCommit = [clearOverride = ctx.clearOverride, requestRebuild = ctx.requestRebuild,
+    const auto removeAndCommit = [clearOverride = ctx.clearOverride,
+                                  requestRebuild = ctx.requestRebuild,
                                   path = entry.path](const std::string& key) {
       auto entryPath = path;
       entryPath.push_back(key);
@@ -1359,7 +1577,10 @@ namespace settings {
       }
     };
 
-    std::unordered_set<std::string> suggestedSet(map.suggestedKeys.begin(), map.suggestedKeys.end());
+    std::unordered_set<std::string> suggestedSet(
+        map.suggestedKeys.begin(),
+        map.suggestedKeys.end()
+    );
     std::vector<std::string> suggested = map.suggestedKeys;
     std::ranges::sort(suggested);
 
@@ -1375,7 +1596,8 @@ namespace settings {
     const auto addSuggestedRow = [&](const std::string& key) {
       const auto valueIt = map.entries.find(key);
       const std::string value = valueIt != map.entries.end() ? valueIt->second : std::string{};
-      auto row = ui::row({.align = FlexAlign::Center, .gap = Style::spaceSm * scale, .fillWidth = true});
+      auto row =
+          ui::row({.align = FlexAlign::Center, .gap = Style::spaceSm * scale, .fillWidth = true});
       row->addChild(
           ui::label({
               .text = key,
@@ -1400,7 +1622,8 @@ namespace settings {
               .horizontalPadding = Style::spaceSm * scale,
               .height = Style::controlHeight * scale,
               .flexGrow = 1.0F,
-              .onSubmit = [setAndCommit, key](const std::string& newValue) { setAndCommit(key, newValue); },
+              .onSubmit = [setAndCommit,
+                           key](const std::string& newValue) { setAndCommit(key, newValue); },
               .submitOnFocusLoss = true,
           })
       );
@@ -1427,7 +1650,8 @@ namespace settings {
 
     const auto addCustomRow = [&](const std::string& key) {
       const std::string value = map.entries.at(key);
-      auto row = ui::row({.align = FlexAlign::Center, .gap = Style::spaceSm * scale, .fillWidth = true});
+      auto row =
+          ui::row({.align = FlexAlign::Center, .gap = Style::spaceSm * scale, .fillWidth = true});
       row->addChild(
           ui::input({
               .value = key,
@@ -1464,7 +1688,8 @@ namespace settings {
               .horizontalPadding = Style::spaceSm * scale,
               .height = Style::controlHeight * scale,
               .flexGrow = 1.0F,
-              .onSubmit = [setAndCommit, key](const std::string& newValue) { setAndCommit(key, newValue); },
+              .onSubmit = [setAndCommit,
+                           key](const std::string& newValue) { setAndCommit(key, newValue); },
               .submitOnFocusLoss = true,
           })
       );
@@ -1490,7 +1715,8 @@ namespace settings {
       addCustomRow(key);
     }
 
-    auto addRow = ui::row({.align = FlexAlign::Center, .gap = Style::spaceSm * scale, .fillWidth = true});
+    auto addRow =
+        ui::row({.align = FlexAlign::Center, .gap = Style::spaceSm * scale, .fillWidth = true});
     Input* keyInput = nullptr;
     Input* valueInput = nullptr;
     addRow->addChild(

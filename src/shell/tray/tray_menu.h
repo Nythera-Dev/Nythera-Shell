@@ -30,7 +30,12 @@ class TrayMenu {
 public:
   TrayMenu() = default;
 
-  void initialize(WaylandConnection& wayland, ConfigService* config, TrayService* tray, RenderContext* renderContext);
+  void initialize(
+      WaylandConnection& wayland,
+      ConfigService* config,
+      TrayService* tray,
+      RenderContext* renderContext
+  );
   void onTrayChanged();
 
   void toggleForItem(const std::string& itemId);
@@ -75,8 +80,14 @@ private:
   void openSubmenuAtLevel(std::size_t levelIndex, std::int32_t parentEntryId, float rowCenterY);
   void closeSubmenu();
   void closeSubmenusFrom(std::size_t levelIndex);
-  void prepareSubmenuFrame(std::size_t levelIndex, MenuInstance& inst, bool needsUpdate, bool needsLayout);
-  void buildSubmenuScene(std::size_t levelIndex, MenuInstance& inst, uint32_t width, uint32_t height);
+  void prepareSubmenuFrame(
+      std::size_t levelIndex,
+      MenuInstance& inst,
+      bool needsUpdate,
+      bool needsLayout
+  );
+  void
+  buildSubmenuScene(std::size_t levelIndex, MenuInstance& inst, uint32_t width, uint32_t height);
   std::optional<TrayItemInfo> activeTrayItem() const;
   bool activeItemPinned() const;
   bool toggleActiveItemPinned();

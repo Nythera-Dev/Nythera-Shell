@@ -26,7 +26,8 @@
 namespace {
   constexpr Logger kLog("config");
 
-  void insertWidgetSetting(toml::table& table, const std::string& key, const WidgetSettingValue& value) {
+  void
+  insertWidgetSetting(toml::table& table, const std::string& key, const WidgetSettingValue& value) {
     std::visit(
         [&](const auto& concrete) {
           using T = std::decay_t<decltype(concrete)>;
@@ -87,7 +88,8 @@ namespace {
     return widgetTable;
   }
 
-  void insertOverrideValue(toml::table& table, std::string_view key, const ConfigOverrideValue& value) {
+  void
+  insertOverrideValue(toml::table& table, std::string_view key, const ConfigOverrideValue& value) {
     std::visit(
         [&](const auto& concrete) {
           using T = std::decay_t<decltype(concrete)>;
@@ -126,12 +128,18 @@ namespace {
               if (item.glyph.has_value() && !item.glyph->empty()) {
                 row.insert_or_assign("glyph", *item.glyph);
               }
-              row.insert_or_assign("variant", std::string(enumToKey(kSessionActionButtonVariants, item.variant)));
+              row.insert_or_assign(
+                  "variant",
+                  std::string(enumToKey(kSessionActionButtonVariants, item.variant))
+              );
               if (item.shortcut.has_value()) {
                 row.insert_or_assign("shortcut", keyChordToString(*item.shortcut));
               }
               if (item.lockscreenShortcut.has_value()) {
-                row.insert_or_assign("lockscreen_shortcut", keyChordToString(*item.lockscreenShortcut));
+                row.insert_or_assign(
+                    "lockscreen_shortcut",
+                    keyChordToString(*item.lockscreenShortcut)
+                );
               }
               row.insert_or_assign("countdown_seconds", item.countdownSeconds);
               array.push_back(std::move(row));
@@ -154,7 +162,8 @@ namespace {
               row.insert_or_assign("fill", colorSpecToConfigString(item.fill));
               if (item.borderSpecified) {
                 row.insert_or_assign(
-                    "border", item.border.has_value() ? colorSpecToConfigString(*item.border) : std::string{}
+                    "border",
+                    item.border.has_value() ? colorSpecToConfigString(*item.border) : std::string{}
                 );
               }
               row.insert_or_assign("border_width", static_cast<double>(item.borderWidth));
@@ -168,16 +177,26 @@ namespace {
               row.insert_or_assign("opacity", static_cast<double>(item.opacity));
               row.insert_or_assign("accordion", item.accordion);
               row.insert_or_assign(
-                  "accordion_direction", std::string(enumToKey(kBarAccordionDirections, item.accordionDirection))
+                  "accordion_direction",
+                  std::string(enumToKey(kBarAccordionDirections, item.accordionDirection))
               );
               if (item.accordionDurationMs.has_value()) {
-                row.insert_or_assign("accordion_duration", static_cast<std::int64_t>(*item.accordionDurationMs));
+                row.insert_or_assign(
+                    "accordion_duration",
+                    static_cast<std::int64_t>(*item.accordionDurationMs)
+                );
               }
               if (item.accordionDelayMs.has_value()) {
-                row.insert_or_assign("accordion_delay_ms", static_cast<std::int64_t>(*item.accordionDelayMs));
+                row.insert_or_assign(
+                    "accordion_delay_ms",
+                    static_cast<std::int64_t>(*item.accordionDelayMs)
+                );
               }
               if (item.widgetSpacing.has_value()) {
-                row.insert_or_assign("widget_spacing", static_cast<std::int64_t>(*item.widgetSpacing));
+                row.insert_or_assign(
+                    "widget_spacing",
+                    static_cast<std::int64_t>(*item.widgetSpacing)
+                );
               }
               array.push_back(std::move(row));
             }
@@ -237,7 +256,10 @@ namespace {
               row.insert_or_assign("bypass_dnd", item.bypassDnd);
               row.insert_or_assign("allow_permanent", item.allowPermanent);
               if (item.overrideDuration.has_value()) {
-                row.insert_or_assign("override_duration", static_cast<std::int64_t>(*item.overrideDuration));
+                row.insert_or_assign(
+                    "override_duration",
+                    static_cast<std::int64_t>(*item.overrideDuration)
+                );
               }
               if (!item.allowedUrgencies.empty()) {
                 toml::array urgencies;
@@ -305,7 +327,11 @@ namespace {
     return nullptr;
   }
 
-  void pruneEmptyTables(toml::table& root, const std::vector<std::string>& changedPath, std::size_t preserveDepth = 0) {
+  void pruneEmptyTables(
+      toml::table& root,
+      const std::vector<std::string>& changedPath,
+      std::size_t preserveDepth = 0
+  ) {
     if (changedPath.size() < 2) {
       return;
     }
@@ -332,7 +358,11 @@ namespace {
     }
   }
 
-  bool erasePathFromTable(toml::table& root, const std::vector<std::string>& path, std::size_t preserveDepth = 0) {
+  bool erasePathFromTable(
+      toml::table& root,
+      const std::vector<std::string>& path,
+      std::size_t preserveDepth = 0
+  ) {
     if (path.empty()) {
       return false;
     }
@@ -382,13 +412,15 @@ namespace {
     return lane == "start" || lane == "center" || lane == "end";
   }
 
-  std::vector<std::string> capsuleGroupPathForBarLanePath(const std::vector<std::string>& lanePath) {
+  std::vector<std::string>
+  capsuleGroupPathForBarLanePath(const std::vector<std::string>& lanePath) {
     std::vector<std::string> path(lanePath.begin(), lanePath.end() - 1);
     path.emplace_back("capsule_group");
     return path;
   }
 
-  const std::vector<std::string>* barLaneWidgets(const Config& cfg, const std::vector<std::string>& lanePath) {
+  const std::vector<std::string>*
+  barLaneWidgets(const Config& cfg, const std::vector<std::string>& lanePath) {
     const BarConfig* bar = findBarConfig(cfg, lanePath[1]);
     if (bar == nullptr) {
       return nullptr;
@@ -399,13 +431,15 @@ namespace {
       if (ovr == nullptr) {
         return nullptr;
       }
-      const std::optional<std::vector<std::string>>& laneOverride =
-          lane == "start" ? ovr->startWidgets : (lane == "center" ? ovr->centerWidgets : ovr->endWidgets);
+      const std::optional<std::vector<std::string>>& laneOverride = lane == "start"
+          ? ovr->startWidgets
+          : (lane == "center" ? ovr->centerWidgets : ovr->endWidgets);
       if (laneOverride.has_value()) {
         return &*laneOverride;
       }
     }
-    return lane == "start" ? &bar->startWidgets : (lane == "center" ? &bar->centerWidgets : &bar->endWidgets);
+    return lane == "start" ? &bar->startWidgets
+                           : (lane == "center" ? &bar->centerWidgets : &bar->endWidgets);
   }
 
   const std::vector<BarCapsuleGroupStyle>*
@@ -436,8 +470,8 @@ namespace {
       return true;
     }
 
-    // migrateCustomSchedule() turns custom_schedule on for a times-only location whenever the key is
-    // absent. Writing an explicit true value opts the user's config out of that legacy warning.
+    // migrateCustomSchedule() turns custom_schedule on for a times-only location whenever the key
+    // is absent. Writing an explicit true value opts the user's config out of that legacy warning.
     if (path.size() == 2 && path[0] == "location" && path[1] == "custom_schedule") {
       return true;
     }
@@ -450,7 +484,9 @@ namespace {
   }
 
   toml::table serializeWidgetsPlacementSection(
-      const DesktopWidgetsGridState& grid, const std::vector<DesktopWidgetState>& widgets, std::optional<bool> enabled,
+      const DesktopWidgetsGridState& grid,
+      const std::vector<DesktopWidgetState>& widgets,
+      std::optional<bool> enabled,
       std::int32_t schemaVersion
   ) {
     toml::table sectionTbl;
@@ -484,12 +520,18 @@ namespace {
     favoritesArray.reserve(favorites.size());
     for (const auto& favorite : favorites) {
       toml::table entry;
-      entry.insert("path", favorite.configuredPath.empty() ? favorite.path : favorite.configuredPath);
+      entry.insert(
+          "path",
+          favorite.configuredPath.empty() ? favorite.path : favorite.configuredPath
+      );
       if (favorite.themeMode.has_value()) {
         entry.insert("theme_mode", std::string(enumToKey(kThemeModes, *favorite.themeMode)));
       }
       if (favorite.paletteSource.has_value()) {
-        entry.insert("palette_source", std::string(enumToKey(kPaletteSources, *favorite.paletteSource)));
+        entry.insert(
+            "palette_source",
+            std::string(enumToKey(kPaletteSources, *favorite.paletteSource))
+        );
         switch (*favorite.paletteSource) {
         case PaletteSource::Builtin:
           if (!favorite.builtinPalette.empty()) {
@@ -536,8 +578,11 @@ namespace {
 
   template <typename Edit>
   void syncTableEdits(
-      const std::vector<std::string>& prefix, const toml::node* currentNode, const toml::table& desired,
-      std::vector<Edit>& out, const std::optional<std::filesystem::path>& destination = std::nullopt
+      const std::vector<std::string>& prefix,
+      const toml::node* currentNode,
+      const toml::table& desired,
+      std::vector<Edit>& out,
+      const std::optional<std::filesystem::path>& destination = std::nullopt
   ) {
     const toml::table* currentTbl = currentNode != nullptr ? currentNode->as_table() : nullptr;
     if (currentTbl != nullptr) {
@@ -571,7 +616,9 @@ namespace {
 
   template <typename Edit>
   void emitSubtreeEdits(
-      const std::vector<std::string>& prefix, const toml::table& tbl, std::vector<Edit>& out,
+      const std::vector<std::string>& prefix,
+      const toml::table& tbl,
+      std::vector<Edit>& out,
       const std::optional<std::filesystem::path>& destination
   ) {
     if (tbl.empty()) {
@@ -591,7 +638,9 @@ namespace {
 
   template <typename Edit>
   void appendOverrideValueEdits(
-      const std::vector<std::string>& path, const ConfigOverrideValue& value, const toml::table& currentUserTable,
+      const std::vector<std::string>& path,
+      const ConfigOverrideValue& value,
+      const toml::table& currentUserTable,
       std::vector<Edit>& out
   ) {
     toml::table temp;
@@ -601,11 +650,17 @@ namespace {
       syncTableEdits(path, findNode(currentUserTable, path), *node->as_table(), out);
       if (path.size() == 2 && path[0] == "idle" && path[1] == "behavior") {
         if (const auto* orderNode = temp.get("behavior_order")) {
-          out.push_back({{"idle", "behavior_order"}, ConfigService::formatTomlValue(*orderNode), std::nullopt});
+          out.push_back(
+              {{"idle", "behavior_order"}, ConfigService::formatTomlValue(*orderNode), std::nullopt}
+          );
         }
       } else if (path.size() == 2 && path[0] == "notification" && path[1] == "filter") {
         if (const auto* orderNode = temp.get("filter_order")) {
-          out.push_back({{"notification", "filter_order"}, ConfigService::formatTomlValue(*orderNode), std::nullopt});
+          out.push_back(
+              {{"notification", "filter_order"},
+               ConfigService::formatTomlValue(*orderNode),
+               std::nullopt}
+          );
         }
       }
       return;
@@ -619,7 +674,9 @@ namespace {
 } // namespace
 
 void ConfigService::setPluginEnabled(std::string_view pluginId, bool enabled) {
-  if (m_settingsAccess != SettingsAccess::ReadWrite || m_configDir.empty() || !scripting::isValidPluginId(pluginId)) {
+  if (m_settingsAccess != SettingsAccess::ReadWrite
+      || m_configDir.empty()
+      || !scripting::isValidPluginId(pluginId)) {
     return;
   }
 
@@ -639,12 +696,16 @@ void ConfigService::setPluginEnabled(std::string_view pluginId, bool enabled) {
     std::erase(next, id);
   }
 
-  const std::vector<DirectEdit> edits{{{"plugins", "enabled"}, formatStringArrayValue(next), std::nullopt}};
+  const std::vector<DirectEdit> edits{
+      {{"plugins", "enabled"}, formatStringArrayValue(next), std::nullopt}
+  };
   (void)persistDirectEdits(edits);
 }
 
 void ConfigService::addPluginSource(const PluginSourceConfig& source) {
-  if (m_settingsAccess != SettingsAccess::ReadWrite || m_configDir.empty() || !isValidPluginSourceName(source.name)) {
+  if (m_settingsAccess != SettingsAccess::ReadWrite
+      || m_configDir.empty()
+      || !isValidPluginSourceName(source.name)) {
     return;
   }
 
@@ -689,7 +750,9 @@ void ConfigService::addPluginSource(const PluginSourceConfig& source) {
     }
   }
 
-  const std::vector<DirectEdit> edits{{{"plugins", "source"}, formatTomlValue(nextSources), std::nullopt}};
+  const std::vector<DirectEdit> edits{
+      {{"plugins", "source"}, formatTomlValue(nextSources), std::nullopt}
+  };
   (void)persistDirectEdits(edits);
 }
 
@@ -718,7 +781,9 @@ void ConfigService::removePluginSource(std::string_view name) {
     return;
   }
 
-  const std::vector<DirectEdit> edits{{{"plugins", "source"}, formatTomlValue(nextSources), std::nullopt}};
+  const std::vector<DirectEdit> edits{
+      {{"plugins", "source"}, formatTomlValue(nextSources), std::nullopt}
+  };
   (void)persistDirectEdits(edits);
 }
 
@@ -785,7 +850,9 @@ void ConfigService::setDockEnabled(bool enabled) {
     }
   }
 
-  const std::vector<DirectEdit> edits{{{"dock", "enabled"}, enabled ? "true" : "false", std::nullopt}};
+  const std::vector<DirectEdit> edits{
+      {{"dock", "enabled"}, enabled ? "true" : "false", std::nullopt}
+  };
   (void)persistDirectEdits(edits);
 }
 
@@ -803,7 +870,9 @@ void ConfigService::setPluginsAutoUpdate(PluginAutoUpdateMode mode) {
   }
 
   const std::vector<DirectEdit> edits{
-      {{"plugins", "auto_update"}, formatStringValue(enumToKey(kPluginAutoUpdateModes, mode)), std::nullopt}
+      {{"plugins", "auto_update"},
+       formatStringValue(enumToKey(kPluginAutoUpdateModes, mode)),
+       std::nullopt}
   };
   (void)persistDirectEdits(edits);
 }
@@ -813,10 +882,18 @@ bool ConfigService::setDesktopWidgetsState(const DesktopWidgetsConfig& desktopWi
     return false;
   }
   const toml::table desired = serializeWidgetsPlacementSection(
-      desktopWidgets.grid, desktopWidgets.widgets, std::nullopt, desktopWidgets.schemaVersion
+      desktopWidgets.grid,
+      desktopWidgets.widgets,
+      std::nullopt,
+      desktopWidgets.schemaVersion
   );
   std::vector<DirectEdit> edits;
-  syncTableEdits({"desktop_widgets"}, findNode(m_mergedUserTable, {"desktop_widgets"}), desired, edits);
+  syncTableEdits(
+      {"desktop_widgets"},
+      findNode(m_mergedUserTable, {"desktop_widgets"}),
+      desired,
+      edits
+  );
   return persistDirectEdits(edits);
 }
 
@@ -825,10 +902,18 @@ bool ConfigService::setLockscreenWidgetsState(const LockscreenWidgetsConfig& loc
     return false;
   }
   const toml::table desired = serializeWidgetsPlacementSection(
-      lockscreenWidgets.grid, lockscreenWidgets.widgets, lockscreenWidgets.enabled, lockscreenWidgets.schemaVersion
+      lockscreenWidgets.grid,
+      lockscreenWidgets.widgets,
+      lockscreenWidgets.enabled,
+      lockscreenWidgets.schemaVersion
   );
   std::vector<DirectEdit> edits;
-  syncTableEdits({"lockscreen_widgets"}, findNode(m_mergedUserTable, {"lockscreen_widgets"}), desired, edits);
+  syncTableEdits(
+      {"lockscreen_widgets"},
+      findNode(m_mergedUserTable, {"lockscreen_widgets"}),
+      desired,
+      edits
+  );
   return persistDirectEdits(edits);
 }
 
@@ -913,10 +998,14 @@ bool ConfigService::createBarOverride(std::string_view name) {
 
   std::vector<DirectEdit> edits;
   const auto* barMap = m_mergedUserTable["bar"].as_table();
-  const bool hasAnyBarTable =
-      barMap != nullptr && std::ranges::any_of(*barMap, [](const auto& entry) { return entry.second.is_table(); });
+  const bool hasAnyBarTable = barMap != nullptr
+      && std::ranges::any_of(*barMap, [](const auto& entry) { return entry.second.is_table(); });
   if (!hasAnyBarTable && m_config.bars.size() == 1 && m_config.bars.front().name == "default") {
-    edits.push_back({{"bar", "default", "enabled"}, m_config.bars.front().enabled ? "true" : "false", std::nullopt});
+    edits.push_back(
+        {{"bar", "default", "enabled"},
+         m_config.bars.front().enabled ? "true" : "false",
+         std::nullopt}
+    );
   }
 
   edits.push_back({{"bar", std::string(name), "enabled"}, "true", std::nullopt});
@@ -944,7 +1033,9 @@ bool ConfigService::moveBarOverride(std::string_view name, int direction) {
     std::iter_swap(currentIt, std::next(currentIt));
   }
 
-  const std::vector<DirectEdit> edits{{{"bar", "order"}, formatStringArrayValue(order), std::nullopt}};
+  const std::vector<DirectEdit> edits{
+      {{"bar", "order"}, formatStringArrayValue(order), std::nullopt}
+  };
   return persistDirectEdits(edits);
 }
 
@@ -1015,7 +1106,10 @@ bool ConfigService::deleteBarOverride(std::string_view name) {
 }
 
 bool ConfigService::createMonitorOverride(std::string_view barName, std::string_view match) {
-  if (m_settingsAccess != SettingsAccess::ReadWrite || m_configDir.empty() || barName.empty() || match.empty()) {
+  if (m_settingsAccess != SettingsAccess::ReadWrite
+      || m_configDir.empty()
+      || barName.empty()
+      || match.empty()) {
     return false;
   }
 
@@ -1024,7 +1118,8 @@ bool ConfigService::createMonitorOverride(std::string_view barName, std::string_
     return false;
   }
   const auto monitorIt = std::find_if(
-      barIt->monitorOverrides.begin(), barIt->monitorOverrides.end(),
+      barIt->monitorOverrides.begin(),
+      barIt->monitorOverrides.end(),
       [match](const BarMonitorOverride& ovr) { return ovr.match == match; }
   );
   if (monitorIt != barIt->monitorOverrides.end()) {
@@ -1040,7 +1135,9 @@ bool ConfigService::createMonitorOverride(std::string_view barName, std::string_
 }
 
 bool ConfigService::renameMonitorOverride(
-    std::string_view barName, std::string_view oldMatch, std::string_view newMatch
+    std::string_view barName,
+    std::string_view oldMatch,
+    std::string_view newMatch
 ) {
   if (barName.empty()
       || oldMatch.empty()
@@ -1055,7 +1152,8 @@ bool ConfigService::renameMonitorOverride(
     return false;
   }
   const auto monitorIt = std::find_if(
-      barIt->monitorOverrides.begin(), barIt->monitorOverrides.end(),
+      barIt->monitorOverrides.begin(),
+      barIt->monitorOverrides.end(),
       [newMatch](const BarMonitorOverride& ovr) { return ovr.match == newMatch; }
   );
   if (monitorIt != barIt->monitorOverrides.end()) {
@@ -1079,9 +1177,12 @@ bool ConfigService::createDockMonitorOverride(std::string_view match) {
   if (m_settingsAccess != SettingsAccess::ReadWrite || m_configDir.empty() || match.empty()) {
     return false;
   }
-  if (std::ranges::any_of(m_config.dock.monitorOverrides, [match](const DockMonitorOverride& override) {
-        return override.tableName == match || override.match == match;
-      })) {
+  if (std::ranges::any_of(
+          m_config.dock.monitorOverrides,
+          [match](const DockMonitorOverride& override) {
+            return override.tableName == match || override.match == match;
+          }
+      )) {
     return false;
   }
   const std::vector<std::string> path{"dock", "monitor", std::string(match)};
@@ -1093,7 +1194,10 @@ bool ConfigService::createDockMonitorOverride(std::string_view match) {
   return persistDirectEdits(edits);
 }
 
-bool ConfigService::renameDockMonitorOverride(std::string_view oldTableName, std::string_view newMatch) {
+bool ConfigService::renameDockMonitorOverride(
+    std::string_view oldTableName,
+    std::string_view newMatch
+) {
   if (oldTableName.empty()
       || newMatch.empty()
       || oldTableName == newMatch
@@ -1101,14 +1205,17 @@ bool ConfigService::renameDockMonitorOverride(std::string_view oldTableName, std
     return false;
   }
   if (std::ranges::any_of(
-          m_config.dock.monitorOverrides, [oldTableName, newMatch](const DockMonitorOverride& override) {
-            return override.tableName != oldTableName && (override.tableName == newMatch || override.match == newMatch);
+          m_config.dock.monitorOverrides,
+          [oldTableName, newMatch](const DockMonitorOverride& override) {
+            return override.tableName != oldTableName
+                && (override.tableName == newMatch || override.match == newMatch);
           }
       )) {
     return false;
   }
   return renameOverrideTable(
-      {"dock", "monitor", std::string(oldTableName)}, {"dock", "monitor", std::string(newMatch)}
+      {"dock", "monitor", std::string(oldTableName)},
+      {"dock", "monitor", std::string(newMatch)}
   );
 }
 
@@ -1131,7 +1238,9 @@ bool ConfigService::setOverride(const std::vector<std::string>& path, ConfigOver
 }
 
 bool ConfigService::validateOverride(
-    const std::vector<std::string>& path, const ConfigOverrideValue& value, std::string* error
+    const std::vector<std::string>& path,
+    const ConfigOverrideValue& value,
+    std::string* error
 ) {
   m_lastMutationError.clear();
   if (path.empty()) {
@@ -1147,7 +1256,8 @@ bool ConfigService::validateOverride(
   }
   auto current = nythera::config::mergeConfigWithSources(m_configDir, {}, baseFiles);
   if (!current.config.firstError.empty()) {
-    m_lastMutationError = current.config.firstErrorOrigin.prefixedShort(m_configDir, current.config.firstError);
+    m_lastMutationError =
+        current.config.firstErrorOrigin.prefixedShort(m_configDir, current.config.firstError);
     if (error != nullptr) {
       *error = m_lastMutationError;
     }
@@ -1159,15 +1269,24 @@ bool ConfigService::validateOverride(
   toml::table baselineSidecar;
   bool hasBaselineSidecar = false;
   ConfigProblem legacyError;
-  if (!overlayLegacySidecar(baselineMerged, baselineOrigins, baselineSidecar, hasBaselineSidecar, &legacyError)) {
+  if (!overlayLegacySidecar(
+          baselineMerged,
+          baselineOrigins,
+          baselineSidecar,
+          hasBaselineSidecar,
+          &legacyError
+      )) {
     m_lastMutationError = legacyError.flatten(m_configDir);
     if (error != nullptr) {
       *error = m_lastMutationError;
     }
     return false;
   }
-  const auto baselineDiagnostics =
-      diagnosticsForTable(baselineMerged, baselineOrigins, hasBaselineSidecar ? &baselineSidecar : nullptr);
+  const auto baselineDiagnostics = diagnosticsForTable(
+      baselineMerged,
+      baselineOrigins,
+      hasBaselineSidecar ? &baselineSidecar : nullptr
+  );
 
   toml::table candidate = baselineMerged;
   toml::table* table = &candidate;
@@ -1182,12 +1301,17 @@ bool ConfigService::validateOverride(
   }
   insertOverrideValue(*table, path.back(), value);
 
-  const auto candidateDiagnostics =
-      diagnosticsForTable(candidate, baselineOrigins, hasBaselineSidecar ? &baselineSidecar : nullptr);
+  const auto candidateDiagnostics = diagnosticsForTable(
+      candidate,
+      baselineOrigins,
+      hasBaselineSidecar ? &baselineSidecar : nullptr
+  );
   const std::string settingPath = joinDottedPath(path);
-  const auto fieldError = std::ranges::find_if(candidateDiagnostics.entries, [&](const auto& entry) {
-    return entry.severity == nythera::config::schema::Diagnostics::Severity::Error && entry.path == settingPath;
-  });
+  const auto fieldError =
+      std::ranges::find_if(candidateDiagnostics.entries, [&](const auto& entry) {
+        return entry.severity == nythera::config::schema::Diagnostics::Severity::Error
+            && entry.path == settingPath;
+      });
   if (fieldError != candidateDiagnostics.entries.end()) {
     m_lastMutationError = fieldError->describeShort(m_configDir);
     if (error != nullptr) {
@@ -1220,7 +1344,11 @@ bool ConfigService::validateOverride(
   return true;
 }
 
-bool ConfigService::setOverride(const std::vector<std::string>& path, ConfigOverrideValue value, bool* changed) {
+bool ConfigService::setOverride(
+    const std::vector<std::string>& path,
+    ConfigOverrideValue value,
+    bool* changed
+) {
   std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>> overrides;
   overrides.emplace_back(path, std::move(value));
   return setOverrides(overrides, changed);
@@ -1233,7 +1361,8 @@ bool ConfigService::setOverrides(
 }
 
 bool ConfigService::setOverrides(
-    const std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>& overrides, bool* changed
+    const std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>& overrides,
+    bool* changed
 ) {
   if (changed != nullptr) {
     *changed = false;
@@ -1246,7 +1375,8 @@ bool ConfigService::setOverrides(
 
 bool ConfigService::mutateOverrides(
     const std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>& overrides,
-    const std::vector<std::vector<std::string>>& clearPaths, bool* changed
+    const std::vector<std::vector<std::string>>& clearPaths,
+    bool* changed
 ) {
   if (changed != nullptr) {
     *changed = false;
@@ -1262,7 +1392,11 @@ bool ConfigService::mutateOverrides(
       erasePathFromTable(table, {"idle", "behavior_order"}, preserveDepthForPath(path, table));
     }
     if (erased && path.size() == 2 && path[0] == "notification" && path[1] == "filter") {
-      erasePathFromTable(table, {"notification", "filter_order"}, preserveDepthForPath(path, table));
+      erasePathFromTable(
+          table,
+          {"notification", "filter_order"},
+          preserveDepthForPath(path, table)
+      );
     }
     return erased;
   };
@@ -1308,7 +1442,9 @@ bool ConfigService::mutateOverrides(
     // Keep already-authored settings so editing back to the default edits in place;
     // omit brand-new entries that do not change effective Config to keep config sparse.
     const bool alreadyPresent = hasOverride(path);
-    if (!alreadyPresent && !overridePresenceIsSemantic(path) && !pathEffectiveInUserTable(path, next)) {
+    if (!alreadyPresent
+        && !overridePresenceIsSemantic(path)
+        && !pathEffectiveInUserTable(path, next)) {
       erasePath(next, path);
       continue;
     }
@@ -1319,7 +1455,10 @@ bool ConfigService::mutateOverrides(
   // explicit capsule_group update in the same mutation.
   if (!clearedLanePaths.empty()) {
     const auto hasGroupMutation = [&](const std::vector<std::string>& groupPath) {
-      return std::ranges::any_of(overrides, [&](const auto& entry) { return entry.first == groupPath; })
+      return std::ranges::any_of(
+                 overrides,
+                 [&](const auto& entry) { return entry.first == groupPath; }
+             )
           || std::ranges::any_of(clearPaths, [&](const auto& entry) { return entry == groupPath; });
     };
     const auto parsedAfterClear = parseMergedConfig(next);
@@ -1334,14 +1473,16 @@ bool ConfigService::mutateOverrides(
           continue;
         }
         const bool monitorScope = lanePath.size() == 5;
-        const BarMonitorOverride* ovr = monitorScope ? findBarMonitorOverride(*bar, lanePath[3]) : nullptr;
+        const BarMonitorOverride* ovr =
+            monitorScope ? findBarMonitorOverride(*bar, lanePath[3]) : nullptr;
         if (monitorScope && (ovr == nullptr || !ovr->widgetCapsuleGroups.has_value())) {
           continue;
         }
         const std::vector<BarCapsuleGroupStyle>& current =
             monitorScope ? *ovr->widgetCapsuleGroups : bar->widgetCapsuleGroups;
-        const std::set<std::string> remainingReferenced =
-            monitorScope ? capsuleGroupRefsForMonitorScope(*bar, *ovr) : capsuleGroupRefsForBarScope(*bar);
+        const std::set<std::string> remainingReferenced = monitorScope
+            ? capsuleGroupRefsForMonitorScope(*bar, *ovr)
+            : capsuleGroupRefsForBarScope(*bar);
         std::vector<BarCapsuleGroupStyle> reconciled;
         for (const auto& group : current) {
           if (remainingReferenced.contains(group.id)) {
@@ -1355,7 +1496,12 @@ bool ConfigService::mutateOverrides(
           erasePath(next, groupPath);
           edits.push_back({groupPath, std::nullopt, std::nullopt});
         } else {
-          appendOverrideValueEdits(groupPath, ConfigOverrideValue{reconciled}, m_mergedUserTable, edits);
+          appendOverrideValueEdits(
+              groupPath,
+              ConfigOverrideValue{reconciled},
+              m_mergedUserTable,
+              edits
+          );
         }
       }
     }
@@ -1376,7 +1522,10 @@ bool ConfigService::clearOverride(const std::vector<std::string>& path) {
   return changed;
 }
 
-bool ConfigService::clearOverrides(const std::vector<std::vector<std::string>>& paths, bool* changed) {
+bool ConfigService::clearOverrides(
+    const std::vector<std::vector<std::string>>& paths,
+    bool* changed
+) {
   return mutateOverrides({}, paths, changed);
 }
 
@@ -1384,7 +1533,9 @@ bool ConfigService::resetBarLaneOverride(const std::vector<std::string>& lanePat
   if (changed != nullptr) {
     *changed = false;
   }
-  if (m_settingsAccess != SettingsAccess::ReadWrite || m_configDir.empty() || !isBarLanePath(lanePath)) {
+  if (m_settingsAccess != SettingsAccess::ReadWrite
+      || m_configDir.empty()
+      || !isBarLanePath(lanePath)) {
     return false;
   }
 
@@ -1406,7 +1557,8 @@ bool ConfigService::resetBarLaneOverride(const std::vector<std::string>& lanePat
     }
 
     const BarConfig* baselineBar = findBarConfig(*baseline, lanePath[1]);
-    const std::vector<BarCapsuleGroupStyle>* currentGroups = barLaneCapsuleGroups(m_config, lanePath);
+    const std::vector<BarCapsuleGroupStyle>* currentGroups =
+        barLaneCapsuleGroups(m_config, lanePath);
     const std::vector<std::string>* currentLane = barLaneWidgets(m_config, lanePath);
     if (baselineBar != nullptr && currentGroups != nullptr && currentLane != nullptr) {
       std::set<std::string> laneOwned;
@@ -1433,7 +1585,12 @@ bool ConfigService::resetBarLaneOverride(const std::vector<std::string>& lanePat
         if (remaining.empty()) {
           edits.push_back({groupPath, std::nullopt, std::nullopt});
         } else {
-          appendOverrideValueEdits(groupPath, ConfigOverrideValue{remaining}, m_mergedUserTable, edits);
+          appendOverrideValueEdits(
+              groupPath,
+              ConfigOverrideValue{remaining},
+              m_mergedUserTable,
+              edits
+          );
         }
       }
     }
@@ -1448,13 +1605,15 @@ bool ConfigService::resetBarLaneOverride(const std::vector<std::string>& lanePat
 }
 
 bool ConfigService::renameOverrideTable(
-    const std::vector<std::string>& oldPath, const std::vector<std::string>& newPath
+    const std::vector<std::string>& oldPath,
+    const std::vector<std::string>& newPath
 ) {
   return renameOverrideTable(oldPath, newPath, {});
 }
 
 bool ConfigService::renameOverrideTable(
-    const std::vector<std::string>& oldPath, const std::vector<std::string>& newPath,
+    const std::vector<std::string>& oldPath,
+    const std::vector<std::string>& newPath,
     const std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>& extraOverrides
 ) {
   m_lastMutationError.clear();
@@ -1535,7 +1694,10 @@ void ConfigService::setWallpaperChangeCallback(ChangeCallback callback) {
   m_wallpaperChangeCallback = std::move(callback);
 }
 
-void ConfigService::setWallpaperPath(const std::optional<std::string>& connectorName, const std::string& path) {
+void ConfigService::setWallpaperPath(
+    const std::optional<std::string>& connectorName,
+    const std::string& path
+) {
   if (m_settingsAccess != SettingsAccess::ReadWrite || m_stateStore.path().empty()) {
     return;
   }
@@ -1563,7 +1725,10 @@ void ConfigService::setWallpaperPath(const std::optional<std::string>& connector
   }
 
   if (!m_stateStore.setValues(
-          "wallpaper", stringEntries, mapEntries.empty() ? std::string_view{} : std::string_view{"monitors"}, mapEntries
+          "wallpaper",
+          stringEntries,
+          mapEntries.empty() ? std::string_view{} : std::string_view{"monitors"},
+          mapEntries
       )) {
     return;
   }
@@ -1584,7 +1749,10 @@ void ConfigService::setWallpaperPath(const std::optional<std::string>& connector
   }
 }
 
-void ConfigService::addWallpaperFavorite(std::string path, const std::optional<WallpaperFavorite>& preset) {
+void ConfigService::addWallpaperFavorite(
+    std::string path,
+    const std::optional<WallpaperFavorite>& preset
+) {
   if (m_settingsAccess != SettingsAccess::ReadWrite || m_configDir.empty()) {
     return;
   }
@@ -1595,13 +1763,17 @@ void ConfigService::addWallpaperFavorite(std::string path, const std::optional<W
   }
 
   std::vector<WallpaperFavorite> nextFavorites = m_wallpaperFavorites;
-  std::erase_if(nextFavorites, [&](const WallpaperFavorite& favorite) { return favorite.path == path; });
+  std::erase_if(nextFavorites, [&](const WallpaperFavorite& favorite) {
+    return favorite.path == path;
+  });
   WallpaperFavorite favorite = preset.value_or(WallpaperFavorite{});
   favorite.path = std::move(path);
   nextFavorites.push_back(std::move(favorite));
 
   const std::vector<DirectEdit> edits{
-      {{"wallpaper", "favorite"}, formatTomlValue(serializeWallpaperFavorites(nextFavorites)), std::nullopt}
+      {{"wallpaper", "favorite"},
+       formatTomlValue(serializeWallpaperFavorites(nextFavorites)),
+       std::nullopt}
   };
   (void)persistDirectEdits(edits, nullptr, false, /*reloadOnSuccess=*/false);
 }
@@ -1614,7 +1786,9 @@ void ConfigService::removeWallpaperFavorite(std::string_view path) {
   const std::string normalized = FileUtils::normalizeWallpaperPath(path);
   std::vector<WallpaperFavorite> nextFavorites = m_wallpaperFavorites;
   const auto before = nextFavorites.size();
-  std::erase_if(nextFavorites, [&](const WallpaperFavorite& favorite) { return favorite.path == normalized; });
+  std::erase_if(nextFavorites, [&](const WallpaperFavorite& favorite) {
+    return favorite.path == normalized;
+  });
   if (nextFavorites.size() == before) {
     return;
   }
@@ -1624,7 +1798,9 @@ void ConfigService::removeWallpaperFavorite(std::string_view path) {
     edits.push_back({{"wallpaper", "favorite"}, std::nullopt, std::nullopt});
   } else {
     edits.push_back(
-        {{"wallpaper", "favorite"}, formatTomlValue(serializeWallpaperFavorites(nextFavorites)), std::nullopt}
+        {{"wallpaper", "favorite"},
+         formatTomlValue(serializeWallpaperFavorites(nextFavorites)),
+         std::nullopt}
     );
   }
   (void)persistDirectEdits(edits, nullptr, false, /*reloadOnSuccess=*/false);
@@ -1653,12 +1829,17 @@ void ConfigService::setWallpaperFavoriteThemeMode(std::string_view path, ThemeMo
   }
 
   const std::vector<DirectEdit> edits{
-      {{"wallpaper", "favorite"}, formatTomlValue(serializeWallpaperFavorites(nextFavorites)), std::nullopt}
+      {{"wallpaper", "favorite"},
+       formatTomlValue(serializeWallpaperFavorites(nextFavorites)),
+       std::nullopt}
   };
   (void)persistDirectEdits(edits, nullptr, false, /*reloadOnSuccess=*/false);
 }
 
-void ConfigService::setWallpaperFavoritePaletteSource(std::string_view path, std::optional<PaletteSource> source) {
+void ConfigService::setWallpaperFavoritePaletteSource(
+    std::string_view path,
+    std::optional<PaletteSource> source
+) {
   if (m_settingsAccess != SettingsAccess::ReadWrite || m_configDir.empty()) {
     return;
   }
@@ -1709,12 +1890,17 @@ void ConfigService::setWallpaperFavoritePaletteSource(std::string_view path, std
   }
 
   const std::vector<DirectEdit> edits{
-      {{"wallpaper", "favorite"}, formatTomlValue(serializeWallpaperFavorites(nextFavorites)), std::nullopt}
+      {{"wallpaper", "favorite"},
+       formatTomlValue(serializeWallpaperFavorites(nextFavorites)),
+       std::nullopt}
   };
   (void)persistDirectEdits(edits, nullptr, false, /*reloadOnSuccess=*/false);
 }
 
-void ConfigService::setWallpaperFavoritePaletteSelection(std::string_view path, std::string_view value) {
+void ConfigService::setWallpaperFavoritePaletteSelection(
+    std::string_view path,
+    std::string_view value
+) {
   if (m_settingsAccess != SettingsAccess::ReadWrite || m_configDir.empty()) {
     return;
   }
@@ -1760,13 +1946,17 @@ void ConfigService::setWallpaperFavoritePaletteSelection(std::string_view path, 
   }
 
   const std::vector<DirectEdit> edits{
-      {{"wallpaper", "favorite"}, formatTomlValue(serializeWallpaperFavorites(nextFavorites)), std::nullopt}
+      {{"wallpaper", "favorite"},
+       formatTomlValue(serializeWallpaperFavorites(nextFavorites)),
+       std::nullopt}
   };
   (void)persistDirectEdits(edits, nullptr, false, /*reloadOnSuccess=*/false);
 }
 
 void ConfigService::applyWallpaperSelection(
-    const std::optional<std::string>& connectorName, const std::string& path, const WallpaperFavorite* applyTheme,
+    const std::optional<std::string>& connectorName,
+    const std::string& path,
+    const WallpaperFavorite* applyTheme,
     const std::vector<std::string>& allConnectors
 ) {
   if (m_settingsAccess != SettingsAccess::ReadWrite) {
@@ -1778,7 +1968,9 @@ void ConfigService::applyWallpaperSelection(
   if (applyTheme != nullptr) {
     if (applyTheme->themeMode.has_value() && m_config.theme.mode != *applyTheme->themeMode) {
       themeEdits.push_back(
-          {{"theme", "mode"}, formatStringValue(enumToKey(kThemeModes, *applyTheme->themeMode)), std::nullopt}
+          {{"theme", "mode"},
+           formatStringValue(enumToKey(kThemeModes, *applyTheme->themeMode)),
+           std::nullopt}
       );
     }
 
@@ -1786,33 +1978,47 @@ void ConfigService::applyWallpaperSelection(
       const PaletteSource source = *applyTheme->paletteSource;
       if (m_config.theme.source != source) {
         themeEdits.push_back(
-            {{"theme", "source"}, formatStringValue(enumToKey(kPaletteSources, source)), std::nullopt}
+            {{"theme", "source"},
+             formatStringValue(enumToKey(kPaletteSources, source)),
+             std::nullopt}
         );
       }
       switch (source) {
       case PaletteSource::Builtin:
-        if (!applyTheme->builtinPalette.empty() && m_config.theme.builtinPalette != applyTheme->builtinPalette) {
-          themeEdits.push_back({{"theme", "builtin"}, formatStringValue(applyTheme->builtinPalette), std::nullopt});
+        if (!applyTheme->builtinPalette.empty()
+            && m_config.theme.builtinPalette != applyTheme->builtinPalette) {
+          themeEdits.push_back(
+              {{"theme", "builtin"}, formatStringValue(applyTheme->builtinPalette), std::nullopt}
+          );
         }
         break;
       case PaletteSource::Wallpaper:
-        if (!applyTheme->wallpaperScheme.empty() && m_config.theme.wallpaperScheme != applyTheme->wallpaperScheme) {
+        if (!applyTheme->wallpaperScheme.empty()
+            && m_config.theme.wallpaperScheme != applyTheme->wallpaperScheme) {
           themeEdits.push_back(
-              {{"theme", "wallpaper_scheme"}, formatStringValue(applyTheme->wallpaperScheme), std::nullopt}
+              {{"theme", "wallpaper_scheme"},
+               formatStringValue(applyTheme->wallpaperScheme),
+               std::nullopt}
           );
         }
         break;
       case PaletteSource::Community:
-        if (!applyTheme->communityPalette.empty() && m_config.theme.communityPalette != applyTheme->communityPalette) {
+        if (!applyTheme->communityPalette.empty()
+            && m_config.theme.communityPalette != applyTheme->communityPalette) {
           themeEdits.push_back(
-              {{"theme", "community_palette"}, formatStringValue(applyTheme->communityPalette), std::nullopt}
+              {{"theme", "community_palette"},
+               formatStringValue(applyTheme->communityPalette),
+               std::nullopt}
           );
         }
         break;
       case PaletteSource::Custom:
-        if (!applyTheme->customPalette.empty() && m_config.theme.customPalette != applyTheme->customPalette) {
+        if (!applyTheme->customPalette.empty()
+            && m_config.theme.customPalette != applyTheme->customPalette) {
           themeEdits.push_back(
-              {{"theme", "custom_palette"}, formatStringValue(applyTheme->customPalette), std::nullopt}
+              {{"theme", "custom_palette"},
+               formatStringValue(applyTheme->customPalette),
+               std::nullopt}
           );
         }
         break;
@@ -1855,7 +2061,8 @@ void ConfigService::applyWallpaperSelection(
 
   bool themePersisted = false;
   if (!themeEdits.empty()
-      && (m_configDir.empty() || !persistDirectEdits(themeEdits, &themePersisted, false, /*reloadOnSuccess=*/false))) {
+      && (m_configDir.empty()
+          || !persistDirectEdits(themeEdits, &themePersisted, false, /*reloadOnSuccess=*/false))) {
     return;
   }
 
@@ -1863,7 +2070,10 @@ void ConfigService::applyWallpaperSelection(
   if ((!stringEntries.empty() || !mapEntries.empty())
       && !m_stateStore.path().empty()
       && m_stateStore.setValues(
-          "wallpaper", stringEntries, mapEntries.empty() ? std::string_view{} : std::string_view{"monitors"}, mapEntries
+          "wallpaper",
+          stringEntries,
+          mapEntries.empty() ? std::string_view{} : std::string_view{"monitors"},
+          mapEntries
       )) {
     if (monitorScoped) {
       m_monitorWallpaperPaths[*connectorName] = expandedPath;

@@ -29,7 +29,8 @@ namespace {
     std::unique_ptr<sdbus::IObject> object;
   };
 
-  // Connect() replies are held until the test releases them, so overlapping dispatches stay observable.
+  // Connect() replies are held until the test releases them, so overlapping dispatches stay
+  // observable.
   struct ConnectLog {
     std::mutex mutex;
     std::vector<std::string> calls;
@@ -63,7 +64,9 @@ int main() {
     const std::string path = dev.path;
     dev.object
         ->addVTable(
-            sdbus::registerProperty("Address").withGetter([path] { return path.substr(path.size() - 1); }),
+            sdbus::registerProperty("Address").withGetter([path] {
+              return path.substr(path.size() - 1);
+            }),
             sdbus::registerProperty("Paired").withGetter([] { return true; }),
             sdbus::registerProperty("Trusted").withGetter([&dev, &deviceMutex] {
               const std::scoped_lock lock(deviceMutex);
@@ -114,14 +117,18 @@ int main() {
     dev.object->emitSignal("PropertiesChanged")
         .onInterface("org.freedesktop.DBus.Properties")
         .withArguments(
-            std::string{"org.bluez.Device1"}, Props{{"Connected", sdbus::Variant{true}}}, std::vector<std::string>{}
+            std::string{"org.bluez.Device1"},
+            Props{{"Connected", sdbus::Variant{true}}},
+            std::vector<std::string>{}
         );
   };
   auto emitPowered = [&](bool powered) {
     adapter->emitSignal("PropertiesChanged")
         .onInterface("org.freedesktop.DBus.Properties")
         .withArguments(
-            std::string{"org.bluez.Adapter1"}, Props{{"Powered", sdbus::Variant{powered}}}, std::vector<std::string>{}
+            std::string{"org.bluez.Adapter1"},
+            Props{{"Powered", sdbus::Variant{powered}}},
+            std::vector<std::string>{}
         );
     TEST_CHECK(pump(5s, [&] { return service.state().powered == powered; }));
   };
@@ -131,7 +138,9 @@ int main() {
     return it != list.end() && it->connecting;
   };
 
-  TEST_CHECK(pump(5s, [&] { return service.hasStateSnapshot() && service.devices().size() == devices.size(); }));
+  TEST_CHECK(pump(5s, [&] {
+    return service.hasStateSnapshot() && service.devices().size() == devices.size();
+  }));
 
   // Off by default: startup with a powered adapter dials nothing.
   pump(3s);
@@ -178,7 +187,9 @@ int main() {
       break;
     }
     if (reply->first == first) {
-      reply->second.returnError(sdbus::Error(sdbus::Error::Name{"org.bluez.Error.Failed"}, "page-timeout"));
+      reply->second.returnError(
+          sdbus::Error(sdbus::Error::Name{"org.bluez.Error.Failed"}, "page-timeout")
+      );
     } else {
       auto* it = std::ranges::find(devices, reply->first, &MockDevice::path);
       TEST_CHECK(it != devices.end());

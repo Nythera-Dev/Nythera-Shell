@@ -23,9 +23,12 @@ namespace shell {
 
   inline ScreenPositionAnchor screenPositionAnchor(std::string_view position, std::int32_t edge) {
     const bool top = position == "top_left" || position == "top_center" || position == "top_right";
-    const bool bottom = position == "bottom_left" || position == "bottom_center" || position == "bottom_right";
-    const bool left = position == "top_left" || position == "center_left" || position == "bottom_left";
-    const bool right = position == "top_right" || position == "center_right" || position == "bottom_right";
+    const bool bottom =
+        position == "bottom_left" || position == "bottom_center" || position == "bottom_right";
+    const bool left =
+        position == "top_left" || position == "center_left" || position == "bottom_left";
+    const bool right =
+        position == "top_right" || position == "center_right" || position == "bottom_right";
 
     ScreenPositionAnchor out;
     if (top) {
@@ -57,7 +60,8 @@ namespace shell {
     bool end = false;
   };
 
-  inline AttachedPositionAlign attachedPositionAlign(std::string_view position, std::string_view barPosition) {
+  inline AttachedPositionAlign
+  attachedPositionAlign(std::string_view position, std::string_view barPosition) {
     if (barPosition == "bottom") {
       return {.start = position == "bottom_left", .end = position == "bottom_right"};
     }

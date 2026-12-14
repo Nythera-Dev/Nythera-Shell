@@ -24,13 +24,14 @@ namespace settings {
 
   struct ConfigExportDialogRequest {
     float scale = 1.0F;
-    std::function<void(ConfigExportMode mode, nythera::config::CredentialExportMode credentials)> callback;
+    std::function<void(ConfigExportMode mode, nythera::config::CredentialExportMode credentials)>
+        callback;
   };
 
   class ConfigExportDialogModal {
   public:
-    using ExportCallback =
-        std::function<void(ConfigExportMode mode, nythera::config::CredentialExportMode credentials)>;
+    using ExportCallback = std::function<
+        void(ConfigExportMode mode, nythera::config::CredentialExportMode credentials)>;
 
     ConfigExportDialogModal() = default;
     ~ConfigExportDialogModal();
@@ -60,7 +61,8 @@ namespace settings {
     std::function<void()> m_dismissSelectDropdown;
     float m_scale = 1.0F;
     ConfigExportMode m_mode = ConfigExportMode::MergedUser;
-    nythera::config::CredentialExportMode m_credentials = nythera::config::CredentialExportMode::Keep;
+    nythera::config::CredentialExportMode m_credentials =
+        nythera::config::CredentialExportMode::Keep;
     ExportCallback m_callback;
     Flex* m_root = nullptr;
     RadioButton* m_mergedRadio = nullptr;

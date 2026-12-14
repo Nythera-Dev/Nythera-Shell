@@ -46,7 +46,8 @@ namespace {
   }
 } // namespace
 
-CalendarTab::CalendarTab(ConfigService* config, CalendarService* calendar) : m_config(config), m_calendar(calendar) {}
+CalendarTab::CalendarTab(ConfigService* config, CalendarService* calendar)
+    : m_config(config), m_calendar(calendar) {}
 
 std::unique_ptr<Flex> CalendarTab::create() {
   const float scale = contentScale();
@@ -142,7 +143,10 @@ std::unique_ptr<Flex> CalendarTab::create() {
   header->addChild(std::move(previousSlot));
 
   auto monthWrap = ui::column(
-      {.out = &m_monthWrap, .align = FlexAlign::Center, .justify = FlexJustify::Center, .flexGrow = 1.0F},
+      {.out = &m_monthWrap,
+       .align = FlexAlign::Center,
+       .justify = FlexJustify::Center,
+       .flexGrow = 1.0F},
       ui::label({
           .out = &m_monthLabel,
           .fontSize = (Style::fontSizeTitle + Style::spaceXs) * scale,
@@ -234,7 +238,9 @@ std::unique_ptr<Flex> CalendarTab::createHeaderActions() {
           .selected = m_showEventsCard,
           .tooltip = i18n::tr("control-center.calendar.toggle-events-card"),
           .onClick = [this] { toggleEventsCard(); },
-          .configure = [scale](Button& button) { panel_button_style::configureHeaderIconButton(button, scale); },
+          .configure = [scale](
+                           Button& button
+                       ) { panel_button_style::configureHeaderIconButton(button, scale); },
       })
   );
 }
@@ -249,8 +255,10 @@ void CalendarTab::doLayout(Renderer& renderer, float contentWidth, float bodyHei
   m_card->setSize(m_calendarArea->width(), m_calendarArea->height());
   m_card->layout(renderer);
 
-  const float innerWidth = std::max(0.0F, m_card->width() - (m_card->paddingLeft() + m_card->paddingRight()));
-  const float innerHeight = std::max(0.0F, m_card->height() - (m_card->paddingTop() + m_card->paddingBottom()));
+  const float innerWidth =
+      std::max(0.0F, m_card->width() - (m_card->paddingLeft() + m_card->paddingRight()));
+  const float innerHeight =
+      std::max(0.0F, m_card->height() - (m_card->paddingTop() + m_card->paddingBottom()));
   const calendar_view::State state = calendar_view::stateForOffset(m_monthOffset);
 
   // Default the selection to today until the user picks a day.
@@ -262,7 +270,8 @@ void CalendarTab::doLayout(Renderer& renderer, float contentWidth, float bodyHei
 
   const bool sizeChanged = std::abs(innerWidth - m_lastInnerWidth) >= kCalendarLayoutEpsilon
       || std::abs(innerHeight - m_lastInnerHeight) >= kCalendarLayoutEpsilon;
-  const bool displayChanged = state.displayYear != m_lastDisplayYear || state.displayMonth != m_lastDisplayMonth;
+  const bool displayChanged =
+      state.displayYear != m_lastDisplayYear || state.displayMonth != m_lastDisplayMonth;
   const bool todayChanged = state.current.year != m_lastCurrentYear
       || state.current.month != m_lastCurrentMonth
       || state.current.day != m_lastToday;
@@ -375,7 +384,8 @@ void CalendarTab::changeMonthBy(int delta) {
 
   cancelMonthSlide();
 
-  AnimationManager* animations = m_gridViewport != nullptr ? m_gridViewport->animationManager() : nullptr;
+  AnimationManager* animations =
+      m_gridViewport != nullptr ? m_gridViewport->animationManager() : nullptr;
   if (animations == nullptr || m_grid == nullptr) {
     m_monthOffset += delta;
     m_lastDisplayYear = std::numeric_limits<int>::min();
@@ -423,7 +433,8 @@ void CalendarTab::applyMonthSlide(float progress, bool slidingIn) {
 }
 
 void CalendarTab::beginSlideOut(int delta) {
-  AnimationManager* animations = m_gridViewport != nullptr ? m_gridViewport->animationManager() : nullptr;
+  AnimationManager* animations =
+      m_gridViewport != nullptr ? m_gridViewport->animationManager() : nullptr;
   if (animations == nullptr || m_grid == nullptr) {
     m_monthOffset += delta;
     m_lastDisplayYear = std::numeric_limits<int>::min();
@@ -437,7 +448,10 @@ void CalendarTab::beginSlideOut(int delta) {
 
   PanelManager::instance().requestFrameTick();
   m_monthSlideAnimId = animations->animate(
-      0.0F, 1.0F, static_cast<float>(Style::animFast), Easing::EaseOutCubic,
+      0.0F,
+      1.0F,
+      static_cast<float>(Style::animFast),
+      Easing::EaseOutCubic,
       [this](float progress) {
         applyMonthSlide(progress, false);
         PanelManager::instance().requestRedraw();
@@ -456,7 +470,8 @@ void CalendarTab::beginSlideOut(int delta) {
 }
 
 void CalendarTab::beginSlideIn() {
-  AnimationManager* animations = m_gridViewport != nullptr ? m_gridViewport->animationManager() : nullptr;
+  AnimationManager* animations =
+      m_gridViewport != nullptr ? m_gridViewport->animationManager() : nullptr;
   if (animations == nullptr || m_grid == nullptr) {
     return;
   }
@@ -464,7 +479,10 @@ void CalendarTab::beginSlideIn() {
   applyMonthSlide(0.0F, true);
   PanelManager::instance().requestFrameTick();
   m_monthSlideAnimId = animations->animate(
-      0.0F, 1.0F, static_cast<float>(Style::animFast), Easing::EaseOutCubic,
+      0.0F,
+      1.0F,
+      static_cast<float>(Style::animFast),
+      Easing::EaseOutCubic,
       [this](float progress) {
         applyMonthSlide(progress, true);
         PanelManager::instance().requestRedraw();
@@ -487,15 +505,18 @@ void CalendarTab::rebuild() {
   }
 
   const float scale = contentScale();
-  const float innerWidth = std::max(0.0F, m_card->width() - (m_card->paddingLeft() + m_card->paddingRight()));
-  const float innerHeight = std::max(0.0F, m_card->height() - (m_card->paddingTop() + m_card->paddingBottom()));
+  const float innerWidth =
+      std::max(0.0F, m_card->width() - (m_card->paddingLeft() + m_card->paddingRight()));
+  const float innerHeight =
+      std::max(0.0F, m_card->height() - (m_card->paddingTop() + m_card->paddingBottom()));
   const float navWidth = kCalendarNavButtonSize * scale * 2.0F + Style::spaceSm * scale * 2.0F;
   const float monthWidth = std::max(0.0F, innerWidth - navWidth);
   const float gridHeightAvailable =
       std::max(0.0F, innerHeight - kCalendarHeaderHeight * scale - kCalendarGridGap * scale);
   const float weekdayHeight = kCalendarWeekdayRowHeight * scale;
   const float dayCellHeight = std::clamp(
-      (gridHeightAvailable - weekdayHeight - kCalendarGridGap * scale * 6.0F) / 6.0F, kCalendarCellSizeMin * scale,
+      (gridHeightAvailable - weekdayHeight - kCalendarGridGap * scale * 6.0F) / 6.0F,
+      kCalendarCellSizeMin * scale,
       kCalendarCellSizeMax * scale
   );
 
@@ -504,9 +525,10 @@ void CalendarTab::rebuild() {
   // other side without spending a full card padding's worth of width on a two-digit number.
   const float weekLaneInset = m_showWeekNumbers ? kCalendarGridGap * scale : 0.0F;
   const float weekDividerWidth = m_showWeekNumbers ? std::round(1.0F * scale) : 0.0F;
-  const float weekLaneOverhead = m_showWeekNumbers ? weekLaneInset + weekDividerWidth + kCalendarGridGap * scale : 0.0F;
-  // Solve for a day column that leaves the week column its fraction, then floor the week column at the
-  // width of its text and give the day grid whatever is actually left.
+  const float weekLaneOverhead =
+      m_showWeekNumbers ? weekLaneInset + weekDividerWidth + kCalendarGridGap * scale : 0.0F;
+  // Solve for a day column that leaves the week column its fraction, then floor the week column at
+  // the width of its text and give the day grid whatever is actually left.
   const float provisionalDayColumn = std::max(
       0.0F,
       (innerWidth - kCalendarGridGap * scale * 6.0F - weekLaneOverhead)
@@ -519,13 +541,15 @@ void CalendarTab::rebuild() {
         )
       : 0.0F;
   const float dayGridWidth = std::max(0.0F, innerWidth - weekColumnWidth - weekLaneOverhead);
-  const float dayColumnWidth = std::max(0.0F, (dayGridWidth - kCalendarGridGap * scale * 6.0F) / 7.0F);
+  const float dayColumnWidth =
+      std::max(0.0F, (dayGridWidth - kCalendarGridGap * scale * 6.0F) / 7.0F);
   // Reserve a fixed strip under each day number for event indicator dots so all cells stay aligned.
   const float dotDiameter = std::round(5.0F * scale);
   const float dotGap = std::round(2.0F * scale);
   const float dotStripHeight = dotDiameter;
   const float buttonBudget = std::max(0.0F, dayCellHeight - dotStripHeight - dotGap);
-  const float dayButtonSize = std::floor(std::min({buttonBudget, dayColumnWidth, kCalendarDayButtonSizeMax * scale}));
+  const float dayButtonSize =
+      std::floor(std::min({buttonBudget, dayColumnWidth, kCalendarDayButtonSizeMax * scale}));
 
   if (m_header != nullptr) {
     m_header->setSize(innerWidth, kCalendarHeaderHeight * scale);

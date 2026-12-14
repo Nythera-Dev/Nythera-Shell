@@ -22,7 +22,9 @@ namespace network_manager_security {
     EnterpriseSuiteB, // wpa-eap-suite-b-192: WPA3 Enterprise 192-bit (CNSA)
   };
 
-  constexpr bool supportsSae(std::uint32_t rsnFlags) noexcept { return (rsnFlags & kNm80211ApSecKeyMgmtSae) != 0U; }
+  constexpr bool supportsSae(std::uint32_t rsnFlags) noexcept {
+    return (rsnFlags & kNm80211ApSecKeyMgmtSae) != 0U;
+  }
 
   constexpr bool supportsSuiteB192(std::uint32_t rsnFlags) noexcept {
     return (rsnFlags & kNm80211ApSecKeyMgmtEapSuiteB192) != 0U;

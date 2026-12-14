@@ -47,39 +47,63 @@ namespace {
 
 ControlCenterPanel::ControlCenterPanel(const ControlCenterServices& services) {
   m_hasPowerServices = services.upower != nullptr || services.powerProfiles != nullptr;
-  WaylandConnection* wayland = services.platform != nullptr ? &services.platform->wayland() : nullptr;
+  WaylandConnection* wayland =
+      services.platform != nullptr ? &services.platform->wayland() : nullptr;
   m_config = services.config;
   m_mpris = services.mpris;
   m_notificationManager = services.notifications;
   m_dependencies = services.dependencies;
   m_tabs[tabIndex(TabId::Home)] = std::make_unique<HomeTab>(services);
   m_tabs[tabIndex(TabId::Media)] = std::make_unique<MediaTab>(
-      services.mpris, services.httpClient, services.spectrum, services.config, wayland,
+      services.mpris,
+      services.httpClient,
+      services.spectrum,
+      services.config,
+      wayland,
       PanelManager::instance().renderContext()
   );
   m_tabs[tabIndex(TabId::Audio)] = std::make_unique<AudioTab>(
-      services.audio, services.easyEffects, services.mpris, services.config, wayland,
+      services.audio,
+      services.easyEffects,
+      services.mpris,
+      services.config,
+      wayland,
       PanelManager::instance().renderContext()
   );
-  m_tabs[tabIndex(TabId::Weather)] = std::make_unique<WeatherTab>(services.weather, services.config);
-  m_tabs[tabIndex(TabId::Calendar)] = std::make_unique<CalendarTab>(services.config, services.calendar);
-  m_tabs[tabIndex(TabId::Notifications)] =
-      std::make_unique<NotificationsTab>(services.notifications, services.platform, services.config, services.jobs);
-  m_tabs[tabIndex(TabId::Network)] =
-      std::make_unique<NetworkTab>(services.network, services.networkSecrets, services.externalIp, services.modem);
-  m_tabs[tabIndex(TabId::Bluetooth)] = std::make_unique<BluetoothTab>(services.bluetooth, services.bluetoothAgent);
-  m_tabs[tabIndex(TabId::Monitor)] = std::make_unique<MonitorTab>(services.brightness, services.config);
+  m_tabs[tabIndex(TabId::Weather)] =
+      std::make_unique<WeatherTab>(services.weather, services.config);
+  m_tabs[tabIndex(TabId::Calendar)] =
+      std::make_unique<CalendarTab>(services.config, services.calendar);
+  m_tabs[tabIndex(TabId::Notifications)] = std::make_unique<NotificationsTab>(
+      services.notifications,
+      services.platform,
+      services.config,
+      services.jobs
+  );
+  m_tabs[tabIndex(TabId::Network)] = std::make_unique<NetworkTab>(
+      services.network,
+      services.networkSecrets,
+      services.externalIp,
+      services.modem
+  );
+  m_tabs[tabIndex(TabId::Bluetooth)] =
+      std::make_unique<BluetoothTab>(services.bluetooth, services.bluetoothAgent);
+  m_tabs[tabIndex(TabId::Monitor)] =
+      std::make_unique<MonitorTab>(services.brightness, services.config);
   m_tabs[tabIndex(TabId::System)] = std::make_unique<SystemTab>(services.sysmon);
-  m_tabs[tabIndex(TabId::ScreenTime)] = std::make_unique<ScreenTimeTab>(services.screenTime, services.config);
-  m_tabs[tabIndex(TabId::Power)] = std::make_unique<PowerTab>(services.upower, services.powerProfiles);
+  m_tabs[tabIndex(TabId::ScreenTime)] =
+      std::make_unique<ScreenTimeTab>(services.screenTime, services.config);
+  m_tabs[tabIndex(TabId::Power)] =
+      std::make_unique<PowerTab>(services.upower, services.powerProfiles);
   m_tabButtons.fill(nullptr);
   m_tabContainers.fill(nullptr);
   m_tabHeaderActions.fill(nullptr);
 }
 
 float ControlCenterPanel::preferredWidth() const {
-  const float fullSize = m_config != nullptr ? static_cast<float>(m_config->config().controlCenter.width)
-                                             : static_cast<float>(ControlCenterConfig::kDefaultWidth);
+  const float fullSize = m_config != nullptr
+      ? static_cast<float>(m_config->config().controlCenter.width)
+      : static_cast<float>(ControlCenterConfig::kDefaultWidth);
   switch (sidebarModeForOpen(pendingOpenContext())) {
   case ControlCenterSidebarMode::Full:
     return fullSize * m_contentScale;
@@ -92,7 +116,8 @@ float ControlCenterPanel::preferredWidth() const {
 }
 
 PanelPlacement ControlCenterPanel::panelPlacement() const noexcept {
-  return m_config == nullptr ? PanelPlacement::Attached : m_config->config().shell.panel.controlCenterPlacement;
+  return m_config == nullptr ? PanelPlacement::Attached
+                             : m_config->config().shell.panel.controlCenterPlacement;
 }
 
 bool ControlCenterPanel::dismissTransientUi() {
@@ -188,13 +213,15 @@ void ControlCenterPanel::create() {
       sidebarNav->addChild(
           ui::button({
               .out = &m_tabButtons[idx],
-              .text = m_compact ? std::optional<std::string>{} : std::optional<std::string>{i18n::tr(tab.titleKey)},
+              .text = m_compact ? std::optional<std::string>{}
+                                : std::optional<std::string>{i18n::tr(tab.titleKey)},
               .glyph = tab.glyph,
               .glyphSize = 21.0F * scale,
               .contentAlign = m_compact ? ButtonContentAlign::Center : ButtonContentAlign::Start,
               .variant = ButtonVariant::Tab,
               .tooltip = m_compact ? i18n::tr(tab.titleKey) : std::string{},
-              .minWidth = m_compact ? std::optional<float>{Style::controlHeightSm * scale} : std::optional<float>{},
+              .minWidth = m_compact ? std::optional<float>{Style::controlHeightSm * scale}
+                                    : std::optional<float>{},
               .minHeight = Style::controlHeightSm * scale,
               .paddingV = Style::spaceXs * scale,
               .paddingH = (m_compact ? Style::spaceXs : Style::spaceSm) * scale,
@@ -284,7 +311,9 @@ void ControlCenterPanel::create() {
             .out = &m_closeButton,
             .glyph = "close",
             .onClick = [] { PanelManager::instance().close(); },
-            .configure = [scale](Button& button) { panel_button_style::configureHeaderIconButton(button, scale); },
+            .configure = [scale](
+                             Button& button
+                         ) { panel_button_style::configureHeaderIconButton(button, scale); },
         })
     );
   }
@@ -366,7 +395,8 @@ void ControlCenterPanel::doLayout(Renderer& renderer, float width, float height)
   }
 
   if (m_contentTitle != nullptr) {
-    const float actionsWidth = m_contentHeaderActions != nullptr ? m_contentHeaderActions->width() : 0.0F;
+    const float actionsWidth =
+        m_contentHeaderActions != nullptr ? m_contentHeaderActions->width() : 0.0F;
     const float headerGap = m_contentHeader != nullptr ? m_contentHeader->gap() : 0.0F;
     const float titleWidth = std::max(0.0F, contentInnerWidth - actionsWidth - headerGap);
     m_contentTitle->setMaxWidth(titleWidth);
@@ -382,7 +412,9 @@ void ControlCenterPanel::doLayout(Renderer& renderer, float width, float height)
 
   const auto layoutTab = [this, bodyWidth, bodyContentHeight, &renderer](TabId tabId) {
     const std::size_t idx = tabIndex(tabId);
-    if (m_tabs[idx] == nullptr || m_tabContainers[idx] == nullptr || !m_tabContainers[idx]->visible()) {
+    if (m_tabs[idx] == nullptr
+        || m_tabContainers[idx] == nullptr
+        || !m_tabContainers[idx]->visible()) {
       return;
     }
     m_tabs[idx]->layout(renderer, bodyWidth, bodyContentHeight);
@@ -427,7 +459,11 @@ bool ControlCenterPanel::isContextActive(std::string_view context) const {
 }
 
 bool ControlCenterPanel::handleGlobalKey(
-    std::uint32_t sym, std::uint32_t modifiers, bool pressed, bool preedit, bool /*repeat*/
+    std::uint32_t sym,
+    std::uint32_t modifiers,
+    bool pressed,
+    bool preedit,
+    bool /*repeat*/
 ) {
   if (pressed && !preedit) {
     if (KeybindMatcher::matches(KeybindAction::CategoryPrevious, sym, modifiers)) {
@@ -439,10 +475,14 @@ bool ControlCenterPanel::handleGlobalKey(
       return true;
     }
   }
-  if (auto& tab = m_tabs[tabIndex(m_activeTab)]; tab != nullptr && tab->handleKey(sym, modifiers, pressed, preedit)) {
+  if (auto& tab = m_tabs[tabIndex(m_activeTab)];
+      tab != nullptr && tab->handleKey(sym, modifiers, pressed, preedit)) {
     return true;
   }
-  if (!m_showSidebar || m_sidebarNav == nullptr || m_sidebarScrollView == nullptr || m_content == nullptr) {
+  if (!m_showSidebar
+      || m_sidebarNav == nullptr
+      || m_sidebarScrollView == nullptr
+      || m_content == nullptr) {
     return false;
   }
 
@@ -555,7 +595,8 @@ std::vector<ControlCenterPanel::TabCatalogEntry> ControlCenterPanel::hideableTab
   return out;
 }
 
-std::vector<ControlCenterPanel::LauncherTabEntry> ControlCenterPanel::visibleTabsForLauncher() const {
+std::vector<ControlCenterPanel::LauncherTabEntry>
+ControlCenterPanel::visibleTabsForLauncher() const {
   std::vector<LauncherTabEntry> out;
   out.reserve(kTabCount - 1);
   for (const auto& meta : kTabs) {
@@ -740,7 +781,10 @@ void ControlCenterPanel::startTabTransition(TabId from, TabId to) {
   PanelManager::instance().requestFrameTick();
 
   m_tabTransitionAnimId = m_animations->animate(
-      0.0F, 1.0F, static_cast<float>(Style::animNormal), Easing::EaseOutCubic,
+      0.0F,
+      1.0F,
+      static_cast<float>(Style::animNormal),
+      Easing::EaseOutCubic,
       [this](float progress) {
         m_tabTransitionProgress = progress;
         applyTabTransitionLayout();
@@ -855,12 +899,15 @@ void ControlCenterPanel::selectTab(TabId tab, bool animated) {
 }
 
 void ControlCenterPanel::scheduleMprisRefreshFor(TabId tab) {
-  if (m_mpris == nullptr || m_mprisRefreshScheduled || (tab != TabId::Home && tab != TabId::Media)) {
+  if (m_mpris == nullptr
+      || m_mprisRefreshScheduled
+      || (tab != TabId::Home && tab != TabId::Media)) {
     return;
   }
 
   const auto now = std::chrono::steady_clock::now();
-  if (m_lastMprisRefreshAt.time_since_epoch().count() != 0 && now - m_lastMprisRefreshAt < kMprisRefreshMinInterval) {
+  if (m_lastMprisRefreshAt.time_since_epoch().count() != 0
+      && now - m_lastMprisRefreshAt < kMprisRefreshMinInterval) {
     return;
   }
 
@@ -881,7 +928,9 @@ bool ControlCenterPanel::isDirectSectionOpenContext(std::string_view context) co
   if (context.empty() || context == "home") {
     return false;
   }
-  return std::ranges::any_of(kTabs, [&](const auto& tab) { return tab.id != TabId::Home && context == tab.key; });
+  return std::ranges::any_of(kTabs, [&](const auto& tab) {
+    return tab.id != TabId::Home && context == tab.key;
+  });
 }
 
 ControlCenterSidebarMode ControlCenterPanel::sidebarModeForOpen(std::string_view context) const {
@@ -919,7 +968,8 @@ void ControlCenterPanel::layoutFullSidebarWidth(Renderer& renderer) {
     if (!isTabVisible(meta.id)) {
       continue;
     }
-    const TextMetrics text = renderer.measureText(i18n::tr(meta.titleKey), fontSize, {FontWeight::Bold});
+    const TextMetrics text =
+        renderer.measureText(i18n::tr(meta.titleKey), fontSize, {FontWeight::Bold});
     maxTabWidth = std::max(maxTabWidth, paddingH + glyphW + gap + text.width);
   }
 
@@ -947,7 +997,12 @@ void ControlCenterPanel::scrollSidebarNodeIntoView(const Node* node) {
   if (node == nullptr || m_sidebarScrollView == nullptr) {
     return;
   }
-  scrollNodeIntoScrollView(*m_sidebarScrollView, &m_sidebarScrollState, *node, Style::spaceXs * contentScale());
+  scrollNodeIntoScrollView(
+      *m_sidebarScrollView,
+      &m_sidebarScrollState,
+      *node,
+      Style::spaceXs * contentScale()
+  );
   PanelManager::instance().requestLayout();
 }
 
@@ -959,7 +1014,12 @@ void ControlCenterPanel::scrollFocusedInputIntoView(InputArea* area) {
   if (m_sidebarScrollView != nullptr && m_sidebarScrollView->content() != nullptr) {
     for (const Node* node = area; node != nullptr; node = node->parent()) {
       if (node == m_sidebarScrollView->content()) {
-        scrollNodeIntoScrollView(*m_sidebarScrollView, &m_sidebarScrollState, *area, Style::spaceXs * contentScale());
+        scrollNodeIntoScrollView(
+            *m_sidebarScrollView,
+            &m_sidebarScrollState,
+            *area,
+            Style::spaceXs * contentScale()
+        );
         PanelManager::instance().requestLayout();
         return;
       }

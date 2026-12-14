@@ -13,7 +13,7 @@
 namespace calendar {
 
   struct VdirCollection {
-    std::string id;             // Relative path or directory name identifier, e.g. "fastmail_cal/05059f01-..."
+    std::string id; // Relative path or directory name identifier, e.g. "fastmail_cal/05059f01-..."
     std::string name;           // Display name (from displayname file, X-WR-CALNAME, or fallback)
     std::string colorHex;       // Hex color (e.g. "#4285F4" from color file)
     int order = 0;              // Order value from 'order' file if present
@@ -25,15 +25,19 @@ namespace calendar {
   // Resolves the default XDG calendar path: $XDG_DATA_HOME/calendars or ~/.local/share/calendars.
   std::filesystem::path defaultVdirPath();
 
-  // Recursively discovers leaf directories containing *.ics files starting from rootPath up to maxDepth.
-  std::vector<VdirCollection> discoverVdirCollections(const std::filesystem::path& rootPath, int maxDepth = 5);
+  // Recursively discovers leaf directories containing *.ics files starting from rootPath up to
+  // maxDepth.
+  std::vector<VdirCollection>
+  discoverVdirCollections(const std::filesystem::path& rootPath, int maxDepth = 5);
 
   // Reads all *.ics files in the collection and parses them within the given time window.
   // remainingEvents bounds how many events the caller is still willing to accept; it is decremented
   // as events are produced and reaching zero stops the read and logs the truncation.
   std::vector<CalendarEvent> loadVdirCollectionEvents(
-      const VdirCollection& collection, std::chrono::system_clock::time_point windowStart,
-      std::chrono::system_clock::time_point windowEnd, std::size_t& remainingEvents,
+      const VdirCollection& collection,
+      std::chrono::system_clock::time_point windowStart,
+      std::chrono::system_clock::time_point windowEnd,
+      std::size_t& remainingEvents,
       const std::stop_token& stopToken = {}
   );
 

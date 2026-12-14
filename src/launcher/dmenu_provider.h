@@ -35,7 +35,9 @@ public:
   bool defaultIncludeInGlobalSearch() const override { return m_entry.global; }
   bool isLoading() const override { return m_loading && !m_loaded; }
 
-  void setResultsChangedCallback(std::function<void()> callback) override { m_onResultsChanged = std::move(callback); }
+  void setResultsChangedCallback(std::function<void()> callback) override {
+    m_onResultsChanged = std::move(callback);
+  }
 
   std::vector<LauncherResult> query(std::string_view text) const override;
 

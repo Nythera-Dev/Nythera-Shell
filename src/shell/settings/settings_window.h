@@ -81,8 +81,14 @@ public:
   ~SettingsWindow();
 
   void initialize(
-      WaylandConnection& wayland, ConfigService* config, RenderContext* renderContext, DependencyService* dependencies,
-      UPowerService* upower, IdleManager* idleManager, IdleInhibitor* idleInhibitor, CompositorPlatform* platform,
+      WaylandConnection& wayland,
+      ConfigService* config,
+      RenderContext* renderContext,
+      DependencyService* dependencies,
+      UPowerService* upower,
+      IdleManager* idleManager,
+      IdleInhibitor* idleInhibitor,
+      CompositorPlatform* platform,
       AccountsService* accounts = nullptr
   );
 
@@ -97,7 +103,9 @@ public:
   // Reopens the section saved by closeForWidgetEditor(), if any.
   void reopenAfterWidgetEditor();
   bool isOpen() const noexcept { return m_surface != nullptr && m_surface->isRunning(); }
-  wl_surface* wlSurface() const noexcept { return m_surface != nullptr ? m_surface->wlSurface() : nullptr; }
+  wl_surface* wlSurface() const noexcept {
+    return m_surface != nullptr ? m_surface->wlSurface() : nullptr;
+  }
   bool ownsKeyboardSurface(wl_surface* surface) const noexcept;
   std::optional<LayerPopupParentContext> popupParentContextForSurface(wl_surface* surface) const;
   std::optional<LayerPopupParentContext> fallbackPopupParentContext() const;
@@ -107,27 +115,40 @@ public:
   void onThemeChanged();
   void setResolvedPalette(const nythera::theme::GeneratedPalette& generated, std::string_view mode);
   void onFontChanged();
-  // Text size multiplier for the settings window and the popups it opens (its own, not the shell's).
+  // Text size multiplier for the settings window and the popups it opens (its own, not the
+  // shell's).
   void setTextScale(float scale);
   void requestRedraw();
   void onExternalOptionsChanged();
   void onPluginsChanged();
   // Drop cached plugin-store files for a source that just advanced its git revision.
   void invalidatePluginSourceCache(const std::string& sourceName);
-  void setOpenDesktopWidgetEditor(std::function<void()> callback) { m_openDesktopWidgetEditor = std::move(callback); }
+  void setOpenDesktopWidgetEditor(std::function<void()> callback) {
+    m_openDesktopWidgetEditor = std::move(callback);
+  }
   void setOpenLockscreenWidgetEditor(std::function<void()> callback) {
     m_openLockscreenWidgetEditor = std::move(callback);
   }
-  void setOpenWallpaperPanel(std::function<void()> callback) { m_openWallpaperPanel = std::move(callback); }
+  void setOpenWallpaperPanel(std::function<void()> callback) {
+    m_openWallpaperPanel = std::move(callback);
+  }
   void setPluginRecommendations(scripting::PluginRecommendations* recommendations) {
     m_pluginRecommendations = recommendations;
   }
   void setPluginManager(scripting::PluginManager* manager) { m_pluginManager = manager; }
   void setScreenSaverService(ScreenSaverService* service) { m_screenSaverService = service; }
-  void setSyncGreeterAppearance(std::function<void()> callback) { m_syncGreeterAppearance = std::move(callback); }
-  void setResetLauncherUsage(std::function<void()> callback) { m_resetLauncherUsage = std::move(callback); }
-  void setResetScreenTime(std::function<void()> callback) { m_resetScreenTime = std::move(callback); }
-  void setResetEncryptedStorage(std::function<void()> callback) { m_resetEncryptedStorage = std::move(callback); }
+  void setSyncGreeterAppearance(std::function<void()> callback) {
+    m_syncGreeterAppearance = std::move(callback);
+  }
+  void setResetLauncherUsage(std::function<void()> callback) {
+    m_resetLauncherUsage = std::move(callback);
+  }
+  void setResetScreenTime(std::function<void()> callback) {
+    m_resetScreenTime = std::move(callback);
+  }
+  void setResetEncryptedStorage(std::function<void()> callback) {
+    m_resetEncryptedStorage = std::move(callback);
+  }
   void setSaveWallpaperPaletteAsCustom(std::function<void()> callback) {
     m_saveWallpaperPaletteAsCustom = std::move(callback);
   }
@@ -140,8 +161,10 @@ public:
   // Backs plugin-store thumbnails; trimmed when the window closes.
   void setAsyncTextureCache(AsyncTextureCache* cache) { m_asyncTextures = cache; }
   void initializeDialogPresenter(
-      ColorPickerDialogPresenter& colorFallback, GlyphPickerDialogPresenter& glyphFallback,
-      FileDialogPresenter& fileFallback, ThumbnailService& thumbnails
+      ColorPickerDialogPresenter& colorFallback,
+      GlyphPickerDialogPresenter& glyphFallback,
+      FileDialogPresenter& fileFallback,
+      ThumbnailService& thumbnails
   );
   void shutdownDialogPresenter();
   ColorPickerDialogPresenter* colorPickerDialogPresenter() noexcept;
@@ -169,30 +192,43 @@ private:
   void refreshSettingsRegistry(const Config& cfg);
   void syncSelectedBarState(const Config& cfg, const std::vector<std::string>& availableBars);
   [[nodiscard]] std::unique_ptr<Flex> buildHeaderRow(float scale);
-  [[nodiscard]] std::unique_ptr<Flex>
-  buildFilterRow(float scale, const std::string& resetPageScope, std::vector<std::vector<std::string>> resetPagePaths);
+  [[nodiscard]] std::unique_ptr<Flex> buildFilterRow(
+      float scale,
+      const std::string& resetPageScope,
+      std::vector<std::vector<std::string>> resetPagePaths
+  );
   [[nodiscard]] std::unique_ptr<Flex> buildStatusRow(float scale);
   [[nodiscard]] std::unique_ptr<Flex> buildBody(
-      float scale, const Config& cfg, const std::vector<settings::SettingsSection>& sections,
+      float scale,
+      const Config& cfg,
+      const std::vector<settings::SettingsSection>& sections,
       const std::vector<std::string>& availableBars
   );
   std::vector<settings::SelectOption> batteryDeviceOptions() const;
   // Bindable IPC commands, for the bar widget gesture action picker.
   std::vector<settings::GestureActionOption> gestureActionCatalog() const;
   settings::SettingsContentContext makeContentContext(
-      const Config& cfg, const BarConfig* selectedBar, const BarMonitorOverride* selectedMonitorOverride
+      const Config& cfg,
+      const BarConfig* selectedBar,
+      const BarMonitorOverride* selectedMonitorOverride
   );
   std::vector<std::vector<std::string>> currentPageResetPaths() const;
-  [[nodiscard]] bool
-  tryPatchSettingsRegistryValue(const std::vector<std::string>& path, const ConfigOverrideValue& value);
+  [[nodiscard]] bool tryPatchSettingsRegistryValue(
+      const std::vector<std::string>& path,
+      const ConfigOverrideValue& value
+  );
   [[nodiscard]] bool tryPatchSettingsRegistryOverrides(
       const std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>& overrides
   );
-  [[nodiscard]] bool tryPatchSettingsRegistryResetValues(const std::vector<std::vector<std::string>>& paths);
+  [[nodiscard]] bool
+  tryPatchSettingsRegistryResetValues(const std::vector<std::vector<std::string>>& paths);
   void rebuildFilterRow(float scale);
   void requestSceneRebuild();
-  void
-  requestContentRebuild(bool refreshRegistry = false, bool refreshFilterRow = false, bool rebuildEditorSheet = false);
+  void requestContentRebuild(
+      bool refreshRegistry = false,
+      bool refreshFilterRow = false,
+      bool rebuildEditorSheet = false
+  );
   void scheduleDeferredRebuild();
   void markPluginListDirty();
   void refreshPluginListIfNeeded();
@@ -203,13 +239,17 @@ private:
   void clearStatusMessage();
   void clearTransientSettingsState();
   void finishSettingsWrite(
-      bool changed, bool forceSceneRebuild, bool pageResetPathsChanged, bool registryAlreadyCurrent,
+      bool changed,
+      bool forceSceneRebuild,
+      bool pageResetPathsChanged,
+      bool registryAlreadyCurrent,
       bool rebuildWhenUnchanged = false
   );
   void openActionsMenu();
   void openConfigExportDialog();
   void openBarWidgetAddPopup(const std::vector<std::string>& lanePath);
-  // Request is taken by value because opening the popup can close the sheet that owns the forwarding control.
+  // Request is taken by value because opening the popup can close the sheet that owns the
+  // forwarding control.
   void openSearchPickerPopup(settings::SearchPickerOpenRequest request);
   void openMonitorOverrideCreateDialog(std::optional<std::string> barName);
   void openSessionActionEntryEditor(std::size_t index);
@@ -227,25 +267,34 @@ private:
   void openCommunityTemplateStore();
   void openPaletteInspector();
   void openBarWidgetEditorSheet(
-      std::string title, std::function<void(Flex&)> populate, std::function<void()> removeAction = nullptr
+      std::string title,
+      std::function<void(Flex&)> populate,
+      std::function<void()> removeAction = nullptr
   );
   void closeWidgetInspectorPopup();
   void refreshIdleLiveStatusText();
   void saveSupportReport();
-  void saveConfigExport(settings::ConfigExportMode mode, nythera::config::CredentialExportMode credentials);
+  void saveConfigExport(
+      settings::ConfigExportMode mode,
+      nythera::config::CredentialExportMode credentials
+  );
   [[nodiscard]] bool headerDragRegionContains(float sceneX, float sceneY) const;
   void setSettingOverride(std::vector<std::string> path, ConfigOverrideValue value);
-  void setSettingOverrides(std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>> overrides);
+  void setSettingOverrides(
+      std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>> overrides
+  );
   void clearSettingOverride(std::vector<std::string> path);
   void clearSettingOverrides(std::vector<std::vector<std::string>> paths);
   // Reverts a bar lane to the config file, including the capsule groups that lane holds.
   void resetBarLane(std::vector<std::string> lanePath);
   void renameWidgetInstance(
-      std::string oldName, std::string newName,
+      std::string oldName,
+      std::string newName,
       std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>> referenceOverrides
   );
   void deleteWidgetInstance(
-      std::string widgetName, std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>> referenceRemovals
+      std::string widgetName,
+      std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>> referenceRemovals
   );
   [[nodiscard]] bool hasActiveUserEdit() const noexcept;
   void onConfigReloaded();
@@ -282,7 +331,8 @@ private:
   // The plugin store sheet is the sheet currently on screen, so plugin events may rebuild
   // the sheet body; any other editor sheet must be left alone.
   bool m_pluginStoreSheetOpen = false;
-  // Catalog discovery for the store runs in the background; the browse button shows a spinner meanwhile.
+  // Catalog discovery for the store runs in the background; the browse button shows a spinner
+  // meanwhile.
   bool m_pluginStoreLoading = false;
   // Plugin catalog scroll state outlives both the store sheet and its async file callbacks.
   ScrollViewState m_pluginStoreScrollState;
@@ -376,12 +426,12 @@ private:
   // Gesture whose action row has a chosen command that still needs its argument typed.
   std::string m_pendingGestureKey;
   std::string m_pendingGestureVerb;
-  // Expanded bar-widget settings group cards, keyed by widget name. Kept here so a card survives the
-  // rebuild an edit triggers; a widget gets its default expansion the first time it is opened.
+  // Expanded bar-widget settings group cards, keyed by widget name. Kept here so a card survives
+  // the rebuild an edit triggers; a widget gets its default expansion the first time it is opened.
   std::unordered_map<std::string, std::unordered_set<std::string>> m_expandedWidgetGroups;
   // Expanded setting groups per page, keyed by content section key (pageScopeKey).
-  // A page gets its default expansion (first group, or all with settings_expand_all_groups) when first
-  // rendered; changing settings_expand_all_groups drops this state so every page re-seeds.
+  // A page gets its default expansion (first group, or all with settings_expand_all_groups) when
+  // first rendered; changing settings_expand_all_groups drops this state so every page re-seeds.
   std::unordered_map<std::string, std::unordered_set<std::string>> m_expandedSettingGroups;
   bool m_expandedSettingGroupsSeededExpandAll = false;
   std::string m_creatingBarName;

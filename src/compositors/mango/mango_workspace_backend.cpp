@@ -86,11 +86,14 @@ namespace {
 
 } // namespace
 
-MangoWorkspaceBackend::MangoWorkspaceBackend(compositors::mango::MangoRuntime& runtime) : m_runtime(runtime) {}
+MangoWorkspaceBackend::MangoWorkspaceBackend(compositors::mango::MangoRuntime& runtime)
+    : m_runtime(runtime) {}
 
 bool MangoWorkspaceBackend::isAvailable() const noexcept { return m_watchFd >= 0; }
 
-void MangoWorkspaceBackend::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void MangoWorkspaceBackend::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void MangoWorkspaceBackend::setOutputNameResolver(WorkspaceOutputNameResolver::Resolver resolver) {
   m_outputNameResolver = std::move(resolver);
@@ -227,7 +230,9 @@ void MangoWorkspaceBackend::onOutputAdded(wl_output* output) {
   m_knownOutputs.push_back(output);
 }
 
-void MangoWorkspaceBackend::onOutputRemoved(wl_output* output) { std::erase(m_knownOutputs, output); }
+void MangoWorkspaceBackend::onOutputRemoved(wl_output* output) {
+  std::erase(m_knownOutputs, output);
+}
 
 int MangoWorkspaceBackend::pollFd() const noexcept { return m_watchFd; }
 
@@ -235,8 +240,10 @@ int MangoWorkspaceBackend::pollTimeoutMs() const noexcept {
   if (m_watchFd >= 0) {
     return -1;
   }
-  const auto remaining =
-      std::chrono::ceil<std::chrono::milliseconds>(m_nextReconnectAt - std::chrono::steady_clock::now()).count();
+  const auto remaining = std::chrono::ceil<std::chrono::milliseconds>(
+                             m_nextReconnectAt - std::chrono::steady_clock::now()
+  )
+                             .count();
   return static_cast<int>(std::max<std::int64_t>(0, remaining));
 }
 
@@ -449,8 +456,8 @@ void MangoWorkspaceBackend::syncFocusedClientTags() {
       }
     }
 
-    // In Mango, the overview mode is equivalent to viewing all tags. If all tags are active, this messes with tag merge
-    // view, so we only show active client when all tags are "active".
+    // In Mango, the overview mode is equivalent to viewing all tags. If all tags are active, this
+    // messes with tag merge view, so we only show active client when all tags are "active".
     bool allActive = !state.tags.empty();
     for (const auto& tag : state.tags) {
       if (!tag.active) {
@@ -504,7 +511,8 @@ const MangoWorkspaceBackend::OutputState* MangoWorkspaceBackend::activeOutputSta
   return !m_outputsByName.empty() ? &m_outputsByName.begin()->second : nullptr;
 }
 
-const MangoWorkspaceBackend::OutputState* MangoWorkspaceBackend::outputStateFor(wl_output* output) const {
+const MangoWorkspaceBackend::OutputState*
+MangoWorkspaceBackend::outputStateFor(wl_output* output) const {
   const std::string name = outputName(output);
   if (name.empty()) {
     return nullptr;
@@ -547,7 +555,8 @@ Workspace MangoWorkspaceBackend::makeWorkspace(const TagInfo& tag) {
   };
 }
 
-std::optional<MangoWorkspaceBackend::OutputState> MangoWorkspaceBackend::parseMonitor(const nlohmann::json& json) {
+std::optional<MangoWorkspaceBackend::OutputState>
+MangoWorkspaceBackend::parseMonitor(const nlohmann::json& json) {
   if (!json.is_object()) {
     return std::nullopt;
   }
@@ -563,7 +572,8 @@ std::optional<MangoWorkspaceBackend::OutputState> MangoWorkspaceBackend::parseMo
   const auto activeClientIt = json.find("active_client");
   if (activeClientIt != json.end() && activeClientIt->is_object()) {
     state.activeClientId = jsonIdString(*activeClientIt, "id");
-    state.activeClientTitle = StringUtils::windowTitleSingleLine(jsonString(*activeClientIt, "title"));
+    state.activeClientTitle =
+        StringUtils::windowTitleSingleLine(jsonString(*activeClientIt, "title"));
     state.activeClientAppId = jsonString(*activeClientIt, "appid");
   }
 
@@ -597,7 +607,8 @@ std::optional<MangoWorkspaceBackend::OutputState> MangoWorkspaceBackend::parseMo
   return state;
 }
 
-std::optional<MangoWorkspaceBackend::ClientState> MangoWorkspaceBackend::parseClient(const nlohmann::json& json) {
+std::optional<MangoWorkspaceBackend::ClientState>
+MangoWorkspaceBackend::parseClient(const nlohmann::json& json) {
   if (!json.is_object()) {
     return std::nullopt;
   }

@@ -18,7 +18,10 @@ namespace {
 ScreencopyGlobals::ScreencopyGlobals(WaylandConnection& /*connection*/) {}
 
 void ScreencopyGlobals::onGlobal(
-    wl_registry* registry, std::uint32_t name, std::string_view interface, std::uint32_t version
+    wl_registry* registry,
+    std::uint32_t name,
+    std::string_view interface,
+    std::uint32_t version
 ) {
   if (interface == zwlr_screencopy_manager_v1_interface.name) {
     const auto bindVersion = std::min(version, kScreencopyManagerVersion);
@@ -38,7 +41,10 @@ void ScreencopyGlobals::releaseGlobals() {
 ImageCaptureGlobals::ImageCaptureGlobals(WaylandConnection& /*connection*/) {}
 
 void ImageCaptureGlobals::onGlobal(
-    wl_registry* registry, std::uint32_t name, std::string_view interface, std::uint32_t version
+    wl_registry* registry,
+    std::uint32_t name,
+    std::string_view interface,
+    std::uint32_t version
 ) {
   if (interface == ext_image_copy_capture_manager_v1_interface.name) {
     const auto bindVersion = std::min(version, kImageCopyCaptureManagerVersion);
@@ -50,17 +56,25 @@ void ImageCaptureGlobals::onGlobal(
 
   if (interface == ext_output_image_capture_source_manager_v1_interface.name) {
     const auto bindVersion = std::min(version, kOutputImageCaptureSourceManagerVersion);
-    m_outputSourceManager = static_cast<ext_output_image_capture_source_manager_v1*>(
-        wl_registry_bind(registry, name, &ext_output_image_capture_source_manager_v1_interface, bindVersion)
-    );
+    m_outputSourceManager =
+        static_cast<ext_output_image_capture_source_manager_v1*>(wl_registry_bind(
+            registry,
+            name,
+            &ext_output_image_capture_source_manager_v1_interface,
+            bindVersion
+        ));
     return;
   }
 
   if (interface == ext_foreign_toplevel_image_capture_source_manager_v1_interface.name) {
     const auto bindVersion = std::min(version, kForeignToplevelImageCaptureSourceManagerVersion);
-    m_foreignToplevelSourceManager = static_cast<ext_foreign_toplevel_image_capture_source_manager_v1*>(
-        wl_registry_bind(registry, name, &ext_foreign_toplevel_image_capture_source_manager_v1_interface, bindVersion)
-    );
+    m_foreignToplevelSourceManager =
+        static_cast<ext_foreign_toplevel_image_capture_source_manager_v1*>(wl_registry_bind(
+            registry,
+            name,
+            &ext_foreign_toplevel_image_capture_source_manager_v1_interface,
+            bindVersion
+        ));
   }
 }
 

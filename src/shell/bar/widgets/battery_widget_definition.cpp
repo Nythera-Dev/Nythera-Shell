@@ -94,7 +94,11 @@ batteryWidgetDefinition() {
           },
       .finalize = [](Options& options, const BatteryWidgetDefinitionContext& context) {
         options.warningThreshold = context.batteryConfig != nullptr
-            ? batteryWarningThresholdForSelector(*context.batteryConfig, context.upower, options.deviceSelector)
+            ? batteryWarningThresholdForSelector(
+                  *context.batteryConfig,
+                  context.upower,
+                  options.deviceSelector
+              )
             : 0;
       },
   };

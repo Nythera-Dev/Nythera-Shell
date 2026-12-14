@@ -36,7 +36,9 @@ namespace {
     constexpr auto timeout = std::chrono::seconds(2);
     const auto deadline = std::chrono::steady_clock::now() + timeout;
     while (std::chrono::steady_clock::now() < deadline) {
-      if (scripting::PluginStateStore::instance().get(std::string(pluginId), std::string(key)).has_value()) {
+      if (scripting::PluginStateStore::instance()
+              .get(std::string(pluginId), std::string(key))
+              .has_value()) {
         return true;
       }
       std::this_thread::sleep_for(std::chrono::milliseconds(5));
@@ -106,7 +108,10 @@ int main() {
   }
 
   TEST_CHECK(scripting::PluginStateStore::instance().get("test/deactivate", "exit_signal") == "0");
-  TEST_CHECK(scripting::PluginStateStore::instance().get("test/deactivate", "exit_reason") == R"("disable")");
+  TEST_CHECK(
+      scripting::PluginStateStore::instance().get("test/deactivate", "exit_reason")
+      == R"("disable")"
+  );
 
   {
     scripting::ScriptRuntime runtime("test/remove:service", {}, api, {});
@@ -124,7 +129,9 @@ int main() {
   }
 
   TEST_CHECK(scripting::PluginStateStore::instance().get("test/remove", "exit_signal") == "0");
-  TEST_CHECK(scripting::PluginStateStore::instance().get("test/remove", "exit_reason") == R"("uninstall")");
+  TEST_CHECK(
+      scripting::PluginStateStore::instance().get("test/remove", "exit_reason") == R"("uninstall")"
+  );
 
   {
     scripting::ScriptRuntime runtime("test/ordinary-stop:service", {}, api, {});
@@ -143,11 +150,15 @@ int main() {
 
   TEST_CHECK(
       scripting::PluginStateStore::instance().get("test/ordinary-stop", "exit_signal") == "0"
-      && scripting::PluginStateStore::instance().get("test/ordinary-stop", "exit_reason") == R"("reload")"
+      && scripting::PluginStateStore::instance().get("test/ordinary-stop", "exit_reason")
+          == R"("reload")"
   );
 
   {
-    scripting::PluginExitReasonScope scope("test/non-service", scripting::ScriptExitReason::Disable);
+    scripting::PluginExitReasonScope scope(
+        "test/non-service",
+        scripting::ScriptExitReason::Disable
+    );
     scripting::ScriptRuntime runtime("test/non-service:widget", {}, api, {});
     runtime.start(
         "=non-service-disable",
@@ -161,7 +172,10 @@ int main() {
     runtime.stop();
   }
 
-  TEST_CHECK(scripting::PluginStateStore::instance().get("test/non-service", "exit_reason") == R"("disable")");
+  TEST_CHECK(
+      scripting::PluginStateStore::instance().get("test/non-service", "exit_reason")
+      == R"("disable")"
+  );
 
   {
     scripting::ScriptRuntime runtime("test/reload:service", {}, api, {});
@@ -179,33 +193,42 @@ int main() {
     TEST_CHECK(waitForState("test/reload", "reloaded"));
     TEST_CHECK(
         scripting::PluginStateStore::instance().get("test/reload", "exit_signal") == "0"
-        && scripting::PluginStateStore::instance().get("test/reload", "exit_reason") == R"("reload")"
+        && scripting::PluginStateStore::instance().get("test/reload", "exit_reason")
+            == R"("reload")"
     );
   }
 
   {
     // A shell config value read via getSetting reloads a runtime without onConfigChanged
     // when it changes, and only then.
-    const auto snapshot = [](std::string_view toml) { return std::make_shared<const toml::table>(toml::parse(toml)); };
+    const auto snapshot = [](std::string_view toml) {
+      return std::make_shared<const toml::table>(toml::parse(toml));
+    };
     api.setConfigSnapshot(snapshot("[shell]\noffline_mode = true\n[bar]\nposition = 'top'"));
     scripting::ScriptRuntime runtime("test/get-setting-reload:service", {}, api, {});
     runtime.start(
         "=get-setting-reload",
         "local loads = (nythera.state.get('loads') or 0) + 1\n"
         "nythera.state.set('loads', loads)\n"
-        "nythera.state.set('offline_' .. tostring(nythera.getSetting('shell.offline_mode')), loads)\n",
+        "nythera.state.set('offline_' .. tostring(nythera.getSetting('shell.offline_mode')), "
+        "loads)\n",
         {}
     );
     TEST_CHECK(waitForState("test/get-setting-reload", "offline_true"));
     api.setConfigSnapshot(snapshot("[shell]\noffline_mode = true\n[bar]\nposition = 'bottom'"));
     api.setConfigSnapshot(snapshot("[shell]\noffline_mode = false\n[bar]\nposition = 'bottom'"));
     TEST_CHECK(waitForState("test/get-setting-reload", "offline_false"));
-    TEST_CHECK(scripting::PluginStateStore::instance().get("test/get-setting-reload", "offline_false") == "2");
+    TEST_CHECK(
+        scripting::PluginStateStore::instance().get("test/get-setting-reload", "offline_false")
+        == "2"
+    );
   }
 
   {
     // With onConfigChanged defined, the handler runs in place instead of a reload.
-    const auto snapshot = [](std::string_view toml) { return std::make_shared<const toml::table>(toml::parse(toml)); };
+    const auto snapshot = [](std::string_view toml) {
+      return std::make_shared<const toml::table>(toml::parse(toml));
+    };
     api.setConfigSnapshot(snapshot("[shell]\noffline_mode = true"));
     scripting::ScriptRuntime runtime("test/get-setting-handler:service", {}, api, {});
     runtime.start(
@@ -222,7 +245,8 @@ int main() {
     api.setConfigSnapshot(snapshot("[shell]\noffline_mode = false"));
     TEST_CHECK(waitForState("test/get-setting-handler", "changed"));
     TEST_CHECK(
-        scripting::PluginStateStore::instance().get("test/get-setting-handler", "changed") == "false"
+        scripting::PluginStateStore::instance().get("test/get-setting-handler", "changed")
+            == "false"
         && scripting::PluginStateStore::instance().get("test/get-setting-handler", "loads") == "1"
     );
   }
@@ -246,10 +270,12 @@ int main() {
 
   TEST_CHECK(
       scripting::PluginStateStore::instance().get("test/shutdown", "exit_signal") == "15"
-      && scripting::PluginStateStore::instance().get("test/shutdown", "exit_reason") == R"("shutdown")"
+      && scripting::PluginStateStore::instance().get("test/shutdown", "exit_reason")
+          == R"("shutdown")"
   );
 
-  gRoot = std::filesystem::temp_directory_path() / ("nythera-plugin-lifecycle-test-" + std::to_string(::getpid()));
+  gRoot = std::filesystem::temp_directory_path()
+      / ("nythera-plugin-lifecycle-test-" + std::to_string(::getpid()));
   const auto& root = gRoot;
   std::filesystem::remove_all(root);
   std::atexit(removeRoot);
@@ -346,7 +372,9 @@ int main() {
         "nythera.state.set('deferred_base', first.deferredSibling())\n",
         {}
     );
-    TEST_CHECK(drainUntil([&] { return waitForState("test/require", "deferred_base") && modulePaths.size() == 3; }));
+    TEST_CHECK(drainUntil([&] {
+      return waitForState("test/require", "deferred_base") && modulePaths.size() == 3;
+    }));
     TEST_CHECK(
         scripting::PluginStateStore::instance().get("test/require", "value") == "42"
         && scripting::PluginStateStore::instance().get("test/require", "cached") == "true"
@@ -355,7 +383,10 @@ int main() {
         scripting::PluginStateStore::instance().get("test/require", "globals_isolated") == "true"
         && scripting::PluginStateStore::instance().get("test/require", "own_globals") == "true"
     );
-    TEST_CHECK(scripting::PluginStateStore::instance().get("test/require", "deferred_base") == R"("module-dir")");
+    TEST_CHECK(
+        scripting::PluginStateStore::instance().get("test/require", "deferred_base")
+        == R"("module-dir")"
+    );
     TEST_CHECK(
         std::ranges::contains(modulePaths, canonicalModuleDir / "modules/counter.luau")
         && std::ranges::contains(modulePaths, canonicalModuleDir / "modules/value.luau")
@@ -385,7 +416,8 @@ int main() {
     TEST_CHECK(drainUntil([&] { return publishedEmptySet; }));
     (void)runtime.enqueueCall("onIpc", {});
     TEST_CHECK(drainUntil([&] {
-      return modulePaths.size() == 1 && modulePaths.front() == canonicalModuleDir / "modules/lazy.luau";
+      return modulePaths.size() == 1
+          && modulePaths.front() == canonicalModuleDir / "modules/lazy.luau";
     }));
     runtime.unsubscribe(subscription);
   }
@@ -410,11 +442,16 @@ int main() {
         "nythera.state.set('shape_message', string.find(err2, 'must be relative') ~= nil)\n",
         {}
     );
-    TEST_CHECK(drainUntil([&] { return sawResult && waitForState("test/require-missing", "shape_message"); }));
+    TEST_CHECK(drainUntil([&] {
+      return sawResult && waitForState("test/require-missing", "shape_message");
+    }));
     TEST_CHECK(
-        scripting::PluginStateStore::instance().get("test/require-missing", "missing_failed") == "true"
-        && scripting::PluginStateStore::instance().get("test/require-missing", "missing_message") == "true"
-        && scripting::PluginStateStore::instance().get("test/require-missing", "shape_message") == "true"
+        scripting::PluginStateStore::instance().get("test/require-missing", "missing_failed")
+            == "true"
+        && scripting::PluginStateStore::instance().get("test/require-missing", "missing_message")
+            == "true"
+        && scripting::PluginStateStore::instance().get("test/require-missing", "shape_message")
+            == "true"
     );
     TEST_CHECK(modulePaths.empty());
     runtime.unsubscribe(subscription);
@@ -428,7 +465,11 @@ int main() {
         cycleError = result.error;
       }
     });
-    runtime.start((modulePluginDir / "cycle-main.luau").string(), "require('./modules/cycle_a.luau')\n", {});
+    runtime.start(
+        (modulePluginDir / "cycle-main.luau").string(),
+        "require('./modules/cycle_a.luau')\n",
+        {}
+    );
     TEST_CHECK(drainUntil([&] { return cycleError.contains("circular require"); }));
     TEST_CHECK(cycleError.contains("cycle_a.luau") && cycleError.contains("cycle_b.luau"));
     runtime.unsubscribe(subscription);
@@ -537,7 +578,9 @@ int main() {
   std::vector<std::uint64_t> unloadedSoundOwners;
   std::function<void()> onSoundLoad;
   api.setLoadSoundHook(
-      [&](std::uint64_t ownerId, const std::string& name, const std::string& path) -> std::optional<std::string> {
+      [&](std::uint64_t ownerId,
+          const std::string& name,
+          const std::string& path) -> std::optional<std::string> {
         soundLoads.push_back({.ownerId = ownerId, .name = name, .path = path});
         if (name == "stale" && onSoundLoad) {
           auto callback = std::move(onSoundLoad);
@@ -553,7 +596,9 @@ int main() {
   api.setPlaySoundHook([&](std::uint64_t ownerId, const std::string& name) {
     soundPlays.push_back({.ownerId = ownerId, .name = name});
   });
-  api.setUnloadPluginSoundsHook([&](std::uint64_t ownerId) { unloadedSoundOwners.push_back(ownerId); });
+  api.setUnloadPluginSoundsHook([&](std::uint64_t ownerId) {
+    unloadedSoundOwners.push_back(ownerId);
+  });
 
   soundLoads.clear();
   soundPlays.clear();
@@ -563,13 +608,15 @@ int main() {
     scripting::ScriptRuntime runtime("test/sound-outcomes:service", {}, api, soundPluginDir);
     runtime.start(
         "=sound-outcomes",
-        "local successAccepted = nythera.sound.load('click', 'sounds/click.wav', function(ok, err)\n"
+        "local successAccepted = nythera.sound.load('click', 'sounds/click.wav', function(ok, "
+        "err)\n"
         "  nythera.state.set('success_ok', ok)\n"
         "  nythera.state.set('success_error_nil', err == nil)\n"
         "  if ok then nythera.sound.play('click') end\n"
         "end)\n"
         "nythera.state.set('success_accepted', successAccepted)\n"
-        "local failureAccepted = nythera.sound.load('broken', 'sounds/broken.wav', function(ok, err)\n"
+        "local failureAccepted = nythera.sound.load('broken', 'sounds/broken.wav', function(ok, "
+        "err)\n"
         "  nythera.state.set('failure_ok', ok)\n"
         "  nythera.state.set('failure_error', err)\n"
         "  if ok then nythera.sound.play('broken') end\n"
@@ -578,23 +625,37 @@ int main() {
         {}
     );
     TEST_CHECK(drainUntil([&] {
-      return scripting::PluginStateStore::instance().get("test/sound-outcomes", "success_error_nil").has_value()
-          && scripting::PluginStateStore::instance().get("test/sound-outcomes", "failure_error").has_value()
+      return scripting::PluginStateStore::instance()
+                 .get("test/sound-outcomes", "success_error_nil")
+                 .has_value()
+          && scripting::PluginStateStore::instance()
+                 .get("test/sound-outcomes", "failure_error")
+                 .has_value()
           && soundPlays.size() == 1;
     }));
     TEST_CHECK(
-        scripting::PluginStateStore::instance().get("test/sound-outcomes", "success_accepted") == "true"
-        && scripting::PluginStateStore::instance().get("test/sound-outcomes", "success_ok") == "true"
-        && scripting::PluginStateStore::instance().get("test/sound-outcomes", "success_error_nil") == "true"
+        scripting::PluginStateStore::instance().get("test/sound-outcomes", "success_accepted")
+            == "true"
+        && scripting::PluginStateStore::instance().get("test/sound-outcomes", "success_ok")
+            == "true"
+        && scripting::PluginStateStore::instance().get("test/sound-outcomes", "success_error_nil")
+            == "true"
     );
     TEST_CHECK(
-        scripting::PluginStateStore::instance().get("test/sound-outcomes", "failure_accepted") == "true"
-        && scripting::PluginStateStore::instance().get("test/sound-outcomes", "failure_ok") == "false"
-        && scripting::PluginStateStore::instance().get("test/sound-outcomes", "failure_error") == R"("decode failed")"
+        scripting::PluginStateStore::instance().get("test/sound-outcomes", "failure_accepted")
+            == "true"
+        && scripting::PluginStateStore::instance().get("test/sound-outcomes", "failure_ok")
+            == "false"
+        && scripting::PluginStateStore::instance().get("test/sound-outcomes", "failure_error")
+            == R"("decode failed")"
     );
-    const auto clickLoad =
-        std::ranges::find_if(soundLoads, [](const SoundLoadRequest& request) { return request.name == "click"; });
-    TEST_CHECK(clickLoad != soundLoads.end() && clickLoad->path == (soundPluginDir / "sounds/click.wav").string());
+    const auto clickLoad = std::ranges::find_if(soundLoads, [](const SoundLoadRequest& request) {
+      return request.name == "click";
+    });
+    TEST_CHECK(
+        clickLoad != soundLoads.end()
+        && clickLoad->path == (soundPluginDir / "sounds/click.wav").string()
+    );
     TEST_CHECK(
         soundPlays.size() == 1
         && clickLoad != soundLoads.end()
@@ -627,8 +688,10 @@ int main() {
     TEST_CHECK(waitForState("test/sound-limits", "ninth_accepted"));
     TEST_CHECK(
         scripting::PluginStateStore::instance().get("test/sound-limits", "accepted_count") == "8"
-        && scripting::PluginStateStore::instance().get("test/sound-limits", "duplicate_accepted") == "false"
-        && scripting::PluginStateStore::instance().get("test/sound-limits", "ninth_accepted") == "false"
+        && scripting::PluginStateStore::instance().get("test/sound-limits", "duplicate_accepted")
+            == "false"
+        && scripting::PluginStateStore::instance().get("test/sound-limits", "ninth_accepted")
+            == "false"
     );
     TEST_CHECK(drainUntil([&] { return soundLoads.size() == 8; }));
   }
@@ -658,8 +721,12 @@ int main() {
                  .has_value();
     }));
     TEST_CHECK(
-        scripting::PluginStateStore::instance().get("test/sound-unhealthy", "after_errors_accepted") == "true"
-        && scripting::PluginStateStore::instance().get("test/sound-unhealthy", "completion_after_unhealthy") == "true"
+        scripting::PluginStateStore::instance().get("test/sound-unhealthy", "after_errors_accepted")
+            == "true"
+        && scripting::PluginStateStore::instance().get(
+               "test/sound-unhealthy",
+               "completion_after_unhealthy"
+           ) == "true"
     );
   }
   TEST_CHECK(drainUntil([&] { return unloadedSoundOwners.size() == 1; }));
@@ -689,7 +756,8 @@ int main() {
             }
         ) == 1
         && std::ranges::count_if(
-               soundPlays, [secondOwner](const SoundPlayRequest& request) {
+               soundPlays,
+               [secondOwner](const SoundPlayRequest& request) {
                  return request.ownerId == secondOwner && request.name == "click";
                }
            ) == 1
@@ -725,10 +793,15 @@ int main() {
         staleOwner = soundLoads.front().ownerId;
       }
       return staleOwner != 0
-          && scripting::PluginStateStore::instance().get("test/sound-stale", "replacement_loaded").has_value()
+          && scripting::PluginStateStore::instance()
+                 .get("test/sound-stale", "replacement_loaded")
+                 .has_value()
           && std::ranges::count(unloadedSoundOwners, staleOwner) == 1;
     }));
-    TEST_CHECK(scripting::PluginStateStore::instance().get("test/sound-stale", "stale_callback_reached") == "false");
+    TEST_CHECK(
+        scripting::PluginStateStore::instance().get("test/sound-stale", "stale_callback_reached")
+        == "false"
+    );
   }
   drainUntil([&] { return unloadedSoundOwners.size() >= 2; });
   TEST_CHECK(writeText(
@@ -777,7 +850,8 @@ int main() {
 
   {
     ConfigService config;
-    // Only local fixtures participate in this test; Git workers would outlive its temporary directory.
+    // Only local fixtures participate in this test; Git workers would outlive its temporary
+    // directory.
     for (auto source : defaultPluginSources()) {
       source.enabled = false;
       config.addPluginSource(source);
@@ -809,7 +883,10 @@ int main() {
     std::string lifecyclePluginId;
     config.addReloadCallback([&] {
       if (lifecycleRuntime != nullptr
-          && !std::ranges::contains(config.config().plugins.enabled, std::string_view(lifecyclePluginId))) {
+          && !std::ranges::contains(
+              config.config().plugins.enabled,
+              std::string_view(lifecyclePluginId)
+          )) {
         lifecycleRuntime.reset();
       }
     });
@@ -828,7 +905,10 @@ int main() {
       const auto path = root / "path-plugins/plugin/plugin.toml";
       std::ifstream input(path);
       TEST_CHECK(input.is_open());
-      const std::string original{std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>()};
+      const std::string original{
+          std::istreambuf_iterator<char>(input),
+          std::istreambuf_iterator<char>()
+      };
       const std::string provider = original
           + "[[launcher_provider]]\nid = \"search\"\n"
             "entry = \"launcher.luau\"\nprefix = \"one\"\n";
@@ -876,8 +956,12 @@ int main() {
     }
 
     lifecyclePluginId = "test/plugin";
-    lifecycleRuntime =
-        std::make_unique<scripting::ScriptRuntime>("test/plugin:widget", scripting::ScriptSettings{}, api, root);
+    lifecycleRuntime = std::make_unique<scripting::ScriptRuntime>(
+        "test/plugin:widget",
+        scripting::ScriptSettings{},
+        api,
+        root
+    );
     lifecycleRuntime->start(
         "=manager-disable",
         "nythera.state.set('disable_loaded', true)\n"
@@ -890,7 +974,8 @@ int main() {
     manager.disable("test/plugin");
     TEST_CHECK(
         lifecycleRuntime == nullptr
-        && scripting::PluginStateStore::instance().get("test/plugin", "disable_reason") == R"("disable")"
+        && scripting::PluginStateStore::instance().get("test/plugin", "disable_reason")
+            == R"("disable")"
     );
 
     const auto secondEnable = manager.enable("test/plugin");
@@ -899,8 +984,12 @@ int main() {
     TEST_CHECK(enables == std::vector<std::string>{"test/plugin", "test/plugin"});
 
     lifecyclePluginId = "test/plugin";
-    lifecycleRuntime =
-        std::make_unique<scripting::ScriptRuntime>("test/plugin:panel", scripting::ScriptSettings{}, api, root);
+    lifecycleRuntime = std::make_unique<scripting::ScriptRuntime>(
+        "test/plugin:panel",
+        scripting::ScriptSettings{},
+        api,
+        root
+    );
     lifecycleRuntime->start(
         "=manager-uninstall",
         "nythera.state.set('uninstall_loaded', true)\n"
@@ -913,18 +1002,25 @@ int main() {
     manager.remove("test/plugin");
     TEST_CHECK(
         lifecycleRuntime == nullptr
-        && scripting::PluginStateStore::instance().get("test/plugin", "uninstall_reason") == R"("uninstall")"
+        && scripting::PluginStateStore::instance().get("test/plugin", "uninstall_reason")
+            == R"("uninstall")"
     );
 
     const auto legacyEnable = manager.enable("test/api16");
     TEST_CHECK(legacyEnable.ok);
-    TEST_CHECK(drainUntil([&] { return std::ranges::contains(config.config().plugins.enabled, "test/api16"); }));
+    TEST_CHECK(drainUntil([&] {
+      return std::ranges::contains(config.config().plugins.enabled, "test/api16");
+    }));
     TEST_CHECK(waitForState("test/api16", "loaded"));
     std::this_thread::sleep_for(std::chrono::milliseconds(25));
     TEST_CHECK(!scripting::PluginStateStore::instance().get("test/api16", "enabled").has_value());
     lifecyclePluginId = "test/api16";
-    lifecycleRuntime =
-        std::make_unique<scripting::ScriptRuntime>("test/api16:widget", scripting::ScriptSettings{}, api, root);
+    lifecycleRuntime = std::make_unique<scripting::ScriptRuntime>(
+        "test/api16:widget",
+        scripting::ScriptSettings{},
+        api,
+        root
+    );
     lifecycleRuntime->start(
         "=legacy-disable",
         "nythera.state.set('legacy_loaded', true)\n"
@@ -957,8 +1053,12 @@ int main() {
   std::vector<WallpaperMaskRequest> wallpaperMaskRequests;
   std::vector<std::uint64_t> clearedWallpaperMaskOwners;
   api.setWallpaperPaths({{"DP-1", "/wallpapers/current.png"}});
-  api.setConfigSnapshot(std::make_shared<const toml::table>(toml::parse("[shell]\noffline_mode = true")));
-  api.setWallpaperMaskHook([&](std::uint64_t ownerId, const std::string& outputName, const std::string& path,
+  api.setConfigSnapshot(
+      std::make_shared<const toml::table>(toml::parse("[shell]\noffline_mode = true"))
+  );
+  api.setWallpaperMaskHook([&](std::uint64_t ownerId,
+                               const std::string& outputName,
+                               const std::string& path,
                                const std::string& wallpaperPath) {
     wallpaperMaskRequests.push_back({
         .ownerId = ownerId,
@@ -967,7 +1067,9 @@ int main() {
         .wallpaperPath = wallpaperPath,
     });
   });
-  api.setClearWallpaperMasksHook([&](std::uint64_t ownerId) { clearedWallpaperMaskOwners.push_back(ownerId); });
+  api.setClearWallpaperMasksHook([&](std::uint64_t ownerId) {
+    clearedWallpaperMaskOwners.push_back(ownerId);
+  });
   const auto maskPluginDir = root / "wallpaper-mask-plugin";
   {
     scripting::ScriptRuntime runtime("test/wallpaper-mask:service", {}, api, maskPluginDir);

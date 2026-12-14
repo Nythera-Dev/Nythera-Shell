@@ -19,11 +19,14 @@ namespace tray {
   };
 
   ResolvedTrayOptions resolvedTrayOptions(
-      const ConfigService& config, const TrayWidgetDefinitionContext& context = {},
+      const ConfigService& config,
+      const TrayWidgetDefinitionContext& context = {},
       std::string_view widgetName = kCanonicalTrayWidgetName
   );
   WidgetBarCapsuleSpec resolvedTrayCapsuleSpec(
-      const ConfigService& config, const BarConfig& bar, std::string_view widgetName = kCanonicalTrayWidgetName
+      const ConfigService& config,
+      const BarConfig& bar,
+      std::string_view widgetName = kCanonicalTrayWidgetName
   );
 
 } // namespace tray

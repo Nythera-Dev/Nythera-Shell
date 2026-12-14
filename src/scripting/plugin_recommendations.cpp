@@ -34,7 +34,11 @@ namespace scripting {
     std::string encodeToken(std::span<const std::uint8_t> bytes) {
       std::array<char, 44> encoded{};
       sodium_bin2base64(
-          encoded.data(), encoded.size(), bytes.data(), bytes.size(), sodium_base64_VARIANT_URLSAFE_NO_PADDING
+          encoded.data(),
+          encoded.size(),
+          bytes.data(),
+          bytes.size(),
+          sodium_base64_VARIANT_URLSAFE_NO_PADDING
       );
       return encoded.data();
     }
@@ -61,7 +65,8 @@ namespace scripting {
       }
       const auto* first = value.data() + pos + std::string_view("max-age=").size();
       std::int64_t seconds = 0;
-      if (std::from_chars(first, value.data() + value.size(), seconds).ec != std::errc{} || seconds < 0) {
+      if (std::from_chars(first, value.data() + value.size(), seconds).ec != std::errc{}
+          || seconds < 0) {
         return std::chrono::seconds(0);
       }
       return std::chrono::seconds(std::min<std::int64_t>(seconds, 60));
@@ -71,25 +76,33 @@ namespace scripting {
       // Retry-After accepts delta seconds or an HTTP date. No automatic retry is scheduled.
       if (const auto it = response.headers.find("retry-after"); it != response.headers.end()) {
         std::int64_t seconds = 0;
-        const auto [end, ec] = std::from_chars(it->second.data(), it->second.data() + it->second.size(), seconds);
+        const auto [end, ec] =
+            std::from_chars(it->second.data(), it->second.data() + it->second.size(), seconds);
         if (ec == std::errc{} && end == it->second.data() + it->second.size() && seconds >= 0) {
           return std::chrono::seconds(std::min<std::int64_t>(seconds, 86400));
         }
         const auto date = curl_getdate(it->second.c_str(), nullptr);
         if (date >= 0) {
-          return std::chrono::seconds(std::clamp<std::int64_t>(date - std::time(nullptr), 0, 86400));
+          return std::chrono::seconds(
+              std::clamp<std::int64_t>(date - std::time(nullptr), 0, 86400)
+          );
         }
       }
       return std::chrono::seconds(60);
     }
   } // namespace
 
-  PluginRecommendations::PluginRecommendations(ConfigService& config, HttpClient& http, PluginManager& manager)
+  PluginRecommendations::PluginRecommendations(
+      ConfigService& config,
+      HttpClient& http,
+      PluginManager& manager
+  )
       : m_config(config), m_http(http), m_manager(manager) {}
 
   PluginRecommendations::~PluginRecommendations() { *m_alive = false; }
 
-  std::optional<std::string> PluginRecommendations::pluginKey(const PluginSourceConfig& source, std::string_view id) {
+  std::optional<std::string>
+  PluginRecommendations::pluginKey(const PluginSourceConfig& source, std::string_view id) {
     if (!source.enabled || source.kind != PluginSourceKind::Git || !isValidPluginId(id)) {
       return std::nullopt;
     }
@@ -101,27 +114,38 @@ namespace scripting {
     return std::nullopt;
   }
 
-  std::optional<std::string> PluginRecommendations::voterToken(std::string_view secret, std::string_view key) {
+  std::optional<std::string>
+  PluginRecommendations::voterToken(std::string_view secret, std::string_view key) {
     if (!validKey(key) || secret.size() != 43 || !security::initializeSecurityPrimitives()) {
       return std::nullopt;
     }
     security::SecureBuffer bytes(32);
     std::size_t length = 0;
     if (sodium_base642bin(
-            bytes.bytes().data(), bytes.size(), secret.data(), secret.size(), nullptr, &length, nullptr,
+            bytes.bytes().data(),
+            bytes.size(),
+            secret.data(),
+            secret.size(),
+            nullptr,
+            &length,
+            nullptr,
             sodium_base64_VARIANT_URLSAFE_NO_PADDING
         ) != 0
         || length != bytes.size()
         || encodeToken(bytes.bytes()) != secret) {
       return std::nullopt;
     }
-    // External api.noctalia.dev voter-token contract; changing it creates a different voter identity.
+    // External api.noctalia.dev voter-token contract; changing it creates a different voter
+    // identity.
     constexpr char prefix[] = "noctalia-recommend-v1\0";
     std::string message(prefix, sizeof(prefix) - 1);
     message += key;
     std::array<std::uint8_t, crypto_auth_hmacsha256_BYTES> digest{};
     crypto_auth_hmacsha256(
-        digest.data(), reinterpret_cast<const unsigned char*>(message.data()), message.size(), bytes.bytes().data()
+        digest.data(),
+        reinterpret_cast<const unsigned char*>(message.data()),
+        message.size(),
+        bytes.bytes().data()
     );
     return encodeToken(digest);
   }
@@ -307,15 +331,19 @@ namespace scripting {
       } else {
         m_counts.clear();
         m_freshUntil = {};
-        m_readRetryAt = Clock::now() + (response.status == 429 ? retryDelay(response) : std::chrono::seconds(60));
+        m_readRetryAt = Clock::now()
+            + (response.status == 429 ? retryDelay(response) : std::chrono::seconds(60));
         kLog.warn("plugin metrics unavailable (HTTP {})", response.status);
       }
       changed();
     });
   }
 
-  void
-  PluginRecommendations::setRecommended(const PluginSourceConfig& source, const std::string& id, bool recommended) {
+  void PluginRecommendations::setRecommended(
+      const PluginSourceConfig& source,
+      const std::string& id,
+      bool recommended
+  ) {
     const auto key = pluginKey(source, id);
     if (!key.has_value() || m_config.config().shell.offlineMode || !loadState()) {
       return;
@@ -325,7 +353,8 @@ namespace scripting {
       return;
     }
     const auto& sources = m_config.config().plugins.sources;
-    const bool currentSource = std::ranges::any_of(sources, [&](const auto& current) { return current == source; });
+    const bool currentSource =
+        std::ranges::any_of(sources, [&](const auto& current) { return current == source; });
     const auto plugins = m_manager.list(CatalogAccess::LocalOnly);
     const auto plugin = std::ranges::find(plugins, id, &PluginStatus::id);
     const bool owned = plugin == plugins.end() || plugin->source == source.name;
@@ -336,11 +365,14 @@ namespace scripting {
         && !plugin->deprecated
         && !m_manager.isEnabling(id)) {
       const auto subdir = pluginSubdirFromId(id);
-      const auto manifest =
-          parsePluginManifest(plugin_paths::gitMaterializedRoot(source) / *subdir / "plugin.toml", nullptr);
+      const auto manifest = parsePluginManifest(
+          plugin_paths::gitMaterializedRoot(source) / *subdir / "plugin.toml",
+          nullptr
+      );
       installed = manifest.has_value() && manifest->id == id;
     }
-    const bool retryingTrue = m_recommended.contains(*key) || (status.failedDesired == true && status.mayBeCommitted);
+    const bool retryingTrue =
+        m_recommended.contains(*key) || (status.failedDesired == true && status.mayBeCommitted);
     if (!currentSource || !owned || (recommended && !installed && !retryingTrue)) {
       status.error = RecommendationError::NotRecommendable;
       changed();
@@ -368,83 +400,90 @@ namespace scripting {
         + "/recommendation";
     request.headers = {"Content-Type: application/json"};
     request.body = nlohmann::json{{"voter_token", *token}, {"recommended", recommended}}.dump();
-    m_http.request(std::move(request), [this, alive = m_alive, key = *key, recommended](HttpResponse response) {
-      if (!*alive) {
-        return;
-      }
-      auto& current = m_states[key];
-      current.pending = false;
-      current.mayBeCommitted =
-          !response.transportOk || response.status == 200 || (response.status >= 500 && response.status != 503);
-      current.failedDesired = recommended;
-      current.error = RecommendationError::Network;
-      if (response.transportOk && response.status == 200) {
-        const auto doc = nlohmann::json::parse(response.body, nullptr, false);
-        const bool valid = doc.is_object()
-            && doc.contains("recommended")
-            && doc["recommended"].is_boolean()
-            && doc["recommended"].get<bool>() == recommended
-            && doc.contains("recommendations")
-            && (doc["recommendations"].is_null() || parseCount(doc["recommendations"]).has_value());
-        if (valid) {
-          auto keys = m_recommended;
-          if (recommended) {
-            keys.insert(key);
-          } else {
-            keys.erase(key);
+    m_http.request(
+        std::move(request),
+        [this, alive = m_alive, key = *key, recommended](HttpResponse response) {
+          if (!*alive) {
+            return;
           }
-          std::vector<std::string> saved(keys.begin(), keys.end());
-          std::ranges::sort(saved);
-          if (m_config.setStateStringArray(kOwner, "recommended_plugin_keys", saved)) {
-            m_recommended = std::move(keys);
-            current.failedDesired.reset();
-            current.mayBeCommitted = false;
-            current.error = RecommendationError::None;
-          } else {
-            current.error = RecommendationError::State;
-          }
-          m_counts[key] = parseCount(doc["recommendations"]);
-          if (doc["recommendations"].is_null()) {
-            m_metrics.erase(key);
-          } else if (auto it = m_metrics.find(key); it != m_metrics.end()) {
-            it->second.recommendations = *m_counts[key];
-          }
-          ++m_writeGeneration;
-          m_freshUntil = {};
-          m_readRetryAt = {};
-          changed();
-          fetchMetrics();
-          return;
-        }
-        current.error = RecommendationError::Protocol;
-      } else if (response.transportOk) {
-        switch (response.status) {
-        case 404:
-        case 409:
-          current.error = RecommendationError::NotRecommendable;
-          break;
-        case 429:
-          current.error = RecommendationError::RateLimited;
-          current.retryAt = Clock::now() + retryDelay(response);
-          m_writeRetryAt = current.retryAt;
-          break;
-        case 503:
-          current.error = RecommendationError::Unavailable;
-          break;
-        case 408:
+          auto& current = m_states[key];
+          current.pending = false;
+          current.mayBeCommitted = !response.transportOk
+              || response.status == 200
+              || (response.status >= 500 && response.status != 503);
+          current.failedDesired = recommended;
           current.error = RecommendationError::Network;
-          break;
-        default:
-          current.error = response.status >= 500 ? RecommendationError::Network : RecommendationError::Protocol;
-          break;
+          if (response.transportOk && response.status == 200) {
+            const auto doc = nlohmann::json::parse(response.body, nullptr, false);
+            const bool valid = doc.is_object()
+                && doc.contains("recommended")
+                && doc["recommended"].is_boolean()
+                && doc["recommended"].get<bool>() == recommended
+                && doc.contains("recommendations")
+                && (doc["recommendations"].is_null()
+                    || parseCount(doc["recommendations"]).has_value());
+            if (valid) {
+              auto keys = m_recommended;
+              if (recommended) {
+                keys.insert(key);
+              } else {
+                keys.erase(key);
+              }
+              std::vector<std::string> saved(keys.begin(), keys.end());
+              std::ranges::sort(saved);
+              if (m_config.setStateStringArray(kOwner, "recommended_plugin_keys", saved)) {
+                m_recommended = std::move(keys);
+                current.failedDesired.reset();
+                current.mayBeCommitted = false;
+                current.error = RecommendationError::None;
+              } else {
+                current.error = RecommendationError::State;
+              }
+              m_counts[key] = parseCount(doc["recommendations"]);
+              if (doc["recommendations"].is_null()) {
+                m_metrics.erase(key);
+              } else if (auto it = m_metrics.find(key); it != m_metrics.end()) {
+                it->second.recommendations = *m_counts[key];
+              }
+              ++m_writeGeneration;
+              m_freshUntil = {};
+              m_readRetryAt = {};
+              changed();
+              fetchMetrics();
+              return;
+            }
+            current.error = RecommendationError::Protocol;
+          } else if (response.transportOk) {
+            switch (response.status) {
+            case 404:
+            case 409:
+              current.error = RecommendationError::NotRecommendable;
+              break;
+            case 429:
+              current.error = RecommendationError::RateLimited;
+              current.retryAt = Clock::now() + retryDelay(response);
+              m_writeRetryAt = current.retryAt;
+              break;
+            case 503:
+              current.error = RecommendationError::Unavailable;
+              break;
+            case 408:
+              current.error = RecommendationError::Network;
+              break;
+            default:
+              current.error = response.status >= 500 ? RecommendationError::Network
+                                                     : RecommendationError::Protocol;
+              break;
+            }
+          }
+          if (current.error == RecommendationError::Network
+              || current.error == RecommendationError::Unavailable) {
+            current.retryAt = Clock::now() + std::chrono::seconds(5);
+          }
+          kLog.warn("recommendation request not confirmed (HTTP {})", response.status);
+          changed();
         }
-      }
-      if (current.error == RecommendationError::Network || current.error == RecommendationError::Unavailable) {
-        current.retryAt = Clock::now() + std::chrono::seconds(5);
-      }
-      kLog.warn("recommendation request not confirmed (HTTP {})", response.status);
-      changed();
-    });
+    );
     changed();
   }
 } // namespace scripting

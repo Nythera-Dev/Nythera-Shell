@@ -20,8 +20,13 @@ namespace {
 
   constexpr Logger kLog("math");
 
-  constexpr Inotify::WatchMask kDefinitionsWatchMask =
-      IN_CLOSE_WRITE | IN_CREATE | IN_DELETE | IN_MOVED_FROM | IN_MOVED_TO | IN_DELETE_SELF | IN_MOVE_SELF;
+  constexpr Inotify::WatchMask kDefinitionsWatchMask = IN_CLOSE_WRITE
+      | IN_CREATE
+      | IN_DELETE
+      | IN_MOVED_FROM
+      | IN_MOVED_TO
+      | IN_DELETE_SELF
+      | IN_MOVE_SELF;
 
   // Cheap pre-filter: the provider participates in global search on every keystroke,
   // so reject anything without a digit to avoid evaluating plain search text
@@ -47,12 +52,18 @@ namespace {
 
 } // namespace
 
-MathProvider::MathProvider(ClipboardService* clipboard, ConfigService* config, HttpClient* httpClient)
+MathProvider::MathProvider(
+    ClipboardService* clipboard,
+    ConfigService* config,
+    HttpClient* httpClient
+)
     : m_clipboard(clipboard), m_config(config), m_httpClient(httpClient) {}
 
 MathProvider::~MathProvider() = default;
 
-std::string MathProvider::displayName() const { return i18n::tr("launcher.providers.calculator.title"); }
+std::string MathProvider::displayName() const {
+  return i18n::tr("launcher.providers.calculator.title");
+}
 
 void MathProvider::initialize() {
   m_definitionsDir = std::filesystem::path(getLocalDataDir()) / "definitions";
@@ -87,7 +98,8 @@ void MathProvider::onLauncherOpened() {
   if (!m_definitionsWatcher.has_value() && watchDefinitionsDir()) {
     changed = true;
   }
-  // Without a calculator yet there is nothing to reload: the first build reads the current definitions.
+  // Without a calculator yet there is nothing to reload: the first build reads the current
+  // definitions.
   if (!changed || !m_calc) {
     return;
   }
@@ -97,8 +109,9 @@ void MathProvider::onLauncherOpened() {
 }
 
 void MathProvider::rebuildCalculator() const {
-  // Calculator::reset() leaves lazily cached items (e.g. the radian unit) dangling, full recreation instead.
-  // Destroy the old instance first: ~Calculator clears the global CALCULATOR pointer the new one sets.
+  // Calculator::reset() leaves lazily cached items (e.g. the radian unit) dangling, full recreation
+  // instead. Destroy the old instance first: ~Calculator clears the global CALCULATOR pointer the
+  // new one sets.
   m_calc.reset();
   m_calc = std::make_unique<Calculator>();
   // Load any cached rates before definitions so currency units pick them up.
@@ -107,7 +120,8 @@ void MathProvider::rebuildCalculator() const {
   m_calc->loadLocalDefinitions();
   // These run programs or touch files, so a pasted expression could execute code while it is typed.
   // Must run after loadLocalDefinitions(), which re-activates any inactive non-local function.
-  for (const int id : {FUNCTION_ID_COMMAND, FUNCTION_ID_PLOT, FUNCTION_ID_LOAD, FUNCTION_ID_EXPORT}) {
+  for (const int id :
+       {FUNCTION_ID_COMMAND, FUNCTION_ID_PLOT, FUNCTION_ID_LOAD, FUNCTION_ID_EXPORT}) {
     if (MathFunction* function = m_calc->getFunctionById(id); function != nullptr) {
       function->setActive(false);
     }
@@ -157,7 +171,8 @@ void MathProvider::refreshExchangeRates() const {
     std::filesystem::create_directories(path.parent_path(), ec);
     m_httpClient->download(url, path, [this, remaining](bool) {
       if (--(*remaining) == 0 && m_calc) {
-        // All sources settled; reload whatever landed on disc. Without a calculator the next build loads them.
+        // All sources settled; reload whatever landed on disc. Without a calculator the next build
+        // loads them.
         m_calc->loadExchangeRates();
       }
     });
@@ -171,7 +186,9 @@ std::vector<LauncherResult> MathProvider::query(std::string_view text) const {
   return evaluate(text);
 }
 
-std::vector<LauncherResult> MathProvider::queryPrefixed(std::string_view text) const { return evaluate(text); }
+std::vector<LauncherResult> MathProvider::queryPrefixed(std::string_view text) const {
+  return evaluate(text);
+}
 
 std::vector<LauncherResult> MathProvider::evaluate(std::string_view text) const {
   const std::string localized = trimmed(text);

@@ -14,7 +14,8 @@ namespace nythera::system::cpu_stat {
     // core. Returns an empty view for a row with no space at all.
     std::string_view labelOf(const std::string& line) {
       const auto space = line.find(' ');
-      return space == std::string::npos ? std::string_view{} : std::string_view{line}.substr(0, space);
+      return space == std::string::npos ? std::string_view{}
+                                        : std::string_view{line}.substr(0, space);
     }
 
     bool isCoreLabel(std::string_view label) { return SysUtils::isCpuN(label); }

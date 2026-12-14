@@ -19,7 +19,8 @@ namespace {
 
 } // namespace
 
-WindowSwitcherStyleLayout computeWindowSwitcherCarouselLayout(const WindowSwitcherStyleContext& context) {
+WindowSwitcherStyleLayout
+computeWindowSwitcherCarouselLayout(const WindowSwitcherStyleContext& context) {
   WindowSwitcherStyleLayout layout;
   layout.cards.resize(context.windowCount);
 
@@ -27,11 +28,13 @@ WindowSwitcherStyleLayout computeWindowSwitcherCarouselLayout(const WindowSwitch
   const float countHeight = context.showCount ? Style::controlHeightSm * context.scale : 0.0F;
   const float countWidth = context.showCount ? Style::controlHeightLg * context.scale * 2.0F : 0.0F;
   const float sectionGap = context.showCount ? Style::spaceMd * context.scale : 0.0F;
-  const float captionHeight = context.showCaption ? Style::windowSwitcherCaptionHeight * context.scale : 0.0F;
+  const float captionHeight =
+      context.showCaption ? Style::windowSwitcherCaptionHeight * context.scale : 0.0F;
   const float captionGap = context.showCaption ? Style::spaceMd * context.scale : 0.0F;
   layout.visibleCards = std::max<std::size_t>(1, std::min(kVisibleCards, context.windowCount));
 
-  const float availableWidth = std::max(kMinimumLayoutExtent, context.screenWidth - screenMargin * 2.0F);
+  const float availableWidth =
+      std::max(kMinimumLayoutExtent, context.screenWidth - screenMargin * 2.0F);
   auto desiredWidth = [&] {
     const std::size_t sideSlots = layout.visibleCards / 2;
     float width = Style::windowSwitcherSelectedCardWidth;
@@ -44,7 +47,8 @@ WindowSwitcherStyleLayout computeWindowSwitcherCarouselLayout(const WindowSwitch
     width -= Style::windowSwitcherCardOverlap * static_cast<float>(sideSlots * 2);
     return width * context.scale;
   };
-  while (layout.visibleCards > 3 && availableWidth / desiredWidth() < Style::windowSwitcherNarrowLayoutThreshold) {
+  while (layout.visibleCards > 3
+         && availableWidth / desiredWidth() < Style::windowSwitcherNarrowLayoutThreshold) {
     --layout.visibleCards;
   }
 
@@ -63,15 +67,18 @@ WindowSwitcherStyleLayout computeWindowSwitcherCarouselLayout(const WindowSwitch
     if (sideSlots >= 2) {
       layout.stripWidth += (farWidth - overlap) * 2.0F;
     }
-    layout.stripHeight = previewFrameHeight(selectedWidth, context.scale) + captionGap + captionHeight;
+    layout.stripHeight =
+        previewFrameHeight(selectedWidth, context.scale) + captionGap + captionHeight;
     layout.panelWidth = layout.stripWidth;
     layout.panelHeight = countHeight + sectionGap + layout.stripHeight;
   };
   updateExtents();
 
-  const float maxPanelHeight = std::max(kMinimumLayoutExtent, context.screenHeight - screenMargin * 2.0F);
+  const float maxPanelHeight =
+      std::max(kMinimumLayoutExtent, context.screenHeight - screenMargin * 2.0F);
   for (int pass = 0; pass < kHeightFitPasses && layout.panelHeight > maxPanelHeight; ++pass) {
-    const float availableStripHeight = std::max(kMinimumLayoutExtent, maxPanelHeight - countHeight - sectionGap);
+    const float availableStripHeight =
+        std::max(kMinimumLayoutExtent, maxPanelHeight - countHeight - sectionGap);
     const float heightScale = std::min(1.0F, availableStripHeight / layout.stripHeight);
     selectedWidth *= heightScale;
     nearWidth *= heightScale;
@@ -92,8 +99,9 @@ WindowSwitcherStyleLayout computeWindowSwitcherCarouselLayout(const WindowSwitch
 
   const std::size_t visibleCount = std::min(layout.visibleCards, context.windowCount);
   const std::size_t centerSlot = visibleCount / 2;
-  const std::size_t start =
-      (context.selectedIndex % context.windowCount + context.windowCount - centerSlot % context.windowCount)
+  const std::size_t start = (context.selectedIndex % context.windowCount
+                             + context.windowCount
+                             - centerSlot % context.windowCount)
       % context.windowCount;
   const float selectedX = (layout.stripWidth - selectedWidth) * 0.5F;
   for (std::size_t slot = 0; slot < visibleCount; ++slot) {
@@ -104,12 +112,13 @@ WindowSwitcherStyleLayout computeWindowSwitcherCarouselLayout(const WindowSwitch
     target.visible = true;
     target.showCaption = context.showCaption && distance == 0;
     target.wideCaption = target.showCaption;
-    target.iconPlacement =
-        relativeSlot > 0 ? WindowSwitcherHorizontalPlacement::Right : WindowSwitcherHorizontalPlacement::Left;
-    target.closePlacement =
-        relativeSlot < 0 ? WindowSwitcherHorizontalPlacement::Left : WindowSwitcherHorizontalPlacement::Right;
-    target.depth = distance == 0 ? WindowSwitcherTileDepth::Selected
-                                 : (distance == 1 ? WindowSwitcherTileDepth::Near : WindowSwitcherTileDepth::Far);
+    target.iconPlacement = relativeSlot > 0 ? WindowSwitcherHorizontalPlacement::Right
+                                            : WindowSwitcherHorizontalPlacement::Left;
+    target.closePlacement = relativeSlot < 0 ? WindowSwitcherHorizontalPlacement::Left
+                                             : WindowSwitcherHorizontalPlacement::Right;
+    target.depth = distance == 0
+        ? WindowSwitcherTileDepth::Selected
+        : (distance == 1 ? WindowSwitcherTileDepth::Near : WindowSwitcherTileDepth::Far);
     target.direction = relativeSlot < 0 ? -1.0F : (relativeSlot > 0 ? 1.0F : 0.0F);
     target.zIndex = static_cast<std::int32_t>(3 - std::min<std::size_t>(distance, 3));
     target.opacity = 1.0F;
@@ -118,7 +127,8 @@ WindowSwitcherStyleLayout computeWindowSwitcherCarouselLayout(const WindowSwitch
       target.x = selectedX;
     } else if (distance == 1) {
       target.width = nearWidth;
-      target.x = relativeSlot < 0 ? selectedX - nearWidth + overlap : selectedX + selectedWidth - overlap;
+      target.x =
+          relativeSlot < 0 ? selectedX - nearWidth + overlap : selectedX + selectedWidth - overlap;
     } else {
       target.width = farWidth;
       const float nearLeft = selectedX - nearWidth + overlap;

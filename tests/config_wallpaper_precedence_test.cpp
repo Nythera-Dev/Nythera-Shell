@@ -77,16 +77,26 @@ namespace {
 
     writeFile(
         configPath,
-        "# Wallpaper selection\n[wallpaper]\nenabled = true\n\n[wallpaper.default]\npath = \"/tmp/from-config.png\"\n"
+        "# Wallpaper selection\n[wallpaper]\nenabled = true\n\n[wallpaper.default]\npath = "
+        "\"/tmp/from-config.png\"\n"
     );
     expect(!std::filesystem::exists(legacySidecar), "state dir should start without settings.toml");
 
     ConfigService config;
-    expect(config.getDefaultWallpaperPath() == "/tmp/from-config.png", "path was not read from shell/config.toml");
+    expect(
+        config.getDefaultWallpaperPath() == "/tmp/from-config.png",
+        "path was not read from shell/config.toml"
+    );
 
     expect(config.setOverride({"accessibility", "ui_scale"}, 1.25), "setOverride failed");
-    expect(!std::filesystem::exists(legacySidecar), "setOverride must not create legacy settings.toml");
-    expect(readFile(configPath).contains("# Wallpaper selection"), "comment was lost during direct write");
+    expect(
+        !std::filesystem::exists(legacySidecar),
+        "setOverride must not create legacy settings.toml"
+    );
+    expect(
+        readFile(configPath).contains("# Wallpaper selection"),
+        "comment was lost during direct write"
+    );
     expect(
         config.getDefaultWallpaperPath() == "/tmp/from-config.png",
         "shell/config.toml wallpaper path was dropped by direct write"
@@ -100,31 +110,56 @@ namespace {
     const auto legacyStatePath = env.state() / "nythera" / "state.toml";
     const auto legacySidecar = env.state() / "nythera" / "settings.toml";
 
-    writeFile(configPath, "[wallpaper]\nenabled = true\n\n[wallpaper.default]\npath = \"/tmp/from-config.png\"\n");
+    writeFile(
+        configPath,
+        "[wallpaper]\nenabled = true\n\n[wallpaper.default]\npath = \"/tmp/from-config.png\"\n"
+    );
 
     ConfigService config;
     config.setWallpaperPath(std::nullopt, "/tmp/picked.png");
-    expect(!std::filesystem::exists(legacySidecar), "setWallpaperPath must not create settings.toml");
-    expect(!std::filesystem::exists(legacyStatePath), "setWallpaperPath must write under state/nythera/shell/");
-    expect(std::filesystem::exists(shellStatePath), "setWallpaperPath did not write shell/state.toml");
+    expect(
+        !std::filesystem::exists(legacySidecar),
+        "setWallpaperPath must not create settings.toml"
+    );
+    expect(
+        !std::filesystem::exists(legacyStatePath),
+        "setWallpaperPath must write under state/nythera/shell/"
+    );
+    expect(
+        std::filesystem::exists(shellStatePath),
+        "setWallpaperPath did not write shell/state.toml"
+    );
     expect(
         toml::parse_file(configPath.string())["wallpaper"]["default"]["path"].value<std::string>()
             == "/tmp/from-config.png",
         "setWallpaperPath modified shell/config.toml instead of state.toml"
     );
     expect(
-        toml::parse_file(shellStatePath.string())["wallpaper"]["default"].value<std::string>() == "/tmp/picked.png",
+        toml::parse_file(shellStatePath.string())["wallpaper"]["default"].value<std::string>()
+            == "/tmp/picked.png",
         "shell/state.toml did not persist default wallpaper path"
     );
-    expect(config.getDefaultWallpaperPath() == "/tmp/picked.png", "updated wallpaper path did not take effect");
+    expect(
+        config.getDefaultWallpaperPath() == "/tmp/picked.png",
+        "updated wallpaper path did not take effect"
+    );
 
     config.forceReload();
-    expect(config.getDefaultWallpaperPath() == "/tmp/picked.png", "updated wallpaper path did not survive reload");
+    expect(
+        config.getDefaultWallpaperPath() == "/tmp/picked.png",
+        "updated wallpaper path did not survive reload"
+    );
 
     config.setWallpaperPath("DP-9", "/tmp/dp9.png");
     config.forceReload();
-    expect(config.getWallpaperPath("DP-9") == "/tmp/dp9.png", "per-monitor path did not survive a reload");
-    expect(config.getWallpaperPath("DP-8") == "/tmp/picked.png", "unconfigured monitor did not fall back to default");
+    expect(
+        config.getWallpaperPath("DP-9") == "/tmp/dp9.png",
+        "per-monitor path did not survive a reload"
+    );
+    expect(
+        config.getWallpaperPath("DP-8") == "/tmp/picked.png",
+        "unconfigured monitor did not fall back to default"
+    );
   }
 
   // Path fields document that ~ and $VARS expand on read (see field.h
@@ -166,15 +201,25 @@ namespace {
     TEST_CHECK(bookmark != nullptr && !bookmark->themeMode.has_value());
 
     config.applyWallpaperSelection(std::nullopt, "/tmp/bookmark.png", bookmark, {});
-    expect(config.config().theme.mode == ThemeMode::Dark, "path-only favorite changed the global theme mode");
-    expect(config.getDefaultWallpaperPath() == "/tmp/bookmark.png", "bookmark wallpaper did not persist to state");
+    expect(
+        config.config().theme.mode == ThemeMode::Dark,
+        "path-only favorite changed the global theme mode"
+    );
+    expect(
+        config.getDefaultWallpaperPath() == "/tmp/bookmark.png",
+        "bookmark wallpaper did not persist to state"
+    );
 
     config.applyWallpaperSelection(
-        std::nullopt, "/tmp/explicit.png", config.wallpaperFavorite("/tmp/explicit.png"), {}
+        std::nullopt,
+        "/tmp/explicit.png",
+        config.wallpaperFavorite("/tmp/explicit.png"),
+        {}
     );
     expect(config.config().theme.mode == ThemeMode::Light, "favorite theme_mode was not applied");
     expect(
-        toml::parse_file(shellStatePath.string())["wallpaper"]["default"].value<std::string>() == "/tmp/explicit.png",
+        toml::parse_file(shellStatePath.string())["wallpaper"]["default"].value<std::string>()
+            == "/tmp/explicit.png",
         "applyWallpaperSelection did not persist default wallpaper in shell/state.toml"
     );
     expect(
@@ -182,7 +227,8 @@ namespace {
         "applyWallpaperSelection leaked wallpaper.default into shell/config.toml"
     );
     expect(
-        !std::filesystem::exists(env.state() / "nythera" / "settings.toml"), "favorites must not create settings.toml"
+        !std::filesystem::exists(env.state() / "nythera" / "settings.toml"),
+        "favorites must not create settings.toml"
     );
   }
 
@@ -207,7 +253,9 @@ namespace {
     const auto* favorites = saved["wallpaper"]["favorite"].as_array();
     TEST_CHECK(favorites != nullptr && favorites->size() == 3);
     TEST_CHECK((*favorites)[0].as_table()->get("path")->value<std::string>() == "~/pics/tilde.png");
-    TEST_CHECK((*favorites)[1].as_table()->get("path")->value<std::string>() == "$NYTHERA_WP_TEST/env.png");
+    TEST_CHECK(
+        (*favorites)[1].as_table()->get("path")->value<std::string>() == "$NYTHERA_WP_TEST/env.png"
+    );
   }
 
 } // namespace

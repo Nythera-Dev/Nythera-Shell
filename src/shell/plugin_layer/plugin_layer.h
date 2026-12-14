@@ -49,7 +49,11 @@ struct PluginLayerServices {
 // `layer.render(...)`. Created when the layer is shown and destroyed when it is hidden.
 class PluginLayer : public scripting::PluginIpcEndpoint {
 public:
-  PluginLayer(PluginLayerServices services, scripting::PluginRuntimeContext context, const WaylandOutput& output);
+  PluginLayer(
+      PluginLayerServices services,
+      scripting::PluginRuntimeContext context,
+      const WaylandOutput& output
+  );
   ~PluginLayer() override;
 
   PluginLayer(const PluginLayer&) = delete;
@@ -69,8 +73,11 @@ public:
   std::string_view ipcEntryId() const override { return m_entryId; }
   std::string_view ipcOutputName() const override { return m_outputName; }
   std::string_view ipcBarName() const override { return {}; }
-  DispatchResult
-  dispatchIpc(std::string_view event, std::string_view payload, const scripting::ScriptSnapshot& snapshot) override;
+  DispatchResult dispatchIpc(
+      std::string_view event,
+      std::string_view payload,
+      const scripting::ScriptSnapshot& snapshot
+  ) override;
 
 private:
   void buildScene();
@@ -118,7 +125,8 @@ private:
   bool m_pointerInside = false;
   InputArea* m_pendingFocusArea = nullptr;
 
-  // Declared before the scene: ~Node() calls cancelForOwner() on the manager, so the scene must die first.
+  // Declared before the scene: ~Node() calls cancelForOwner() on the manager, so the scene must die
+  // first.
   AnimationManager m_animations;
   InputDispatcher m_inputDispatcher;
   std::unique_ptr<LayerSurface> m_surface;

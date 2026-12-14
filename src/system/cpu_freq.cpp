@@ -20,7 +20,8 @@ namespace nythera::system::cpu_freq {
 
     enum class ReadStatus { Ok, Missing, Failed };
 
-    // Parses a kHz integer from an open sysfs attribute; sysfs regenerates it on every read from offset 0.
+    // Parses a kHz integer from an open sysfs attribute; sysfs regenerates it on every read from
+    // offset 0.
     ReadStatus readUintFd(int fd, std::uint64_t& value) {
       if (fd < 0) {
         return ReadStatus::Missing;
@@ -30,7 +31,8 @@ namespace nythera::system::cpu_freq {
       if (n <= 0) {
         return ReadStatus::Failed;
       }
-      const std::string_view text = StringUtils::trimRightView(std::string_view(buf, static_cast<std::size_t>(n)));
+      const std::string_view text =
+          StringUtils::trimRightView(std::string_view(buf, static_cast<std::size_t>(n)));
       if (text.empty()) {
         return ReadStatus::Failed;
       }
@@ -41,7 +43,9 @@ namespace nythera::system::cpu_freq {
       return ReadStatus::Ok;
     }
 
-    int openReadOnly(const std::filesystem::path& path) { return ::open(path.c_str(), O_RDONLY | O_CLOEXEC); }
+    int openReadOnly(const std::filesystem::path& path) {
+      return ::open(path.c_str(), O_RDONLY | O_CLOEXEC);
+    }
 
   } // namespace
 

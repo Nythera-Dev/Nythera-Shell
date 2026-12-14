@@ -75,8 +75,10 @@ namespace {
       };
     }
 
-    SecretStoreBackendResult
-    lookup(const security::SecretStoreAttributes& attributes, security::SecretStoreCancellation&) override {
+    SecretStoreBackendResult lookup(
+        const security::SecretStoreAttributes& attributes,
+        security::SecretStoreCancellation&
+    ) override {
       std::scoped_lock lock(m_mutex);
       ++m_lookupCount;
       if (m_lookupStatus.has_value()) {
@@ -102,20 +104,27 @@ namespace {
     }
 
     SecretStoreBackendResult store(
-        const security::SecretStoreAttributes& attributes, std::span<const std::uint8_t> value, const std::string&,
+        const security::SecretStoreAttributes& attributes,
+        std::span<const std::uint8_t> value,
+        const std::string&,
         security::SecretStoreCancellation&
     ) override {
       std::scoped_lock lock(m_mutex);
       ++m_storeCount;
-      m_values.insert_or_assign(keyFor(attributes), std::vector<std::uint8_t>(value.begin(), value.end()));
+      m_values.insert_or_assign(
+          keyFor(attributes),
+          std::vector<std::uint8_t>(value.begin(), value.end())
+      );
       return {
           .status = SecretStoreStatus::Success,
           .errorCategory = SecretStoreErrorCategory::None,
       };
     }
 
-    SecretStoreBackendResult
-    erase(const security::SecretStoreAttributes& attributes, security::SecretStoreCancellation&) override {
+    SecretStoreBackendResult erase(
+        const security::SecretStoreAttributes& attributes,
+        security::SecretStoreCancellation&
+    ) override {
       std::scoped_lock lock(m_mutex);
       ++m_eraseCount;
       m_values.erase(keyFor(attributes));
@@ -156,7 +165,8 @@ namespace {
 
   class ClipboardStorageHarness {
   public:
-    explicit ClipboardStorageHarness(security::SecretStore& store) : m_keys(store), m_clipboard(m_keys) {
+    explicit ClipboardStorageHarness(security::SecretStore& store)
+        : m_keys(store), m_clipboard(m_keys) {
       m_keys.setChangeCallback([this] { m_clipboard.syncPersistence(); });
     }
 
@@ -179,8 +189,9 @@ namespace {
 
   void makeWorldReadable(const std::filesystem::path& path, bool directory) {
     using P = std::filesystem::perms;
-    const P requested = directory ? P::owner_all | P::group_read | P::group_exec | P::others_read | P::others_exec
-                                  : privateFileMode() | P::group_read | P::others_read;
+    const P requested = directory
+        ? P::owner_all | P::group_read | P::group_exec | P::others_read | P::others_exec
+        : privateFileMode() | P::group_read | P::others_read;
     std::filesystem::permissions(path, requested, std::filesystem::perm_options::replace);
   }
 
@@ -387,7 +398,9 @@ namespace {
     TEST_CHECK(clipboard.history().empty());
 
     std::optional<bool> resetResult;
-    harness.keys().resetAfterEncryptedDataCleared([&resetResult](bool success) { resetResult = success; });
+    harness.keys().resetAfterEncryptedDataCleared([&resetResult](bool success) {
+      resetResult = success;
+    });
     dispatchCompletion(store);
     dispatchCompletion(store);
     TEST_CHECK(resetResult == true);
@@ -400,8 +413,10 @@ namespace {
 
   void fileKeySource(const std::filesystem::path& stateHome) {
     namespace fs = std::filesystem;
-    constexpr std::string_view keyA = "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f";
-    constexpr std::string_view keyB = "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100";
+    constexpr std::string_view keyA =
+        "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f";
+    constexpr std::string_view keyB =
+        "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100";
 
     seedLegacyHistory(stateHome);
     const fs::path keyFile = stateHome / "clipboard-key";
@@ -486,7 +501,9 @@ namespace {
       const std::string keyFileBeforeReset = readFile(keyFile);
       TEST_CHECK(clipboard.clearEncryptedPersistenceForRecovery());
       std::optional<bool> resetResult;
-      harness.keys().resetAfterEncryptedDataCleared([&resetResult](bool success) { resetResult = success; });
+      harness.keys().resetAfterEncryptedDataCleared([&resetResult](bool success) {
+        resetResult = success;
+      });
       TEST_CHECK(resetResult == true);
       TEST_CHECK(clipboard.persistenceState() == ClipboardPersistenceState::Ready);
       // file-backed recovery modified the managed key file
@@ -509,7 +526,8 @@ int main() {
   TEST_CHECK(security::initializeSecurityPrimitives());
 
   const auto serial = std::chrono::steady_clock::now().time_since_epoch().count();
-  static const fs::path root = fs::temp_directory_path() / ("nythera-clipboard-storage-test-" + std::to_string(serial));
+  static const fs::path root =
+      fs::temp_directory_path() / ("nythera-clipboard-storage-test-" + std::to_string(serial));
   fs::remove_all(root);
   fs::create_directories(root);
   // TEST_CHECK exits through std::exit, which runs this, so a failed check does not leave the

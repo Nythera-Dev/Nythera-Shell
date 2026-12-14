@@ -31,12 +31,22 @@ namespace {
 
 } // namespace
 
-DesktopFancyAudioVisualizerWidget::DesktopFancyAudioVisualizerWidget(PipeWireSpectrum* spectrum, Options options)
-    : m_spectrum(spectrum), m_mode(options.mode), m_sensitivity(options.sensitivity),
-      m_rotationSpeed(options.rotationSpeed), m_barWidth(options.barWidth), m_ringOpacity(options.ringOpacity),
-      m_bloomIntensity(options.bloomIntensity), m_waveThickness(options.waveThickness),
-      m_innerDiameter(options.innerDiameter), m_fadeWhenIdle(options.fadeWhenIdle),
-      m_primaryColor(options.primaryColor), m_secondaryColor(options.secondaryColor) {}
+DesktopFancyAudioVisualizerWidget::DesktopFancyAudioVisualizerWidget(
+    PipeWireSpectrum* spectrum,
+    Options options
+)
+    : m_spectrum(spectrum),
+      m_mode(options.mode),
+      m_sensitivity(options.sensitivity),
+      m_rotationSpeed(options.rotationSpeed),
+      m_barWidth(options.barWidth),
+      m_ringOpacity(options.ringOpacity),
+      m_bloomIntensity(options.bloomIntensity),
+      m_waveThickness(options.waveThickness),
+      m_innerDiameter(options.innerDiameter),
+      m_fadeWhenIdle(options.fadeWhenIdle),
+      m_primaryColor(options.primaryColor),
+      m_secondaryColor(options.secondaryColor) {}
 
 DesktopFancyAudioVisualizerWidget::~DesktopFancyAudioVisualizerWidget() {
   cancelVisibilityAnimation();
@@ -71,8 +81,10 @@ void DesktopFancyAudioVisualizerWidget::create() {
 }
 
 bool DesktopFancyAudioVisualizerWidget::applySetting(
-    const std::string& key, const WidgetSettingValue& value,
-    const std::unordered_map<std::string, WidgetSettingValue>& allSettings, Renderer& renderer
+    const std::string& key,
+    const WidgetSettingValue& value,
+    const std::unordered_map<std::string, WidgetSettingValue>& allSettings,
+    Renderer& renderer
 ) {
   if (m_visualizer == nullptr) {
     return false;
@@ -240,7 +252,10 @@ void DesktopFancyAudioVisualizerWidget::ensureSpectrumTexture(Renderer& renderer
     return;
   }
   const std::array<float, kBandCount> empty{};
-  if (m_visualizer->setValues(renderer.textureManager(), std::span<const float>(empty.data(), empty.size()))) {
+  if (m_visualizer->setValues(
+          renderer.textureManager(),
+          std::span<const float>(empty.data(), empty.size())
+      )) {
     m_spectrumTextureInitialized = true;
   }
 }
@@ -350,7 +365,10 @@ void DesktopFancyAudioVisualizerWidget::setVisibilityCollapsed(bool collapsed) {
   }
 }
 
-void DesktopFancyAudioVisualizerWidget::startOpacityAnimation(float targetOpacity, bool collapseOnComplete) {
+void DesktopFancyAudioVisualizerWidget::startOpacityAnimation(
+    float targetOpacity,
+    bool collapseOnComplete
+) {
   if (root() == nullptr) {
     return;
   }
@@ -367,7 +385,10 @@ void DesktopFancyAudioVisualizerWidget::startOpacityAnimation(float targetOpacit
   }
 
   m_visibilityAnimId = m_animations->animate(
-      root()->opacity(), targetOpacity, Style::animSlow, Easing::EaseOutCubic,
+      root()->opacity(),
+      targetOpacity,
+      Style::animSlow,
+      Easing::EaseOutCubic,
       [this](float opacity) {
         if (root() != nullptr) {
           root()->setOpacity(opacity);

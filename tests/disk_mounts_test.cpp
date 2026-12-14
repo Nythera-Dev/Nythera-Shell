@@ -28,10 +28,17 @@ int main() {
     // Only deduplicated physical data mounts should remain.
     TEST_CHECK(mounts.size() == 3);
     // The shortest mount for a source should win and root should sort first.
-    TEST_CHECK(mounts[0] == DiskMount{.path = "/", .source = "/dev/nvme0n1p2", .filesystem = "btrfs"});
+    TEST_CHECK(
+        mounts[0] == DiskMount{.path = "/", .source = "/dev/nvme0n1p2", .filesystem = "btrfs"}
+    );
     // Escaped mount paths should be decoded.
-    TEST_CHECK(mounts[1] == DiskMount{.path = "/mnt/My Disk", .source = "/dev/sdb1", .filesystem = "ext4"});
-    TEST_CHECK(mounts[2] == DiskMount{.path = "/srv/data", .source = "/dev/mapper/vg-data", .filesystem = "xfs"});
+    TEST_CHECK(
+        mounts[1] == DiskMount{.path = "/mnt/My Disk", .source = "/dev/sdb1", .filesystem = "ext4"}
+    );
+    TEST_CHECK(
+        mounts[2]
+        == DiskMount{.path = "/srv/data", .source = "/dev/mapper/vg-data", .filesystem = "xfs"}
+    );
     // An unreadable mounts file should return no mounts.
     TEST_CHECK(physicalDiskMounts(fixture).empty());
   });

@@ -13,7 +13,8 @@ namespace scripting {
 
   // Manifest vocabulary for the `[[panel]]` keyboard_focus key. Mapped to a
   // layer-shell keyboard interactivity mode by the panel host.
-  inline constexpr std::array<std::string_view, 3> kPanelKeyboardFocusModes = {"on_demand", "exclusive", "none"};
+  inline constexpr std::array<std::string_view, 3> kPanelKeyboardFocusModes =
+      {"on_demand", "exclusive", "none"};
 
   // Vocabulary for the injected floating-layer setting and optional `[[panel]]`
   // default. An attached panel always sits at its host bar's layer.
@@ -37,7 +38,8 @@ namespace scripting {
   void injectStandardPanelShellSettings(PluginEntry& entry);
 
   PluginPanelShellConfig resolvePluginPanelShellConfig(
-      const PluginEntry& entry, const std::unordered_map<std::string, WidgetSettingValue>& settings
+      const PluginEntry& entry,
+      const std::unordered_map<std::string, WidgetSettingValue>& settings
   );
 
   PanelPlacement panelPlacementFromString(std::string_view value, PanelPlacement fallback) noexcept;

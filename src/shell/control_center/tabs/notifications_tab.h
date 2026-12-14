@@ -44,7 +44,10 @@ struct NotificationDisplayItem {
 class NotificationsTab : public Tab {
 public:
   NotificationsTab(
-      NotificationManager* notifications, CompositorPlatform* platform, ConfigService* config, JobProgressManager* jobs
+      NotificationManager* notifications,
+      CompositorPlatform* platform,
+      ConfigService* config,
+      JobProgressManager* jobs
   );
   ~NotificationsTab() override;
 
@@ -105,7 +108,8 @@ private:
   std::uint64_t m_lastSerial = 0;
   std::uint64_t m_jobsSerial = 0;
   std::unordered_set<std::uint32_t> m_expandedJobIds;
-  /// Wall-clock coarse slot so relative times (e.g. "2 min ago") refresh without churning every frame.
+  /// Wall-clock coarse slot so relative times (e.g. "2 min ago") refresh without churning every
+  /// frame.
   std::int64_t m_lastRelativeTimeSlot = -1;
   std::size_t m_lastRebuildFilterIndex = static_cast<std::size_t>(-1);
   std::size_t m_pendingFilterIndex = std::numeric_limits<std::size_t>::max();

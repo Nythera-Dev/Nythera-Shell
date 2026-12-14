@@ -27,7 +27,9 @@ inline bool widgetIsLockKeys(std::string_view widgetName, const Config& config) 
 }
 
 inline bool widgetListHasLockKeys(const std::vector<std::string>& widgets, const Config& config) {
-  return std::ranges::any_of(widgets, [&config](const std::string& name) { return widgetIsLockKeys(name, config); });
+  return std::ranges::any_of(widgets, [&config](const std::string& name) {
+    return widgetIsLockKeys(name, config);
+  });
 }
 
 inline bool barMayRender(const BarConfig& bar) {
@@ -62,7 +64,8 @@ inline OsdContent powerProfileOsdContent(std::string_view profile) {
 }
 
 inline OsdContent effectsProfileOsdContent(AudioEffectsProfileKind kind, std::string_view profile) {
-  const char* labelKey = kind == AudioEffectsProfileKind::Input ? "osd.effects.input" : "osd.effects.output";
+  const char* labelKey =
+      kind == AudioEffectsProfileKind::Input ? "osd.effects.input" : "osd.effects.output";
   return OsdContent{
       .icon = "adjustments",
       .value = i18n::tr(labelKey) + ": " + std::string(profile),

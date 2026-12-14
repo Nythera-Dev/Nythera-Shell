@@ -35,16 +35,21 @@ struct IwdSecretAgent::Impl {
 
   explicit Impl(SystemBus& b) : bus(b) {}
 
-  void onRequestPassphrase(sdbus::Result<std::string>&& result, const sdbus::ObjectPath& networkPath) {
+  void
+  onRequestPassphrase(sdbus::Result<std::string>&& result, const sdbus::ObjectPath& networkPath) {
     if (pendingResult.has_value()) {
       kLog.debug("RequestPassphrase while another is pending -> Cancel");
       result.returnError(
-          sdbus::Error{sdbus::Error::Name{"net.connman.iwd.Agent.Error.Canceled"}, "another request is already pending"}
+          sdbus::Error{
+              sdbus::Error::Name{"net.connman.iwd.Agent.Error.Canceled"},
+              "another request is already pending"
+          }
       );
       return;
     }
 
-    // Extract SSID from the network path if possible (format: /net/connman/iwd/station0/OrderedNetwork/X/Network/Y)
+    // Extract SSID from the network path if possible (format:
+    // /net/connman/iwd/station0/OrderedNetwork/X/Network/Y)
     SecretRequest request;
     request.ssid = std::string(networkPath);
     kLog.info("RequestPassphrase path={}", request.ssid);
@@ -85,9 +90,10 @@ IwdSecretAgent::IwdSecretAgent(SystemBus& bus) : m_impl(std::make_unique<Impl>(b
           sdbus::registerMethod("RequestPassphrase")
               .withInputParamNames("network")
               .withOutputParamNames("passphrase")
-              .implementedAs([this](sdbus::Result<std::string>&& result, const sdbus::ObjectPath& networkPath) {
-                m_impl->onRequestPassphrase(std::move(result), networkPath);
-              }),
+              .implementedAs([this](
+                                 sdbus::Result<std::string>&& result,
+                                 const sdbus::ObjectPath& networkPath
+                             ) { m_impl->onRequestPassphrase(std::move(result), networkPath); }),
           sdbus::registerMethod("Cancel").withInputParamNames("reason").implementedAs(
               [this](const std::string& reason) { m_impl->cancelPending(reason); }
           )
@@ -112,7 +118,8 @@ IwdSecretAgent::~IwdSecretAgent() {
   }
   m_impl->cancelPending("agent shutting down");
   try {
-    auto agentManager = sdbus::createProxy(m_impl->bus.connection(), kIwdBusName, kAgentManagerObjectPath);
+    auto agentManager =
+        sdbus::createProxy(m_impl->bus.connection(), kIwdBusName, kAgentManagerObjectPath);
     agentManager->callMethod("UnregisterAgent")
         .onInterface(kAgentManagerInterface)
         .withArguments(sdbus::ObjectPath{kAgentObjectPath});

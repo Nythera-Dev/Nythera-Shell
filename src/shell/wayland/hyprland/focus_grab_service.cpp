@@ -63,7 +63,10 @@ void FocusGrab::handleCleared(void* data, hyprland_focus_grab_v1* /*grab*/) {
 FocusGrabService::FocusGrabService(WaylandConnection& /*connection*/) {}
 
 void FocusGrabService::onGlobal(
-    wl_registry* registry, std::uint32_t name, std::string_view interface, std::uint32_t version
+    wl_registry* registry,
+    std::uint32_t name,
+    std::string_view interface,
+    std::uint32_t version
 ) {
   if (interface == hyprland_focus_grab_manager_v1_interface.name) {
     const auto bindVersion = std::min(version, kHyprlandFocusGrabManagerVersion);

@@ -38,7 +38,11 @@ namespace {
 
 } // namespace
 
-PrivacyWidget::PrivacyWidget(PipeWireService* pipewire, ConfigService* configService, Options options)
+PrivacyWidget::PrivacyWidget(
+    PipeWireService* pipewire,
+    ConfigService* configService,
+    Options options
+)
     : m_pipewire(pipewire), m_configService(configService), m_config(options) {}
 
 void PrivacyWidget::create() {
@@ -148,7 +152,12 @@ void PrivacyWidget::syncState() {
 
   m_cachedSnapshot = current;
 
-  auto applyGlyph = [this](Glyph* glyph, bool active, std::string_view activeGlyph, std::string_view inactiveGlyph) {
+  auto applyGlyph = [this](
+                        Glyph* glyph,
+                        bool active,
+                        std::string_view activeGlyph,
+                        std::string_view inactiveGlyph
+                    ) {
     if (glyph == nullptr) {
       return;
     }
@@ -202,7 +211,9 @@ PrivacyWidget::Snapshot PrivacyWidget::snapshot() const {
         if (!m_camFilter.matches(capture.appName)) {
           addNonEmpty(out.cameraApps, capture.appName);
         }
-      } else if (capture.kind == PrivacyCaptureKind::Screen && !m_screenFilter.matches(capture.appName)) {
+      } else if (
+          capture.kind == PrivacyCaptureKind::Screen && !m_screenFilter.matches(capture.appName)
+      ) {
         addNonEmpty(out.screenApps, capture.appName);
       }
     }

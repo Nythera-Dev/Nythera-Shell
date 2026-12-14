@@ -32,8 +32,13 @@ public:
   };
 
   ScreenshotWidget(
-      wl_output* output, ScreenshotService& screenshots, ConfigService& configService, CompositorPlatform& platform,
-      RenderContext& renderContext, std::string barPosition, Options options
+      wl_output* output,
+      ScreenshotService& screenshots,
+      ConfigService& configService,
+      CompositorPlatform& platform,
+      RenderContext& renderContext,
+      std::string barPosition,
+      Options options
   );
   ~ScreenshotWidget() override;
 

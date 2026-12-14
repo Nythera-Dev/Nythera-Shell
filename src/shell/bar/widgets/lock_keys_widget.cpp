@@ -16,7 +16,13 @@
 
 namespace {
 
-  void configureLabel(Label* label, const std::string& text, bool visible, float contentScale, FontWeight fontWeight) {
+  void configureLabel(
+      Label* label,
+      const std::string& text,
+      bool visible,
+      float contentScale,
+      FontWeight fontWeight
+  ) {
     if (label == nullptr) {
       return;
     }
@@ -30,9 +36,12 @@ namespace {
 } // namespace
 
 LockKeysWidget::LockKeysWidget(LockKeysService* lockKeys, Options options)
-    : m_lockKeys(lockKeys), m_showCapsLock(options.showCapsLock), m_showNumLock(options.showNumLock),
-      m_showScrollLock(options.showScrollLock), m_hideWhenOff(options.hideWhenOff), m_displayMode(options.displayMode) {
-}
+    : m_lockKeys(lockKeys),
+      m_showCapsLock(options.showCapsLock),
+      m_showNumLock(options.showNumLock),
+      m_showScrollLock(options.showScrollLock),
+      m_hideWhenOff(options.hideWhenOff),
+      m_displayMode(options.displayMode) {}
 
 void LockKeysWidget::create() {
   auto rootNode = ui::node({});
@@ -205,16 +214,26 @@ void LockKeysWidget::sync(Renderer& renderer) {
 
   const bool full = m_displayMode == DisplayMode::Full;
   configureLabel(
-      m_capsLabel, full ? i18n::tr("bar.widgets.lock-keys.caps") : i18n::tr("bar.widgets.lock-keys.caps-short"),
-      capsVisible, fontScale(), labelFontWeight()
+      m_capsLabel,
+      full ? i18n::tr("bar.widgets.lock-keys.caps") : i18n::tr("bar.widgets.lock-keys.caps-short"),
+      capsVisible,
+      fontScale(),
+      labelFontWeight()
   );
   configureLabel(
-      m_numLabel, full ? i18n::tr("bar.widgets.lock-keys.num") : i18n::tr("bar.widgets.lock-keys.num-short"),
-      numVisible, fontScale(), labelFontWeight()
+      m_numLabel,
+      full ? i18n::tr("bar.widgets.lock-keys.num") : i18n::tr("bar.widgets.lock-keys.num-short"),
+      numVisible,
+      fontScale(),
+      labelFontWeight()
   );
   configureLabel(
-      m_scrollLabel, full ? i18n::tr("bar.widgets.lock-keys.scroll") : i18n::tr("bar.widgets.lock-keys.scroll-short"),
-      scrollVisible, fontScale(), labelFontWeight()
+      m_scrollLabel,
+      full ? i18n::tr("bar.widgets.lock-keys.scroll")
+           : i18n::tr("bar.widgets.lock-keys.scroll-short"),
+      scrollVisible,
+      fontScale(),
+      labelFontWeight()
   );
 
   if (m_capsLabel != nullptr) {

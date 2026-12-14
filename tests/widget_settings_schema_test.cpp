@@ -24,7 +24,8 @@ namespace {
   }
 
   std::filesystem::path makeTempDir() {
-    std::string pattern = (std::filesystem::temp_directory_path() / "nythera-widget-schema-XXXXXX").string();
+    std::string pattern =
+        (std::filesystem::temp_directory_path() / "nythera-widget-schema-XXXXXX").string();
     std::vector<char> buffer(pattern.begin(), pattern.end());
     buffer.push_back('\0');
     char* result = ::mkdtemp(buffer.data());
@@ -42,9 +43,10 @@ namespace {
   }
 
   bool hasKey(const nythera::config::schema::WidgetSettingSchema& schema, std::string_view key) {
-    return std::ranges::any_of(schema, [&](const nythera::config::schema::WidgetSettingField& field) {
-      return field.key == key;
-    });
+    return std::ranges::any_of(
+        schema,
+        [&](const nythera::config::schema::WidgetSettingField& field) { return field.key == key; }
+    );
   }
 
 } // namespace
@@ -81,28 +83,45 @@ int main() {
   // host scroll gate should stay in the schema
   TEST_CHECK(hasKey(schema, "enable_scroll"));
   for (const std::string_view key :
-       {"enabled", "anchor", "interactive", "scale", "font_scale", "color", "icon_color", "capsule", "capsule_fill",
-        "capsule_padding", "actions"}) {
+       {"enabled",
+        "anchor",
+        "interactive",
+        "scale",
+        "font_scale",
+        "color",
+        "icon_color",
+        "capsule",
+        "capsule_fill",
+        "capsule_padding",
+        "actions"}) {
     // common widget setting missing from the plugin widget schema
     TEST_CHECK(hasKey(schema, key));
   }
 
   const auto activeSpecs = settings::widgetSettingSpecs("active_window", nullptr, "", false);
-  const auto titleToggle =
-      std::ranges::find_if(activeSpecs, [](const auto& spec) { return spec.schema.key == "vertical_title"; });
-  ok = expect(titleToggle != activeSpecs.end(), "active window vertical title missing from Settings") && ok;
+  const auto titleToggle = std::ranges::find_if(activeSpecs, [](const auto& spec) {
+    return spec.schema.key == "vertical_title";
+  });
+  ok =
+      expect(titleToggle != activeSpecs.end(), "active window vertical title missing from Settings")
+      && ok;
   if (titleToggle != activeSpecs.end()) {
-    ok =
-        expect(
-            titleToggle->control == settings::WidgetControlKind::Bool, "vertical title must render as a Settings toggle"
-        )
+    ok = expect(
+             titleToggle->control == settings::WidgetControlKind::Bool,
+             "vertical title must render as a Settings toggle"
+         )
         && ok;
   }
 
   const auto taskbarSpecs = settings::widgetSettingSpecs("taskbar", nullptr, "", false);
-  const auto characterLimit =
-      std::ranges::find_if(taskbarSpecs, [](const auto& spec) { return spec.schema.key == "max_label_chars"; });
-  ok = expect(characterLimit != taskbarSpecs.end(), "workspace character limit missing from Taskbar Settings") && ok;
+  const auto characterLimit = std::ranges::find_if(taskbarSpecs, [](const auto& spec) {
+    return spec.schema.key == "max_label_chars";
+  });
+  ok = expect(
+           characterLimit != taskbarSpecs.end(),
+           "workspace character limit missing from Taskbar Settings"
+       )
+      && ok;
   if (characterLimit != taskbarSpecs.end()) {
     ok = expect(
              characterLimit->control == settings::WidgetControlKind::Int,

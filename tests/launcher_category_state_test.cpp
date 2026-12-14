@@ -24,7 +24,11 @@ namespace {
       if (text == "empty") {
         return {};
       }
-      return {{.id = std::string(id()), .title = "Result", .presentation = text == "detail" ? "detail" : ""}};
+      return {
+          {.id = std::string(id()),
+           .title = "Result",
+           .presentation = text == "detail" ? "detail" : ""}
+      };
     }
     bool activate(const LauncherResult&) override { return false; }
 
@@ -135,12 +139,18 @@ public:
   }
 
   static std::size_t slot(const LauncherPanel& panel, LauncherPanel::ActiveCategoryType type) {
-    const auto it = std::ranges::find(panel.m_categoryFilterSlots, type, &LauncherPanel::CategoryFilterSlot::type);
+    const auto it = std::ranges::find(
+        panel.m_categoryFilterSlots,
+        type,
+        &LauncherPanel::CategoryFilterSlot::type
+    );
     TEST_CHECK(it != panel.m_categoryFilterSlots.end());
     return static_cast<std::size_t>(it - panel.m_categoryFilterSlots.begin());
   }
 
-  static std::size_t categoriesSlot(const LauncherPanel& panel) { return slot(panel, LauncherPanel::Category); }
+  static std::size_t categoriesSlot(const LauncherPanel& panel) {
+    return slot(panel, LauncherPanel::Category);
+  }
   static std::size_t allSlot(const LauncherPanel& panel) { return slot(panel, LauncherPanel::All); }
 
   static void expectResults(const LauncherPanel& panel, const std::vector<std::string_view>& ids) {

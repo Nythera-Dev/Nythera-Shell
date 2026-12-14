@@ -69,16 +69,26 @@ namespace {
     return loopStatus == "Track" ? "repeat-once" : "repeat";
   }
 
-  ButtonVariant toggleVariant(bool active) { return active ? ButtonVariant::Primary : ButtonVariant::Ghost; }
+  ButtonVariant toggleVariant(bool active) {
+    return active ? ButtonVariant::Primary : ButtonVariant::Ghost;
+  }
   constexpr int kVisualizerBandCount = 32;
 
 } // namespace
 
 MediaTab::MediaTab(
-    MprisService* mpris, HttpClient* httpClient, PipeWireSpectrum* spectrum, ConfigService* config,
-    WaylandConnection* wayland, RenderContext* renderContext
+    MprisService* mpris,
+    HttpClient* httpClient,
+    PipeWireSpectrum* spectrum,
+    ConfigService* config,
+    WaylandConnection* wayland,
+    RenderContext* renderContext
 )
-    : m_mpris(mpris), m_httpClient(httpClient), m_spectrum(spectrum), m_config(config), m_wayland(wayland),
+    : m_mpris(mpris),
+      m_httpClient(httpClient),
+      m_spectrum(spectrum),
+      m_config(config),
+      m_wayland(wayland),
       m_renderContext(renderContext) {}
 
 MediaTab::~MediaTab() { m_aliveGuard.reset(); }
@@ -115,8 +125,9 @@ void MediaTab::openPlayerMenu() {
     );
   }
 
-  Flex* anchor = m_playerMenuButton->parent() != nullptr ? static_cast<Flex*>(m_playerMenuButton->parent())
-                                                         : static_cast<Flex*>(m_nowCard);
+  Flex* anchor = m_playerMenuButton->parent() != nullptr
+      ? static_cast<Flex*>(m_playerMenuButton->parent())
+      : static_cast<Flex*>(m_nowCard);
   if (anchor == nullptr) {
     return;
   }
@@ -133,8 +144,10 @@ void MediaTab::openPlayerMenu() {
   const float scale = contentScale();
   // Floor at the card width so a pre-layout card (width ~0) yields a card-fitting
   // menu instead of an inverted std::clamp range (hi < lo).
-  const float cardWidth = m_nowCard != nullptr ? std::max(1.0F, m_nowCard->width()) : 240.0F * scale;
-  const float minMenuWidth = std::min(cardWidth, std::max(kMediaUnit * 4.2F * scale, kMediaUnit * 6.0F * scale));
+  const float cardWidth =
+      m_nowCard != nullptr ? std::max(1.0F, m_nowCard->width()) : 240.0F * scale;
+  const float minMenuWidth =
+      std::min(cardWidth, std::max(kMediaUnit * 4.2F * scale, kMediaUnit * 6.0F * scale));
 
   if (m_config != nullptr) {
     m_playerMenuPopup->setShadowConfig(m_config->config().shell.shadow);
@@ -197,7 +210,9 @@ std::unique_ptr<Flex> MediaTab::create() {
       .gap = Style::spaceMd * scale,
       .minHeight = kMediaNowCardMinHeight * scale,
       .flexGrow = 1.0F,
-      .configure = [scale, opacity = panelCardOpacity()](Flex& card) { applySectionCardStyle(card, scale, opacity); },
+      .configure = [scale, opacity = panelCardOpacity()](Flex& card) {
+        applySectionCardStyle(card, scale, opacity);
+      },
   });
 
   auto nowHeader = ui::row(
@@ -246,7 +261,11 @@ std::unique_ptr<Flex> MediaTab::create() {
   });
 
   auto artworkRow = ui::row(
-      {.out = &m_artworkRow, .align = FlexAlign::Center, .justify = FlexJustify::Center, .gap = 0.0F, .flexGrow = 1.0F},
+      {.out = &m_artworkRow,
+       .align = FlexAlign::Center,
+       .justify = FlexJustify::Center,
+       .gap = 0.0F,
+       .flexGrow = 1.0F},
       ui::image({
           .out = &m_artwork,
           .fit = ImageFit::Cover,
@@ -352,7 +371,8 @@ std::unique_ptr<Flex> MediaTab::create() {
                     return;
                   }
                   const auto current = m_mpris->loopStatusActive().value_or("None");
-                  const std::string next = current == "None" ? "Playlist" : (current == "Playlist" ? "Track" : "None");
+                  const std::string next =
+                      current == "None" ? "Playlist" : (current == "Playlist" ? "Track" : "None");
                   m_mpris->setLoopStatusActive(next);
                   PanelManager::instance().refresh();
                 });
@@ -494,7 +514,10 @@ std::unique_ptr<Flex> MediaTab::create() {
   });
 
   auto visualizerSpectrum = std::make_unique<AudioVisualizer>();
-  visualizerSpectrum->setGradient(colorForRole(ColorRole::Secondary), colorForRole(ColorRole::Tertiary));
+  visualizerSpectrum->setGradient(
+      colorForRole(ColorRole::Secondary),
+      colorForRole(ColorRole::Tertiary)
+  );
   visualizerSpectrum->setOrientation(AudioSpectrumOrientation::Vertical);
   visualizerSpectrum->setMirrored(true);
   visualizerSpectrum->setCentered(true);
@@ -548,7 +571,9 @@ std::unique_ptr<Flex> MediaTab::createHeaderActions() {
           .selected = m_showVisualizer,
           .tooltip = i18n::tr("control-center.media.toggle-visualizer"),
           .onClick = [this] { toggleVisualizer(); },
-          .configure = [scale](Button& button) { panel_button_style::configureHeaderIconButton(button, scale); },
+          .configure = [scale](
+                           Button& button
+                       ) { panel_button_style::configureHeaderIconButton(button, scale); },
       })
   );
 }
@@ -564,8 +589,9 @@ void MediaTab::doLayout(Renderer& renderer, float contentWidth, float bodyHeight
 
   const float cardInnerWidth =
       std::max(0.0F, m_nowCard->width() - (m_nowCard->paddingLeft() + m_nowCard->paddingRight()));
-  const float mediaWidth =
-      m_showVisualizer ? std::clamp(cardInnerWidth, 1.0F, kMediaUnit * 11.0F * scale) : std::max(cardInnerWidth, 1.0F);
+  const float mediaWidth = m_showVisualizer
+      ? std::clamp(cardInnerWidth, 1.0F, kMediaUnit * 11.0F * scale)
+      : std::max(cardInnerWidth, 1.0F);
   const float mediaStackHeight = m_mediaStack->height();
   m_mediaStack->setSize(mediaWidth, mediaStackHeight);
 
@@ -615,8 +641,10 @@ void MediaTab::doLayout(Renderer& renderer, float contentWidth, float bodyHeight
   m_mediaStack->layout(renderer);
 
   if (m_artwork != nullptr && m_artworkRow != nullptr) {
-    const float artWidth =
-        std::max(1.0F, m_artworkRow->width() - (m_artworkRow->paddingLeft() + m_artworkRow->paddingRight()));
+    const float artWidth = std::max(
+        1.0F,
+        m_artworkRow->width() - (m_artworkRow->paddingLeft() + m_artworkRow->paddingRight())
+    );
     const float artHeight = std::max(
         kMediaArtworkMinHeight * scale,
         m_artworkRow->height() - (m_artworkRow->paddingTop() + m_artworkRow->paddingBottom())
@@ -630,10 +658,14 @@ void MediaTab::doLayout(Renderer& renderer, float contentWidth, float bodyHeight
 
   if (m_showVisualizer && m_visualizerBody != nullptr && m_visualizerSpectrum != nullptr) {
     const float bodyWidth = std::max(
-        0.0F, m_visualizerBody->width() - (m_visualizerBody->paddingLeft() + m_visualizerBody->paddingRight())
+        0.0F,
+        m_visualizerBody->width()
+            - (m_visualizerBody->paddingLeft() + m_visualizerBody->paddingRight())
     );
     const float bodyHeightAvail = std::max(
-        0.0F, m_visualizerBody->height() - (m_visualizerBody->paddingTop() + m_visualizerBody->paddingBottom())
+        0.0F,
+        m_visualizerBody->height()
+            - (m_visualizerBody->paddingTop() + m_visualizerBody->paddingBottom())
     );
     const float spectrumWidth = std::max(1.0F, bodyWidth);
     const float spectrumHeight = std::max(1.0F, bodyHeightAvail);
@@ -658,8 +690,8 @@ void MediaTab::doUpdate(Renderer& renderer) {
   const auto active = m_mpris != nullptr ? m_mpris->activePlayer() : std::nullopt;
   const auto now = std::chrono::steady_clock::now();
   const bool hasPendingSeek = m_pendingSeekUs >= 0 && now < m_pendingSeekUntil;
-  const bool withinProgressSettle =
-      m_progressSettleUntil != std::chrono::steady_clock::time_point{} && now < m_progressSettleUntil;
+  const bool withinProgressSettle = m_progressSettleUntil != std::chrono::steady_clock::time_point{}
+      && now < m_progressSettleUntil;
   const bool playing = active.has_value() && active->playbackStatus == "Playing";
   if (playing || hasPendingSeek || withinProgressSettle) {
     if (!m_progressTimer.active()) {
@@ -782,8 +814,9 @@ void MediaTab::commitPendingSeek(double valueSeconds) {
   m_positionUs = targetUs;
   m_positionSampleAt = now;
   const auto active = m_mpris->activePlayer();
-  const std::string seekBusName =
-      active.has_value() ? active->busName : (!m_positionBusName.empty() ? m_positionBusName : std::string{});
+  const std::string seekBusName = active.has_value()
+      ? active->busName
+      : (!m_positionBusName.empty() ? m_positionBusName : std::string{});
   m_pendingSeekBusName = seekBusName;
   m_pendingSeekUs = targetUs;
   m_pendingSeekUntil = now + kPendingSeekTimeout;
@@ -811,18 +844,23 @@ void MediaTab::refresh(Renderer& renderer) {
     players = m_mpris->listPlayers();
     active = m_mpris->activePlayer();
     kLog.debug(
-        "media tab refresh initial players={} active={} active_bus=\"{}\"", players.size(), active.has_value(),
+        "media tab refresh initial players={} active={} active_bus=\"{}\"",
+        players.size(),
+        active.has_value(),
         active.has_value() ? active->busName : std::string{}
     );
   }
 
-  if (!active.has_value() && m_lastActiveSnapshot.has_value() && now - m_lastActiveSeenAt <= kNoActivePlayerGrace) {
+  if (!active.has_value()
+      && m_lastActiveSnapshot.has_value()
+      && now - m_lastActiveSeenAt <= kNoActivePlayerGrace) {
     // Keep last player briefly to hide transient MPRIS discovery gaps.
     active = m_lastActiveSnapshot;
   }
 
   if (m_playerMenuButton != nullptr) {
-    const auto pinnedBusName = m_mpris != nullptr ? m_mpris->pinnedPlayerPreference() : std::nullopt;
+    const auto pinnedBusName =
+        m_mpris != nullptr ? m_mpris->pinnedPlayerPreference() : std::nullopt;
     std::vector<std::string> playerBusNames;
     playerBusNames.reserve(players.size());
     std::vector<ContextMenuControlEntry> entries;
@@ -839,7 +877,8 @@ void MediaTab::refresh(Renderer& renderer) {
       const auto& player = players[i];
       playerBusNames.push_back(player.busName);
       const bool selected = pinnedBusName.has_value() && player.busName == *pinnedBusName;
-      const std::string label = (selected ? "• " : "") + (player.identity.empty() ? player.busName : player.identity);
+      const std::string label =
+          (selected ? "• " : "") + (player.identity.empty() ? player.busName : player.identity);
       entries.push_back(
           {.id = static_cast<std::int32_t>(i + 1),
            .label = label,
@@ -851,7 +890,9 @@ void MediaTab::refresh(Renderer& renderer) {
 
     m_playerBusNames = std::move(playerBusNames);
     m_playerMenuButton->setEnabled(!m_playerBusNames.empty());
-    m_playerMenuButton->setVariant(!m_playerBusNames.empty() ? ButtonVariant::Ghost : ButtonVariant::Default);
+    m_playerMenuButton->setVariant(
+        !m_playerBusNames.empty() ? ButtonVariant::Ghost : ButtonVariant::Default
+    );
     if (m_playerBusNames.empty() && m_playerMenuPopup != nullptr && m_playerMenuPopup->isOpen()) {
       m_playerMenuPopup->close();
       PanelManager::instance().clearActivePopup();
@@ -872,7 +913,12 @@ void MediaTab::refresh(Renderer& renderer) {
     m_lastActiveSnapshot = player;
     m_lastActiveSeenAt = now;
     const std::string trackSignature = std::format(
-        "{}\n{}\n{}\n{}\n{}", player.trackId, player.title, joinArtists(player.artists), player.album, player.sourceUrl
+        "{}\n{}\n{}\n{}\n{}",
+        player.trackId,
+        player.title,
+        joinArtists(player.artists),
+        player.album,
+        player.sourceUrl
     );
     std::int64_t livePositionUs = player.positionUs;
     if (player.lengthUs > 0) {
@@ -881,7 +927,8 @@ void MediaTab::refresh(Renderer& renderer) {
       livePositionUs = std::max<std::int64_t>(0, livePositionUs);
     }
 
-    // A new track ends a seek still waiting on the previous one, and the hold after it, so the bar starts at 0:00.
+    // A new track ends a seek still waiting on the previous one, and the hold after it, so the bar
+    // starts at 0:00.
     if (m_positionBusName == player.busName
         && !m_positionTrackSignature.empty()
         && m_positionTrackSignature != trackSignature) {
@@ -889,18 +936,23 @@ void MediaTab::refresh(Renderer& renderer) {
       m_pendingSeekUs = -1;
       m_progressSettleUntil = {};
     }
-    const bool pendingMatchesPlayer = m_pendingSeekBusName.empty() || m_pendingSeekBusName == player.busName;
+    const bool pendingMatchesPlayer =
+        m_pendingSeekBusName.empty() || m_pendingSeekBusName == player.busName;
     const bool seekArrived = pendingMatchesPlayer
         && m_pendingSeekUs >= 0
         && std::llabs(livePositionUs - m_pendingSeekUs) <= kSeekArrivedToleranceUs
         && (m_pendingSeekUs <= kSeekNearZeroUs
             || livePositionUs > kSeekNearZeroUs
             || livePositionUs >= m_pendingSeekUs - kSeekArrivedToleranceUs);
-    const bool seekPending = pendingMatchesPlayer && m_pendingSeekUs >= 0 && !seekArrived && now < m_pendingSeekUntil;
+    const bool seekPending =
+        pendingMatchesPlayer && m_pendingSeekUs >= 0 && !seekArrived && now < m_pendingSeekUntil;
     const bool withinProgressSettle =
-        m_progressSettleUntil != std::chrono::steady_clock::time_point{} && now < m_progressSettleUntil;
-    const bool sameDisplayedTrack = m_positionBusName == player.busName && m_positionTrackSignature == trackSignature;
-    const bool withinTransientRegressionWindow = m_positionSampleAt != std::chrono::steady_clock::time_point{}
+        m_progressSettleUntil != std::chrono::steady_clock::time_point{}
+        && now < m_progressSettleUntil;
+    const bool sameDisplayedTrack =
+        m_positionBusName == player.busName && m_positionTrackSignature == trackSignature;
+    const bool withinTransientRegressionWindow =
+        m_positionSampleAt != std::chrono::steady_clock::time_point{}
         && now - m_positionSampleAt <= kTransientPositionRegressionWindow;
     const bool preserveDisplayedPosition = !seekPending
         && sameDisplayedTrack
@@ -918,13 +970,15 @@ void MediaTab::refresh(Renderer& renderer) {
     if (seekPending) {
       displayPositionUs = m_pendingSeekUs;
     } else if (
-        (withinProgressSettle && livePositionUs + kTransientPositionRegressionDeltaUs < m_positionUs)
+        (withinProgressSettle
+         && livePositionUs + kTransientPositionRegressionDeltaUs < m_positionUs)
         || preserveDisplayedPosition
     ) {
       displayPositionUs = m_positionUs;
     }
 
-    const bool samePlayerAsDisplayed = m_positionBusName == player.busName || m_pendingSeekBusName == player.busName;
+    const bool samePlayerAsDisplayed =
+        m_positionBusName == player.busName || m_pendingSeekBusName == player.busName;
 
     m_positionBusName = player.busName;
     m_positionTrackId = player.trackId;
@@ -938,7 +992,9 @@ void MediaTab::refresh(Renderer& renderer) {
     }
 
     m_trackTitle->setText(player.title.empty() ? player.identity : player.title);
-    m_trackArtist->setText(joinArtists(player.artists).empty() ? player.identity : joinArtists(player.artists));
+    m_trackArtist->setText(
+        joinArtists(player.artists).empty() ? player.identity : joinArtists(player.artists)
+    );
     if (m_trackAlbum != nullptr) {
       m_trackAlbum->setText(player.album);
       m_trackAlbum->setVisible(!player.album.empty());
@@ -946,7 +1002,9 @@ void MediaTab::refresh(Renderer& renderer) {
 
     const std::string resolvedArtUrl = effectiveArtUrl(player);
     const std::string artPath = resolveArtworkSource(
-        m_httpClient, m_pendingArtDownloads, resolvedArtUrl,
+        m_httpClient,
+        m_pendingArtDownloads,
+        resolvedArtUrl,
         [this] {
           m_lastArtPath.clear();
           PanelManager::instance().refresh();
@@ -961,13 +1019,17 @@ void MediaTab::refresh(Renderer& renderer) {
       } else {
         kLog.debug(R"(artwork requested url="{}" path="{}")", resolvedArtUrl, artPath);
         m_artwork->setSourceFile(
-            renderer, artPath,
-            {.targetSize = mediaTabArtDecodeSize(contentScale()), .mipmap = true, .centerSquareCrop = true}
+            renderer,
+            artPath,
+            {.targetSize = mediaTabArtDecodeSize(contentScale()),
+             .mipmap = true,
+             .centerSquareCrop = true}
         );
         PanelManager::instance().requestLayout();
       }
 
-      // Only lock this URL once the art resolved to a source; otherwise keep retrying while the download catches up.
+      // Only lock this URL once the art resolved to a source; otherwise keep retrying while the
+      // download catches up.
       m_lastArtPath = artPath.empty() ? std::string{} : resolvedArtUrl;
     } else if (m_artwork != nullptr && resolvedArtUrl.empty()) {
       clearArt(renderer);
@@ -980,7 +1042,8 @@ void MediaTab::refresh(Renderer& renderer) {
     } else if (m_lastTrackLengthUs > 0 && samePlayerAsDisplayed) {
       trackLengthUs = m_lastTrackLengthUs;
     }
-    const bool progressInteracting = m_progressSlider->dragging() || seekPending || withinProgressSettle;
+    const bool progressInteracting =
+        m_progressSlider->dragging() || seekPending || withinProgressSettle;
     const bool progressEnabled = player.canSeek && (trackLengthUs > 0 || progressInteracting);
 
     m_syncingProgress = true;
@@ -990,8 +1053,9 @@ void MediaTab::refresh(Renderer& renderer) {
     }
     if (!m_progressSlider->dragging()) {
       const double sliderMax = m_progressSlider->maxValue();
-      const double nextValue =
-          sliderMax > 0.0 ? std::clamp(static_cast<double>(displayPositionUs) / 1000000.0, 0.0, sliderMax) : 0.0;
+      const double nextValue = sliderMax > 0.0
+          ? std::clamp(static_cast<double>(displayPositionUs) / 1000000.0, 0.0, sliderMax)
+          : 0.0;
       m_progressSlider->setValue(nextValue);
     }
     m_syncingProgress = false;

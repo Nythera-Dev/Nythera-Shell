@@ -51,11 +51,13 @@ namespace nythera::config {
       return !entry.visibleWhen || entry.visibleWhen(cfg);
     }
 
-    bool visibleWithAdvanced(const Config& cfg, const settings::SettingEntry& entry, bool showAdvanced) {
+    bool
+    visibleWithAdvanced(const Config& cfg, const settings::SettingEntry& entry, bool showAdvanced) {
       return (showAdvanced || !entry.advanced) && passesVisibility(cfg, entry);
     }
 
-    SettingsCountSet countSettingsEntries(const std::vector<settings::SettingEntry>& entries, const Config& cfg) {
+    SettingsCountSet
+    countSettingsEntries(const std::vector<settings::SettingEntry>& entries, const Config& cfg) {
       SettingsCountSet out;
       out.total = entries.size();
       for (const auto& entry : entries) {
@@ -70,18 +72,26 @@ namespace nythera::config {
     }
 
     std::size_t countAdvancedMarked(const std::vector<settings::SettingEntry>& entries) {
-      return static_cast<std::size_t>(std::ranges::count(entries, true, &settings::SettingEntry::advanced));
+      return static_cast<std::size_t>(
+          std::ranges::count(entries, true, &settings::SettingEntry::advanced)
+      );
     }
 
-    std::size_t countConditionallyHidden(const std::vector<settings::SettingEntry>& entries, const Config& cfg) {
-      return static_cast<std::size_t>(std::ranges::count_if(entries, [&](const settings::SettingEntry& entry) {
-        return !passesVisibility(cfg, entry);
-      }));
+    std::size_t countConditionallyHidden(
+        const std::vector<settings::SettingEntry>& entries,
+        const Config& cfg
+    ) {
+      return static_cast<std::size_t>(
+          std::ranges::count_if(entries, [&](const settings::SettingEntry& entry) {
+            return !passesVisibility(cfg, entry);
+          })
+      );
     }
 
     int runSettingsCount(int argc, char* argv[]) {
       auto parsed = cli::parseOrReport(
-          cli::kConfigSettingsCountCmd, "nythera config settings-count",
+          cli::kConfigSettingsCountCmd,
+          "nythera config settings-count",
           std::span<char* const>{argv + 3, static_cast<std::size_t>(argc - 3)}
       );
       if (!parsed) {
@@ -93,11 +103,13 @@ namespace nythera::config {
 
       setLogLevel(LogLevel::Warn);
       ConfigService configService{
-          nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()
+          nythera::config::shell::validator(),
+          nythera::config::shell::overrideEffectivenessChecker()
       };
       const Config& cfg = configService.config();
       settings::RegistryEnvironment env;
-      std::vector<settings::SettingEntry> registry = settings::buildSettingsRegistry(cfg, nullptr, nullptr, env);
+      std::vector<settings::SettingEntry> registry =
+          settings::buildSettingsRegistry(cfg, nullptr, nullptr, env);
       const SettingsCountSet registryCounts = countSettingsEntries(registry, cfg);
 
       std::println("Settings controls");
@@ -112,7 +124,8 @@ namespace nythera::config {
       std::println("  advanced-marked controls:      {}", countAdvancedMarked(registry));
       std::println("  conditionally hidden controls: {}", countConditionallyHidden(registry, cfg));
       std::println(
-          "  visible only with Advanced on: {}", registryCounts.visibleAdvanced - registryCounts.visibleNormal
+          "  visible only with Advanced on: {}",
+          registryCounts.visibleAdvanced - registryCounts.visibleNormal
       );
 
       std::map<std::string, SettingsCountSet> sectionCounts;
@@ -139,7 +152,10 @@ namespace nythera::config {
           continue;
         }
         std::println(
-            "  {:<14} {:>8} {:>8} {:>8}", descriptor.id, it->second.total, it->second.visibleNormal,
+            "  {:<14} {:>8} {:>8} {:>8}",
+            descriptor.id,
+            it->second.total,
+            it->second.visibleNormal,
             it->second.visibleAdvanced
         );
       }
@@ -147,11 +163,14 @@ namespace nythera::config {
       return 0;
     }
 
-    std::expected<void, std::string> writeTextFile(const std::filesystem::path& path, std::string_view content) {
+    std::expected<void, std::string>
+    writeTextFile(const std::filesystem::path& path, std::string_view content) {
       std::error_code ec;
       std::filesystem::create_directories(path.parent_path(), ec);
       if (ec) {
-        return std::unexpected("failed to create " + path.parent_path().string() + ": " + ec.message());
+        return std::unexpected(
+            "failed to create " + path.parent_path().string() + ": " + ec.message()
+        );
       }
 
       std::ofstream out(path, std::ios::binary | std::ios::trunc);
@@ -165,7 +184,8 @@ namespace nythera::config {
       return {};
     }
 
-    std::optional<std::filesystem::path> safeRelativePath(const toml::table& table, std::string_view fallback) {
+    std::optional<std::filesystem::path>
+    safeRelativePath(const toml::table& table, std::string_view fallback) {
       std::string raw;
       if (auto value = table["relative_path"].value<std::string>()) {
         raw = *value;
@@ -188,10 +208,13 @@ namespace nythera::config {
       return path.lexically_normal();
     }
 
-    std::expected<void, std::string> prepareTarget(const std::filesystem::path& target, bool force) {
+    std::expected<void, std::string>
+    prepareTarget(const std::filesystem::path& target, bool force) {
       std::error_code ec;
       if (std::filesystem::exists(target, ec) && !force) {
-        return std::unexpected("target already exists; pass --force to replace it: " + target.string());
+        return std::unexpected(
+            "target already exists; pass --force to replace it: " + target.string()
+        );
       }
       std::filesystem::create_directories(target, ec);
       if (ec) {
@@ -209,7 +232,8 @@ namespace nythera::config {
         return 1;
       }
 
-      const std::filesystem::path target = std::filesystem::absolute(options.targetDir).lexically_normal();
+      const std::filesystem::path target =
+          std::filesystem::absolute(options.targetDir).lexically_normal();
       if (auto prepared = prepareTarget(target, options.force); !prepared) {
         std::println(stderr, "error: {}", prepared.error());
         return 1;
@@ -241,7 +265,8 @@ namespace nythera::config {
             continue;
           }
 
-          const auto relative = safeRelativePath(*source, "config_" + std::to_string(fallbackIndex++) + ".toml");
+          const auto relative =
+              safeRelativePath(*source, "config_" + std::to_string(fallbackIndex++) + ".toml");
           if (!relative.has_value()) {
             std::println(stderr, "error: report contains an unsafe config source path");
             return 1;
@@ -324,8 +349,10 @@ namespace nythera::config {
       std::println();
       std::println("Run with:");
       std::println(
-          "  NYTHERA_CONFIG_HOME={} NYTHERA_STATE_HOME={} {}", StringUtils::shellQuote(configHome.string()),
-          StringUtils::shellQuote(stateHome.string()), StringUtils::shellQuote(argv0)
+          "  NYTHERA_CONFIG_HOME={} NYTHERA_STATE_HOME={} {}",
+          StringUtils::shellQuote(configHome.string()),
+          StringUtils::shellQuote(stateHome.string()),
+          StringUtils::shellQuote(argv0)
       );
       return 0;
     }
@@ -339,7 +366,8 @@ namespace nythera::config {
 
     int runValidate(int argc, char* argv[]) {
       auto parsed = cli::parseOrReport(
-          cli::kConfigValidateCmd, "nythera config validate",
+          cli::kConfigValidateCmd,
+          "nythera config validate",
           std::span<char* const>{argv + 3, static_cast<std::size_t>(argc - 3)}
       );
       if (!parsed) {
@@ -358,7 +386,11 @@ namespace nythera::config {
 
       if (pathArg.empty()) {
         const auto location = ConfigService::resolveActiveConfigLocation();
-        diagnostics = validateConfigSources(location.configDir, location.legacySettingsPath, location.sharedThemePath);
+        diagnostics = validateConfigSources(
+            location.configDir,
+            location.legacySettingsPath,
+            location.sharedThemePath
+        );
       } else {
         std::error_code ec;
         const std::filesystem::path inputPath(pathArg);
@@ -387,17 +419,35 @@ namespace nythera::config {
         (isError ? errors : warnings)++;
         std::FILE* out = isError ? stderr : stdout;
         const char* tag = isError ? "ERROR" : "WARN "; // padded to align the path column
-        const char* color = (isError ? colorErr : colorOut) ? (isError ? "\033[31m" : "\033[33m") : "";
+        const char* color =
+            (isError ? colorErr : colorOut) ? (isError ? "\033[31m" : "\033[33m") : "";
         const char* reset = *color != '\0' ? "\033[0m" : "";
-        const std::string location = entry.origin.valid() ? entry.origin.format() + ": " : std::string{};
-        std::println(out, "{}{}{} {}{}: {}", color, tag, reset, location, entry.path, entry.message);
+        const std::string location =
+            entry.origin.valid() ? entry.origin.format() + ": " : std::string{};
+        std::println(
+            out,
+            "{}{}{} {}{}: {}",
+            color,
+            tag,
+            reset,
+            location,
+            entry.path,
+            entry.message
+        );
       }
 
       if (errors > 0) {
         const char* c = colorErr ? "\033[31m" : "";
         const char* r = colorErr ? "\033[0m" : "";
         std::println(stderr);
-        std::println(stderr, "{}✗ Config is invalid{} ({} error(s), {} warning(s))", c, r, errors, warnings);
+        std::println(
+            stderr,
+            "{}✗ Config is invalid{} ({} error(s), {} warning(s))",
+            c,
+            r,
+            errors,
+            warnings
+        );
         return 1;
       }
       const char* c = colorOut ? "\033[32m" : "";
@@ -413,7 +463,8 @@ namespace nythera::config {
 
     int runExport(int argc, char* argv[]) {
       auto parsed = cli::parseOrReport(
-          cli::kConfigExportCmd, "nythera config export",
+          cli::kConfigExportCmd,
+          "nythera config export",
           std::span<char* const>{argv + 3, static_cast<std::size_t>(argc - 3)}
       );
       if (!parsed) {
@@ -437,11 +488,19 @@ namespace nythera::config {
       std::string content;
       if (mode == "merged") {
         content = ConfigService::buildMergedUserConfigFromSources(
-            location.configDir, location.legacySettingsPath, &error, *credentials, location.sharedThemePath
+            location.configDir,
+            location.legacySettingsPath,
+            &error,
+            *credentials,
+            location.sharedThemePath
         );
       } else if (mode == "full") {
         content = ConfigService::buildEffectiveConfigFromSources(
-            location.configDir, location.legacySettingsPath, &error, *credentials, location.sharedThemePath
+            location.configDir,
+            location.legacySettingsPath,
+            &error,
+            *credentials,
+            location.sharedThemePath
         );
       } else {
         std::println(stderr, "error: expected merged or full");
@@ -467,7 +526,8 @@ namespace nythera::config {
 
     if (std::strcmp(argv[2], "migrate-legacy") == 0) {
       auto parsed = cli::parseOrReport(
-          cli::kConfigMigrateLegacyCmd, "nythera config migrate-legacy",
+          cli::kConfigMigrateLegacyCmd,
+          "nythera config migrate-legacy",
           std::span<char* const>{argv + 3, static_cast<std::size_t>(argc - 3)}
       );
       if (!parsed) {
@@ -490,9 +550,13 @@ namespace nythera::config {
           {"XDG_DATA_HOME", ".local/share"},
           {"XDG_CACHE_HOME", ".cache"}
       };
-      const char* flags[] = {"--source-config", "--source-state", "--source-data", "--source-cache"};
+      const char* flags[] =
+          {"--source-config", "--source-state", "--source-data", "--source-cache"};
       const std::string targets[] = {
-          FileUtils::configDir(), FileUtils::stateDir(), FileUtils::dataDir(), FileUtils::cacheDir()
+          FileUtils::configDir(),
+          FileUtils::stateDir(),
+          FileUtils::dataDir(),
+          FileUtils::cacheDir()
       };
       for (std::size_t i = 0; i < 4; ++i) {
         const auto root = base(roots[i].first, roots[i].second);
@@ -502,14 +566,20 @@ namespace nythera::config {
         }
         const auto selected = parsed->value(flags[i]);
         trees.push_back(
-            {selected.empty() ? root / "cyberpunk-shell" / "noctalia" : std::filesystem::path(selected), targets[i]}
+            {selected.empty() ? root / "cyberpunk-shell" / "noctalia"
+                              : std::filesystem::path(selected),
+             targets[i]}
         );
       }
-      const auto result =
-          legacy_profile::migrate(trees, [](const std::string& message) { std::println(stderr, "{}", message); });
+      const auto result = legacy_profile::migrate(trees, [](const std::string& message) {
+        std::println(stderr, "{}", message);
+      });
       if (parsed->has("--include-keyring")) {
         if (!std::filesystem::is_directory(trees[0].source)) {
-          std::println(stderr, "Refusing keyring migration without a selected legacy configuration profile");
+          std::println(
+              stderr,
+              "Refusing keyring migration without a selected legacy configuration profile"
+          );
           return 1;
         }
         std::vector<security::SecretId> ids{{"storage", "encrypted-state", "master-key"}};
@@ -522,11 +592,14 @@ namespace nythera::config {
                 ids.push_back({"calendar", std::string(key.str()), "refresh-token"});
               }
             }
-          } catch (const toml::parse_error&) { /* Non-config TOML is irrelevant to account selection. */
+          } catch (
+              const toml::parse_error&
+          ) { /* Non-config TOML is irrelevant to account selection. */
           }
         };
         std::error_code ec;
-        for (std::filesystem::recursive_directory_iterator it(trees[0].source, ec), end; !ec && it != end;
+        for (std::filesystem::recursive_directory_iterator it(trees[0].source, ec), end;
+             !ec && it != end;
              it.increment(ec)) {
           if (it->is_regular_file() && it->path().extension() == ".toml") {
             collectAccounts(it->path());
@@ -539,7 +612,12 @@ namespace nythera::config {
           return 1;
         }
       }
-      std::println("Copied {}; preserved {}; failed {}", result.copied, result.preserved, result.failed);
+      std::println(
+          "Copied {}; preserved {}; failed {}",
+          result.copied,
+          result.preserved,
+          result.failed
+      );
       return result.failed == 0 ? 0 : 1;
     }
     if (std::strcmp(argv[2], "validate") == 0) {
@@ -553,7 +631,8 @@ namespace nythera::config {
     }
     if (std::strcmp(argv[2], "replay-report") == 0) {
       auto parsed = cli::parseOrReport(
-          cli::kConfigReplayReportCmd, "nythera config replay-report",
+          cli::kConfigReplayReportCmd,
+          "nythera config replay-report",
           std::span<char* const>{argv + 3, static_cast<std::size_t>(argc - 3)}
       );
       if (!parsed) {

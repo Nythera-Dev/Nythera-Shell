@@ -50,19 +50,29 @@ namespace nythera::config {
     // merging continues with what parsed. `originsOut` collects each key's source
     // position in the same precedence order.
     toml::table mergeSources(
-        std::string_view configDir, std::string_view settingsTomlPath, std::string_view sharedThemePath,
-        schema::Diagnostics& diag, std::vector<std::filesystem::path>& loadedFilesOut, ConfigOriginIndex& originsOut
+        std::string_view configDir,
+        std::string_view settingsTomlPath,
+        std::string_view sharedThemePath,
+        schema::Diagnostics& diag,
+        std::vector<std::filesystem::path>& loadedFilesOut,
+        ConfigOriginIndex& originsOut
     ) {
       std::vector<std::filesystem::path> baseFiles;
       if (!sharedThemePath.empty()) {
         baseFiles.emplace_back(sharedThemePath);
       }
-      auto mergeResult = mergeConfigWithIncludes(configDir, baseFiles, FileUtils::kShellSystemConfigSubdir);
+      auto mergeResult =
+          mergeConfigWithIncludes(configDir, baseFiles, FileUtils::kShellSystemConfigSubdir);
       toml::table merged = std::move(mergeResult.merged);
       loadedFilesOut = std::move(mergeResult.loadedFiles);
       originsOut = std::move(mergeResult.origins);
       if (!mergeResult.firstError.empty()) {
-        diag.fatalAt(std::move(mergeResult.firstErrorOrigin), "syntax", mergeResult.firstError, "config.syntax");
+        diag.fatalAt(
+            std::move(mergeResult.firstErrorOrigin),
+            "syntax",
+            mergeResult.firstError,
+            "config.syntax"
+        );
       }
       toml::table sidecar;
       if (!settingsTomlPath.empty() && std::filesystem::exists(settingsTomlPath)) {
@@ -71,13 +81,19 @@ namespace nythera::config {
           sidecar = toml::parse_file(settingsTomlPath);
           originsOut.record(settingsFile, sidecar);
           if (const auto version = storedConfigVersion(sidecar, diag); version.has_value()) {
-            const int appliedVersion = applyPendingConfigMigrations(sidecar, merged, *version, diag);
+            const int appliedVersion =
+                applyPendingConfigMigrations(sidecar, merged, *version, diag);
             sidecar.insert_or_assign(kConfigVersionKey, static_cast<std::int64_t>(appliedVersion));
           }
           ConfigService::deepMerge(merged, sidecar);
         } catch (const toml::parse_error& e) {
           sidecar.clear();
-          diag.fatalAt(parseErrorOrigin(e, settingsFile), "syntax", std::string(e.description()), "config.syntax");
+          diag.fatalAt(
+              parseErrorOrigin(e, settingsFile),
+              "syntax",
+              std::string(e.description()),
+              "config.syntax"
+          );
         }
       }
       merged.erase(kConfigVersionKey);
@@ -111,7 +127,9 @@ namespace nythera::config {
           }
         } else if (!set && customSchedule) {
           diag.error(
-              path, "custom_schedule needs a " + std::string(key) + " time in HH:MM form", "location.clock.missing"
+              path,
+              "custom_schedule needs a " + std::string(key) + " time in HH:MM form",
+              "location.clock.missing"
           );
         }
       }
@@ -154,7 +172,8 @@ namespace nythera::config {
         std::string providerName = StringUtils::toLower(key.str());
         if (providerName == "applications") {
           diag.warn(
-              "shell.launcher.providers.applications", "custom settings are not allowed (Applications is always global)"
+              "shell.launcher.providers.applications",
+              "custom settings are not allowed (Applications is always global)"
           );
           continue;
         }
@@ -166,7 +185,8 @@ namespace nythera::config {
           if (colon != std::string::npos) {
             std::string_view pluginId = std::string_view(providerName).substr(0, colon);
             std::string_view entryName = std::string_view(providerName).substr(colon + 1);
-            if (scripting::isValidPluginId(pluginId) && scripting::isValidPluginIdSegment(entryName)) {
+            if (scripting::isValidPluginId(pluginId)
+                && scripting::isValidPluginIdSegment(entryName)) {
               isPlugin = true;
               pluginIdStr = std::string(pluginId);
             }
@@ -176,7 +196,10 @@ namespace nythera::config {
             continue;
           }
           if (!enabledPlugins.contains(pluginIdStr)) {
-            diag.warn("shell.launcher.providers." + providerName, "plugin '" + pluginIdStr + "' is not enabled");
+            diag.warn(
+                "shell.launcher.providers." + providerName,
+                "plugin '" + pluginIdStr + "' is not enabled"
+            );
             continue;
           }
         }
@@ -188,7 +211,9 @@ namespace nythera::config {
         if (!inserted) {
           diag.warn(
               "shell.launcher.providers." + std::string(key.str()) + ".prefix",
-              "duplicates the prefix of '" + it->second + "'; only one provider will be reachable by it"
+              "duplicates the prefix of '"
+                  + it->second
+                  + "'; only one provider will be reachable by it"
           );
         }
       }
@@ -232,7 +257,11 @@ namespace nythera::config {
 
     // collectUnknownKeys + a read into a defaulted struct: the former flags misspelled
     // keys, the latter surfaces enum/range warnings (and throws → error on bad values).
-    void checkSection(const toml::table& root, const schema::SectionSpec& spec, schema::Diagnostics& diag) {
+    void checkSection(
+        const toml::table& root,
+        const schema::SectionSpec& spec,
+        schema::Diagnostics& diag
+    ) {
       const auto* tbl = root[spec.name].as_table();
       if (tbl == nullptr) {
         return;
@@ -251,8 +280,12 @@ namespace nythera::config {
       }
     }
 
-    void
-    rangeCheck(double value, const schema::WidgetSettingField& f, const std::string& path, schema::Diagnostics& d) {
+    void rangeCheck(
+        double value,
+        const schema::WidgetSettingField& f,
+        const std::string& path,
+        schema::Diagnostics& d
+    ) {
       if (f.minValue && value < *f.minValue) {
         d.warn(path, "below minimum " + formatBound(*f.minValue));
       }
@@ -265,7 +298,10 @@ namespace nythera::config {
     // problems are errors; out-of-range and bad-enum are advisory warnings
     // (matching the parser's clamp-and-continue behavior for known sections).
     void validateWidgetValue(
-        const toml::node& node, const schema::WidgetSettingField& f, const std::string& path, schema::Diagnostics& diag,
+        const toml::node& node,
+        const schema::WidgetSettingField& f,
+        const std::string& path,
+        schema::Diagnostics& diag,
         std::string_view componentOwner = {}
     ) {
       const auto reportError = [&](const std::string& errorPath, std::string message) {
@@ -386,8 +422,12 @@ namespace nythera::config {
     // per-type schema. Unknown keys are errors only for `flagUnknown` types
     // (built-in, non-scripted); scripted widgets carry user-defined settings.
     void validateSettingsMap(
-        const toml::table& settings, const schema::WidgetSettingSchema& fields, const std::string& base,
-        bool flagUnknown, schema::Diagnostics& diag, const std::unordered_set<std::string>& ignoreKeys = {},
+        const toml::table& settings,
+        const schema::WidgetSettingSchema& fields,
+        const std::string& base,
+        bool flagUnknown,
+        schema::Diagnostics& diag,
+        const std::unordered_set<std::string>& ignoreKeys = {},
         std::string_view componentOwner = {}
     ) {
       for (const auto& [key, node] : settings) {
@@ -412,7 +452,10 @@ namespace nythera::config {
         return;
       }
       if ((*calendar)["accounts"].as_array() != nullptr) {
-        diag.error("calendar.accounts", "calendar accounts now use [calendar.account.<id>] named tables");
+        diag.error(
+            "calendar.accounts",
+            "calendar accounts now use [calendar.account.<id>] named tables"
+        );
       }
       // An unparseable digest time silently disables the all-day digest, so say so.
       if (const auto* reminders = (*calendar)["reminders"].as_table(); reminders != nullptr) {
@@ -422,7 +465,9 @@ namespace nythera::config {
             && !day_night_schedule::normalizedClock(*digestTime).has_value()) {
           diag.warn(
               "calendar.reminders.all_day_digest_time",
-              "\"" + *digestTime + "\" is not a time of day in HH:MM form; the all-day digest is disabled"
+              "\""
+                  + *digestTime
+                  + "\" is not a time of day in HH:MM form; the all-day digest is disabled"
           );
         }
       }
@@ -443,7 +488,9 @@ namespace nythera::config {
     }
 
     void validatePluginSettings(
-        const toml::table& root, schema::Diagnostics& diag, scripting::PluginRegistry& pluginRegistry
+        const toml::table& root,
+        schema::Diagnostics& diag,
+        scripting::PluginRegistry& pluginRegistry
     ) {
       const auto* pluginSettings = root["plugin_settings"].as_table();
       if (pluginSettings == nullptr) {
@@ -483,8 +530,11 @@ namespace nythera::config {
       }
     }
 
-    void
-    validateBarWidgets(const toml::table& root, schema::Diagnostics& diag, scripting::PluginRegistry& pluginRegistry) {
+    void validateBarWidgets(
+        const toml::table& root,
+        schema::Diagnostics& diag,
+        scripting::PluginRegistry& pluginRegistry
+    ) {
       const auto* widgets = root["widget"].as_table();
       if (widgets == nullptr) {
         return;
@@ -501,8 +551,8 @@ namespace nythera::config {
         WidgetConfig wc = readBarWidgetConfig(nameStr, *tbl, resolvedConfig);
         const std::string type = wc.type;
         const auto pluginEntry = pluginRegistry.resolve(type);
-        const bool isPluginWidget =
-            pluginEntry.has_value() && pluginEntry->entry->kind == scripting::PluginEntryKind::Widget;
+        const bool isPluginWidget = pluginEntry.has_value()
+            && pluginEntry->entry->kind == scripting::PluginEntryKind::Widget;
         if (!settings::isBuiltInWidgetType(type) && !isPluginWidget) {
           diag.warn(base, "unrecognized widget type \"" + type + "\"");
           resolvedConfig.widgets[nameStr] = std::move(wc);
@@ -511,7 +561,15 @@ namespace nythera::config {
         const auto fields = settings::widgetSettingSchema(type, &wc, &pluginRegistry);
         // Plugin widgets resolve their settings from a static plugin.toml manifest, so
         // unknown keys are flagged like any other widget.
-        validateSettingsMap(*tbl, fields, base, /*flagUnknown=*/true, diag, /*ignoreKeys=*/{"type"}, base);
+        validateSettingsMap(
+            *tbl,
+            fields,
+            base,
+            /*flagUnknown=*/true,
+            diag,
+            /*ignoreKeys=*/{"type"},
+            base
+        );
         if (auto error = settings::validateWidgetSemantics(type, &wc); error.has_value()) {
           diag.componentError(base, base, *error);
         }
@@ -519,7 +577,10 @@ namespace nythera::config {
           if (const auto timezone = (*tbl)["timezone"].value<std::string>();
               timezone.has_value() && !isValidTimezone(*timezone)) {
             diag.componentError(
-                base + ".timezone", base, "unknown timezone \"" + *timezone + "\"", "clock.timezone.unknown"
+                base + ".timezone",
+                base,
+                "unknown timezone \"" + *timezone + "\"",
+                "clock.timezone.unknown"
             );
           }
         }
@@ -529,24 +590,37 @@ namespace nythera::config {
 
     // Wrong-type checks for the keys the desktop and lockscreen widget parsers read by hand
     // (config_service.cpp parseWidgetsPlacementSection); those parsers skip bad values silently.
-    void validateWidgetSectionTypes(const toml::table& section, std::string_view prefix, schema::Diagnostics& diag) {
+    void validateWidgetSectionTypes(
+        const toml::table& section,
+        std::string_view prefix,
+        schema::Diagnostics& diag
+    ) {
       struct Expected {
         std::string_view key;
         bool (*matches)(const toml::node&);
         std::string_view description;
       };
       constexpr auto isBool = [](const toml::node& n) { return n.is_boolean(); };
-      constexpr auto isInt = [](const toml::node& n) { return n.value<std::int64_t>().has_value(); };
+      constexpr auto isInt = [](const toml::node& n) {
+        return n.value<std::int64_t>().has_value();
+      };
       constexpr auto isNumber = [](const toml::node& n) { return n.is_number(); };
       constexpr auto isString = [](const toml::node& n) { return n.is_string(); };
       constexpr auto isTable = [](const toml::node& n) { return n.is_table(); };
-      const auto check = [&diag](const toml::table& tbl, std::string_view base, std::span<const Expected> keys) {
-        for (const Expected& expected : keys) {
-          if (const toml::node* node = tbl.get(expected.key); node != nullptr && !expected.matches(*node)) {
-            schema::warnWrongType(diag, schema::joinPath(base, expected.key), *node, expected.description);
-          }
-        }
-      };
+      const auto check =
+          [&diag](const toml::table& tbl, std::string_view base, std::span<const Expected> keys) {
+            for (const Expected& expected : keys) {
+              if (const toml::node* node = tbl.get(expected.key);
+                  node != nullptr && !expected.matches(*node)) {
+                schema::warnWrongType(
+                    diag,
+                    schema::joinPath(base, expected.key),
+                    *node,
+                    expected.description
+                );
+              }
+            }
+          };
 
       static constexpr std::array kSection = {
           Expected{"enabled", isBool, "a boolean"},
@@ -559,7 +633,12 @@ namespace nythera::config {
         if (const auto* arr = order->as_array()) {
           schema::readStringArray(*arr, schema::joinPath(prefix, "widget_order"), diag);
         } else {
-          schema::warnWrongType(diag, schema::joinPath(prefix, "widget_order"), *order, "an array of strings");
+          schema::warnWrongType(
+              diag,
+              schema::joinPath(prefix, "widget_order"),
+              *order,
+              "an array of strings"
+          );
         }
       }
       if (const auto* grid = section["grid"].as_table()) {
@@ -601,16 +680,17 @@ namespace nythera::config {
     }
 
     void validateDesktopWidgets(
-        const toml::table& root, schema::Diagnostics& diag, scripting::PluginRegistry& pluginRegistry
+        const toml::table& root,
+        schema::Diagnostics& diag,
+        scripting::PluginRegistry& pluginRegistry
     ) {
       const auto* dw = root["desktop_widgets"].as_table();
       if (dw == nullptr) {
         return;
       }
       validateWidgetSectionTypes(*dw, "desktop_widgets", diag);
-      static const std::unordered_set<std::string> kTopLevel = {
-          "enabled", "schema_version", "grid", "widget", "widget_order"
-      };
+      static const std::unordered_set<std::string> kTopLevel =
+          {"enabled", "schema_version", "grid", "widget", "widget_order"};
       for (const auto& [key, node] : *dw) {
         (void)node;
         if (!kTopLevel.contains(std::string(key.str()))) {
@@ -635,8 +715,20 @@ namespace nythera::config {
         return;
       }
       static const std::unordered_set<std::string> kWidgetKeys = {
-          "id",        "type",       "output",   "cx",     "cy",     "placement_width", "placement_height",
-          "box_width", "box_height", "rotation", "flip_x", "flip_y", "enabled",         "settings",
+          "id",
+          "type",
+          "output",
+          "cx",
+          "cy",
+          "placement_width",
+          "placement_height",
+          "box_width",
+          "box_height",
+          "rotation",
+          "flip_x",
+          "flip_y",
+          "enabled",
+          "settings",
       };
       for (const auto& [id, node] : *widgets) {
         const auto* tbl = node.as_table();
@@ -654,13 +746,13 @@ namespace nythera::config {
         const std::string type = (*tbl)["type"].value<std::string>().value_or("");
         // A known type contributes at least one type-specific spec; unknown ones
         // only get the shared background settings, so detect via the type-only list.
-        const bool isBuiltIn =
-            std::ranges::any_of(desktop_settings::desktopWidgetTypeSpecs(), [type](const auto& spec) {
-              return spec.type == type;
-            });
+        const bool isBuiltIn = std::ranges::any_of(
+            desktop_settings::desktopWidgetTypeSpecs(),
+            [type](const auto& spec) { return spec.type == type; }
+        );
         const auto pluginEntry = pluginRegistry.resolve(type);
-        const bool isPluginWidget =
-            pluginEntry.has_value() && pluginEntry->entry->kind == scripting::PluginEntryKind::DesktopWidget;
+        const bool isPluginWidget = pluginEntry.has_value()
+            && pluginEntry->entry->kind == scripting::PluginEntryKind::DesktopWidget;
         if (!isBuiltIn && !isPluginWidget) {
           diag.warn(base, "unrecognized desktop widget type \"" + type + "\"");
           continue;
@@ -670,14 +762,22 @@ namespace nythera::config {
           continue;
         }
         validateSettingsMap(
-            *settingsTbl, desktop_settings::desktopWidgetSettingSchema(type, &pluginRegistry), base + ".settings",
-            /*flagUnknown=*/true, diag, {}, base
+            *settingsTbl,
+            desktop_settings::desktopWidgetSettingSchema(type, &pluginRegistry),
+            base + ".settings",
+            /*flagUnknown=*/true,
+            diag,
+            {},
+            base
         );
         if (type == "clock") {
           if (const auto timezone = (*settingsTbl)["timezone"].value<std::string>();
               timezone.has_value() && !isValidTimezone(*timezone)) {
             diag.componentError(
-                base + ".settings.timezone", base, "unknown timezone \"" + *timezone + "\"", "clock.timezone.unknown"
+                base + ".settings.timezone",
+                base,
+                "unknown timezone \"" + *timezone + "\"",
+                "clock.timezone.unknown"
             );
           }
         }
@@ -685,16 +785,17 @@ namespace nythera::config {
     }
 
     void validateLockscreenWidgets(
-        const toml::table& root, schema::Diagnostics& diag, scripting::PluginRegistry& pluginRegistry
+        const toml::table& root,
+        schema::Diagnostics& diag,
+        scripting::PluginRegistry& pluginRegistry
     ) {
       const auto* section = root["lockscreen_widgets"].as_table();
       if (section == nullptr) {
         return;
       }
       validateWidgetSectionTypes(*section, "lockscreen_widgets", diag);
-      static const std::unordered_set<std::string> kTopLevel = {
-          "enabled", "schema_version", "grid", "widget", "widget_order"
-      };
+      static const std::unordered_set<std::string> kTopLevel =
+          {"enabled", "schema_version", "grid", "widget", "widget_order"};
       for (const auto& [key, node] : *section) {
         (void)node;
         if (!kTopLevel.contains(std::string(key.str()))) {
@@ -719,8 +820,20 @@ namespace nythera::config {
         return;
       }
       static const std::unordered_set<std::string> kWidgetKeys = {
-          "id",        "type",       "output",   "cx",     "cy",     "placement_width", "placement_height",
-          "box_width", "box_height", "rotation", "flip_x", "flip_y", "enabled",         "settings",
+          "id",
+          "type",
+          "output",
+          "cx",
+          "cy",
+          "placement_width",
+          "placement_height",
+          "box_width",
+          "box_height",
+          "rotation",
+          "flip_x",
+          "flip_y",
+          "enabled",
+          "settings",
       };
       for (const auto& [id, node] : *widgets) {
         const auto* tbl = node.as_table();
@@ -736,13 +849,13 @@ namespace nythera::config {
           }
         }
         const std::string type = (*tbl)["type"].value<std::string>().value_or("");
-        const bool isBuiltIn =
-            std::ranges::any_of(desktop_settings::desktopWidgetTypeSpecs(), [type](const auto& spec) {
-              return spec.type == type;
-            });
+        const bool isBuiltIn = std::ranges::any_of(
+            desktop_settings::desktopWidgetTypeSpecs(),
+            [type](const auto& spec) { return spec.type == type; }
+        );
         const auto pluginEntry = pluginRegistry.resolve(type);
-        const bool isPluginWidget =
-            pluginEntry.has_value() && pluginEntry->entry->kind == scripting::PluginEntryKind::DesktopWidget;
+        const bool isPluginWidget = pluginEntry.has_value()
+            && pluginEntry->entry->kind == scripting::PluginEntryKind::DesktopWidget;
         if (type != lockscreen_login_box::kWidgetType && !isBuiltIn && !isPluginWidget) {
           diag.warn(base, "unrecognized lockscreen widget type \"" + type + "\"");
           continue;
@@ -752,14 +865,22 @@ namespace nythera::config {
           continue;
         }
         validateSettingsMap(
-            *settingsTbl, desktop_settings::desktopWidgetSettingSchema(type, &pluginRegistry), base + ".settings",
-            /*flagUnknown=*/true, diag, {}, base
+            *settingsTbl,
+            desktop_settings::desktopWidgetSettingSchema(type, &pluginRegistry),
+            base + ".settings",
+            /*flagUnknown=*/true,
+            diag,
+            {},
+            base
         );
         if (type == "clock") {
           if (const auto timezone = (*settingsTbl)["timezone"].value<std::string>();
               timezone.has_value() && !isValidTimezone(*timezone)) {
             diag.componentError(
-                base + ".settings.timezone", base, "unknown timezone \"" + *timezone + "\"", "clock.timezone.unknown"
+                base + ".settings.timezone",
+                base,
+                "unknown timezone \"" + *timezone + "\"",
+                "clock.timezone.unknown"
             );
           }
         }
@@ -786,7 +907,8 @@ namespace nythera::config {
           continue;
         }
         const std::string base = "bar." + std::string(name.str());
-        if (const toml::node* position = barTbl->get("position"); position != nullptr && !position->is_string()) {
+        if (const toml::node* position = barTbl->get("position");
+            position != nullptr && !position->is_string()) {
           schema::warnWrongType(diag, base + ".position", *position, "a string");
         }
         std::vector<std::string> unknown;
@@ -812,7 +934,12 @@ namespace nythera::config {
             }
             const std::string monBase = base + ".monitor." + std::string(match.str());
             std::vector<std::string> monUnknown;
-            schema::collectUnknownKeys(*monTbl, schema::barMonitorOverrideSchema(), monBase, monUnknown);
+            schema::collectUnknownKeys(
+                *monTbl,
+                schema::barMonitorOverrideSchema(),
+                monBase,
+                monUnknown
+            );
             for (const auto& path : monUnknown) {
               diag.warn(path, "unknown setting");
             }
@@ -858,12 +985,15 @@ namespace nythera::config {
   } // namespace
 
   schema::Diagnostics validateConfigSources(
-      std::string_view configDir, std::string_view settingsTomlPath, std::string_view sharedThemePath
+      std::string_view configDir,
+      std::string_view settingsTomlPath,
+      std::string_view sharedThemePath
   ) {
     schema::Diagnostics diag;
     std::vector<std::filesystem::path> loadedFiles;
     ConfigOriginIndex origins;
-    const toml::table merged = mergeSources(configDir, settingsTomlPath, sharedThemePath, diag, loadedFiles, origins);
+    const toml::table merged =
+        mergeSources(configDir, settingsTomlPath, sharedThemePath, diag, loadedFiles, origins);
     // [include] is stripped from the merged table, so validate each loaded file's
     // raw [include] shape directly (covers root and subdirectory includes).
     for (const auto& file : loadedFiles) {
@@ -886,7 +1016,12 @@ namespace nythera::config {
     try {
       parsed = toml::parse_file(path);
     } catch (const toml::parse_error& e) {
-      diag.fatalAt(parseErrorOrigin(e, file), "syntax", std::string(e.description()), "config.syntax");
+      diag.fatalAt(
+          parseErrorOrigin(e, file),
+          "syntax",
+          std::string(e.description()),
+          "config.syntax"
+      );
       return diag;
     }
 
@@ -905,7 +1040,8 @@ namespace nythera::config {
     return diag;
   }
 
-  schema::Diagnostics validateMergedConfig(const toml::table& merged, const ConfigOriginIndex& origins) {
+  schema::Diagnostics
+  validateMergedConfig(const toml::table& merged, const ConfigOriginIndex& origins) {
     schema::Diagnostics diag;
     appendMergedConfigDiagnostics(merged, diag);
     origins.annotate(diag);

@@ -36,17 +36,28 @@ namespace nythera::bar {
     }};
 
     constexpr std::array<Gesture, kGestureCount> kGestureOrder{
-        Gesture::Left,     Gesture::Right,      Gesture::Middle,     Gesture::Back,        Gesture::Forward,
-        Gesture::ScrollUp, Gesture::ScrollDown, Gesture::ScrollLeft, Gesture::ScrollRight,
+        Gesture::Left,
+        Gesture::Right,
+        Gesture::Middle,
+        Gesture::Back,
+        Gesture::Forward,
+        Gesture::ScrollUp,
+        Gesture::ScrollDown,
+        Gesture::ScrollLeft,
+        Gesture::ScrollRight,
     };
 
-    const GestureEntry& entryFor(Gesture gesture) noexcept { return kGestures[static_cast<std::size_t>(gesture)]; }
+    const GestureEntry& entryFor(Gesture gesture) noexcept {
+      return kGestures[static_cast<std::size_t>(gesture)];
+    }
 
   } // namespace
 
   std::span<const Gesture> allGestures() noexcept { return kGestureOrder; }
 
-  std::string_view gestureConfigKey(Gesture gesture) noexcept { return entryFor(gesture).configKey; }
+  std::string_view gestureConfigKey(Gesture gesture) noexcept {
+    return entryFor(gesture).configKey;
+  }
 
   std::string_view gestureLabelKey(Gesture gesture) noexcept { return entryFor(gesture).labelKey; }
 
@@ -116,7 +127,9 @@ namespace nythera::bar {
     return std::nullopt;
   }
 
-  std::span<const std::uint32_t> buttonsForGesture(Gesture gesture) noexcept { return entryFor(gesture).buttons; }
+  std::span<const std::uint32_t> buttonsForGesture(Gesture gesture) noexcept {
+    return entryFor(gesture).buttons;
+  }
 
   std::optional<InputArea::ScrollDirection> scrollDirectionForGesture(Gesture gesture) noexcept {
     switch (gesture) {

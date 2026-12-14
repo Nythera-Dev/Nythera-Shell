@@ -16,7 +16,10 @@ namespace {
   };
 
   uint32_t addNotification(
-      NotificationManager& manager, std::string summary, std::vector<std::string> actions, int32_t timeout = 0,
+      NotificationManager& manager,
+      std::string summary,
+      std::vector<std::string> actions,
+      int32_t timeout = 0,
       std::string sender = ":1.42"
   ) {
     return manager.addOrReplace(
@@ -36,7 +39,8 @@ namespace {
 int main() {
   {
     NotificationManager expiryManager;
-    NotificationRequest request{.appName = "expiry-test", .summary = "Notice", .sender = ":1.42", .timeout = 5000};
+    NotificationRequest
+        request{.appName = "expiry-test", .summary = "Notice", .sender = ":1.42", .timeout = 5000};
     const auto id = expiryManager.addOrReplace(request);
     request.replacesId = id;
     expiryManager.pauseExpiry(id);
@@ -54,7 +58,10 @@ int main() {
   std::vector<std::pair<uint32_t, CloseReason>> closes;
 
   manager.setReplyCallback([&replies](
-                               uint32_t id, const std::string& text, const std::string& token, const std::string& sender
+                               uint32_t id,
+                               const std::string& text,
+                               const std::string& token,
+                               const std::string& sender
                            ) { replies.push_back({id, text, token, sender}); });
   manager.setCloseCallback([&closes](uint32_t id, CloseReason reason, const std::string&) {
     closes.emplace_back(id, reason);
@@ -96,15 +103,18 @@ int main() {
   TEST_CHECK(manager.all().size() == 1);
 
   // 4. Notification without "inline-reply" action cannot be replied to
-  const uint32_t notif4 = addNotification(manager, "msg-4", {"default", "Open", "archive", "Archive"});
+  const uint32_t notif4 =
+      addNotification(manager, "msg-4", {"default", "Open", "archive", "Archive"});
   TEST_CHECK(!manager.invokeInlineReply(notif4, "Cannot reply", "token"));
   TEST_CHECK(replies.size() == 2);
 
   // 5. Bare "inline-reply" via invokeAction is rejected
   std::vector<std::string> invokedActions;
-  manager.setActionInvokeCallback([&invokedActions](
-                                      uint32_t, const std::string& key, const std::string&, const std::string&
-                                  ) { invokedActions.push_back(key); });
+  manager.setActionInvokeCallback(
+      [&invokedActions](uint32_t, const std::string& key, const std::string&, const std::string&) {
+        invokedActions.push_back(key);
+      }
+  );
   TEST_CHECK(!manager.invokeAction(notif3, "inline-reply"));
   TEST_CHECK(invokedActions.empty());
 
@@ -160,12 +170,16 @@ int main() {
   TEST_CHECK(replies[3].sender == ":1.99");
 
   // 10. Duplicate bursts from different senders are not suppressed; same sender is suppressed
-  const uint32_t diff1 = addNotification(manager, "dup-burst", {"inline-reply", "Reply"}, 0, ":1.100");
-  const uint32_t diff2 = addNotification(manager, "dup-burst", {"inline-reply", "Reply"}, 0, ":1.101");
+  const uint32_t diff1 =
+      addNotification(manager, "dup-burst", {"inline-reply", "Reply"}, 0, ":1.100");
+  const uint32_t diff2 =
+      addNotification(manager, "dup-burst", {"inline-reply", "Reply"}, 0, ":1.101");
   TEST_CHECK(diff1 != diff2);
 
-  const uint32_t same1 = addNotification(manager, "same-burst", {"inline-reply", "Reply"}, 0, ":1.200");
-  const uint32_t same2 = addNotification(manager, "same-burst", {"inline-reply", "Reply"}, 0, ":1.200");
+  const uint32_t same1 =
+      addNotification(manager, "same-burst", {"inline-reply", "Reply"}, 0, ":1.200");
+  const uint32_t same2 =
+      addNotification(manager, "same-burst", {"inline-reply", "Reply"}, 0, ":1.200");
   TEST_CHECK(same1 == same2);
 
   TEST_CHECK(manager.invokeInlineReply(diff1, "Reply to diff1", "tok-1", true));

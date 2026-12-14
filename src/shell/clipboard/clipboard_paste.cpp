@@ -12,7 +12,8 @@ namespace clipboard_paste {
 
     constexpr Logger kLog("clipboard");
 
-    std::optional<VirtualPasteShortcut> virtualPasteShortcutFor(ClipboardAutoPasteMode mode, bool isImage) {
+    std::optional<VirtualPasteShortcut>
+    virtualPasteShortcutFor(ClipboardAutoPasteMode mode, bool isImage) {
       switch (mode) {
       case ClipboardAutoPasteMode::Off:
         return std::nullopt;
@@ -30,7 +31,8 @@ namespace clipboard_paste {
 
   } // namespace
 
-  bool pasteEntry(bool isImage, ClipboardAutoPasteMode mode, VirtualKeyboardService& virtualKeyboard) {
+  bool
+  pasteEntry(bool isImage, ClipboardAutoPasteMode mode, VirtualKeyboardService& virtualKeyboard) {
     if (mode == ClipboardAutoPasteMode::Off) {
       return true;
     }

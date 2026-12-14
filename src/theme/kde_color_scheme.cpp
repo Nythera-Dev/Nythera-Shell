@@ -55,8 +55,12 @@ namespace nythera::theme {
       return trimmed.empty() || trimmed.front() == '#' || trimmed.front() == ';';
     }
 
-    bool
-    parseKdeConfig(const std::filesystem::path& path, bool required, KdeConfigDocument& document, std::string* error) {
+    bool parseKdeConfig(
+        const std::filesystem::path& path,
+        bool required,
+        KdeConfigDocument& document,
+        std::string* error
+    ) {
       std::error_code statusError;
       const bool exists = std::filesystem::exists(path, statusError);
       if (statusError) {
@@ -87,7 +91,8 @@ namespace nythera::theme {
         }
         const std::string trimmed = StringUtils::trim(line);
         if (isCommentOrBlank(trimmed)) {
-          (currentSection != nullptr ? currentSection->lines : document.prefixLines).push_back(std::move(line));
+          (currentSection != nullptr ? currentSection->lines : document.prefixLines)
+              .push_back(std::move(line));
           continue;
         }
 
@@ -98,11 +103,16 @@ namespace nythera::theme {
           }
           const std::string groupName = trimmed.substr(1, trimmed.size() - 2);
           if (groupName.empty() || document.sectionIndices.contains(groupName)) {
-            setError(error, "duplicate or empty group at " + path.string() + ':' + std::to_string(lineNumber));
+            setError(
+                error,
+                "duplicate or empty group at " + path.string() + ':' + std::to_string(lineNumber)
+            );
             return false;
           }
           document.sectionIndices.emplace(groupName, document.sections.size());
-          document.sections.push_back(KdeConfigSection{.name = groupName, .header = std::move(line)});
+          document.sections.push_back(
+              KdeConfigSection{.name = groupName, .header = std::move(line)}
+          );
           currentSection = &document.sections.back();
           continue;
         }
@@ -114,14 +124,19 @@ namespace nythera::theme {
         }
         const std::string keyName = StringUtils::trim(std::string_view(trimmed).substr(0, equals));
         if (keyName.empty() || currentSection->keyIndices.contains(keyName)) {
-          setError(error, "duplicate or empty key at " + path.string() + ':' + std::to_string(lineNumber));
+          setError(
+              error,
+              "duplicate or empty key at " + path.string() + ':' + std::to_string(lineNumber)
+          );
           return false;
         }
         const std::string value = StringUtils::trim(std::string_view(trimmed).substr(equals + 1));
         const std::size_t lineIndex = currentSection->lines.size();
         currentSection->lines.push_back(std::move(line));
         currentSection->keyIndices.emplace(keyName, currentSection->keys.size());
-        currentSection->keys.push_back(KdeConfigKey{.name = keyName, .value = value, .lineIndex = lineIndex});
+        currentSection->keys.push_back(
+            KdeConfigKey{.name = keyName, .value = value, .lineIndex = lineIndex}
+        );
       }
 
       if (!input.eof()) {
@@ -136,14 +151,20 @@ namespace nythera::theme {
       while (insertAt > 0 && isCommentOrBlank(section.lines[insertAt - 1])) {
         --insertAt;
       }
-      section.lines.insert(section.lines.begin() + static_cast<std::ptrdiff_t>(insertAt), key.name + '=' + key.value);
+      section.lines.insert(
+          section.lines.begin() + static_cast<std::ptrdiff_t>(insertAt),
+          key.name + '=' + key.value
+      );
     }
 
     void mergeKdeConfig(KdeConfigDocument& destination, const KdeConfigDocument& source) {
       for (const KdeConfigSection& sourceSection : source.sections) {
         const auto destinationSectionIt = destination.sectionIndices.find(sourceSection.name);
         if (destinationSectionIt == destination.sectionIndices.end()) {
-          KdeConfigSection newSection{.name = sourceSection.name, .header = '[' + sourceSection.name + ']'};
+          KdeConfigSection newSection{
+              .name = sourceSection.name,
+              .header = '[' + sourceSection.name + ']'
+          };
           for (const KdeConfigKey& key : sourceSection.keys) {
             appendKey(newSection, key);
           }
@@ -160,7 +181,8 @@ namespace nythera::theme {
             continue;
           }
           const KdeConfigKey& destinationKey = destinationSection.keys[destinationKeyIt->second];
-          destinationSection.lines[destinationKey.lineIndex] = sourceKey.name + '=' + sourceKey.value;
+          destinationSection.lines[destinationKey.lineIndex] =
+              sourceKey.name + '=' + sourceKey.value;
         }
       }
     }
@@ -195,7 +217,9 @@ namespace nythera::theme {
       return status.permissions();
     }
 
-    std::filesystem::path kdeGlobalsPath() { return FileUtils::expandXdgBaseDir("$XDG_CONFIG_HOME/kdeglobals"); }
+    std::filesystem::path kdeGlobalsPath() {
+      return FileUtils::expandXdgBaseDir("$XDG_CONFIG_HOME/kdeglobals");
+    }
 
     std::string notifyKdeColorSchemeChanged() {
       try {
@@ -213,7 +237,9 @@ namespace nythera::theme {
   } // namespace
 
   bool mergeKdeColorScheme(
-      const std::filesystem::path& schemePath, const std::filesystem::path& kdeGlobalsPath, std::string* error
+      const std::filesystem::path& schemePath,
+      const std::filesystem::path& kdeGlobalsPath,
+      std::string* error
   ) {
     KdeConfigDocument scheme;
     if (!parseKdeConfig(schemePath, true, scheme, error)) {

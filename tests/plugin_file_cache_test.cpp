@@ -79,9 +79,16 @@ int main() {
     TEST_CHECK(inaccessible.empty());
   } else {
     TEST_CHECK(!ec);
-    std::println("Skipping permission-denied check: filesystem permits access to a mode-000 directory");
+    std::println(
+        "Skipping permission-denied check: filesystem permits access to a mode-000 directory"
+    );
   }
-  TEST_CHECK(fs::equivalent(cache.resolve("test/blocked", absoluteSource, "", "thumbnail.webp"), blockedThumbnail));
+  TEST_CHECK(
+      fs::equivalent(
+          cache.resolve("test/blocked", absoluteSource, "", "thumbnail.webp"),
+          blockedThumbnail
+      )
+  );
 
   const auto loop = sourceRoot / "loop";
   fs::create_directory_symlink("loop", loop);

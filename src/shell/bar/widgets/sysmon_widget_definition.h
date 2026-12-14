@@ -7,5 +7,6 @@ struct SysmonWidgetDefinitionContext {
   bool verticalBar = false;
 };
 
-[[nodiscard]] const nythera::bar::WidgetDefinition<SysmonWidget::Options, SysmonWidgetDefinitionContext>&
-sysmonWidgetDefinition();
+[[nodiscard]] const nythera::bar::
+    WidgetDefinition<SysmonWidget::Options, SysmonWidgetDefinitionContext>&
+    sysmonWidgetDefinition();

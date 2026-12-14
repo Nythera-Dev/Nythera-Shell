@@ -17,7 +17,8 @@ struct BackdropInstance {
 
   std::unique_ptr<BackdropSurface> surface;
 
-  // Declared after surface so the leases release before the upload backend they may reference goes away.
+  // Declared after surface so the leases release before the upload backend they may reference goes
+  // away.
   std::string currentPath;
   SharedTextureCache::Lease currentLease;
   // A newer wallpaper still decoding; currentLease stays visible until it is ready.

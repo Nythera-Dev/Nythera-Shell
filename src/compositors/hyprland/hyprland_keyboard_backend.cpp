@@ -11,7 +11,9 @@ HyprlandKeyboardBackend::~HyprlandKeyboardBackend() { cleanup(); }
 
 bool HyprlandKeyboardBackend::isAvailable() const noexcept { return m_runtime.available(); }
 
-bool HyprlandKeyboardBackend::cycleLayout() const { return m_runtime.request("switchxkblayout all next").has_value(); }
+bool HyprlandKeyboardBackend::cycleLayout() const {
+  return m_runtime.request("switchxkblayout all next").has_value();
+}
 
 std::optional<KeyboardLayoutState> HyprlandKeyboardBackend::layoutState() const {
   const auto current = currentLayoutName();
@@ -28,7 +30,9 @@ std::optional<std::string> HyprlandKeyboardBackend::currentLayoutName() const {
   return m_currentLayoutName;
 }
 
-void HyprlandKeyboardBackend::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void HyprlandKeyboardBackend::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void HyprlandKeyboardBackend::notifyChanged() {
   if (m_changeCallback) {

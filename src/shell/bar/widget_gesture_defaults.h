@@ -29,7 +29,8 @@ namespace nythera::bar {
   //
   // The returned bindings borrow from the type tables and from the loaded manifest, both of which
   // outlive a resolve pass.
-  std::vector<GestureBinding> gestureDefaultsForType(std::string_view type, const WidgetConfig* config = nullptr);
+  std::vector<GestureBinding>
+  gestureDefaultsForType(std::string_view type, const WidgetConfig* config = nullptr);
 
   // Layers 1 and 2 merged, as config-shaped strings. Used to show defaults in the settings editor.
   std::unordered_map<std::string, std::string>

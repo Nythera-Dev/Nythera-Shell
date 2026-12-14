@@ -11,13 +11,20 @@
 class TaskbarWidgetTestAccess {
 public:
   static std::string workspaceGroupLabel(
-      const Workspace& workspace, std::string_view displayKey, TaskbarLabelSource source, std::size_t index = 0
+      const Workspace& workspace,
+      std::string_view displayKey,
+      TaskbarLabelSource source,
+      std::size_t index = 0
   ) {
     return TaskbarWidget::workspaceGroupLabel(workspace, index, displayKey, source);
   }
 
-  static std::pair<bool, bool>
-  compare(std::uintptr_t previousHandle, std::uintptr_t nextHandle, std::string previousTitle, std::string nextTitle) {
+  static std::pair<bool, bool> compare(
+      std::uintptr_t previousHandle,
+      std::uintptr_t nextHandle,
+      std::string previousTitle,
+      std::string nextTitle
+  ) {
     const TaskbarWidget::TaskModel previous{
         .handleKey = previousHandle,
         .title = std::move(previousTitle),
@@ -38,17 +45,23 @@ public:
         .handleKey = 11,
         .active = true,
     };
-    const auto comparison = TaskbarWidget::compareModels(groupByWorkspace, {previous}, {}, {next}, {});
+    const auto comparison =
+        TaskbarWidget::compareModels(groupByWorkspace, {previous}, {}, {next}, {});
     return {comparison.layoutEqual, comparison.activesChanged};
   }
 
   // Resolves a retained tile's task reference the way the live tile callbacks do.
   static std::optional<std::string> resolvedTitle(
-      const std::vector<TaskbarWidget::TaskModel>& tasks, std::size_t index, std::uint64_t referenceGeneration,
+      const std::vector<TaskbarWidget::TaskModel>& tasks,
+      std::size_t index,
+      std::uint64_t referenceGeneration,
       std::uint64_t currentGeneration
   ) {
-    const auto* current =
-        TaskbarWidget::resolveTask(tasks, {.index = index, .generation = referenceGeneration}, currentGeneration);
+    const auto* current = TaskbarWidget::resolveTask(
+        tasks,
+        {.index = index, .generation = referenceGeneration},
+        currentGeneration
+    );
     return current != nullptr ? std::optional<std::string>(current->title) : std::nullopt;
   }
 
@@ -95,7 +108,8 @@ public:
     );
   }
 
-  static std::pair<std::string, std::string> rebindWorkspaceWindow(std::string exactId, std::string assignedWindowId) {
+  static std::pair<std::string, std::string>
+  rebindWorkspaceWindow(std::string exactId, std::string assignedWindowId) {
     TaskbarWidget::TaskModel task{
         .workspaceWindowId = exactId,
         .exactWindowId = std::move(exactId),
@@ -105,7 +119,11 @@ public:
     return {task.workspaceWindowId, task.exactWindowId};
   }
 
-  static bool exactWindowIdChangeKeepsLayout(bool groupByWorkspace, std::string previousExact, std::string nextExact) {
+  static bool exactWindowIdChangeKeepsLayout(
+      bool groupByWorkspace,
+      std::string previousExact,
+      std::string nextExact
+  ) {
     const TaskbarWidget::TaskModel previous{
         .handleKey = 11,
         .workspaceWindowId = "41",
@@ -120,8 +138,11 @@ public:
   }
 
   static std::pair<bool, bool> compareMinimizeStates(
-      bool groupByWorkspace, std::optional<WindowMinimizeState> previousState,
-      std::optional<WindowMinimizeState> nextState, std::size_t previousCount, std::size_t nextCount
+      bool groupByWorkspace,
+      std::optional<WindowMinimizeState> previousState,
+      std::optional<WindowMinimizeState> nextState,
+      std::size_t previousCount,
+      std::size_t nextCount
   ) {
     const TaskbarWidget::TaskModel previous{
         .handleKey = 11,
@@ -135,7 +156,8 @@ public:
         .minimizeState = nextState,
         .minimizedCount = nextCount,
     };
-    const auto comparison = TaskbarWidget::compareModels(groupByWorkspace, {previous}, {}, {next}, {});
+    const auto comparison =
+        TaskbarWidget::compareModels(groupByWorkspace, {previous}, {}, {next}, {});
     return {comparison.layoutEqual, comparison.minimizeStatesChanged};
   }
 };
@@ -176,22 +198,46 @@ int main() {
 
   const Workspace namedWorkspace{.id = "42", .name = "10-project", .index = 10};
   TEST_CHECK(
-      TaskbarWidgetTestAccess::workspaceGroupLabel(namedWorkspace, "10-project", TaskbarLabelSource::Id) == "10"
+      TaskbarWidgetTestAccess::workspaceGroupLabel(
+          namedWorkspace,
+          "10-project",
+          TaskbarLabelSource::Id
+      )
+      == "10"
   );
-  TEST_CHECK(
-      TaskbarWidgetTestAccess::workspaceGroupLabel(namedWorkspace, "10-project", TaskbarLabelSource::Name)
-      == "10-project"
-  );
-  TEST_CHECK(TaskbarWidgetTestAccess::workspaceGroupLabel(Workspace{.index = 6}, "6", TaskbarLabelSource::Name) == "6");
   TEST_CHECK(
       TaskbarWidgetTestAccess::workspaceGroupLabel(
-          Workspace{.id = "12", .name = "project"}, "project", TaskbarLabelSource::Id
+          namedWorkspace,
+          "10-project",
+          TaskbarLabelSource::Name
+      )
+      == "10-project"
+  );
+  TEST_CHECK(
+      TaskbarWidgetTestAccess::workspaceGroupLabel(
+          Workspace{.index = 6},
+          "6",
+          TaskbarLabelSource::Name
+      )
+      == "6"
+  );
+  TEST_CHECK(
+      TaskbarWidgetTestAccess::workspaceGroupLabel(
+          Workspace{.id = "12", .name = "project"},
+          "project",
+          TaskbarLabelSource::Id
       )
       == "12"
   );
-  TEST_CHECK(TaskbarWidgetTestAccess::workspaceGroupLabel({}, "", TaskbarLabelSource::Id, 2) == "3");
   TEST_CHECK(
-      TaskbarWidgetTestAccess::workspaceGroupLabel(Workspace{.name = "project"}, "", TaskbarLabelSource::Name)
+      TaskbarWidgetTestAccess::workspaceGroupLabel({}, "", TaskbarLabelSource::Id, 2) == "3"
+  );
+  TEST_CHECK(
+      TaskbarWidgetTestAccess::workspaceGroupLabel(
+          Workspace{.name = "project"},
+          "",
+          TaskbarLabelSource::Name
+      )
       == "project"
   );
 
@@ -200,11 +246,17 @@ int main() {
       .name = "10-project",
       .index = 3,
   };
-  TEST_CHECK(TaskbarWidgetTestAccess::workspaceGroupLabel(kdeWorkspace, "", TaskbarLabelSource::Name) == "10-project");
-  TEST_CHECK(TaskbarWidgetTestAccess::workspaceGroupLabel(kdeWorkspace, "", TaskbarLabelSource::Id) == "3");
+  TEST_CHECK(
+      TaskbarWidgetTestAccess::workspaceGroupLabel(kdeWorkspace, "", TaskbarLabelSource::Name)
+      == "10-project"
+  );
+  TEST_CHECK(
+      TaskbarWidgetTestAccess::workspaceGroupLabel(kdeWorkspace, "", TaskbarLabelSource::Id) == "3"
+  );
   TEST_CHECK(
       TaskbarWidgetTestAccess::workspaceGroupLabel(
-          Workspace{.id = "a2b3940c-7656-4c29-bf76-98f534b42472", .name = "project", .index = 3}, "",
+          Workspace{.id = "a2b3940c-7656-4c29-bf76-98f534b42472", .name = "project", .index = 3},
+          "",
           TaskbarLabelSource::Name
       )
       == "project"
@@ -221,17 +273,33 @@ int main() {
 
   const WindowMinimizeState restored{.minimized = false, .minimizable = true};
   const WindowMinimizeState minimized{.minimized = true, .minimizable = true};
-  TEST_CHECK(TaskbarWidgetTestAccess::compareMinimizeStates(false, restored, minimized, 0, 1) == std::pair(true, true));
-  // A different member can change a pinned app's status without changing its representative.
-  TEST_CHECK(TaskbarWidgetTestAccess::compareMinimizeStates(false, restored, restored, 0, 1) == std::pair(true, true));
-  TEST_CHECK(TaskbarWidgetTestAccess::compareMinimizeStates(false, restored, restored, 1, 1) == std::pair(true, false));
   TEST_CHECK(
-      TaskbarWidgetTestAccess::compareMinimizeStates(false, std::nullopt, restored, 0, 0) == std::pair(true, true)
+      TaskbarWidgetTestAccess::compareMinimizeStates(false, restored, minimized, 0, 1)
+      == std::pair(true, true)
   );
-  TEST_CHECK(!TaskbarWidgetTestAccess::compareMinimizeStates(true, restored, minimized, 0, 1).first);
+  // A different member can change a pinned app's status without changing its representative.
+  TEST_CHECK(
+      TaskbarWidgetTestAccess::compareMinimizeStates(false, restored, restored, 0, 1)
+      == std::pair(true, true)
+  );
+  TEST_CHECK(
+      TaskbarWidgetTestAccess::compareMinimizeStates(false, restored, restored, 1, 1)
+      == std::pair(true, false)
+  );
+  TEST_CHECK(
+      TaskbarWidgetTestAccess::compareMinimizeStates(false, std::nullopt, restored, 0, 0)
+      == std::pair(true, true)
+  );
+  TEST_CHECK(
+      !TaskbarWidgetTestAccess::compareMinimizeStates(true, restored, minimized, 0, 1).first
+  );
   TEST_CHECK(
       TaskbarWidgetTestAccess::compareMinimizeStates(
-          false, restored, WindowMinimizeState{.minimized = false, .minimizable = false}, 0, 0
+          false,
+          restored,
+          WindowMinimizeState{.minimized = false, .minimizable = false},
+          0,
+          0
       )
       == std::pair(true, true)
   );
@@ -240,27 +308,45 @@ int main() {
       TaskbarWidgetTestAccess::task(11, "first"),
       TaskbarWidgetTestAccess::task(12, "second"),
   };
-  TEST_CHECK(TaskbarWidgetTestAccess::resolvedTitle(tasks, 0, 7, 7) == std::optional<std::string>("first"));
+  TEST_CHECK(
+      TaskbarWidgetTestAccess::resolvedTitle(tasks, 0, 7, 7) == std::optional<std::string>("first")
+  );
   // Retained references read the current model, not the model they were built from.
   tasks[0].title = "retitled";
-  TEST_CHECK(TaskbarWidgetTestAccess::resolvedTitle(tasks, 0, 7, 7) == std::optional<std::string>("retitled"));
+  TEST_CHECK(
+      TaskbarWidgetTestAccess::resolvedTitle(tasks, 0, 7, 7)
+      == std::optional<std::string>("retitled")
+  );
   TEST_CHECK(!TaskbarWidgetTestAccess::resolvedTitle(tasks, 2, 7, 7).has_value());
   TEST_CHECK(!TaskbarWidgetTestAccess::resolvedTitle(tasks, 0, 7, 8).has_value());
 
   // A window with a blank title shows its desktop entry name, or the app id when no entry matches.
-  TEST_CHECK(TaskbarWidgetTestAccess::displayTitle("Document", "Editor", "org.example.editor") == "Document");
+  TEST_CHECK(
+      TaskbarWidgetTestAccess::displayTitle("Document", "Editor", "org.example.editor")
+      == "Document"
+  );
   TEST_CHECK(TaskbarWidgetTestAccess::displayTitle("", "Editor", "org.example.editor") == "Editor");
-  TEST_CHECK(TaskbarWidgetTestAccess::displayTitle(" ", "Editor", "org.example.editor") == "Editor");
-  TEST_CHECK(TaskbarWidgetTestAccess::displayTitle("", "", "org.example.editor") == "org.example.editor");
+  TEST_CHECK(
+      TaskbarWidgetTestAccess::displayTitle(" ", "Editor", "org.example.editor") == "Editor"
+  );
+  TEST_CHECK(
+      TaskbarWidgetTestAccess::displayTitle("", "", "org.example.editor") == "org.example.editor"
+  );
   TEST_CHECK(TaskbarWidgetTestAccess::displayTitle("", "", "").empty());
   // A display name change patches the retained label like a title change.
-  TEST_CHECK(TaskbarWidgetTestAccess::compareDisplayNames("Editor", "Editor (Beta)") == std::pair(true, true));
-  TEST_CHECK(TaskbarWidgetTestAccess::compareDisplayNames("Editor", "Editor") == std::pair(true, false));
+  TEST_CHECK(
+      TaskbarWidgetTestAccess::compareDisplayNames("Editor", "Editor (Beta)")
+      == std::pair(true, true)
+  );
+  TEST_CHECK(
+      TaskbarWidgetTestAccess::compareDisplayNames("Editor", "Editor") == std::pair(true, false)
+  );
 
   // Workspace placement can be rebound while the authoritative exact identity
   // remains intact for focus/close actions.
   TEST_CHECK(
-      TaskbarWidgetTestAccess::rebindWorkspaceWindow("41", "42") == std::pair(std::string("42"), std::string("41"))
+      TaskbarWidgetTestAccess::rebindWorkspaceWindow("41", "42")
+      == std::pair(std::string("42"), std::string("41"))
   );
   // workspaceBindingWindowId prefers the authoritative exact identity when set.
   TEST_CHECK(TaskbarWidgetTestAccess::bindingWindowId("42", "41") == "41");

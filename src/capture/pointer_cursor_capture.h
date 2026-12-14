@@ -22,7 +22,8 @@ struct PointerCursorCapturePending;
 
 class PointerCursorCapture {
 public:
-  using CompletionCallback = std::function<void(std::optional<capture::CapturedCursor>, std::string error)>;
+  using CompletionCallback =
+      std::function<void(std::optional<capture::CapturedCursor>, std::string error)>;
 
   explicit PointerCursorCapture(WaylandConnection& wayland);
   ~PointerCursorCapture();

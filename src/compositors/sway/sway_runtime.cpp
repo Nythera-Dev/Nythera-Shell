@@ -113,9 +113,13 @@ namespace compositors::sway {
     }
   }
 
-  void SwayRuntime::registerEventHandler(SwayEventHandler* handler) { m_eventHandlers.push_back(handler); }
+  void SwayRuntime::registerEventHandler(SwayEventHandler* handler) {
+    m_eventHandlers.push_back(handler);
+  }
 
-  void SwayRuntime::unregisterEventHandler(SwayEventHandler* handler) { std::erase(m_eventHandlers, handler); }
+  void SwayRuntime::unregisterEventHandler(SwayEventHandler* handler) {
+    std::erase(m_eventHandlers, handler);
+  }
 
   void SwayRuntime::dispatchPoll(short revents) {
     if (m_eventSocketFd < 0) {
@@ -176,7 +180,11 @@ namespace compositors::sway {
       std::uint32_t payloadLength = 0;
       std::uint32_t type = 0;
       std::memcpy(&payloadLength, m_readBuffer.data() + kIpcMagic.size(), sizeof(payloadLength));
-      std::memcpy(&type, m_readBuffer.data() + kIpcMagic.size() + sizeof(payloadLength), sizeof(type));
+      std::memcpy(
+          &type,
+          m_readBuffer.data() + kIpcMagic.size() + sizeof(payloadLength),
+          sizeof(type)
+      );
       if (m_readBuffer.size() < kIpcHeaderSize + payloadLength) {
         break;
       }
@@ -204,7 +212,8 @@ namespace compositors::sway {
   }
 
   void SwayRuntime::resolveSocketPath() const {
-    if (const char* swaySock = std::getenv("SWAYSOCK"); swaySock != nullptr && swaySock[0] != '\0') {
+    if (const char* swaySock = std::getenv("SWAYSOCK");
+        swaySock != nullptr && swaySock[0] != '\0') {
       m_socketPath = swaySock;
       return;
     }

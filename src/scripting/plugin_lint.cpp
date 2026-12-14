@@ -47,7 +47,10 @@ namespace scripting {
     };
 
     bool isObsoleteConfigReceiver(std::string_view receiver) noexcept {
-      return receiver == "barWidget" || receiver == "desktopWidget" || receiver == "panel" || receiver == "launcher";
+      return receiver == "barWidget"
+          || receiver == "desktopWidget"
+          || receiver == "panel"
+          || receiver == "launcher";
     }
 
     // Walk Luau source, skipping comments and string bodies, and collect static
@@ -59,7 +62,8 @@ namespace scripting {
       const std::size_t n = src.size();
       std::size_t i = 0;
 
-      auto readQuoted = [&](char quote, std::size_t pos, std::string& value) -> std::optional<std::size_t> {
+      auto readQuoted =
+          [&](char quote, std::size_t pos, std::string& value) -> std::optional<std::size_t> {
         std::string parsed;
         for (std::size_t j = pos + 1; j < n; ++j) {
           const char c = src[j];
@@ -80,7 +84,9 @@ namespace scripting {
         return std::nullopt;
       };
 
-      auto readBlockString = [&](std::size_t pos, std::string& value, int& newlineCount) -> std::optional<std::size_t> {
+      auto readBlockString = [&](std::size_t pos,
+                                 std::string& value,
+                                 int& newlineCount) -> std::optional<std::size_t> {
         std::string parsed;
         newlineCount = 0;
         std::size_t j = pos + 2;
@@ -98,8 +104,8 @@ namespace scripting {
         return j + 2;
       };
 
-      auto parseStaticStringArgument = [&](std::size_t pos, std::string& value,
-                                           int& parsedLine) -> std::optional<std::size_t> {
+      auto parseStaticStringArgument =
+          [&](std::size_t pos, std::string& value, int& parsedLine) -> std::optional<std::size_t> {
         auto skipWsAt = [&](std::size_t& k, int& lineAtK) {
           while (k < n && (src[k] == ' ' || src[k] == '\t' || src[k] == '\r' || src[k] == '\n')) {
             if (src[k] == '\n') {
@@ -210,26 +216,32 @@ namespace scripting {
             // entry-specific aliases so the author gets a useful error instead of a
             // nil-global runtime failure.
             std::size_t receiverEnd = i;
-            while (receiverEnd > 0 && (src[receiverEnd - 1] == ' ' || src[receiverEnd - 1] == '\t')) {
+            while (receiverEnd > 0
+                   && (src[receiverEnd - 1] == ' ' || src[receiverEnd - 1] == '\t')) {
               --receiverEnd;
             }
             if (receiverEnd > 0 && src[receiverEnd - 1] == '.') {
               std::size_t receiverStart = receiverEnd - 1;
-              while (receiverStart > 0 && (src[receiverStart - 1] == ' ' || src[receiverStart - 1] == '\t')) {
+              while (receiverStart > 0
+                     && (src[receiverStart - 1] == ' ' || src[receiverStart - 1] == '\t')) {
                 --receiverStart;
               }
               const std::size_t receiverNameEnd = receiverStart;
               while (receiverStart > 0 && isIdentChar(src[receiverStart - 1])) {
                 --receiverStart;
               }
-              const std::string_view receiver = src.substr(receiverStart, receiverNameEnd - receiverStart);
+              const std::string_view receiver =
+                  src.substr(receiverStart, receiverNameEnd - receiverStart);
               if (isObsoleteConfigReceiver(receiver)) {
-                out.obsoleteAccessors.push_back({.name = std::string(receiver) + ".getConfig", .line = line});
+                out.obsoleteAccessors.push_back(
+                    {.name = std::string(receiver) + ".getConfig", .line = line}
+                );
               }
             }
           } else {
             std::size_t receiverEnd = i;
-            while (receiverEnd > 0 && (src[receiverEnd - 1] == ' ' || src[receiverEnd - 1] == '\t')) {
+            while (receiverEnd > 0
+                   && (src[receiverEnd - 1] == ' ' || src[receiverEnd - 1] == '\t')) {
               --receiverEnd;
             }
             if (receiverEnd > 0 && (src[receiverEnd - 1] == '.' || src[receiverEnd - 1] == ':')) {
@@ -327,20 +339,24 @@ namespace scripting {
     }
 
     std::string sourceFileForFinding(
-        const std::filesystem::path& pluginRoot, const std::filesystem::path& sourcePath, std::string_view fallback
+        const std::filesystem::path& pluginRoot,
+        const std::filesystem::path& sourcePath,
+        std::string_view fallback
     ) {
       std::error_code ec;
       const std::filesystem::path relative = std::filesystem::relative(sourcePath, pluginRoot, ec);
       if (!ec && !relative.empty()) {
         return relative.generic_string();
       }
-      return fallback.empty() ? sourcePath.lexically_normal().generic_string() : std::string(fallback);
+      return fallback.empty() ? sourcePath.lexically_normal().generic_string()
+                              : std::string(fallback);
     }
 
   } // namespace
 
   bool PluginLintReport::ok() const noexcept {
-    return error.empty() && std::ranges::none_of(findings, [](const auto& f) { return f.isError(); });
+    return error.empty()
+        && std::ranges::none_of(findings, [](const auto& f) { return f.isError(); });
   }
 
   PluginLintReport lintPluginDir(const std::filesystem::path& dir) {
@@ -357,32 +373,49 @@ namespace scripting {
     report.pluginId = manifest->id;
 
     const auto addManifestProblem = [&report](std::string message) {
-      report.findings.push_back({.kind = PluginLintFinding::Kind::ManifestProblem, .key = std::move(message)});
+      report.findings.push_back(
+          {.kind = PluginLintFinding::Kind::ManifestProblem, .key = std::move(message)}
+      );
     };
     for (std::string& problem : problems) {
       addManifestProblem(std::move(problem));
     }
 
-    // The manifest keeps gesture bindings as raw strings; the bar parses them when it builds the widget.
+    // The manifest keeps gesture bindings as raw strings; the bar parses them when it builds the
+    // widget.
     for (const auto& entry : manifest->entries) {
       for (const auto& [gesture, action] : entry.widgetActions) {
         if (!nythera::bar::parseGestureKey(gesture).has_value()) {
-          addManifestProblem(std::format("widget entry '{}': actions.{} is not a gesture", entry.id, gesture));
-        } else if (const auto parsed = nythera::bar::parseWidgetAction(action); !parsed.has_value()) {
-          addManifestProblem(std::format("widget entry '{}': actions.{}: {}", entry.id, gesture, parsed.error()));
+          addManifestProblem(
+              std::format("widget entry '{}': actions.{} is not a gesture", entry.id, gesture)
+          );
+        } else if (
+            const auto parsed = nythera::bar::parseWidgetAction(action); !parsed.has_value()
+        ) {
+          addManifestProblem(
+              std::format("widget entry '{}': actions.{}: {}", entry.id, gesture, parsed.error())
+          );
         }
       }
     }
 
-    // Setting labels resolve against translations/en.json; a missing key shows up raw in the settings UI.
+    // Setting labels resolve against translations/en.json; a missing key shows up raw in the
+    // settings UI.
     PluginTranslationCatalog translations;
     translations.load(dir);
-    const auto checkTranslations = [&](std::string_view owner, const std::vector<ManifestField>& fields) {
+    const auto checkTranslations = [&](std::string_view owner,
+                                       const std::vector<ManifestField>& fields) {
       for (const auto& field : fields) {
         const auto check = [&](std::string_view what, const std::string& key) {
           if (!key.empty() && !translations.has(key)) {
             addManifestProblem(
-                std::format("{}setting '{}': {} '{}' is missing from translations/en.json", owner, field.key, what, key)
+                std::format(
+                    "{}setting '{}': {} '{}' is missing from translations/en.json",
+                    owner,
+                    field.key,
+                    what,
+                    key
+                )
             );
           }
         };
@@ -442,7 +475,9 @@ namespace scripting {
       }
       if (const auto relative = entryCanonical->lexically_relative(pluginRoot);
           relative.empty() || *relative.begin() == "..") {
-        addManifestProblem(std::format("entry '{}': '{}' is outside the plugin directory", entry.id, entry.entry));
+        addManifestProblem(
+            std::format("entry '{}': '{}' is outside the plugin directory", entry.id, entry.entry)
+        );
       }
 
       std::vector<SourceToScan> pending;
@@ -508,7 +543,8 @@ namespace scripting {
             continue;
           }
           pending.push_back(
-              {.path = *moduleCanonical, .file = sourceFileForFinding(pluginRoot, *moduleCanonical, requirePath)}
+              {.path = *moduleCanonical,
+               .file = sourceFileForFinding(pluginRoot, *moduleCanonical, requirePath)}
           );
         }
       }
@@ -521,7 +557,10 @@ namespace scripting {
         for (const auto& key : ownReadable) {
           if (!readInEntry.contains(key)) {
             report.findings.push_back(
-                {.kind = PluginLintFinding::Kind::DeclaredUnread, .scope = entry.id, .file = entry.entry, .key = key}
+                {.kind = PluginLintFinding::Kind::DeclaredUnread,
+                 .scope = entry.id,
+                 .file = entry.entry,
+                 .key = key}
             );
           }
         }
@@ -534,7 +573,10 @@ namespace scripting {
       for (const auto& field : manifest->settings) {
         if (!pluginKeysRead.contains(field.key)) {
           report.findings.push_back(
-              {.kind = PluginLintFinding::Kind::DeclaredUnread, .scope = {}, .file = {}, .key = field.key}
+              {.kind = PluginLintFinding::Kind::DeclaredUnread,
+               .scope = {},
+               .file = {},
+               .key = field.key}
           );
         }
       }
@@ -550,7 +592,8 @@ namespace nythera::plugins {
 
     // Resolve a CLI path argument to the plugin directories it covers: the path
     // itself if it holds a plugin.toml, otherwise its immediate subdirectories that do.
-    std::vector<std::filesystem::path> resolvePluginDirs(const std::filesystem::path& path, std::string& error) {
+    std::vector<std::filesystem::path>
+    resolvePluginDirs(const std::filesystem::path& path, std::string& error) {
       std::error_code ec;
       if (!std::filesystem::exists(path, ec)) {
         error = std::format("path not found: {}", path.string());
@@ -583,7 +626,8 @@ namespace nythera::plugins {
 
     void printReport(const scripting::PluginLintReport& report, int& errors, int& warnings) {
       using Kind = scripting::PluginLintFinding::Kind;
-      const std::string label = report.pluginId.empty() ? report.manifestPath.string() : report.pluginId;
+      const std::string label =
+          report.pluginId.empty() ? report.manifestPath.string() : report.pluginId;
 
       if (!report.error.empty()) {
         std::println("{}", label);
@@ -604,8 +648,9 @@ namespace nythera::plugins {
                                              : "plugin";
         switch (f.kind) {
         case Kind::ReadUndeclared: {
-          const std::string hint =
-              f.suggestion.empty() ? std::string{} : std::format(" (did you mean '{}'?)", f.suggestion);
+          const std::string hint = f.suggestion.empty()
+              ? std::string{}
+              : std::format(" (did you mean '{}'?)", f.suggestion);
           std::println("  error  {}  reads undeclared setting '{}'{}", where, f.key, hint);
           ++errors;
           break;
@@ -615,7 +660,12 @@ namespace nythera::plugins {
           ++errors;
           break;
         case Kind::MissingEntryFile:
-          std::println("  error  {}  entry '{}' points at a missing file '{}'", report.pluginId, f.scope, f.key);
+          std::println(
+              "  error  {}  entry '{}' points at a missing file '{}'",
+              report.pluginId,
+              f.scope,
+              f.key
+          );
           ++errors;
           break;
         case Kind::ManifestProblem:
@@ -623,8 +673,14 @@ namespace nythera::plugins {
           ++errors;
           break;
         case Kind::DeclaredUnread: {
-          const std::string scope = f.scope.empty() ? std::string{"plugin-level"} : std::format("entry '{}'", f.scope);
-          std::println("  warn   {}  declared setting '{}' ({}) is never read", where, f.key, scope);
+          const std::string scope =
+              f.scope.empty() ? std::string{"plugin-level"} : std::format("entry '{}'", f.scope);
+          std::println(
+              "  warn   {}  declared setting '{}' ({}) is never read",
+              where,
+              f.key,
+              scope
+          );
           ++warnings;
           break;
         }
@@ -665,7 +721,11 @@ namespace nythera::plugins {
 
       std::println("");
       std::println(
-          "{} {}, {} {}", errors, errors == 1 ? "error" : "errors", warnings, warnings == 1 ? "warning" : "warnings"
+          "{} {}, {} {}",
+          errors,
+          errors == 1 ? "error" : "errors",
+          warnings,
+          warnings == 1 ? "warning" : "warnings"
       );
       return errors > 0 ? 1 : 0;
     }
@@ -684,7 +744,8 @@ namespace nythera::plugins {
     }
     if (std::strcmp(command, "lint") == 0) {
       auto parsed = cli::parseOrReport(
-          cli::kPluginsLintCmd, "nythera plugins lint",
+          cli::kPluginsLintCmd,
+          "nythera plugins lint",
           std::span<char* const>{argv + 3, static_cast<std::size_t>(argc - 3)}
       );
       if (!parsed) {

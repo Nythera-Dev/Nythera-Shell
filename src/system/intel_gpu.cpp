@@ -87,7 +87,8 @@ namespace nythera::system::intel_gpu {
     }
 
     bool isPidName(std::string_view name) {
-      return !name.empty() && std::ranges::all_of(name, [](char ch) { return ch >= '0' && ch <= '9'; });
+      return !name.empty()
+          && std::ranges::all_of(name, [](char ch) { return ch >= '0' && ch <= '9'; });
     }
 
     // fdinfo values are "key:\tvalue"; i915 suffixes engine times with " ns", so only the leading
@@ -132,8 +133,11 @@ namespace nythera::system::intel_gpu {
       std::array<std::uint64_t, 2> capacity{1, 1};
     };
 
-    std::optional<FdinfoClient>
-    parseFdinfo(const std::filesystem::path& path, const Device& device, const std::array<EngineKeys, 2>& keys) {
+    std::optional<FdinfoClient> parseFdinfo(
+        const std::filesystem::path& path,
+        const Device& device,
+        const std::array<EngineKeys, 2>& keys
+    ) {
       std::ifstream file{path};
       if (!file.is_open()) {
         return std::nullopt;
@@ -195,7 +199,10 @@ namespace nythera::system::intel_gpu {
 
     // Every open of the DRM device is one drm_file with one client id. The same id shows up under
     // every fd that dup()'d or inherited it, in any process, so the id is the dedup key.
-    void collectFdinfoClients(const Device& device, std::unordered_map<std::uint64_t, FdinfoClient>& out) {
+    void collectFdinfoClients(
+        const Device& device,
+        std::unordered_map<std::uint64_t, FdinfoClient>& out
+    ) {
       namespace fs = std::filesystem;
 
       const auto& keys = engineKeysFor(device.driver);
@@ -307,7 +314,10 @@ namespace nythera::system::intel_gpu {
     }
 
     // uint64 storage guarantees the 8-byte alignment the region structs need.
-    std::vector<std::uint64_t> buffer((query.size + sizeof(std::uint64_t) - 1) / sizeof(std::uint64_t), 0);
+    std::vector<std::uint64_t> buffer(
+        (query.size + sizeof(std::uint64_t) - 1) / sizeof(std::uint64_t),
+        0
+    );
     query.data = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(buffer.data()));
     if (::ioctl(fd, request, &query) != 0) {
       ::close(fd);
@@ -320,7 +330,8 @@ namespace nythera::system::intel_gpu {
 
     const auto* const bytes = reinterpret_cast<const std::byte*>(buffer.data());
     for (std::uint32_t i = 0; i < header.numMemRegions; ++i) {
-      const std::size_t offset = sizeof(DrmXeQueryMemRegions) + (std::size_t{i} * sizeof(DrmXeMemRegion));
+      const std::size_t offset =
+          sizeof(DrmXeQueryMemRegions) + (std::size_t{i} * sizeof(DrmXeMemRegion));
       if (offset + sizeof(DrmXeMemRegion) > query.size) {
         break;
       }
@@ -406,13 +417,18 @@ namespace nythera::system::intel_gpu {
         if (ticksDelta == 0) {
           continue;
         }
-        enginePercent = 100.0 * static_cast<double>(busyDelta[engine]) / (static_cast<double>(ticksDelta) * span);
+        enginePercent = 100.0
+            * static_cast<double>(busyDelta[engine])
+            / (static_cast<double>(ticksDelta) * span);
       } else {
-        const auto elapsedNs = std::chrono::duration_cast<std::chrono::nanoseconds>(now - previousAt).count();
+        const auto elapsedNs =
+            std::chrono::duration_cast<std::chrono::nanoseconds>(now - previousAt).count();
         if (elapsedNs <= 0) {
           continue;
         }
-        enginePercent = 100.0 * static_cast<double>(busyDelta[engine]) / (static_cast<double>(elapsedNs) * span);
+        enginePercent = 100.0
+            * static_cast<double>(busyDelta[engine])
+            / (static_cast<double>(elapsedNs) * span);
       }
 
       // Render and compute contend for the same execution units, so overall load is the busier of

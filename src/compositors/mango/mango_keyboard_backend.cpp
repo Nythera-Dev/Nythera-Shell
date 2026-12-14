@@ -2,11 +2,14 @@
 
 #include "compositors/mango/mango_runtime.h"
 
-MangoKeyboardBackend::MangoKeyboardBackend(compositors::mango::MangoRuntime& runtime) : m_runtime(runtime) {}
+MangoKeyboardBackend::MangoKeyboardBackend(compositors::mango::MangoRuntime& runtime)
+    : m_runtime(runtime) {}
 
 bool MangoKeyboardBackend::isAvailable() const noexcept { return m_runtime.available(); }
 
-bool MangoKeyboardBackend::cycleLayout() const { return m_runtime.dispatch("switch_keyboard_layout"); }
+bool MangoKeyboardBackend::cycleLayout() const {
+  return m_runtime.dispatch("switch_keyboard_layout");
+}
 
 std::optional<KeyboardLayoutState> MangoKeyboardBackend::layoutState() const {
   const auto current = currentLayoutName();

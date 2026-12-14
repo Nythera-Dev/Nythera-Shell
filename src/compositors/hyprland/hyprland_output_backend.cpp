@@ -116,7 +116,9 @@ namespace compositors::hyprland {
   bool setOutputPower(HyprlandRuntime& runtime, bool on) {
     std::optional<std::string> response;
     if (runtime.configIsLua()) {
-      response = runtime.request(std::format("dispatch hl.dsp.dpms({{ action = \"{}\"}})", on ? "enable" : "disable"));
+      response = runtime.request(
+          std::format("dispatch hl.dsp.dpms({{ action = \"{}\"}})", on ? "enable" : "disable")
+      );
     } else {
       response = runtime.request(std::format("dispatch dpms {}", on ? "on" : "off"));
     }
@@ -129,7 +131,9 @@ namespace compositors::hyprland {
     }
     std::optional<std::string> response;
     if (runtime.configIsLua()) {
-      response = runtime.request(std::format("dispatch hl.dsp.focus({{ monitor = \"{}\" }})", connectorName));
+      response = runtime.request(
+          std::format("dispatch hl.dsp.focus({{ monitor = \"{}\" }})", connectorName)
+      );
     } else {
       response = runtime.request(std::format("dispatch focusmonitor {}", connectorName));
     }
@@ -140,7 +144,11 @@ namespace compositors::hyprland {
     return true;
   }
 
-  bool moveWindowToOutput(HyprlandRuntime& runtime, std::string_view windowSelector, std::string_view connectorName) {
+  bool moveWindowToOutput(
+      HyprlandRuntime& runtime,
+      std::string_view windowSelector,
+      std::string_view connectorName
+  ) {
     if (!runtime.available() || windowSelector.empty() || connectorName.empty()) {
       return false;
     }
@@ -148,13 +156,15 @@ namespace compositors::hyprland {
     if (runtime.configIsLua()) {
       response = runtime.request(
           std::format(
-              R"(dispatch hl.dsp.window.move({{ monitor = "{}", window = "{}", follow = false }}))", connectorName,
+              R"(dispatch hl.dsp.window.move({{ monitor = "{}", window = "{}", follow = false }}))",
+              connectorName,
               windowSelector
           )
       );
     } else {
-      response =
-          runtime.request(std::format("dispatch movetoworkspacesilent mon:{},{}", connectorName, windowSelector));
+      response = runtime.request(
+          std::format("dispatch movetoworkspacesilent mon:{},{}", connectorName, windowSelector)
+      );
     }
     if (!response.has_value()) {
       kLog.debug("failed to move window {} to monitor {}", windowSelector, connectorName);

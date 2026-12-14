@@ -26,10 +26,16 @@ namespace {
 } // namespace
 
 PluginLayerHost::PluginLayerHost(
-    PluginLayerServices services, scripting::ScriptApiContext& scriptApi, FileWatcher* fileWatcher,
-    HttpClient* httpClient, ClipboardService* clipboard
+    PluginLayerServices services,
+    scripting::ScriptApiContext& scriptApi,
+    FileWatcher* fileWatcher,
+    HttpClient* httpClient,
+    ClipboardService* clipboard
 )
-    : m_services(services), m_scriptApi(scriptApi), m_fileWatcher(fileWatcher), m_httpClient(httpClient),
+    : m_services(services),
+      m_scriptApi(scriptApi),
+      m_fileWatcher(fileWatcher),
+      m_httpClient(httpClient),
       m_clipboard(clipboard) {}
 
 PluginLayerHost::~PluginLayerHost() = default;
@@ -62,7 +68,9 @@ void PluginLayerHost::reload(std::vector<Definition> definitions) {
 }
 
 void PluginLayerHost::command(
-    scripting::PluginLayerCommand command, const std::string& entryId, const scripting::PluginLayerConfigPatch& patch
+    scripting::PluginLayerCommand command,
+    const std::string& entryId,
+    const scripting::PluginLayerConfigPatch& patch
 ) {
   Entry* entry = findEntry(entryId);
   if (entry == nullptr) {
@@ -190,8 +198,9 @@ void PluginLayerHost::syncInstances(Entry& entry) {
     if (output.output == nullptr || !output.done || !targetsOutput(entry, output)) {
       continue;
     }
-    const bool covered =
-        std::ranges::any_of(entry.instances, [&](const auto& instance) { return instance->output() == output.output; });
+    const bool covered = std::ranges::any_of(entry.instances, [&](const auto& instance) {
+      return instance->output() == output.output;
+    });
     if (covered) {
       continue;
     }

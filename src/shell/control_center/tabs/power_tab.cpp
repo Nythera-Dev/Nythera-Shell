@@ -41,10 +41,17 @@ namespace {
     return i18n::tr("control-center.power.unknown-device");
   }
 
-  std::string thresholdBehavior(const std::optional<std::uint32_t>& start, const std::optional<std::uint32_t>& end) {
+  std::string thresholdBehavior(
+      const std::optional<std::uint32_t>& start,
+      const std::optional<std::uint32_t>& end
+  ) {
     if (start.has_value() && end.has_value()) {
       return i18n::tr(
-          "control-center.power.charging.starts-stops", "start", std::to_string(*start), "end", std::to_string(*end)
+          "control-center.power.charging.starts-stops",
+          "start",
+          std::to_string(*start),
+          "end",
+          std::to_string(*end)
       );
     }
     if (start.has_value()) {
@@ -57,17 +64,23 @@ namespace {
   }
 
   bool sameThresholds(const UPowerChargeLimitState& state) {
-    return state.configuredStart == state.effectiveStart && state.configuredEnd == state.effectiveEnd;
+    return state.configuredStart == state.effectiveStart
+        && state.configuredEnd == state.effectiveEnd;
   }
 
 } // namespace
 
-PowerTab::ChargeLimitMode PowerTab::classifyChargeLimit(const UPowerChargeLimitState& state) noexcept {
-  if (!state.requestPending && state.enabledAvailable && !state.enabled && state.hasRestrictiveThreshold()) {
+PowerTab::ChargeLimitMode
+PowerTab::classifyChargeLimit(const UPowerChargeLimitState& state) noexcept {
+  if (!state.requestPending
+      && state.enabledAvailable
+      && !state.enabled
+      && state.hasRestrictiveThreshold()) {
     return ChargeLimitMode::ExternallyManaged;
   }
 
-  const bool firmware = state.supportedSettings.has_value() && ((*state.supportedSettings & 4U) != 0U);
+  const bool firmware =
+      state.supportedSettings.has_value() && ((*state.supportedSettings & 4U) != 0U);
   const bool hasNumericThreshold = state.configuredStart.has_value()
       || state.configuredEnd.has_value()
       || state.effectiveStart.has_value()
@@ -77,7 +90,8 @@ PowerTab::ChargeLimitMode PowerTab::classifyChargeLimit(const UPowerChargeLimitS
     if (!state.enabled) {
       return ChargeLimitMode::UPowerDisabled;
     }
-    return firmware && !hasNumericThreshold ? ChargeLimitMode::FirmwareManaged : ChargeLimitMode::UPowerActive;
+    return firmware && !hasNumericThreshold ? ChargeLimitMode::FirmwareManaged
+                                            : ChargeLimitMode::UPowerActive;
   }
 
   if (state.supported && firmware && !hasNumericThreshold) {
@@ -89,7 +103,8 @@ PowerTab::ChargeLimitMode PowerTab::classifyChargeLimit(const UPowerChargeLimitS
   return ChargeLimitMode::Unsupported;
 }
 
-PowerTab::ChargeLimitControlState PowerTab::chargeLimitControlState(const UPowerChargeLimitState& state) noexcept {
+PowerTab::ChargeLimitControlState
+PowerTab::chargeLimitControlState(const UPowerChargeLimitState& state) noexcept {
   const ChargeLimitMode mode = classifyChargeLimit(state);
   ChargeLimitControlState control;
   const bool controllable = state.supported && state.methodAvailable && state.enabledAvailable;
@@ -98,8 +113,11 @@ PowerTab::ChargeLimitControlState PowerTab::chargeLimitControlState(const UPower
           && (mode == ChargeLimitMode::UPowerActive
               || mode == ChargeLimitMode::UPowerDisabled
               || mode == ChargeLimitMode::FirmwareManaged));
-  control.checked = mode == ChargeLimitMode::ExternallyManaged ? true : state.requestedEnabled.value_or(state.enabled);
-  control.enabled = control.visible && mode != ChargeLimitMode::ExternallyManaged && !state.requestPending;
+  control.checked = mode == ChargeLimitMode::ExternallyManaged
+      ? true
+      : state.requestedEnabled.value_or(state.enabled);
+  control.enabled =
+      control.visible && mode != ChargeLimitMode::ExternallyManaged && !state.requestPending;
   return control;
 }
 
@@ -108,7 +126,8 @@ bool PowerTab::shouldShowChargeLimit(const UPowerChargeLimitState& state) noexce
       || state.configuredEnd.has_value()
       || state.effectiveStart.has_value()
       || state.effectiveEnd.has_value();
-  const bool firmwareManaged = state.supportedSettings.has_value() && ((*state.supportedSettings & 4U) != 0U);
+  const bool firmwareManaged =
+      state.supportedSettings.has_value() && ((*state.supportedSettings & 4U) != 0U);
   return hasNumericThreshold || firmwareManaged || chargeLimitControlState(state).visible;
 }
 
@@ -224,7 +243,10 @@ void PowerTab::buildStatusCard(Flex& root, float scale) {
   );
 
   auto timeRow = ui::row(
-      {.out = &m_timeRow, .align = FlexAlign::Center, .gap = Style::spaceXs * scale, .visible = false},
+      {.out = &m_timeRow,
+       .align = FlexAlign::Center,
+       .gap = Style::spaceXs * scale,
+       .visible = false},
       ui::glyph({
           .glyph = "clock",
           .glyphSize = Style::fontSizeCaption * scale,
@@ -240,7 +262,10 @@ void PowerTab::buildStatusCard(Flex& root, float scale) {
   card->addChild(std::move(timeRow));
 
   auto rateRow = ui::row(
-      {.out = &m_rateRow, .align = FlexAlign::Center, .gap = Style::spaceXs * scale, .visible = false},
+      {.out = &m_rateRow,
+       .align = FlexAlign::Center,
+       .gap = Style::spaceXs * scale,
+       .visible = false},
       ui::glyph({
           .glyph = "bolt",
           .glyphSize = Style::fontSizeCaption * scale,
@@ -286,7 +311,9 @@ void PowerTab::buildProfilesCard(Flex& root, float scale) {
   std::vector<ui::SegmentedOption> options;
   options.reserve(m_profileOrder.size());
   for (const auto& profile : m_profileOrder) {
-    options.push_back({.label = profileLabel(profile), .glyph = std::string(profileGlyphName(profile))});
+    options.push_back(
+        {.label = profileLabel(profile), .glyph = std::string(profileGlyphName(profile))}
+    );
   }
 
   card->addChild(
@@ -308,7 +335,10 @@ void PowerTab::buildProfilesCard(Flex& root, float scale) {
   );
 
   auto inhibitedRow = ui::row(
-      {.out = &m_inhibitedRow, .align = FlexAlign::Center, .gap = Style::spaceXs * scale, .visible = false},
+      {.out = &m_inhibitedRow,
+       .align = FlexAlign::Center,
+       .gap = Style::spaceXs * scale,
+       .visible = false},
       ui::glyph({
           .glyph = "alert-triangle",
           .glyphSize = Style::fontSizeCaption * scale,
@@ -389,7 +419,9 @@ void PowerTab::buildPeripheralsCard(Flex& root, float scale) {
 
   card->addChild(makeCardHeaderRow(i18n::tr("control-center.power.peripherals"), scale));
 
-  auto list = ui::column({.out = &m_peripheralsList, .align = FlexAlign::Stretch, .gap = Style::spaceSm * scale});
+  auto list = ui::column(
+      {.out = &m_peripheralsList, .align = FlexAlign::Stretch, .gap = Style::spaceSm * scale}
+  );
   card->addChild(std::move(list));
 
   root.addChild(std::move(card));
@@ -508,7 +540,10 @@ void PowerTab::rebuildChargeLimits() {
       );
       row->addChild(
           ui::row(
-              {.out = &entry.controlRow, .align = FlexAlign::Center, .gap = Style::spaceSm * scale, .visible = false},
+              {.out = &entry.controlRow,
+               .align = FlexAlign::Center,
+               .gap = Style::spaceSm * scale,
+               .visible = false},
               ui::label({
                   .out = &entry.controlLabel,
                   .text = i18n::tr("control-center.power.charging.use-thresholds"),
@@ -557,21 +592,27 @@ void PowerTab::rebuildChargeLimits() {
     const auto& state = batteries[i].chargeLimit;
     auto& row = m_chargeLimitRows[i];
     const ChargeLimitMode mode = classifyChargeLimit(state);
-    const bool permitsFullCharge = (state.enabledAvailable && !state.enabled && !state.hasRestrictiveThreshold())
-        || (state.effectiveEnd == 100U && (!state.effectiveStart.has_value() || state.effectiveStart == 0U));
+    const bool permitsFullCharge =
+        (state.enabledAvailable && !state.enabled && !state.hasRestrictiveThreshold())
+        || (state.effectiveEnd == 100U
+            && (!state.effectiveStart.has_value() || state.effectiveStart == 0U));
     if (row.nameLabel != nullptr) {
       row.nameLabel->setText(deviceDisplayName(batteries[i]));
     }
     const ChargeLimitControlState control = chargeLimitControlState(state);
     const std::string effective = thresholdBehavior(state.effectiveStart, state.effectiveEnd);
     const std::string configured = thresholdBehavior(state.configuredStart, state.configuredEnd);
-    const bool presentConfiguredAsPrimary =
-        control.visible && mode != ChargeLimitMode::ExternallyManaged && control.checked && !configured.empty();
-    std::string behavior = control.visible && mode != ChargeLimitMode::ExternallyManaged && !control.checked
+    const bool presentConfiguredAsPrimary = control.visible
+        && mode != ChargeLimitMode::ExternallyManaged
+        && control.checked
+        && !configured.empty();
+    std::string behavior =
+        control.visible && mode != ChargeLimitMode::ExternallyManaged && !control.checked
         ? i18n::tr("control-center.power.charging.full-charge")
         : (presentConfiguredAsPrimary
                ? configured
-               : (permitsFullCharge ? i18n::tr("control-center.power.charging.full-charge") : effective));
+               : (permitsFullCharge ? i18n::tr("control-center.power.charging.full-charge")
+                                    : effective));
     if (behavior.empty()) {
       if (mode == ChargeLimitMode::FirmwareManaged) {
         behavior = i18n::tr("control-center.power.charging.firmware-managed");
@@ -587,7 +628,9 @@ void PowerTab::rebuildChargeLimits() {
         && !sameThresholds(state);
     row.configuredLabel->setVisible(showConfigured);
     if (showConfigured) {
-      row.configuredLabel->setText(i18n::tr("control-center.power.charging.configured", "limits", configured));
+      row.configuredLabel->setText(
+          i18n::tr("control-center.power.charging.configured", "limits", configured)
+      );
     }
 
     std::string management;
@@ -595,7 +638,10 @@ void PowerTab::rebuildChargeLimits() {
       management = i18n::tr("control-center.power.charging.externally-managed");
     } else if (mode == ChargeLimitMode::Unsupported) {
       management = i18n::tr("control-center.power.charging.unsupported");
-    } else if (mode == ChargeLimitMode::ReadOnly || (mode == ChargeLimitMode::FirmwareManaged && !control.visible)) {
+    } else if (
+        mode == ChargeLimitMode::ReadOnly
+        || (mode == ChargeLimitMode::FirmwareManaged && !control.visible)
+    ) {
       management = i18n::tr("control-center.power.charging.display-only");
     }
     row.managementLabel->setVisible(!management.empty());
@@ -660,7 +706,8 @@ void PowerTab::syncBatteryStatus() {
     m_levelBar->setFill(colorSpecFromRole(low ? ColorRole::Error : ColorRole::Primary));
   }
 
-  const bool charging = state.state == BatteryState::Charging || state.state == BatteryState::PendingCharge;
+  const bool charging =
+      state.state == BatteryState::Charging || state.state == BatteryState::PendingCharge;
   const std::int64_t seconds = charging ? state.timeToFull : state.timeToEmpty;
   if (m_timeRow != nullptr) {
     const bool show = seconds > 0;
@@ -669,7 +716,9 @@ void PowerTab::syncBatteryStatus() {
       const std::string duration = formatDuration(std::chrono::seconds{seconds});
       m_timeLabel->setText(
           i18n::tr(
-              charging ? "control-center.power.time-to-full" : "control-center.power.time-to-empty", "time", duration
+              charging ? "control-center.power.time-to-full" : "control-center.power.time-to-empty",
+              "time",
+              duration
           )
       );
     }
@@ -792,7 +841,9 @@ void PowerTab::rebuildPeripherals() {
 
   for (std::size_t i = 0; i < m_peripheralRows.size() && i < peripherals.size(); ++i) {
     if (m_peripheralRows[i].pctLabel != nullptr) {
-      m_peripheralRows[i].pctLabel->setText(std::format("{:.0F}%", peripherals[i].state.percentage));
+      m_peripheralRows[i].pctLabel->setText(
+          std::format("{:.0F}%", peripherals[i].state.percentage)
+      );
     }
   }
 }

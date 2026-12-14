@@ -1,6 +1,6 @@
-// Smart auto-hide pins the bar or dock visible while the output has nothing on screen. An overlay is
-// on screen without being a workspace member, so it has to count as content even though the active
-// workspace stays empty.
+// Smart auto-hide pins the bar or dock visible while the output has nothing on screen. An overlay
+// is on screen without being a workspace member, so it has to count as content even though the
+// active workspace stays empty.
 
 #include "compositors/umbriel/umbriel_runtime.h"
 #include "compositors/umbriel/umbriel_workspace_backend.h"
@@ -24,7 +24,8 @@ namespace {
   constexpr auto kNoToplevel = [] { return std::optional<bool>{false}; };
   constexpr auto kUnknownToplevel = [] { return std::optional<bool>{}; };
 
-  Workspace workspace(std::string id, std::string name, std::uint32_t index, bool active, bool occupied) {
+  Workspace
+  workspace(std::string id, std::string name, std::uint32_t index, bool active, bool occupied) {
     return Workspace{
         .id = std::move(id),
         .name = std::move(name),
@@ -44,7 +45,8 @@ namespace {
   }
 
   OutputContent contentOf(
-      std::vector<Workspace> workspaces, std::vector<WorkspaceWindowAssignment> assignments,
+      std::vector<Workspace> workspaces,
+      std::vector<WorkspaceWindowAssignment> assignments,
       bool overlayPresented = false
   ) {
     return OutputContent{
@@ -67,8 +69,10 @@ namespace {
   }
 
   void testWindowOnAnotherWorkspaceLeavesThisOneEmpty() {
-    const auto content =
-        contentOf({workspace("1", "1", 1, true, false), workspace("2", "2", 2, false, true)}, {assignment("2")});
+    const auto content = contentOf(
+        {workspace("1", "1", 1, true, false), workspace("2", "2", 2, false, true)},
+        {assignment("2")}
+    );
     TEST_CHECK(!outputHasContent(content, kUnknownToplevel));
     TEST_CHECK(wantsPinnedVisible(content, false, kUnknownToplevel));
   }
@@ -79,8 +83,8 @@ namespace {
     TEST_CHECK(wantsPinnedVisible(content, false, kAnyToplevel));
   }
 
-  // A scratchpad floats over an otherwise empty workspace. Its members carry no workspace assignment,
-  // so the overlay flag is the only evidence that something is on screen.
+  // A scratchpad floats over an otherwise empty workspace. Its members carry no workspace
+  // assignment, so the overlay flag is the only evidence that something is on screen.
   void testPresentedOverlayHidesOnAnEmptyWorkspace() {
     const auto content = contentOf({workspace("1", "1", 1, true, false)}, {}, true);
     TEST_CHECK(outputHasContent(content, kAnyToplevel));
@@ -100,14 +104,23 @@ namespace {
   }
 
   void testUnknownToplevelStateFallsBackToOccupancy() {
-    TEST_CHECK(!outputHasContent(contentOf({workspace("1", "1", 1, true, false)}, {}), kUnknownToplevel));
-    TEST_CHECK(outputHasContent(contentOf({workspace("1", "1", 1, true, true)}, {}), kUnknownToplevel));
+    TEST_CHECK(
+        !outputHasContent(contentOf({workspace("1", "1", 1, true, false)}, {}), kUnknownToplevel)
+    );
+    TEST_CHECK(
+        outputHasContent(contentOf({workspace("1", "1", 1, true, true)}, {}), kUnknownToplevel)
+    );
   }
 
   // A presented scratchpad member carries no workspace, so the backend has to read `scratchpad` and
   // `visible` for the overlay to exist at all.
-  nlohmann::json
-  windowEntry(std::string id, std::string workspace, std::string scratchpad, bool visible, std::string output) {
+  nlohmann::json windowEntry(
+      std::string id,
+      std::string workspace,
+      std::string scratchpad,
+      bool visible,
+      std::string output
+  ) {
     return nlohmann::json{
         {"id", std::move(id)},
         {"workspace", std::move(workspace)},
@@ -128,31 +141,43 @@ namespace {
     compositors::umbriel::UmbrielRuntime runtime;
     UmbrielWorkspaceBackend backend(runtime);
 
-    backend.handleEvent("windows", nlohmann::json::array({windowEntry("w1", "", "notes", true, "eDP-1")}));
+    backend.handleEvent(
+        "windows",
+        nlohmann::json::array({windowEntry("w1", "", "notes", true, "eDP-1")})
+    );
     TEST_CHECK(backend.hasOnScreenOverlay("eDP-1"));
     TEST_CHECK(!backend.hasOnScreenOverlay("HDMI-A-1"));
     // The taskbar's contract is unchanged: members are not workspace windows.
     TEST_CHECK(backend.workspaceWindows("eDP-1").empty());
 
     // Hiding the pad flips `visible`, which is the transition Umbriel already reports.
-    backend.handleEvent("windows", nlohmann::json::array({windowEntry("w2", "", "notes", false, "eDP-1")}));
+    backend.handleEvent(
+        "windows",
+        nlohmann::json::array({windowEntry("w2", "", "notes", false, "eDP-1")})
+    );
     TEST_CHECK(!backend.hasOnScreenOverlay("eDP-1"));
 
     // A workspace window is not an overlay.
-    backend.handleEvent("windows", nlohmann::json::array({windowEntry("w3", "ws-1", "", true, "eDP-1")}));
+    backend.handleEvent(
+        "windows",
+        nlohmann::json::array({windowEntry("w3", "ws-1", "", true, "eDP-1")})
+    );
     TEST_CHECK(!backend.hasOnScreenOverlay("eDP-1"));
     TEST_CHECK(backend.workspaceWindows("eDP-1").size() == 1);
   }
 
   void testOverlayWithoutAnActiveWorkspaceKeepsTheSurfaceVisible() {
-    // Hotplug and transitions report no active workspace; an overlay flag alone must not move the surface.
+    // Hotplug and transitions report no active workspace; an overlay flag alone must not move the
+    // surface.
     TEST_CHECK(!outputHasContent(contentOf({}, {}, true), kAnyToplevel));
     TEST_CHECK(wantsPinnedVisible(contentOf({}, {}, true), false, kAnyToplevel));
   }
 
   void testNumberedWorkspaceNamesMatchTheirNumber() {
-    // Sway publishes "1: web" as both id and name while assignments use "1"; the shared matcher covers it.
-    const auto content = contentOf({workspace("1: web", "1: web", 0, true, true)}, {assignment("1")});
+    // Sway publishes "1: web" as both id and name while assignments use "1"; the shared matcher
+    // covers it.
+    const auto content =
+        contentOf({workspace("1: web", "1: web", 0, true, true)}, {assignment("1")});
     TEST_CHECK(outputHasContent(content, kNoToplevel));
   }
 

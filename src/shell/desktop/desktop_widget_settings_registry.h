@@ -34,16 +34,21 @@ namespace desktop_settings {
   std::vector<DesktopWidgetTypeOption> desktopWidgetTypeOptions();
   std::string desktopWidgetTypeLabel(std::string_view type);
   std::vector<settings::WidgetSettingSpec> desktopWidgetSettingSpecs(std::string_view type);
-  std::vector<settings::WidgetSettingSpec> commonDesktopWidgetSettingSpecs(std::string_view type = {});
+  std::vector<settings::WidgetSettingSpec>
+  commonDesktopWidgetSettingSpecs(std::string_view type = {});
   // Schema projection (per-type + common settings), consumed by `config validate`.
-  [[nodiscard]] nythera::config::schema::WidgetSettingSchema
-  desktopWidgetSettingSchema(std::string_view type, scripting::PluginRegistry* pluginRegistry = nullptr);
+  [[nodiscard]] nythera::config::schema::WidgetSettingSchema desktopWidgetSettingSchema(
+      std::string_view type,
+      scripting::PluginRegistry* pluginRegistry = nullptr
+  );
   void applyDesktopWidgetDefaultSettings(
-      std::unordered_map<std::string, WidgetSettingValue>& settings, std::string_view type,
+      std::unordered_map<std::string, WidgetSettingValue>& settings,
+      std::string_view type,
       DesktopWidgetSettingsScope scope
   );
   void applyAllDesktopWidgetDefaultSettings(
-      std::unordered_map<std::string, WidgetSettingValue>& settings, std::string_view type
+      std::unordered_map<std::string, WidgetSettingValue>& settings,
+      std::string_view type
   );
 
 } // namespace desktop_settings

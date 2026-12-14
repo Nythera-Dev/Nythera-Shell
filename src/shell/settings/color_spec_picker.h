@@ -30,7 +30,9 @@ namespace settings {
   std::string optionalColorSpecConfigValue(const std::optional<ColorSpec>& color);
 
   [[nodiscard]] std::unique_ptr<Select> makeColorSpecSelect(
-      ColorSpecSelectOptions options, std::function<void(std::string)> setValue, std::function<void()> clearValue
+      ColorSpecSelectOptions options,
+      std::function<void(std::string)> setValue,
+      std::function<void()> clearValue
   );
 
 } // namespace settings

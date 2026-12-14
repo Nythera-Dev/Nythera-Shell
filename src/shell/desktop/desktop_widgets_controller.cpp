@@ -82,7 +82,9 @@ namespace {
     return ec == std::errc{} && ptr == end;
   }
 
-  std::string makeDesktopWidgetId(std::uint64_t counter) { return std::format("desktop-widget-{:016x}", counter); }
+  std::string makeDesktopWidgetId(std::uint64_t counter) {
+    return std::format("desktop-widget-{:016x}", counter);
+  }
 
 } // namespace
 
@@ -101,7 +103,8 @@ void DesktopWidgetsController::initialize(const DesktopWidgetsControllerServices
   m_editor->initialize(services.widgets);
   m_editor->setExitRequestedCallback([this] { exitEdit(); });
   loadSnapshotFromConfig();
-  const bool placementChanged = m_placementMapper.remapForOutputChange(m_wayland->outputs(), m_snapshot.widgets);
+  const bool placementChanged =
+      m_placementMapper.remapForOutputChange(m_wayland->outputs(), m_snapshot.widgets);
   m_initialized = true;
   if (m_config != nullptr) {
     m_lastEnabled = m_config->config().desktopWidgets.enabled;
@@ -133,7 +136,8 @@ void DesktopWidgetsController::registerIpc(IpcService& ipc) {
   });
 
   // Ephemeral runtime show/hide override layered on top of the saved `desktop_widgets.enabled`
-  // setting (bidirectional version of bar-show/bar-hide/bar-toggle). These never touch settings.toml
+  // setting (bidirectional version of bar-show/bar-hide/bar-toggle). These never touch
+  // settings.toml
   // -- they flip a runtime override that resets on restart -- so a peek-desktop keybind can reveal
   // widgets on demand without rewriting the user's saved preference on every keypress. `show` is a
   // force-show: it reveals widgets even when the saved setting is disabled, so an opt-in workflow
@@ -175,7 +179,9 @@ void DesktopWidgetsController::setRuntimeVisibility(RuntimeVisibility visibility
 }
 
 void DesktopWidgetsController::toggleRuntimeVisibility() {
-  setRuntimeVisibility(isEffectivelyVisible() ? RuntimeVisibility::ForceHidden : RuntimeVisibility::ForceShown);
+  setRuntimeVisibility(
+      isEffectivelyVisible() ? RuntimeVisibility::ForceHidden : RuntimeVisibility::ForceShown
+  );
 }
 
 bool DesktopWidgetsController::isEffectivelyVisible() const noexcept {
@@ -186,7 +192,9 @@ bool DesktopWidgetsController::isEffectivelyVisible() const noexcept {
 }
 
 void DesktopWidgetsController::setWallpaperMask(
-    std::uint64_t ownerId, const std::string& outputName, std::optional<OutputWallpaperMask> mask
+    std::uint64_t ownerId,
+    const std::string& outputName,
+    std::optional<OutputWallpaperMask> mask
 ) {
   if (ownerId == 0 || outputName.empty()) {
     kLog.warn("rejected wallpaper mask with missing owner or output");
@@ -228,8 +236,9 @@ void DesktopWidgetsController::clearWallpaperMasks(std::uint64_t ownerId) {
   if (ownerId == 0) {
     return;
   }
-  const auto removed =
-      std::erase_if(m_wallpaperMasks, [ownerId](const auto& item) { return item.second.ownerId == ownerId; });
+  const auto removed = std::erase_if(m_wallpaperMasks, [ownerId](const auto& item) {
+    return item.second.ownerId == ownerId;
+  });
   if (removed != 0) {
     syncWallpaperMasks();
   }
@@ -259,9 +268,11 @@ void DesktopWidgetsController::onOutputChange() {
   if (!m_initialized) {
     return;
   }
-  bool placementChanged = m_placementMapper.remapForOutputChange(m_wayland->outputs(), m_snapshot.widgets);
+  bool placementChanged =
+      m_placementMapper.remapForOutputChange(m_wayland->outputs(), m_snapshot.widgets);
   normalizeSnapshot();
-  placementChanged |= m_placementMapper.remapForOutputChange(m_wayland->outputs(), m_snapshot.widgets);
+  placementChanged |=
+      m_placementMapper.remapForOutputChange(m_wayland->outputs(), m_snapshot.widgets);
   if (placementChanged) {
     saveSnapshotToConfig();
   }
@@ -396,7 +407,9 @@ void DesktopWidgetsController::unsuppressDisplay() {
   applyVisibility();
 }
 
-bool DesktopWidgetsController::isEditing() const noexcept { return m_editor != nullptr && m_editor->isOpen(); }
+bool DesktopWidgetsController::isEditing() const noexcept {
+  return m_editor != nullptr && m_editor->isOpen();
+}
 
 std::optional<LayerPopupParentContext>
 DesktopWidgetsController::popupParentContextForSurface(wl_surface* surface) const {
@@ -406,7 +419,8 @@ DesktopWidgetsController::popupParentContextForSurface(wl_surface* surface) cons
   return m_editor->popupParentContextForSurface(surface);
 }
 
-std::optional<LayerPopupParentContext> DesktopWidgetsController::fallbackPopupParentContext() const {
+std::optional<LayerPopupParentContext>
+DesktopWidgetsController::fallbackPopupParentContext() const {
   if (!isEditing() || m_editor == nullptr) {
     return std::nullopt;
   }
@@ -457,8 +471,8 @@ void DesktopWidgetsController::applyVisibility() {
     return;
   }
 
-  // The runtime override resolves against the saved setting: ForceShown reveals widgets even when the
-  // setting is disabled, ForceHidden suppresses them even when enabled, FollowConfig honors it.
+  // The runtime override resolves against the saved setting: ForceShown reveals widgets even when
+  // the setting is disabled, ForceHidden suppresses them even when enabled, FollowConfig honors it.
   if (!runtimeWantsVisible()) {
     if (isEditing() && m_editor != nullptr) {
       m_snapshot = m_editor->close();
@@ -482,7 +496,8 @@ void DesktopWidgetsController::handleConfigReload() {
   }
 
   // An explicit change to the saved enable toggle cancels any IPC runtime override, so the settings
-  // UI takes back control. Gated on an actual transition: unrelated reloads leave the override intact.
+  // UI takes back control. Gated on an actual transition: unrelated reloads leave the override
+  // intact.
   if (m_config != nullptr) {
     const bool enabled = m_config->config().desktopWidgets.enabled;
     if (enabled != m_lastEnabled) {
@@ -538,7 +553,8 @@ void DesktopWidgetsController::normalizeSnapshot() {
     seenIds.insert(widget.id);
 
     if (widget.outputName.empty()) {
-      const WaylandOutput* output = desktop_widgets::resolveEffectiveOutput(*m_wayland, widget.outputName);
+      const WaylandOutput* output =
+          desktop_widgets::resolveEffectiveOutput(*m_wayland, widget.outputName);
       if (output != nullptr) {
         widget.outputName = desktop_widgets::outputKey(*output);
       }
@@ -547,7 +563,9 @@ void DesktopWidgetsController::normalizeSnapshot() {
 
     if (desktop_widgets::selectOutput(m_wayland->outputs(), widget.outputName).ambiguous) {
       kLog.warn(
-          "widget {} output selector '{}' matches multiple monitors; use a unique description or serial", widget.id,
+          "widget {} output selector '{}' matches multiple monitors; use a unique description or "
+          "serial",
+          widget.id,
           widget.outputName
       );
     }

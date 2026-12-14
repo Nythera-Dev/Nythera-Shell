@@ -27,16 +27,22 @@
 
 namespace {
   std::int64_t nowMs() {
-    return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch())
+    return std::chrono::duration_cast<std::chrono::milliseconds>(
+               std::chrono::steady_clock::now().time_since_epoch()
+    )
         .count();
   }
   bool vertical(const BarConfig& c) { return c.position == "left" || c.position == "right"; }
   float flare(const BarConfig& c) {
-    return std::max(24.0F, 2.0F * std::min(static_cast<float>(c.radius), static_cast<float>(c.thickness) / 2));
+    return std::max(
+        24.0F,
+        2.0F * std::min(static_cast<float>(c.radius), static_cast<float>(c.thickness) / 2)
+    );
   }
 } // namespace
 
-LayerSurfaceConfig DynamicIsland::surfaceConfig(const BarConfig& c, int outputWidth, int outputHeight) {
+LayerSurfaceConfig
+DynamicIsland::surfaceConfig(const BarConfig& c, int outputWidth, int outputHeight) {
   const bool side = vertical(c), bottom = c.position == "bottom", right = c.position == "right";
   const int gap = std::clamp(c.marginEdge, 0, std::min(outputWidth, outputHeight) / 4);
   // Only the narrow bar strip grows. The existing panel host owns the native tool's surface.
@@ -64,11 +70,24 @@ LayerSurfaceConfig DynamicIsland::surfaceConfig(const BarConfig& c, int outputWi
 }
 
 DynamicIsland::DynamicIsland(
-    const BarServices& services, const BarConfig& config, LayerSurface& surface, AnimationManager& animations,
-    ScreenWrap* wrap, wl_output* output, int width, int height
+    const BarServices& services,
+    const BarConfig& config,
+    LayerSurface& surface,
+    AnimationManager& animations,
+    ScreenWrap* wrap,
+    wl_output* output,
+    int width,
+    int height
 )
-    : m_services(services), m_config(config), m_surface(surface), m_animations(animations), m_wrap(wrap),
-      m_output(output), m_outputWidth(width), m_outputHeight(height), m_vertical(vertical(config)),
+    : m_services(services),
+      m_config(config),
+      m_surface(surface),
+      m_animations(animations),
+      m_wrap(wrap),
+      m_output(output),
+      m_outputWidth(width),
+      m_outputHeight(height),
+      m_vertical(vertical(config)),
       m_reverse(config.position == "bottom" || config.position == "right") {
   refreshPrivacyFilters();
   m_paletteConnection = paletteChanged().connect([this] { m_surface.requestUpdate(); });
@@ -89,7 +108,8 @@ DynamicIsland::~DynamicIsland() {
     }
     m_noticeQueue.erase(n.id);
   }
-  if (auto* panels = PanelManager::current(); panels && panels->isDynamicIslandPanel(m_output, m_config.name)) {
+  if (auto* panels = PanelManager::current();
+      panels && panels->isDynamicIslandPanel(m_output, m_config.name)) {
     panels->closePanel(false);
   }
 }
@@ -141,13 +161,14 @@ void DynamicIsland::build() {
   m_content->addChild(ui::glyph({.out = &m_glyph, .glyph = "clock"}));
   m_content->addChild(ui::label({.out = &m_title}));
   m_content->addChild(ui::image({.out = &m_art, .fit = ImageFit::Cover}));
-  m_visualizer = static_cast<AudioVisualizer*>(m_content->addChild(std::make_unique<AudioVisualizer>()));
+  m_visualizer =
+      static_cast<AudioVisualizer*>(m_content->addChild(std::make_unique<AudioVisualizer>()));
   m_visualizer->setHitTestVisible(false);
   m_progress = static_cast<ProgressBar*>(m_content->addChild(std::make_unique<ProgressBar>()));
   for (auto& action : m_actions) {
-    action = static_cast<Button*>(
-        m_content->addChild(ui::button({.variant = ButtonVariant::Ghost, .configure = &Button::useForegroundHover}))
-    );
+    action = static_cast<Button*>(m_content->addChild(
+        ui::button({.variant = ButtonVariant::Ghost, .configure = &Button::useForegroundHover})
+    ));
   }
   m_dispatcher.setSceneRoot(m_root.get());
   m_surface.setSceneRoot(m_root.get());
@@ -159,7 +180,8 @@ bool DynamicIsland::feedback(const OsdContent& content) {
     return false;
   }
   IslandEvent kind;
-  if ((content.kind == OsdKind::Volume || content.kind == OsdKind::Microphone) && m_config.dynamicVolume) {
+  if ((content.kind == OsdKind::Volume || content.kind == OsdKind::Microphone)
+      && m_config.dynamicVolume) {
     kind = IslandEvent::Volume;
   } else if (content.kind == OsdKind::Brightness && m_config.dynamicBrightness) {
     kind = IslandEvent::Brightness;
@@ -168,7 +190,9 @@ bool DynamicIsland::feedback(const OsdContent& content) {
   } else if (content.kind == OsdKind::Privacy && m_config.dynamicPrivacy) {
     kind = IslandEvent::Privacy;
   } else if (
-      (content.kind == OsdKind::Wifi || content.kind == OsdKind::Bluetooth || content.kind == OsdKind::PowerProfile)
+      (content.kind == OsdKind::Wifi
+       || content.kind == OsdKind::Bluetooth
+       || content.kind == OsdKind::PowerProfile)
       && m_config.dynamicDevices
   ) {
     kind = IslandEvent::Device;
@@ -184,7 +208,8 @@ bool DynamicIsland::feedback(const OsdContent& content) {
 void DynamicIsland::syncNoticeQueue() {
   const auto stamp = nowMs();
   const bool displayed = m_state.resolve(stamp) == IslandEvent::Notification;
-  if (auto expired = m_noticeQueue.advance(stamp, displayed, m_hovered || m_nativeOwned || !m_visible)) {
+  if (auto expired =
+          m_noticeQueue.advance(stamp, displayed, m_hovered || m_nativeOwned || !m_visible)) {
     if (m_services.notifications && expired->timeout != 0) {
       m_services.notifications->resumeExpiry(expired->id, 1);
     }
@@ -217,7 +242,8 @@ void DynamicIsland::syncSpectrum(bool enabled) {
     return;
   }
   if (enabled && !m_spectrumListener) {
-    m_spectrumListener = m_services.audioSpectrum->addChangeListener(16, [this] { m_surface.requestUpdate(); });
+    m_spectrumListener =
+        m_services.audioSpectrum->addChangeListener(16, [this] { m_surface.requestUpdate(); });
   } else if (!enabled && m_spectrumListener) {
     m_services.audioSpectrum->removeChangeListener(m_spectrumListener);
     m_spectrumListener = 0;
@@ -227,7 +253,11 @@ void DynamicIsland::syncSpectrum(bool enabled) {
 
 void DynamicIsland::refreshPrivacyFilters() {
   const auto& privacy = m_services.config.config().shell.privacy;
-  const std::array<std::string, 3> patterns{privacy.micFilterRegex, privacy.camFilterRegex, privacy.screenFilterRegex};
+  const std::array<std::string, 3> patterns{
+      privacy.micFilterRegex,
+      privacy.camFilterRegex,
+      privacy.screenFilterRegex
+  };
   if (patterns == m_privacyPatterns) {
     return;
   }
@@ -274,7 +304,9 @@ void DynamicIsland::syncIndicators(Renderer& renderer) {
     }
   }
   m_activityLabel->setText(text);
-  m_activityLabel->setFontFamily(m_config.fontFamily.value_or(m_services.config.config().shell.fontFamily));
+  m_activityLabel->setFontFamily(
+      m_config.fontFamily.value_or(m_services.config.config().shell.fontFamily)
+  );
   m_activityLabel->setFontSize(
       std::min(11 * m_config.scale, std::max(8.0F, static_cast<float>(m_config.thickness) * 0.3F))
   );
@@ -285,14 +317,16 @@ void DynamicIsland::syncIndicators(Renderer& renderer) {
   m_indicatorContent->setVisible(!text.empty());
   m_indicatorContent->setSize(m_width, m_height);
   m_indicatorContent->setOpacity(1 - m_nativeProgress);
-  m_indicatorExtent = text.empty() ? 0 : (m_vertical ? m_activityLabel->height() : m_activityLabel->width()) + 12;
+  m_indicatorExtent =
+      text.empty() ? 0 : (m_vertical ? m_activityLabel->height() : m_activityLabel->width()) + 12;
 }
 
 void DynamicIsland::resolve() {
   syncNoticeQueue();
   if (m_services.notifications && m_services.notifications->doNotDisturb()) {
     for (auto kind : {IslandEvent::Notification, IslandEvent::Call}) {
-      if (m_notices[kind == IslandEvent::Call ? 1 : 0].dndPolicy == NotificationDndPolicy::Respect) {
+      if (m_notices[kind == IslandEvent::Call ? 1 : 0].dndPolicy
+          == NotificationDndPolicy::Respect) {
         m_state.clear(kind);
       }
     }
@@ -306,11 +340,14 @@ void DynamicIsland::resolve() {
     changeContent(kind);
   }
   const float extent = compactExtent(kind);
-  const float native = m_nativeProgress > 0 ? extent + (m_nativeExtent - extent) * m_nativeProgress : extent;
-  const float width = m_vertical ? static_cast<float>(m_config.thickness)
-                                 : std::min(native, static_cast<float>(m_surface.width()) - flare(m_config) * 2);
-  const float height = m_vertical ? std::min(native, static_cast<float>(m_surface.height()) - flare(m_config) * 2)
-                                  : static_cast<float>(m_config.thickness);
+  const float native =
+      m_nativeProgress > 0 ? extent + (m_nativeExtent - extent) * m_nativeProgress : extent;
+  const float width = m_vertical
+      ? static_cast<float>(m_config.thickness)
+      : std::min(native, static_cast<float>(m_surface.width()) - flare(m_config) * 2);
+  const float height = m_vertical
+      ? std::min(native, static_cast<float>(m_surface.height()) - flare(m_config) * 2)
+      : static_cast<float>(m_config.thickness);
   if (!m_initialized) {
     m_width = width;
     m_height = height;
@@ -326,13 +363,17 @@ void DynamicIsland::resolve() {
     } else {
       const float fromW = m_width, fromH = m_height;
       m_resizeAnimation = m_animations.animate(
-          0, 1, 300, Easing::EaseOutCubic,
+          0,
+          1,
+          300,
+          Easing::EaseOutCubic,
           [this, fromW, fromH, width, height](float t) {
             m_width = fromW + (width - fromW) * t;
             m_height = fromH + (height - fromH) * t;
             m_surface.requestLayout();
           },
-          {}, m_root.get()
+          {},
+          m_root.get()
       );
     }
   }
@@ -341,10 +382,13 @@ void DynamicIsland::resolve() {
   m_expiryTimer.stop();
   const auto remaining = m_state.remaining(kind, nowMs());
   const auto* notice = m_noticeQueue.front();
-  const auto timeout =
-      kind == IslandEvent::Notification && notice ? (m_nativeOwned || m_hovered ? 250 : notice->remaining) : remaining;
+  const auto timeout = kind == IslandEvent::Notification && notice
+      ? (m_nativeOwned || m_hovered ? 250 : notice->remaining)
+      : remaining;
   if (kind != IslandEvent::Resting && timeout > 0) {
-    m_expiryTimer.start(std::chrono::milliseconds(timeout + 1), [this] { m_surface.requestUpdate(); });
+    m_expiryTimer.start(std::chrono::milliseconds(timeout + 1), [this] {
+      m_surface.requestUpdate();
+    });
   }
 }
 void DynamicIsland::changeContent(IslandEvent kind) {
@@ -364,8 +408,11 @@ void DynamicIsland::prepare(Renderer& renderer, bool update) {
   layout(renderer);
 }
 void DynamicIsland::geometry() {
-  const auto sw = static_cast<float>(m_surface.width()), sh = static_cast<float>(m_surface.height());
-  const float gap = static_cast<float>(std::clamp(m_config.marginEdge, 0, std::min(m_outputWidth, m_outputHeight) / 4));
+  const auto sw = static_cast<float>(m_surface.width()),
+             sh = static_cast<float>(m_surface.height());
+  const float gap = static_cast<float>(
+      std::clamp(m_config.marginEdge, 0, std::min(m_outputWidth, m_outputHeight) / 4)
+  );
   m_originX = m_vertical ? (m_reverse ? static_cast<float>(m_outputWidth) - gap - sw : gap)
                          : std::floor((static_cast<float>(m_outputWidth) - sw) / 2);
   m_originY = m_vertical ? std::floor((static_cast<float>(m_outputHeight) - sh) / 2)
@@ -376,10 +423,14 @@ void DynamicIsland::geometry() {
   m_body->setPosition(x, y);
   m_body->setSize(m_width, m_height);
   m_content->setSize(m_width, m_height);
-  const float extension =
-      dynamic_island_style::joinExtension(m_nativeProgress, static_cast<float>(m_config.radius), m_config.borderWidth);
-  const float panelOpacity =
-      detachedPanelBackgroundOpacityForTransparencyMode(m_services.config.config().shell.panel.transparencyMode);
+  const float extension = dynamic_island_style::joinExtension(
+      m_nativeProgress,
+      static_cast<float>(m_config.radius),
+      m_config.borderWidth
+  );
+  const float panelOpacity = detachedPanelBackgroundOpacityForTransparencyMode(
+      m_services.config.config().shell.panel.transparencyMode
+  );
   const float opacity = std::lerp(m_config.backgroundOpacity, panelOpacity, m_nativeProgress);
   // Each surface paints only its own side of the join: no doubled translucent
   // fill or blur where the native tool touches the neck.
@@ -391,9 +442,13 @@ void DynamicIsland::geometry() {
   m_frameClip->setPosition(clipX, clipY);
   m_frameClip->setSize(clipW, clipH);
   m_background->setPosition(
-      x - clipX - (m_vertical && m_reverse ? extension : 0), y - clipY - (!m_vertical && m_reverse ? extension : 0)
+      x - clipX - (m_vertical && m_reverse ? extension : 0),
+      y - clipY - (!m_vertical && m_reverse ? extension : 0)
   );
-  m_background->setSize(m_width + (m_vertical ? extension : 0), m_height + (m_vertical ? 0 : extension));
+  m_background->setSize(
+      m_width + (m_vertical ? extension : 0),
+      m_height + (m_vertical ? 0 : extension)
+  );
   // While expanded the native host paints the neck and tool as one backdrop.
   m_background->setVisible(!joined);
   m_background->setFill(colorForRole(ColorRole::Surface, m_wrap ? 0.0F : opacity));
@@ -402,19 +457,28 @@ void DynamicIsland::geometry() {
   if (m_wrap) {
     const float begin = m_vertical ? m_originY + y : m_originX + x;
     m_wrap->setIslands(
-        {ScreenFrameSpan{}, ScreenFrameSpan{begin, begin + (m_vertical ? m_height : m_width)}, ScreenFrameSpan{}},
+        {ScreenFrameSpan{},
+         ScreenFrameSpan{begin, begin + (m_vertical ? m_height : m_width)},
+         ScreenFrameSpan{}},
         joined ? m_nativeDepth : (m_vertical ? m_width : m_height)
     );
     m_wrap->setForegroundHole(
-        {static_cast<int>(m_nativeBackdrop[0]), static_cast<int>(m_nativeBackdrop[1]),
-         static_cast<int>(m_nativeBackdrop[2]), static_cast<int>(m_nativeBackdrop[3])}
+        {static_cast<int>(m_nativeBackdrop[0]),
+         static_cast<int>(m_nativeBackdrop[1]),
+         static_cast<int>(m_nativeBackdrop[2]),
+         static_cast<int>(m_nativeBackdrop[3])}
     );
     m_frame->setVisible(false); // the display-owned contour paints every bar contribution once
     m_frame->setPosition(-clipX, -clipY);
     m_frame->setSize(sw, sh);
     m_frame->setStyle(
-        {m_wrap->contour(), colorForRole(ColorRole::Surface, opacity), resolveColorSpec(m_config.border),
-         m_config.borderWidth, m_originX, m_originY, m_nativeBackdrop}
+        {m_wrap->contour(),
+         colorForRole(ColorRole::Surface, opacity),
+         resolveColorSpec(m_config.border),
+         m_config.borderWidth,
+         m_originX,
+         m_originY,
+         m_nativeBackdrop}
     );
   }
   const auto radius = static_cast<float>(m_config.radius);
@@ -423,8 +487,13 @@ void DynamicIsland::geometry() {
       ? Radii{radius - nativeRadii.tl, radius - nativeRadii.tr, radius - nativeRadii.br, radius - nativeRadii.bl}
       : Radii{radius};
   const auto neckRegion = Surface::tessellateShape(
-      static_cast<int>(std::floor(x)), static_cast<int>(std::floor(y)), static_cast<int>(std::ceil(m_width)),
-      static_cast<int>(std::ceil(m_height)), CornerShapes{}, RectInsets{}, radii
+      static_cast<int>(std::floor(x)),
+      static_cast<int>(std::floor(y)),
+      static_cast<int>(std::ceil(m_width)),
+      static_cast<int>(std::ceil(m_height)),
+      CornerShapes{},
+      RectInsets{},
+      radii
   );
   m_surface.setInputRegion(m_visible ? neckRegion : std::vector<InputRect>{});
   if (m_wrap || !m_config.compositorBlur || !m_visible) {
@@ -433,7 +502,9 @@ void DynamicIsland::geometry() {
     auto blur = neckRegion;
     if (m_wrap) {
       blur = m_wrap->blurRegion(
-          {static_cast<int>(m_originX + clipX), static_cast<int>(m_originY + clipY), static_cast<int>(clipW),
+          {static_cast<int>(m_originX + clipX),
+           static_cast<int>(m_originY + clipY),
+           static_cast<int>(clipW),
            static_cast<int>(clipH)}
       );
     }
@@ -473,7 +544,8 @@ std::string DynamicIsland::contentTitle(IslandEvent kind) const {
   const auto player = m_services.mpris ? m_services.mpris->activePlayer() : std::nullopt;
   const bool media = kind == IslandEvent::Media && player.has_value();
   const auto& feedback = m_feedback[static_cast<unsigned>(kind)];
-  std::string title = kind == IslandEvent::Resting          ? formatLocalTime(m_config.dynamicClockFormat.c_str())
+  std::string title = kind == IslandEvent::Resting
+      ? formatLocalTime(m_config.dynamicClockFormat.c_str())
       : media                                               ? player->title
       : kind == IslandEvent::Notification                   ? m_notices[0].summary
       : kind == IslandEvent::Call                           ? m_notices[1].summary
@@ -494,9 +566,11 @@ void DynamicIsland::layout(Renderer& renderer) {
   syncIndicators(renderer);
   const auto wanted = m_event;
   const auto desiredTitle = contentTitle(wanted);
-  const bool descriptive =
-      wanted == IslandEvent::Media || wanted == IslandEvent::Notification || wanted == IslandEvent::Call;
-  std::string signature = std::to_string(static_cast<int>(wanted)) + (descriptive ? desiredTitle : "");
+  const bool descriptive = wanted == IslandEvent::Media
+      || wanted == IslandEvent::Notification
+      || wanted == IslandEvent::Call;
+  std::string signature =
+      std::to_string(static_cast<int>(wanted)) + (descriptive ? desiredTitle : "");
   if (wanted == IslandEvent::Notification && m_services.notifications != nullptr) {
     if (const auto wantedHints = m_services.notifications->presentationHints(m_notices[0].id)) {
       signature += '\n' + wantedHints->titleGlyph + ':' + wantedHints->titleGlyphTone;
@@ -515,7 +589,10 @@ void DynamicIsland::layout(Renderer& renderer) {
     m_animations.cancel(m_contentAnimation);
     const float from = m_contentOpacity;
     m_contentAnimation = m_animations.animate(
-        0, 1, 120, Easing::EaseOutCubic,
+        0,
+        1,
+        120,
+        Easing::EaseOutCubic,
         [this, from](float t) {
           m_contentOpacity = from * (1 - t);
           m_surface.requestLayout();
@@ -525,12 +602,16 @@ void DynamicIsland::layout(Renderer& renderer) {
           m_displayEvent = m_event;
           m_contentSignature.clear();
           m_contentAnimation = m_animations.animate(
-              0, 1, 300, Easing::EaseOutCubic,
+              0,
+              1,
+              300,
+              Easing::EaseOutCubic,
               [this](float t) {
                 m_contentOpacity = t;
                 m_surface.requestLayout();
               },
-              {}, m_root.get()
+              {},
+              m_root.get()
           );
           m_surface.requestUpdate();
         },
@@ -550,9 +631,12 @@ void DynamicIsland::layout(Renderer& renderer) {
   std::string title = contentTitle(kind);
   const float scale = m_config.scale;
   const float fontScale = scale * m_config.fontScale;
-  const float iconSize = std::min(20 * scale, std::max(8.0F, static_cast<float>(m_config.thickness) - 12));
-  const float artSize = std::min(28 * scale, std::max(8.0F, static_cast<float>(m_config.thickness) - 12));
-  const float actionSize = std::min(30 * scale, std::max(16.0F, static_cast<float>(m_config.thickness) - 8));
+  const float iconSize =
+      std::min(20 * scale, std::max(8.0F, static_cast<float>(m_config.thickness) - 12));
+  const float artSize =
+      std::min(28 * scale, std::max(8.0F, static_cast<float>(m_config.thickness) - 12));
+  const float actionSize =
+      std::min(30 * scale, std::max(16.0F, static_cast<float>(m_config.thickness) - 8));
   m_title->setText(title);
   m_title->setFontFamily(m_config.fontFamily.value_or(m_services.config.config().shell.fontFamily));
   m_title->setFontSize(16 * fontScale);
@@ -561,7 +645,8 @@ void DynamicIsland::layout(Renderer& renderer) {
   m_title->setMaxLines(m_vertical ? 3 : 1);
   const auto noticeGlyph = kind == IslandEvent::Notification
       ? islandNotificationGlyph(
-            m_services.notifications ? m_services.notifications->presentationHints(m_notices[0].id) : std::nullopt
+            m_services.notifications ? m_services.notifications->presentationHints(m_notices[0].id)
+                                     : std::nullopt
         )
       : IslandNotificationGlyph{};
   m_glyph->setGlyph(
@@ -574,27 +659,37 @@ void DynamicIsland::layout(Renderer& renderer) {
                                                                                : feedback.icon
   );
   m_glyph->setGlyphSize(iconSize);
-  m_glyph->setColor(colorSpecFromRole(kind == IslandEvent::Notification ? noticeGlyph.colorRole : ColorRole::Primary));
+  m_glyph->setColor(colorSpecFromRole(
+      kind == IslandEvent::Notification ? noticeGlyph.colorRole : ColorRole::Primary
+  ));
   m_glyph->measure(renderer);
   m_glyph->setVisible(kind != IslandEvent::Resting);
   m_art->setVisible(false);
   if (media) {
     const auto path = mpris::resolveArtworkSource(
-        m_services.httpClient, m_pendingArt, mpris::effectiveArtUrl(*player), [this] { m_surface.requestUpdate(); },
+        m_services.httpClient,
+        m_pendingArt,
+        mpris::effectiveArtUrl(*player),
+        [this] { m_surface.requestUpdate(); },
         m_alive
     );
     if (!path.empty() && path != m_artPath) {
-      if (m_art->setSourceFile(renderer, path, std::max(64, static_cast<int>(std::ceil(artSize))))) {
+      if (m_art
+              ->setSourceFile(renderer, path, std::max(64, static_cast<int>(std::ceil(artSize))))) {
         m_artPath = path;
         m_animations.cancelForOwner(m_art);
         m_art->setOpacity(0);
         m_animations.animate(
-            0, 1, 180, Easing::EaseOutCubic,
+            0,
+            1,
+            180,
+            Easing::EaseOutCubic,
             [this](float t) {
               m_art->setOpacity(t);
               m_surface.requestLayout();
             },
-            {}, m_art
+            {},
+            m_art
         );
       } else {
         m_artPath.clear();
@@ -611,7 +706,8 @@ void DynamicIsland::layout(Renderer& renderer) {
     action->setVisible(false);
   }
   std::size_t count = 0;
-  auto action = [&](const std::string& glyph, std::function<void()> callback,
+  auto action = [&](const std::string& glyph,
+                    std::function<void()> callback,
                     std::optional<ColorSpec> color = std::nullopt) {
     if (count >= m_actions.size()) {
       return;
@@ -637,19 +733,24 @@ void DynamicIsland::layout(Renderer& renderer) {
       for (std::size_t i = 0; i + 1 < n.actions.size(); i += 2) {
         auto text = n.actions[i] + " " + n.actions[i + 1];
         std::ranges::transform(text, text.begin(), [](unsigned char c) { return std::tolower(c); });
-        const bool match = accept ? (text.contains("accept") || text.contains("answer"))
-                                  : (text.contains("decline") || text.contains("reject") || text.contains("hang"));
+        const bool match = accept
+            ? (text.contains("accept") || text.contains("answer"))
+            : (text.contains("decline") || text.contains("reject") || text.contains("hang"));
         if (match) {
           action(
               accept ? "phone" : "phone-off",
-              [this, id = n.id, key = n.actions[i]] { (void)m_services.notifications->invokeAction(id, key); },
+              [this, id = n.id, key = n.actions[i]] {
+                (void)m_services.notifications->invokeAction(id, key);
+              },
               colorSpecFromConfigString(accept ? "#4caf78" : "#ef5350")
           );
           break;
         }
       }
     }
-    action("x", [this, id = n.id] { (void)m_services.notifications->close(id, CloseReason::Dismissed); });
+    action("x", [this, id = n.id] {
+      (void)m_services.notifications->close(id, CloseReason::Dismissed);
+    });
   } else if (kind == IslandEvent::Timer || kind == IslandEvent::TimerFinished) {
     action("player-stop", [this] { dismissEvent(); });
   } else if (kind == IslandEvent::Alarm) {
@@ -666,7 +767,8 @@ void DynamicIsland::layout(Renderer& renderer) {
     actionSpace += b->width() + 3;
     b->setPosition(
         m_vertical ? (m_width - b->width()) / 2 : m_width - actionSpace - 6,
-        m_vertical ? m_height - static_cast<float>(count - i) * (actionSize + 3) - 6 : (m_height - b->height()) / 2
+        m_vertical ? m_height - static_cast<float>(count - i) * (actionSize + 3) - 6
+                   : (m_height - b->height()) / 2
     );
   }
   const bool rotated = m_vertical
@@ -699,25 +801,33 @@ void DynamicIsland::layout(Renderer& renderer) {
     m_glyph->setPosition(14, (m_height - m_glyph->height()) / 2 - (level ? 3 : 0));
     m_art->setPosition(12, (m_height - artSize) / 2);
     m_title->setPosition(
-        kind == IslandEvent::Resting ? (m_width - m_indicatorExtent - m_title->width()) / 2 : artSize + 22,
+        kind == IslandEvent::Resting ? (m_width - m_indicatorExtent - m_title->width()) / 2
+                                     : artSize + 22,
         (m_height - m_title->height()) / 2 - (level ? 4 : 0)
     );
   }
   m_activityLabel->setPosition(
-      m_vertical ? (m_width - m_activityLabel->width()) / 2 : m_width - actionSpace - m_indicatorExtent + 4,
-      m_vertical ? m_height - actionSpace - m_indicatorExtent + 4 : (m_height - m_activityLabel->height()) / 2
+      m_vertical ? (m_width - m_activityLabel->width()) / 2
+                 : m_width - actionSpace - m_indicatorExtent + 4,
+      m_vertical ? m_height - actionSpace - m_indicatorExtent + 4
+                 : (m_height - m_activityLabel->height()) / 2
   );
   // Measure the full untruncated title, then bound its desired main-axis extent.
   m_measureLabel->setText(desiredTitle);
-  m_measureLabel->setFontFamily(m_config.fontFamily.value_or(m_services.config.config().shell.fontFamily));
+  m_measureLabel->setFontFamily(
+      m_config.fontFamily.value_or(m_services.config.config().shell.fontFamily)
+  );
   m_measureLabel->setFontWeight(static_cast<FontWeight>(m_config.fontWeight));
   m_measureLabel->setFontSize(16 * fontScale);
   m_measureLabel->setMaxLines(m_vertical && !rotated ? 3 : 1);
   m_measureLabel->setMaxWidth(m_vertical && !rotated ? std::max(1.0F, m_width - 12) : 10000);
   m_measureLabel->measure(renderer);
-  const float textExtent = m_vertical && !rotated ? m_measureLabel->height() : m_measureLabel->width();
-  const float measured =
-      textExtent + (kind == IslandEvent::Resting ? 24 : artSize + 32) + actionSpace + m_indicatorExtent;
+  const float textExtent =
+      m_vertical && !rotated ? m_measureLabel->height() : m_measureLabel->width();
+  const float measured = textExtent
+      + (kind == IslandEvent::Resting ? 24 : artSize + 32)
+      + actionSpace
+      + m_indicatorExtent;
   const float available = std::max(
       1.0F,
       (m_vertical ? static_cast<float>(m_surface.height()) : static_cast<float>(m_surface.width()))
@@ -728,18 +838,25 @@ void DynamicIsland::layout(Renderer& renderer) {
     m_compactExtent = target;
     m_surface.requestUpdate();
   }
-  const bool spectrum =
-      m_config.dynamicVisualizer && media && player->playbackStatus == "Playing" && m_visible && m_nativeProgress == 0;
+  const bool spectrum = m_config.dynamicVisualizer
+      && media
+      && player->playbackStatus == "Playing"
+      && m_visible
+      && m_nativeProgress == 0;
   syncSpectrum(spectrum);
   m_visualizer->setVisible(spectrum);
   if (spectrum && m_services.audioSpectrum) {
     m_visualizer->setValues(m_services.audioSpectrum->values(m_spectrumListener));
     const auto stamp = nowMs();
     m_visualizer->advance(
-        m_spectrumTick ? static_cast<float>(stamp - m_spectrumTick) : 16, !m_services.audioSpectrum->idle()
+        m_spectrumTick ? static_cast<float>(stamp - m_spectrumTick) : 16,
+        !m_services.audioSpectrum->idle()
     );
     m_spectrumTick = stamp;
-    m_visualizer->setGradient(colorSpecFromRole(ColorRole::Primary), colorSpecFromRole(ColorRole::Primary));
+    m_visualizer->setGradient(
+        colorSpecFromRole(ColorRole::Primary),
+        colorSpecFromRole(ColorRole::Primary)
+    );
     m_visualizer->setPosition(8, m_height - 8);
     m_visualizer->setSize(std::max(1.0F, m_width - 16), 5);
   }
@@ -752,9 +869,10 @@ void DynamicIsland::layout(Renderer& renderer) {
 }
 
 void DynamicIsland::syncClockTimer() {
-  const auto epoch =
-      std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch())
-          .count();
+  const auto epoch = std::chrono::duration_cast<std::chrono::milliseconds>(
+                         std::chrono::system_clock::now().time_since_epoch()
+  )
+                         .count();
   const auto interval = formatShowsSeconds(m_config.dynamicClockFormat) ? 1000 : 60000;
   m_clockTimer.start(std::chrono::milliseconds(interval - epoch % interval), [this] {
     m_surface.requestUpdate();
@@ -780,7 +898,9 @@ void DynamicIsland::openNativeTool(bool hover) {
   auto context = nativeToolContext(m_event);
   if (m_event == IslandEvent::Device) {
     const auto kind = m_feedback[static_cast<unsigned>(m_event)].kind;
-    context = kind == OsdKind::Wifi ? "network" : kind == OsdKind::Bluetooth ? "bluetooth" : "power";
+    context = kind == OsdKind::Wifi  ? "network"
+        : kind == OsdKind::Bluetooth ? "bluetooth"
+                                     : "power";
   }
   panels->openPanel(
       "control-center",
@@ -794,7 +914,8 @@ void DynamicIsland::openNativeTool(bool hover) {
        .fromDynamicIsland = true,
        .islandCompactExtent = compactExtent(m_event),
        .islandFrameProvider = m_wrap
-           ? std::function<ScreenFrameStyle()>{[weak = std::weak_ptr<void>(m_alive), wrap = m_wrap] {
+           ? std::function<ScreenFrameStyle()>{[weak = std::weak_ptr<void>(m_alive),
+                                                wrap = m_wrap] {
                return weak.expired() ? ScreenFrameStyle{} : wrap->style();
              }}
            : std::function<ScreenFrameStyle()>{},
@@ -899,12 +1020,25 @@ bool DynamicIsland::onPointerEvent(const PointerEvent& e) {
   }
   case PointerEvent::Type::Button:
     return m_dispatcher.pointerButton(
-        static_cast<float>(e.sx), static_cast<float>(e.sy), e.button, e.pressed, e.serial, e.time, e.touch
+        static_cast<float>(e.sx),
+        static_cast<float>(e.sy),
+        e.button,
+        e.pressed,
+        e.serial,
+        e.time,
+        e.touch
     );
   case PointerEvent::Type::Axis:
     return m_dispatcher.pointerAxis(
-        static_cast<float>(e.sx), static_cast<float>(e.sy), e.axis, e.axisSource, e.axisValue, e.axisDiscrete,
-        e.axisValue120, e.axisLines, e.axisGestureSerial
+        static_cast<float>(e.sx),
+        static_cast<float>(e.sy),
+        e.axis,
+        e.axisSource,
+        e.axisValue,
+        e.axisDiscrete,
+        e.axisValue120,
+        e.axisLines,
+        e.axisGestureSerial
     );
   }
   return false;
@@ -923,7 +1057,8 @@ void DynamicIsland::setVisible(bool visible) {
     m_hoverTimer.stop();
     m_hoverEntryTimer.stop();
     syncSpectrum(false);
-    if (auto* panels = PanelManager::current(); panels && panels->isDynamicIslandPanel(m_output, m_config.name)) {
+    if (auto* panels = PanelManager::current();
+        panels && panels->isDynamicIslandPanel(m_output, m_config.name)) {
       panels->closePanel(false);
     }
   }
@@ -962,7 +1097,8 @@ bool DynamicIsland::notification(const Notification& n, NotificationEvent event)
     return false;
   }
   if (event == NotificationEvent::Updated
-      && islandNotificationTransition(call, queued, storedCall) != IslandNotificationTransition::None) {
+      && islandNotificationTransition(call, queued, storedCall)
+          != IslandNotificationTransition::None) {
     if (queued) {
       m_noticeQueue.erase(n.id);
     }

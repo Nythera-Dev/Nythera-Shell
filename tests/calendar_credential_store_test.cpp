@@ -25,7 +25,9 @@ namespace {
   }
 
   security::SecureBuffer secret(std::string_view value) {
-    return security::SecureBuffer(std::span(reinterpret_cast<const std::uint8_t*>(value.data()), value.size()));
+    return security::SecureBuffer(
+        std::span(reinterpret_cast<const std::uint8_t*>(value.data()), value.size())
+    );
   }
 
   class TempCredentialFile {
@@ -79,22 +81,30 @@ namespace {
 
   class FakeBackend final : public security::SecretStoreBackend {
   public:
-    SecretStoreBackendResult probe(security::SecretStoreCancellation&) override { return success(); }
+    SecretStoreBackendResult probe(security::SecretStoreCancellation&) override {
+      return success();
+    }
 
-    SecretStoreBackendResult
-    lookup(const security::SecretStoreAttributes& attributes, security::SecretStoreCancellation&) override {
+    SecretStoreBackendResult lookup(
+        const security::SecretStoreAttributes& attributes,
+        security::SecretStoreCancellation&
+    ) override {
       std::scoped_lock lock(m_mutex);
       ++m_calls;
       if (m_lookupStatus.has_value()) {
         return {
             .status = *m_lookupStatus,
-            .errorCategory = *m_lookupStatus == SecretStoreStatus::DeniedOrLocked ? SecretStoreErrorCategory::Locked
-                                                                                  : SecretStoreErrorCategory::None,
+            .errorCategory = *m_lookupStatus == SecretStoreStatus::DeniedOrLocked
+                ? SecretStoreErrorCategory::Locked
+                : SecretStoreErrorCategory::None,
         };
       }
       const auto it = m_values.find(keyFor(attributes));
       if (it == m_values.end()) {
-        return {.status = SecretStoreStatus::NotFound, .errorCategory = SecretStoreErrorCategory::None};
+        return {
+            .status = SecretStoreStatus::NotFound,
+            .errorCategory = SecretStoreErrorCategory::None
+        };
       }
       return {
           .status = SecretStoreStatus::Success,
@@ -104,7 +114,9 @@ namespace {
     }
 
     SecretStoreBackendResult store(
-        const security::SecretStoreAttributes& attributes, std::span<const std::uint8_t> value, const std::string&,
+        const security::SecretStoreAttributes& attributes,
+        std::span<const std::uint8_t> value,
+        const std::string&,
         security::SecretStoreCancellation&
     ) override {
       std::scoped_lock lock(m_mutex);
@@ -116,16 +128,24 @@ namespace {
             .errorCategory = SecretStoreErrorCategory::ProviderUnavailable,
         };
       }
-      m_values.insert_or_assign(keyFor(attributes), std::vector<std::uint8_t>(value.begin(), value.end()));
+      m_values.insert_or_assign(
+          keyFor(attributes),
+          std::vector<std::uint8_t>(value.begin(), value.end())
+      );
       return success();
     }
 
-    SecretStoreBackendResult
-    erase(const security::SecretStoreAttributes& attributes, security::SecretStoreCancellation&) override {
+    SecretStoreBackendResult erase(
+        const security::SecretStoreAttributes& attributes,
+        security::SecretStoreCancellation&
+    ) override {
       std::scoped_lock lock(m_mutex);
       ++m_calls;
       if (m_values.erase(keyFor(attributes)) == 0) {
-        return {.status = SecretStoreStatus::NotFound, .errorCategory = SecretStoreErrorCategory::None};
+        return {
+            .status = SecretStoreStatus::NotFound,
+            .errorCategory = SecretStoreErrorCategory::None
+        };
       }
       return success();
     }
@@ -167,7 +187,10 @@ namespace {
 
   private:
     static SecretStoreBackendResult success() {
-      return {.status = SecretStoreStatus::Success, .errorCategory = SecretStoreErrorCategory::None};
+      return {
+          .status = SecretStoreStatus::Success,
+          .errorCategory = SecretStoreErrorCategory::None
+      };
     }
 
     mutable std::mutex m_mutex;
@@ -213,7 +236,9 @@ namespace {
     calendar::CalendarCredentialStore credentials(secretStore);
     bool finalized = false;
     std::optional<SecretStoreStatus> status;
-    credentials.initialize(migration(finalized), [&status](SecretStoreStatus value) { status = value; });
+    credentials.initialize(migration(finalized), [&status](SecretStoreStatus value) {
+      status = value;
+    });
 
     dispatchOne(secretStore);
     dispatchOne(secretStore);
@@ -227,7 +252,11 @@ namespace {
     const std::size_t callsBeforeLookup = fake->calls();
     std::string loaded;
     credentials.lookupPassword(
-        "personal", [&loaded](SecretStoreStatus lookupStatus, const calendar::CalendarCredentialStore::Secret& value) {
+        "personal",
+        [&loaded](
+            SecretStoreStatus lookupStatus,
+            const calendar::CalendarCredentialStore::Secret& value
+        ) {
           if (lookupStatus == SecretStoreStatus::Success) {
             loaded = stringValue(value);
           }
@@ -245,7 +274,9 @@ namespace {
     calendar::CalendarCredentialStore credentials(secretStore);
     bool finalized = false;
     std::optional<SecretStoreStatus> status;
-    credentials.initialize(migration(finalized), [&status](SecretStoreStatus value) { status = value; });
+    credentials.initialize(migration(finalized), [&status](SecretStoreStatus value) {
+      status = value;
+    });
 
     dispatchOne(secretStore);
     dispatchOne(secretStore);
@@ -257,7 +288,9 @@ namespace {
     fake->failStoreCall(std::nullopt);
     status.reset();
     bool retryFinalized = false;
-    credentials.retryMigration(migration(retryFinalized), [&status](SecretStoreStatus value) { status = value; });
+    credentials.retryMigration(migration(retryFinalized), [&status](SecretStoreStatus value) {
+      status = value;
+    });
     dispatchOne(secretStore); // availability probe
     dispatchOne(secretStore); // idempotent password replacement
     dispatchOne(secretStore); // refresh token
@@ -293,7 +326,9 @@ namespace {
     std::optional<SecretStoreStatus> status;
     credentials.lookupRefreshToken(
         "personal",
-        [&status](SecretStoreStatus value, const calendar::CalendarCredentialStore::Secret&) { status = value; }
+        [&status](SecretStoreStatus value, const calendar::CalendarCredentialStore::Secret&) {
+          status = value;
+        }
     );
 
     dispatchOne(secretStore);
@@ -302,9 +337,11 @@ namespace {
     TEST_CHECK(changes == 1);
 
     status.reset();
-    credentials.storeRefreshToken("personal", secret("replacement-token"), [&status](SecretStoreStatus value) {
-      status = value;
-    });
+    credentials.storeRefreshToken(
+        "personal",
+        secret("replacement-token"),
+        [&status](SecretStoreStatus value) { status = value; }
+    );
     dispatchOne(secretStore);
     TEST_CHECK(status == SecretStoreStatus::Success);
     TEST_CHECK(!credentials.refreshTokenMissing("personal"));
@@ -323,7 +360,9 @@ namespace {
     std::optional<SecretStoreStatus> status;
     credentials.lookupRefreshToken(
         "personal",
-        [&status](SecretStoreStatus value, const calendar::CalendarCredentialStore::Secret&) { status = value; }
+        [&status](SecretStoreStatus value, const calendar::CalendarCredentialStore::Secret&) {
+          status = value;
+        }
     );
     dispatchOne(secretStore);
     TEST_CHECK(status == SecretStoreStatus::NotFound);
@@ -334,7 +373,10 @@ namespace {
     std::string loaded;
     credentials.lookupRefreshToken(
         "personal",
-        [&status, &loaded](SecretStoreStatus value, const calendar::CalendarCredentialStore::Secret& secretValue) {
+        [&status, &loaded](
+            SecretStoreStatus value,
+            const calendar::CalendarCredentialStore::Secret& secretValue
+        ) {
           status = value;
           loaded = stringValue(secretValue);
         }
@@ -348,7 +390,10 @@ namespace {
     const std::size_t callsBeforeCachedLookup = fake->calls();
     credentials.lookupRefreshToken(
         "personal",
-        [&status, &loaded](SecretStoreStatus value, const calendar::CalendarCredentialStore::Secret& secretValue) {
+        [&status, &loaded](
+            SecretStoreStatus value,
+            const calendar::CalendarCredentialStore::Secret& secretValue
+        ) {
           status = value;
           loaded = stringValue(secretValue);
         }
@@ -372,7 +417,9 @@ namespace {
     std::optional<SecretStoreStatus> status;
     credentials.lookupRefreshToken(
         "personal",
-        [&status](SecretStoreStatus value, const calendar::CalendarCredentialStore::Secret&) { status = value; }
+        [&status](SecretStoreStatus value, const calendar::CalendarCredentialStore::Secret&) {
+          status = value;
+        }
     );
 
     dispatchOne(secretStore);
@@ -387,7 +434,9 @@ namespace {
     status.reset();
     credentials.lookupRefreshToken(
         "personal",
-        [&status](SecretStoreStatus value, const calendar::CalendarCredentialStore::Secret&) { status = value; }
+        [&status](SecretStoreStatus value, const calendar::CalendarCredentialStore::Secret&) {
+          status = value;
+        }
     );
     dispatchOne(secretStore);
     TEST_CHECK(status == SecretStoreStatus::Success);
@@ -415,7 +464,9 @@ namespace {
     };
 
     std::optional<SecretStoreStatus> status;
-    credentials.initialize(std::move(input), [&status](SecretStoreStatus value) { status = value; });
+    credentials.initialize(std::move(input), [&status](SecretStoreStatus value) {
+      status = value;
+    });
     TEST_CHECK(status == SecretStoreStatus::Success);
     TEST_CHECK(!finalized);
     TEST_CHECK(fake->calls() == 0);
@@ -448,7 +499,10 @@ namespace {
     );
     TEST_CHECK(embeddedNulStatus == calendar::CredentialFileStatus::Invalid);
     TEST_CHECK(emptyAfterTrimStatus == calendar::CredentialFileStatus::Invalid);
-    TEST_CHECK(calendar::readCredentialFile("/dev/null/missing").status == calendar::CredentialFileStatus::NotFound);
+    TEST_CHECK(
+        calendar::readCredentialFile("/dev/null/missing").status
+        == calendar::CredentialFileStatus::NotFound
+    );
   }
 } // namespace
 

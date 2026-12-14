@@ -50,7 +50,10 @@ namespace calendar {
     });
   }
 
-  void GoogleOAuthBroker::poll(const std::string& pollToken, std::function<void(PollStatus, OAuthTokens)> cb) {
+  void GoogleOAuthBroker::poll(
+      const std::string& pollToken,
+      std::function<void(PollStatus, OAuthTokens)> cb
+  ) {
     HttpRequest req;
     req.method = "GET";
     req.url = std::string(kBrokerBase) + "/result";
@@ -87,7 +90,10 @@ namespace calendar {
     });
   }
 
-  void GoogleOAuthBroker::refresh(const std::string& refreshToken, std::function<void(bool, bool, OAuthTokens)> cb) {
+  void GoogleOAuthBroker::refresh(
+      const std::string& refreshToken,
+      std::function<void(bool, bool, OAuthTokens)> cb
+  ) {
     HttpRequest req;
     req.method = "POST";
     req.url = std::string(kBrokerBase) + "/refresh";

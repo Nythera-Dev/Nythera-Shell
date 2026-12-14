@@ -24,14 +24,22 @@ namespace panel_catalog {
     // of truth for them; keep it in sync if a core panel id is added or renamed.
     constexpr std::array kBuiltinPanels = {
         BuiltinPanelMeta{"clipboard", "launcher.providers.panel.builtin.clipboard", "clipboard"},
-        BuiltinPanelMeta{"control-center", "launcher.providers.panel.builtin.control-center", "adjustments"},
+        BuiltinPanelMeta{
+            "control-center",
+            "launcher.providers.panel.builtin.control-center",
+            "adjustments"
+        },
         BuiltinPanelMeta{"launcher", "launcher.providers.panel.builtin.launcher", "search"},
         BuiltinPanelMeta{"polkit", "launcher.providers.panel.builtin.polkit", "shield-lock"},
         BuiltinPanelMeta{"session", "launcher.providers.panel.builtin.session", "power"},
         BuiltinPanelMeta{"setup-wizard", "launcher.providers.panel.builtin.setup-wizard", "wand"},
         BuiltinPanelMeta{"test", "launcher.providers.panel.builtin.test", "bug"},
         BuiltinPanelMeta{"tray-drawer", "launcher.providers.panel.builtin.tray-drawer", "apps"},
-        BuiltinPanelMeta{"wallpaper", "launcher.providers.panel.builtin.wallpaper", "wallpaper-selector"},
+        BuiltinPanelMeta{
+            "wallpaper",
+            "launcher.providers.panel.builtin.wallpaper",
+            "wallpaper-selector"
+        },
     };
 
   } // namespace
@@ -39,12 +47,20 @@ namespace panel_catalog {
   Description describe(std::string_view panelId) {
     const auto* builtin = std::ranges::find(kBuiltinPanels, panelId, &BuiltinPanelMeta::id);
     if (builtin != kBuiltinPanels.end()) {
-      return Description{.title = i18n::tr(builtin->titleKey), .subtitle = {}, .glyph = std::string(builtin->glyph)};
+      return Description{
+          .title = i18n::tr(builtin->titleKey),
+          .subtitle = {},
+          .glyph = std::string(builtin->glyph)
+      };
     }
 
     const auto colon = panelId.find(':');
     if (colon == std::string_view::npos) {
-      return Description{.title = std::string(panelId), .subtitle = {}, .glyph = std::string(kFallbackGlyph)};
+      return Description{
+          .title = std::string(panelId),
+          .subtitle = {},
+          .glyph = std::string(kFallbackGlyph)
+      };
     }
 
     const std::string_view pluginId = panelId.substr(0, colon);
@@ -52,7 +68,9 @@ namespace panel_catalog {
     const auto* manifest = scripting::PluginRegistry::instance().findManifest(pluginId);
     if (manifest == nullptr) {
       return Description{
-          .title = std::string(pluginId), .subtitle = std::string(entryId), .glyph = std::string(kFallbackGlyph)
+          .title = std::string(pluginId),
+          .subtitle = std::string(entryId),
+          .glyph = std::string(kFallbackGlyph)
       };
     }
     return Description{

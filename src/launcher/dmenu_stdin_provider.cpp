@@ -15,7 +15,11 @@ namespace {
 
 } // namespace
 
-DmenuStdinProvider::DmenuStdinProvider(std::vector<std::string> lines, std::string id, Completion completion)
+DmenuStdinProvider::DmenuStdinProvider(
+    std::vector<std::string> lines,
+    std::string id,
+    Completion completion
+)
     : m_id(std::move(id)), m_completion(std::move(completion)) {
   m_lines.reserve(lines.size());
   for (auto& raw : lines) {
@@ -57,7 +61,8 @@ std::vector<LauncherResult> DmenuStdinProvider::query(std::string_view text) con
   const std::string rawQuery(text);
   const std::string query = StringUtils::toLower(StringUtils::trim(text));
   if (m_lines.empty()) {
-    return query.empty() ? std::vector<LauncherResult>{} : std::vector<LauncherResult>{makeFreeformResult(rawQuery)};
+    return query.empty() ? std::vector<LauncherResult>{}
+                         : std::vector<LauncherResult>{makeFreeformResult(rawQuery)};
   }
   if (query.empty()) {
     const auto limit = std::min(m_lines.size(), kMaxResults);
@@ -83,7 +88,9 @@ std::vector<LauncherResult> DmenuStdinProvider::query(std::string_view text) con
 
   const auto limit = std::min(scored.size(), kMaxResults);
   std::partial_sort(
-      scored.begin(), scored.begin() + static_cast<std::ptrdiff_t>(limit), scored.end(),
+      scored.begin(),
+      scored.begin() + static_cast<std::ptrdiff_t>(limit),
+      scored.end(),
       [](const auto& a, const auto& b) { return a.first > b.first; }
   );
 

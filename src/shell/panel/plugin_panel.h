@@ -71,7 +71,9 @@ public:
 
   float preferredWidth() const override { return scaled(m_preferredWidth); }
   // A content-fitted panel's preferred height is its maximum.
-  float preferredHeight() const override { return scaled(m_heightContent ? m_maxContentHeight : m_preferredHeight); }
+  float preferredHeight() const override {
+    return scaled(m_heightContent ? m_maxContentHeight : m_preferredHeight);
+  }
   bool fitsContentHeight() const noexcept override { return m_heightContent; }
   float measureContentHeight(Renderer& renderer, float contentWidth) override;
   bool fillsWidth() const noexcept override { return m_widthFill; }
@@ -84,21 +86,32 @@ public:
   PanelPlacement panelPlacement() const noexcept override { return m_shellConfig.placement; }
   std::string panelScreenPosition() const override { return m_shellConfig.position; }
   bool panelOpenNearClick() const override { return m_shellConfig.openNearClick; }
-  [[nodiscard]] InputArea* takePendingFocusArea() override { return std::exchange(m_pendingFocusArea, nullptr); }
+  [[nodiscard]] InputArea* takePendingFocusArea() override {
+    return std::exchange(m_pendingFocusArea, nullptr);
+  }
   bool dismissTransientUi() override;
 
   // Delivers a manifest-declared capture_keys chord to the script's onKey(chord, pressed, repeated)
   // and reports it consumed. Declared chords only: everything else keeps its host behavior, and a
   // focused text input still wins printable keys (PanelManager reserves those before calling).
   // Repeats are delivered only to plugins declaring the matching API level.
-  bool handleGlobalKey(std::uint32_t sym, std::uint32_t modifiers, bool pressed, bool preedit, bool repeat) override;
+  bool handleGlobalKey(
+      std::uint32_t sym,
+      std::uint32_t modifiers,
+      bool pressed,
+      bool preedit,
+      bool repeat
+  ) override;
 
   // PluginIpcEndpoint
   std::string_view ipcEntryId() const override { return m_entryId; }
   std::string_view ipcOutputName() const override { return {}; }
   std::string_view ipcBarName() const override { return {}; }
-  DispatchResult
-  dispatchIpc(std::string_view event, std::string_view payload, const scripting::ScriptSnapshot& snapshot) override;
+  DispatchResult dispatchIpc(
+      std::string_view event,
+      std::string_view payload,
+      const scripting::ScriptSnapshot& snapshot
+  ) override;
 
 private:
   void doLayout(Renderer& renderer, float width, float height) override;

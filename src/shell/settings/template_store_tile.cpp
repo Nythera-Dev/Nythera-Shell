@@ -17,7 +17,10 @@ namespace settings {
     setGap(Style::spaceXs * scale);
     setPadding(Style::spaceXs * scale, Style::spaceSm * scale);
     setFill(colorSpecFromRole(ColorRole::SurfaceContainerLow));
-    setBorder(colorSpecFromRole(ColorRole::OutlineVariant, Style::disabledOutlineAlpha), Style::borderWidth * scale);
+    setBorder(
+        colorSpecFromRole(ColorRole::OutlineVariant, Style::disabledOutlineAlpha),
+        Style::borderWidth * scale
+    );
     setStyleRadius(Style::radiusMd, scale);
 
     addChild(
@@ -72,7 +75,12 @@ namespace settings {
   }
 
   void TemplateStoreTile::bind(
-      std::string_view name, std::string_view category, bool enabled, bool selected, bool hovered, bool hasReadme,
+      std::string_view name,
+      std::string_view category,
+      bool enabled,
+      bool selected,
+      bool hovered,
+      bool hasReadme,
       std::function<void(bool enabled)> onToggle
   ) {
     m_nameLabel->setText(name);
@@ -85,7 +93,8 @@ namespace settings {
     m_readmeButton->setParticipatesInLayout(hasReadme);
     auto readmePalette = Button::defaultPalette(ButtonVariant::Ghost);
     readmePalette.normal.label = colorSpecFromRole(
-        enabled ? ColorRole::OnPrimary : (hovered || selected ? ColorRole::OnHover : ColorRole::OnSurface)
+        enabled ? ColorRole::OnPrimary
+                : (hovered || selected ? ColorRole::OnHover : ColorRole::OnSurface)
     );
     readmePalette.hover.bg = colorSpecFromRole(ColorRole::Surface);
     readmePalette.hover.label = colorSpecFromRole(ColorRole::OnSurface);
@@ -95,7 +104,8 @@ namespace settings {
       m_checkbox->setOnChange(nullptr);
       m_checkbox->setChecked(enabled);
       m_checkbox->setCheckedColors(
-          colorSpecFromRole(ColorRole::Surface), colorSpecFromRole(ColorRole::OnPrimary),
+          colorSpecFromRole(ColorRole::Surface),
+          colorSpecFromRole(ColorRole::OnPrimary),
           colorSpecFromRole(ColorRole::Primary)
       );
       m_checkbox->setOnChange([onToggle = std::move(onToggle)](bool next) {
@@ -111,8 +121,9 @@ namespace settings {
       setFill(colorSpecFromRole(ColorRole::Primary));
       setBorder(
           colorSpecFromRole(
-              ColorRole::Primary, 0.9F /* palette-alpha-exception: The template tile uses a muted rim to distinguish it
-                                          from the primary action button. */
+              ColorRole::Primary,
+              0.9F /* palette-alpha-exception: The template tile uses a muted rim to distinguish it
+                      from the primary action button. */
           ),
           borderWidth
       );
@@ -125,15 +136,26 @@ namespace settings {
       m_categoryLabel->setColor(colorSpecFromRole(ColorRole::OnHover, kCategoryLabelOpacity));
     } else {
       setFill(colorSpecFromRole(ColorRole::SurfaceContainerLow));
-      setBorder(colorSpecFromRole(ColorRole::OutlineVariant, Style::disabledOutlineAlpha), borderWidth);
+      setBorder(
+          colorSpecFromRole(ColorRole::OutlineVariant, Style::disabledOutlineAlpha),
+          borderWidth
+      );
       m_nameLabel->setColor(colorSpecFromRole(ColorRole::OnSurface));
       m_categoryLabel->setColor(colorSpecFromRole(ColorRole::OnSurfaceVariant));
     }
   }
 
-  void TemplateStoreTile::setReadmeHovered(bool hovered) { m_readmeButton->setHoveredVisual(hovered); }
+  void TemplateStoreTile::setReadmeHovered(bool hovered) {
+    m_readmeButton->setHoveredVisual(hovered);
+  }
 
-  bool TemplateStoreTile::hitTestReadme(float cellWidth, float cellHeight, float scale, float localX, float localY) {
+  bool TemplateStoreTile::hitTestReadme(
+      float cellWidth,
+      float cellHeight,
+      float scale,
+      float localX,
+      float localY
+  ) {
     const auto insets = readmeTooltipAnchorInsets(cellWidth, cellHeight, scale);
     return localX >= insets.left
         && localX < cellWidth - insets.right
@@ -141,12 +163,18 @@ namespace settings {
         && localY < cellHeight - insets.bottom;
   }
 
-  TooltipAnchorInsets TemplateStoreTile::readmeTooltipAnchorInsets(float cellWidth, float cellHeight, float scale) {
+  TooltipAnchorInsets
+  TemplateStoreTile::readmeTooltipAnchorInsets(float cellWidth, float cellHeight, float scale) {
     const float size = Style::controlHeightSm * scale;
     const float inset = Style::spaceSm * scale;
     const float left = Style::rtl() ? inset : cellWidth - inset - size;
     const float top = (cellHeight - size) * 0.5F;
-    return TooltipAnchorInsets{.top = top, .right = cellWidth - left - size, .bottom = top, .left = left};
+    return TooltipAnchorInsets{
+        .top = top,
+        .right = cellWidth - left - size,
+        .bottom = top,
+        .left = left
+    };
   }
 
 } // namespace settings

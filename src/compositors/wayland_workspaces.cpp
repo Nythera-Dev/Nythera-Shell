@@ -40,7 +40,8 @@ WaylandWorkspaces::WaylandWorkspaces(compositors::CompositorRuntimeRegistry& run
   m_backends.push_back(std::move(dwlIpcBackend));
 
   auto hyprlandBackend = std::make_unique<HyprlandWorkspaceBackend>(
-      [](wl_output* /*output*/) { return std::string{}; }, runtimeRegistry.hyprland()
+      [](wl_output* /*output*/) { return std::string{}; },
+      runtimeRegistry.hyprland()
   );
   m_hyprlandBackend = hyprlandBackend.get();
   m_hyprlandConnector = hyprlandBackend.get();
@@ -48,7 +49,8 @@ WaylandWorkspaces::WaylandWorkspaces(compositors::CompositorRuntimeRegistry& run
   m_backends.push_back(std::move(hyprlandBackend));
 
   auto swayBackend = std::make_unique<SwayWorkspaceBackend>(
-      [](wl_output* /*output*/) { return std::string{}; }, runtimeRegistry.sway()
+      [](wl_output* /*output*/) { return std::string{}; },
+      runtimeRegistry.sway()
   );
   m_swayBackend = swayBackend.get();
   m_swayConnector = swayBackend.get();
@@ -70,7 +72,9 @@ void WaylandWorkspaces::bindExtWorkspace(ext_workspace_manager_v1* manager) {
   }
 }
 
-void WaylandWorkspaces::bindKdeVirtualDesktop(org_kde_plasma_virtual_desktop_management* management) {
+void WaylandWorkspaces::bindKdeVirtualDesktop(
+    org_kde_plasma_virtual_desktop_management* management
+) {
   if (m_kdeVirtualDesktopBinder != nullptr) {
     m_kdeVirtualDesktopBinder->bindKdeVirtualDesktop(management);
   }
@@ -95,7 +99,9 @@ void WaylandWorkspaces::bindDwlIpcWorkspace(zdwl_ipc_manager_v2* manager) {
   }
 }
 
-void WaylandWorkspaces::setOutputNameResolver(const std::function<std::string(wl_output*)>& resolver) {
+void WaylandWorkspaces::setOutputNameResolver(
+    const std::function<std::string(wl_output*)>& resolver
+) {
   for (auto* backend : m_outputNameResolvers) {
     if (backend != nullptr) {
       backend->setOutputNameResolver(resolver);
@@ -104,8 +110,10 @@ void WaylandWorkspaces::setOutputNameResolver(const std::function<std::string(wl
 }
 
 void WaylandWorkspaces::initialize() {
-  auto availableOrConnected = [](WorkspaceBackend* backend, WorkspaceSocketConnector* connector = nullptr) {
-    return backend != nullptr && (backend->isAvailable() || (connector != nullptr && connector->connectSocket()));
+  auto availableOrConnected = [](WorkspaceBackend* backend,
+                                 WorkspaceSocketConnector* connector = nullptr) {
+    return backend != nullptr
+        && (backend->isAvailable() || (connector != nullptr && connector->connectSocket()));
   };
   auto tryFallback = [&](bool includeMangoIpc, bool includeDwlIpc) {
     if (availableOrConnected(m_extBackend)) {
@@ -255,7 +263,9 @@ void WaylandWorkspaces::cleanup() {
   m_activeBackend = nullptr;
 }
 
-int WaylandWorkspaces::pollFd() const noexcept { return m_activeBackend != nullptr ? m_activeBackend->pollFd() : -1; }
+int WaylandWorkspaces::pollFd() const noexcept {
+  return m_activeBackend != nullptr ? m_activeBackend->pollFd() : -1;
+}
 
 short WaylandWorkspaces::pollEvents() const noexcept {
   return m_activeBackend != nullptr ? m_activeBackend->pollEvents() : static_cast<short>(POLLIN);
@@ -282,21 +292,26 @@ WaylandWorkspaces::appIdsByWorkspace(wl_output* output) const {
 }
 
 TaskbarAssignmentMode WaylandWorkspaces::taskbarAssignmentMode() const noexcept {
-  return m_activeBackend != nullptr ? m_activeBackend->taskbarAssignmentMode() : TaskbarAssignmentMode::Generic;
+  return m_activeBackend != nullptr ? m_activeBackend->taskbarAssignmentMode()
+                                    : TaskbarAssignmentMode::Generic;
 }
 
-std::unordered_map<std::uintptr_t, WorkspaceWindow>
-WaylandWorkspaces::assignTaskbarWindows(const std::vector<TaskbarWindowCandidate>& windows, wl_output* output) const {
+std::unordered_map<std::uintptr_t, WorkspaceWindow> WaylandWorkspaces::assignTaskbarWindows(
+    const std::vector<TaskbarWindowCandidate>& windows,
+    wl_output* output
+) const {
   return m_activeBackend != nullptr ? m_activeBackend->assignTaskbarWindows(windows, output)
                                     : std::unordered_map<std::uintptr_t, WorkspaceWindow>{};
 }
 
 std::vector<WorkspaceWindow> WaylandWorkspaces::workspaceWindows(wl_output* output) const {
-  return m_activeBackend != nullptr ? m_activeBackend->workspaceWindows(output) : std::vector<WorkspaceWindow>{};
+  return m_activeBackend != nullptr ? m_activeBackend->workspaceWindows(output)
+                                    : std::vector<WorkspaceWindow>{};
 }
 
 std::vector<std::string> WaylandWorkspaces::openOverlayWorkspaceKeys(wl_output* output) const {
-  return m_activeBackend != nullptr ? m_activeBackend->openOverlayWorkspaceKeys(output) : std::vector<std::string>{};
+  return m_activeBackend != nullptr ? m_activeBackend->openOverlayWorkspaceKeys(output)
+                                    : std::vector<std::string>{};
 }
 
 void WaylandWorkspaces::focusWindow(const std::string& windowId) const {
@@ -340,7 +355,8 @@ WaylandWorkspaces::mangoIpcFocusedClientOnOutput(wl_output* output) const {
   if (m_mangoIpcBackend == nullptr || !m_mangoIpcBackend->isAvailable()) {
     return std::nullopt;
   }
-  return static_cast<const MangoWorkspaceBackend*>(m_mangoIpcBackend)->ipcFocusedClientForOutput(output);
+  return static_cast<const MangoWorkspaceBackend*>(m_mangoIpcBackend)
+      ->ipcFocusedClientForOutput(output);
 }
 
 wl_output* WaylandWorkspaces::dwlIpcSelectedOutput() const {
@@ -355,7 +371,8 @@ WaylandWorkspaces::dwlIpcFocusedClientOnOutput(wl_output* output) const {
   if (m_dwlIpcBackend == nullptr || !m_dwlIpcBackend->isAvailable()) {
     return std::nullopt;
   }
-  return static_cast<const DwlWorkspaceBackend*>(m_dwlIpcBackend)->ipcFocusedClientForOutput(output);
+  return static_cast<const DwlWorkspaceBackend*>(m_dwlIpcBackend)
+      ->ipcFocusedClientForOutput(output);
 }
 
 void WaylandWorkspaces::setActiveBackend(WorkspaceBackend* backend) {

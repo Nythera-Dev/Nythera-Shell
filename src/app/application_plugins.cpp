@@ -24,7 +24,8 @@ void Application::reloadPluginLauncherProviders() {
   const auto& pluginSettings = m_configService.config().plugins.pluginSettings;
   static const std::unordered_map<std::string, WidgetSettingValue> kNoOverrides;
 
-  for (const auto& resolved : registry.entriesOfKind(scripting::PluginEntryKind::LauncherProvider)) {
+  for (const auto& resolved :
+       registry.entriesOfKind(scripting::PluginEntryKind::LauncherProvider)) {
     if (resolved.entry == nullptr || resolved.manifest == nullptr) {
       continue;
     }
@@ -32,7 +33,9 @@ void Application::reloadPluginLauncherProviders() {
     auto seeded = scripting::seedEntrySettings(*resolved.entry, kNoOverrides);
     const auto psIt = pluginSettings.find(resolved.manifest->id);
     scripting::mergePluginSettings(
-        *resolved.manifest, psIt != pluginSettings.end() ? psIt->second : kNoOverrides, seeded
+        *resolved.manifest,
+        psIt != pluginSettings.end() ? psIt->second : kNoOverrides,
+        seeded
     );
 
     std::vector<LauncherCategory> categories;

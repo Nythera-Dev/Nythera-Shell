@@ -103,9 +103,23 @@ void BackdropSurface::setTintColor(float r, float g, float b) noexcept {
   m_contentDirty = true;
 }
 
-void BackdropSurface::setWallpaperState(TextureId tex, float imgW, float imgH, WallpaperFillMode fillMode) {
+void BackdropSurface::setWallpaperState(
+    TextureId tex,
+    float imgW,
+    float imgH,
+    WallpaperFillMode fillMode
+) {
   m_wallpaperRenderer.setTransitionState(
-      tex, {}, imgW, imgH, 0.0F, 0.0F, 0.0F, WallpaperTransition::Fade, fillMode, TransitionParams{}
+      tex,
+      {},
+      imgW,
+      imgH,
+      0.0F,
+      0.0F,
+      0.0F,
+      WallpaperTransition::Fade,
+      fillMode,
+      TransitionParams{}
   );
   m_contentDirty = true;
 }
@@ -116,7 +130,9 @@ void BackdropSurface::onGpuResourcesInvalidated() {
   requestRedraw();
 }
 
-void BackdropSurface::prepareForGraphicsReset() noexcept { m_wallpaperRenderer.prepareForGraphicsReset(); }
+void BackdropSurface::prepareForGraphicsReset() noexcept {
+  m_wallpaperRenderer.prepareForGraphicsReset();
+}
 
 void BackdropSurface::restoreAfterGraphicsReset() {
   if (m_shared == nullptr) {
@@ -126,4 +142,6 @@ void BackdropSurface::restoreAfterGraphicsReset() {
   m_contentDirty = true;
 }
 
-void BackdropSurface::finishGraphicsResetRecovery() noexcept { m_wallpaperRenderer.finishGraphicsResetRecovery(); }
+void BackdropSurface::finishGraphicsResetRecovery() noexcept {
+  m_wallpaperRenderer.finishGraphicsResetRecovery();
+}

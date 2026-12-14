@@ -28,7 +28,8 @@ namespace calendar {
       return value;
     }
 
-    std::chrono::system_clock::time_point toSystem(const std::chrono::sys_time<std::chrono::seconds>& t) {
+    std::chrono::system_clock::time_point
+    toSystem(const std::chrono::sys_time<std::chrono::seconds>& t) {
       return std::chrono::time_point_cast<std::chrono::system_clock::duration>(t);
     }
 
@@ -67,8 +68,9 @@ namespace calendar {
       if (!ymd.ok()) {
         return std::nullopt;
       }
-      const auto timeOfDay =
-          hours{toInt(s.substr(11, 2))} + minutes{toInt(s.substr(14, 2))} + seconds{toInt(s.substr(17, 2))};
+      const auto timeOfDay = hours{toInt(s.substr(11, 2))}
+          + minutes{toInt(s.substr(14, 2))}
+          + seconds{toInt(s.substr(17, 2))};
       auto utc = sys_days{ymd} + timeOfDay;
 
       // Locate the zone designator after the seconds (skipping optional fractional seconds).
@@ -81,7 +83,8 @@ namespace calendar {
       }
       if (pos < s.size() && (s[pos] == '+' || s[pos] == '-') && pos + 5 < s.size() + 1) {
         const int sign = s[pos] == '+' ? 1 : -1;
-        const int offMinutes = sign * (toInt(s.substr(pos + 1, 2)) * 60 + toInt(s.substr(pos + 4, 2)));
+        const int offMinutes =
+            sign * (toInt(s.substr(pos + 1, 2)) * 60 + toInt(s.substr(pos + 4, 2)));
         utc -= minutes{offMinutes};
       }
       return toSystem(utc);
@@ -101,13 +104,17 @@ namespace calendar {
       std::function<void(SyncFailure, std::vector<CalendarSource>, std::vector<CalendarEvent>)> cb;
     };
 
-    void parseEventsInto(const nlohmann::json& j, const CalendarMeta& meta, std::vector<CalendarEvent>& out) {
+    void parseEventsInto(
+        const nlohmann::json& j,
+        const CalendarMeta& meta,
+        std::vector<CalendarEvent>& out
+    ) {
       const auto items = j.find("items");
       if (items == j.end() || !items->is_array()) {
         return;
       }
-      // The events.list response carries this calendar's own defaults, so resolving reminders.useDefault
-      // needs no separate calendarList lookup and cannot go stale against one.
+      // The events.list response carries this calendar's own defaults, so resolving
+      // reminders.useDefault needs no separate calendarList lookup and cannot go stale against one.
       const std::vector<std::int32_t> calendarDefaults = detail::googleDefaultReminders(j);
       for (const auto& item : *items) {
         if (item.value("status", std::string{}) == "cancelled") {
@@ -128,9 +135,17 @@ namespace calendar {
           // Google Calendar API v3 default event color palette ("1" through "11").
           // Reference: https://developers.google.com/calendar/api/v3/reference/colors/get
           static const std::unordered_map<std::string_view, std::string_view> kGoogleEventColors = {
-              {"1", "#7986cb"}, {"2", "#33b679"},  {"3", "#8e24aa"},  {"4", "#e67c73"},
-              {"5", "#f6bf26"}, {"6", "#f4511e"},  {"7", "#039be5"},  {"8", "#616161"},
-              {"9", "#3f51b5"}, {"10", "#0b8043"}, {"11", "#d50000"},
+              {"1", "#7986cb"},
+              {"2", "#33b679"},
+              {"3", "#8e24aa"},
+              {"4", "#e67c73"},
+              {"5", "#f6bf26"},
+              {"6", "#f4511e"},
+              {"7", "#039be5"},
+              {"8", "#616161"},
+              {"9", "#3f51b5"},
+              {"10", "#0b8043"},
+              {"11", "#d50000"},
           };
           if (auto it = kGoogleEventColors.find(colorId); it != kGoogleEventColors.end()) {
             event.colorHex = it->second;
@@ -140,7 +155,8 @@ namespace calendar {
           event.colorHex = meta.color;
         }
 
-        const auto readEndpoint = [](const nlohmann::json& node, std::chrono::system_clock::time_point& tp,
+        const auto readEndpoint = [](const nlohmann::json& node,
+                                     std::chrono::system_clock::time_point& tp,
                                      bool& allDay) -> bool {
           if (auto d = node.find("date"); d != node.end() && d->is_string()) {
             if (auto parsed = parseDate(d->get<std::string>())) {
@@ -180,8 +196,10 @@ namespace calendar {
   GoogleClient::GoogleClient(HttpClient& http) : m_http(http) {}
 
   void GoogleClient::fetchEvents(
-      const std::string& accessToken, const std::vector<std::string>& selectedCalendars,
-      std::chrono::system_clock::time_point start, std::chrono::system_clock::time_point end,
+      const std::string& accessToken,
+      const std::vector<std::string>& selectedCalendars,
+      std::chrono::system_clock::time_point start,
+      std::chrono::system_clock::time_point end,
       std::function<void(SyncFailure, std::vector<CalendarSource>, std::vector<CalendarEvent>)> cb
   ) {
     const std::string bearer = "Authorization: Bearer " + accessToken;
@@ -192,7 +210,9 @@ namespace calendar {
     listReq.followRedirects = true;
     listReq.headers = {bearer};
 
-    auto onList = [this, bearer, selectedCalendars, start, end, cb = std::move(cb)](HttpResponse resp) mutable {
+    auto onList = [this, bearer, selectedCalendars, start, end, cb = std::move(cb)](
+                      HttpResponse resp
+                  ) mutable {
       if (!resp.transportOk || resp.status != 200) {
         if (resp.status != 401) {
           // 401 is not logged, because that's the normal case of a cached token expiring
@@ -228,8 +248,11 @@ namespace calendar {
         return;
       }
 
-      const std::vector<std::string> selectedIds = selectedCalendarSourceIds(sources, selectedCalendars);
-      std::erase_if(calendars, [&](const CalendarMeta& meta) { return !std::ranges::contains(selectedIds, meta.id); });
+      const std::vector<std::string> selectedIds =
+          selectedCalendarSourceIds(sources, selectedCalendars);
+      std::erase_if(calendars, [&](const CalendarMeta& meta) {
+        return !std::ranges::contains(selectedIds, meta.id);
+      });
 
       if (calendars.empty()) {
         cb(SyncFailure::None, std::move(sources), {});
@@ -270,7 +293,8 @@ namespace calendar {
 
           if (--ctx->pending == 0) {
             ctx->cb(
-                ctx->unauthorized ? SyncFailure::Authentication : SyncFailure::None, std::move(ctx->sources),
+                ctx->unauthorized ? SyncFailure::Authentication : SyncFailure::None,
+                std::move(ctx->sources),
                 std::move(ctx->events)
             );
           }

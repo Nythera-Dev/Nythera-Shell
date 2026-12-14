@@ -87,7 +87,9 @@ namespace scripting {
     }
 
     // Called after a disabled plugin has been enabled successfully.
-    void setOnEnabled(std::function<void(std::string_view pluginId)> cb) { m_onEnabled = std::move(cb); }
+    void setOnEnabled(std::function<void(std::string_view pluginId)> cb) {
+      m_onEnabled = std::move(cb);
+    }
 
     // Resolve source roots + enabled filter from config and (re)scan the registry.
     // Reconcile local manifest edits even when config is unchanged. Unchanged
@@ -172,13 +174,17 @@ namespace scripting {
     // Export the enabled plugins a present repo ships. Reads and exports can lazy-fetch
     // blobs (network-bound); worker threads only.
     bool materializeEnabledFromRepo(
-        const PluginSourceConfig& source, const std::filesystem::path& repoRoot, const std::vector<std::string>& enabled
+        const PluginSourceConfig& source,
+        const std::filesystem::path& repoRoot,
+        const std::vector<std::string>& enabled
     ) const;
     // Worker thread: prepare the source cache (clone / repair / rebind origin), then
     // materialize its enabled plugins, rebuilding the bar via m_onChanged once an
     // export lands.
     void spawnMaterializeEnabled(
-        PluginSourceConfig source, std::filesystem::path repoRoot, std::vector<std::string> enabled
+        PluginSourceConfig source,
+        std::filesystem::path repoRoot,
+        std::vector<std::string> enabled
     ) const;
 
     ConfigService& m_config;

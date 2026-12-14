@@ -2,7 +2,8 @@
 
 #include "dbus/notification/notification_dbus_host.h"
 
-void NotificationPollSource::dispatch(const std::vector<pollfd>& /*fds*/, std::size_t /*startIdx*/) {
+void NotificationPollSource::
+    dispatch(const std::vector<pollfd>& /*fds*/, std::size_t /*startIdx*/) {
   if (m_dbus != nullptr) {
     m_dbus->processExpired();
   } else {

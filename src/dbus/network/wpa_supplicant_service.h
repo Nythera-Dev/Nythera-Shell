@@ -29,8 +29,12 @@ public:
 
   const NetworkState& state() const noexcept override { return m_state; }
   bool hasStateSnapshot() const noexcept override { return m_hasStateSnapshot; }
-  const std::vector<AccessPointInfo>& accessPoints() const noexcept override { return m_accessPoints; }
-  const std::vector<VpnConnectionInfo>& vpnConnections() const noexcept override { return m_vpnConnections; }
+  const std::vector<AccessPointInfo>& accessPoints() const noexcept override {
+    return m_accessPoints;
+  }
+  const std::vector<VpnConnectionInfo>& vpnConnections() const noexcept override {
+    return m_vpnConnections;
+  }
 
   void requestScan() override;
 

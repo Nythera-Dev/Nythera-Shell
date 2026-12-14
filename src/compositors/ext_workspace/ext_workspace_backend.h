@@ -26,8 +26,10 @@ public:
   void onGroupRemoved(ext_workspace_group_handle_v1* group);
   void onGroupOutputEnter(ext_workspace_group_handle_v1* group, wl_output* output);
   void onGroupOutputLeave(ext_workspace_group_handle_v1* group, wl_output* output);
-  void onGroupWorkspaceEnter(ext_workspace_group_handle_v1* group, ext_workspace_handle_v1* workspace);
-  void onGroupWorkspaceLeave(ext_workspace_group_handle_v1* group, ext_workspace_handle_v1* workspace);
+  void
+  onGroupWorkspaceEnter(ext_workspace_group_handle_v1* group, ext_workspace_handle_v1* workspace);
+  void
+  onGroupWorkspaceLeave(ext_workspace_group_handle_v1* group, ext_workspace_handle_v1* workspace);
   void onWorkspaceCreated(ext_workspace_handle_v1* workspace);
   void onWorkspaceIdChanged(ext_workspace_handle_v1* workspace, const char* id);
   void onWorkspaceNameChanged(ext_workspace_handle_v1* workspace, const char* name);

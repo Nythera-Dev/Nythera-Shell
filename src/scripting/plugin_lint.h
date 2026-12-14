@@ -9,11 +9,14 @@ namespace scripting {
   // A single lint problem found in a plugin.
   struct PluginLintFinding {
     enum class Kind {
-      ReadUndeclared,         // getConfig("key") where "key" is not declared in plugin.toml (a runtime loud miss)
-      ObsoleteConfigAccessor, // entry-specific getConfig alias removed in favor of nythera.getConfig
+      ReadUndeclared, // getConfig("key") where "key" is not declared in plugin.toml (a runtime loud
+                      // miss)
+      ObsoleteConfigAccessor, // entry-specific getConfig alias removed in favor of
+                              // nythera.getConfig
       DeclaredUnread,         // a declared setting that no entry ever reads
       MissingEntryFile,       // an [[entry]] points at a .luau file that does not exist
-      ManifestProblem,        // a plugin.toml mistake the runtime tolerates silently; `key` holds the message
+      ManifestProblem, // a plugin.toml mistake the runtime tolerates silently; `key` holds the
+                       // message
     };
 
     Kind kind;
@@ -37,7 +40,8 @@ namespace scripting {
   };
 
   // Lint the plugin whose plugin.toml lives in `dir`: cross-check declared settings
-  // against `getConfig` calls in each entry and its statically required modules. Pure (no live state).
+  // against `getConfig` calls in each entry and its statically required modules. Pure (no live
+  // state).
   PluginLintReport lintPluginDir(const std::filesystem::path& dir);
 
 } // namespace scripting

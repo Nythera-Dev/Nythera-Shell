@@ -46,7 +46,9 @@ struct AttachedPanelGeometry {
 namespace attached_panel {
 
   [[nodiscard]] constexpr std::int32_t crossAxisLayerMargin(
-      std::int32_t outputOffset, std::int32_t exclusiveZone, std::int32_t otherBarReservation
+      std::int32_t outputOffset,
+      std::int32_t exclusiveZone,
+      std::int32_t otherBarReservation
   ) noexcept {
     return exclusiveZone == 0 ? outputOffset - otherBarReservation : outputOffset;
   }
@@ -59,16 +61,25 @@ namespace attached_panel {
   };
 
   [[nodiscard]] constexpr IslandRevealBounds islandRevealBounds(
-      ScreenFrameSpan compact, ScreenFrameSpan target, float panelDepth, float expansion, float reveal
+      ScreenFrameSpan compact,
+      ScreenFrameSpan target,
+      float panelDepth,
+      float expansion,
+      float reveal
   ) noexcept {
     return {
-        {std::lerp(compact.begin, target.begin, expansion), std::lerp(compact.end, target.end, expansion)},
+        {std::lerp(compact.begin, target.begin, expansion),
+         std::lerp(compact.end, target.end, expansion)},
         panelDepth * reveal
     };
   }
 
   [[nodiscard]] inline float mainAxisRevealClipExtent(
-      float surfaceExtent, float compactExtent, float panelExtent, float progress, bool keepPanelFullWidth
+      float surfaceExtent,
+      float compactExtent,
+      float panelExtent,
+      float progress,
+      bool keepPanelFullWidth
   ) noexcept {
     if (keepPanelFullWidth) {
       return surfaceExtent;
@@ -83,8 +94,13 @@ namespace attached_panel {
   // The panel keeps its full cross-axis extent. Its slide may reveal only the
   // body side of the bar: no control pixels may enter the island's neck.
   [[nodiscard]] inline RevealClipRect stagedPanelBodyClip(
-      AttachedRevealDirection direction, float surfaceWidth, float surfaceHeight, float insetX, float insetY,
-      float panelWidth, float panelHeight
+      AttachedRevealDirection direction,
+      float surfaceWidth,
+      float surfaceHeight,
+      float insetX,
+      float insetY,
+      float panelWidth,
+      float panelHeight
   ) noexcept {
     switch (direction) {
     case AttachedRevealDirection::Down:
@@ -101,8 +117,13 @@ namespace attached_panel {
 
   // Reverse edges reveal back from the far side of the native panel's body.
   [[nodiscard]] inline RevealClipRect islandBodyRevealClip(
-      AttachedRevealDirection direction, float insetX, float insetY, float panelWidth, float panelHeight,
-      float surfaceMainOrigin, IslandRevealBounds reveal
+      AttachedRevealDirection direction,
+      float insetX,
+      float insetY,
+      float panelWidth,
+      float panelHeight,
+      float surfaceMainOrigin,
+      IslandRevealBounds reveal
   ) noexcept {
     const float begin = reveal.span.begin - surfaceMainOrigin;
     const float extent = reveal.span.end - reveal.span.begin;

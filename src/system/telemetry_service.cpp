@@ -87,7 +87,9 @@ namespace {
 } // namespace
 
 void TelemetryService::maybeSend(
-    const ConfigService& config, HttpClient& httpClient, const WaylandConnection& wayland
+    const ConfigService& config,
+    HttpClient& httpClient,
+    const WaylandConnection& wayland
 ) {
   if (m_sent) {
     return;
@@ -111,7 +113,9 @@ void TelemetryService::maybeSend(
     if (!output.done) {
       continue;
     }
-    monitors.push_back({{"width", output.width}, {"height", output.height}, {"scale", output.scale}});
+    monitors.push_back(
+        {{"width", output.width}, {"height", output.height}, {"scale", output.scale}}
+    );
   }
 
   nlohmann::json payload = {
@@ -125,11 +129,12 @@ void TelemetryService::maybeSend(
   };
 
   kLog.info("sending anonymous ping");
-  httpClient.post("https://api.noctalia.dev/ping", payload.dump(), "application/json", [](bool success) {
-    if (success) {
-      kLog.debug("ping sent");
-    } else {
-      kLog.debug("ping failed");
-    }
-  });
+  httpClient
+      .post("https://api.noctalia.dev/ping", payload.dump(), "application/json", [](bool success) {
+        if (success) {
+          kLog.debug("ping sent");
+        } else {
+          kLog.debug("ping failed");
+        }
+      });
 }

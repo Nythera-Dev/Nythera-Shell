@@ -42,7 +42,11 @@ namespace {
 
 } // namespace
 
-OutputProbe::OutputProbe(WaylandConnection& wayland, std::chrono::milliseconds timeout, Callback callback)
+OutputProbe::OutputProbe(
+    WaylandConnection& wayland,
+    std::chrono::milliseconds timeout,
+    Callback callback
+)
     : m_wayland(wayland), m_callback(std::move(callback)) {
   zwlr_layer_shell_v1* layerShell = m_wayland.extension<LayerShell>().manager();
   if (m_wayland.compositor() == nullptr || layerShell == nullptr || m_wayland.shm() == nullptr) {
@@ -66,7 +70,11 @@ OutputProbe::OutputProbe(WaylandConnection& wayland, std::chrono::milliseconds t
   // No output argument: the compositor assigns the surface to the output it
   // would choose for any unpinned layer surface (the focused one).
   m_layerSurface = zwlr_layer_shell_v1_get_layer_surface(
-      layerShell, m_surface, nullptr, static_cast<std::uint32_t>(LayerShellLayer::Background), "nythera-output-probe"
+      layerShell,
+      m_surface,
+      nullptr,
+      static_cast<std::uint32_t>(LayerShellLayer::Background),
+      "nythera-output-probe"
   );
   if (m_layerSurface == nullptr) {
     finish(nullptr);
@@ -77,12 +85,14 @@ OutputProbe::OutputProbe(WaylandConnection& wayland, std::chrono::milliseconds t
   zwlr_layer_surface_v1_set_anchor(m_layerSurface, 0);
   zwlr_layer_surface_v1_set_exclusive_zone(m_layerSurface, -1);
   zwlr_layer_surface_v1_set_keyboard_interactivity(
-      m_layerSurface, static_cast<std::uint32_t>(LayerShellKeyboard::None)
+      m_layerSurface,
+      static_cast<std::uint32_t>(LayerShellKeyboard::None)
   );
 
   // The probe never takes input — an empty region keeps its stray pixel from
   // swallowing a click before it is torn down.
-  if (wl_region* emptyRegion = wl_compositor_create_region(m_wayland.compositor()); emptyRegion != nullptr) {
+  if (wl_region* emptyRegion = wl_compositor_create_region(m_wayland.compositor());
+      emptyRegion != nullptr) {
     wl_surface_set_input_region(m_surface, emptyRegion);
     wl_region_destroy(emptyRegion);
   }
@@ -153,12 +163,18 @@ void OutputProbe::finish(wl_output* output) {
 }
 
 void OutputProbe::handleConfigure(
-    void* data, zwlr_layer_surface_v1* layerSurface, std::uint32_t serial, std::uint32_t /*width*/,
+    void* data,
+    zwlr_layer_surface_v1* layerSurface,
+    std::uint32_t serial,
+    std::uint32_t /*width*/,
     std::uint32_t /*height*/
 ) {
   zwlr_layer_surface_v1_ack_configure(layerSurface, serial);
   auto* probe = static_cast<OutputProbe*>(data);
-  if (probe == nullptr || probe->m_surface == nullptr || probe->m_bufferAttached || probe->m_buffer == nullptr) {
+  if (probe == nullptr
+      || probe->m_surface == nullptr
+      || probe->m_bufferAttached
+      || probe->m_buffer == nullptr) {
     return;
   }
   wl_surface_attach(probe->m_surface, probe->m_buffer, 0, 0);

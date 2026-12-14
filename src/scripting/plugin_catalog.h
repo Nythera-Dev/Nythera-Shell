@@ -57,7 +57,8 @@ namespace scripting {
     std::string revision;
   };
 
-  inline const CatalogEntry* findCatalogEntry(const std::vector<CatalogEntry>& entries, std::string_view id) {
+  inline const CatalogEntry*
+  findCatalogEntry(const std::vector<CatalogEntry>& entries, std::string_view id) {
     for (const auto& entry : entries) {
       if (entry.id == id) {
         return &entry;
@@ -88,6 +89,7 @@ namespace scripting {
   // range. `headRevision` is the commit the body was read from; pass an empty string for
   // a path source, which disables `[[plugin.release]]` rows since it cannot export a
   // revision. Exposed for testing + the git-source path.
-  std::vector<CatalogEntry> parseCatalogToml(const std::string& body, std::string_view headRevision);
+  std::vector<CatalogEntry>
+  parseCatalogToml(const std::string& body, std::string_view headRevision);
 
 } // namespace scripting

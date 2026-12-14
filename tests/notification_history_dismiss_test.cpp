@@ -88,14 +88,17 @@ int main() {
   TEST_CHECK(manager.close(filteredId, CloseReason::Dismissed));
   TEST_CHECK(manager.history().empty());
 
-  // Opting out removes dismissed notifications, including their unread state, but does not affect expirations.
+  // Opting out removes dismissed notifications, including their unread state, but does not affect
+  // expirations.
   NotificationManager discardManager;
   std::vector<std::pair<uint32_t, CloseReason>> discardCloses;
   int unreadStateChanges = 0;
   discardManager.setKeepDismissedInHistory(false);
-  discardManager.setCloseCallback([&discardCloses](uint32_t id, CloseReason reason, const std::string&) {
-    discardCloses.emplace_back(id, reason);
-  });
+  discardManager.setCloseCallback(
+      [&discardCloses](uint32_t id, CloseReason reason, const std::string&) {
+        discardCloses.emplace_back(id, reason);
+      }
+  );
   discardManager.setStateCallback([&unreadStateChanges] { ++unreadStateChanges; });
 
   const uint32_t discardedId = addExternal(discardManager, "discarded");

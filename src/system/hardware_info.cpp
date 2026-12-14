@@ -61,11 +61,14 @@ namespace {
     // pci.ids uses brackets inconsistently:
     //   device line:    "Navi 32 [Radeon RX 7700 XT / 7800 XT]"  → bracket = marketing name
     //   subsystem line: "RX 7800 XT [Hellhound / Red Devil]"     → bracket = board partner
-    // Heuristic: if text before '[' already looks like a GPU model (contains "RX"/"GTX"/"RTX"/"Arc"/"HD"),
-    // keep that and drop the bracket content. Otherwise use the bracket content.
+    // Heuristic: if text before '[' already looks like a GPU model (contains
+    // "RX"/"GTX"/"RTX"/"Arc"/"HD"), keep that and drop the bracket content. Otherwise use the
+    // bracket content.
     const auto bracketOpen = rawName.find('[');
     const auto bracketClose = rawName.rfind(']');
-    if (bracketOpen != std::string::npos && bracketClose != std::string::npos && bracketClose > bracketOpen) {
+    if (bracketOpen != std::string::npos
+        && bracketClose != std::string::npos
+        && bracketClose > bracketOpen) {
       std::string before = StringUtils::trim(rawName.substr(0, bracketOpen));
       std::string inside = rawName.substr(bracketOpen + 1, bracketClose - bracketOpen - 1);
 
@@ -98,13 +101,15 @@ namespace {
       }
 
       const auto firstComma = line.find(',');
-      const auto secondComma = firstComma == std::string::npos ? std::string::npos : line.find(',', firstComma + 1);
+      const auto secondComma =
+          firstComma == std::string::npos ? std::string::npos : line.find(',', firstComma + 1);
       if (firstComma == std::string::npos || secondComma == std::string::npos) {
         continue;
       }
 
       const auto fileDevice = StringUtils::trim(line.substr(0, firstComma));
-      const auto fileRevision = StringUtils::trim(line.substr(firstComma + 1, secondComma - firstComma - 1));
+      const auto fileRevision =
+          StringUtils::trim(line.substr(firstComma + 1, secondComma - firstComma - 1));
 
       if (StringUtils::equalsInsensitive(fileDevice, deviceId)
           && StringUtils::equalsInsensitive(fileRevision, revisionId)) {
@@ -116,7 +121,9 @@ namespace {
   }
 
   std::string lookupPciIds(
-      const std::string& vendorId, const std::string& deviceId, const std::string& subVendorId = {},
+      const std::string& vendorId,
+      const std::string& deviceId,
+      const std::string& subVendorId = {},
       const std::string& subDeviceId = {}
   ) {
     std::ifstream file{"/usr/share/hwdata/pci.ids"};
@@ -189,7 +196,8 @@ namespace {
       return formatGpuName(vendorName, deviceName);
     }
     if (!vendorName.empty()) {
-      return shortVendorPrefix(vendorName).empty() ? vendorName : std::string(shortVendorPrefix(vendorName));
+      return shortVendorPrefix(vendorName).empty() ? vendorName
+                                                   : std::string(shortVendorPrefix(vendorName));
     }
     return {};
   }
@@ -361,8 +369,8 @@ namespace {
     return {};
   }
 
-  // First non-blank line, verbatim apart from surrounding whitespace and an ASCII-capitalized first letter
-  // (e.g. "Umbriel 0.1.0 (350794892e2b)").
+  // First non-blank line, verbatim apart from surrounding whitespace and an ASCII-capitalized first
+  // letter (e.g. "Umbriel 0.1.0 (350794892e2b)").
   std::string firstNonBlankLine(std::string_view text) {
     const auto isSpace = [](char c) { return std::isspace(static_cast<unsigned char>(c)) != 0; };
     while (!text.empty()) {
@@ -473,16 +481,21 @@ std::optional<std::string> compositorVersionLine(std::function<void()> onResolve
       process::RunCallbacks{
           .onExit =
               [finish](const process::RunResult& result) {
-                // Worker thread: extract here, publish on the main loop. Some compositors print to stderr.
-                std::string parsed = result.timedOut ? std::string{} : firstNonBlankLine(result.out);
+                // Worker thread: extract here, publish on the main loop. Some compositors print to
+                // stderr.
+                std::string parsed =
+                    result.timedOut ? std::string{} : firstNonBlankLine(result.out);
                 if (parsed.empty() && !result.timedOut) {
                   parsed = firstNonBlankLine(result.err);
                 }
-                // Hyprland appends build provenance: "Hyprland 0.57.0 built from branch ... at commit ...".
+                // Hyprland appends build provenance: "Hyprland 0.57.0 built from branch ... at
+                // commit ...".
                 if (const std::size_t pos = parsed.find(" built from "); pos != std::string::npos) {
                   parsed.resize(pos);
                 }
-                DeferredCall::callLater([finish, parsed = std::move(parsed)] mutable { finish(std::move(parsed)); });
+                DeferredCall::callLater([finish, parsed = std::move(parsed)] mutable {
+                  finish(std::move(parsed));
+                });
               },
       },
       options

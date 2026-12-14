@@ -24,8 +24,13 @@ namespace ui {
   // (Luau numbers); number arrays carry data series (e.g. graph values), string
   // arrays carry option lists (e.g. select options), and option arrays carry
   // ui.segmented options.
-  using UiTreeValue =
-      std::variant<bool, double, std::string, std::vector<double>, std::vector<std::string>, std::vector<UiOption>>;
+  using UiTreeValue = std::variant<
+      bool,
+      double,
+      std::string,
+      std::vector<double>,
+      std::vector<std::string>,
+      std::vector<UiOption>>;
 
   // One node of a declarative control tree produced by plugin code. Pure data:
   // it crosses the script-worker → UI-thread boundary by value and is mapped to

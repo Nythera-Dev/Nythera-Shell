@@ -53,7 +53,8 @@ namespace scripting {
   };
 
   // The shell's active MPRIS player as exposed to plugin scripts via noctalia.mediaPlayer().
-  // `positionMs` is the position at `sampledAt`; the binding projects it to call time while playing.
+  // `positionMs` is the position at `sampledAt`; the binding projects it to call time while
+  // playing.
   struct ScriptMediaPlayer {
     std::string busName;
     std::string identity;
@@ -73,34 +74,49 @@ namespace scripting {
 
   class ScriptApiContext {
   public:
-    using LoadSoundHook =
-        std::function<std::optional<std::string>(std::uint64_t, const std::string&, const std::string&)>;
+    using LoadSoundHook = std::function<
+        std::optional<std::string>(std::uint64_t, const std::string&, const std::string&)>;
     using PlaySoundHook = std::function<void(std::uint64_t, const std::string&)>;
     using UnloadPluginSoundsHook = std::function<void(std::uint64_t)>;
-    using SetWallpaperMaskHook =
-        std::function<void(std::uint64_t, const std::string&, const std::string&, const std::string&)>;
+    using SetWallpaperMaskHook = std::function<
+        void(std::uint64_t, const std::string&, const std::string&, const std::string&)>;
     using ClearWallpaperMasksHook = std::function<void(std::uint64_t)>;
     using IdleWatchDelivery = std::function<void(bool idle)>;
     using IdleWatchHook = std::function<void(
-        std::uint64_t hostId, int watchId, std::uint32_t timeoutMs, bool ignoreInhibitors, IdleWatchDelivery delivery
+        std::uint64_t hostId,
+        int watchId,
+        std::uint32_t timeoutMs,
+        bool ignoreInhibitors,
+        IdleWatchDelivery delivery
     )>;
     using IdleUnwatchHook = std::function<void(std::uint64_t hostId, int watchId)>;
     using ReleaseIdleWatchesHook = std::function<void(std::uint64_t hostId)>;
-    // `data` is null for the "reset" event. Returns false when the runtime's event queue refused the message.
-    using CompositorEventDelivery =
-        std::function<bool(std::string_view event, std::shared_ptr<const compositors::CompositorEventPayload> data)>;
+    // `data` is null for the "reset" event. Returns false when the runtime's event queue refused
+    // the message.
+    using CompositorEventDelivery = std::function<bool(
+        std::string_view event,
+        std::shared_ptr<const compositors::CompositorEventPayload> data
+    )>;
     using CompositorSubscribeHook = std::function<void(
-        std::uint64_t hostId, int subscriptionId, std::vector<std::string> events, CompositorEventDelivery delivery
+        std::uint64_t hostId,
+        int subscriptionId,
+        std::vector<std::string> events,
+        CompositorEventDelivery delivery
     )>;
     using CompositorUnsubscribeHook = std::function<void(std::uint64_t hostId, int subscriptionId)>;
     using ReleaseCompositorSubscriptionsHook = std::function<void(std::uint64_t hostId)>;
     using NightLightWatchDelivery = std::function<void(ScriptNightLightState state)>;
     using NightLightCommandHook = std::function<void(ScriptNightLightCommand command, bool value)>;
-    using NightLightTemperatureHook = std::function<void(std::uint64_t hostId, std::optional<int> kelvin)>;
+    using NightLightTemperatureHook =
+        std::function<void(std::uint64_t hostId, std::optional<int> kelvin)>;
     using ReleaseNightLightTemperatureHook = std::function<void(std::uint64_t hostId)>;
-    using LayerCommandHook = std::function<
-        void(PluginLayerCommand command, const std::string& entryId, const PluginLayerConfigPatch& patch)>;
-    using ShowOsdHook = std::function<void(const std::string&, const std::string&, std::optional<double>, bool)>;
+    using LayerCommandHook = std::function<void(
+        PluginLayerCommand command,
+        const std::string& entryId,
+        const PluginLayerConfigPatch& patch
+    )>;
+    using ShowOsdHook =
+        std::function<void(const std::string&, const std::string&, std::optional<double>, bool)>;
 
     bool isDarkMode() const noexcept { return m_darkMode.load(std::memory_order_relaxed); }
     void setDarkMode(bool dark) noexcept { m_darkMode.store(dark, std::memory_order_relaxed); }
@@ -138,8 +154,10 @@ namespace scripting {
       return m_outputs;
     }
 
-    using ConfigSnapshotListener = std::function<
-        void(const std::shared_ptr<const toml::table>& previous, const std::shared_ptr<const toml::table>& current)>;
+    using ConfigSnapshotListener = std::function<void(
+        const std::shared_ptr<const toml::table>& previous,
+        const std::shared_ptr<const toml::table>& current
+    )>;
 
     // Effective shell config, serialized via config_export::serialize: published on the
     // main thread on every config (re)load, read from script worker threads. The pointed-to
@@ -264,14 +282,19 @@ namespace scripting {
     void setWallpaperMaskHook(SetWallpaperMaskHook hook) { m_wallpaperMaskHook = std::move(hook); }
 
     void invokeSetWallpaperMask(
-        std::uint64_t ownerId, const std::string& outputName, const std::string& path, const std::string& wallpaperPath
+        std::uint64_t ownerId,
+        const std::string& outputName,
+        const std::string& path,
+        const std::string& wallpaperPath
     ) const {
       if (m_wallpaperMaskHook) {
         m_wallpaperMaskHook(ownerId, outputName, path, wallpaperPath);
       }
     }
 
-    void setClearWallpaperMasksHook(ClearWallpaperMasksHook hook) { m_clearWallpaperMasksHook = std::move(hook); }
+    void setClearWallpaperMasksHook(ClearWallpaperMasksHook hook) {
+      m_clearWallpaperMasksHook = std::move(hook);
+    }
 
     ClearWallpaperMasksHook clearWallpaperMasksHook() const { return m_clearWallpaperMasksHook; }
 
@@ -283,10 +306,14 @@ namespace scripting {
       m_systemMonitor.store(monitor, std::memory_order_release);
     }
 
-    SystemMonitorService* systemMonitor() const noexcept { return m_systemMonitor.load(std::memory_order_acquire); }
+    SystemMonitorService* systemMonitor() const noexcept {
+      return m_systemMonitor.load(std::memory_order_acquire);
+    }
 
     // Toggles a host panel by id. Wired to PanelManager in Application; main thread only.
-    void setTogglePanelHook(std::function<void(const std::string&)> hook) { m_togglePanelHook = std::move(hook); }
+    void setTogglePanelHook(std::function<void(const std::string&)> hook) {
+      m_togglePanelHook = std::move(hook);
+    }
 
     void invokeTogglePanel(const std::string& panelId) const {
       if (m_togglePanelHook) {
@@ -324,7 +351,9 @@ namespace scripting {
       }
     }
 
-    void setUnloadPluginSoundsHook(UnloadPluginSoundsHook hook) { m_unloadPluginSoundsHook = std::move(hook); }
+    void setUnloadPluginSoundsHook(UnloadPluginSoundsHook hook) {
+      m_unloadPluginSoundsHook = std::move(hook);
+    }
 
     UnloadPluginSoundsHook unloadPluginSoundsHook() const { return m_unloadPluginSoundsHook; }
 
@@ -333,7 +362,11 @@ namespace scripting {
     void setIdleWatchHook(IdleWatchHook hook) { m_idleWatchHook = std::move(hook); }
 
     void invokeIdleWatch(
-        std::uint64_t hostId, int watchId, std::uint32_t timeoutMs, bool ignoreInhibitors, IdleWatchDelivery delivery
+        std::uint64_t hostId,
+        int watchId,
+        std::uint32_t timeoutMs,
+        bool ignoreInhibitors,
+        IdleWatchDelivery delivery
     ) const {
       if (m_idleWatchHook) {
         m_idleWatchHook(hostId, watchId, timeoutMs, ignoreInhibitors, std::move(delivery));
@@ -348,23 +381,33 @@ namespace scripting {
       }
     }
 
-    void setReleaseIdleWatchesHook(ReleaseIdleWatchesHook hook) { m_releaseIdleWatchesHook = std::move(hook); }
+    void setReleaseIdleWatchesHook(ReleaseIdleWatchesHook hook) {
+      m_releaseIdleWatchesHook = std::move(hook);
+    }
 
     ReleaseIdleWatchesHook releaseIdleWatchesHook() const { return m_releaseIdleWatchesHook; }
 
-    // noctalia.compositor.subscribe()/unsubscribe(). Wired to CompositorEventSubscriptions in Application; invoked
-    // only on the main thread (from dispatchSideEffects). The release hook runs when a Luau host dies.
-    void setCompositorSubscribeHook(CompositorSubscribeHook hook) { m_compositorSubscribeHook = std::move(hook); }
+    // noctalia.compositor.subscribe()/unsubscribe(). Wired to CompositorEventSubscriptions in
+    // Application; invoked only on the main thread (from dispatchSideEffects). The release hook
+    // runs when a Luau host dies.
+    void setCompositorSubscribeHook(CompositorSubscribeHook hook) {
+      m_compositorSubscribeHook = std::move(hook);
+    }
 
     void invokeCompositorSubscribe(
-        std::uint64_t hostId, int subscriptionId, std::vector<std::string> events, CompositorEventDelivery delivery
+        std::uint64_t hostId,
+        int subscriptionId,
+        std::vector<std::string> events,
+        CompositorEventDelivery delivery
     ) const {
       if (m_compositorSubscribeHook) {
         m_compositorSubscribeHook(hostId, subscriptionId, std::move(events), std::move(delivery));
       }
     }
 
-    void setCompositorUnsubscribeHook(CompositorUnsubscribeHook hook) { m_compositorUnsubscribeHook = std::move(hook); }
+    void setCompositorUnsubscribeHook(CompositorUnsubscribeHook hook) {
+      m_compositorUnsubscribeHook = std::move(hook);
+    }
 
     void invokeCompositorUnsubscribe(std::uint64_t hostId, int subscriptionId) const {
       if (m_compositorUnsubscribeHook) {
@@ -401,7 +444,9 @@ namespace scripting {
       return m_nightLightState;
     }
 
-    void setNightLightCommandHook(NightLightCommandHook hook) { m_nightLightCommandHook = std::move(hook); }
+    void setNightLightCommandHook(NightLightCommandHook hook) {
+      m_nightLightCommandHook = std::move(hook);
+    }
 
     void invokeNightLightCommand(ScriptNightLightCommand command, bool value) const {
       if (m_nightLightCommandHook) {
@@ -412,7 +457,9 @@ namespace scripting {
     // noctalia.nightlight.setTemperature(). Wired to GammaService in Application, which records the
     // setting host so the release hook, run when that host dies, clears only a temperature it still
     // owns. Main thread only (from dispatchSideEffects and deferred host teardown).
-    void setNightLightTemperatureHook(NightLightTemperatureHook hook) { m_nightLightTemperatureHook = std::move(hook); }
+    void setNightLightTemperatureHook(NightLightTemperatureHook hook) {
+      m_nightLightTemperatureHook = std::move(hook);
+    }
 
     void invokeNightLightTemperature(std::uint64_t hostId, std::optional<int> kelvin) const {
       if (m_nightLightTemperatureHook) {
@@ -480,7 +527,9 @@ namespace scripting {
     void setLayerCommandHook(LayerCommandHook hook) { m_layerCommandHook = std::move(hook); }
 
     void invokeLayerCommand(
-        PluginLayerCommand command, const std::string& entryId, const PluginLayerConfigPatch& patch
+        PluginLayerCommand command,
+        const std::string& entryId,
+        const PluginLayerConfigPatch& patch
     ) const {
       if (m_layerCommandHook) {
         m_layerCommandHook(command, entryId, patch);
@@ -490,7 +539,10 @@ namespace scripting {
     void setShowOsdHook(ShowOsdHook hook) { m_showOsdHook = std::move(hook); }
 
     void invokeShowOsd(
-        const std::string& icon, const std::string& value, std::optional<double> progress, bool inactive
+        const std::string& icon,
+        const std::string& value,
+        std::optional<double> progress,
+        bool inactive
     ) const {
       if (m_showOsdHook) {
         m_showOsdHook(icon, value, progress, inactive);
@@ -528,7 +580,8 @@ namespace scripting {
     CompositorUnsubscribeHook m_compositorUnsubscribeHook;
     ReleaseCompositorSubscriptionsHook m_releaseCompositorSubscriptionsHook;
     ScriptNightLightState m_nightLightState;
-    std::unordered_map<std::uint64_t, std::unordered_map<int, NightLightWatchDelivery>> m_nightLightWatches;
+    std::unordered_map<std::uint64_t, std::unordered_map<int, NightLightWatchDelivery>>
+        m_nightLightWatches;
     NightLightCommandHook m_nightLightCommandHook;
     NightLightTemperatureHook m_nightLightTemperatureHook;
     ReleaseNightLightTemperatureHook m_releaseNightLightTemperatureHook;

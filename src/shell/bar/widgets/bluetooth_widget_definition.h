@@ -3,4 +3,5 @@
 #include "shell/bar/widget_definition.h"
 #include "shell/bar/widgets/bluetooth_widget.h"
 
-[[nodiscard]] const nythera::bar::WidgetDefinition<BluetoothWidget::Options>& bluetoothWidgetDefinition();
+[[nodiscard]] const nythera::bar::WidgetDefinition<BluetoothWidget::Options>&
+bluetoothWidgetDefinition();

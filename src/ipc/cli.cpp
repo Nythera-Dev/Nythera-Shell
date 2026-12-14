@@ -26,7 +26,9 @@ namespace nythera::ipc {
       std::print("{}", cli::renderHelp(cli::kMsgCmd, "nythera msg"));
       return 0;
     }
-    if (argc >= 4 && (std::string_view(argv[argc - 1]) == "--help" || std::string_view(argv[argc - 1]) == "-h")) {
+    if (argc >= 4
+        && (std::string_view(argv[argc - 1]) == "--help"
+            || std::string_view(argv[argc - 1]) == "-h")) {
       if (const cli::Command* spec = cli::findMsgCommand(command); spec != nullptr) {
         std::string path = "nythera msg ";
         path.append(command);
@@ -59,7 +61,8 @@ namespace nythera::ipc {
     for (int i = 3; i < argc; ++i) {
       const std::string_view arg = argv[i];
       cmd += ' ';
-      if (quoteArgs && (arg.empty() || arg.find_first_of(" \t\n\r'\"\\") != std::string_view::npos)) {
+      if (quoteArgs
+          && (arg.empty() || arg.find_first_of(" \t\n\r'\"\\") != std::string_view::npos)) {
         cmd += StringUtils::shellQuote(arg);
       } else {
         cmd += arg;
@@ -70,7 +73,9 @@ namespace nythera::ipc {
 
   int runRestartCli(int argc, char* argv[]) {
     auto parsed = cli::parseOrReport(
-        cli::kRestartCmd, "nythera restart", std::span<char* const>(argv + 2, static_cast<std::size_t>(argc - 2))
+        cli::kRestartCmd,
+        "nythera restart",
+        std::span<char* const>(argv + 2, static_cast<std::size_t>(argc - 2))
     );
     if (!parsed.has_value()) {
       return 1;
@@ -83,7 +88,9 @@ namespace nythera::ipc {
 
   int runStopCli(int argc, char* argv[]) {
     auto parsed = cli::parseOrReport(
-        cli::kStopCmd, "nythera stop", std::span<char* const>(argv + 2, static_cast<std::size_t>(argc - 2))
+        cli::kStopCmd,
+        "nythera stop",
+        std::span<char* const>(argv + 2, static_cast<std::size_t>(argc - 2))
     );
     if (!parsed.has_value()) {
       return 1;

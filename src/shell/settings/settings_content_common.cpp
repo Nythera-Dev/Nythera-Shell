@@ -20,9 +20,10 @@
 namespace settings {
 
   namespace {
-    // Cards sit on the Surface window background and hold controls that fill SurfaceContainer at full
-    // opacity, so a full-strength card fill would match them. Mixing the theme's own elevated tone
-    // partway toward Surface keeps the palette hue and still reads distinct from those controls.
+    // Cards sit on the Surface window background and hold controls that fill SurfaceContainer at
+    // full opacity, so a full-strength card fill would match them. Mixing the theme's own elevated
+    // tone partway toward Surface keeps the palette hue and still reads distinct from those
+    // controls.
     constexpr float kCardFillOpacity = 0.4F;
     // The window backing still owns desktop opacity. These decorative layers
     // should tint the haze rather than cover it; controls keep their own fills.
@@ -39,7 +40,10 @@ namespace settings {
     if (config.shell.settingsWindowTranslucent) {
       return clearColorSpec();
     }
-    return colorSpecFromRole(ColorRole::Surface, settingsHazeEnabled(config) ? kCardFillOpacity : 1.0F);
+    return colorSpecFromRole(
+        ColorRole::Surface,
+        settingsHazeEnabled(config) ? kCardFillOpacity : 1.0F
+    );
   }
 
   bool isMonitorOverrideSettingPath(const std::vector<std::string>& path) {
@@ -207,7 +211,8 @@ namespace settings {
     return false;
   }
 
-  bool settingEntryHasEffectiveOverride(const SettingEntry& entry, const ConfigService& configService) {
+  bool
+  settingEntryHasEffectiveOverride(const SettingEntry& entry, const ConfigService& configService) {
     if (configService.hasEffectiveOverride(entry.path)) {
       return true;
     }
@@ -239,10 +244,18 @@ namespace settings {
             .configure =
                 [scale, hazeEnabled](Flex& container) {
                   container.setPadding(Style::spaceSm * scale, Style::spaceMd * scale);
-                  container.setCardStyle(scale, hazeEnabled ? kHazeCardFillOpacity : kCardFillOpacity);
+                  container.setCardStyle(
+                      scale,
+                      hazeEnabled ? kHazeCardFillOpacity : kCardFillOpacity
+                  );
                 },
         },
-        makeLabel(title, Style::fontSizeTitle * scale, colorSpecFromRole(ColorRole::OnSurface), FontWeight::Bold),
+        makeLabel(
+            title,
+            Style::fontSizeTitle * scale,
+            colorSpecFromRole(ColorRole::OnSurface),
+            FontWeight::Bold
+        ),
         ui::column({
             .out = &bodyRaw,
             .align = FlexAlign::Stretch,
@@ -273,7 +286,10 @@ namespace settings {
     collapsible->setScale(props.scale);
     collapsible->setHeaderPadding(Style::spaceXs, 0.0F);
     collapsible->setHeader(makeLabel(
-        props.title, Style::fontSizeTitle * props.scale, colorSpecFromRole(ColorRole::OnSurface), FontWeight::Bold
+        props.title,
+        Style::fontSizeTitle * props.scale,
+        colorSpecFromRole(ColorRole::OnSurface),
+        FontWeight::Bold
     ));
     collapsible->setBody(std::move(body));
     collapsible->setExpandedImmediate(props.expandedGroups.contains(props.group));
@@ -282,7 +298,10 @@ namespace settings {
     std::unordered_set<std::string>* expandedGroups = &props.expandedGroups;
     const std::string group = std::move(props.group);
     if (props.pill != nullptr) {
-      props.pill->setOnClick([expandedGroups, group, pill = props.pill, collapsibleRaw,
+      props.pill->setOnClick([expandedGroups,
+                              group,
+                              pill = props.pill,
+                              collapsibleRaw,
                               scrollToTop = props.scrollToTop] {
         if (expandedGroups->contains(group)) {
           expandedGroups->erase(group);
@@ -318,14 +337,14 @@ namespace settings {
     message.setColor(colorSpecFromRole(error ? ColorRole::Error : ColorRole::Secondary));
     banner.setFill(colorSpecFromRole(
         error ? ColorRole::Error : ColorRole::Secondary,
-        0.14F /* palette-alpha-exception: The status banner tints the current surface by severity. Opaque container
-                 roles change the backdrop and contrast. */
+        0.14F /* palette-alpha-exception: The status banner tints the current surface by severity.
+                 Opaque container roles change the backdrop and contrast. */
     ));
     banner.setBorder(
         colorSpecFromRole(
             error ? ColorRole::Error : ColorRole::Secondary,
-            0.45F /* palette-alpha-exception: The status banner outline blends with the severity tint. No outline role
-                     preserves both severity colours. */
+            0.45F /* palette-alpha-exception: The status banner outline blends with the severity
+                     tint. No outline role preserves both severity colours. */
         ),
         Style::borderWidth
     );
@@ -345,14 +364,14 @@ namespace settings {
           row.setStyleRadius(Style::radiusMd, scale);
           row.setFill(colorSpecFromRole(
               error ? ColorRole::Error : ColorRole::Secondary,
-              0.14F /* palette-alpha-exception: The status banner tints the current surface by severity. Opaque
-                       container roles change the backdrop and contrast. */
+              0.14F /* palette-alpha-exception: The status banner tints the current surface by
+                       severity. Opaque container roles change the backdrop and contrast. */
           ));
           row.setBorder(
               colorSpecFromRole(
                   error ? ColorRole::Error : ColorRole::Secondary,
-                  0.45F /* palette-alpha-exception: The status banner outline blends with the severity tint. No outline
-                           role preserves both severity colours. */
+                  0.45F /* palette-alpha-exception: The status banner outline blends with the
+                           severity tint. No outline role preserves both severity colours. */
               ),
               Style::borderWidth
           );
@@ -483,7 +502,8 @@ namespace settings {
     return {};
   }
 
-  std::unique_ptr<Flex> makeOfflineModeNotice(float scale, std::string message, bool showDisableHint) {
+  std::unique_ptr<Flex>
+  makeOfflineModeNotice(float scale, std::string message, bool showDisableHint) {
     if (showDisableHint) {
       message += ' ';
       message += i18n::tr("settings.window.offline-mode-notice.disable-hint");
@@ -526,7 +546,8 @@ namespace settings {
     });
   }
 
-  std::optional<std::size_t> optionIndex(const std::vector<SelectOption>& options, std::string_view value) {
+  std::optional<std::size_t>
+  optionIndex(const std::vector<SelectOption>& options, std::string_view value) {
     for (std::size_t i = 0; i < options.size(); ++i) {
       if (options[i].value == value) {
         return i;
@@ -571,7 +592,9 @@ namespace settings {
     return StringUtils::formatFixedDotDecimal(value, 2);
   }
 
-  std::optional<double> parseDoubleInput(std::string_view text) { return StringUtils::parseDotDecimal<double>(text); }
+  std::optional<double> parseDoubleInput(std::string_view text) {
+    return StringUtils::parseDotDecimal<double>(text);
+  }
 
   std::vector<SelectOption> sessionActionKindOptions() {
     return {
@@ -586,8 +609,10 @@ namespace settings {
     };
   }
 
-  std::string
-  sessionActionRowSummary(const std::vector<SelectOption>& kindOptions, const SessionPanelActionConfig& row) {
+  std::string sessionActionRowSummary(
+      const std::vector<SelectOption>& kindOptions,
+      const SessionPanelActionConfig& row
+  ) {
     if (row.label.has_value() && !row.label->empty()) {
       return *row.label;
     }
@@ -609,7 +634,9 @@ namespace settings {
   }
 
   std::string uniqueIdleBehaviorName(
-      std::string base, const std::vector<IdleBehaviorConfig>& rows, std::optional<std::size_t> ignoreIndex
+      std::string base,
+      const std::vector<IdleBehaviorConfig>& rows,
+      std::optional<std::size_t> ignoreIndex
   ) {
     base = sanitizedIdleBehaviorName(base);
     if (base.empty()) {
@@ -679,7 +706,11 @@ namespace settings {
       return i18n::tr("settings.idle.behavior.summary-disabled-timeout", "name", name);
     }
     return i18n::tr(
-        "settings.idle.behavior.summary", "name", name, "seconds", StringUtils::formatDotDecimal(row.timeoutSeconds)
+        "settings.idle.behavior.summary",
+        "name",
+        name,
+        "seconds",
+        StringUtils::formatDotDecimal(row.timeoutSeconds)
     );
   }
 
@@ -721,7 +752,11 @@ namespace settings {
       return i18n::tr("settings.notifications.filter.summary-blocked", "match", matchLabel);
     }
     return i18n::tr(
-        "settings.notifications.filter.summary", "match", matchLabel, "flags", StringUtils::join(parts, ", ")
+        "settings.notifications.filter.summary",
+        "match",
+        matchLabel,
+        "flags",
+        StringUtils::join(parts, ", ")
     );
   }
 
@@ -740,7 +775,9 @@ namespace settings {
       break;
     }
     notify::error(
-        i18n::tr("notifications.internal.keybind-app"), i18n::tr("notifications.internal.keybind-invalid-title"), detail
+        i18n::tr("notifications.internal.keybind-app"),
+        i18n::tr("notifications.internal.keybind-invalid-title"),
+        detail
     );
   }
 

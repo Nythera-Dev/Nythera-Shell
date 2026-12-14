@@ -31,7 +31,8 @@ namespace {
   std::string formatToml(const toml::table& table) {
     std::ostringstream out;
     out << toml::toml_formatter{
-        table, toml::toml_formatter::default_flags & ~toml::format_flags::allow_literal_strings
+        table,
+        toml::toml_formatter::default_flags & ~toml::format_flags::allow_literal_strings
     };
     return out.str();
   }
@@ -51,7 +52,9 @@ namespace {
   };
 
   std::optional<MergedUserConfigSources> mergeUserConfigSources(
-      std::string_view configDir, std::string_view settingsPath, std::string* error,
+      std::string_view configDir,
+      std::string_view settingsPath,
+      std::string* error,
       std::string_view sharedThemePath = {}
   ) {
     std::vector<std::filesystem::path> baseFiles;
@@ -70,7 +73,8 @@ namespace {
     }
 
     toml::table sidecar;
-    if (!settingsPath.empty() && std::filesystem::exists(std::filesystem::path(std::string(settingsPath)))) {
+    if (!settingsPath.empty()
+        && std::filesystem::exists(std::filesystem::path(std::string(settingsPath)))) {
       const std::filesystem::path settingsFile{std::string(settingsPath)};
       try {
         sidecar = toml::parse_file(settingsPath);
@@ -80,7 +84,12 @@ namespace {
         schema::Diagnostics migrationDiag;
         const auto storedVersion = nythera::config::storedConfigVersion(sidecar, migrationDiag);
         if (storedVersion.has_value()) {
-          (void)nythera::config::applyPendingConfigMigrations(sidecar, merged, *storedVersion, migrationDiag);
+          (void)nythera::config::applyPendingConfigMigrations(
+              sidecar,
+              merged,
+              *storedVersion,
+              migrationDiag
+          );
         }
         origins.annotate(migrationDiag);
         for (const auto& entry : migrationDiag.entries) {
@@ -99,7 +108,11 @@ namespace {
           return std::nullopt;
         }
         sidecar.clear();
-        kLog.warn("skipping parse error in merged user config export {}: {}", settingsPath, e.description());
+        kLog.warn(
+            "skipping parse error in merged user config export {}: {}",
+            settingsPath,
+            e.description()
+        );
       }
     }
 
@@ -203,14 +216,19 @@ namespace {
 
 } // namespace
 
-std::string ConfigService::buildMergedUserConfig(nythera::config::CredentialExportMode credentials) const {
+std::string
+ConfigService::buildMergedUserConfig(nythera::config::CredentialExportMode credentials) const {
   return buildMergedUserConfigFromSources(
-      m_configDir, m_usingLegacyConfigDir ? m_legacySettingsPath : std::string_view{}, nullptr, credentials,
+      m_configDir,
+      m_usingLegacyConfigDir ? m_legacySettingsPath : std::string_view{},
+      nullptr,
+      credentials,
       m_sharedThemePath
   );
 }
 
-std::string ConfigService::buildEffectiveConfig(nythera::config::CredentialExportMode credentials) const {
+std::string
+ConfigService::buildEffectiveConfig(nythera::config::CredentialExportMode credentials) const {
   if (credentials == nythera::config::CredentialExportMode::Keep) {
     return formatToml(*m_configTable) + "\n";
   }
@@ -220,8 +238,11 @@ std::string ConfigService::buildEffectiveConfig(nythera::config::CredentialExpor
 }
 
 std::string ConfigService::buildMergedUserConfigFromSources(
-    std::string_view configDir, std::string_view settingsPath, std::string* error,
-    nythera::config::CredentialExportMode credentials, std::string_view sharedThemePath
+    std::string_view configDir,
+    std::string_view settingsPath,
+    std::string* error,
+    nythera::config::CredentialExportMode credentials,
+    std::string_view sharedThemePath
 ) {
   const auto sources = mergeUserConfigSources(configDir, settingsPath, error, sharedThemePath);
   if (!sources.has_value()) {
@@ -236,8 +257,11 @@ std::string ConfigService::buildMergedUserConfigFromSources(
 }
 
 std::string ConfigService::buildEffectiveConfigFromSources(
-    std::string_view configDir, std::string_view settingsPath, std::string* error,
-    nythera::config::CredentialExportMode credentials, std::string_view sharedThemePath
+    std::string_view configDir,
+    std::string_view settingsPath,
+    std::string* error,
+    nythera::config::CredentialExportMode credentials,
+    std::string_view sharedThemePath
 ) {
   const auto sources = mergeUserConfigSources(configDir, settingsPath, error, sharedThemePath);
   if (!sources.has_value()) {
@@ -288,7 +312,8 @@ std::string ConfigService::buildSupportReport() const {
   system.insert_or_assign("compositor", buildCompositorReport());
   root.insert_or_assign("system", std::move(system));
 
-  const std::string legacySettingsPath = m_usingLegacyConfigDir ? m_legacySettingsPath : std::string{};
+  const std::string legacySettingsPath =
+      m_usingLegacyConfigDir ? m_legacySettingsPath : std::string{};
 
   toml::table paths;
   paths.insert_or_assign("config_dir", m_configDir);
@@ -340,7 +365,8 @@ std::string ConfigService::buildSupportReport() const {
   state.insert_or_assign("relative_path", "settings.toml");
   state.insert_or_assign("path", legacySettingsPath);
 
-  const bool settingsExists = !legacySettingsPath.empty() && std::filesystem::exists(legacySettingsPath);
+  const bool settingsExists =
+      !legacySettingsPath.empty() && std::filesystem::exists(legacySettingsPath);
   state.insert_or_assign("exists", settingsExists);
   if (settingsExists) {
     std::string readError;

@@ -47,7 +47,8 @@ namespace vpn_auth {
     StringMap secrets;
   };
 
-  [[nodiscard]] std::vector<std::string> dialogArgs(const PluginInfo& plugin, const DialogRequest& request);
+  [[nodiscard]] std::vector<std::string>
+  dialogArgs(const PluginInfo& plugin, const DialogRequest& request);
 
   // Full stdin for the helper. QUIT follows DONE straight away: helpers read their
   // input one byte at a time and stop at DONE, so the QUIT that legacy helpers wait

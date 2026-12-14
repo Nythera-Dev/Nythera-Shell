@@ -71,7 +71,9 @@ std::vector<std::pair<std::string, std::string>> ScreenSaverService::inhibitorLi
   return result;
 }
 
-void ScreenSaverService::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void ScreenSaverService::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void ScreenSaverService::emitActiveChanged(bool active) {
   if (!m_active) {
@@ -105,7 +107,8 @@ void ScreenSaverService::processPendingEvents() {
     if (!m_connection->processPendingEvent()) {
       return;
     }
-    if (processed + 1 >= kMaxEventsPerDispatch || std::chrono::steady_clock::now() - batchStart >= kMaxDispatchBudget) {
+    if (processed + 1 >= kMaxEventsPerDispatch
+        || std::chrono::steady_clock::now() - batchStart >= kMaxDispatchBudget) {
       m_hasPendingEvents = true;
       return;
     }
@@ -118,11 +121,17 @@ void ScreenSaverService::registerScreenSaver() {
   }
 
   m_dbusProxy = sdbus::createProxy(
-      *m_connection, sdbus::ServiceName{"org.freedesktop.DBus"}, sdbus::ObjectPath{"/org/freedesktop/DBus"}
+      *m_connection,
+      sdbus::ServiceName{"org.freedesktop.DBus"},
+      sdbus::ObjectPath{"/org/freedesktop/DBus"}
   );
   m_dbusProxy->uponSignal("NameOwnerChanged")
       .onInterface("org.freedesktop.DBus")
-      .call([this](const std::string& /*name*/, const std::string& oldOwner, const std::string& newOwner) {
+      .call([this](
+                const std::string& /*name*/,
+                const std::string& oldOwner,
+                const std::string& newOwner
+            ) {
         if (!newOwner.empty()) {
           return;
         }
@@ -140,9 +149,12 @@ void ScreenSaverService::registerScreenSaver() {
               sdbus::registerMethod("Inhibit")
                   .withInputParamNames("application_name", "reason_for_inhibit")
                   .withOutputParamNames("cookie")
-                  .implementedAs([this, objectPtr = object.get()](std::string app, std::string reason) {
+                  .implementedAs([this,
+                                  objectPtr = object.get()](std::string app, std::string reason) {
                     return onInhibit(
-                        std::move(app), std::move(reason), objectPtr->getCurrentlyProcessedMessage().getSender()
+                        std::move(app),
+                        std::move(reason),
+                        objectPtr->getCurrentlyProcessedMessage().getSender()
                     );
                   }),
               sdbus::registerMethod("UnInhibit")
@@ -160,7 +172,10 @@ void ScreenSaverService::registerScreenSaver() {
   }
 
   if (m_objects.empty()) {
-    throw sdbus::Error(sdbus::Error::Name{kFileExistsError}, "no ScreenSaver object paths registered");
+    throw sdbus::Error(
+        sdbus::Error::Name{kFileExistsError},
+        "no ScreenSaver object paths registered"
+    );
   }
 
   m_active = true;
@@ -181,7 +196,8 @@ void ScreenSaverService::registerLogindIdleMonitor(SystemBus* systemBus) {
     m_logindProxy->uponSignal("PropertiesChanged")
         .onInterface(kPropertiesInterface)
         .call([this](
-                  const std::string& interfaceName, const std::map<std::string, sdbus::Variant>& changedProperties,
+                  const std::string& interfaceName,
+                  const std::map<std::string, sdbus::Variant>& changedProperties,
                   const std::vector<std::string>& /*invalidatedProperties*/
               ) {
           if (interfaceName != kLogindManagerInterface) {
@@ -191,13 +207,14 @@ void ScreenSaverService::registerLogindIdleMonitor(SystemBus* systemBus) {
             return;
           }
           // Any peer can send this signal directly to us, so read the value from logind instead.
-          applyLogindBlockInhibited(
-              m_logindProxy->getProperty("BlockInhibited").onInterface(kLogindManagerInterface).get<std::string>()
-          );
+          applyLogindBlockInhibited(m_logindProxy->getProperty("BlockInhibited")
+                                        .onInterface(kLogindManagerInterface)
+                                        .get<std::string>());
         });
 
-    const auto blockInhibited =
-        m_logindProxy->getProperty("BlockInhibited").onInterface(kLogindManagerInterface).get<std::string>();
+    const auto blockInhibited = m_logindProxy->getProperty("BlockInhibited")
+                                    .onInterface(kLogindManagerInterface)
+                                    .get<std::string>();
     applyLogindBlockInhibited(blockInhibited);
     kLog.info("logind idle inhibit monitor active");
   } catch (const std::exception& e) {
@@ -220,10 +237,15 @@ void ScreenSaverService::applyLogindBlockInhibited(const std::string& inhibits) 
   }
 }
 
-std::uint32_t ScreenSaverService::onInhibit(std::string app, std::string reason, const char* sender) {
+std::uint32_t
+ScreenSaverService::onInhibit(std::string app, std::string reason, const char* sender) {
   onInhibitDelta(1);
   kLog.debug(
-      "screensaver inhibit from {} ({}): {} (locks={})", app, sender != nullptr ? sender : "?", reason, m_inhibitLocks
+      "screensaver inhibit from {} ({}): {} (locks={})",
+      app,
+      sender != nullptr ? sender : "?",
+      reason,
+      m_inhibitLocks
   );
 
   const auto cookie = m_nextCookieId++;
@@ -241,7 +263,11 @@ std::uint32_t ScreenSaverService::onInhibit(std::string app, std::string reason,
 void ScreenSaverService::onUninhibit(std::uint32_t cookie, const char* sender) {
   const auto it = std::ranges::find(m_cookies, cookie, &InhibitCookie::cookie);
   if (it == m_cookies.end()) {
-    kLog.warn("screensaver uninhibit: unknown cookie {} from {}", cookie, sender != nullptr ? sender : "?");
+    kLog.warn(
+        "screensaver uninhibit: unknown cookie {} from {}",
+        cookie,
+        sender != nullptr ? sender : "?"
+    );
     return;
   }
 
@@ -249,8 +275,11 @@ void ScreenSaverService::onUninhibit(std::uint32_t cookie, const char* sender) {
   m_cookies.erase(it);
   onInhibitDelta(-1);
   kLog.debug(
-      "screensaver uninhibit from {} ({}): {} (locks={})", released.app, sender != nullptr ? sender : "?",
-      released.reason, m_inhibitLocks
+      "screensaver uninhibit from {} ({}): {} (locks={})",
+      released.app,
+      sender != nullptr ? sender : "?",
+      released.reason,
+      m_inhibitLocks
   );
 }
 

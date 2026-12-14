@@ -32,7 +32,9 @@ namespace {
   }
 
   std::uint8_t straightChannel(std::uint32_t value, std::uint32_t alpha) {
-    return alpha == 0 ? 0 : static_cast<std::uint8_t>(std::min(255U, (value * 255U + alpha / 2U) / alpha));
+    return alpha == 0
+        ? 0
+        : static_cast<std::uint8_t>(std::min(255U, (value * 255U + alpha / 2U) / alpha));
   }
 } // namespace
 
@@ -101,7 +103,12 @@ struct PointerCursorCapturePending {
     }
   }
 
-  static void bufferSize(void* data, ext_image_copy_capture_session_v1*, std::uint32_t width, std::uint32_t height) {
+  static void bufferSize(
+      void* data,
+      ext_image_copy_capture_session_v1*,
+      std::uint32_t width,
+      std::uint32_t height
+  ) {
     auto& pending = *static_cast<PointerCursorCapturePending*>(data);
     pending.beginConstraints();
     pending.width = width;
@@ -122,7 +129,8 @@ struct PointerCursorCapturePending {
     static_cast<PointerCursorCapturePending*>(data)->beginConstraints();
   }
 
-  static void dmabufFormat(void* data, ext_image_copy_capture_session_v1*, std::uint32_t, wl_array*) {
+  static void
+  dmabufFormat(void* data, ext_image_copy_capture_session_v1*, std::uint32_t, wl_array*) {
     static_cast<PointerCursorCapturePending*>(data)->beginConstraints();
   }
 
@@ -146,26 +154,42 @@ struct PointerCursorCapturePending {
     static_cast<PointerCursorCapturePending*>(data)->owner->finish(capture::CapturedCursor{});
   }
 
-  static void position(void* data, ext_image_copy_capture_cursor_session_v1*, std::int32_t x, std::int32_t y) {
+  static void
+  position(void* data, ext_image_copy_capture_cursor_session_v1*, std::int32_t x, std::int32_t y) {
     auto& pending = *static_cast<PointerCursorCapturePending*>(data);
     pending.x = x;
     pending.y = y;
     pending.hasPosition = true;
   }
 
-  static void hotspot(void* data, ext_image_copy_capture_cursor_session_v1*, std::int32_t x, std::int32_t y) {
+  static void
+  hotspot(void* data, ext_image_copy_capture_cursor_session_v1*, std::int32_t x, std::int32_t y) {
     auto& pending = *static_cast<PointerCursorCapturePending*>(data);
     pending.hotspotX = x;
     pending.hotspotY = y;
     pending.hasHotspot = true;
   }
 
-  static void frameTransform(void* data, ext_image_copy_capture_frame_v1*, std::uint32_t transform) {
+  static void
+  frameTransform(void* data, ext_image_copy_capture_frame_v1*, std::uint32_t transform) {
     static_cast<PointerCursorCapturePending*>(data)->transform = transform;
   }
 
-  static void damage(void*, ext_image_copy_capture_frame_v1*, std::int32_t, std::int32_t, std::int32_t, std::int32_t) {}
-  static void presentationTime(void*, ext_image_copy_capture_frame_v1*, std::uint32_t, std::uint32_t, std::uint32_t) {}
+  static void damage(
+      void*,
+      ext_image_copy_capture_frame_v1*,
+      std::int32_t,
+      std::int32_t,
+      std::int32_t,
+      std::int32_t
+  ) {}
+  static void presentationTime(
+      void*,
+      ext_image_copy_capture_frame_v1*,
+      std::uint32_t,
+      std::uint32_t,
+      std::uint32_t
+  ) {}
 
   static void ready(void* data, ext_image_copy_capture_frame_v1*) {
     auto& pending = *static_cast<PointerCursorCapturePending*>(data);
@@ -194,10 +218,10 @@ struct PointerCursorCapturePending {
       return;
     }
 
-    const bool hasAlpha =
-        pending.bufferFormat == WL_SHM_FORMAT_ARGB8888 || pending.bufferFormat == WL_SHM_FORMAT_ABGR8888;
-    const bool blueFirst =
-        pending.bufferFormat == WL_SHM_FORMAT_ARGB8888 || pending.bufferFormat == WL_SHM_FORMAT_XRGB8888;
+    const bool hasAlpha = pending.bufferFormat == WL_SHM_FORMAT_ARGB8888
+        || pending.bufferFormat == WL_SHM_FORMAT_ABGR8888;
+    const bool blueFirst = pending.bufferFormat == WL_SHM_FORMAT_ARGB8888
+        || pending.bufferFormat == WL_SHM_FORMAT_XRGB8888;
     const auto* sourcePixels = static_cast<const std::uint8_t*>(pending.mapped);
     for (std::size_t offset = 0; offset < pending.mappedSize; offset += 4) {
       std::uint32_t pixel = 0;
@@ -293,7 +317,8 @@ struct PointerCursorCapturePending {
       return;
     }
     frame = ext_image_copy_capture_session_v1_create_frame(session);
-    if (frame == nullptr || ext_image_copy_capture_frame_v1_add_listener(frame, &frameListener, this) != 0) {
+    if (frame == nullptr
+        || ext_image_copy_capture_frame_v1_add_listener(frame, &frameListener, this) != 0) {
       owner->fail("failed to create cursor capture frame");
       return;
     }
@@ -322,7 +347,10 @@ bool PointerCursorCapture::available() const noexcept {
 void PointerCursorCapture::capture(wl_output* output, CompletionCallback onComplete) {
   if (busy() || !available() || output == nullptr) {
     if (onComplete) {
-      onComplete(std::nullopt, busy() ? "cursor capture already in progress" : "separate cursor capture unavailable");
+      onComplete(
+          std::nullopt,
+          busy() ? "cursor capture already in progress" : "separate cursor capture unavailable"
+      );
     }
     return;
   }
@@ -336,26 +364,35 @@ void PointerCursorCapture::capture(wl_output* output, CompletionCallback onCompl
   }
   m_onComplete = std::move(onComplete);
   m_pending->owner = this;
-  m_pending->source =
-      ext_output_image_capture_source_manager_v1_create_source(m_imageCapture.outputSourceManager(), output);
+  m_pending->source = ext_output_image_capture_source_manager_v1_create_source(
+      m_imageCapture.outputSourceManager(),
+      output
+  );
   if (m_pending->source == nullptr) {
     fail("failed to create cursor output source");
     return;
   }
   m_pending->cursorSession = ext_image_copy_capture_manager_v1_create_pointer_cursor_session(
-      m_imageCapture.copyCaptureManager(), m_pending->source, m_wayland.pointer()
+      m_imageCapture.copyCaptureManager(),
+      m_pending->source,
+      m_wayland.pointer()
   );
   if (m_pending->cursorSession == nullptr
       || ext_image_copy_capture_cursor_session_v1_add_listener(
-             m_pending->cursorSession, &PointerCursorCapturePending::cursorListener, m_pending.get()
+             m_pending->cursorSession,
+             &PointerCursorCapturePending::cursorListener,
+             m_pending.get()
          ) != 0) {
     fail("failed to create pointer cursor capture session");
     return;
   }
-  m_pending->session = ext_image_copy_capture_cursor_session_v1_get_capture_session(m_pending->cursorSession);
+  m_pending->session =
+      ext_image_copy_capture_cursor_session_v1_get_capture_session(m_pending->cursorSession);
   if (m_pending->session == nullptr
       || ext_image_copy_capture_session_v1_add_listener(
-             m_pending->session, &PointerCursorCapturePending::sessionListener, m_pending.get()
+             m_pending->session,
+             &PointerCursorCapturePending::sessionListener,
+             m_pending.get()
          ) != 0) {
     fail("failed to create cursor image capture session");
     return;

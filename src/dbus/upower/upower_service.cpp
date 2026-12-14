@@ -114,7 +114,12 @@ const char* batteryDeviceGlyphName(UPowerDeviceType type) {
 namespace {
 
   template <typename T>
-  T getPropertyOr(sdbus::IProxy& proxy, std::string_view iface, std::string_view propertyName, T fallback) {
+  T getPropertyOr(
+      sdbus::IProxy& proxy,
+      std::string_view iface,
+      std::string_view propertyName,
+      T fallback
+  ) {
     try {
       const sdbus::Variant value = proxy.getProperty(propertyName).onInterface(iface);
       return value.get<T>();
@@ -124,7 +129,8 @@ namespace {
   }
 
   template <typename T>
-  std::optional<T> getOptionalProperty(sdbus::IProxy& proxy, std::string_view iface, std::string_view propertyName) {
+  std::optional<T>
+  getOptionalProperty(sdbus::IProxy& proxy, std::string_view iface, std::string_view propertyName) {
     try {
       const sdbus::Variant value = proxy.getProperty(propertyName).onInterface(iface);
       return value.get<T>();
@@ -133,7 +139,8 @@ namespace {
     }
   }
 
-  std::optional<std::uint32_t> thresholdProperty(sdbus::IProxy& proxy, std::string_view propertyName) {
+  std::optional<std::uint32_t>
+  thresholdProperty(sdbus::IProxy& proxy, std::string_view propertyName) {
     const auto value = getOptionalProperty<std::uint32_t>(proxy, kDeviceInterface, propertyName);
     if (!value.has_value() || *value > 100U) {
       return std::nullopt;
@@ -165,7 +172,8 @@ namespace {
   }
 
   bool chargeLimitPropertiesChanged(
-      const std::map<std::string, sdbus::Variant>& changed, const std::vector<std::string>& invalidated
+      const std::map<std::string, sdbus::Variant>& changed,
+      const std::vector<std::string>& invalidated
   ) {
     if (changed.empty() && invalidated.empty()) {
       return true;
@@ -182,7 +190,10 @@ namespace {
         "ChargeEndThreshold",
     };
     return std::ranges::any_of(properties, [&changed, &invalidated](std::string_view property) {
-      return std::ranges::any_of(changed, [property](const auto& entry) { return entry.first == property; })
+      return std::ranges::any_of(
+                 changed,
+                 [property](const auto& entry) { return entry.first == property; }
+             )
           || std::ranges::find(invalidated, property) != invalidated.end();
     });
   }
@@ -318,7 +329,8 @@ UPowerService::UPowerService(SystemBus& bus) : m_bus(bus) {
   m_upowerProxy->uponSignal("PropertiesChanged")
       .onInterface(kPropertiesInterface)
       .call([this](
-                const std::string& interfaceName, const std::map<std::string, sdbus::Variant>& /*changed*/,
+                const std::string& interfaceName,
+                const std::map<std::string, sdbus::Variant>& /*changed*/,
                 const std::vector<std::string>& /*invalidated*/
             ) {
         if (interfaceName == kUpowerInterface) {
@@ -326,14 +338,16 @@ UPowerService::UPowerService(SystemBus& bus) : m_bus(bus) {
         }
       });
 
-  m_upowerProxy->uponSignal("DeviceAdded").onInterface(kUpowerInterface).call([this](const sdbus::ObjectPath&) {
-    rescanDevices();
-  });
+  m_upowerProxy->uponSignal("DeviceAdded")
+      .onInterface(kUpowerInterface)
+      .call([this](const sdbus::ObjectPath&) { rescanDevices(); });
 
-  m_upowerProxy->uponSignal("DeviceRemoved").onInterface(kUpowerInterface).call([this](const sdbus::ObjectPath& path) {
-    invalidateChargeThresholdRequest(std::string(path));
-    rescanDevices();
-  });
+  m_upowerProxy->uponSignal("DeviceRemoved")
+      .onInterface(kUpowerInterface)
+      .call([this](const sdbus::ObjectPath& path) {
+        invalidateChargeThresholdRequest(std::string(path));
+        rescanDevices();
+      });
 
   if (SysUtils::isEnvFlagOn("NYTHERA_DUMMY_BATTERY")) {
     m_dummyDevice = makeDummyBatteryDevice();
@@ -344,7 +358,9 @@ UPowerService::UPowerService(SystemBus& bus) : m_bus(bus) {
 
   if (m_state.isPresent) {
     kLog.info(
-        "battery {:.0F}% state={} ({})", m_state.percentage, static_cast<int>(m_state.state),
+        "battery {:.0F}% state={} ({})",
+        m_state.percentage,
+        static_cast<int>(m_state.state),
         m_state.onBattery ? "on battery" : "on AC"
     );
   } else {
@@ -354,7 +370,9 @@ UPowerService::UPowerService(SystemBus& bus) : m_bus(bus) {
 
 UPowerService::~UPowerService() { m_lifetimeToken.reset(); }
 
-void UPowerService::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void UPowerService::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void UPowerService::refresh() {
   const auto changes = refreshDeviceStates();
@@ -408,7 +426,9 @@ void UPowerService::rescanDevices() {
 
   std::vector<sdbus::ObjectPath> paths;
   try {
-    m_upowerProxy->callMethod("EnumerateDevices").onInterface(kUpowerInterface).storeResultsTo(paths);
+    m_upowerProxy->callMethod("EnumerateDevices")
+        .onInterface(kUpowerInterface)
+        .storeResultsTo(paths);
   } catch (const sdbus::Error& e) {
     kLog.warn("EnumerateDevices failed: {}", e.what());
     refreshDefaultState();
@@ -420,9 +440,10 @@ void UPowerService::rescanDevices() {
   for (const auto& path : paths) {
     try {
       const std::string devicePath(path);
-      const auto previous = std::ranges::find_if(m_devices, [&devicePath](const TrackedDevice& device) {
-        return device.info.path == devicePath;
-      });
+      const auto previous =
+          std::ranges::find_if(m_devices, [&devicePath](const TrackedDevice& device) {
+            return device.info.path == devicePath;
+          });
       std::optional<bool> knownMethod =
           previous != m_devices.end() ? previous->chargeThresholdMethodAvailable : std::nullopt;
       auto proxy = sdbus::createProxy(m_bus.connection(), kUpowerBusName, path);
@@ -435,12 +456,18 @@ void UPowerService::rescanDevices() {
       proxy->uponSignal("PropertiesChanged")
           .onInterface(kPropertiesInterface)
           .call([this, lifetimeToken, devicePath](
-                    const std::string& interfaceName, const std::map<std::string, sdbus::Variant>& changed,
+                    const std::string& interfaceName,
+                    const std::map<std::string, sdbus::Variant>& changed,
                     const std::vector<std::string>& invalidated
                 ) {
             if (!lifetimeToken.expired() && interfaceName == kDeviceInterface) {
-              const auto changes = refreshDevice(devicePath, chargeLimitPropertiesChanged(changed, invalidated));
-              emitChangedIfNeeded(changes.devicesChanged, changes.chargeLimitChanged, changes.deviceCatalogChanged);
+              const auto changes =
+                  refreshDevice(devicePath, chargeLimitPropertiesChanged(changed, invalidated));
+              emitChangedIfNeeded(
+                  changes.devicesChanged,
+                  changes.chargeLimitChanged,
+                  changes.deviceCatalogChanged
+              );
             }
           });
 
@@ -452,7 +479,12 @@ void UPowerService::rescanDevices() {
         requestId = previous->chargeThresholdRequestId;
       }
       nextDevices.push_back(
-          TrackedDevice{std::move(info), std::shared_ptr<sdbus::IProxy>(std::move(proxy)), knownMethod, requestId}
+          TrackedDevice{
+              std::move(info),
+              std::shared_ptr<sdbus::IProxy>(std::move(proxy)),
+              knownMethod,
+              requestId
+          }
       );
     } catch (const sdbus::Error&) {
       continue;
@@ -474,7 +506,8 @@ void UPowerService::rescanDevices() {
       if (!sameDeviceInfoExceptChargeLimit(m_devices[i].info, nextDevices[i].info)) {
         devicesChanged = true;
       }
-      chargeLimitChanged = chargeLimitChanged || m_devices[i].info.chargeLimit != nextDevices[i].info.chargeLimit;
+      chargeLimitChanged =
+          chargeLimitChanged || m_devices[i].info.chargeLimit != nextDevices[i].info.chargeLimit;
     }
   }
   m_devices = std::move(nextDevices);
@@ -495,7 +528,8 @@ UPowerService::DefaultState UPowerService::readDefaultState() const {
 
   if (m_displayDeviceProxy != nullptr) {
     next.state = readDeviceState(*m_displayDeviceProxy);
-    next.state.onBattery = getPropertyOr<bool>(*m_upowerProxy, kUpowerInterface, "OnBattery", false);
+    next.state.onBattery =
+        getPropertyOr<bool>(*m_upowerProxy, kUpowerInterface, "OnBattery", false);
     if (next.state.isPresent) {
       return next;
     }
@@ -534,12 +568,20 @@ UPowerState UPowerService::readDeviceState(sdbus::IProxy& proxy) const {
   next.energy = getPropertyOr<double>(proxy, kDeviceInterface, "Energy", 0.0);
 
   // Fallback calculation for timeToEmpty / timeToFull if they are reported as 0 or less
-  if (next.state == BatteryState::Discharging && next.timeToEmpty <= 0 && next.energyRate > 0.0 && next.energy > 0.0) {
-    next.timeToEmpty = static_cast<std::int64_t>(std::round((next.energy / next.energyRate) * 3600.0));
-  } else if (next.state == BatteryState::Charging && next.timeToFull <= 0 && next.energyRate > 0.0) {
+  if (next.state == BatteryState::Discharging
+      && next.timeToEmpty <= 0
+      && next.energyRate > 0.0
+      && next.energy > 0.0) {
+    next.timeToEmpty =
+        static_cast<std::int64_t>(std::round((next.energy / next.energyRate) * 3600.0));
+  } else if (
+      next.state == BatteryState::Charging && next.timeToFull <= 0 && next.energyRate > 0.0
+  ) {
     const auto energyFull = getPropertyOr<double>(proxy, kDeviceInterface, "EnergyFull", 0.0);
     if (energyFull > next.energy) {
-      next.timeToFull = static_cast<std::int64_t>(std::round(((energyFull - next.energy) / next.energyRate) * 3600.0));
+      next.timeToFull = static_cast<std::int64_t>(
+          std::round(((energyFull - next.energy) / next.energyRate) * 3600.0)
+      );
     }
   }
 
@@ -553,7 +595,9 @@ UPowerDeviceInfo UPowerService::readDeviceInfoBase(std::string path, sdbus::IPro
   info.vendor = getPropertyOr<std::string>(proxy, kDeviceInterface, "Vendor", "");
   info.model = getPropertyOr<std::string>(proxy, kDeviceInterface, "Model", "");
   info.serial = getPropertyOr<std::string>(proxy, kDeviceInterface, "Serial", "");
-  info.type = static_cast<UPowerDeviceType>(getPropertyOr<std::uint32_t>(proxy, kDeviceInterface, "Type", 0));
+  info.type = static_cast<UPowerDeviceType>(
+      getPropertyOr<std::uint32_t>(proxy, kDeviceInterface, "Type", 0)
+  );
   info.powerSupply = getPropertyOr<bool>(proxy, kDeviceInterface, "PowerSupply", false);
   info.energyFull = getPropertyOr<double>(proxy, kDeviceInterface, "EnergyFull", 0.0);
   info.energyFullDesign = getPropertyOr<double>(proxy, kDeviceInterface, "EnergyFullDesign", 0.0);
@@ -563,7 +607,9 @@ UPowerDeviceInfo UPowerService::readDeviceInfoBase(std::string path, sdbus::IPro
 }
 
 UPowerChargeLimitState UPowerService::readChargeLimitState(
-    const UPowerDeviceInfo& info, sdbus::IProxy& proxy, std::optional<bool>& chargeThresholdMethodAvailable
+    const UPowerDeviceInfo& info,
+    sdbus::IProxy& proxy,
+    std::optional<bool>& chargeThresholdMethodAvailable
 ) const {
   UPowerChargeLimitState state;
   if (!info.isLaptopBattery()) {
@@ -571,7 +617,8 @@ UPowerChargeLimitState UPowerService::readChargeLimitState(
     return state;
   }
 
-  state.supported = getOptionalProperty<bool>(proxy, kDeviceInterface, "ChargeThresholdSupported").value_or(false);
+  state.supported = getOptionalProperty<bool>(proxy, kDeviceInterface, "ChargeThresholdSupported")
+                        .value_or(false);
   if (state.supported && !chargeThresholdMethodAvailable.has_value()) {
     const auto detectedAvailability = hasChargeThresholdMethod(proxy);
     if (detectedAvailability.has_value()) {
@@ -582,8 +629,11 @@ UPowerChargeLimitState UPowerService::readChargeLimitState(
   const auto enabled = getOptionalProperty<bool>(proxy, kDeviceInterface, "ChargeThresholdEnabled");
   state.enabledAvailable = enabled.has_value();
   state.enabled = enabled.value_or(false);
-  state.supportedSettings =
-      getOptionalProperty<std::uint32_t>(proxy, kDeviceInterface, "ChargeThresholdSettingsSupported");
+  state.supportedSettings = getOptionalProperty<std::uint32_t>(
+      proxy,
+      kDeviceInterface,
+      "ChargeThresholdSettingsSupported"
+  );
   if (!state.supportedSettings.has_value() || (*state.supportedSettings & 1U) != 0U) {
     state.configuredStart = thresholdProperty(proxy, "ChargeStartThreshold");
   }
@@ -597,7 +647,9 @@ UPowerChargeLimitState UPowerService::readChargeLimitState(
 }
 
 UPowerDeviceInfo UPowerService::readDeviceInfo(
-    std::string path, sdbus::IProxy& proxy, std::optional<bool>& chargeThresholdMethodAvailable
+    std::string path,
+    sdbus::IProxy& proxy,
+    std::optional<bool>& chargeThresholdMethodAvailable
 ) const {
   auto info = readDeviceInfoBase(std::move(path), proxy);
   info.chargeLimit = readChargeLimitState(info, proxy, chargeThresholdMethodAvailable);
@@ -633,25 +685,29 @@ bool UPowerService::enableChargeThreshold(std::string_view devicePath, bool enab
     proxy->callMethodAsync("EnableChargeThreshold")
         .onInterface(kDeviceInterface)
         .withArguments(enabled)
-        .uponReplyInvoke([this, lifetimeToken, path, requestId, keepAlive = proxy](std::optional<sdbus::Error> error) {
+        .uponReplyInvoke([this, lifetimeToken, path, requestId, keepAlive = proxy](
+                             std::optional<sdbus::Error> error
+                         ) {
           (void)keepAlive;
           if (lifetimeToken.expired()) {
             return;
           }
 
-          const auto current = std::ranges::find_if(m_devices, [&path](const TrackedDevice& device) {
-            return device.info.path == path;
-          });
+          const auto current =
+              std::ranges::find_if(m_devices, [&path](const TrackedDevice& device) {
+                return device.info.path == path;
+              });
           if (current == m_devices.end() || current->chargeThresholdRequestId != requestId) {
             return;
           }
 
-          // Refresh on every completion: UPower may have changed a subset of the hardware state even
-          // when the method reports an error.
+          // Refresh on every completion: UPower may have changed a subset of the hardware state
+          // even when the method reports an error.
           auto changes = refreshDeviceStates();
-          const auto refreshed = std::ranges::find_if(m_devices, [&path](const TrackedDevice& device) {
-            return device.info.path == path;
-          });
+          const auto refreshed =
+              std::ranges::find_if(m_devices, [&path](const TrackedDevice& device) {
+                return device.info.path == path;
+              });
           if (refreshed != m_devices.end() && refreshed->chargeThresholdRequestId == requestId) {
             refreshed->chargeThresholdRequestId.reset();
             refreshed->info.chargeLimit.requestPending = false;
@@ -664,12 +720,17 @@ bool UPowerService::enableChargeThreshold(std::string_view devicePath, bool enab
               kLog.warn("charge threshold change failed device={} err={}", path, error->what());
             }
             changes.chargeLimitChanged = true;
-            emitChangedIfNeeded(changes.devicesChanged, changes.chargeLimitChanged, changes.deviceCatalogChanged);
+            emitChangedIfNeeded(
+                changes.devicesChanged,
+                changes.chargeLimitChanged,
+                changes.deviceCatalogChanged
+            );
           }
         });
   } catch (const sdbus::Error& error) {
-    const auto current =
-        std::ranges::find_if(m_devices, [&path](const TrackedDevice& device) { return device.info.path == path; });
+    const auto current = std::ranges::find_if(m_devices, [&path](const TrackedDevice& device) {
+      return device.info.path == path;
+    });
     if (current != m_devices.end() && current->chargeThresholdRequestId == requestId) {
       current->chargeThresholdRequestId.reset();
       current->info.chargeLimit.requestPending = false;
@@ -713,7 +774,8 @@ const UPowerDeviceInfo* UPowerService::deviceForSelector(std::string_view select
   }
 
   for (const auto& device : m_devices) {
-    if (isBatteryCapableDeviceType(device.info.type) && upowerDeviceMatchesSelector(device.info, trimmed)) {
+    if (isBatteryCapableDeviceType(device.info.type)
+        && upowerDeviceMatchesSelector(device.info, trimmed)) {
       return &device.info;
     }
   }
@@ -730,7 +792,8 @@ const UPowerDeviceInfo* UPowerService::peripheralBatteryForSerial(std::string_vi
     return nullptr;
   }
   for (const auto& device : m_devices) {
-    if (isPeripheralBattery(device.info) && StringUtils::equalsInsensitive(device.info.serial, serial)) {
+    if (isPeripheralBattery(device.info)
+        && StringUtils::equalsInsensitive(device.info.serial, serial)) {
       return &device.info;
     }
   }
@@ -740,7 +803,9 @@ const UPowerDeviceInfo* UPowerService::peripheralBatteryForSerial(std::string_vi
 void UPowerService::refreshDisplayDeviceProxy() {
   sdbus::ObjectPath path;
   try {
-    m_upowerProxy->callMethod("GetDisplayDevice").onInterface(kUpowerInterface).storeResultsTo(path);
+    m_upowerProxy->callMethod("GetDisplayDevice")
+        .onInterface(kUpowerInterface)
+        .storeResultsTo(path);
   } catch (const sdbus::Error& e) {
     kLog.warn("GetDisplayDevice failed: {}", e.what());
     m_displayDeviceProxy.reset();
@@ -763,7 +828,8 @@ void UPowerService::refreshDisplayDeviceProxy() {
     proxy->uponSignal("PropertiesChanged")
         .onInterface(kPropertiesInterface)
         .call([this](
-                  const std::string& interfaceName, const std::map<std::string, sdbus::Variant>& /*changed*/,
+                  const std::string& interfaceName,
+                  const std::map<std::string, sdbus::Variant>& /*changed*/,
                   const std::vector<std::string>& /*invalidated*/
               ) {
           if (interfaceName == kDeviceInterface) {
@@ -794,12 +860,14 @@ bool UPowerService::refreshDefaultState() {
   return true;
 }
 
-UPowerService::RefreshChanges UPowerService::refreshTrackedDevice(TrackedDevice& device, bool refreshChargeLimit) {
+UPowerService::RefreshChanges
+UPowerService::refreshTrackedDevice(TrackedDevice& device, bool refreshChargeLimit) {
   RefreshChanges changes;
   auto next = readDeviceInfoBase(device.info.path, *device.proxy);
   const bool laptopCapabilityChanged = next.isLaptopBattery() != device.info.isLaptopBattery();
   if (refreshChargeLimit || laptopCapabilityChanged) {
-    next.chargeLimit = readChargeLimitState(next, *device.proxy, device.chargeThresholdMethodAvailable);
+    next.chargeLimit =
+        readChargeLimitState(next, *device.proxy, device.chargeThresholdMethodAvailable);
     next.chargeLimit.requestPending = device.info.chargeLimit.requestPending;
     next.chargeLimit.requestedEnabled = device.info.chargeLimit.requestedEnabled;
     next.chargeLimit.operationError = device.info.chargeLimit.operationError;
@@ -816,7 +884,8 @@ UPowerService::RefreshChanges UPowerService::refreshTrackedDevice(TrackedDevice&
   return changes;
 }
 
-UPowerService::RefreshChanges UPowerService::refreshDevice(std::string_view devicePath, bool refreshChargeLimit) {
+UPowerService::RefreshChanges
+UPowerService::refreshDevice(std::string_view devicePath, bool refreshChargeLimit) {
   const auto device = std::ranges::find_if(m_devices, [devicePath](const TrackedDevice& candidate) {
     return candidate.info.path == devicePath;
   });
@@ -832,12 +901,17 @@ UPowerService::RefreshChanges UPowerService::refreshDeviceStates() {
     const auto deviceChanges = refreshTrackedDevice(device, true);
     changes.devicesChanged = changes.devicesChanged || deviceChanges.devicesChanged;
     changes.chargeLimitChanged = changes.chargeLimitChanged || deviceChanges.chargeLimitChanged;
-    changes.deviceCatalogChanged = changes.deviceCatalogChanged || deviceChanges.deviceCatalogChanged;
+    changes.deviceCatalogChanged =
+        changes.deviceCatalogChanged || deviceChanges.deviceCatalogChanged;
   }
   return changes;
 }
 
-void UPowerService::emitChangedIfNeeded(bool devicesChanged, bool chargeLimitChanged, bool deviceCatalogChanged) {
+void UPowerService::emitChangedIfNeeded(
+    bool devicesChanged,
+    bool chargeLimitChanged,
+    bool deviceCatalogChanged
+) {
   if (!devicesChanged) {
     if (chargeLimitChanged && m_changeCallback) {
       m_changeCallback(UPowerChange{.origin = ChangeOrigin::ChargeLimit});
@@ -849,7 +923,12 @@ void UPowerService::emitChangedIfNeeded(bool devicesChanged, bool chargeLimitCha
   m_state = next.state;
   m_statePeripheralPath = std::move(next.peripheralPath);
   if (m_changeCallback) {
-    m_changeCallback(UPowerChange{.origin = ChangeOrigin::DeviceState, .deviceCatalogChanged = deviceCatalogChanged});
+    m_changeCallback(
+        UPowerChange{
+            .origin = ChangeOrigin::DeviceState,
+            .deviceCatalogChanged = deviceCatalogChanged
+        }
+    );
   }
 }
 

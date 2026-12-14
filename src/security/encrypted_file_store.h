@@ -12,15 +12,28 @@
 
 namespace security {
 
-  // Legacy-compatible V1 data envelope: "NOCTALIAENC1" | version | algorithm | nonce | ciphertext and tag.
+  // Legacy-compatible V1 data envelope: "NOCTALIAENC1" | version | algorithm | nonce | ciphertext
+  // and tag.
   inline constexpr std::array<std::uint8_t, 12> EncryptedFileMagic = {
-      'N', 'O', 'C', 'T', 'A', 'L', 'I', 'A', 'E', 'N', 'C', '1',
+      'N',
+      'O',
+      'C',
+      'T',
+      'A',
+      'L',
+      'I',
+      'A',
+      'E',
+      'N',
+      'C',
+      '1',
   };
   inline constexpr std::uint8_t EncryptedFileFormatVersion = 1;
   inline constexpr std::uint8_t EncryptedFileAlgorithmXChaCha20Poly1305 = 1;
   inline constexpr std::size_t EncryptedFileNonceSize = 24;
   inline constexpr std::size_t EncryptedFileTagSize = 16;
-  inline constexpr std::size_t EncryptedFileHeaderSize = EncryptedFileMagic.size() + 2 + EncryptedFileNonceSize;
+  inline constexpr std::size_t EncryptedFileHeaderSize =
+      EncryptedFileMagic.size() + 2 + EncryptedFileNonceSize;
 
   struct EncryptionContext {
     std::string purpose;
@@ -47,12 +60,16 @@ namespace security {
   };
 
   [[nodiscard]] bool writeEncryptedFile(
-      const std::filesystem::path& path, std::span<const std::uint8_t> plaintext, const SecureKey& key,
+      const std::filesystem::path& path,
+      std::span<const std::uint8_t> plaintext,
+      const SecureKey& key,
       const EncryptionContext& context
   );
 
   EncryptedReadResult readEncryptedFile(
-      const std::filesystem::path& path, const SecureKey& key, const EncryptionContext& context,
+      const std::filesystem::path& path,
+      const SecureKey& key,
+      const EncryptionContext& context,
       std::size_t maxPlaintextBytes
   );
 

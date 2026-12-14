@@ -56,7 +56,8 @@ namespace {
       return 0;
     }
     const int percent = stepPercent > 0 ? stepPercent : -stepPercent;
-    const int magnitude = std::max(1, static_cast<int>(std::round(percent / 100.0 * maxBrightness)));
+    const int magnitude =
+        std::max(1, static_cast<int>(std::round(percent / 100.0 * maxBrightness)));
     return stepPercent > 0 ? magnitude : -magnitude;
   }
 
@@ -71,16 +72,20 @@ struct KeyboardBacklightService::Device {
 
 KeyboardBacklightService::KeyboardBacklightService(SystemBus& bus) : m_bus(bus) {
   m_upowerProxy = sdbus::createProxy(m_bus.connection(), kUpowerBusName, kUpowerPath);
-  m_upowerProxy->uponSignal("DeviceAdded").onInterface(kUpowerInterface).call([this](const sdbus::ObjectPath& path) {
-    if (isKbdBacklightPath(path)) {
-      rescanDevices();
-    }
-  });
-  m_upowerProxy->uponSignal("DeviceRemoved").onInterface(kUpowerInterface).call([this](const sdbus::ObjectPath& path) {
-    if (isKbdBacklightPath(path)) {
-      rescanDevices();
-    }
-  });
+  m_upowerProxy->uponSignal("DeviceAdded")
+      .onInterface(kUpowerInterface)
+      .call([this](const sdbus::ObjectPath& path) {
+        if (isKbdBacklightPath(path)) {
+          rescanDevices();
+        }
+      });
+  m_upowerProxy->uponSignal("DeviceRemoved")
+      .onInterface(kUpowerInterface)
+      .call([this](const sdbus::ObjectPath& path) {
+        if (isKbdBacklightPath(path)) {
+          rescanDevices();
+        }
+      });
   rescanDevices();
 }
 
@@ -89,7 +94,9 @@ KeyboardBacklightService::~KeyboardBacklightService() = default;
 void KeyboardBacklightService::rescanDevices() {
   std::vector<sdbus::ObjectPath> paths;
   try {
-    m_upowerProxy->callMethod("EnumerateKbdBacklights").onInterface(kUpowerInterface).storeResultsTo(paths);
+    m_upowerProxy->callMethod("EnumerateKbdBacklights")
+        .onInterface(kUpowerInterface)
+        .storeResultsTo(paths);
   } catch (const sdbus::Error& e) {
     kLog.warn("failed to enumerate keyboard backlights: {}", e.what());
     return;
@@ -105,9 +112,15 @@ void KeyboardBacklightService::rescanDevices() {
       device->proxy->callMethod("GetMaxBrightness")
           .onInterface(kKbdBacklightInterface)
           .storeResultsTo(device->maxBrightness);
-      device->proxy->callMethod("GetBrightness").onInterface(kKbdBacklightInterface).storeResultsTo(device->brightness);
+      device->proxy->callMethod("GetBrightness")
+          .onInterface(kKbdBacklightInterface)
+          .storeResultsTo(device->brightness);
       if (device->maxBrightness < 0) {
-        kLog.warn("keyboard backlight {} reported invalid maximum {}", device->path, device->maxBrightness);
+        kLog.warn(
+            "keyboard backlight {} reported invalid maximum {}",
+            device->path,
+            device->maxBrightness
+        );
         continue;
       }
       device->brightness = util::clampOrdered(device->brightness, 0, device->maxBrightness);
@@ -160,7 +173,9 @@ void KeyboardBacklightService::publishBrightness(const Device& device) {
 bool KeyboardBacklightService::setBrightness(Device& device, int value) {
   const int clamped = util::clampOrdered(value, 0, device.maxBrightness);
   try {
-    device.proxy->callMethod("SetBrightness").onInterface(kKbdBacklightInterface).withArguments(clamped);
+    device.proxy->callMethod("SetBrightness")
+        .onInterface(kKbdBacklightInterface)
+        .withArguments(clamped);
   } catch (const sdbus::Error& e) {
     kLog.warn("failed to set keyboard backlight {}: {}", device.path, e.what());
     return false;
@@ -186,7 +201,10 @@ bool KeyboardBacklightService::setPercent(int percent) {
 bool KeyboardBacklightService::adjustBrightness(int stepPercent) {
   bool success = true;
   for (auto& device : m_devices) {
-    if (!setBrightness(*device, device->brightness + keyboardBacklightStepQuanta(stepPercent, device->maxBrightness))) {
+    if (!setBrightness(
+            *device,
+            device->brightness + keyboardBacklightStepQuanta(stepPercent, device->maxBrightness)
+        )) {
       success = false;
     }
   }
@@ -203,7 +221,9 @@ bool KeyboardBacklightService::toggleBrightness() {
   return success;
 }
 
-void KeyboardBacklightService::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void KeyboardBacklightService::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void KeyboardBacklightService::registerIpc(IpcService& ipc) {
   ipc.bind(nythera::cli::msg::keyboardBacklightSet, [this](const std::string& args) -> std::string {
@@ -228,26 +248,35 @@ void KeyboardBacklightService::registerIpc(IpcService& ipc) {
     if (!available()) {
       return "error: keyboard backlight unavailable\n";
     }
-    return adjustBrightness(kKbdBacklightStepPercent) ? "ok\n" : "error: failed to set keyboard backlight\n";
+    return adjustBrightness(kKbdBacklightStepPercent) ? "ok\n"
+                                                      : "error: failed to set keyboard backlight\n";
   });
 
-  ipc.bind(nythera::cli::msg::keyboardBacklightDown, [this](const std::string& args) -> std::string {
-    if (auto err = rejectArgs("keyboard-backlight-down", args); err.has_value()) {
-      return *err;
-    }
-    if (!available()) {
-      return "error: keyboard backlight unavailable\n";
-    }
-    return adjustBrightness(-kKbdBacklightStepPercent) ? "ok\n" : "error: failed to set keyboard backlight\n";
-  });
+  ipc.bind(
+      nythera::cli::msg::keyboardBacklightDown,
+      [this](const std::string& args) -> std::string {
+        if (auto err = rejectArgs("keyboard-backlight-down", args); err.has_value()) {
+          return *err;
+        }
+        if (!available()) {
+          return "error: keyboard backlight unavailable\n";
+        }
+        return adjustBrightness(-kKbdBacklightStepPercent)
+            ? "ok\n"
+            : "error: failed to set keyboard backlight\n";
+      }
+  );
 
-  ipc.bind(nythera::cli::msg::keyboardBacklightToggle, [this](const std::string& args) -> std::string {
-    if (auto err = rejectArgs("keyboard-backlight-toggle", args); err.has_value()) {
-      return *err;
-    }
-    if (!available()) {
-      return "error: keyboard backlight unavailable\n";
-    }
-    return toggleBrightness() ? "ok\n" : "error: failed to set keyboard backlight\n";
-  });
+  ipc.bind(
+      nythera::cli::msg::keyboardBacklightToggle,
+      [this](const std::string& args) -> std::string {
+        if (auto err = rejectArgs("keyboard-backlight-toggle", args); err.has_value()) {
+          return *err;
+        }
+        if (!available()) {
+          return "error: keyboard backlight unavailable\n";
+        }
+        return toggleBrightness() ? "ok\n" : "error: failed to set keyboard backlight\n";
+      }
+  );
 }

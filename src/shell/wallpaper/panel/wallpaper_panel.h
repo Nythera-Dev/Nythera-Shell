@@ -46,7 +46,10 @@ public:
   };
 
   WallpaperPanel(
-      WaylandConnection* wayland, ConfigService* config, ThumbnailService* thumbnails, WallpaperScanner* scanner,
+      WaylandConnection* wayland,
+      ConfigService* config,
+      ThumbnailService* thumbnails,
+      WallpaperScanner* scanner,
       nythera::theme::ThemeService* themeService = nullptr
   );
   ~WallpaperPanel() override;
@@ -54,7 +57,13 @@ public:
   void create() override;
   void onOpen(std::string_view context) override;
   void onClose() override;
-  bool handleGlobalKey(std::uint32_t sym, std::uint32_t modifiers, bool pressed, bool preedit, bool repeat) override;
+  bool handleGlobalKey(
+      std::uint32_t sym,
+      std::uint32_t modifiers,
+      bool pressed,
+      bool preedit,
+      bool repeat
+  ) override;
 
   float preferredWidth() const override { return scaled(980.0F); }
   float preferredHeight() const override { return scaled(700.0F); }
@@ -97,8 +106,10 @@ private:
   std::size_t segmentForPaletteSource(PaletteSource source) const;
   std::string selectedWallpaperPath() const;
   void appendFilteredFavoriteEntries(
-      std::vector<WallpaperEntry>& out, std::unordered_set<std::string>& favoritePaths,
-      const std::filesystem::path& activeDir, const std::filesystem::path& rootDir
+      std::vector<WallpaperEntry>& out,
+      std::unordered_set<std::string>& favoritePaths,
+      const std::filesystem::path& activeDir,
+      const std::filesystem::path& rootDir
   ) const;
   void sortVisibleEntries();
   void reseedRandomSort();

@@ -30,7 +30,12 @@ namespace scripting {
 
     // Register a watcher for (pluginId, key), tagged with `token` (the watching
     // runtime's identity) so it can be cleaned up on reload/stop.
-    void watch(const std::string& pluginId, const std::string& key, std::uint64_t token, Watcher watcher);
+    void watch(
+        const std::string& pluginId,
+        const std::string& key,
+        std::uint64_t token,
+        Watcher watcher
+    );
 
     // Drop every watcher tagged with `token`.
     void removeWatchers(std::uint64_t token);

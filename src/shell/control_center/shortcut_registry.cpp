@@ -41,7 +41,9 @@ namespace {
   public:
     explicit ScreenRecorderShortcut(ScreenRecorderService* recorder) : m_recorder(recorder) {}
     std::string_view id() const override { return "screen_recorder"; }
-    std::string defaultLabel() const override { return i18n::tr("screen-recorder.shortcut.record-screen"); }
+    std::string defaultLabel() const override {
+      return i18n::tr("screen-recorder.shortcut.record-screen");
+    }
     std::string displayLabel() const override {
       if (m_recorder != nullptr && capture::recorder::isRecording(m_recorder->state())) {
         return i18n::tr("screen-recorder.shortcut.recording");
@@ -114,7 +116,9 @@ namespace {
   public:
     explicit BluetoothShortcut(BluetoothService* svc) : m_svc(svc) {}
     std::string_view id() const override { return "bluetooth"; }
-    std::string defaultLabel() const override { return i18n::tr("control-center.shortcuts.bluetooth"); }
+    std::string defaultLabel() const override {
+      return i18n::tr("control-center.shortcuts.bluetooth");
+    }
     static constexpr std::string_view kIconOn = "bluetooth";
     static constexpr std::string_view kIconOff = "bluetooth-off";
     std::string_view iconOn() const override { return kIconOn; }
@@ -134,9 +138,12 @@ namespace {
 
   class NightlightShortcut final : public Shortcut {
   public:
-    NightlightShortcut(GammaService* svc, CompositorPlatform* platform) : m_svc(svc), m_platform(platform) {}
+    NightlightShortcut(GammaService* svc, CompositorPlatform* platform)
+        : m_svc(svc), m_platform(platform) {}
     std::string_view id() const override { return "nightlight"; }
-    std::string defaultLabel() const override { return i18n::tr("control-center.shortcuts.nightlight"); }
+    std::string defaultLabel() const override {
+      return i18n::tr("control-center.shortcuts.nightlight");
+    }
     bool enabled() const override { return m_platform != nullptr && m_platform->hasGammaControl(); }
     std::string displayLabel() const override {
       if (m_svc == nullptr) {
@@ -162,7 +169,9 @@ namespace {
     static constexpr std::string_view kIconOff = "nightlight-off";
     std::string_view iconOff() const override { return kIconOff; }
     bool isToggle() const override { return true; }
-    bool active() const override { return m_svc != nullptr && (m_svc->forceEnabled() || m_svc->active()); }
+    bool active() const override {
+      return m_svc != nullptr && (m_svc->forceEnabled() || m_svc->active());
+    }
     void onClick() override {
       if (!enabled() || m_svc == nullptr) {
         return;
@@ -184,7 +193,9 @@ namespace {
   public:
     explicit NotificationShortcut(NotificationManager* svc) : m_svc(svc) {}
     std::string_view id() const override { return "notification"; }
-    std::string defaultLabel() const override { return i18n::tr("control-center.shortcuts.notification"); }
+    std::string defaultLabel() const override {
+      return i18n::tr("control-center.shortcuts.notification");
+    }
     static constexpr std::string_view kIconOn = "bell-off";
     static constexpr std::string_view kIconOff = "bell";
     std::string_view iconOn() const override { return kIconOn; }
@@ -206,7 +217,9 @@ namespace {
   public:
     explicit DarkModeShortcut(nythera::theme::ThemeService* svc) : m_svc(svc) {}
     std::string_view id() const override { return "dark_mode"; }
-    std::string defaultLabel() const override { return i18n::tr("control-center.shortcuts.dark-mode.dark"); }
+    std::string defaultLabel() const override {
+      return i18n::tr("control-center.shortcuts.dark-mode.dark");
+    }
     std::string displayLabel() const override {
       if (m_svc == nullptr) {
         return defaultLabel();
@@ -225,7 +238,9 @@ namespace {
     std::string_view iconOn() const override { return kIcon; }
     std::string_view iconOff() const override { return kIcon; }
     bool isToggle() const override { return true; }
-    bool active() const override { return m_svc != nullptr && m_svc->configuredMode() != ThemeMode::Light; }
+    bool active() const override {
+      return m_svc != nullptr && m_svc->configuredMode() != ThemeMode::Light;
+    }
     void onClick() override {
       if (m_svc != nullptr) {
         m_svc->cycleMode();
@@ -240,7 +255,9 @@ namespace {
   public:
     explicit IdleInhibitorShortcut(IdleInhibitor* svc) : m_svc(svc) {}
     std::string_view id() const override { return "caffeine"; }
-    std::string defaultLabel() const override { return i18n::tr("control-center.shortcuts.caffeine"); }
+    std::string defaultLabel() const override {
+      return i18n::tr("control-center.shortcuts.caffeine");
+    }
     static constexpr std::string_view kIconOn = "caffeine-on";
     static constexpr std::string_view kIconOff = "caffeine-off";
     std::string_view iconOn() const override { return kIconOn; }
@@ -291,7 +308,9 @@ namespace {
   public:
     explicit MicMuteShortcut(PipeWireService* svc) : m_svc(svc) {}
     std::string_view id() const override { return "mic_mute"; }
-    std::string defaultLabel() const override { return i18n::tr("control-center.shortcuts.mic-mute"); }
+    std::string defaultLabel() const override {
+      return i18n::tr("control-center.shortcuts.mic-mute");
+    }
     static constexpr std::string_view kIconOn = "microphone-mute";
     static constexpr std::string_view kIconOff = "microphone";
     std::string_view iconOn() const override { return kIconOn; }
@@ -321,7 +340,9 @@ namespace {
   public:
     explicit PowerProfileShortcut(PowerProfilesService* svc) : m_svc(svc) {}
     std::string_view id() const override { return "power_profile"; }
-    std::string defaultLabel() const override { return i18n::tr("control-center.shortcuts.power-profile"); }
+    std::string defaultLabel() const override {
+      return i18n::tr("control-center.shortcuts.power-profile");
+    }
     std::string displayLabel() const override {
       if (m_svc != nullptr && !m_svc->activeProfile().empty()) {
         return profileLabel(m_svc->activeProfile());
@@ -335,7 +356,9 @@ namespace {
     std::string_view iconOff() const override { return kIconOff; }
     bool isToggle() const override { return true; }
     bool active() const override {
-      return m_svc != nullptr && !m_svc->activeProfile().empty() && m_svc->activeProfile() != "balanced";
+      return m_svc != nullptr
+          && !m_svc->activeProfile().empty()
+          && m_svc->activeProfile() != "balanced";
     }
     void onClick() override { cycle(1); }
     void onRightClick() override { cycle(-1); }
@@ -355,11 +378,14 @@ namespace {
   public:
     explicit WeatherShortcut(WeatherService* svc) : m_svc(svc) {}
     std::string_view id() const override { return "weather"; }
-    std::string defaultLabel() const override { return i18n::tr("control-center.shortcuts.weather"); }
+    std::string defaultLabel() const override {
+      return i18n::tr("control-center.shortcuts.weather");
+    }
     std::string displayLabel() const override {
       if (m_svc != nullptr && m_svc->enabled() && m_svc->hasData()) {
         const auto& snapshot = m_svc->snapshot();
-        const int temp = static_cast<int>(std::lround(m_svc->displayTemperature(snapshot.current.temperatureC)));
+        const int temp =
+            static_cast<int>(std::lround(m_svc->displayTemperature(snapshot.current.temperatureC)));
         return std::format("{}{}", temp, m_svc->displayTemperatureUnit());
       }
       return defaultLabel();
@@ -370,7 +396,9 @@ namespace {
       }
       if (m_svc->hasData()) {
         const auto& snapshot = m_svc->snapshot();
-        return std::string(WeatherService::glyphForCode(snapshot.current.weatherCode, snapshot.current.isDay));
+        return std::string(
+            WeatherService::glyphForCode(snapshot.current.weatherCode, snapshot.current.isDay)
+        );
       }
       return "weather-cloud";
     }
@@ -389,14 +417,18 @@ namespace {
     KeyboardLayoutShortcut(CompositorPlatform* platform, ConfigService* config)
         : m_platform(platform), m_config(config) {}
     std::string_view id() const override { return "keyboard_layout"; }
-    std::string defaultLabel() const override { return i18n::tr("control-center.shortcuts.keyboard-layout"); }
+    std::string defaultLabel() const override {
+      return i18n::tr("control-center.shortcuts.keyboard-layout");
+    }
     std::string displayLabel() const override {
       const std::string layoutName = resolvedLayoutName();
       if (m_config == nullptr) {
         return formatKeyboardLayoutLabel(layoutName, KeyboardLayoutDisplayMode::Short);
       }
       return resolveKeyboardLayoutLabel(
-          layoutName, KeyboardLayoutDisplayMode::Short, m_config->config().shell.keyboardLayout.customLabels
+          layoutName,
+          KeyboardLayoutDisplayMode::Short,
+          m_config->config().shell.keyboardLayout.customLabels
       );
     }
     static constexpr std::string_view kIcon = "keyboard";
@@ -462,7 +494,9 @@ namespace {
   class SystemShortcut final : public Shortcut {
   public:
     std::string_view id() const override { return "system"; }
-    std::string defaultLabel() const override { return i18n::tr("control-center.shortcuts.system"); }
+    std::string defaultLabel() const override {
+      return i18n::tr("control-center.shortcuts.system");
+    }
     static constexpr std::string_view kIcon = "activity";
     std::string_view iconOn() const override { return kIcon; }
     std::string_view iconOff() const override { return kIcon; }
@@ -473,7 +507,9 @@ namespace {
   class ScreenTimeShortcut final : public Shortcut {
   public:
     std::string_view id() const override { return "screen_time"; }
-    std::string defaultLabel() const override { return i18n::tr("control-center.shortcuts.screen-time"); }
+    std::string defaultLabel() const override {
+      return i18n::tr("control-center.shortcuts.screen-time");
+    }
     static constexpr std::string_view kIcon = "hourglass";
     std::string_view iconOn() const override { return kIcon; }
     std::string_view iconOff() const override { return kIcon; }
@@ -484,7 +520,9 @@ namespace {
   class WallpaperShortcut final : public Shortcut {
   public:
     std::string_view id() const override { return "wallpaper"; }
-    std::string defaultLabel() const override { return i18n::tr("control-center.shortcuts.wallpaper"); }
+    std::string defaultLabel() const override {
+      return i18n::tr("control-center.shortcuts.wallpaper");
+    }
     static constexpr std::string_view kIcon = "wallpaper-selector";
     std::string_view iconOn() const override { return kIcon; }
     std::string_view iconOff() const override { return kIcon; }
@@ -494,7 +532,9 @@ namespace {
   class SessionShortcut final : public Shortcut {
   public:
     std::string_view id() const override { return "session"; }
-    std::string defaultLabel() const override { return i18n::tr("control-center.shortcuts.session"); }
+    std::string defaultLabel() const override {
+      return i18n::tr("control-center.shortcuts.session");
+    }
     static constexpr std::string_view kIcon = "shutdown";
     std::string_view iconOn() const override { return kIcon; }
     std::string_view iconOff() const override { return kIcon; }
@@ -504,7 +544,9 @@ namespace {
   class ClipboardShortcut final : public Shortcut {
   public:
     std::string_view id() const override { return "clipboard"; }
-    std::string defaultLabel() const override { return i18n::tr("control-center.shortcuts.clipboard"); }
+    std::string defaultLabel() const override {
+      return i18n::tr("control-center.shortcuts.clipboard");
+    }
     static constexpr std::string_view kIcon = "clipboard";
     std::string_view iconOn() const override { return kIcon; }
     std::string_view iconOff() const override { return kIcon; }
@@ -541,7 +583,10 @@ namespace {
           .labelKey = "control-center.shortcuts.bluetooth",
           .icon = BluetoothShortcut::kIconOn,
       }),
-      builtinShortcut<NightlightShortcut, &ShortcutServices::nightLight, &ShortcutServices::platform>({
+      builtinShortcut<
+          NightlightShortcut,
+          &ShortcutServices::nightLight,
+          &ShortcutServices::platform>({
           .type = "nightlight",
           .labelKey = "control-center.shortcuts.nightlight",
           .icon = NightlightShortcut::kIconOff,
@@ -604,7 +649,10 @@ namespace {
           .icon = ScreenTimeShortcut::kIcon,
           .isAvailable = [](const Config& config) { return config.shell.screenTimeEnabled; },
       }),
-      builtinShortcut<KeyboardLayoutShortcut, &ShortcutServices::platform, &ShortcutServices::config>({
+      builtinShortcut<
+          KeyboardLayoutShortcut,
+          &ShortcutServices::platform,
+          &ShortcutServices::config>({
           .type = "keyboard_layout",
           .labelKey = "control-center.shortcuts.keyboard-layout",
           .icon = KeyboardLayoutShortcut::kIcon,
@@ -650,7 +698,8 @@ std::vector<ShortcutRegistry::CatalogEntry> ShortcutRegistry::catalog() {
                 })
       | std::ranges::to<std::vector>();
   scripting::PluginRegistry::instance().ensureScanned();
-  for (const auto& entry : scripting::PluginRegistry::instance().entriesOfKind(scripting::PluginEntryKind::Shortcut)) {
+  for (const auto& entry :
+       scripting::PluginRegistry::instance().entriesOfKind(scripting::PluginEntryKind::Shortcut)) {
     std::string id = entry.fullId();
     std::string label = entry.manifest->name.empty() ? id : entry.manifest->name;
     std::string icon = entry.manifest->icon.empty() ? "puzzle" : entry.manifest->icon;
@@ -671,7 +720,8 @@ bool ShortcutRegistry::isAvailable(std::string_view type, const Config& config) 
   return shortcut == nullptr || shortcut->isAvailable == nullptr || shortcut->isAvailable(config);
 }
 
-std::unique_ptr<Shortcut> ShortcutRegistry::create(std::string_view type, const ShortcutServices& s) {
+std::unique_ptr<Shortcut>
+ShortcutRegistry::create(std::string_view type, const ShortcutServices& s) {
   if (auto entry = scripting::PluginRegistry::instance().resolve(type);
       entry.has_value() && entry->entry->kind == scripting::PluginEntryKind::Shortcut) {
     if (s.scriptApi == nullptr) {
@@ -682,7 +732,8 @@ std::unique_ptr<Shortcut> ShortcutRegistry::create(std::string_view type, const 
     const auto* overrides = &kNoPluginOverrides;
     if (s.config != nullptr) {
       const auto& pluginSettings = s.config->config().plugins.pluginSettings;
-      if (const auto psIt = pluginSettings.find(entry->manifest->id); psIt != pluginSettings.end()) {
+      if (const auto psIt = pluginSettings.find(entry->manifest->id);
+          psIt != pluginSettings.end()) {
         overrides = &psIt->second;
       }
     }

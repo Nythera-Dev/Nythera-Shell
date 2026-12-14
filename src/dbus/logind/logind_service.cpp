@@ -39,7 +39,8 @@ namespace {
     try {
       auto managerProxy = sdbus::createProxy(connection, kLogindBusName, kLogindObjectPath);
 
-      if (const char* sessionId = std::getenv("XDG_SESSION_ID"); sessionId != nullptr && sessionId[0] != '\0') {
+      if (const char* sessionId = std::getenv("XDG_SESSION_ID");
+          sessionId != nullptr && sessionId[0] != '\0') {
         try {
           sdbus::ObjectPath sessionPath;
           managerProxy->callMethod("GetSession")
@@ -48,7 +49,11 @@ namespace {
               .storeResultsTo(sessionPath);
           return sessionPath;
         } catch (const sdbus::Error& e) {
-          kLog.debug("failed to resolve logind session via XDG_SESSION_ID={}: {}", sessionId, e.what());
+          kLog.debug(
+              "failed to resolve logind session via XDG_SESSION_ID={}: {}",
+              sessionId,
+              e.what()
+          );
         }
       }
 
@@ -67,11 +72,13 @@ namespace {
 
 LogindService::LogindService(SystemBus& bus) : m_bus(bus) {
   m_managerProxy = sdbus::createProxy(m_bus.connection(), kLogindBusName, kLogindObjectPath);
-  m_managerProxy->uponSignal("PrepareForSleep").onInterface(kLogindManagerInterface).call([this](bool sleeping) {
-    if (m_prepareForSleepCallback) {
-      m_prepareForSleepCallback(sleeping);
-    }
-  });
+  m_managerProxy->uponSignal("PrepareForSleep")
+      .onInterface(kLogindManagerInterface)
+      .call([this](bool sleeping) {
+        if (m_prepareForSleepCallback) {
+          m_prepareForSleepCallback(sleeping);
+        }
+      });
 }
 
 LogindService::~LogindService() {
@@ -97,7 +104,10 @@ void LogindService::ensureSessionLockMonitor() {
     }
   });
   m_sessionProxy->uponSignal("Unlock").onInterface(kLogindSessionInterface).call([this] {
-    if (!m_bus.isNameOwner(kLogindBusName, m_sessionProxy->getCurrentlyProcessedMessage().getSender())) {
+    if (!m_bus.isNameOwner(
+            kLogindBusName,
+            m_sessionProxy->getCurrentlyProcessedMessage().getSender()
+        )) {
       kLog.warn("ignoring Unlock signal not sent by logind");
       return;
     }
@@ -134,16 +144,22 @@ void LogindService::setPrepareForSleepCallback(PrepareForSleepCallback callback)
   m_prepareForSleepCallback = std::move(callback);
 }
 
-void LogindService::setLockCallback(SessionLockCallback callback) { m_lockCallback = std::move(callback); }
+void LogindService::setLockCallback(SessionLockCallback callback) {
+  m_lockCallback = std::move(callback);
+}
 
-void LogindService::setUnlockCallback(SessionLockCallback callback) { m_unlockCallback = std::move(callback); }
+void LogindService::setUnlockCallback(SessionLockCallback callback) {
+  m_unlockCallback = std::move(callback);
+}
 
 void LogindService::setSessionLockedHint(bool locked) {
   if (!m_sessionLockIntegrationEnabled || m_sessionProxy == nullptr) {
     return;
   }
   try {
-    m_sessionProxy->callMethod("SetLockedHint").onInterface(kLogindSessionInterface).withArguments(locked);
+    m_sessionProxy->callMethod("SetLockedHint")
+        .onInterface(kLogindSessionInterface)
+        .withArguments(locked);
     kLog.debug("logind session locked hint set to {}", locked);
   } catch (const sdbus::Error& e) {
     kLog.warn("failed to set logind session locked hint to {}: {}", locked, e.what());
@@ -166,7 +182,12 @@ bool LogindService::acquireIdleInhibit() {
     sdbus::UnixFd fd;
     m_managerProxy->callMethod("Inhibit")
         .onInterface(kLogindManagerInterface)
-        .withArguments(std::string("idle"), std::string("nythera"), std::string("Caffeine"), std::string("block"))
+        .withArguments(
+            std::string("idle"),
+            std::string("nythera"),
+            std::string("Caffeine"),
+            std::string("block")
+        )
         .storeResultsTo(fd);
     m_idleInhibitFd = fd.release();
     if (m_idleInhibitFd < 0) {
@@ -209,7 +230,10 @@ bool LogindService::acquireSleepDelayInhibit() {
     m_managerProxy->callMethod("Inhibit")
         .onInterface(kLogindManagerInterface)
         .withArguments(
-            std::string("sleep"), std::string("nythera"), std::string("Lock before sleep"), std::string("delay")
+            std::string("sleep"),
+            std::string("nythera"),
+            std::string("Lock before sleep"),
+            std::string("delay")
         )
         .storeResultsTo(fd);
     m_sleepDelayInhibitFd = fd.release();

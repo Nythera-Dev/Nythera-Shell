@@ -80,8 +80,9 @@ namespace {
     return {minW, minH};
   }
 
-  // Build the {"bar", name, <lane>} path the widget inspector expects, resolving which lane the widget
-  // currently lives in (the inspector keys off the bar name at index 1 and the lane at the tail).
+  // Build the {"bar", name, <lane>} path the widget inspector expects, resolving which lane the
+  // widget currently lives in (the inspector keys off the bar name at index 1 and the lane at the
+  // tail).
   std::vector<std::string>
   barWidgetLanePath(const Config& cfg, const std::string& barName, const std::string& widgetName) {
     std::string_view lane = "center";
@@ -102,7 +103,11 @@ namespace {
     return {"bar", barName, std::string(lane)};
   }
 
-  void focusExistingSettingsWindow(CompositorPlatform& platform, WaylandConnection& wayland, wl_surface* surface) {
+  void focusExistingSettingsWindow(
+      CompositorPlatform& platform,
+      WaylandConnection& wayland,
+      wl_surface* surface
+  ) {
     static constexpr std::string_view kSettingsAppId = "dev.nythera.Nythera";
     wayland.activateSurface(surface);
     platform.activateToplevelForAppId(kSettingsAppId);
@@ -212,8 +217,14 @@ void SettingsWindow::setCalendarService(CalendarService* service) {
 }
 
 void SettingsWindow::initialize(
-    WaylandConnection& wayland, ConfigService* config, RenderContext* renderContext, DependencyService* dependencies,
-    UPowerService* upower, IdleManager* idleManager, IdleInhibitor* idleInhibitor, CompositorPlatform* platform,
+    WaylandConnection& wayland,
+    ConfigService* config,
+    RenderContext* renderContext,
+    DependencyService* dependencies,
+    UPowerService* upower,
+    IdleManager* idleManager,
+    IdleInhibitor* idleInhibitor,
+    CompositorPlatform* platform,
     AccountsService* accounts
 ) {
   m_wayland = &wayland;
@@ -240,20 +251,31 @@ void SettingsWindow::initialize(
       }
   );
   m_modalHost.setOnModalClosed([this] { flushPendingExternalConfigReload(); });
-  m_inputDispatcher.setFocusChangeCallback([this](InputArea*, InputArea*) { flushPendingExternalConfigReload(); });
+  m_inputDispatcher.setFocusChangeCallback([this](InputArea*, InputArea*) {
+    flushPendingExternalConfigReload();
+  });
   if (m_config != nullptr) {
     m_config->addReloadCallback([this] { onConfigReloaded(); }, "settings");
   }
 }
 
 void SettingsWindow::initializeDialogPresenter(
-    ColorPickerDialogPresenter& colorFallback, GlyphPickerDialogPresenter& glyphFallback,
-    FileDialogPresenter& fileFallback, ThumbnailService& thumbnails
+    ColorPickerDialogPresenter& colorFallback,
+    GlyphPickerDialogPresenter& glyphFallback,
+    FileDialogPresenter& fileFallback,
+    ThumbnailService& thumbnails
 ) {
   m_dialogPresenter = std::make_unique<settings::SettingsDialogPresenter>();
   m_dialogPresenter->initialize(
-      m_modalHost, m_animations, thumbnails, colorFallback, glyphFallback, fileFallback,
-      [this] { return shouldUseModalDialogs(); }, [this] { return uiScale(); }, [this] { dismissOpenSelectDropdown(); }
+      m_modalHost,
+      m_animations,
+      thumbnails,
+      colorFallback,
+      glyphFallback,
+      fileFallback,
+      [this] { return shouldUseModalDialogs(); },
+      [this] { return uiScale(); },
+      [this] { dismissOpenSelectDropdown(); }
   );
 }
 
@@ -263,11 +285,17 @@ void SettingsWindow::shutdownDialogPresenter() {
   }
 }
 
-ColorPickerDialogPresenter* SettingsWindow::colorPickerDialogPresenter() noexcept { return m_dialogPresenter.get(); }
+ColorPickerDialogPresenter* SettingsWindow::colorPickerDialogPresenter() noexcept {
+  return m_dialogPresenter.get();
+}
 
-GlyphPickerDialogPresenter* SettingsWindow::glyphPickerDialogPresenter() noexcept { return m_dialogPresenter.get(); }
+GlyphPickerDialogPresenter* SettingsWindow::glyphPickerDialogPresenter() noexcept {
+  return m_dialogPresenter.get();
+}
 
-FileDialogPresenter* SettingsWindow::fileDialogPresenter() noexcept { return m_dialogPresenter.get(); }
+FileDialogPresenter* SettingsWindow::fileDialogPresenter() noexcept {
+  return m_dialogPresenter.get();
+}
 
 bool SettingsWindow::shouldUseModalDialogs() const noexcept {
   if (!isOpen() || m_wayland == nullptr) {
@@ -306,8 +334,8 @@ bool SettingsWindow::headerDragRegionContains(float sceneX, float sceneY) const 
   return sceneX >= dragLeft && sceneX < dragRight && sceneY >= dragTop && sceneY < dragBottom;
 }
 
-// By value: the token request dispatches Wayland events, which can destroy the button owning the caller's string.
-// NOLINTNEXTLINE(performance-unnecessary-value-param)
+// By value: the token request dispatches Wayland events, which can destroy the button owning the
+// caller's string. NOLINTNEXTLINE(performance-unnecessary-value-param)
 void SettingsWindow::openBrowserUrl(std::string url) {
   if (m_platform == nullptr || m_surface == nullptr) {
     return;
@@ -330,7 +358,9 @@ bool SettingsWindow::ownsKeyboardSurface(wl_surface* surface) const noexcept {
   if (m_searchPickerPopup != nullptr && m_searchPickerPopup->wlSurface() == surface) {
     return true;
   }
-  return m_selectPopup != nullptr && m_selectPopup->isSelectDropdownOpen() && m_selectPopup->wlSurface() == surface;
+  return m_selectPopup != nullptr
+      && m_selectPopup->isSelectDropdownOpen()
+      && m_selectPopup->wlSurface() == surface;
 }
 
 std::optional<LayerPopupParentContext> SettingsWindow::topmostPopupParentContext() const {
@@ -339,8 +369,11 @@ std::optional<LayerPopupParentContext> SettingsWindow::topmostPopupParentContext
   }
 
   const auto makeContext = [this](
-                               wl_surface* wlSurface, xdg_surface* xdgSurface, std::uint32_t width,
-                               std::uint32_t height, xdg_toplevel* xdgToplevel = nullptr
+                               wl_surface* wlSurface,
+                               xdg_surface* xdgSurface,
+                               std::uint32_t width,
+                               std::uint32_t height,
+                               xdg_toplevel* xdgToplevel = nullptr
                            ) -> std::optional<LayerPopupParentContext> {
     if (wlSurface == nullptr || xdgSurface == nullptr || width == 0 || height == 0) {
       return std::nullopt;
@@ -364,7 +397,9 @@ std::optional<LayerPopupParentContext> SettingsWindow::topmostPopupParentContext
       return std::nullopt;
     }
     return makeContext(
-        m_selectPopup->wlSurface(), m_selectPopup->xdgSurface(), m_selectPopup->popupWidth(),
+        m_selectPopup->wlSurface(),
+        m_selectPopup->xdgSurface(),
+        m_selectPopup->popupWidth(),
         m_selectPopup->popupHeight()
     );
   };
@@ -374,18 +409,26 @@ std::optional<LayerPopupParentContext> SettingsWindow::topmostPopupParentContext
   }
   if (m_searchPickerPopup != nullptr && m_searchPickerPopup->isOpen()) {
     return makeContext(
-        m_searchPickerPopup->wlSurface(), m_searchPickerPopup->xdgSurface(), m_searchPickerPopup->width(),
+        m_searchPickerPopup->wlSurface(),
+        m_searchPickerPopup->xdgSurface(),
+        m_searchPickerPopup->width(),
         m_searchPickerPopup->height()
     );
   }
   if (m_widgetAddPopup != nullptr && m_widgetAddPopup->isOpen()) {
     return makeContext(
-        m_widgetAddPopup->wlSurface(), m_widgetAddPopup->xdgSurface(), m_widgetAddPopup->width(),
+        m_widgetAddPopup->wlSurface(),
+        m_widgetAddPopup->xdgSurface(),
+        m_widgetAddPopup->width(),
         m_widgetAddPopup->height()
     );
   }
   return makeContext(
-      m_surface->wlSurface(), m_surface->xdgSurface(), m_surface->width(), m_surface->height(), m_surface->xdgToplevel()
+      m_surface->wlSurface(),
+      m_surface->xdgSurface(),
+      m_surface->width(),
+      m_surface->height(),
+      m_surface->xdgToplevel()
   );
 }
 
@@ -397,13 +440,17 @@ std::optional<LayerPopupParentContext> SettingsWindow::fallbackPopupParentContex
   return context;
 }
 
-std::optional<LayerPopupParentContext> SettingsWindow::popupParentContextForSurface(wl_surface* surface) const {
+std::optional<LayerPopupParentContext>
+SettingsWindow::popupParentContextForSurface(wl_surface* surface) const {
   if (!isOpen() || surface == nullptr || m_surface == nullptr) {
     return std::nullopt;
   }
 
   const auto makeContext = [this](
-                               wl_surface* wlSurface, xdg_surface* xdgSurface, std::uint32_t width, std::uint32_t height
+                               wl_surface* wlSurface,
+                               xdg_surface* xdgSurface,
+                               std::uint32_t width,
+                               std::uint32_t height
                            ) -> std::optional<LayerPopupParentContext> {
     if (wlSurface == nullptr || xdgSurface == nullptr) {
       return std::nullopt;
@@ -426,19 +473,27 @@ std::optional<LayerPopupParentContext> SettingsWindow::popupParentContextForSurf
   }
   if (m_widgetAddPopup != nullptr && surface == m_widgetAddPopup->wlSurface()) {
     return makeContext(
-        m_widgetAddPopup->wlSurface(), m_widgetAddPopup->xdgSurface(), m_widgetAddPopup->width(),
+        m_widgetAddPopup->wlSurface(),
+        m_widgetAddPopup->xdgSurface(),
+        m_widgetAddPopup->width(),
         m_widgetAddPopup->height()
     );
   }
   if (m_searchPickerPopup != nullptr && surface == m_searchPickerPopup->wlSurface()) {
     return makeContext(
-        m_searchPickerPopup->wlSurface(), m_searchPickerPopup->xdgSurface(), m_searchPickerPopup->width(),
+        m_searchPickerPopup->wlSurface(),
+        m_searchPickerPopup->xdgSurface(),
+        m_searchPickerPopup->width(),
         m_searchPickerPopup->height()
     );
   }
-  if (m_selectPopup != nullptr && m_selectPopup->isSelectDropdownOpen() && surface == m_selectPopup->wlSurface()) {
+  if (m_selectPopup != nullptr
+      && m_selectPopup->isSelectDropdownOpen()
+      && surface == m_selectPopup->wlSurface()) {
     return makeContext(
-        m_selectPopup->wlSurface(), m_selectPopup->xdgSurface(), m_selectPopup->popupWidth(),
+        m_selectPopup->wlSurface(),
+        m_selectPopup->xdgSurface(),
+        m_selectPopup->popupWidth(),
         m_selectPopup->popupHeight()
     );
   }
@@ -523,16 +578,27 @@ void SettingsWindow::open(std::string context) {
   float desiredHeight = kWindowHeight * scale;
   float minWidthF = kWindowMinWidth * scale;
   float minHeightF = kWindowMinHeight * scale;
-  if (const WaylandOutput* info = m_wayland->findOutputByWl(output); info != nullptr && info->hasUsableGeometry()) {
+  if (const WaylandOutput* info = m_wayland->findOutputByWl(output);
+      info != nullptr && info->hasUsableGeometry()) {
     const auto outputW = static_cast<float>(info->effectiveLogicalWidth());
     const auto outputH = static_cast<float>(info->effectiveLogicalHeight());
     std::tie(minWidthF, minHeightF) = settingsWindowMinSize(outputW, outputH, scale);
     if (outputW >= outputH) {
-      desiredHeight = util::clampOrdered(outputH * kWindowOutputFraction, std::min(minHeightF, outputH), outputH);
-      desiredWidth = util::clampOrdered(desiredHeight * kGoldenRatio, std::min(minWidthF, outputW), outputW);
+      desiredHeight = util::clampOrdered(
+          outputH * kWindowOutputFraction,
+          std::min(minHeightF, outputH),
+          outputH
+      );
+      desiredWidth =
+          util::clampOrdered(desiredHeight * kGoldenRatio, std::min(minWidthF, outputW), outputW);
     } else {
-      desiredWidth = util::clampOrdered(outputW * kWindowOutputFraction, std::min(minWidthF, outputW), outputW);
-      desiredHeight = util::clampOrdered(desiredWidth * kGoldenRatio, std::min(minHeightF, outputH), outputH);
+      desiredWidth = util::clampOrdered(
+          outputW * kWindowOutputFraction,
+          std::min(minWidthF, outputW),
+          outputW
+      );
+      desiredHeight =
+          util::clampOrdered(desiredWidth * kGoldenRatio, std::min(minHeightF, outputH), outputH);
     }
   }
   const auto width = static_cast<std::uint32_t>(std::round(desiredWidth));
@@ -753,7 +819,8 @@ void SettingsWindow::prepareFrame(bool needsUpdate, bool needsLayout) {
   // Rebuilding on every configure causes a 25+ rebuild storm during niri
   // animations, freezing input response for ~150 ms.
   const bool firstBuild = m_sceneRoot == nullptr;
-  const bool sizeChanged = !firstBuild && (m_lastSceneWidth != width || m_lastSceneHeight != height);
+  const bool sizeChanged =
+      !firstBuild && (m_lastSceneWidth != width || m_lastSceneHeight != height);
   const bool needRebuild = firstBuild || m_rebuildRequested;
 
   const float scale = uiScale();
@@ -769,7 +836,9 @@ void SettingsWindow::prepareFrame(bool needsUpdate, bool needsLayout) {
   if (const WaylandOutput* info = m_wayland->findOutputByWl(currentOutput);
       info != nullptr && info->hasUsableGeometry()) {
     std::tie(minWidthF, minHeightF) = settingsWindowMinSize(
-        static_cast<float>(info->effectiveLogicalWidth()), static_cast<float>(info->effectiveLogicalHeight()), scale
+        static_cast<float>(info->effectiveLogicalWidth()),
+        static_cast<float>(info->effectiveLogicalHeight()),
+        scale
     );
   }
   const auto newMinW = static_cast<std::uint32_t>(std::round(minWidthF));
@@ -848,7 +917,8 @@ void SettingsWindow::prepareFrame(bool needsUpdate, bool needsLayout) {
 }
 
 void SettingsWindow::maybeOpenPendingEditor() {
-  const bool pending = !m_pendingOpenWidgetInspectorName.empty() || !m_pendingOpenPluginSettingsId.empty();
+  const bool pending =
+      !m_pendingOpenWidgetInspectorName.empty() || !m_pendingOpenPluginSettingsId.empty();
   if (!pending || m_surface == nullptr || m_wayland == nullptr || m_config == nullptr) {
     return;
   }
@@ -861,9 +931,11 @@ void SettingsWindow::maybeOpenPendingEditor() {
 
   std::string widgetName = std::move(m_pendingOpenWidgetInspectorName);
   m_pendingOpenWidgetInspectorName.clear();
-  // The inspector takes a per-lane path {"bar", name, <lane>} (same shape the lane-card gear passes);
-  // resolve which lane this widget lives in so it isn't a 2-element path that mislocates the bar name.
-  std::vector<std::string> lanePath = barWidgetLanePath(m_config->config(), m_selectedBarName, widgetName);
+  // The inspector takes a per-lane path {"bar", name, <lane>} (same shape the lane-card gear
+  // passes); resolve which lane this widget lives in so it isn't a 2-element path that mislocates
+  // the bar name.
+  std::vector<std::string> lanePath =
+      barWidgetLanePath(m_config->config(), m_selectedBarName, widgetName);
   openWidgetInspectorEditor(std::move(lanePath), std::move(widgetName));
 }
 
@@ -895,7 +967,11 @@ void SettingsWindow::requestSceneRebuild() {
   scheduleDeferredRebuild();
 }
 
-void SettingsWindow::requestContentRebuild(bool refreshRegistry, bool refreshFilterRow, bool rebuildEditorSheet) {
+void SettingsWindow::requestContentRebuild(
+    bool refreshRegistry,
+    bool refreshFilterRow,
+    bool rebuildEditorSheet
+) {
   m_deferredRefreshRegistry = m_deferredRefreshRegistry || refreshRegistry;
   m_deferredRefreshFilterRow = m_deferredRefreshFilterRow || refreshFilterRow;
   m_deferredRebuildEditorSheet = m_deferredRebuildEditorSheet || rebuildEditorSheet;
@@ -942,7 +1018,9 @@ void SettingsWindow::scheduleDeferredRebuild() {
       }
     }
     m_surface->requestLayout();
-    if ((sceneRebuild || rebuildEditorSheet) && m_editorSheetModal != nullptr && m_editorSheetModal->isOpen()) {
+    if ((sceneRebuild || rebuildEditorSheet)
+        && m_editorSheetModal != nullptr
+        && m_editorSheetModal->isOpen()) {
       m_editorSheetModal->rebuildBody();
     }
   });
@@ -954,7 +1032,10 @@ void SettingsWindow::markPluginListDirty() {
 }
 
 void SettingsWindow::refreshPluginListIfNeeded() {
-  if (m_pluginManager == nullptr || m_config == nullptr || !m_pluginListDirty || m_pluginListRefreshInFlight) {
+  if (m_pluginManager == nullptr
+      || m_config == nullptr
+      || !m_pluginListDirty
+      || m_pluginListRefreshInFlight) {
     return;
   }
 
@@ -977,7 +1058,9 @@ void SettingsWindow::refreshPluginListIfNeeded() {
       m_pluginListDirty = false;
       if (isOpen() && m_selectedSection == "plugins") {
         requestContentRebuild(
-            /*refreshRegistry=*/false, /*refreshFilterRow=*/false, /*rebuildEditorSheet=*/m_pluginStoreSheetOpen
+            /*refreshRegistry=*/false,
+            /*refreshFilterRow=*/false,
+            /*rebuildEditorSheet=*/m_pluginStoreSheetOpen
         );
       }
     });
@@ -1079,7 +1162,8 @@ bool SettingsWindow::onPointerEvent(const PointerEvent& event) {
   case PointerEvent::Type::Enter:
     if (onThis) {
       m_pointerInside = true;
-      m_inputDispatcher.pointerEnter(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
+      m_inputDispatcher
+          .pointerEnter(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
     }
     break;
   case PointerEvent::Type::Leave:
@@ -1094,7 +1178,8 @@ bool SettingsWindow::onPointerEvent(const PointerEvent& event) {
         m_pointerInside = true;
       }
       const std::uint32_t serial = m_wayland != nullptr ? m_wayland->lastInputSerial() : 0;
-      m_inputDispatcher.pointerMotion(static_cast<float>(event.sx), static_cast<float>(event.sy), serial);
+      m_inputDispatcher
+          .pointerMotion(static_cast<float>(event.sx), static_cast<float>(event.sy), serial);
       consumed = m_pointerInside;
     }
     break;
@@ -1104,7 +1189,8 @@ bool SettingsWindow::onPointerEvent(const PointerEvent& event) {
       if (onThis) {
         m_pointerInside = true;
       }
-      m_inputDispatcher.pointerMotion(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
+      m_inputDispatcher
+          .pointerMotion(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
       if (pressed
           && event.button == BTN_LEFT
           && m_inputDispatcher.hoveredArea() == nullptr
@@ -1113,14 +1199,20 @@ bool SettingsWindow::onPointerEvent(const PointerEvent& event) {
         consumed = true;
         break;
       }
-      // A click that neither confirms nor moves a pending reset (empty space, labels, header) cancels it. Buttons act
-      // on release, so compare the pending state across the release dispatch.
+      // A click that neither confirms nor moves a pending reset (empty space, labels, header)
+      // cancels it. Buttons act on release, so compare the pending state across the release
+      // dispatch.
       const bool releaseLeft = !pressed && event.button == BTN_LEFT;
       const auto pendingPageScope = releaseLeft ? m_pendingResetPageScope : std::string{};
       const auto pendingSettingPaths =
           releaseLeft ? m_pendingResetSettingPaths : decltype(m_pendingResetSettingPaths){};
       m_inputDispatcher.pointerButton(
-          static_cast<float>(event.sx), static_cast<float>(event.sy), event.button, pressed, event.serial, event.time,
+          static_cast<float>(event.sx),
+          static_cast<float>(event.sy),
+          event.button,
+          pressed,
+          event.serial,
+          event.time,
           event.touch
       );
       if (releaseLeft
@@ -1139,8 +1231,14 @@ bool SettingsWindow::onPointerEvent(const PointerEvent& event) {
   case PointerEvent::Type::Axis:
     if (m_pointerInside) {
       m_inputDispatcher.pointerAxis(
-          static_cast<float>(event.sx), static_cast<float>(event.sy), event.axis, event.axisSource, event.axisValue,
-          event.axisDiscrete, event.axisValue120, event.axisLines
+          static_cast<float>(event.sx),
+          static_cast<float>(event.sy),
+          event.axis,
+          event.axisSource,
+          event.axisValue,
+          event.axisDiscrete,
+          event.axisValue120,
+          event.axisLines
       );
       consumed = true;
     }
@@ -1165,8 +1263,11 @@ void SettingsWindow::onKeyboardEvent(const KeyboardEvent& event) {
 
   const ScopedExit flushGuard{true, [this] { flushPendingExternalConfigReload(); }};
 
-  if (m_widgetAddPopup != nullptr && m_widgetAddPopup->isOpen() && !m_widgetAddPopup->isInitializing()) {
-    if (event.pressed && KeybindMatcher::matches(KeybindAction::Cancel, event.sym, event.modifiers)) {
+  if (m_widgetAddPopup != nullptr
+      && m_widgetAddPopup->isOpen()
+      && !m_widgetAddPopup->isInitializing()) {
+    if (event.pressed
+        && KeybindMatcher::matches(KeybindAction::Cancel, event.sym, event.modifiers)) {
       m_widgetAddPopup->close();
       return;
     }
@@ -1174,8 +1275,11 @@ void SettingsWindow::onKeyboardEvent(const KeyboardEvent& event) {
     return;
   }
 
-  if (m_searchPickerPopup != nullptr && m_searchPickerPopup->isOpen() && !m_searchPickerPopup->isInitializing()) {
-    if (event.pressed && KeybindMatcher::matches(KeybindAction::Cancel, event.sym, event.modifiers)) {
+  if (m_searchPickerPopup != nullptr
+      && m_searchPickerPopup->isOpen()
+      && !m_searchPickerPopup->isInitializing()) {
+    if (event.pressed
+        && KeybindMatcher::matches(KeybindAction::Cancel, event.sym, event.modifiers)) {
       m_searchPickerPopup->close();
       return;
     }
@@ -1192,8 +1296,10 @@ void SettingsWindow::onKeyboardEvent(const KeyboardEvent& event) {
     return;
   }
 
-  if (const InputArea* focused = m_inputDispatcher.focusedArea(); focused != nullptr && focused->capturesAllKeys()) {
-    m_inputDispatcher.keyEvent(event.sym, event.utf32, event.modifiers, event.pressed, event.preedit);
+  if (const InputArea* focused = m_inputDispatcher.focusedArea();
+      focused != nullptr && focused->capturesAllKeys()) {
+    m_inputDispatcher
+        .keyEvent(event.sym, event.utf32, event.modifiers, event.pressed, event.preedit);
     requestSceneInvalidation(m_sceneRoot.get(), m_surface.get());
     return;
   }
@@ -1264,13 +1370,21 @@ void SettingsWindow::onKeyboardEvent(const KeyboardEvent& event) {
         .sidebarFocus = m_sidebarNav->focusArea(),
         .sidebarRoot = m_sidebarScrollView,
         .contentRoot = m_contentScrollView->content(),
-        .headerFocus = m_settingsSearchInput != nullptr ? m_settingsSearchInput->inputArea() : nullptr,
+        .headerFocus =
+            m_settingsSearchInput != nullptr ? m_settingsSearchInput->inputArea() : nullptr,
     };
     const SplitPaneFocusResult splitResult = handleSplitPaneFocusNavigation(
-        m_inputDispatcher, panes, event.sym, event.modifiers, event.pressed, event.preedit
+        m_inputDispatcher,
+        panes,
+        event.sym,
+        event.modifiers,
+        event.pressed,
+        event.preedit
     );
     if (splitResult == SplitPaneFocusResult::Consumed) {
-      if (m_sceneRoot != nullptr && m_surface != nullptr && (m_sceneRoot->paintDirty() || m_sceneRoot->layoutDirty())) {
+      if (m_sceneRoot != nullptr
+          && m_surface != nullptr
+          && (m_sceneRoot->paintDirty() || m_sceneRoot->layoutDirty())) {
         if (m_sceneRoot->layoutDirty()) {
           m_surface->requestLayout();
         } else {
@@ -1288,12 +1402,15 @@ void SettingsWindow::onKeyboardEvent(const KeyboardEvent& event) {
       && (m_actionsMenuPopup == nullptr || !m_actionsMenuPopup->isOpen())
       && isSettingsSearchTypingKey(event)) {
     m_inputDispatcher.setFocus(m_settingsSearchInput->inputArea());
-    m_inputDispatcher.keyEvent(event.sym, event.utf32, event.modifiers, event.pressed, event.preedit);
+    m_inputDispatcher
+        .keyEvent(event.sym, event.utf32, event.modifiers, event.pressed, event.preedit);
     requestSceneInvalidation(m_sceneRoot.get(), m_surface.get());
     return;
   }
   m_inputDispatcher.keyEvent(event.sym, event.utf32, event.modifiers, event.pressed, event.preedit);
-  if (m_sceneRoot != nullptr && m_surface != nullptr && (m_sceneRoot->paintDirty() || m_sceneRoot->layoutDirty())) {
+  if (m_sceneRoot != nullptr
+      && m_surface != nullptr
+      && (m_sceneRoot->paintDirty() || m_sceneRoot->layoutDirty())) {
     if (m_sceneRoot->layoutDirty()) {
       m_surface->requestLayout();
     } else {
@@ -1410,7 +1527,9 @@ void SettingsWindow::onPluginsChanged() {
     // The plugin store's body shows install progress, so it needs the rebuild; any other
     // editor sheet would just lose its focus for an unrelated plugin event.
     requestContentRebuild(
-        /*refreshRegistry=*/false, /*refreshFilterRow=*/false, /*rebuildEditorSheet=*/m_pluginStoreSheetOpen
+        /*refreshRegistry=*/false,
+        /*refreshFilterRow=*/false,
+        /*rebuildEditorSheet=*/m_pluginStoreSheetOpen
     );
   }
 }
@@ -1451,7 +1570,9 @@ void SettingsWindow::refreshIdleLiveStatusText() {
     }
 
     m_idleLiveStatusLabel->setColor(colorSpecFromRole(ColorRole::OnSurfaceVariant));
-    m_idleLiveStatusLabel->setText(i18n::tr("settings.idle.live-status.inhibited", "inhibitors", inhibitors));
+    m_idleLiveStatusLabel->setText(
+        i18n::tr("settings.idle.live-status.inhibited", "inhibitors", inhibitors)
+    );
     return;
   }
 

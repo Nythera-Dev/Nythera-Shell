@@ -2,15 +2,20 @@
 
 #include "shell/bar/glyph_value_definition.h"
 
-const nythera::bar::WidgetDefinition<SysmonWidget::Options, SysmonWidgetDefinitionContext>& sysmonWidgetDefinition() {
+const nythera::bar::WidgetDefinition<SysmonWidget::Options, SysmonWidgetDefinitionContext>&
+sysmonWidgetDefinition() {
   using nythera::bar::field;
   using Options = SysmonWidget::Options;
 
   static const settings::WidgetSettingVisibility diskStat{
-      "stat", {"disk_used_pct", "disk_used", "disk_free_pct", "disk_free"}
+      "stat",
+      {"disk_used_pct", "disk_used", "disk_free_pct", "disk_free"}
   };
   static const settings::WidgetSettingVisibility networkStat{"stat", {"net_rx", "net_tx"}};
-  static const settings::WidgetSettingVisibility hasVisualization{"visualization", {"gauge", "graph"}};
+  static const settings::WidgetSettingVisibility hasVisualization{
+      "visualization",
+      {"gauge", "graph"}
+  };
   static const settings::WidgetSettingVisibility showValue{"show_value", {"true"}};
   static const settings::WidgetSettingVisibility showGlyph{"show_glyph", {"true"}};
   settings::WidgetSettingVisibility compactNetworkStat = networkStat;

@@ -30,7 +30,8 @@ namespace {
 
   bool isUserDesktopEntry(const fs::path& filepath) {
     fs::path dataHome;
-    if (const char* configured = std::getenv("XDG_DATA_HOME"); configured != nullptr && configured[0] != '\0') {
+    if (const char* configured = std::getenv("XDG_DATA_HOME");
+        configured != nullptr && configured[0] != '\0') {
       dataHome = configured;
     } else if (const char* home = std::getenv("HOME"); home != nullptr && home[0] != '\0') {
       dataHome = fs::path(home) / ".local/share";
@@ -59,8 +60,9 @@ namespace {
     std::size_t start = 0;
     while (start <= searchPath.size()) {
       const std::size_t end = searchPath.find(':', start);
-      const std::string_view directory =
-          end == std::string_view::npos ? searchPath.substr(start) : searchPath.substr(start, end - start);
+      const std::string_view directory = end == std::string_view::npos
+          ? searchPath.substr(start)
+          : searchPath.substr(start, end - start);
       const fs::path candidate = directory.empty() ? path : fs::path(directory) / path;
       std::error_code ec;
       if (::access(candidate.c_str(), X_OK) == 0 && fs::is_regular_file(candidate, ec)) {
@@ -84,7 +86,10 @@ namespace {
     if (exec[start] == '"') {
       const auto end = exec.find('"', start + 1);
       cursor = end == std::string_view::npos ? exec.size() : end + 1;
-      return exec.substr(start + 1, (end == std::string_view::npos ? exec.size() : end) - start - 1);
+      return exec.substr(
+          start + 1,
+          (end == std::string_view::npos ? exec.size() : end) - start - 1
+      );
     }
     const auto end = exec.find_first_of(" \t", start);
     cursor = end == std::string_view::npos ? exec.size() : end;
@@ -158,12 +163,14 @@ namespace {
     return lower == "true" || lower == "1" || lower == "yes";
   }
 
-  void splitMultipleDesktopStrings(std::vector<std::string>& parsedValues, std::string_view fullValue) {
+  void
+  splitMultipleDesktopStrings(std::vector<std::string>& parsedValues, std::string_view fullValue) {
     std::size_t start = 0;
     while (start < fullValue.size()) {
       const auto delimiter = fullValue.find(';', start);
-      const auto token =
-          (delimiter == std::string_view::npos) ? fullValue.substr(start) : fullValue.substr(start, delimiter - start);
+      const auto token = (delimiter == std::string_view::npos)
+          ? fullValue.substr(start)
+          : fullValue.substr(start, delimiter - start);
       if (!token.empty()) {
         parsedValues.emplace_back(token);
       }
@@ -174,8 +181,10 @@ namespace {
     }
   }
 
-  bool
-  shouldShowOnCurrentDesktop(const std::vector<std::string>& onlyShowIn, const std::vector<std::string>& notShowIn) {
+  bool shouldShowOnCurrentDesktop(
+      const std::vector<std::string>& onlyShowIn,
+      const std::vector<std::string>& notShowIn
+  ) {
     const auto visibleByDefault = onlyShowIn.empty();
     const char* currentDesktop = std::getenv("XDG_CURRENT_DESKTOP");
     if (currentDesktop == nullptr || currentDesktop[0] == '\0') {
@@ -185,8 +194,9 @@ namespace {
     std::size_t start = 0;
     while (start <= desktops.size()) {
       const auto delimiter = desktops.find(':', start);
-      const auto token =
-          (delimiter == std::string_view::npos) ? desktops.substr(start) : desktops.substr(start, delimiter - start);
+      const auto token = (delimiter == std::string_view::npos)
+          ? desktops.substr(start)
+          : desktops.substr(start, delimiter - start);
       if (!token.empty()) {
         if (std::ranges::find(onlyShowIn, token) != onlyShowIn.end()) {
           return true;
@@ -256,7 +266,11 @@ namespace {
     };
   }
 
-  std::string localizedValue(std::string_view language, const LocalizedValues& values, std::string_view defaultValue) {
+  std::string localizedValue(
+      std::string_view language,
+      const LocalizedValues& values,
+      std::string_view defaultValue
+  ) {
     for (const std::string& candidate : i18n::detail::catalogLanguageCandidates(language)) {
       if (const auto it = values.find(candidate); it != values.end()) {
         return it->second;
@@ -265,7 +279,11 @@ namespace {
     return std::string(defaultValue);
   }
 
-  void parseDesktopFile(const fs::path& filepath, std::string_view language, std::vector<DesktopEntry>& entries) {
+  void parseDesktopFile(
+      const fs::path& filepath,
+      std::string_view language,
+      std::vector<DesktopEntry>& entries
+  ) {
     std::ifstream file(filepath);
     if (!file.is_open()) {
       kLog.debug("failed to open desktop entry file '{}'", filepath.string());
@@ -304,7 +322,8 @@ namespace {
 
     auto flushCurrentAction = [&] {
       if (!currentActionId.empty()) {
-        currentActionData.name = localizedValue(language, currentActionData.localizedNames, currentActionData.name);
+        currentActionData.name =
+            localizedValue(language, currentActionData.localizedNames, currentActionData.name);
         if (!currentActionData.name.empty() && !currentActionData.exec.empty()) {
           actionMap[currentActionId] = currentActionData;
         }
@@ -341,7 +360,8 @@ namespace {
       }
 
       if (inAction) {
-        if (const auto localized = parseLocalizedAssignment(line); localized && localized->key == "Name") {
+        if (const auto localized = parseLocalizedAssignment(line);
+            localized && localized->key == "Name") {
           currentActionData.localizedNames.insert_or_assign(localized->locale, localized->value);
           continue;
         }
@@ -541,9 +561,10 @@ namespace {
     return dirs;
   }
 
-  // Scans every applications directory. When `visitedDirs` is set, it receives each real directory the scan walked,
-  // so the cache watches exactly what was scanned.
-  std::vector<DesktopEntry> scanApplicationDirectories(std::string_view language, std::vector<fs::path>* visitedDirs) {
+  // Scans every applications directory. When `visitedDirs` is set, it receives each real directory
+  // the scan walked, so the cache watches exactly what was scanned.
+  std::vector<DesktopEntry>
+  scanApplicationDirectories(std::string_view language, std::vector<fs::path>* visitedDirs) {
     std::vector<DesktopEntry> entries;
 
     // Track seen IDs to deduplicate (first occurrence wins per XDG spec).
@@ -583,7 +604,8 @@ namespace {
       );
     }
 
-    // Collate lowercased names so ordering follows LC_COLLATE and stays case-insensitive under the C locale.
+    // Collate lowercased names so ordering follows LC_COLLATE and stays case-insensitive under the
+    // C locale.
     std::ranges::sort(entries, [](const DesktopEntry& a, const DesktopEntry& b) {
       return std::strcoll(a.nameLower.c_str(), b.nameLower.c_str()) < 0;
     });
@@ -663,8 +685,9 @@ namespace {
       m_sourceSignature = computeSourceSignature();
 
       std::vector<fs::path> scannedDirs;
-      auto scanned =
-          std::make_shared<const std::vector<DesktopEntry>>(scanApplicationDirectories(m_language, &scannedDirs));
+      auto scanned = std::make_shared<const std::vector<DesktopEntry>>(
+          scanApplicationDirectories(m_language, &scannedDirs)
+      );
       {
         std::scoped_lock lock(m_entriesMutex);
         m_entries = std::move(scanned);
@@ -720,8 +743,9 @@ namespace {
       m_watches.clear();
     }
 
-    // Re-adding a watched directory keeps its descriptor and queues nothing. Only directories the scan no longer
-    // visited are unwatched, so the IN_IGNORED events a refresh queues scale with what changed, not with the tree.
+    // Re-adding a watched directory keeps its descriptor and queues nothing. Only directories the
+    // scan no longer visited are unwatched, so the IN_IGNORED events a refresh queues scale with
+    // what changed, not with the tree.
     void rebuildWatches(const std::vector<fs::path>& dirs) {
       if (m_inotify.fd() < 0) {
         return;
@@ -757,8 +781,10 @@ namespace {
       return wd;
     }
 
-    std::shared_ptr<const std::vector<DesktopEntry>> m_entries = std::make_shared<std::vector<DesktopEntry>>();
-    mutable std::mutex m_entriesMutex; // guards the m_entries swap against entriesSnapshot() readers
+    std::shared_ptr<const std::vector<DesktopEntry>> m_entries =
+        std::make_shared<std::vector<DesktopEntry>>();
+    mutable std::mutex
+        m_entriesMutex; // guards the m_entries swap against entriesSnapshot() readers
     std::uint64_t m_version = 0;
     Inotify m_inotify;
     bool m_dirty = true;
@@ -780,7 +806,9 @@ std::vector<DesktopEntry> scanDesktopEntries(std::string_view language) {
 
 const std::vector<DesktopEntry>& desktopEntries() { return cache().entries(); }
 
-std::shared_ptr<const std::vector<DesktopEntry>> desktopEntriesSnapshot() { return cache().entriesSnapshot(); }
+std::shared_ptr<const std::vector<DesktopEntry>> desktopEntriesSnapshot() {
+  return cache().entriesSnapshot();
+}
 
 std::uint64_t desktopEntriesVersion() { return cache().version(); }
 

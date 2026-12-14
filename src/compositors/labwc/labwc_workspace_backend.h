@@ -12,7 +12,8 @@
 class LabwcWorkspaceBackend final : public compositors::WorkspaceMetadataBackend {
 public:
   using WorkspacesProvider = std::function<std::vector<Workspace>()>;
-  using ToplevelsProvider = std::function<void(const std::function<void(const WlrToplevelSnapshot&)>&)>;
+  using ToplevelsProvider =
+      std::function<void(const std::function<void(const WlrToplevelSnapshot&)>&)>;
 
   void setProviders(WorkspacesProvider workspaces, ToplevelsProvider toplevels);
   bool sync() const;

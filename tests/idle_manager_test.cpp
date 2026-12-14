@@ -47,7 +47,10 @@ namespace {
       const std::string socket = std::to_string(sockets[1]);
       TEST_CHECK(setenv("WAYLAND_SOCKET", socket.c_str(), 1) == 0);
       TEST_CHECK(wl_global_create(m_display, &wl_seat_interface, 7, this, &bindSeat) != nullptr);
-      TEST_CHECK(wl_global_create(m_display, &ext_idle_notifier_v1_interface, 1, this, &bindNotifier) != nullptr);
+      TEST_CHECK(
+          wl_global_create(m_display, &ext_idle_notifier_v1_interface, 1, this, &bindNotifier)
+          != nullptr
+      );
       m_thread = std::jthread([this](const std::stop_token& stop) {
         auto* loop = wl_display_get_event_loop(m_display);
         while (!stop.stop_requested()) {
@@ -105,10 +108,13 @@ namespace {
     }
 
   private:
-    static void destroyResource(wl_client*, wl_resource* resource) { wl_resource_destroy(resource); }
+    static void destroyResource(wl_client*, wl_resource* resource) {
+      wl_resource_destroy(resource);
+    }
 
     static void bindSeat(wl_client* client, void*, std::uint32_t version, std::uint32_t id) {
-      auto* resource = wl_resource_create(client, &wl_seat_interface, static_cast<int>(version), id);
+      auto* resource =
+          wl_resource_create(client, &wl_seat_interface, static_cast<int>(version), id);
       TEST_CHECK(resource != nullptr);
       static const struct wl_seat_interface implementation = {.release = &destroyResource};
       wl_resource_set_implementation(resource, &implementation, nullptr, nullptr);
@@ -125,19 +131,31 @@ namespace {
     }
 
     static void createNotification(
-        wl_client* client, wl_resource* notifier, std::uint32_t id, std::uint32_t timeout, wl_resource*
+        wl_client* client,
+        wl_resource* notifier,
+        std::uint32_t id,
+        std::uint32_t timeout,
+        wl_resource*
     ) {
       auto* self = static_cast<IdleServer*>(wl_resource_get_user_data(notifier));
       auto* resource = wl_resource_create(client, &ext_idle_notification_v1_interface, 1, id);
       TEST_CHECK(resource != nullptr);
-      static const struct ext_idle_notification_v1_interface implementation = {.destroy = &destroyResource};
+      static const struct ext_idle_notification_v1_interface implementation = {
+          .destroy = &destroyResource
+      };
       wl_resource_set_implementation(resource, &implementation, self, &notificationDestroyed);
       const std::scoped_lock lock(self->m_mutex);
       self->m_notifications.push_back({timeout, resource});
     }
 
-    static void bindNotifier(wl_client* client, void* data, std::uint32_t version, std::uint32_t id) {
-      auto* resource = wl_resource_create(client, &ext_idle_notifier_v1_interface, static_cast<int>(version), id);
+    static void
+    bindNotifier(wl_client* client, void* data, std::uint32_t version, std::uint32_t id) {
+      auto* resource = wl_resource_create(
+          client,
+          &ext_idle_notifier_v1_interface,
+          static_cast<int>(version),
+          id
+      );
       TEST_CHECK(resource != nullptr);
       static const struct ext_idle_notifier_v1_interface implementation = {
           .destroy = &destroyResource,
@@ -173,19 +191,26 @@ namespace {
       TEST_CHECK(wayland.connect());
       TEST_CHECK(idle.initialize(
           wayland,
-          [this](const std::string&, std::chrono::milliseconds, bool, std::function<void()> complete) {
-            fadeComplete = std::move(complete);
-          },
+          [this](
+              const std::string&,
+              std::chrono::milliseconds,
+              bool,
+              std::function<void()> complete
+          ) { fadeComplete = std::move(complete); },
           [this](bool, bool) { ++fadesEnded; }
       ));
-      idle.setActionRunner([this](const IdleBehaviorConfig& behavior, const IdleActionRequest& action) {
-        actions.push_back({behavior.name, action.kind, action.command});
-        if (action.kind == IdleActionKind::Lock) {
-          idle.setSessionLocked(true);
-        }
-        return true;
-      });
-      idle.reload(IdleConfig{.behaviors = std::move(behaviors), .preActionFadeSeconds = fadeSeconds});
+      idle.setActionRunner(
+          [this](const IdleBehaviorConfig& behavior, const IdleActionRequest& action) {
+            actions.push_back({behavior.name, action.kind, action.command});
+            if (action.kind == IdleActionKind::Lock) {
+              idle.setSessionLocked(true);
+            }
+            return true;
+          }
+      );
+      idle.reload(
+          IdleConfig{.behaviors = std::move(behaviors), .preActionFadeSeconds = fadeSeconds}
+      );
       sync();
     }
 
@@ -213,10 +238,17 @@ namespace {
 
   void checkLockPreservesIdleActionsAndTimers() {
     Fixture fixture({
-        {.name = "screen-off", .timeoutSeconds = 30, .action = "screen_off", .resumeCommand = "screen-resumed"},
+        {.name = "screen-off",
+         .timeoutSeconds = 30,
+         .action = "screen_off",
+         .resumeCommand = "screen-resumed"},
         {.name = "lock", .timeoutSeconds = 45, .action = "lock"},
         {.name = "suspend", .timeoutSeconds = 90, .action = "suspend", .lockBeforeSuspend = false},
-        {.name = "custom", .timeoutSeconds = 20, .action = "command", .command = "dim", .resumeCommand = "undim"},
+        {.name = "custom",
+         .timeoutSeconds = 20,
+         .action = "command",
+         .command = "dim",
+         .resumeCommand = "undim"},
     });
     const auto screen = fixture.server.notification(30000);
     const auto custom = fixture.server.notification(20000);
@@ -261,7 +293,10 @@ namespace {
 
   void checkLockedTimeouts() {
     Fixture fixture({
-        {.name = "screen-off", .timeoutSeconds = 60, .action = "screen_off", .lockedTimeoutSeconds = 5},
+        {.name = "screen-off",
+         .timeoutSeconds = 60,
+         .action = "screen_off",
+         .lockedTimeoutSeconds = 5},
         {.name = "unchanged",
          .timeoutSeconds = 30,
          .action = "command",
@@ -301,7 +336,10 @@ namespace {
 
   void checkAlreadyIdledUsesLockedTimeoutAfterResume() {
     Fixture fixture({
-        {.name = "screen-off", .timeoutSeconds = 60, .action = "screen_off", .lockedTimeoutSeconds = 5},
+        {.name = "screen-off",
+         .timeoutSeconds = 60,
+         .action = "screen_off",
+         .lockedTimeoutSeconds = 5},
     });
     const auto screen = fixture.server.notification(60000);
     fixture.send(screen);
@@ -330,7 +368,10 @@ namespace {
     Fixture fixture(
         {
             {.name = "lock", .timeoutSeconds = 45, .action = "lock"},
-            {.name = "screen-off", .timeoutSeconds = 60, .action = "screen_off", .lockedTimeoutSeconds = 5},
+            {.name = "screen-off",
+             .timeoutSeconds = 60,
+             .action = "screen_off",
+             .lockedTimeoutSeconds = 5},
         },
         2.0F
     );
@@ -355,7 +396,10 @@ namespace {
   void checkLockDuringCancelledFade() {
     Fixture fixture(
         {
-            {.name = "screen-off", .timeoutSeconds = 60, .action = "screen_off", .lockedTimeoutSeconds = 5},
+            {.name = "screen-off",
+             .timeoutSeconds = 60,
+             .action = "screen_off",
+             .lockedTimeoutSeconds = 5},
         },
         2.0F
     );
@@ -399,7 +443,9 @@ namespace {
     const auto restarted = fixture.server.notification(60000);
     fixture.send(restarted);
     fixture.finishFade();
-    TEST_CHECK(fixture.actions == std::vector<Action>({{"screen-off", IdleActionKind::ScreenOff, ""}}));
+    TEST_CHECK(
+        fixture.actions == std::vector<Action>({{"screen-off", IdleActionKind::ScreenOff, ""}})
+    );
   }
 
 } // namespace

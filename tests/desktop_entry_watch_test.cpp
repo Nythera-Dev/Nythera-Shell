@@ -19,7 +19,8 @@ namespace {
     entry << "[Desktop Entry]\nType=Application\nName=" << name << "\nExec=true\n";
   }
 
-  // inotify queues an event inside the syscall that causes it, so pending events can be checked without waiting.
+  // inotify queues an event inside the syscall that causes it, so pending events can be checked
+  // without waiting.
   bool watchEventPending() {
     pollfd pfd{.fd = desktopEntryWatchFd(), .events = POLLIN, .revents = 0};
     return poll(&pfd, 1, 0) > 0;
@@ -32,7 +33,8 @@ namespace {
 } // namespace
 
 int main() {
-  const fs::path root = fs::temp_directory_path() / ("nythera-desktop-entry-watch-" + std::to_string(getpid()));
+  const fs::path root =
+      fs::temp_directory_path() / ("nythera-desktop-entry-watch-" + std::to_string(getpid()));
   const fs::path applications = root / "data/applications";
   fs::create_directories(applications / "nested");
   writeEntry(applications / "watch-probe.desktop", "Watch Probe");
@@ -42,7 +44,8 @@ int main() {
 
   TEST_CHECK(hasId(desktopEntries(), "watch-probe"));
 
-  // A refresh must queue nothing for directories it keeps watching: past the queue limit, that overflows into a rescan.
+  // A refresh must queue nothing for directories it keeps watching: past the queue limit, that
+  // overflows into a rescan.
   writeEntry(applications / "nested/watch-probe-added.desktop", "Added Probe");
   TEST_CHECK(watchEventPending());
   checkDesktopEntryReload();

@@ -35,7 +35,9 @@ namespace {
   };
 
   [[nodiscard]] std::optional<std::filesystem::path> prepareAvatarForAccounts(
-      const std::filesystem::path& sourcePath, AvatarPrepareError& errorOut, std::string* logDetail
+      const std::filesystem::path& sourcePath,
+      AvatarPrepareError& errorOut,
+      std::string* logDetail
   ) {
     const auto loaded = loadImageFile(sourcePath.string(), kAccountsAvatarMaxSize, true);
     if (!loaded) {
@@ -48,13 +50,16 @@ namespace {
 
     if (std::max(loaded->sourceWidth, loaded->sourceHeight) > kAvatarSourceWarnSize) {
       kLog.warn(
-          "avatar source '{}' is {}x{}, much larger than needed; large images decode slowly", sourcePath.string(),
-          loaded->sourceWidth, loaded->sourceHeight
+          "avatar source '{}' is {}x{}, much larger than needed; large images decode slowly",
+          sourcePath.string(),
+          loaded->sourceWidth,
+          loaded->sourceHeight
       );
     }
 
     std::string encodeError;
-    const std::vector<std::uint8_t> png = encodePng(loaded->rgba.data(), loaded->width, loaded->height, &encodeError);
+    const std::vector<std::uint8_t> png =
+        encodePng(loaded->rgba.data(), loaded->width, loaded->height, &encodeError);
     if (png.empty()) {
       errorOut = AvatarPrepareError::WriteFailed;
       if (logDetail != nullptr) {
@@ -93,7 +98,10 @@ namespace {
         }
         return std::nullopt;
       }
-      out.write(reinterpret_cast<const char*>(png.data()), static_cast<std::streamsize>(png.size()));
+      out.write(
+          reinterpret_cast<const char*>(png.data()),
+          static_cast<std::streamsize>(png.size())
+      );
       if (!out) {
         errorOut = AvatarPrepareError::WriteFailed;
         if (logDetail != nullptr) {
@@ -116,8 +124,10 @@ namespace {
     }
 
     std::filesystem::permissions(
-        destination, std::filesystem::perms::owner_read | std::filesystem::perms::owner_write,
-        std::filesystem::perm_options::replace, ec
+        destination,
+        std::filesystem::perms::owner_read | std::filesystem::perms::owner_write,
+        std::filesystem::perm_options::replace,
+        ec
     );
 
     return destination;
@@ -144,12 +154,14 @@ namespace shell {
     return resolvedAvatarPath(accounts, config);
   }
 
-  AvatarApplyResult applyAvatarPath(AccountsService* accounts, ConfigService* config, std::string_view path) {
+  AvatarApplyResult
+  applyAvatarPath(AccountsService* accounts, ConfigService* config, std::string_view path) {
     if (config == nullptr) {
       return {.error = AvatarApplyError::ConfigFailed};
     }
 
-    const std::string normalizedPath = path.empty() ? std::string{} : FileUtils::normalizeWallpaperPath(path);
+    const std::string normalizedPath =
+        path.empty() ? std::string{} : FileUtils::normalizeWallpaperPath(path);
     if (!normalizedPath.empty()) {
       std::error_code ec;
       if (!std::filesystem::is_regular_file(FileUtils::expandUserPath(normalizedPath), ec) || ec) {
@@ -173,7 +185,10 @@ namespace shell {
       }
       accountsPath = prepared->string();
       if (!accounts->setIconFile(accountsPath)) {
-        kLog.warn("AccountsService SetIconFile failed for '{}', falling back to config override", accountsPath);
+        kLog.warn(
+            "AccountsService SetIconFile failed for '{}', falling back to config override",
+            accountsPath
+        );
       }
     }
 

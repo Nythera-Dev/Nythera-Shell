@@ -48,14 +48,18 @@ int main() {
   scripting::PluginBindingContext context;
   context.ownerId = "test/plugin:panel";
   scripting::ScriptSettings settings;
-  settings.emplace("output_glyphs", WidgetSettingStringMap{{"eDP-1", "laptop"}, {"DP-1", "monitor"}});
+  settings.emplace(
+      "output_glyphs",
+      WidgetSettingStringMap{{"eDP-1", "laptop"}, {"DP-1", "monitor"}}
+  );
   context.settings = &settings;
   scripting::registerPluginBindings(state, &context);
   lua_pushcfunction(state, scripting::luau_getConfig, "getConfig");
   lua_setglobal(state, "getConfig");
 
   TEST_CHECK(runLuau(
-      state, "=string-map-config",
+      state,
+      "=string-map-config",
       "local glyphs = getConfig('output_glyphs')\n"
       "assert(type(glyphs) == 'table')\n"
       "assert(glyphs['eDP-1'] == 'laptop')\n"
@@ -113,8 +117,10 @@ order = ["a", "b"]
   // tooltip.
   context.patch = {};
   TEST_CHECK(runLuau(
-      state, "=segmented-options",
-      "panel.render(ui.segmented({ options = { 'a', { label = 'b', glyph = 'g' }, { label = 'c', value = '' }, { glyph "
+      state,
+      "=segmented-options",
+      "panel.render(ui.segmented({ options = { 'a', { label = 'b', glyph = 'g' }, { label = 'c', "
+      "value = '' }, { glyph "
       "= 'h', value = 'v', tooltip = 't' } } }))"
   ));
   TEST_CHECK(context.patch.uiTree.has_value());
@@ -123,8 +129,12 @@ order = ["a", "b"]
   const auto* options = std::get_if<std::vector<ui::UiOption>>(&optionsProp->second);
   TEST_CHECK(options != nullptr && options->size() == 4);
   if (options != nullptr && options->size() == 4) {
-    TEST_CHECK((*options)[0].label == "a" && (*options)[0].value == "a" && (*options)[0].glyph.empty());
-    TEST_CHECK((*options)[1].label == "b" && (*options)[1].value == "b" && (*options)[1].glyph == "g");
+    TEST_CHECK(
+        (*options)[0].label == "a" && (*options)[0].value == "a" && (*options)[0].glyph.empty()
+    );
+    TEST_CHECK(
+        (*options)[1].label == "b" && (*options)[1].value == "b" && (*options)[1].glyph == "g"
+    );
     TEST_CHECK((*options)[2].label == "c" && (*options)[2].value.empty());
     TEST_CHECK(
         (*options)[3].label.empty()
@@ -138,7 +148,9 @@ order = ["a", "b"]
   // quietly coerced (a number is a different type, not a string).
   context.patch = {};
   TEST_CHECK(runLuau(
-      state, "=segmented-option-bad-type", "panel.render(ui.segmented({ options = { { label = 'x', value = 42 } } }))"
+      state,
+      "=segmented-option-bad-type",
+      "panel.render(ui.segmented({ options = { { label = 'x', value = 42 } } }))"
   ));
   TEST_CHECK(context.patch.uiTree.has_value());
   TEST_CHECK(!context.patch.uiTree->props.contains("options"));
@@ -146,22 +158,29 @@ order = ["a", "b"]
   // An empty bare string would be a blank segment: the label-or-glyph rule
   // applies to both representations.
   context.patch = {};
-  TEST_CHECK(runLuau(state, "=segmented-option-empty-string", "panel.render(ui.segmented({ options = { '' } }))"));
+  TEST_CHECK(runLuau(
+      state,
+      "=segmented-option-empty-string",
+      "panel.render(ui.segmented({ options = { '' } }))"
+  ));
   TEST_CHECK(context.patch.uiTree.has_value());
   TEST_CHECK(!context.patch.uiTree->props.contains("options"));
 
   // An option needs a label or a glyph (no value-backfilled label).
   context.patch = {};
-  TEST_CHECK(
-      runLuau(state, "=segmented-option-no-label", "panel.render(ui.segmented({ options = { { value = 'd' } } }))")
-  );
+  TEST_CHECK(runLuau(
+      state,
+      "=segmented-option-no-label",
+      "panel.render(ui.segmented({ options = { { value = 'd' } } }))"
+  ));
   TEST_CHECK(context.patch.uiTree.has_value());
   TEST_CHECK(!context.patch.uiTree->props.contains("options"));
 
   // A glyph-only option needs an explicit value and a tooltip explaining it.
   context.patch = {};
   TEST_CHECK(runLuau(
-      state, "=segmented-option-no-tooltip",
+      state,
+      "=segmented-option-no-tooltip",
       "panel.render(ui.segmented({ options = { { glyph = 'h', value = 'v' } } }))"
   ));
   TEST_CHECK(context.patch.uiTree.has_value());
@@ -173,7 +192,8 @@ order = ["a", "b"]
   for (const auto& [source, expectedKey] :
        {std::pair{"panel.render(ui.label({ key = 'k', text = 'x' }))", "k"},
         std::pair{"panel.render(ui.label({ key = 7, text = 'x' }))", ""},
-        std::pair{"panel.render(ui.label({ text = 'x' }))", ""}, std::pair{"panel.render(ui.label())", ""}}) {
+        std::pair{"panel.render(ui.label({ text = 'x' }))", ""},
+        std::pair{"panel.render(ui.label())", ""}}) {
     context.patch = {};
     TEST_CHECK(runLuau(state, "=key-extraction", source));
     TEST_CHECK(context.patch.uiTree.has_value());
@@ -185,7 +205,8 @@ order = ["a", "b"]
   // and the tree carries the generated name in its place.
   context.patch = {};
   TEST_CHECK(runLuau(
-      state, "=closure-handlers",
+      state,
+      "=closure-handlers",
       "clicked = ''\n"
       "panel.render(ui.column({}, {\n"
       "  ui.button({ key = 'a', onClick = function() clicked = 'a' end }),\n"
@@ -227,7 +248,8 @@ order = ["a", "b"]
   // unchanged tree still compares equal and skips reconciliation.
   context.patch = {};
   TEST_CHECK(runLuau(
-      state, "=closure-handlers-rerender",
+      state,
+      "=closure-handlers-rerender",
       "panel.render(ui.column({}, {\n"
       "  ui.button({ key = 'a', onClick = function() clicked = 'a2' end }),\n"
       "}))"
@@ -235,8 +257,9 @@ order = ["a", "b"]
   TEST_CHECK(context.patch.uiTree.has_value() && !context.patch.uiTree->children.empty());
   const auto& rerenderedButton = context.patch.uiTree->children.front();
   const auto onClick = rerenderedButton.props.find("onClick");
-  const auto* rerenderedName =
-      onClick != rerenderedButton.props.end() ? std::get_if<std::string>(&onClick->second) : nullptr;
+  const auto* rerenderedName = onClick != rerenderedButton.props.end()
+      ? std::get_if<std::string>(&onClick->second)
+      : nullptr;
   TEST_CHECK(rerenderedName != nullptr && *rerenderedName == firstRenderName);
   // The superseded render's handlers are gone: the table was replaced, not
   // merged, so the second button's name no longer resolves.
@@ -249,7 +272,8 @@ order = ["a", "b"]
   // onClick, so every callback prop on one node gets its own handler.
   context.patch = {};
   TEST_CHECK(runLuau(
-      state, "=closure-handlers-multi",
+      state,
+      "=closure-handlers-multi",
       "fired = ''\n"
       "panel.render(ui.row({}, {\n"
       "  ui.button({\n"
@@ -263,9 +287,12 @@ order = ["a", "b"]
   TEST_CHECK(context.patch.uiTree.has_value() && !context.patch.uiTree->children.empty());
   const auto& multiButton = context.patch.uiTree->children.front();
   for (const auto& [prop, expected] :
-       {std::pair{"onClick", "left"}, std::pair{"onRightClick", "right"}, std::pair{"onHover", "hover:true"}}) {
+       {std::pair{"onClick", "left"},
+        std::pair{"onRightClick", "right"},
+        std::pair{"onHover", "hover:true"}}) {
     const auto it = multiButton.props.find(prop);
-    const auto* name = it != multiButton.props.end() ? std::get_if<std::string>(&it->second) : nullptr;
+    const auto* name =
+        it != multiButton.props.end() ? std::get_if<std::string>(&it->second) : nullptr;
     TEST_CHECK(name != nullptr);
     // Sibling props on one node must not collide, or a right click would run
     // the left-click closure.
@@ -286,7 +313,8 @@ order = ["a", "b"]
   // Native context menus are accepted only from a direct pointer callback.
   context.beginCall({});
   TEST_CHECK(runLuau(
-      state, "=context-menu-no-pointer",
+      state,
+      "=context-menu-no-pointer",
       "assert(panel.openContextMenu({\n"
       "  items = {{ id = 'copy', label = 'Copy' }},\n"
       "  onActivate = 'activateMenu',\n"
@@ -295,10 +323,12 @@ order = ["a", "b"]
   TEST_CHECK(!context.contextMenuRequest.has_value());
 
   scripting::ScriptSnapshot pointerSnapshot;
-  pointerSnapshot.pointerContext = scripting::ScriptPointerContext{.x = 42.5F, .y = 17.0F, .serial = 99, .time = 123};
+  pointerSnapshot.pointerContext =
+      scripting::ScriptPointerContext{.x = 42.5F, .y = 17.0F, .serial = 99, .time = 123};
   context.beginCall(pointerSnapshot);
   TEST_CHECK(runLuau(
-      state, "=context-menu-valid",
+      state,
+      "=context-menu-valid",
       "assert(panel.openContextMenu({\n"
       "  items = {\n"
       "    { kind = 'header', label = 'Clipboard' },\n"
@@ -327,20 +357,24 @@ order = ["a", "b"]
 
   context.beginCall(pointerSnapshot);
   TEST_CHECK(!runLuau(
-      state, "=context-menu-duplicate-id",
+      state,
+      "=context-menu-duplicate-id",
       "panel.openContextMenu({ items = {\n"
       "  { id = 'same', label = 'One' }, { id = 'same', label = 'Two' },\n"
       "}, onActivate = 'activateMenu' })"
   ));
   context.beginCall(pointerSnapshot);
   TEST_CHECK(!runLuau(
-      state, "=context-menu-no-action",
+      state,
+      "=context-menu-no-action",
       "panel.openContextMenu({ items = { { kind = 'separator' } }, onActivate = 'activateMenu' })"
   ));
   context.beginCall(pointerSnapshot);
   TEST_CHECK(!runLuau(
-      state, "=context-menu-invalid-context",
-      "panel.openContextMenu({ items = {{ id = 'x', label = 'X' }}, onActivate = 'activateMenu', context = {} "
+      state,
+      "=context-menu-invalid-context",
+      "panel.openContextMenu({ items = {{ id = 'x', label = 'X' }}, onActivate = 'activateMenu', "
+      "context = {} "
       "})"
   ));
 

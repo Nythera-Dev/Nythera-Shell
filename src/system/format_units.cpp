@@ -14,7 +14,10 @@ namespace FormatUnits {
     constexpr double kBytesPerTb = 1000.0 * 1000.0 * 1000.0 * 1000.0;
 
     std::string formatByteRateValue(
-        double value, std::string_view fullSuffix, std::string_view compactSuffix, ByteRateLabelStyle labelStyle,
+        double value,
+        std::string_view fullSuffix,
+        std::string_view compactSuffix,
+        ByteRateLabelStyle labelStyle,
         int compactDecimalPlaces
     ) {
       if (labelStyle == ByteRateLabelStyle::Compact) {
@@ -45,7 +48,9 @@ namespace FormatUnits {
 
   std::string formatBinaryMibUsageAsGib(std::uint64_t usedMib, std::uint64_t totalMib) {
     return std::format(
-        "{:.1F} / {:.1F} GiB", static_cast<double>(usedMib) / kMibPerGib, static_cast<double>(totalMib) / kMibPerGib
+        "{:.1F} / {:.1F} GiB",
+        static_cast<double>(usedMib) / kMibPerGib,
+        static_cast<double>(totalMib) / kMibPerGib
     );
   }
 
@@ -73,28 +78,64 @@ namespace FormatUnits {
   }
 
   std::string formatDecimalBytesPerSecond(
-      double bytesPerSec, DecimalByteRateUnit unit, ByteRateLabelStyle labelStyle, int compactDecimalPlaces
+      double bytesPerSec,
+      DecimalByteRateUnit unit,
+      ByteRateLabelStyle labelStyle,
+      int compactDecimalPlaces
   ) {
-    compactDecimalPlaces =
-        std::clamp(compactDecimalPlaces, kMinCompactByteRateDecimalPlaces, kMaxCompactByteRateDecimalPlaces);
+    compactDecimalPlaces = std::clamp(
+        compactDecimalPlaces,
+        kMinCompactByteRateDecimalPlaces,
+        kMaxCompactByteRateDecimalPlaces
+    );
 
     switch (unit) {
     case DecimalByteRateUnit::Kilobytes:
-      return formatByteRateValue(bytesPerSec / kBytesPerKb, "kB/s", "k", labelStyle, compactDecimalPlaces);
+      return formatByteRateValue(
+          bytesPerSec / kBytesPerKb,
+          "kB/s",
+          "k",
+          labelStyle,
+          compactDecimalPlaces
+      );
     case DecimalByteRateUnit::Megabytes:
-      return formatByteRateValue(bytesPerSec / kBytesPerMb, "MB/s", "M", labelStyle, compactDecimalPlaces);
+      return formatByteRateValue(
+          bytesPerSec / kBytesPerMb,
+          "MB/s",
+          "M",
+          labelStyle,
+          compactDecimalPlaces
+      );
     case DecimalByteRateUnit::Auto:
       break;
     }
 
     if (bytesPerSec >= kBytesPerGb) {
-      return formatByteRateValue(bytesPerSec / kBytesPerGb, "GB/s", "G", labelStyle, compactDecimalPlaces);
+      return formatByteRateValue(
+          bytesPerSec / kBytesPerGb,
+          "GB/s",
+          "G",
+          labelStyle,
+          compactDecimalPlaces
+      );
     }
     if (bytesPerSec >= kBytesPerMb) {
-      return formatByteRateValue(bytesPerSec / kBytesPerMb, "MB/s", "M", labelStyle, compactDecimalPlaces);
+      return formatByteRateValue(
+          bytesPerSec / kBytesPerMb,
+          "MB/s",
+          "M",
+          labelStyle,
+          compactDecimalPlaces
+      );
     }
     if (bytesPerSec >= kBytesPerKb) {
-      return formatByteRateValue(bytesPerSec / kBytesPerKb, "kB/s", "k", labelStyle, compactDecimalPlaces);
+      return formatByteRateValue(
+          bytesPerSec / kBytesPerKb,
+          "kB/s",
+          "k",
+          labelStyle,
+          compactDecimalPlaces
+      );
     }
     return formatByteRateBytes(bytesPerSec, labelStyle);
   }

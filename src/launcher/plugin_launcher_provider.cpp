@@ -25,14 +25,23 @@ namespace {
 } // namespace
 
 PluginLauncherProvider::PluginLauncherProvider(
-    scripting::PluginRuntimeContext context, PluginLauncherProviderOptions options
+    scripting::PluginRuntimeContext context,
+    PluginLauncherProviderOptions options
 )
-    : m_entryId(std::move(context.entryId)), m_displayName(std::move(options.displayName)),
-      m_sourcePath(std::move(context.sourcePath)), m_pluginDir(std::move(context.pluginDir)),
-      m_prefix(std::move(options.prefix)), m_glyph(std::move(options.glyph)), m_globalSearch(options.globalSearch),
-      m_debounceMs(options.debounceMs), m_categories(std::move(options.categories)),
-      m_settings(std::move(context.settings)), m_scriptApi(context.scriptApi), m_fileWatcher(context.fileWatcher),
-      m_httpClient(context.httpClient), m_clipboard(context.clipboard) {}
+    : m_entryId(std::move(context.entryId)),
+      m_displayName(std::move(options.displayName)),
+      m_sourcePath(std::move(context.sourcePath)),
+      m_pluginDir(std::move(context.pluginDir)),
+      m_prefix(std::move(options.prefix)),
+      m_glyph(std::move(options.glyph)),
+      m_globalSearch(options.globalSearch),
+      m_debounceMs(options.debounceMs),
+      m_categories(std::move(options.categories)),
+      m_settings(std::move(context.settings)),
+      m_scriptApi(context.scriptApi),
+      m_fileWatcher(context.fileWatcher),
+      m_httpClient(context.httpClient),
+      m_clipboard(context.clipboard) {}
 
 PluginLauncherProvider::~PluginLauncherProvider() {
   if (m_alive) {
@@ -50,11 +59,20 @@ PluginLauncherProvider::~PluginLauncherProvider() {
 void PluginLauncherProvider::initialize() {
   std::string code = readFile(m_sourcePath);
   if (code.empty()) {
-    kLog.warn("launcher provider '{}': empty or unreadable source {}", m_entryId, m_sourcePath.string());
+    kLog.warn(
+        "launcher provider '{}': empty or unreadable source {}",
+        m_entryId,
+        m_sourcePath.string()
+    );
     return;
   }
   m_runtime = std::make_shared<scripting::ScriptRuntime>(
-      m_entryId, m_settings, m_scriptApi, m_pluginDir, m_httpClient, m_clipboard
+      m_entryId,
+      m_settings,
+      m_scriptApi,
+      m_pluginDir,
+      m_httpClient,
+      m_clipboard
   );
 
   auto alive = std::weak_ptr<bool>(m_alive);
@@ -181,7 +199,8 @@ bool PluginLauncherProvider::activate(const LauncherResult& result) {
   if (m_runtime != nullptr && m_runtime->hasOnActivate()) {
     m_pendingActivate = true;
     m_pendingActivateId = result.id;
-    (void)m_runtime->enqueueCallStrings("onActivate", result.id, std::string(), {}, /*coalesce=*/false);
+    (void)m_runtime
+        ->enqueueCallStrings("onActivate", result.id, std::string(), {}, /*coalesce=*/false);
     return false;
   }
   return true; // No onActivate handler — nothing to run, close immediately.

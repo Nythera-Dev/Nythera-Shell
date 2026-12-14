@@ -27,13 +27,16 @@ namespace capture {
   ScreenRecorderIndicator::ScreenRecorderIndicator() = default;
   ScreenRecorderIndicator::~ScreenRecorderIndicator() = default;
 
-  void ScreenRecorderIndicator::initialize(WaylandConnection& wayland, RenderContext& renderContext) {
+  void
+  ScreenRecorderIndicator::initialize(WaylandConnection& wayland, RenderContext& renderContext) {
     m_wayland = &wayland;
     m_renderContext = &renderContext;
   }
 
   void ScreenRecorderIndicator::setRegion(std::optional<LogicalRect> region, double uiScale) {
-    const auto bounds = [](const LogicalRect& rect) { return std::tie(rect.x, rect.y, rect.width, rect.height); };
+    const auto bounds = [](const LogicalRect& rect) {
+      return std::tie(rect.x, rect.y, rect.width, rect.height);
+    };
     uiScale = std::max(uiScale, 0.01);
     if ((!region && !m_region)
         || (region && m_region && uiScale == m_uiScale && bounds(*region) == bounds(*m_region))) {
@@ -55,8 +58,11 @@ namespace capture {
       }
       const auto width = output.effectiveLogicalWidth();
       const auto height = output.effectiveLogicalHeight();
-      const auto hole =
-          recorder::indicatorHole(*m_region, {output.logicalX, output.logicalY, width, height}, m_uiScale);
+      const auto hole = recorder::indicatorHole(
+          *m_region,
+          {output.logicalX, output.logicalY, width, height},
+          m_uiScale
+      );
       if (!hole) {
         continue;
       }
@@ -68,8 +74,10 @@ namespace capture {
           LayerSurfaceConfig{
               .nameSpace = "nythera-screen-recorder",
               .layer = LayerShellLayer::Overlay,
-              .anchor =
-                  LayerShellAnchor::Top | LayerShellAnchor::Bottom | LayerShellAnchor::Left | LayerShellAnchor::Right,
+              .anchor = LayerShellAnchor::Top
+                  | LayerShellAnchor::Bottom
+                  | LayerShellAnchor::Left
+                  | LayerShellAnchor::Right,
               .exclusiveZone = -1,
               .keyboard = LayerShellKeyboard::None,
               .defaultWidth = static_cast<std::uint32_t>(width),
@@ -77,7 +85,9 @@ namespace capture {
           }
       );
       auto* inst = instance.get();
-      instance->surface->setConfigureCallback([inst](std::uint32_t, std::uint32_t) { inst->surface->requestLayout(); });
+      instance->surface->setConfigureCallback([inst](std::uint32_t, std::uint32_t) {
+        inst->surface->requestLayout();
+      });
       instance->surface->setPrepareFrameCallback([this, inst](bool, bool needsLayout) {
         if (needsLayout || !inst->scene) {
           draw(*inst);
@@ -97,13 +107,21 @@ namespace capture {
   void ScreenRecorderIndicator::draw(Instance& instance) {
     const auto width = static_cast<float>(instance.surface->width());
     const auto height = static_cast<float>(instance.surface->height());
-    const auto left = static_cast<float>(std::floor(static_cast<double>(instance.hole.x) * m_uiScale));
-    const auto top = static_cast<float>(std::floor(static_cast<double>(instance.hole.y) * m_uiScale));
+    const auto left =
+        static_cast<float>(std::floor(static_cast<double>(instance.hole.x) * m_uiScale));
+    const auto top =
+        static_cast<float>(std::floor(static_cast<double>(instance.hole.y) * m_uiScale));
     const float right = std::min(
-        width, static_cast<float>(std::ceil(static_cast<double>(instance.hole.x + instance.hole.width) * m_uiScale))
+        width,
+        static_cast<float>(
+            std::ceil(static_cast<double>(instance.hole.x + instance.hole.width) * m_uiScale)
+        )
     );
     const float bottom = std::min(
-        height, static_cast<float>(std::ceil(static_cast<double>(instance.hole.y + instance.hole.height) * m_uiScale))
+        height,
+        static_cast<float>(
+            std::ceil(static_cast<double>(instance.hole.y + instance.hole.height) * m_uiScale)
+        )
     );
     const auto border = static_cast<float>(std::round(2.0 * m_uiScale));
     const float outerLeft = std::max(0.0F, left - border);

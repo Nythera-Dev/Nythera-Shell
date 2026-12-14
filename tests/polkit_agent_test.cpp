@@ -24,14 +24,17 @@ namespace {
   std::function<void(PolkitAgentSession*)> gOnInitiate;
   std::function<void(PolkitAgentSession*)> gOnResponse;
 
-  constexpr auto kHelperError = "Incorrect permissions on polkit-agent-helper-1 (needs to be setuid root)";
+  constexpr auto kHelperError =
+      "Incorrect permissions on polkit-agent-helper-1 (needs to be setuid root)";
 
   void pump() {
     while (g_main_context_iteration(nullptr, FALSE)) {
     }
   }
 
-  void complete(bool authorized) { g_signal_emit_by_name(gSession, "completed", authorized ? TRUE : FALSE); }
+  void complete(bool authorized) {
+    g_signal_emit_by_name(gSession, "completed", authorized ? TRUE : FALSE);
+  }
 
   void prompt() { g_signal_emit_by_name(gSession, "request", "Password:", FALSE); }
 
@@ -44,9 +47,13 @@ namespace {
   void requestFinished(GObject* source, GAsyncResult* result, gpointer data) {
     auto& outcome = *static_cast<RequestResult*>(data);
     GError* error = nullptr;
-    outcome.authorized =
-        polkit_agent_listener_initiate_authentication_finish(POLKIT_AGENT_LISTENER(source), result, &error);
-    outcome.cancelled = error != nullptr && g_error_matches(error, POLKIT_ERROR, POLKIT_ERROR_CANCELLED);
+    outcome.authorized = polkit_agent_listener_initiate_authentication_finish(
+        POLKIT_AGENT_LISTENER(source),
+        result,
+        &error
+    );
+    outcome.cancelled =
+        error != nullptr && g_error_matches(error, POLKIT_ERROR, POLKIT_ERROR_CANCELLED);
     outcome.finished = true;
     g_clear_error(&error);
   }
@@ -55,8 +62,16 @@ namespace {
     auto* identity = polkit_unix_user_new(static_cast<gint>(getuid()));
     GList* identities = g_list_append(nullptr, identity);
     polkit_agent_listener_initiate_authentication(
-        gListener, "org.noctalia.test", "Authenticate", "", nullptr, "test-cookie", identities, cancellable,
-        requestFinished, &outcome
+        gListener,
+        "org.noctalia.test",
+        "Authenticate",
+        "",
+        nullptr,
+        "test-cookie",
+        identities,
+        cancellable,
+        requestFinished,
+        &outcome
     );
     g_list_free(identities);
     g_object_unref(identity);
@@ -184,7 +199,12 @@ namespace {
 // The ABI of these linker wrappers is defined by libpolkit-agent.
 // NOLINTBEGIN(readability-identifier-naming)
 extern "C" gpointer __wrap_polkit_agent_listener_register(
-    PolkitAgentListener* listener, PolkitAgentRegisterFlags, PolkitSubject*, const gchar*, GCancellable*, GError**
+    PolkitAgentListener* listener,
+    PolkitAgentRegisterFlags,
+    PolkitSubject*,
+    const gchar*,
+    GCancellable*,
+    GError**
 ) {
   gListener = listener;
   return listener;

@@ -45,7 +45,8 @@ namespace {
     }
 
     SecretStoreBackendResult lookup(
-        const security::SecretStoreAttributes& attributes, security::SecretStoreCancellation& cancellation
+        const security::SecretStoreAttributes& attributes,
+        security::SecretStoreCancellation& cancellation
     ) override {
       recordAttributes(attributes);
       if (auto forced = prepare(cancellation)) {
@@ -67,8 +68,10 @@ namespace {
     }
 
     SecretStoreBackendResult store(
-        const security::SecretStoreAttributes& attributes, std::span<const std::uint8_t> value,
-        const std::string& label, security::SecretStoreCancellation& cancellation
+        const security::SecretStoreAttributes& attributes,
+        std::span<const std::uint8_t> value,
+        const std::string& label,
+        security::SecretStoreCancellation& cancellation
     ) override {
       recordAttributes(attributes);
       {
@@ -79,12 +82,17 @@ namespace {
         return std::move(*forced);
       }
       std::scoped_lock lock(m_mutex);
-      m_values.insert_or_assign(keyFor(attributes), std::vector<std::uint8_t>(value.begin(), value.end()));
+      m_values.insert_or_assign(
+          keyFor(attributes),
+          std::vector<std::uint8_t>(value.begin(), value.end())
+      );
       return success();
     }
 
-    SecretStoreBackendResult
-    erase(const security::SecretStoreAttributes& attributes, security::SecretStoreCancellation& cancellation) override {
+    SecretStoreBackendResult erase(
+        const security::SecretStoreAttributes& attributes,
+        security::SecretStoreCancellation& cancellation
+    ) override {
       recordAttributes(attributes);
       if (auto forced = prepare(cancellation)) {
         return std::move(*forced);
@@ -119,7 +127,9 @@ namespace {
 
     bool waitForCalls(std::size_t expected) {
       std::unique_lock lock(m_mutex);
-      return m_cv.wait_for(lock, std::chrono::seconds(2), [this, expected] { return m_calls >= expected; });
+      return m_cv.wait_for(lock, std::chrono::seconds(2), [this, expected] {
+        return m_calls >= expected;
+      });
     }
 
     std::size_t calls() const {
@@ -150,7 +160,8 @@ namespace {
       m_lastAttributes = attributes;
     }
 
-    std::optional<SecretStoreBackendResult> prepare(security::SecretStoreCancellation& cancellation) {
+    std::optional<SecretStoreBackendResult>
+    prepare(security::SecretStoreCancellation& cancellation) {
       cancellation.setCancelCallback([this] { m_cv.notify_all(); });
       std::unique_lock lock(m_mutex);
       ++m_calls;
@@ -204,9 +215,17 @@ namespace {
     TEST_CHECK(attributes.name == "refresh-token");
     TEST_CHECK(attributes.version == "1");
     TEST_CHECK(security::isValidSecretId(id));
-    TEST_CHECK(security::isValidSecretId({.scope = "storage", .owner = "encrypted-state", .name = "master-key"}));
-    TEST_CHECK(!security::isValidSecretId({.scope = "cache", .owner = "clipboard-cache-v1", .name = "data-key"}));
-    TEST_CHECK(!security::isValidSecretId({.scope = "calendar", .owner = "personal", .name = "access-token"}));
+    TEST_CHECK(
+        security::isValidSecretId(
+            {.scope = "storage", .owner = "encrypted-state", .name = "master-key"}
+        )
+    );
+    TEST_CHECK(!security::isValidSecretId(
+        {.scope = "cache", .owner = "clipboard-cache-v1", .name = "data-key"}
+    ));
+    TEST_CHECK(!security::isValidSecretId(
+        {.scope = "calendar", .owner = "personal", .name = "access-token"}
+    ));
     TEST_CHECK(!security::isValidSecretId({.scope = "cache", .owner = "", .name = "data-key"}));
 
     auto backend = std::make_unique<FakeSecretStoreBackend>();
@@ -226,30 +245,43 @@ namespace {
     auto backend = std::make_unique<FakeSecretStoreBackend>();
     auto* fake = backend.get();
     security::SecretStore store(std::move(backend));
-    const security::SecretId id{.scope = "storage", .owner = "encrypted-state", .name = "master-key"};
+    const security::SecretId id{
+        .scope = "storage",
+        .owner = "encrypted-state",
+        .name = "master-key"
+    };
     const std::array<std::uint8_t, 5> first = {1, 0, 2, 0, 3};
     const std::array<std::uint8_t, 4> replacement = {9, 0, 8, 7};
 
     std::optional<SecretStoreStatus> status;
-    store.store(id, security::SecureBuffer(first), "Nythera clipboard key", [&status](SecretStoreStatus value) {
-      status = value;
-    });
+    store.store(
+        id,
+        security::SecureBuffer(first),
+        "Nythera clipboard key",
+        [&status](SecretStoreStatus value) { status = value; }
+    );
     dispatchCompletion(store);
     TEST_CHECK(status == SecretStoreStatus::Success);
 
     status.reset();
-    store.store(id, security::SecureBuffer(replacement), "Nythera clipboard key", [&status](SecretStoreStatus value) {
-      status = value;
-    });
+    store.store(
+        id,
+        security::SecureBuffer(replacement),
+        "Nythera clipboard key",
+        [&status](SecretStoreStatus value) { status = value; }
+    );
     dispatchCompletion(store);
     TEST_CHECK(status == SecretStoreStatus::Success);
 
     std::optional<SecretStoreStatus> lookupStatus;
     std::vector<std::uint8_t> loaded;
-    store.lookup(id, [&lookupStatus, &loaded](SecretStoreStatus value, security::SecureBuffer secret) {
-      lookupStatus = value;
-      loaded.assign(secret.bytes().begin(), secret.bytes().end());
-    });
+    store.lookup(
+        id,
+        [&lookupStatus, &loaded](SecretStoreStatus value, security::SecureBuffer secret) {
+          lookupStatus = value;
+          loaded.assign(secret.bytes().begin(), secret.bytes().end());
+        }
+    );
     dispatchCompletion(store);
     TEST_CHECK(lookupStatus == SecretStoreStatus::Success);
     TEST_CHECK(loaded == std::vector<std::uint8_t>(replacement.begin(), replacement.end()));
@@ -285,10 +317,13 @@ namespace {
       fake->force(expected, category);
       std::optional<SecretStoreStatus> received;
       std::thread::id callbackThread;
-      store.lookup(id, [&received, &callbackThread](SecretStoreStatus status, security::SecureBuffer) {
-        received = status;
-        callbackThread = std::this_thread::get_id();
-      });
+      store.lookup(
+          id,
+          [&received, &callbackThread](SecretStoreStatus status, security::SecureBuffer) {
+            received = status;
+            callbackThread = std::this_thread::get_id();
+          }
+      );
       dispatchCompletion(store);
       TEST_CHECK(received == expected);
       TEST_CHECK(callbackThread == mainThread);
@@ -297,7 +332,9 @@ namespace {
 
     fake->clearForced();
     std::optional<SecretStoreStatus> probeStatus;
-    store.retryAvailabilityCheck([&probeStatus](SecretStoreStatus status) { probeStatus = status; });
+    store.retryAvailabilityCheck([&probeStatus](SecretStoreStatus status) {
+      probeStatus = status;
+    });
     dispatchCompletion(store);
     TEST_CHECK(probeStatus == SecretStoreStatus::Success);
     TEST_CHECK(store.availabilityStatus() == SecretStoreStatus::Success);
@@ -343,10 +380,13 @@ namespace {
     security::SecretStore store(std::move(backend));
     const std::string secretMarker = "secret-value-marker-4815162342";
     const std::string labelMarker = "secret-label-marker-108";
-    const auto markerBytes = std::span(reinterpret_cast<const std::uint8_t*>(secretMarker.data()), secretMarker.size());
+    const auto markerBytes =
+        std::span(reinterpret_cast<const std::uint8_t*>(secretMarker.data()), secretMarker.size());
     store.store(
-        {.scope = "calendar", .owner = "logging-test", .name = "password"}, security::SecureBuffer(markerBytes),
-        labelMarker, [](SecretStoreStatus) {}
+        {.scope = "calendar", .owner = "logging-test", .name = "password"},
+        security::SecureBuffer(markerBytes),
+        labelMarker,
+        [](SecretStoreStatus) {}
     );
 
     std::vector<pollfd> fds;

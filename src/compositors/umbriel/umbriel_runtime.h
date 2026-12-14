@@ -28,12 +28,16 @@ namespace compositors::umbriel {
     std::optional<nlohmann::json> json;
   };
 
-  // UMBRIEL_SOCKET, otherwise $XDG_RUNTIME_DIR/umbriel-$WAYLAND_DISPLAY.sock when that socket exists; empty when
-  // neither applies.
+  // UMBRIEL_SOCKET, otherwise $XDG_RUNTIME_DIR/umbriel-$WAYLAND_DISPLAY.sock when that socket
+  // exists; empty when neither applies.
   std::string findSocketPath();
-  // Sends `payload` (one newline-terminated request) and reads one reply line. Blocking and stateless, so it may run
-  // on any thread.
-  IpcReply exchange(const std::string& socketPath, std::string_view payload, std::chrono::milliseconds timeout);
+  // Sends `payload` (one newline-terminated request) and reads one reply line. Blocking and
+  // stateless, so it may run on any thread.
+  IpcReply exchange(
+      const std::string& socketPath,
+      std::string_view payload,
+      std::chrono::milliseconds timeout
+  );
 
   // Owns the Umbriel IPC: stateless one-shot requests (fresh socket per call)
   // plus a single persistent event-stream socket whose messages are fanned out
@@ -51,7 +55,8 @@ namespace compositors::umbriel {
     const std::string& socketPath() const;
     std::optional<nlohmann::json> requestCommand(std::string_view cmd) const;
     // Runs an umbriel action. `fields` holds its typed arguments, such as {"window": id}.
-    bool requestAction(std::string_view action, nlohmann::json fields = nlohmann::json::object()) const;
+    bool
+    requestAction(std::string_view action, nlohmann::json fields = nlohmann::json::object()) const;
     void refresh();
     void cleanup();
 

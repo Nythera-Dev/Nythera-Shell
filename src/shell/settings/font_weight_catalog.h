@@ -14,7 +14,9 @@ namespace settings {
   };
 
   std::vector<WidgetSettingSelectOption> buildLabelFontWeightSelectOptions(
-      std::string_view fontFamily, FontWeightSelectKind kind, std::optional<int> preserveConfiguredWeight = std::nullopt
+      std::string_view fontFamily,
+      FontWeightSelectKind kind,
+      std::optional<int> preserveConfiguredWeight = std::nullopt
   );
 
 } // namespace settings

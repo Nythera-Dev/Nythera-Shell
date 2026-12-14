@@ -53,7 +53,8 @@ void LockKeysOsd::primeFromService(const LockKeysService& service) {
 }
 
 void LockKeysOsd::onLockKeysChanged(
-    const WaylandSeat::LockKeysState& previous, const WaylandSeat::LockKeysState& current
+    const WaylandSeat::LockKeysState& previous,
+    const WaylandSeat::LockKeysState& current
 ) {
   if (!m_hasState) {
     m_lastState = current;

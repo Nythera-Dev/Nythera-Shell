@@ -25,10 +25,16 @@ namespace {
 
 } // namespace
 
-PanelProvider::PanelProvider(PanelManager* panelManager, ControlCenterPanel* controlCenterPanel, ConfigService* config)
+PanelProvider::PanelProvider(
+    PanelManager* panelManager,
+    ControlCenterPanel* controlCenterPanel,
+    ConfigService* config
+)
     : m_panelManager(panelManager), m_controlCenterPanel(controlCenterPanel), m_config(config) {}
 
-std::string PanelProvider::displayName() const { return i18n::tr("launcher.providers.panel.title"); }
+std::string PanelProvider::displayName() const {
+  return i18n::tr("launcher.providers.panel.title");
+}
 
 std::vector<LauncherResult> PanelProvider::query(std::string_view text) const {
   if (m_panelManager == nullptr) {
@@ -50,12 +56,15 @@ std::vector<LauncherResult> PanelProvider::query(std::string_view text) const {
   }
 
   if (m_controlCenterPanel != nullptr && !std::ranges::contains(ignored, "control-center")) {
-    const std::string controlCenterTitle = i18n::tr("launcher.providers.panel.builtin.control-center");
+    const std::string controlCenterTitle =
+        i18n::tr("launcher.providers.panel.builtin.control-center");
     for (const auto& tab : m_controlCenterPanel->visibleTabsForLauncher()) {
       entries.emplace_back(
           std::string(kControlCenterTabPrefix) + std::string(tab.key),
           panel_catalog::Description{
-              .title = i18n::tr(tab.titleKey), .subtitle = controlCenterTitle, .glyph = std::string(tab.glyph)
+              .title = i18n::tr(tab.titleKey),
+              .subtitle = controlCenterTitle,
+              .glyph = std::string(tab.glyph)
           }
       );
     }
@@ -83,11 +92,15 @@ std::vector<LauncherResult> PanelProvider::query(std::string_view text) const {
         continue;
       }
     }
-    scored.push_back(ScoredPanel{.id = std::move(panelId), .description = std::move(description), .score = score});
+    scored.push_back(
+        ScoredPanel{.id = std::move(panelId), .description = std::move(description), .score = score}
+    );
   }
 
   if (query.empty()) {
-    std::ranges::sort(scored, [](const auto& a, const auto& b) { return a.description.title < b.description.title; });
+    std::ranges::sort(scored, [](const auto& a, const auto& b) {
+      return a.description.title < b.description.title;
+    });
   } else {
     std::ranges::sort(scored, [](const auto& a, const auto& b) { return a.score > b.score; });
   }
@@ -134,10 +147,14 @@ bool PanelProvider::activate(const LauncherResult& result) {
 
   // Preserve the launcher's output and source bar across its close, then defer
   // the toggle so that close cannot immediately undo the selected panel's open.
-  DeferredCall::callLater([panelManager, panelId = std::move(panelId), context = std::move(context), output,
+  DeferredCall::callLater([panelManager,
+                           panelId = std::move(panelId),
+                           context = std::move(context),
+                           output,
                            sourceBarName = std::move(sourceBarName)] {
     panelManager->togglePanel(
-        panelId, PanelOpenRequest{.output = output, .context = context, .sourceBarName = sourceBarName}
+        panelId,
+        PanelOpenRequest{.output = output, .context = context, .sourceBarName = sourceBarName}
     );
   });
   return true;

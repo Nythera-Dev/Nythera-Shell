@@ -32,7 +32,15 @@ namespace nm_keyring {
     // Settings with secret properties. Outside them a "-flags" companion means
     // something else (e.g. ipv4.dhcp-hostname-flags).
     constexpr std::array<std::string_view, 9> kSecretSettings = {
-        "802-11-wireless-security", "802-1x", "vpn", "gsm", "cdma", "pppoe", "adsl", "wireguard", "macsec",
+        "802-11-wireless-security",
+        "802-1x",
+        "vpn",
+        "gsm",
+        "cdma",
+        "pppoe",
+        "adsl",
+        "wireguard",
+        "macsec",
     };
 
     const SecretSchema& schema() {
@@ -73,10 +81,16 @@ namespace nm_keyring {
     }
 
     void addChange(
-        SecretChanges& changes, const std::string& setting, std::string_view flagsKey, std::uint32_t flags,
+        SecretChanges& changes,
+        const std::string& setting,
+        std::string_view flagsKey,
+        std::uint32_t flags,
         const std::optional<std::string>& value
     ) {
-      SecretKey id{.setting = setting, .key = std::string(flagsKey.substr(0, flagsKey.size() - kFlagsSuffix.size()))};
+      SecretKey id{
+          .setting = setting,
+          .key = std::string(flagsKey.substr(0, flagsKey.size() - kFlagsSuffix.size()))
+      };
       if (!keepsSecret(flags)) {
         changes.forget.push_back(std::move(id));
       } else if (value.has_value() && !value->empty()) {
@@ -85,7 +99,9 @@ namespace nm_keyring {
     }
 
     void vpnChanges(
-        SecretChanges& changes, const SecretsDict& connection, const std::map<std::string, sdbus::Variant>& props
+        SecretChanges& changes,
+        const SecretsDict& connection,
+        const std::map<std::string, sdbus::Variant>& props
     ) {
       const auto settingIt = connection.find(std::string(kVpnSetting));
       if (settingIt == connection.end()) {
@@ -97,8 +113,9 @@ namespace nm_keyring {
       }
       const auto data = variantValue<StringMap>(dataIt->second).value_or(StringMap{});
       const auto secretsIt = props.find("secrets");
-      const auto values =
-          secretsIt == props.end() ? StringMap{} : variantValue<StringMap>(secretsIt->second).value_or(StringMap{});
+      const auto values = secretsIt == props.end()
+          ? StringMap{}
+          : variantValue<StringMap>(secretsIt->second).value_or(StringMap{});
       // VPN secret flags live in vpn.data as strings. Secrets without one, like
       // the dynamic challenge answer, are never stored.
       for (const auto& [key, text] : data) {
@@ -111,7 +128,10 @@ namespace nm_keyring {
         }
         const auto valueIt = values.find(key.substr(0, key.size() - kFlagsSuffix.size()));
         addChange(
-            changes, std::string(kVpnSetting), key, *flags,
+            changes,
+            std::string(kVpnSetting),
+            key,
+            *flags,
             valueIt == values.end() ? std::nullopt : std::optional<std::string>(valueIt->second)
         );
       }
@@ -141,9 +161,11 @@ namespace nm_keyring {
       attributes.set("connection-uuid", uuid);
       attributes.set("setting-name", setting);
       GError* error = nullptr;
-      const auto flags =
-          static_cast<SecretSearchFlags>(SECRET_SEARCH_ALL | SECRET_SEARCH_UNLOCK | SECRET_SEARCH_LOAD_SECRETS);
-      GList* items = secret_service_search_sync(nullptr, &schema(), attributes.table, flags, nullptr, &error);
+      const auto flags = static_cast<SecretSearchFlags>(
+          SECRET_SEARCH_ALL | SECRET_SEARCH_UNLOCK | SECRET_SEARCH_LOAD_SECRETS
+      );
+      GList* items =
+          secret_service_search_sync(nullptr, &schema(), attributes.table, flags, nullptr, &error);
       logError("lookup", error);
 
       StringMap values;
@@ -151,7 +173,8 @@ namespace nm_keyring {
         auto* item = static_cast<SecretItem*>(it->data);
         SecretValue* secret = secret_item_get_secret(item);
         GHashTable* itemAttributes = secret_item_get_attributes(item);
-        const auto* key = static_cast<const char*>(g_hash_table_lookup(itemAttributes, "setting-key"));
+        const auto* key =
+            static_cast<const char*>(g_hash_table_lookup(itemAttributes, "setting-key"));
         const char* text = secret != nullptr ? secret_value_get_text(secret) : nullptr;
         if (key != nullptr && text != nullptr && *text != '\0') {
           values.insert_or_assign(key, text);
@@ -167,11 +190,23 @@ namespace nm_keyring {
 
     void storeSync(const std::string& uuid, const std::string& connectionId, const Secret& secret) {
       // The label nm-applet gives these items, so they read the same in a keyring browser.
-      const std::string label = "Network secret for " + connectionId + "/" + secret.id.setting + "/" + secret.id.key;
+      const std::string label =
+          "Network secret for " + connectionId + "/" + secret.id.setting + "/" + secret.id.key;
       GError* error = nullptr;
       secret_password_store_sync(
-          &schema(), SECRET_COLLECTION_DEFAULT, label.c_str(), secret.value.c_str(), nullptr, &error, "connection-uuid",
-          uuid.c_str(), "setting-name", secret.id.setting.c_str(), "setting-key", secret.id.key.c_str(), nullptr
+          &schema(),
+          SECRET_COLLECTION_DEFAULT,
+          label.c_str(),
+          secret.value.c_str(),
+          nullptr,
+          &error,
+          "connection-uuid",
+          uuid.c_str(),
+          "setting-name",
+          secret.id.setting.c_str(),
+          "setting-key",
+          secret.id.key.c_str(),
+          nullptr
       );
       logError("store", error);
     }
@@ -179,15 +214,30 @@ namespace nm_keyring {
     void forgetSync(const std::string& uuid, const SecretKey& id) {
       GError* error = nullptr;
       secret_password_clear_sync(
-          &schema(), nullptr, &error, "connection-uuid", uuid.c_str(), "setting-name", id.setting.c_str(),
-          "setting-key", id.key.c_str(), nullptr
+          &schema(),
+          nullptr,
+          &error,
+          "connection-uuid",
+          uuid.c_str(),
+          "setting-name",
+          id.setting.c_str(),
+          "setting-key",
+          id.key.c_str(),
+          nullptr
       );
       logError("clear", error);
     }
 
     void eraseAllSync(const std::string& uuid) {
       GError* error = nullptr;
-      secret_password_clear_sync(&schema(), nullptr, &error, "connection-uuid", uuid.c_str(), nullptr);
+      secret_password_clear_sync(
+          &schema(),
+          nullptr,
+          &error,
+          "connection-uuid",
+          uuid.c_str(),
+          nullptr
+      );
       logError("clear", error);
     }
 
@@ -217,7 +267,10 @@ namespace nm_keyring {
         }
         const auto valueIt = props.find(key.substr(0, key.size() - kFlagsSuffix.size()));
         addChange(
-            changes, setting, key, *flags,
+            changes,
+            setting,
+            key,
+            *flags,
             valueIt == props.end() ? std::nullopt : variantValue<std::string>(valueIt->second)
         );
       }
@@ -225,7 +278,8 @@ namespace nm_keyring {
     return changes;
   }
 
-  SecretsDict secretsReply(const std::string& setting, const std::map<std::string, std::string>& values) {
+  SecretsDict
+  secretsReply(const std::string& setting, const std::map<std::string, std::string>& values) {
     SecretsDict reply;
     if (setting == kVpnSetting) {
       reply[setting]["secrets"] = sdbus::Variant{values};
@@ -290,13 +344,19 @@ namespace nm_keyring {
   void Keyring::lookup(std::string uuid, std::string setting, LookupCallback callback) {
     const std::weak_ptr<int> alive = m_state->alive;
     m_state->enqueue(
-        m_state, [uuid = std::move(uuid), setting = std::move(setting), callback = std::move(callback), alive] mutable {
+        m_state,
+        [uuid = std::move(uuid),
+         setting = std::move(setting),
+         callback = std::move(callback),
+         alive] mutable {
           auto values = uuid.empty() ? StringMap{} : lookupSync(uuid, setting);
-          DeferredCall::callLater([alive, callback = std::move(callback), values = std::move(values)] mutable {
-            if (!alive.expired()) {
-              callback(std::move(values));
-            }
-          });
+          DeferredCall::callLater(
+              [alive, callback = std::move(callback), values = std::move(values)] mutable {
+                if (!alive.expired()) {
+                  callback(std::move(values));
+                }
+              }
+          );
         }
     );
   }
@@ -306,14 +366,22 @@ namespace nm_keyring {
       return;
     }
     m_state->enqueue(
-        m_state, [uuid = std::move(uuid), connectionId = std::move(connectionId), changes = std::move(changes)] {
+        m_state,
+        [uuid = std::move(uuid),
+         connectionId = std::move(connectionId),
+         changes = std::move(changes)] {
           for (const auto& id : changes.forget) {
             forgetSync(uuid, id);
           }
           for (const auto& secret : changes.save) {
             storeSync(uuid, connectionId, secret);
           }
-          kLog.debug("keyring saved {} and cleared {} secrets of {}", changes.save.size(), changes.forget.size(), uuid);
+          kLog.debug(
+              "keyring saved {} and cleared {} secrets of {}",
+              changes.save.size(),
+              changes.forget.size(),
+              uuid
+          );
         }
     );
   }

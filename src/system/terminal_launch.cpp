@@ -66,7 +66,8 @@ namespace {
     std::size_t start = 0;
     while (start <= path.size()) {
       const auto sep = path.find(':', start);
-      const auto segment = sep == std::string_view::npos ? path.substr(start) : path.substr(start, sep - start);
+      const auto segment =
+          sep == std::string_view::npos ? path.substr(start) : path.substr(start, sep - start);
       if (!segment.empty()) {
         std::string candidate(segment);
         candidate.push_back('/');
@@ -97,7 +98,8 @@ namespace {
       return {};
     }
 
-    if (const char* envTerminal = std::getenv("TERMINAL"); envTerminal != nullptr && envTerminal[0] != '\0') {
+    if (const char* envTerminal = std::getenv("TERMINAL");
+        envTerminal != nullptr && envTerminal[0] != '\0') {
       std::vector<std::string> terminal = tokenize(envTerminal);
       if (!terminal.empty() && isExecutableOnPath(terminal.front())) {
         return terminal;
@@ -105,8 +107,17 @@ namespace {
     }
 
     static constexpr std::array<std::string_view, 11> kTerminalCandidates = {
-        "x-terminal-emulator", "ghostty", "kitty",  "alacritty", "wezterm", "foot", "konsole",
-        "gnome-terminal",      "kgx",     "ptyxis", "xterm",
+        "x-terminal-emulator",
+        "ghostty",
+        "kitty",
+        "alacritty",
+        "wezterm",
+        "foot",
+        "konsole",
+        "gnome-terminal",
+        "kgx",
+        "ptyxis",
+        "xterm",
     };
     for (const auto candidate : kTerminalCandidates) {
       if (isExecutableOnPath(candidate)) {
@@ -124,7 +135,8 @@ namespace {
 
 namespace terminal_launch {
 
-  std::optional<std::vector<std::string>> prepareCommand(std::string_view command, const Options& options) {
+  std::optional<std::vector<std::string>>
+  prepareCommand(std::string_view command, const Options& options) {
     if (command.empty()) {
       return std::nullopt;
     }

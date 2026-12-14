@@ -37,7 +37,8 @@ struct CellularModemInfo {
 
   // Enabling counts as enabled so a toggle does not flicker off during the transition.
   bool enabled() const noexcept {
-    return static_cast<std::int8_t>(state) >= static_cast<std::int8_t>(CellularModemState::Enabling);
+    return static_cast<std::int8_t>(state)
+        >= static_cast<std::int8_t>(CellularModemState::Enabling);
   }
   bool connected() const noexcept { return state == CellularModemState::Connected; }
 };

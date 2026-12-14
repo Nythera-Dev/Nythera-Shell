@@ -24,10 +24,13 @@ namespace capture {
     double panY = 0.0;
   };
 
-  constexpr double clampViewZoom(double zoom) noexcept { return std::clamp(zoom, kMinViewZoom, kMaxViewZoom); }
+  constexpr double clampViewZoom(double zoom) noexcept {
+    return std::clamp(zoom, kMinViewZoom, kMaxViewZoom);
+  }
 
   // Displayed rect of the canvas under the view transform (surface-logical coordinates).
-  constexpr AnnotationRect viewRect(const ViewTransform& view, const AnnotationRect& fitted) noexcept {
+  constexpr AnnotationRect
+  viewRect(const ViewTransform& view, const AnnotationRect& fitted) noexcept {
     return AnnotationRect{
         .x = fitted.x + view.panX,
         .y = fitted.y + view.panY,
@@ -36,16 +39,22 @@ namespace capture {
     };
   }
 
-  constexpr AnnotationPoint
-  surfaceToCanvas(const ViewTransform& view, const AnnotationRect& fitted, AnnotationPoint surface) noexcept {
+  constexpr AnnotationPoint surfaceToCanvas(
+      const ViewTransform& view,
+      const AnnotationRect& fitted,
+      AnnotationPoint surface
+  ) noexcept {
     return AnnotationPoint{
         .x = (surface.x - fitted.x - view.panX) / view.zoom,
         .y = (surface.y - fitted.y - view.panY) / view.zoom,
     };
   }
 
-  constexpr AnnotationPoint
-  canvasToSurface(const ViewTransform& view, const AnnotationRect& fitted, AnnotationPoint canvas) noexcept {
+  constexpr AnnotationPoint canvasToSurface(
+      const ViewTransform& view,
+      const AnnotationRect& fitted,
+      AnnotationPoint canvas
+  ) noexcept {
     return AnnotationPoint{
         .x = fitted.x + view.panX + canvas.x * view.zoom,
         .y = fitted.y + view.panY + canvas.y * view.zoom,
@@ -54,7 +63,11 @@ namespace capture {
 
   // Zoom by `factor`, keeping the canvas point under the surface anchor fixed.
   constexpr ViewTransform zoomViewAt(
-      const ViewTransform& view, const AnnotationRect& fitted, double anchorX, double anchorY, double factor
+      const ViewTransform& view,
+      const AnnotationRect& fitted,
+      double anchorX,
+      double anchorY,
+      double factor
   ) noexcept {
     const AnnotationPoint anchor = surfaceToCanvas(view, fitted, {.x = anchorX, .y = anchorY});
     const double zoom = clampViewZoom(view.zoom * factor);
@@ -68,7 +81,10 @@ namespace capture {
   // Clamp pan so at least kViewPanMinVisible of the zoomed canvas stays inside the
   // viewport. A canvas smaller than the viewport may still move, but never leave it.
   constexpr ViewTransform clampViewPan(
-      const ViewTransform& view, const AnnotationRect& fitted, double viewportWidth, double viewportHeight
+      const ViewTransform& view,
+      const AnnotationRect& fitted,
+      double viewportWidth,
+      double viewportHeight
   ) noexcept {
     const double width = fitted.width * view.zoom;
     const double height = fitted.height * view.zoom;

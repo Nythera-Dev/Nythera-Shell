@@ -36,7 +36,14 @@ struct PointerEvent;
 class DynamicIsland {
 public:
   DynamicIsland(
-      const BarServices&, const BarConfig&, LayerSurface&, AnimationManager&, ScreenWrap*, wl_output*, int, int
+      const BarServices&,
+      const BarConfig&,
+      LayerSurface&,
+      AnimationManager&,
+      ScreenWrap*,
+      wl_output*,
+      int,
+      int
   );
   ~DynamicIsland();
   void prepare(Renderer&, bool update);
@@ -46,7 +53,8 @@ public:
   void syncActivities();
   bool activityCommand(const std::string&, const std::string&);
   [[nodiscard]] bool acceptsActivity(std::string_view command) const noexcept;
-  [[nodiscard]] static bool supportsActivity(const BarConfig& config, std::string_view command) noexcept;
+  [[nodiscard]] static bool
+  supportsActivity(const BarConfig& config, std::string_view command) noexcept;
   void refreshPrivacyFilters();
   void toggleExpanded();
   void setVisible(bool);
@@ -92,7 +100,8 @@ private:
   bool m_vertical, m_reverse;
   float m_originX = 0, m_originY = 0;
   float m_width = 0, m_height = 0, m_targetWidth = 0, m_targetHeight = 0;
-  bool m_initialized = false, m_visible = true, m_hovered = false, m_pinned = false, m_hoverBlocked = false;
+  bool m_initialized = false, m_visible = true, m_hovered = false, m_pinned = false,
+       m_hoverBlocked = false;
   bool m_nativeOwned = false;
   bool m_pointerOnAction = false;
   bool overAction(float x, float y) const;

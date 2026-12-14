@@ -49,7 +49,9 @@ namespace nythera::config {
 
     // The secret entry-level keys of a plugin widget type ("author/plugin:entry"), or none.
     KeySet widgetSecretKeys(
-        const scripting::PluginRegistry& registry, std::string_view type, scripting::PluginEntryKind kind
+        const scripting::PluginRegistry& registry,
+        std::string_view type,
+        scripting::PluginEntryKind kind
     ) {
       KeySet keys;
       const auto resolved = registry.resolve(type);
@@ -61,8 +63,11 @@ namespace nythera::config {
 
     // [plugin_settings."author/plugin"] holds plugin-level settings plus the settings of the
     // plugin's singleton panels.
-    void
-    applyToPluginSettings(toml::table& root, const scripting::PluginRegistry& registry, CredentialExportMode mode) {
+    void applyToPluginSettings(
+        toml::table& root,
+        const scripting::PluginRegistry& registry,
+        CredentialExportMode mode
+    ) {
       auto* pluginSettings = root["plugin_settings"].as_table();
       if (pluginSettings == nullptr) {
         return;
@@ -85,7 +90,11 @@ namespace nythera::config {
     }
 
     // [widget.<name>] keeps entry settings inline next to `type`, which defaults to the name.
-    void applyToBarWidgets(toml::table& root, const scripting::PluginRegistry& registry, CredentialExportMode mode) {
+    void applyToBarWidgets(
+        toml::table& root,
+        const scripting::PluginRegistry& registry,
+        CredentialExportMode mode
+    ) {
       auto* widgets = root["widget"].as_table();
       if (widgets == nullptr) {
         return;
@@ -95,15 +104,22 @@ namespace nythera::config {
         if (widget == nullptr) {
           continue;
         }
-        const std::string type = (*widget)["type"].value<std::string>().value_or(std::string(name.str()));
-        applyToKeys(*widget, widgetSecretKeys(registry, type, scripting::PluginEntryKind::Widget), mode);
+        const std::string type =
+            (*widget)["type"].value<std::string>().value_or(std::string(name.str()));
+        applyToKeys(
+            *widget,
+            widgetSecretKeys(registry, type, scripting::PluginEntryKind::Widget),
+            mode
+        );
       }
     }
 
     // [desktop_widgets.widget.<id>] and [lockscreen_widgets.widget.<id>] nest entry settings
     // under `settings`.
     void applyToPlacedWidgets(
-        toml::table& root, std::string_view section, const scripting::PluginRegistry& registry,
+        toml::table& root,
+        std::string_view section,
+        const scripting::PluginRegistry& registry,
         CredentialExportMode mode
     ) {
       auto* widgets = root[section]["widget"].as_table();
@@ -117,7 +133,11 @@ namespace nythera::config {
           continue;
         }
         const std::string type = (*widget)["type"].value<std::string>().value_or(std::string{});
-        applyToKeys(*settings, widgetSecretKeys(registry, type, scripting::PluginEntryKind::DesktopWidget), mode);
+        applyToKeys(
+            *settings,
+            widgetSecretKeys(registry, type, scripting::PluginEntryKind::DesktopWidget),
+            mode
+        );
       }
     }
 

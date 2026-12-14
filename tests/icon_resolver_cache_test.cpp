@@ -36,8 +36,11 @@ namespace {
 
   class CacheWriter {
   public:
-    std::string
-    build(std::uint16_t majorVersion, const std::vector<std::string>& dirs, const std::vector<CachedIcon>& icons) {
+    std::string build(
+        std::uint16_t majorVersion,
+        const std::vector<std::string>& dirs,
+        const std::vector<CachedIcon>& icons
+    ) {
       m_data.clear();
       append16(majorVersion);
       append16(0);
@@ -114,7 +117,9 @@ namespace {
     std::string m_data;
   };
 
-  void writeFile(const fs::path& path, std::string_view contents) { std::ofstream(path, std::ios::binary) << contents; }
+  void writeFile(const fs::path& path, std::string_view contents) {
+    std::ofstream(path, std::ios::binary) << contents;
+  }
 
 } // namespace
 

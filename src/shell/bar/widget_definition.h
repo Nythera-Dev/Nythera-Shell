@@ -38,7 +38,8 @@ namespace nythera::bar {
     std::optional<double> maxValue;
     std::optional<double> step;
     std::vector<WidgetSettingChoice<T>> choices;
-    std::optional<settings::WidgetSettingPresentation> presentation = settings::WidgetSettingPresentation{};
+    std::optional<settings::WidgetSettingPresentation> presentation =
+        settings::WidgetSettingPresentation{};
     std::function<WidgetSettingValue(const Config&)> defaultFromConfig;
   };
 
@@ -68,7 +69,8 @@ namespace nythera::bar {
         || std::is_same_v<T, ColorSpec>;
 
     template <typename T>
-    config::schema::WidgetSettingType defaultSchemaType(const std::vector<WidgetSettingChoice<T>>& choices) {
+    config::schema::WidgetSettingType
+    defaultSchemaType(const std::vector<WidgetSettingChoice<T>>& choices) {
       if (!choices.empty() || std::is_enum_v<T>) {
         return config::schema::WidgetSettingType::Enum;
       }
@@ -141,33 +143,46 @@ namespace nythera::bar {
     void validateChoices(const std::vector<WidgetSettingChoice<T>>& choices, std::string_view key) {
       for (std::size_t i = 0; i < choices.size(); ++i) {
         for (std::size_t j = i + 1; j < choices.size(); ++j) {
-          if (choiceConfigText(choices[i].configValue) == choiceConfigText(choices[j].configValue)) {
+          if (choiceConfigText(choices[i].configValue)
+              == choiceConfigText(choices[j].configValue)) {
             throw std::logic_error(
                 std::format(
-                    "widget field '{}' has duplicate choice value '{}'", key, choiceConfigText(choices[i].configValue)
+                    "widget field '{}' has duplicate choice value '{}'",
+                    key,
+                    choiceConfigText(choices[i].configValue)
                 )
             );
           }
           if (choices[i].value == choices[j].value) {
-            throw std::logic_error(std::format("widget field '{}' has duplicate typed choices", key));
+            throw std::logic_error(
+                std::format("widget field '{}' has duplicate typed choices", key)
+            );
           }
           if (choices[i].configValue.index() != choices[j].configValue.index()) {
-            throw std::logic_error(std::format("widget field '{}' mixes string and integer choice values", key));
+            throw std::logic_error(
+                std::format("widget field '{}' mixes string and integer choice values", key)
+            );
           }
         }
       }
     }
 
     template <typename T>
-    WidgetSettingValue
-    settingValueFor(const T& value, const std::vector<WidgetSettingChoice<T>>& choices, std::string_view key) {
+    WidgetSettingValue settingValueFor(
+        const T& value,
+        const std::vector<WidgetSettingChoice<T>>& choices,
+        std::string_view key
+    ) {
       if (!choices.empty()) {
         const auto choice = std::ranges::find(choices, value, &WidgetSettingChoice<T>::value);
         if (choice != choices.end()) {
           return choiceSettingValue(choice->configValue);
         }
         throw std::logic_error(
-            std::format("widget field '{}' has a default value that is not represented by its choices", key)
+            std::format(
+                "widget field '{}' has a default value that is not represented by its choices",
+                key
+            )
         );
       }
       if constexpr (kDirectWidgetSettingValue<T>) {
@@ -181,13 +196,19 @@ namespace nythera::bar {
       if (!step.has_value()) {
         return;
       }
-      if constexpr (std::is_same_v<T, bool> || (!std::is_integral_v<T> && !std::is_floating_point_v<T>)) {
-        throw std::logic_error(std::format("non-numeric widget field '{}' declares a numeric step", key));
+      if constexpr (
+          std::is_same_v<T, bool> || (!std::is_integral_v<T> && !std::is_floating_point_v<T>)
+      ) {
+        throw std::logic_error(
+            std::format("non-numeric widget field '{}' declares a numeric step", key)
+        );
       } else if (!std::isfinite(*step) || *step <= 0.0) {
         throw std::logic_error(std::format("widget field '{}' has an invalid numeric step", key));
       } else if constexpr (std::is_integral_v<T>) {
         if (std::trunc(*step) != *step) {
-          throw std::logic_error(std::format("integral widget field '{}' declares a fractional step", key));
+          throw std::logic_error(
+              std::format("integral widget field '{}' declares a fractional step", key)
+          );
         }
       }
     }
@@ -204,11 +225,18 @@ namespace nythera::bar {
     };
 
     template <typename T>
-    EffectiveNumericRange<T>
-    effectiveNumericRange(std::optional<double> minValue, std::optional<double> maxValue, std::string_view key) {
-      if constexpr (std::is_same_v<T, bool> || (!std::is_integral_v<T> && !std::is_floating_point_v<T>)) {
+    EffectiveNumericRange<T> effectiveNumericRange(
+        std::optional<double> minValue,
+        std::optional<double> maxValue,
+        std::string_view key
+    ) {
+      if constexpr (
+          std::is_same_v<T, bool> || (!std::is_integral_v<T> && !std::is_floating_point_v<T>)
+      ) {
         if (minValue.has_value() || maxValue.has_value()) {
-          throw std::logic_error(std::format("non-numeric widget field '{}' declares a numeric range", key));
+          throw std::logic_error(
+              std::format("non-numeric widget field '{}' declares a numeric range", key)
+          );
         }
         return {};
       } else if constexpr (std::is_integral_v<T>) {
@@ -235,7 +263,9 @@ namespace nythera::bar {
           }
           const double concrete = std::ceil(*minValue);
           if (concrete >= int64UpperExclusive) {
-            throw std::logic_error(std::format("widget field '{}' has an empty numeric range", key));
+            throw std::logic_error(
+                std::format("widget field '{}' has an empty numeric range", key)
+            );
           }
           if (concrete > int64Lower) {
             lower = std::max(lower, static_cast<std::int64_t>(concrete));
@@ -247,7 +277,9 @@ namespace nythera::bar {
           }
           const double concrete = std::floor(*maxValue);
           if (concrete < int64Lower) {
-            throw std::logic_error(std::format("widget field '{}' has an empty numeric range", key));
+            throw std::logic_error(
+                std::format("widget field '{}' has an empty numeric range", key)
+            );
           }
           if (concrete < int64UpperExclusive) {
             upper = std::min(upper, static_cast<std::int64_t>(concrete));
@@ -270,8 +302,10 @@ namespace nythera::bar {
       } else {
         const auto convertedLower = static_cast<double>(std::numeric_limits<T>::lowest());
         const auto convertedUpper = static_cast<double>(std::numeric_limits<T>::max());
-        auto lower = std::isfinite(convertedLower) ? convertedLower : std::numeric_limits<double>::lowest();
-        auto upper = std::isfinite(convertedUpper) ? convertedUpper : std::numeric_limits<double>::max();
+        auto lower =
+            std::isfinite(convertedLower) ? convertedLower : std::numeric_limits<double>::lowest();
+        auto upper =
+            std::isfinite(convertedUpper) ? convertedUpper : std::numeric_limits<double>::max();
         if (minValue.has_value()) {
           if (!std::isfinite(*minValue)) {
             throw std::logic_error(std::format("widget field '{}' has a non-finite minimum", key));
@@ -291,35 +325,48 @@ namespace nythera::bar {
         return EffectiveNumericRange<T>{
             .lower = lower,
             .upper = upper,
-            .schemaMin = lower > std::numeric_limits<double>::lowest() ? std::optional<double>(lower) : std::nullopt,
-            .schemaMax = upper < std::numeric_limits<double>::max() ? std::optional<double>(upper) : std::nullopt,
+            .schemaMin = lower > std::numeric_limits<double>::lowest()
+                ? std::optional<double>(lower)
+                : std::nullopt,
+            .schemaMax = upper < std::numeric_limits<double>::max() ? std::optional<double>(upper)
+                                                                    : std::nullopt,
         };
       }
     }
 
-    template <typename T> T validateDefaultRange(T value, const EffectiveNumericRange<T>& range, std::string_view key) {
+    template <typename T>
+    T validateDefaultRange(T value, const EffectiveNumericRange<T>& range, std::string_view key) {
       if constexpr (std::is_integral_v<T> && !std::is_same_v<T, bool>) {
         if (!std::in_range<std::int64_t>(value)) {
-          throw std::logic_error(std::format("widget field '{}' has a default value outside its storage range", key));
+          throw std::logic_error(
+              std::format("widget field '{}' has a default value outside its storage range", key)
+          );
         }
         const auto concrete = static_cast<std::int64_t>(value);
         if (concrete < range.lower || concrete > range.upper) {
-          throw std::logic_error(std::format("widget field '{}' has a default value outside its range", key));
+          throw std::logic_error(
+              std::format("widget field '{}' has a default value outside its range", key)
+          );
         }
       } else if constexpr (std::is_floating_point_v<T>) {
         const auto concrete = static_cast<double>(value);
         if (!std::isfinite(concrete)) {
-          throw std::logic_error(std::format("widget field '{}' has a non-finite default value", key));
+          throw std::logic_error(
+              std::format("widget field '{}' has a non-finite default value", key)
+          );
         }
         if (concrete < range.lower || concrete > range.upper) {
-          throw std::logic_error(std::format("widget field '{}' has a default value outside its range", key));
+          throw std::logic_error(
+              std::format("widget field '{}' has a default value outside its range", key)
+          );
         }
       }
       return value;
     }
 
     template <typename T>
-    std::optional<T> numericSettingValueAs(const WidgetSettingValue& value, const EffectiveNumericRange<T>& range) {
+    std::optional<T>
+    numericSettingValueAs(const WidgetSettingValue& value, const EffectiveNumericRange<T>& range) {
       if constexpr (std::is_integral_v<T>) {
         std::int64_t concrete = 0;
         if (const auto* integerValue = std::get_if<std::int64_t>(&value)) {
@@ -360,8 +407,10 @@ namespace nythera::bar {
 
     template <typename T>
     std::optional<T> settingValueAs(
-        const WidgetSettingValue& value, const std::vector<WidgetSettingChoice<T>>& choices,
-        const EffectiveNumericRange<T>& range, std::string_view context
+        const WidgetSettingValue& value,
+        const std::vector<WidgetSettingChoice<T>>& choices,
+        const EffectiveNumericRange<T>& range,
+        std::string_view context
     ) {
       if (!choices.empty()) {
         std::string configured;
@@ -372,15 +421,18 @@ namespace nythera::bar {
         } else {
           return std::nullopt;
         }
-        const auto choice = std::ranges::find_if(choices, [&](const WidgetSettingChoice<T>& candidate) {
-          return choiceConfigText(candidate.configValue) == configured;
-        });
+        const auto choice =
+            std::ranges::find_if(choices, [&](const WidgetSettingChoice<T>& candidate) {
+              return choiceConfigText(candidate.configValue) == configured;
+            });
         if (choice != choices.end()) {
           return choice->value;
         }
         return std::nullopt;
       }
-      if constexpr ((std::is_integral_v<T> && !std::is_same_v<T, bool>) || std::is_floating_point_v<T>) {
+      if constexpr (
+          (std::is_integral_v<T> && !std::is_same_v<T, bool>) || std::is_floating_point_v<T>
+      ) {
         return numericSettingValueAs<T>(value, range);
       } else if constexpr (kDirectWidgetSettingValue<T>) {
         return config::widgetSettingValueAs<T>(value, context);
@@ -398,7 +450,8 @@ namespace nythera::bar {
   } // namespace detail
 
   template <auto Member>
-  auto field(WidgetFieldSpec<typename detail::MemberPointerTraits<decltype(Member)>::ValueType> spec) {
+  auto
+  field(WidgetFieldSpec<typename detail::MemberPointerTraits<decltype(Member)>::ValueType> spec) {
     using Traits = detail::MemberPointerTraits<decltype(Member)>;
     using Options = Traits::OptionsType;
     using T = Traits::ValueType;
@@ -408,8 +461,11 @@ namespace nythera::bar {
     }
     const std::string key(spec.key);
     detail::validateChoices(spec.choices, spec.key);
-    if (!spec.choices.empty() && (spec.minValue.has_value() || spec.maxValue.has_value() || spec.step.has_value())) {
-      throw std::logic_error(std::format("choice-backed widget field '{}' declares numeric range metadata", spec.key));
+    if (!spec.choices.empty()
+        && (spec.minValue.has_value() || spec.maxValue.has_value() || spec.step.has_value())) {
+      throw std::logic_error(
+          std::format("choice-backed widget field '{}' declares numeric range metadata", spec.key)
+      );
     }
     detail::validateStep<T>(spec.step, spec.key);
     const auto effectiveRange = spec.choices.empty()
@@ -430,22 +486,28 @@ namespace nythera::bar {
     };
     schema.enumValues.reserve(spec.choices.size());
     std::ranges::transform(
-        spec.choices, std::back_inserter(schema.enumValues),
-        [](const WidgetSettingChoice<T>& choice) { return detail::choiceConfigText(choice.configValue); }
+        spec.choices,
+        std::back_inserter(schema.enumValues),
+        [](const WidgetSettingChoice<T>& choice) {
+          return detail::choiceConfigText(choice.configValue);
+        }
     );
 
     if (spec.presentation.has_value()) {
       if (spec.defaultFromConfig) {
         spec.presentation->defaultFromConfig = std::move(spec.defaultFromConfig);
       }
-      spec.presentation->control = spec.control.value_or(detail::defaultControl(spec.choices, spec.presentation));
+      spec.presentation->control =
+          spec.control.value_or(detail::defaultControl(spec.choices, spec.presentation));
       if (!spec.choices.empty() && spec.choices.front().configValue.index() == 0) {
         spec.presentation->integerValue = true;
       }
       if (spec.presentation->options.empty()) {
         spec.presentation->options.reserve(spec.choices.size());
         std::ranges::transform(
-            spec.choices, std::back_inserter(spec.presentation->options), [](const WidgetSettingChoice<T>& choice) {
+            spec.choices,
+            std::back_inserter(spec.presentation->options),
+            [](const WidgetSettingChoice<T>& choice) {
               return settings::WidgetSettingSelectOption{
                   .value = detail::choiceConfigText(choice.configValue),
                   .labelKey = choice.labelKey,
@@ -455,28 +517,38 @@ namespace nythera::bar {
       }
       const std::string translationSegment = detail::settingTranslationSegment(spec.key);
       if (spec.presentation->labelKey.empty()) {
-        spec.presentation->labelKey = std::format("settings.widgets.settings.{}.label", translationSegment);
+        spec.presentation->labelKey =
+            std::format("settings.widgets.settings.{}.label", translationSegment);
       }
       if (spec.presentation->descriptionKey.empty()) {
-        spec.presentation->descriptionKey = std::format("settings.widgets.settings.{}.description", translationSegment);
+        spec.presentation->descriptionKey =
+            std::format("settings.widgets.settings.{}.description", translationSegment);
       }
     }
 
     WidgetDefinitionField<Options> definitionField{
         .schema = std::move(schema),
         .presentation = std::move(spec.presentation),
-        .resolve = [=, choices = std::move(spec.choices)](
-                       Options& options, const WidgetConfig* config, std::string_view context
-                   ) {
+        .resolve = [=,
+                    choices = std::move(
+                        spec.choices
+                    )](Options& options, const WidgetConfig* config, std::string_view context) {
           T value = defaultValue;
           if (config != nullptr) {
             if constexpr (std::is_same_v<T, WidgetSettingStringMap>) {
-              if (const auto configured = config->tables.find(key); configured != config->tables.end()) {
+              if (const auto configured = config->tables.find(key);
+                  configured != config->tables.end()) {
                 value = configured->second;
               }
             } else if (const auto* configured = config->findSetting(key)) {
-              const std::string fieldContext = context.empty() ? key : std::format("{}.{}", context, key);
-              if (auto decoded = detail::settingValueAs<T>(*configured, choices, effectiveRange, fieldContext)) {
+              const std::string fieldContext =
+                  context.empty() ? key : std::format("{}.{}", context, key);
+              if (auto decoded = detail::settingValueAs<T>(
+                      *configured,
+                      choices,
+                      effectiveRange,
+                      fieldContext
+                  )) {
                 value = std::move(*decoded);
               }
             }
@@ -524,7 +596,11 @@ namespace nythera::bar {
       return resolve(config, settingContext, std::monostate{});
     }
 
-    Options resolve(const WidgetConfig* config, std::string_view settingContext, const Context& context) const {
+    Options resolve(
+        const WidgetConfig* config,
+        std::string_view settingContext,
+        const Context& context
+    ) const {
       validate();
       // WidgetConfig comes from ConfigService's schema-validated configuration.
       // Resolution still falls back to the semantic Options default if a value
@@ -551,8 +627,11 @@ namespace nythera::bar {
       config::schema::WidgetSettingSchema schema;
       schema.reserve(fields.size());
       std::ranges::transform(
-          fields, std::back_inserter(schema),
-          [](const WidgetDefinitionField<Options>& definitionField) { return definitionField.schema; }
+          fields,
+          std::back_inserter(schema),
+          [](const WidgetDefinitionField<Options>& definitionField) {
+            return definitionField.schema;
+          }
       );
       return schema;
     }
@@ -565,7 +644,8 @@ namespace nythera::bar {
              })
           | std::views::transform([](const WidgetDefinitionField<Options>& definitionField) {
                settings::WidgetSettingSpec spec;
-               static_cast<settings::WidgetSettingPresentation&>(spec) = *definitionField.presentation;
+               static_cast<settings::WidgetSettingPresentation&>(spec) =
+                   *definitionField.presentation;
                spec.schema = definitionField.schema;
                return spec;
              })
@@ -580,25 +660,39 @@ namespace nythera::bar {
       for (std::size_t i = 0; i < fields.size(); ++i) {
         if (!fields[i].resolve || !fields[i].valuesEqual) {
           throw std::logic_error(
-              std::format("widget definition '{}' field '{}' was not built by field<>()", type, fields[i].schema.key)
+              std::format(
+                  "widget definition '{}' field '{}' was not built by field<>()",
+                  type,
+                  fields[i].schema.key
+              )
           );
         }
         for (std::size_t j = i + 1; j < fields.size(); ++j) {
           if (fields[i].schema.key == fields[j].schema.key) {
             throw std::logic_error(
-                std::format("widget definition '{}' has duplicate field '{}'", type, fields[i].schema.key)
+                std::format(
+                    "widget definition '{}' has duplicate field '{}'",
+                    type,
+                    fields[i].schema.key
+                )
             );
           }
         }
       }
       for (std::size_t i = 0; i < commonOverrides.size(); ++i) {
         if (commonOverrides[i].key.empty()) {
-          throw std::logic_error(std::format("widget definition '{}' has a common override without a key", type));
+          throw std::logic_error(
+              std::format("widget definition '{}' has a common override without a key", type)
+          );
         }
         for (std::size_t j = i + 1; j < commonOverrides.size(); ++j) {
           if (commonOverrides[i].key == commonOverrides[j].key) {
             throw std::logic_error(
-                std::format("widget definition '{}' has duplicate common override '{}'", type, commonOverrides[i].key)
+                std::format(
+                    "widget definition '{}' has duplicate common override '{}'",
+                    type,
+                    commonOverrides[i].key
+                )
             );
           }
         }

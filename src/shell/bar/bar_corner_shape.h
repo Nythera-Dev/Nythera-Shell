@@ -47,7 +47,9 @@ struct BarConcaveShape {
 };
 
 inline BarConcaveShape barConcaveShape(const BarConfig& cfg) {
-  const auto radius = [](std::int32_t v) { return static_cast<float>(std::max<std::int32_t>(0, v)); };
+  const auto radius = [](std::int32_t v) {
+    return static_cast<float>(std::max<std::int32_t>(0, v));
+  };
   const auto cappedRadius = [&](std::int32_t v) {
     return std::min(static_cast<float>(cfg.thickness) * 0.5F, radius(v));
   };

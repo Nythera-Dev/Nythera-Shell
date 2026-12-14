@@ -16,7 +16,8 @@ namespace {
 
 } // namespace
 
-std::optional<FcitxInputMethodState> resolveFcitxInputMethodState(std::span<const TrayItemInfo> items) {
+std::optional<FcitxInputMethodState>
+resolveFcitxInputMethodState(std::span<const TrayItemInfo> items) {
   const auto it = std::ranges::find_if(items, isFcitxItem);
   if (it == items.end() || it->statusNotifierTitle.empty()) {
     return std::nullopt;
@@ -27,7 +28,8 @@ std::optional<FcitxInputMethodState> resolveFcitxInputMethodState(std::span<cons
   };
 }
 
-std::optional<FcitxInputMethodState> FcitxInputMethodTracker::update(std::span<const TrayItemInfo> items) {
+std::optional<FcitxInputMethodState>
+FcitxInputMethodTracker::update(std::span<const TrayItemInfo> items) {
   auto next = resolveFcitxInputMethodState(items);
   if (!next.has_value()) {
     m_current.reset();

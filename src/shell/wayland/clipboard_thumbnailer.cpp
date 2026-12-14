@@ -26,7 +26,8 @@ std::string ClipboardThumbnailer::cacheKey(const std::string& storageId, int tar
   return storageId + "@" + std::to_string(targetPx);
 }
 
-const ClipboardThumbnailer::Thumbnail* ClipboardThumbnailer::find(const std::string& storageId, int targetPx) const {
+const ClipboardThumbnailer::Thumbnail*
+ClipboardThumbnailer::find(const std::string& storageId, int targetPx) const {
   const auto it = m_ready.find(cacheKey(storageId, targetPx));
   return it != m_ready.end() ? &it->second : nullptr;
 }
@@ -57,15 +58,23 @@ void ClipboardThumbnailer::request(Request request) {
   m_cv.notify_one();
 }
 
-void ClipboardThumbnailer::setReadyCallback(std::function<void()> callback) { m_readyCallback = std::move(callback); }
+void ClipboardThumbnailer::setReadyCallback(std::function<void()> callback) {
+  m_readyCallback = std::move(callback);
+}
 
 void ClipboardThumbnailer::clear() {
   m_ready.clear();
   m_failed.clear();
 }
 
-std::optional<ClipboardThumbnailer::Thumbnail> ClipboardThumbnailer::makeThumbnail(const Request& request) {
-  auto payload = security::readEncryptedFile(request.payloadPath, *request.key, request.context, request.maxBytes);
+std::optional<ClipboardThumbnailer::Thumbnail>
+ClipboardThumbnailer::makeThumbnail(const Request& request) {
+  auto payload = security::readEncryptedFile(
+      request.payloadPath,
+      *request.key,
+      request.context,
+      request.maxBytes
+  );
   if (!payload.succeeded() || payload.plaintext.empty()) {
     return std::nullopt;
   }
@@ -76,8 +85,8 @@ std::optional<ClipboardThumbnailer::Thumbnail> ClipboardThumbnailer::makeThumbna
     return std::nullopt;
   }
 
-  // The list shows thumbnails cropped to a square, so the short side is what needs targetPx; the long side
-  // is capped for extreme aspect ratios.
+  // The list shows thumbnails cropped to a square, so the short side is what needs targetPx; the
+  // long side is capped for extreme aspect ratios.
   const int shortSide = std::min(decoded->width, decoded->height);
   int width = decoded->width;
   int height = decoded->height;
@@ -86,7 +95,8 @@ std::optional<ClipboardThumbnailer::Thumbnail> ClipboardThumbnailer::makeThumbna
     width = std::max(1, static_cast<int>(std::lround(width * scale)));
     height = std::max(1, static_cast<int>(std::lround(height * scale)));
   }
-  const ImageExtent capped = fitImageWithin(width, height, request.targetPx * 4, request.targetPx * 4);
+  const ImageExtent capped =
+      fitImageWithin(width, height, request.targetPx * 4, request.targetPx * 4);
   width = capped.width;
   height = capped.height;
 
@@ -94,8 +104,14 @@ std::optional<ClipboardThumbnailer::Thumbnail> ClipboardThumbnailer::makeThumbna
   if (width == decoded->width && height == decoded->height) {
     thumbnail.rgba = std::move(decoded->pixels);
   } else {
-    thumbnail.rgba =
-        resizeToRgba(decoded->pixels.data(), decoded->width, decoded->height, ResizeSourceLayout::Rgba, width, height);
+    thumbnail.rgba = resizeToRgba(
+        decoded->pixels.data(),
+        decoded->width,
+        decoded->height,
+        ResizeSourceLayout::Rgba,
+        width,
+        height
+    );
     if (thumbnail.rgba.empty()) {
       return std::nullopt;
     }
@@ -118,13 +134,18 @@ void ClipboardThumbnailer::workerLoop() {
       m_jobs.pop_front();
     }
 
-    Result result{.key = cacheKey(request.storageId, request.targetPx), .thumbnail = makeThumbnail(request)};
-    DeferredCall::callLater([this, alive = std::weak_ptr<int>(m_lifetime), result = std::move(result)] mutable {
-      if (alive.expired()) {
-        return;
-      }
-      onResult(std::move(result));
-    });
+    Result result{
+        .key = cacheKey(request.storageId, request.targetPx),
+        .thumbnail = makeThumbnail(request)
+    };
+    DeferredCall::callLater(
+        [this, alive = std::weak_ptr<int>(m_lifetime), result = std::move(result)] mutable {
+          if (alive.expired()) {
+            return;
+          }
+          onResult(std::move(result));
+        }
+    );
   }
 }
 

@@ -43,7 +43,9 @@ namespace {
   }
 
   bool panelTouchesSurfaceEdge(
-      const shell::dock::DockPanelGeometry& panel, const shell::dock::DockSurfaceGeometry& surface, DockEdge edge
+      const shell::dock::DockPanelGeometry& panel,
+      const shell::dock::DockSurfaceGeometry& surface,
+      DockEdge edge
   ) {
     switch (edge) {
     case DockEdge::Bottom:
@@ -87,7 +89,11 @@ int main() {
     const auto surface = geometryFor(cfg, /*fractionalScale=*/false);
     const ShellConfig::ShadowConfig shadow;
     const auto panel = shell::dock::computePanelGeometry(
-        cfg, shadow, static_cast<float>(surface.surfaceW), static_cast<float>(surface.surfaceH), kItemCount
+        cfg,
+        shadow,
+        static_cast<float>(surface.surfaceW),
+        static_cast<float>(surface.surfaceH),
+        kItemCount
     );
     TEST_CHECK(panelTouchesSurfaceEdge(panel, surface, edge));
   }
@@ -99,7 +105,8 @@ int main() {
     DockConfig bottom = top;
     bottom.position = DockEdge::Bottom;
     TEST_CHECK(
-        geometryFor(top, /*fractionalScale=*/false).surfaceH == geometryFor(bottom, /*fractionalScale=*/false).surfaceH
+        geometryFor(top, /*fractionalScale=*/false).surfaceH
+        == geometryFor(bottom, /*fractionalScale=*/false).surfaceH
     );
   }
 
@@ -115,8 +122,14 @@ int main() {
   {
     DockConfig cfg = flushDock(DockEdge::Bottom);
     cfg.autoHide = true;
-    const auto integerRegion =
-        shell::dock::computeInputRegion(cfg, shell::dock::DockPanelGeometry{}, 200, 60, true, false);
+    const auto integerRegion = shell::dock::computeInputRegion(
+        cfg,
+        shell::dock::DockPanelGeometry{},
+        200,
+        60,
+        true,
+        false
+    );
     const auto fractionalRegion =
         shell::dock::computeInputRegion(cfg, shell::dock::DockPanelGeometry{}, 200, 60, true, true);
     TEST_CHECK(integerRegion.size() == 1);
@@ -132,10 +145,15 @@ int main() {
     cfg.marginEnds = 12;
     const ShellConfig::ShadowConfig shadow;
     const auto geometry = shell::dock::computeSurfaceGeometry(
-        cfg, shadow, false, /*outputLogicalWidth=*/800, /*outputLogicalHeight=*/600
+        cfg,
+        shadow,
+        false,
+        /*outputLogicalWidth=*/800,
+        /*outputLogicalHeight=*/600
     );
     const std::uint32_t expectedLength = shell::dock::isVerticalEdge(edge) ? 576U : 776U;
-    const std::uint32_t actualLength = shell::dock::isVerticalEdge(edge) ? geometry.surfaceH : geometry.surfaceW;
+    const std::uint32_t actualLength =
+        shell::dock::isVerticalEdge(edge) ? geometry.surfaceH : geometry.surfaceW;
     TEST_CHECK(actualLength == expectedLength);
   }
 
@@ -146,10 +164,18 @@ int main() {
     const ShellConfig::ShadowConfig shadow;
     const auto geo = shell::dock::computeSurfaceGeometry(cfg, shadow, false, 1920, 1080);
     const auto panel1 = shell::dock::computePanelGeometry(
-        cfg, shadow, static_cast<float>(geo.surfaceW), static_cast<float>(geo.surfaceH), 1
+        cfg,
+        shadow,
+        static_cast<float>(geo.surfaceW),
+        static_cast<float>(geo.surfaceH),
+        1
     );
     const auto panel5 = shell::dock::computePanelGeometry(
-        cfg, shadow, static_cast<float>(geo.surfaceW), static_cast<float>(geo.surfaceH), 5
+        cfg,
+        shadow,
+        static_cast<float>(geo.surfaceW),
+        static_cast<float>(geo.surfaceH),
+        5
     );
     const float center1 = panel1.panelX + panel1.panelW * 0.5F;
     const float center5 = panel5.panelX + panel5.panelW * 0.5F;
@@ -159,13 +185,20 @@ int main() {
     TEST_CHECK(panel1.panelW < panel5.panelW);
 
     // Input region is confined to the capsule and not the full surface width.
-    const auto region5 = shell::dock::computeInputRegion(cfg, panel5, geo.surfaceW, geo.surfaceH, false, false);
+    const auto region5 =
+        shell::dock::computeInputRegion(cfg, panel5, geo.surfaceW, geo.surfaceH, false, false);
     TEST_CHECK(region5.size() == 1);
     TEST_CHECK(region5[0].width < static_cast<int>(geo.surfaceW));
 
-    // Revealed dock with empty panel geometry falls back safely to full surface instead of returning 0x0.
+    // Revealed dock with empty panel geometry falls back safely to full surface instead of
+    // returning 0x0.
     const auto fallbackRegion = shell::dock::computeInputRegion(
-        cfg, shell::dock::DockPanelGeometry{}, geo.surfaceW, geo.surfaceH, /*hidden=*/false, false
+        cfg,
+        shell::dock::DockPanelGeometry{},
+        geo.surfaceW,
+        geo.surfaceH,
+        /*hidden=*/false,
+        false
     );
     TEST_CHECK(fallbackRegion.size() == 1);
     TEST_CHECK(fallbackRegion[0].x == 0);
@@ -181,14 +214,19 @@ int main() {
     const ShellConfig::ShadowConfig shadow;
     const auto geo = shell::dock::computeSurfaceGeometry(cfg, shadow, false, 1920, 1080);
     const auto panel0 = shell::dock::computePanelGeometry(
-        cfg, shadow, static_cast<float>(geo.surfaceW), static_cast<float>(geo.surfaceH), 0
+        cfg,
+        shadow,
+        static_cast<float>(geo.surfaceW),
+        static_cast<float>(geo.surfaceH),
+        0
     );
     const auto expectedEmptySize = static_cast<float>(shell::dock::dockContentSize(cfg, 0));
     TEST_CHECK(panel0.panelW == expectedEmptySize);
     TEST_CHECK(panel0.panelW < static_cast<float>(geo.surfaceW));
   }
 
-  // An auto-hide dock with marginEdge > 0 extends revealed input region to screen edge to prevent Leave flicker.
+  // An auto-hide dock with marginEdge > 0 extends revealed input region to screen edge to prevent
+  // Leave flicker.
   {
     DockConfig cfg = flushDock(DockEdge::Bottom);
     cfg.autoHide = true;
@@ -196,10 +234,20 @@ int main() {
     const ShellConfig::ShadowConfig shadow;
     const auto geo = shell::dock::computeSurfaceGeometry(cfg, shadow, false, 1920, 1080);
     const auto panel = shell::dock::computePanelGeometry(
-        cfg, shadow, static_cast<float>(geo.surfaceW), static_cast<float>(geo.surfaceH), 5
+        cfg,
+        shadow,
+        static_cast<float>(geo.surfaceW),
+        static_cast<float>(geo.surfaceH),
+        5
     );
-    const auto region =
-        shell::dock::computeInputRegion(cfg, panel, geo.surfaceW, geo.surfaceH, /*hidden=*/false, false);
+    const auto region = shell::dock::computeInputRegion(
+        cfg,
+        panel,
+        geo.surfaceW,
+        geo.surfaceH,
+        /*hidden=*/false,
+        false
+    );
     TEST_CHECK(region.size() == 1);
     TEST_CHECK(region[0].y + region[0].height == static_cast<int>(geo.surfaceH));
   }
@@ -211,14 +259,19 @@ int main() {
     const ShellConfig::ShadowConfig shadow;
     const auto geo = shell::dock::computeSurfaceGeometry(cfg, shadow, false, 1920, 1080);
     const auto panel0 = shell::dock::computePanelGeometry(
-        cfg, shadow, static_cast<float>(geo.surfaceW), static_cast<float>(geo.surfaceH), 0
+        cfg,
+        shadow,
+        static_cast<float>(geo.surfaceW),
+        static_cast<float>(geo.surfaceH),
+        0
     );
     const auto expectedEmptySize = static_cast<float>(shell::dock::dockContentSize(cfg, 0));
     TEST_CHECK(panel0.panelH == expectedEmptySize);
     TEST_CHECK(panel0.panelH < static_cast<float>(geo.surfaceH));
   }
 
-  // Docks with marginEdge > 0 on Top, Left, Right edges extend revealed input region to screen edge.
+  // Docks with marginEdge > 0 on Top, Left, Right edges extend revealed input region to screen
+  // edge.
   for (const auto edge : {DockEdge::Top, DockEdge::Left, DockEdge::Right}) {
     DockConfig cfg = flushDock(edge);
     cfg.autoHide = true;
@@ -226,10 +279,20 @@ int main() {
     const ShellConfig::ShadowConfig shadow;
     const auto geo = shell::dock::computeSurfaceGeometry(cfg, shadow, false, 1920, 1080);
     const auto panel = shell::dock::computePanelGeometry(
-        cfg, shadow, static_cast<float>(geo.surfaceW), static_cast<float>(geo.surfaceH), 5
+        cfg,
+        shadow,
+        static_cast<float>(geo.surfaceW),
+        static_cast<float>(geo.surfaceH),
+        5
     );
-    const auto region =
-        shell::dock::computeInputRegion(cfg, panel, geo.surfaceW, geo.surfaceH, /*hidden=*/false, false);
+    const auto region = shell::dock::computeInputRegion(
+        cfg,
+        panel,
+        geo.surfaceW,
+        geo.surfaceH,
+        /*hidden=*/false,
+        false
+    );
     TEST_CHECK(region.size() == 1);
     if (edge == DockEdge::Top) {
       TEST_CHECK(region[0].y == 0);
@@ -277,24 +340,47 @@ int main() {
                 cfg.showInstanceCount = false;
                 const ShellConfig::ShadowConfig shadow{.direction = direction.value};
                 const auto offset = shadowDirectionOffset(shadow.direction);
-                const auto before = shell::dock::computeSurfaceGeometry(cfg, shadow, false, 1920, 1080);
-                const auto beforePanel =
-                    shell::dock::computePanelGeometry(cfg, shadow, before.surfaceW, before.surfaceH, 1);
-                const auto beforeInput =
-                    shell::dock::computeInputRegion(cfg, beforePanel, before.surfaceW, before.surfaceH, false, false);
+                const auto before =
+                    shell::dock::computeSurfaceGeometry(cfg, shadow, false, 1920, 1080);
+                const auto beforePanel = shell::dock::computePanelGeometry(
+                    cfg,
+                    shadow,
+                    before.surfaceW,
+                    before.surfaceH,
+                    1
+                );
+                const auto beforeInput = shell::dock::computeInputRegion(
+                    cfg,
+                    beforePanel,
+                    before.surfaceW,
+                    before.surfaceH,
+                    false,
+                    false
+                );
                 cfg.iconShadow = true;
-                const auto surface = shell::dock::computeSurfaceGeometry(cfg, shadow, false, 1920, 1080);
-                const auto panel =
-                    shell::dock::computePanelGeometry(cfg, shadow, surface.surfaceW, surface.surfaceH, 1);
+                const auto surface =
+                    shell::dock::computeSurfaceGeometry(cfg, shadow, false, 1920, 1080);
+                const auto panel = shell::dock::computePanelGeometry(
+                    cfg,
+                    shadow,
+                    surface.surfaceW,
+                    surface.surfaceH,
+                    1
+                );
                 TEST_CHECK(
-                    before.exclusiveZone + edgeMargin(before, edge) == surface.exclusiveZone + edgeMargin(surface, edge)
+                    before.exclusiveZone + edgeMargin(before, edge)
+                    == surface.exclusiveZone + edgeMargin(surface, edge)
                 );
                 const bool vertical = shell::dock::isVerticalEdge(edge);
                 TEST_CHECK(
-                    panel.panelW == (vertical ? shell::dock::dockThickness(cfg) : shell::dock::dockContentSize(cfg, 1))
+                    panel.panelW
+                    == (vertical ? shell::dock::dockThickness(cfg)
+                                 : shell::dock::dockContentSize(cfg, 1))
                 );
                 TEST_CHECK(
-                    panel.panelH == (vertical ? shell::dock::dockContentSize(cfg, 1) : shell::dock::dockThickness(cfg))
+                    panel.panelH
+                    == (vertical ? shell::dock::dockContentSize(cfg, 1)
+                                 : shell::dock::dockThickness(cfg))
                 );
                 const float scale = base * (magnification ? 2.0F : 1.0F);
                 const float growth = cfg.iconSize * (scale - 1.0F) * 0.5F;
@@ -319,8 +405,13 @@ int main() {
                 if (margin > 0 || edge != DockEdge::Bottom) {
                   TEST_CHECK(bottom <= surface.surfaceH + 0.01F);
                 }
-                const auto [dx, dy] =
-                    shell::dock::computeHiddenSlideDelta(cfg, shadow, surface.surfaceW, surface.surfaceH, panel);
+                const auto [dx, dy] = shell::dock::computeHiddenSlideDelta(
+                    cfg,
+                    shadow,
+                    surface.surfaceW,
+                    surface.surfaceH,
+                    panel
+                );
                 if (edge == DockEdge::Left) {
                   TEST_CHECK(right + dx <= 0);
                 }
@@ -333,9 +424,16 @@ int main() {
                 if (edge == DockEdge::Bottom) {
                   TEST_CHECK(top + dy >= surface.surfaceH);
                 }
-                // Icon shadow bleed never widens the input region along the dock or away from the screen edge.
-                const auto input =
-                    shell::dock::computeInputRegion(cfg, panel, surface.surfaceW, surface.surfaceH, false, false);
+                // Icon shadow bleed never widens the input region along the dock or away from the
+                // screen edge.
+                const auto input = shell::dock::computeInputRegion(
+                    cfg,
+                    panel,
+                    surface.surfaceW,
+                    surface.surfaceH,
+                    false,
+                    false
+                );
                 TEST_CHECK(input.size() == 1);
                 TEST_CHECK(beforeInput.size() == 1);
                 if (vertical) {
@@ -358,7 +456,10 @@ int main() {
                   );
                 }
                 if (edge == DockEdge::Bottom) {
-                  TEST_CHECK(static_cast<float>(input[0].y) - panel.panelY == beforeInput[0].y - beforePanel.panelY);
+                  TEST_CHECK(
+                      static_cast<float>(input[0].y) - panel.panelY
+                      == beforeInput[0].y - beforePanel.panelY
+                  );
                 }
                 if (edge == DockEdge::Top) {
                   TEST_CHECK(
@@ -367,7 +468,10 @@ int main() {
                   );
                 }
                 if (edge == DockEdge::Right) {
-                  TEST_CHECK(static_cast<float>(input[0].x) - panel.panelX == beforeInput[0].x - beforePanel.panelX);
+                  TEST_CHECK(
+                      static_cast<float>(input[0].x) - panel.panelX
+                      == beforeInput[0].x - beforePanel.panelX
+                  );
                 }
                 if (edge == DockEdge::Left) {
                   TEST_CHECK(

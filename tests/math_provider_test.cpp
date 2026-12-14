@@ -37,7 +37,8 @@ namespace {
 
 int main() {
   // Keep libqalculate away from the real definitions and exchange rates.
-  const fs::path root = fs::temp_directory_path() / ("nythera-math-provider-" + std::to_string(getpid()));
+  const fs::path root =
+      fs::temp_directory_path() / ("nythera-math-provider-" + std::to_string(getpid()));
   const fs::path definitions = root / "definitions";
   const fs::path marker = root / "command-ran";
   fs::create_directories(root);

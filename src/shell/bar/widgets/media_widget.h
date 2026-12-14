@@ -65,7 +65,8 @@ private:
   bool progressFillEligible(const std::optional<MprisPlayerInfo>& active) const noexcept;
   float albumArtRadius(float size) const noexcept;
   std::optional<MprisPlayerInfo> activePlayer() const;
-  static std::string buildDisplayText(const MprisPlayerInfo& player, bool hideArtist, bool artistFirst);
+  static std::string
+  buildDisplayText(const MprisPlayerInfo& player, bool hideArtist, bool artistFirst);
 
   MprisService* m_mpris = nullptr;
   HttpClient* m_httpClient = nullptr;

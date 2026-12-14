@@ -49,7 +49,8 @@ namespace {
     std::memcpy(&length, header + kIpcMagic.size(), sizeof(length));
     std::memcpy(&type, header + kIpcMagic.size() + sizeof(length), sizeof(type));
     payload.assign(length, '\0');
-    return length == 0 || ::recv(fd, payload.data(), length, MSG_WAITALL) == static_cast<ssize_t>(length);
+    return length == 0
+        || ::recv(fd, payload.data(), length, MSG_WAITALL) == static_cast<ssize_t>(length);
   }
 
   // Waits until the runtime's socket is readable, then lets it drain everything sent so far.
@@ -63,7 +64,8 @@ namespace {
 } // namespace
 
 int main() {
-  const auto dir = std::filesystem::temp_directory_path() / ("noctalia-sway-kb-" + std::to_string(::getpid()));
+  const auto dir =
+      std::filesystem::temp_directory_path() / ("noctalia-sway-kb-" + std::to_string(::getpid()));
   std::filesystem::create_directories(dir);
   const std::string socketPath = (dir / "ipc.sock").string();
 
@@ -91,7 +93,8 @@ int main() {
     const int peer = ::accept4(listener, nullptr, nullptr, SOCK_CLOEXEC);
     TEST_CHECK(peer >= 0);
 
-    // One connection carries one subscription covering both handlers, then the workspace snapshot requests.
+    // One connection carries one subscription covering both handlers, then the workspace snapshot
+    // requests.
     std::uint32_t type = 0;
     std::string payload;
     TEST_CHECK(readFrame(peer, type, payload));
@@ -102,10 +105,17 @@ int main() {
     TEST_CHECK(readFrame(peer, type, payload));
     TEST_CHECK(type == kIpcGetTree);
 
-    // Replies reach the workspace backend; they and unrelated input changes are not layout switches.
+    // Replies reach the workspace backend; they and unrelated input changes are not layout
+    // switches.
     sendAll(peer, frame(kIpcSubscribe, R"({"success":true})"));
-    sendAll(peer, frame(kIpcGetWorkspaces, R"([{"name":"1","num":1,"output":"DP-1","visible":true}])"));
-    sendAll(peer, frame(kIpcInputEvent, R"({"change":"libinput_config","input":{"type":"pointer"}})"));
+    sendAll(
+        peer,
+        frame(kIpcGetWorkspaces, R"([{"name":"1","num":1,"output":"DP-1","visible":true}])")
+    );
+    sendAll(
+        peer,
+        frame(kIpcInputEvent, R"({"change":"libinput_config","input":{"type":"pointer"}})")
+    );
     pump(runtime);
     TEST_CHECK(workspaces.all().size() == 1);
     TEST_CHECK(changes == 0);
@@ -115,7 +125,8 @@ int main() {
     TEST_CHECK(changes == 1);
 
     // A partial frame waits for the rest.
-    const std::string keymap = frame(kIpcInputEvent, R"({"change":"xkb_keymap","input":{"type":"keyboard"}})");
+    const std::string keymap =
+        frame(kIpcInputEvent, R"({"change":"xkb_keymap","input":{"type":"keyboard"}})");
     sendAll(peer, keymap.substr(0, 10));
     pump(runtime);
     TEST_CHECK(changes == 1);

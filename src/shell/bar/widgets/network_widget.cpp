@@ -54,7 +54,9 @@ namespace {
   }
 
   std::string disconnectedText(bool resolving) {
-    return i18n::tr(resolving ? "bar.widgets.network.connecting" : "bar.widgets.network.not-connected");
+    return i18n::tr(
+        resolving ? "bar.widgets.network.connecting" : "bar.widgets.network.not-connected"
+    );
   }
 
   std::string yesNoText(bool enabled) {
@@ -68,11 +70,20 @@ namespace {
 } // namespace
 
 NetworkWidget::NetworkWidget(
-    INetworkService* network, ExternalIpService* externalIp, SystemMonitorService* monitor, ModemManagerService* modem,
-    wl_output* /*output*/, Options options
+    INetworkService* network,
+    ExternalIpService* externalIp,
+    SystemMonitorService* monitor,
+    ModemManagerService* modem,
+    wl_output* /*output*/,
+    Options options
 )
-    : m_network(network), m_externalIp(externalIp), m_monitor(monitor), m_modem(modem), m_showLabel(options.showLabel),
-      m_showVpnLabel(options.showVpnLabel), m_vpnStatusMode(options.vpnStatusMode),
+    : m_network(network),
+      m_externalIp(externalIp),
+      m_monitor(monitor),
+      m_modem(modem),
+      m_showLabel(options.showLabel),
+      m_showVpnLabel(options.showVpnLabel),
+      m_vpnStatusMode(options.vpnStatusMode),
       m_glyphPosition(options.glyphPosition) {
   setPeek(options.peek && options.showLabel, options.peekDelayMs);
 }
@@ -162,17 +173,22 @@ void NetworkWidget::doLayout(Renderer& renderer, float containerWidth, float con
     m_label->measure(renderer);
   }
   if (m_vpnLabel != nullptr && m_vpnLabel->visible()) {
-    m_vpnLabel->setFontSize((m_isVertical ? Style::fontSizeCaption : Style::fontSizeBody) * fontScale());
+    m_vpnLabel->setFontSize(
+        (m_isVertical ? Style::fontSizeCaption : Style::fontSizeBody) * fontScale()
+    );
     m_vpnLabel->measure(renderer);
   }
 
   // Glyph and spinner share one slot; only one is visible.
-  Node* icon =
-      (m_spinner != nullptr && m_spinner->visible()) ? static_cast<Node*>(m_spinner) : static_cast<Node*>(m_glyph);
+  Node* icon = (m_spinner != nullptr && m_spinner->visible()) ? static_cast<Node*>(m_spinner)
+                                                              : static_cast<Node*>(m_glyph);
 
   Node* vpnIcon = m_vpnGlyph != nullptr && m_vpnGlyph->visible() ? m_vpnGlyph : nullptr;
-  Node* vpnLabel = m_vpnLabel != nullptr && m_vpnLabel->visible() && m_vpnLabel->width() > 0.0F ? m_vpnLabel : nullptr;
-  Node* networkLabel = m_label != nullptr && m_label->visible() && m_label->width() > 0.0F ? m_label : nullptr;
+  Node* vpnLabel = m_vpnLabel != nullptr && m_vpnLabel->visible() && m_vpnLabel->width() > 0.0F
+      ? m_vpnLabel
+      : nullptr;
+  Node* networkLabel =
+      m_label != nullptr && m_label->visible() && m_label->width() > 0.0F ? m_label : nullptr;
   if (vpnIcon == nullptr) {
     layoutGlyphValue({
         .glyph = icon,
@@ -185,12 +201,17 @@ void NetworkWidget::doLayout(Renderer& renderer, float containerWidth, float con
   }
   const bool glyphAfter = m_glyphPosition == GlyphPosition::After;
   // Peek keeps both status glyphs visible and reveals their labels together.
-  const std::array<Node*, 4> items = peekEnabled() ? (glyphAfter ? std::array{vpnLabel, networkLabel, vpnIcon, icon}
-                                                                 : std::array{vpnIcon, icon, vpnLabel, networkLabel})
-                                                   : (glyphAfter ? std::array{vpnLabel, vpnIcon, networkLabel, icon}
-                                                                 : std::array{vpnIcon, vpnLabel, icon, networkLabel});
-  const auto mainOf = [this](const Node* node) { return m_isVertical ? node->height() : node->width(); };
-  const auto crossOf = [this](const Node* node) { return m_isVertical ? node->width() : node->height(); };
+  const std::array<Node*, 4> items = peekEnabled()
+      ? (glyphAfter ? std::array{vpnLabel, networkLabel, vpnIcon, icon}
+                    : std::array{vpnIcon, icon, vpnLabel, networkLabel})
+      : (glyphAfter ? std::array{vpnLabel, vpnIcon, networkLabel, icon}
+                    : std::array{vpnIcon, vpnLabel, icon, networkLabel});
+  const auto mainOf = [this](const Node* node) {
+    return m_isVertical ? node->height() : node->width();
+  };
+  const auto crossOf = [this](const Node* node) {
+    return m_isVertical ? node->width() : node->height();
+  };
   const auto gapBetween = [&](const Node* first, const Node* second) {
     if (first == nullptr || second == nullptr) {
       return 0.0F;
@@ -220,7 +241,8 @@ void NetworkWidget::doLayout(Renderer& renderer, float containerWidth, float con
     previous = item;
   }
   rootNode->setSize(m_isVertical ? cross : contentMain, m_isVertical ? contentMain : cross);
-  const float glyphMain = mainOf(icon) + (vpnIcon != nullptr ? gapBetween(vpnIcon, icon) + mainOf(vpnIcon) : 0.0F);
+  const float glyphMain =
+      mainOf(icon) + (vpnIcon != nullptr ? gapBetween(vpnIcon, icon) + mainOf(vpnIcon) : 0.0F);
   float cursor = applyPeek(contentMain, glyphMain, m_glyphPosition, m_isVertical);
   previous = nullptr;
   for (Node* item : items) {
@@ -317,14 +339,17 @@ void NetworkWidget::syncState(Renderer& renderer) {
       std::string text = labelForState(s, modem);
       // In replace mode, vpn_label overrides the network label.
       if (m_vpnStatusMode == VpnStatusMode::Replace && m_showVpnLabel && s.vpnActive) {
-        if (std::string vpnName = firstActiveVpnName(m_network->vpnConnections()); !vpnName.empty()) {
+        if (std::string vpnName = firstActiveVpnName(m_network->vpnConnections());
+            !vpnName.empty()) {
           text = std::move(vpnName);
         }
       }
       if (m_isVertical && text.size() > 3) {
         text = text.substr(0, 3);
       }
-      m_label->setFontSize((m_isVertical ? Style::fontSizeCaption : Style::fontSizeBody) * fontScale());
+      m_label->setFontSize(
+          (m_isVertical ? Style::fontSizeCaption : Style::fontSizeBody) * fontScale()
+      );
       m_label->setText(text);
       m_label->setColor(widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface)));
       m_label->measure(renderer);
@@ -333,14 +358,17 @@ void NetworkWidget::syncState(Renderer& renderer) {
 
   // VPN label (both mode): shows VPN name next to VPN icon.
   if (m_vpnLabel != nullptr) {
-    const bool showVpnLabel = m_vpnStatusMode == VpnStatusMode::Both && m_showVpnLabel && m_showLabel && s.vpnActive;
+    const bool showVpnLabel =
+        m_vpnStatusMode == VpnStatusMode::Both && m_showVpnLabel && m_showLabel && s.vpnActive;
     m_vpnLabel->setVisible(showVpnLabel);
     if (showVpnLabel) {
       std::string vpnText = firstActiveVpnName(m_network->vpnConnections());
       if (m_isVertical && vpnText.size() > 3) {
         vpnText = vpnText.substr(0, 3);
       }
-      m_vpnLabel->setFontSize((m_isVertical ? Style::fontSizeCaption : Style::fontSizeBody) * fontScale());
+      m_vpnLabel->setFontSize(
+          (m_isVertical ? Style::fontSizeCaption : Style::fontSizeBody) * fontScale()
+      );
       m_vpnLabel->setText(vpnText);
       m_vpnLabel->setColor(widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface)));
       m_vpnLabel->measure(renderer);
@@ -364,7 +392,8 @@ std::vector<TooltipRow> NetworkWidget::buildTooltipRows() const {
   // Only an enabled modem earns rows on a non-cellular connection; an idle WWAN
   // card would otherwise add "Cellular: Off" to every tooltip.
   const CellularModemInfo* modem = m_modem != nullptr ? m_modem->primaryModem() : nullptr;
-  const CellularModemInfo* secondaryModem = (modem != nullptr && modem->enabled()) ? modem : nullptr;
+  const CellularModemInfo* secondaryModem =
+      (modem != nullptr && modem->enabled()) ? modem : nullptr;
 
   auto appendCellularRows = [&rows](const CellularModemInfo& m) {
     rows.push_back({i18n::tr("bar.widgets.network.cellular"), cellularStateText(m.state)});
@@ -381,27 +410,36 @@ std::vector<TooltipRow> NetworkWidget::buildTooltipRows() const {
   if (s.connected) {
     if (s.kind == NetworkConnectivity::Wireless && !s.ssid.empty()) {
       rows.push_back({i18n::tr("bar.widgets.network.network"), s.ssid});
-      rows.push_back({i18n::tr("bar.widgets.network.signal"), std::to_string(s.signalStrength) + "%"});
-      if (const char* band = network_display::wifiFrequencyBandLabel(s.frequencyMhz); band != nullptr) {
+      rows.push_back(
+          {i18n::tr("bar.widgets.network.signal"), std::to_string(s.signalStrength) + "%"}
+      );
+      if (const char* band = network_display::wifiFrequencyBandLabel(s.frequencyMhz);
+          band != nullptr) {
         rows.push_back({i18n::tr("bar.widgets.network.band"), band});
       }
       if (!s.interfaceName.empty()) {
         rows.push_back({i18n::tr("bar.widgets.network.interface"), s.interfaceName});
       }
     } else if (s.kind == NetworkConnectivity::Wired) {
-      rows.push_back({i18n::tr("bar.widgets.network.network"), i18n::tr("bar.widgets.network.wired")});
+      rows.push_back(
+          {i18n::tr("bar.widgets.network.network"), i18n::tr("bar.widgets.network.wired")}
+      );
       if (!s.interfaceName.empty()) {
         rows.push_back({i18n::tr("bar.widgets.network.interface"), s.interfaceName});
       }
     } else if (s.kind == NetworkConnectivity::Cellular) {
       rows.push_back(
           {i18n::tr("bar.widgets.network.network"),
-           (modem != nullptr && !modem->operatorName.empty()) ? modem->operatorName
-                                                              : i18n::tr("bar.widgets.network.cellular")}
+           (modem != nullptr && !modem->operatorName.empty())
+               ? modem->operatorName
+               : i18n::tr("bar.widgets.network.cellular")}
       );
       if (modem != nullptr) {
-        rows.push_back({i18n::tr("bar.widgets.network.signal"), std::to_string(modem->signalQuality) + "%"});
-        if (const char* tech = cellularAccessTechnologyName(modem->accessTechnologies); tech[0] != '\0') {
+        rows.push_back(
+            {i18n::tr("bar.widgets.network.signal"), std::to_string(modem->signalQuality) + "%"}
+        );
+        if (const char* tech = cellularAccessTechnologyName(modem->accessTechnologies);
+            tech[0] != '\0') {
           rows.push_back({i18n::tr("bar.widgets.network.technology"), tech});
         }
       }
@@ -409,7 +447,9 @@ std::vector<TooltipRow> NetworkWidget::buildTooltipRows() const {
         rows.push_back({i18n::tr("bar.widgets.network.interface"), s.interfaceName});
       }
     } else {
-      rows.push_back({i18n::tr("bar.widgets.network.network"), i18n::tr("bar.widgets.network.connected")});
+      rows.push_back(
+          {i18n::tr("bar.widgets.network.network"), i18n::tr("bar.widgets.network.connected")}
+      );
     }
 
     if (!s.ipv4.empty()) {
@@ -423,10 +463,12 @@ std::vector<TooltipRow> NetworkWidget::buildTooltipRows() const {
     if (m_monitor != nullptr && m_monitor->isRunning()) {
       const SystemStats stats = m_monitor->latest();
       rows.push_back(
-          {i18n::tr("bar.widgets.network.download"), FormatUnits::formatDecimalBytesPerSecond(stats.netRxBytesPerSec)}
+          {i18n::tr("bar.widgets.network.download"),
+           FormatUnits::formatDecimalBytesPerSecond(stats.netRxBytesPerSec)}
       );
       rows.push_back(
-          {i18n::tr("bar.widgets.network.upload"), FormatUnits::formatDecimalBytesPerSecond(stats.netTxBytesPerSec)}
+          {i18n::tr("bar.widgets.network.upload"),
+           FormatUnits::formatDecimalBytesPerSecond(stats.netTxBytesPerSec)}
       );
     }
 
@@ -442,12 +484,16 @@ std::vector<TooltipRow> NetworkWidget::buildTooltipRows() const {
         vpnLabel += vpn.name;
       }
       rows.push_back(
-          {i18n::tr("bar.widgets.network.vpn"), vpnLabel.empty() ? i18n::tr("bar.widgets.network.active") : vpnLabel}
+          {i18n::tr("bar.widgets.network.vpn"),
+           vpnLabel.empty() ? i18n::tr("bar.widgets.network.active") : vpnLabel}
       );
     }
 
     if (s.kind == NetworkConnectivity::Wireless) {
-      rows.push_back({i18n::tr("bar.widgets.network.networks"), networkCountText(m_network->accessPoints().size())});
+      rows.push_back(
+          {i18n::tr("bar.widgets.network.networks"),
+           networkCountText(m_network->accessPoints().size())}
+      );
     }
     if (s.kind != NetworkConnectivity::Cellular && secondaryModem != nullptr) {
       appendCellularRows(*secondaryModem);
@@ -461,7 +507,10 @@ std::vector<TooltipRow> NetworkWidget::buildTooltipRows() const {
     rows.push_back({i18n::tr("bar.widgets.network.scanning"), yesNoText(s.scanning)});
   }
   if (s.wirelessEnabled) {
-    rows.push_back({i18n::tr("bar.widgets.network.networks"), networkCountText(m_network->accessPoints().size())});
+    rows.push_back(
+        {i18n::tr("bar.widgets.network.networks"),
+         networkCountText(m_network->accessPoints().size())}
+    );
   }
   if (secondaryModem != nullptr) {
     appendCellularRows(*secondaryModem);

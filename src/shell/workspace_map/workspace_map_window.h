@@ -15,7 +15,11 @@ struct KeyboardEvent;
 // Native window host for the same schematic component used by the workspace panel.
 class WorkspaceMapWindow {
 public:
-  WorkspaceMapWindow(CompositorPlatform& platform, ConfigService& config, RenderContext& renderContext);
+  WorkspaceMapWindow(
+      CompositorPlatform& platform,
+      ConfigService& config,
+      RenderContext& renderContext
+  );
   ~WorkspaceMapWindow();
   void open(const std::string& outputName);
   void close();

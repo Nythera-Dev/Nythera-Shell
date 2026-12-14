@@ -28,18 +28,35 @@ namespace {
     return enabled;
   }
 
-  void traceLayerCommit(const LayerSurface& surface, const LayerSurfaceConfig& config, std::string_view reason) {
+  void traceLayerCommit(
+      const LayerSurface& surface,
+      const LayerSurfaceConfig& config,
+      std::string_view reason
+  ) {
     if (!blurTraceEnabled()) {
       return;
     }
 
     kLog.debug(
-        "blur-trace layer-commit reason={} name={} wl={} requested={}x{} default={}x{} anchor={} margins={},{},{},{} "
+        "blur-trace layer-commit reason={} name={} wl={} requested={}x{} default={}x{} anchor={} "
+        "margins={},{},{},{} "
         "exclusive={} layer={} keyboard={} prewarm_blur={}",
-        reason, surface.debugName(), static_cast<const void*>(surface.wlSurface()), config.width, config.height,
-        config.defaultWidth, config.defaultHeight, config.anchor, config.marginTop, config.marginRight,
-        config.marginBottom, config.marginLeft, config.exclusiveZone, static_cast<std::uint32_t>(config.layer),
-        static_cast<std::uint32_t>(config.keyboard), config.prewarmBlur
+        reason,
+        surface.debugName(),
+        static_cast<const void*>(surface.wlSurface()),
+        config.width,
+        config.height,
+        config.defaultWidth,
+        config.defaultHeight,
+        config.anchor,
+        config.marginTop,
+        config.marginRight,
+        config.marginBottom,
+        config.marginLeft,
+        config.exclusiveZone,
+        static_cast<std::uint32_t>(config.layer),
+        static_cast<std::uint32_t>(config.keyboard),
+        config.prewarmBlur
     );
   }
 
@@ -57,8 +74,10 @@ LayerShellLayer layerShellLayerFromConfig(std::string_view layer) {
 }
 
 LayerSurface::LayerSurface(WaylandConnection& connection, LayerSurfaceConfig config)
-    : Surface(connection), m_layerShell(connection.extension<LayerShell>()),
-      m_backgroundEffects(connection.extension<BackgroundEffectGlobals>()), m_config(std::move(config)) {
+    : Surface(connection),
+      m_layerShell(connection.extension<LayerShell>()),
+      m_backgroundEffects(connection.extension<BackgroundEffectGlobals>()),
+      m_config(std::move(config)) {
   setDebugName("layer:" + m_config.nameSpace);
   const auto& name = m_config.nameSpace;
   // Bar contours, wallpaper/capture planes and invisible input targets are not cards.
@@ -110,7 +129,9 @@ bool LayerSurface::initialize() {
 }
 
 bool LayerSurface::initialize(wl_output* output) {
-  if (m_connection.compositor() == nullptr || m_connection.shm() == nullptr || m_layerShell.manager() == nullptr) {
+  if (m_connection.compositor() == nullptr
+      || m_connection.shm() == nullptr
+      || m_layerShell.manager() == nullptr) {
     kLog.warn("layer surface skipped: missing compositor/shm/layer-shell globals");
     return false;
   }
@@ -119,7 +140,9 @@ bool LayerSurface::initialize(wl_output* output) {
   if (const auto* wlOutput = m_connection.findOutputByWl(output); wlOutput != nullptr) {
     bufferScale = wlOutput->scale;
     setConfiguredScaleNumerator(
-        wlOutput->configuredScaleNumerator > 0 ? static_cast<std::uint32_t>(wlOutput->configuredScaleNumerator) : 1U
+        wlOutput->configuredScaleNumerator > 0
+            ? static_cast<std::uint32_t>(wlOutput->configuredScaleNumerator)
+            : 1U
     );
   }
   setBufferScale(bufferScale);
@@ -131,7 +154,11 @@ bool LayerSurface::initialize(wl_output* output) {
   m_connection.registerSurfaceOutput(m_surface, output);
 
   m_layerSurface = zwlr_layer_shell_v1_get_layer_surface(
-      m_layerShell.manager(), m_surface, output, static_cast<std::uint32_t>(m_config.layer), m_config.nameSpace.c_str()
+      m_layerShell.manager(),
+      m_surface,
+      output,
+      static_cast<std::uint32_t>(m_config.layer),
+      m_config.nameSpace.c_str()
   );
   if (m_layerSurface == nullptr) {
     throw std::runtime_error("failed to create layer surface");
@@ -147,9 +174,16 @@ bool LayerSurface::initialize(wl_output* output) {
   zwlr_layer_surface_v1_set_size(m_layerSurface, m_config.width, m_config.height);
   zwlr_layer_surface_v1_set_exclusive_zone(m_layerSurface, m_config.exclusiveZone);
   zwlr_layer_surface_v1_set_margin(
-      m_layerSurface, m_config.marginTop, m_config.marginRight, m_config.marginBottom, m_config.marginLeft
+      m_layerSurface,
+      m_config.marginTop,
+      m_config.marginRight,
+      m_config.marginBottom,
+      m_config.marginLeft
   );
-  zwlr_layer_surface_v1_set_keyboard_interactivity(m_layerSurface, static_cast<std::uint32_t>(m_config.keyboard));
+  zwlr_layer_surface_v1_set_keyboard_interactivity(
+      m_layerSurface,
+      static_cast<std::uint32_t>(m_config.keyboard)
+  );
   applyInputRegion();
 
   if (m_config.prewarmBlur) {
@@ -163,13 +197,18 @@ bool LayerSurface::initialize(wl_output* output) {
 }
 
 void LayerSurface::handleConfigure(
-    void* data, zwlr_layer_surface_v1* layerSurface, std::uint32_t serial, std::uint32_t width, std::uint32_t height
+    void* data,
+    zwlr_layer_surface_v1* layerSurface,
+    std::uint32_t serial,
+    std::uint32_t width,
+    std::uint32_t height
 ) {
   auto* self = static_cast<LayerSurface*>(data);
   zwlr_layer_surface_v1_ack_configure(layerSurface, serial);
 
   self->onConfigure(
-      (width == 0) ? self->m_config.defaultWidth : width, (height == 0) ? self->m_config.defaultHeight : height
+      (width == 0) ? self->m_config.defaultWidth : width,
+      (height == 0) ? self->m_config.defaultHeight : height
   );
 }
 
@@ -209,7 +248,9 @@ bool LayerSurface::prepareBlurEffect() {
 }
 
 bool LayerSurface::regionIntersectsBounds(
-    const std::vector<InputRect>& rects, std::uint32_t width, std::uint32_t height
+    const std::vector<InputRect>& rects,
+    std::uint32_t width,
+    std::uint32_t height
 ) {
   if (width == 0 || height == 0) {
     return false;
@@ -231,7 +272,8 @@ void LayerSurface::setBlurRegion(const std::vector<InputRect>& rects) {
     return;
   }
 
-  // Hyprland renders a fully off-surface non-empty blur region as full-surface blur, so send null instead.
+  // Hyprland renders a fully off-surface non-empty blur region as full-surface blur, so send null
+  // instead.
   const bool hasVisibleRegion = regionIntersectsBounds(rects, width(), height());
   wl_region* region = nullptr;
   if (hasVisibleRegion) {
@@ -273,8 +315,8 @@ void LayerSurface::requestSize(std::uint32_t width, std::uint32_t height) {
   std::uint32_t resolvedWidth = width;
   std::uint32_t resolvedHeight = height;
   if (resolvedWidth == 0) {
-    const bool stretchWidth =
-        (m_config.anchor & LayerShellAnchor::Left) != 0 && (m_config.anchor & LayerShellAnchor::Right) != 0;
+    const bool stretchWidth = (m_config.anchor & LayerShellAnchor::Left) != 0
+        && (m_config.anchor & LayerShellAnchor::Right) != 0;
     if (stretchWidth) {
       resolvedWidth = 0;
     } else if (m_config.width != 0) {
@@ -286,8 +328,8 @@ void LayerSurface::requestSize(std::uint32_t width, std::uint32_t height) {
     }
   }
   if (resolvedHeight == 0) {
-    const bool stretchHeight =
-        (m_config.anchor & LayerShellAnchor::Top) != 0 && (m_config.anchor & LayerShellAnchor::Bottom) != 0;
+    const bool stretchHeight = (m_config.anchor & LayerShellAnchor::Top) != 0
+        && (m_config.anchor & LayerShellAnchor::Bottom) != 0;
     if (stretchHeight) {
       resolvedHeight = 0;
     } else if (m_config.height != 0) {
@@ -316,7 +358,11 @@ void LayerSurface::requestSize(std::uint32_t width, std::uint32_t height) {
   wl_surface_commit(m_surface);
 }
 
-void LayerSurface::setAnchorAndSize(std::uint32_t anchor, std::uint32_t width, std::uint32_t height) {
+void LayerSurface::setAnchorAndSize(
+    std::uint32_t anchor,
+    std::uint32_t width,
+    std::uint32_t height
+) {
   if (m_config.anchor == anchor && m_config.width == width && m_config.height == height) {
     return;
   }
@@ -351,7 +397,12 @@ void LayerSurface::setLayer(LayerShellLayer layer) {
   wl_surface_commit(m_surface);
 }
 
-void LayerSurface::setMargins(std::int32_t top, std::int32_t right, std::int32_t bottom, std::int32_t left) {
+void LayerSurface::setMargins(
+    std::int32_t top,
+    std::int32_t right,
+    std::int32_t bottom,
+    std::int32_t left
+) {
   if (m_config.marginTop == top
       && m_config.marginRight == right
       && m_config.marginBottom == bottom
@@ -383,7 +434,9 @@ void LayerSurface::setExclusiveZone(std::int32_t exclusiveZone) {
   wl_surface_commit(m_surface);
 }
 
-void LayerSurface::setClosedCallback(std::function<void()> callback) { m_closedCallback = std::move(callback); }
+void LayerSurface::setClosedCallback(std::function<void()> callback) {
+  m_closedCallback = std::move(callback);
+}
 
 void LayerSurface::setKeyboardInteractivity(LayerShellKeyboard mode) {
   if (m_config.keyboard == mode) {
@@ -393,7 +446,10 @@ void LayerSurface::setKeyboardInteractivity(LayerShellKeyboard mode) {
   if (m_layerSurface == nullptr || m_surface == nullptr) {
     return;
   }
-  zwlr_layer_surface_v1_set_keyboard_interactivity(m_layerSurface, static_cast<std::uint32_t>(mode));
+  zwlr_layer_surface_v1_set_keyboard_interactivity(
+      m_layerSurface,
+      static_cast<std::uint32_t>(mode)
+  );
   traceLayerCommit(*this, m_config, "set-keyboard");
   wl_surface_commit(m_surface);
 }

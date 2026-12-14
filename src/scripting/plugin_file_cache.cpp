@@ -30,7 +30,9 @@ namespace scripting {
 
     // Keyed by revision too: a miss at one commit says nothing about a later one.
     std::string cacheKey(
-        const std::string& sourceName, const std::string& revision, const std::string& pluginId,
+        const std::string& sourceName,
+        const std::string& revision,
+        const std::string& pluginId,
         const std::string& filename
     ) {
       return sourceName + "/" + revision + "/" + pluginId + "/" + filename;
@@ -45,7 +47,8 @@ namespace scripting {
       std::size_t start = 0;
       while (true) {
         const std::size_t end = filename.find('/', start);
-        const std::string_view part = filename.substr(start, end == std::string_view::npos ? end : end - start);
+        const std::string_view part =
+            filename.substr(start, end == std::string_view::npos ? end : end - start);
         if (part.empty() || part == "." || part == ".." || part.contains('\0')) {
           return false;
         }
@@ -58,7 +61,9 @@ namespace scripting {
   } // namespace
 
   std::string PluginFileCache::cacheFilePath(
-      const std::string& sourceName, const std::string& pluginSubdir, const std::string& filename
+      const std::string& sourceName,
+      const std::string& pluginSubdir,
+      const std::string& filename
   ) {
     const std::string base = FileUtils::applicationCacheDir(FileUtils::Application::Shell);
     if (base.empty()) {
@@ -72,8 +77,12 @@ namespace scripting {
   void PluginFileCache::invalidateSource(const std::string& sourceName) {
     {
       std::scoped_lock lock(m_mutex);
-      std::erase_if(m_missing, [&](const std::string& key) { return key.starts_with(sourceName + "/"); });
-      std::erase_if(m_inFlight, [&](const std::string& key) { return key.starts_with(sourceName + "/"); });
+      std::erase_if(m_missing, [&](const std::string& key) {
+        return key.starts_with(sourceName + "/");
+      });
+      std::erase_if(m_inFlight, [&](const std::string& key) {
+        return key.starts_with(sourceName + "/");
+      });
     }
 
     // Drop the git-fetched on-disk copies too: cacheFilePath() is keyed only by source
@@ -87,7 +96,9 @@ namespace scripting {
   }
 
   std::string PluginFileCache::resolve(
-      const std::string& pluginId, const PluginSourceConfig& source, const std::string& revision,
+      const std::string& pluginId,
+      const PluginSourceConfig& source,
+      const std::string& revision,
       const std::string& filename
   ) {
     const auto subdir = pluginSubdirFromId(pluginId);
@@ -144,7 +155,14 @@ namespace scripting {
     }
 
     const auto repoRoot = plugin_paths::gitRepoRoot(source);
-    std::thread([this, pluginId, key, repoPath = *subdir + "/" + filename, repoRoot, revision, cached, filename] {
+    std::thread([this,
+                 pluginId,
+                 key,
+                 repoPath = *subdir + "/" + filename,
+                 repoRoot,
+                 revision,
+                 cached,
+                 filename] {
       const auto result = plugin_git::showFile(repoRoot, repoPath, revision);
       if (!result.ok || result.out.empty()) {
         std::scoped_lock lock(m_mutex);

@@ -15,7 +15,9 @@ public:
     return t;
   }
 
-  void dispatch(const std::vector<pollfd>& /*fds*/, std::size_t /*startIdx*/) override { m_bus.processPendingEvents(); }
+  void dispatch(const std::vector<pollfd>& /*fds*/, std::size_t /*startIdx*/) override {
+    m_bus.processPendingEvents();
+  }
 
 protected:
   void doAddPollFds(std::vector<pollfd>& fds) override {

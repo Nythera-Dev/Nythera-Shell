@@ -91,18 +91,23 @@ namespace calendar {
     std::size_t index = 0;
   };
 
-  CalendarCredentialStore::CalendarCredentialStore(security::SecretStore& secretStore) : m_secretStore(secretStore) {}
+  CalendarCredentialStore::CalendarCredentialStore(security::SecretStore& secretStore)
+      : m_secretStore(secretStore) {}
 
-  void CalendarCredentialStore::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+  void CalendarCredentialStore::setChangeCallback(ChangeCallback callback) {
+    m_changeCallback = std::move(callback);
+  }
 
   bool CalendarCredentialStore::refreshTokenMissing(const std::string& accountId) const {
     const auto it = m_refreshTokenStatuses.find(accountId);
-    return it != m_refreshTokenStatuses.end() && it->second == security::SecretStoreStatus::NotFound;
+    return it != m_refreshTokenStatuses.end()
+        && it->second == security::SecretStoreStatus::NotFound;
   }
 
   bool CalendarCredentialStore::refreshTokenLocked(const std::string& accountId) const {
     const auto it = m_refreshTokenStatuses.find(accountId);
-    return it != m_refreshTokenStatuses.end() && it->second == security::SecretStoreStatus::DeniedOrLocked;
+    return it != m_refreshTokenStatuses.end()
+        && it->second == security::SecretStoreStatus::DeniedOrLocked;
   }
 
   bool CalendarCredentialStore::anyRefreshTokenMissing() const {
@@ -118,7 +123,9 @@ namespace calendar {
   }
 
   bool CalendarCredentialStore::updateRefreshTokenStatus(
-      CredentialKind kind, const std::string& accountId, security::SecretStoreStatus status
+      CredentialKind kind,
+      const std::string& accountId,
+      security::SecretStoreStatus status
   ) {
     if (kind != CredentialKind::RefreshToken) {
       return false;
@@ -168,7 +175,11 @@ namespace calendar {
     return CredentialState::BackendError;
   }
 
-  void CalendarCredentialStore::setState(CredentialState state, bool migrationPending, bool forceNotify) {
+  void CalendarCredentialStore::setState(
+      CredentialState state,
+      bool migrationPending,
+      bool forceNotify
+  ) {
     if (!forceNotify && m_state == state && m_migrationPending == migrationPending) {
       return;
     }
@@ -183,24 +194,29 @@ namespace calendar {
     runMigration(std::move(migration), std::move(callback));
   }
 
-  void CalendarCredentialStore::retryMigration(CredentialMigration migration, StatusCallback callback) {
+  void
+  CalendarCredentialStore::retryMigration(CredentialMigration migration, StatusCallback callback) {
     const bool pending = !migration.complete;
     setState(CredentialState::Opening, pending);
     auto migrationState = std::make_shared<CredentialMigration>(std::move(migration));
-    m_secretStore.retryAvailabilityCheck([this, migrationState = std::move(migrationState),
-                                          callback = std::move(callback)](security::SecretStoreStatus status) mutable {
-      if (status != security::SecretStoreStatus::Success) {
-        setState(stateForStatus(status), !migrationState->complete);
-        if (callback) {
-          callback(status);
+    m_secretStore.retryAvailabilityCheck(
+        [this,
+         migrationState = std::move(migrationState),
+         callback = std::move(callback)](security::SecretStoreStatus status) mutable {
+          if (status != security::SecretStoreStatus::Success) {
+            setState(stateForStatus(status), !migrationState->complete);
+            if (callback) {
+              callback(status);
+            }
+            return;
+          }
+          runMigration(std::move(*migrationState), std::move(callback));
         }
-        return;
-      }
-      runMigration(std::move(*migrationState), std::move(callback));
-    });
+    );
   }
 
-  void CalendarCredentialStore::runMigration(CredentialMigration migration, StatusCallback callback) {
+  void
+  CalendarCredentialStore::runMigration(CredentialMigration migration, StatusCallback callback) {
     if (migration.complete) {
       setState(CredentialState::Ready, false);
       if (callback) {
@@ -216,7 +232,9 @@ namespace calendar {
     storeNextMigrationCredential(context);
   }
 
-  void CalendarCredentialStore::storeNextMigrationCredential(const std::shared_ptr<MigrationContext>& context) {
+  void CalendarCredentialStore::storeNextMigrationCredential(
+      const std::shared_ptr<MigrationContext>& context
+  ) {
     if (context->index >= context->migration.credentials.size()) {
       if (!context->migration.finalize || !context->migration.finalize()) {
         setState(CredentialState::BackendError, true);
@@ -235,20 +253,26 @@ namespace calendar {
     LegacyCredential& credential = context->migration.credentials[context->index];
     const CredentialKind kind = credential.kind;
     const std::string accountId = credential.accountId;
-    store(kind, accountId, std::move(credential.value), [this, context](security::SecretStoreStatus status) {
-      if (status != security::SecretStoreStatus::Success) {
-        setState(stateForStatus(status), true);
-        if (context->callback) {
-          context->callback(status);
+    store(
+        kind,
+        accountId,
+        std::move(credential.value),
+        [this, context](security::SecretStoreStatus status) {
+          if (status != security::SecretStoreStatus::Success) {
+            setState(stateForStatus(status), true);
+            if (context->callback) {
+              context->callback(status);
+            }
+            return;
+          }
+          ++context->index;
+          storeNextMigrationCredential(context);
         }
-        return;
-      }
-      ++context->index;
-      storeNextMigrationCredential(context);
-    });
+    );
   }
 
-  security::SecretId CalendarCredentialStore::secretId(CredentialKind kind, const std::string& accountId) const {
+  security::SecretId
+  CalendarCredentialStore::secretId(CredentialKind kind, const std::string& accountId) const {
     return {
         .scope = "calendar",
         .owner = accountId,
@@ -256,15 +280,23 @@ namespace calendar {
     };
   }
 
-  void CalendarCredentialStore::lookupPassword(const std::string& accountId, LookupCallback callback) {
+  void
+  CalendarCredentialStore::lookupPassword(const std::string& accountId, LookupCallback callback) {
     lookup(CredentialKind::Password, accountId, std::move(callback));
   }
 
-  void CalendarCredentialStore::lookupRefreshToken(const std::string& accountId, LookupCallback callback) {
+  void CalendarCredentialStore::lookupRefreshToken(
+      const std::string& accountId,
+      LookupCallback callback
+  ) {
     lookup(CredentialKind::RefreshToken, accountId, std::move(callback));
   }
 
-  void CalendarCredentialStore::lookup(CredentialKind kind, const std::string& accountId, LookupCallback callback) {
+  void CalendarCredentialStore::lookup(
+      CredentialKind kind,
+      const std::string& accountId,
+      LookupCallback callback
+  ) {
     auto& cache = kind == CredentialKind::Password ? m_passwords : m_refreshTokens;
     if (const auto it = cache.find(accountId); it != cache.end()) {
       callback(security::SecretStoreStatus::Success, it->second);
@@ -273,8 +305,10 @@ namespace calendar {
 
     m_secretStore.lookup(
         secretId(kind, accountId),
-        [this, kind, accountId,
-         callback = std::move(callback)](security::SecretStoreStatus status, security::SecureBuffer value) mutable {
+        [this, kind, accountId, callback = std::move(callback)](
+            security::SecretStoreStatus status,
+            security::SecureBuffer value
+        ) mutable {
           const bool statusChanged = updateRefreshTokenStatus(kind, accountId, status);
           if (status == security::SecretStoreStatus::Success) {
             auto secret = std::make_shared<security::SecureBuffer>(std::move(value));
@@ -291,24 +325,36 @@ namespace calendar {
   }
 
   void CalendarCredentialStore::storePassword(
-      const std::string& accountId, security::SecureBuffer value, StatusCallback callback
+      const std::string& accountId,
+      security::SecureBuffer value,
+      StatusCallback callback
   ) {
     store(CredentialKind::Password, accountId, std::move(value), std::move(callback));
   }
 
   void CalendarCredentialStore::storeRefreshToken(
-      const std::string& accountId, security::SecureBuffer value, StatusCallback callback
+      const std::string& accountId,
+      security::SecureBuffer value,
+      StatusCallback callback
   ) {
     store(CredentialKind::RefreshToken, accountId, std::move(value), std::move(callback));
   }
 
   void CalendarCredentialStore::store(
-      CredentialKind kind, const std::string& accountId, security::SecureBuffer value, StatusCallback callback
+      CredentialKind kind,
+      const std::string& accountId,
+      security::SecureBuffer value,
+      StatusCallback callback
   ) {
     auto cachedValue = std::make_shared<security::SecureBuffer>(value.bytes());
     m_secretStore.store(
-        secretId(kind, accountId), std::move(value), std::string(label(kind)),
-        [this, kind, accountId, cachedValue = std::move(cachedValue),
+        secretId(kind, accountId),
+        std::move(value),
+        std::string(label(kind)),
+        [this,
+         kind,
+         accountId,
+         cachedValue = std::move(cachedValue),
          callback = std::move(callback)](security::SecretStoreStatus status) mutable {
           const bool statusChanged = updateRefreshTokenStatus(kind, accountId, status);
           if (status == security::SecretStoreStatus::Success) {
@@ -325,24 +371,37 @@ namespace calendar {
     );
   }
 
-  void CalendarCredentialStore::eraseRefreshToken(const std::string& accountId, StatusCallback callback) {
+  void CalendarCredentialStore::eraseRefreshToken(
+      const std::string& accountId,
+      StatusCallback callback
+  ) {
     m_refreshTokens.erase(accountId);
-    const bool statusChanged =
-        updateRefreshTokenStatus(CredentialKind::RefreshToken, accountId, security::SecretStoreStatus::NotFound);
+    const bool statusChanged = updateRefreshTokenStatus(
+        CredentialKind::RefreshToken,
+        accountId,
+        security::SecretStoreStatus::NotFound
+    );
     setState(CredentialState::Ready, m_migrationPending, statusChanged);
     erase(CredentialKind::RefreshToken, accountId, std::move(callback));
   }
 
-  void CalendarCredentialStore::erasePassword(const std::string& accountId, StatusCallback callback) {
+  void
+  CalendarCredentialStore::erasePassword(const std::string& accountId, StatusCallback callback) {
     erase(CredentialKind::Password, accountId, std::move(callback));
   }
 
-  void CalendarCredentialStore::erase(CredentialKind kind, const std::string& accountId, StatusCallback callback) {
+  void CalendarCredentialStore::erase(
+      CredentialKind kind,
+      const std::string& accountId,
+      StatusCallback callback
+  ) {
     m_secretStore.erase(
         secretId(kind, accountId),
-        [this, kind, accountId, callback = std::move(callback)](security::SecretStoreStatus status) mutable {
-          const bool erased =
-              status == security::SecretStoreStatus::Success || status == security::SecretStoreStatus::NotFound;
+        [this, kind, accountId, callback = std::move(callback)](
+            security::SecretStoreStatus status
+        ) mutable {
+          const bool erased = status == security::SecretStoreStatus::Success
+              || status == security::SecretStoreStatus::NotFound;
           const auto effectiveStatus = erased ? security::SecretStoreStatus::NotFound : status;
           const bool statusChanged = updateRefreshTokenStatus(kind, accountId, effectiveStatus);
           if (erased) {
@@ -359,10 +418,14 @@ namespace calendar {
     );
   }
 
-  void CalendarCredentialStore::eraseAccount(const std::string& accountId, StatusCallback callback) {
+  void
+  CalendarCredentialStore::eraseAccount(const std::string& accountId, StatusCallback callback) {
     erase(
-        CredentialKind::Password, accountId,
-        [this, accountId, callback = std::move(callback)](security::SecretStoreStatus passwordStatus) mutable {
+        CredentialKind::Password,
+        accountId,
+        [this,
+         accountId,
+         callback = std::move(callback)](security::SecretStoreStatus passwordStatus) mutable {
           if (passwordStatus != security::SecretStoreStatus::Success
               && passwordStatus != security::SecretStoreStatus::NotFound) {
             if (callback) {
@@ -377,7 +440,9 @@ namespace calendar {
 
   void CalendarCredentialStore::retainAccounts(const std::unordered_set<std::string>& accountIds) {
     const auto removeUnknown = [&accountIds](auto& values) {
-      std::erase_if(values, [&accountIds](const auto& item) { return !accountIds.contains(item.first); });
+      std::erase_if(values, [&accountIds](const auto& item) {
+        return !accountIds.contains(item.first);
+      });
     };
     removeUnknown(m_passwords);
     removeUnknown(m_refreshTokens);

@@ -40,8 +40,12 @@ namespace capture {
 
   struct CapturedCursor;
 
-  std::optional<ScreenshotImage>
-  cropScreenshotImage(const ScreenshotImage& source, int logicalWidth, int logicalHeight, LogicalRect region);
+  std::optional<ScreenshotImage> cropScreenshotImage(
+      const ScreenshotImage& source,
+      int logicalWidth,
+      int logicalHeight,
+      LogicalRect region
+  );
 
   ScreenshotImage composeCapturedCursor(ScreencopyImage background, CapturedCursor cursor);
 

@@ -21,7 +21,11 @@ int main() {
     TEST_CHECK(style.shadowCutoutOffsetX == -2.0F);
     TEST_CHECK(style.shadowCutoutOffsetY == -2.0F);
   }
-  LoadedImageFile source{.rgba = std::vector<std::uint8_t>(21 * 21 * 4, 0), .width = 21, .height = 21};
+  LoadedImageFile source{
+      .rgba = std::vector<std::uint8_t>(21 * 21 * 4, 0),
+      .width = 21,
+      .height = 21
+  };
   source.rgba[(10 * 21 + 10) * 4 + 3] = 255;
   const auto original = source.rgba;
   const auto mask = makeIconShadow(source, 21, 1);

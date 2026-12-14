@@ -17,7 +17,9 @@ namespace lockscreen_login_box {
     constexpr Logger kLog("lockscreen-widgets");
 
     float readFloat(
-        const std::unordered_map<std::string, WidgetSettingValue>& settings, std::string_view key, float fallback
+        const std::unordered_map<std::string, WidgetSettingValue>& settings,
+        std::string_view key,
+        float fallback
     ) {
       const auto it = settings.find(std::string(key));
       if (it == settings.end()) {
@@ -32,8 +34,11 @@ namespace lockscreen_login_box {
       return fallback;
     }
 
-    bool
-    readBool(const std::unordered_map<std::string, WidgetSettingValue>& settings, std::string_view key, bool fallback) {
+    bool readBool(
+        const std::unordered_map<std::string, WidgetSettingValue>& settings,
+        std::string_view key,
+        bool fallback
+    ) {
       const auto it = settings.find(std::string(key));
       if (it == settings.end()) {
         return fallback;
@@ -45,7 +50,8 @@ namespace lockscreen_login_box {
     }
 
     std::string readString(
-        const std::unordered_map<std::string, WidgetSettingValue>& settings, std::string_view key,
+        const std::unordered_map<std::string, WidgetSettingValue>& settings,
+        std::string_view key,
         std::string_view fallback
     ) {
       const auto it = settings.find(std::string(key));
@@ -58,7 +64,10 @@ namespace lockscreen_login_box {
       return std::string(fallback);
     }
 
-    void clampOpacitySetting(std::unordered_map<std::string, WidgetSettingValue>& settings, std::string_view key) {
+    void clampOpacitySetting(
+        std::unordered_map<std::string, WidgetSettingValue>& settings,
+        std::string_view key
+    ) {
       const std::string keyStr(key);
       const auto it = settings.find(keyStr);
       if (it == settings.end()) {
@@ -73,7 +82,10 @@ namespace lockscreen_login_box {
       }
     }
 
-    void clampRadiusSetting(std::unordered_map<std::string, WidgetSettingValue>& settings, std::string_view key) {
+    void clampRadiusSetting(
+        std::unordered_map<std::string, WidgetSettingValue>& settings,
+        std::string_view key
+    ) {
       const std::string keyStr(key);
       const auto it = settings.find(keyStr);
       if (it == settings.end()) {
@@ -92,7 +104,9 @@ namespace lockscreen_login_box {
 
   bool isLoginBoxWidget(const DesktopWidgetState& state) { return state.type == kWidgetType; }
 
-  std::string widgetIdForOutput(std::string_view outputKey) { return std::format("{}{}", kWidgetIdPrefix, outputKey); }
+  std::string widgetIdForOutput(std::string_view outputKey) {
+    return std::format("{}{}", kWidgetIdPrefix, outputKey);
+  }
 
   LayoutMode resolveLayout(std::string_view layout) {
     if (layout == kLayoutCompact) {
@@ -105,8 +119,12 @@ namespace lockscreen_login_box {
     return resolveLayout(readString(settings, kLayoutKey, kLayoutRegular));
   }
 
-  InfoExtrasVisibility
-  resolveInfoExtrasVisibility(bool regular, const LoginBoxStyle& style, bool mediaReady, bool weatherReady) {
+  InfoExtrasVisibility resolveInfoExtrasVisibility(
+      bool regular,
+      const LoginBoxStyle& style,
+      bool mediaReady,
+      bool weatherReady
+  ) {
     if (!regular) {
       return {};
     }
@@ -136,13 +154,15 @@ namespace lockscreen_login_box {
   float regularInfoContentHeight() {
     // day + glyph + hi/lo: caption ink, not full controlHeightSm rows
     const float caption = Style::fontSizeCaption + Style::spaceXs;
-    const float forecastColumn = caption + Style::spaceXs + kRegularForecastGlyphSize + Style::spaceXs + caption;
+    const float forecastColumn =
+        caption + Style::spaceXs + kRegularForecastGlyphSize + Style::spaceXs + caption;
     return std::max(kRegularMediaArtSize, forecastColumn);
   }
 
   float regularSessionContentHeight() { return Style::controlHeight; }
 
-  RegularRowHeights regularRowHeights(float panelHeight, bool showSessionButtons, bool showInfoExtras) {
+  RegularRowHeights
+  regularRowHeights(float panelHeight, bool showSessionButtons, bool showInfoExtras) {
     const float infoFloor = showInfoExtras ? regularInfoContentHeight() : 0.0F;
     const float passwordFloor = Style::controlHeight;
     const float sessionFloor = showSessionButtons ? regularSessionContentHeight() : 0.0F;
@@ -169,7 +189,9 @@ namespace lockscreen_login_box {
     };
   }
 
-  bool styleShowsInfoExtras(const LoginBoxStyle& style) noexcept { return style.showMedia || style.showWeather; }
+  bool styleShowsInfoExtras(const LoginBoxStyle& style) noexcept {
+    return style.showMedia || style.showWeather;
+  }
 
   float minPanelHeight(LayoutMode layout, bool showSessionButtons, bool showInfoExtras) {
     const float pad = Style::spaceLg * 2.0F;
@@ -196,7 +218,8 @@ namespace lockscreen_login_box {
   }
 
   float defaultPanelWidth(float screenWidth, LayoutMode layout) {
-    const float widthCap = layout == LayoutMode::Regular ? kRegularDefaultWidthCap : kCompactDefaultWidthCap;
+    const float widthCap =
+        layout == LayoutMode::Regular ? kRegularDefaultWidthCap : kCompactDefaultWidthCap;
     return std::min(screenWidth - Style::spaceLg * 2.0F, widthCap);
   }
 
@@ -210,12 +233,21 @@ namespace lockscreen_login_box {
   float resolvePanelWidth(float screenWidth, float boxWidth, LayoutMode layout) {
     const float minWidth = minPanelWidth(layout);
     if (boxWidth > 0.0F) {
-      return std::clamp(boxWidth, minWidth, std::max(minWidth, screenWidth - Style::spaceLg * 2.0F));
+      return std::clamp(
+          boxWidth,
+          minWidth,
+          std::max(minWidth, screenWidth - Style::spaceLg * 2.0F)
+      );
     }
     return defaultPanelWidth(screenWidth, layout);
   }
 
-  float resolvePanelHeight(float boxHeight, LayoutMode layout, bool showSessionButtons, bool showInfoExtras) {
+  float resolvePanelHeight(
+      float boxHeight,
+      LayoutMode layout,
+      bool showSessionButtons,
+      bool showInfoExtras
+  ) {
     const float minHeight = minPanelHeight(layout, showSessionButtons, showInfoExtras);
     if (boxHeight > 0.0F) {
       return std::clamp(boxHeight, minHeight, maxPanelHeight(layout));
@@ -224,7 +256,11 @@ namespace lockscreen_login_box {
   }
 
   void defaultPanelSize(
-      float screenWidth, float& boxWidth, float& boxHeight, LayoutMode layout, bool showSessionButtons,
+      float screenWidth,
+      float& boxWidth,
+      float& boxHeight,
+      LayoutMode layout,
+      bool showSessionButtons,
       bool showInfoExtras
   ) {
     boxWidth = defaultPanelWidth(screenWidth, layout);
@@ -232,7 +268,11 @@ namespace lockscreen_login_box {
   }
 
   void clampPanelSize(
-      float screenWidth, float& boxWidth, float& boxHeight, LayoutMode layout, bool showSessionButtons,
+      float screenWidth,
+      float& boxWidth,
+      float& boxHeight,
+      LayoutMode layout,
+      bool showSessionButtons,
       bool showInfoExtras
   ) {
     boxWidth = resolvePanelWidth(screenWidth, boxWidth, layout);
@@ -240,7 +280,12 @@ namespace lockscreen_login_box {
   }
 
   void defaultPanelCenter(
-      float screenWidth, float screenHeight, float& cx, float& cy, LayoutMode layout, bool showSessionButtons,
+      float screenWidth,
+      float screenHeight,
+      float& cx,
+      float& cy,
+      LayoutMode layout,
+      bool showSessionButtons,
       bool showInfoExtras
   ) {
     float width = defaultPanelWidth(screenWidth, layout);
@@ -252,14 +297,17 @@ namespace lockscreen_login_box {
   }
 
   const DesktopWidgetState* findForOutput(
-      const std::vector<DesktopWidgetState>& widgets, std::span<const WaylandOutput> outputs, std::string_view outputKey
+      const std::vector<DesktopWidgetState>& widgets,
+      std::span<const WaylandOutput> outputs,
+      std::string_view outputKey
   ) {
     for (const auto& widget : widgets) {
       if (!isLoginBoxWidget(widget) || widget.outputName.empty()) {
         continue;
       }
       const auto selection = desktop_widgets::selectOutput(outputs, widget.outputName);
-      if (selection.output != nullptr && desktop_widgets::outputKey(*selection.output) == outputKey) {
+      if (selection.output != nullptr
+          && desktop_widgets::outputKey(*selection.output) == outputKey) {
         return &widget;
       }
     }
@@ -269,14 +317,20 @@ namespace lockscreen_login_box {
   LoginBoxStyle resolveStyle(const std::unordered_map<std::string, WidgetSettingValue>& settings) {
     LoginBoxStyle style;
     style.layout = resolveLayout(settings);
-    style.panelOpacity = std::clamp(readFloat(settings, "background_opacity", style.panelOpacity), 0.0F, 1.0F);
-    ColorSpec panelFill =
-        colorSpecFromConfigString(readString(settings, "background_color", "surface_container"), "background_color");
+    style.panelOpacity =
+        std::clamp(readFloat(settings, "background_opacity", style.panelOpacity), 0.0F, 1.0F);
+    ColorSpec panelFill = colorSpecFromConfigString(
+        readString(settings, "background_color", "surface_container"),
+        "background_color"
+    );
     panelFill.alpha *= style.panelOpacity;
     style.panelFill = panelFill;
-    style.panelRadius = std::clamp(readFloat(settings, "background_radius", style.panelRadius), 0.0F, 32.0F);
-    style.inputOpacity = std::clamp(readFloat(settings, kInputOpacityKey, style.inputOpacity), 0.0F, 1.0F);
-    style.inputRadius = std::clamp(readFloat(settings, kInputRadiusKey, style.inputRadius), 0.0F, 32.0F);
+    style.panelRadius =
+        std::clamp(readFloat(settings, "background_radius", style.panelRadius), 0.0F, 32.0F);
+    style.inputOpacity =
+        std::clamp(readFloat(settings, kInputOpacityKey, style.inputOpacity), 0.0F, 1.0F);
+    style.inputRadius =
+        std::clamp(readFloat(settings, kInputRadiusKey, style.inputRadius), 0.0F, 32.0F);
     style.centerPasswordText = readBool(settings, kCenterPasswordTextKey, style.centerPasswordText);
     style.showLoginButton = readBool(settings, kShowLoginButtonKey, style.showLoginButton);
     style.showCapsLock = readBool(settings, kShowCapsLockKey, style.showCapsLock);
@@ -291,7 +345,8 @@ namespace lockscreen_login_box {
   }
 
   void applyDefaultSettings(
-      std::unordered_map<std::string, WidgetSettingValue>& settings, desktop_settings::DesktopWidgetSettingsScope scope
+      std::unordered_map<std::string, WidgetSettingValue>& settings,
+      desktop_settings::DesktopWidgetSettingsScope scope
   ) {
     if (scope == desktop_settings::DesktopWidgetSettingsScope::Widget) {
       settings.insert_or_assign(std::string(kLayoutKey), std::string(kLayoutRegular));
@@ -360,7 +415,8 @@ namespace lockscreen_login_box {
     clampRadiusSetting(settings, kInputRadiusKey);
   }
 
-  void ensureWidgets(std::vector<DesktopWidgetState>& widgets, std::span<const WaylandOutput> outputs) {
+  void
+  ensureWidgets(std::vector<DesktopWidgetState>& widgets, std::span<const WaylandOutput> outputs) {
     std::unordered_set<std::string> loginBoxSelectors;
     std::erase_if(widgets, [&](const DesktopWidgetState& widget) {
       if (!isLoginBoxWidget(widget)) {
@@ -380,8 +436,10 @@ namespace lockscreen_login_box {
       const auto selection = desktop_widgets::selectOutput(outputs, widget.outputName);
       if (selection.ambiguous) {
         kLog.warn(
-            "login box {} output selector '{}' matches multiple monitors; use a unique description or serial",
-            widget.id, widget.outputName
+            "login box {} output selector '{}' matches multiple monitors; use a unique description "
+            "or serial",
+            widget.id,
+            widget.outputName
         );
       }
       if (selection.output == nullptr) {
@@ -395,13 +453,23 @@ namespace lockscreen_login_box {
       const bool showInfo = styleShowsInfoExtras(style);
       if (widget.boxWidth <= 0.0F || widget.boxHeight <= 0.0F) {
         defaultPanelSize(
-            screenWidth, widget.boxWidth, widget.boxHeight, style.layout, style.showSessionButtons, showInfo
+            screenWidth,
+            widget.boxWidth,
+            widget.boxHeight,
+            style.layout,
+            style.showSessionButtons,
+            showInfo
         );
       } else {
         // Keep width from the user; snap height to current chrome so stale tall boxes shrink.
         widget.boxHeight = defaultPanelHeight(style.layout, style.showSessionButtons, showInfo);
         clampPanelSize(
-            screenWidth, widget.boxWidth, widget.boxHeight, style.layout, style.showSessionButtons, showInfo
+            screenWidth,
+            widget.boxWidth,
+            widget.boxHeight,
+            style.layout,
+            style.showSessionButtons,
+            showInfo
         );
       }
       desktop_widgets::clampStateToOutput(outputs, widget, widget.boxWidth, widget.boxHeight);
@@ -419,7 +487,8 @@ namespace lockscreen_login_box {
       DesktopWidgetState widget;
       const std::string baseId = widgetIdForOutput(outputKey);
       widget.id = baseId;
-      for (std::size_t suffix = 2; std::ranges::find(widgets, widget.id, &DesktopWidgetState::id) != widgets.end();
+      for (std::size_t suffix = 2;
+           std::ranges::find(widgets, widget.id, &DesktopWidgetState::id) != widgets.end();
            ++suffix) {
         widget.id = std::format("{}-{}", baseId, suffix);
       }
@@ -429,15 +498,28 @@ namespace lockscreen_login_box {
       widget.enabled = true;
       const float screenWidth = desktop_widgets::outputLogicalWidth(output);
       applyDefaultSettings(widget.settings, desktop_settings::DesktopWidgetSettingsScope::Widget);
-      applyDefaultSettings(widget.settings, desktop_settings::DesktopWidgetSettingsScope::Background);
+      applyDefaultSettings(
+          widget.settings,
+          desktop_settings::DesktopWidgetSettingsScope::Background
+      );
       const LoginBoxStyle style = resolveStyle(widget.settings);
       const bool showInfo = styleShowsInfoExtras(style);
       defaultPanelCenter(
-          screenWidth, desktop_widgets::outputLogicalHeight(output), widget.cx, widget.cy, style.layout,
-          style.showSessionButtons, showInfo
+          screenWidth,
+          desktop_widgets::outputLogicalHeight(output),
+          widget.cx,
+          widget.cy,
+          style.layout,
+          style.showSessionButtons,
+          showInfo
       );
       defaultPanelSize(
-          screenWidth, widget.boxWidth, widget.boxHeight, style.layout, style.showSessionButtons, showInfo
+          screenWidth,
+          widget.boxWidth,
+          widget.boxHeight,
+          style.layout,
+          style.showSessionButtons,
+          showInfo
       );
       widgets.push_back(std::move(widget));
     }
@@ -445,7 +527,8 @@ namespace lockscreen_login_box {
     const auto isAssigned = [&](const DesktopWidgetState& widget) {
       const auto selection = desktop_widgets::selectOutput(outputs, widget.outputName);
       return selection.output != nullptr
-          && findForOutput(widgets, outputs, desktop_widgets::outputKey(*selection.output)) == &widget;
+          && findForOutput(widgets, outputs, desktop_widgets::outputKey(*selection.output))
+          == &widget;
     };
     bool anyEnabled = false;
     for (const auto& widget : widgets) {

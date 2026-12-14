@@ -20,7 +20,8 @@ namespace {
 
   constexpr Logger kLog("dock");
 
-  std::string taskbarStyleWmClassLower(std::string_view startupWmClass, std::string_view fallbackIdLower) {
+  std::string
+  taskbarStyleWmClassLower(std::string_view startupWmClass, std::string_view fallbackIdLower) {
     if (!startupWmClass.empty()) {
       return StringUtils::toLower(startupWmClass);
     }
@@ -32,8 +33,10 @@ namespace {
   // slot per dock). The returned reference is valid only until the next call.
   constexpr std::size_t kResolveCacheSlots = 4;
 
-  const std::vector<app_identity::ResolvedRunningApp>&
-  resolveRunningAppsCached(std::span<const std::string> runningIds, std::span<const DesktopEntry> pinnedEntries) {
+  const std::vector<app_identity::ResolvedRunningApp>& resolveRunningAppsCached(
+      std::span<const std::string> runningIds,
+      std::span<const DesktopEntry> pinnedEntries
+  ) {
     struct Key {
       std::uint64_t entriesVersion = 0;
       std::vector<std::string> runningIds;
@@ -47,7 +50,10 @@ namespace {
     };
     static std::vector<Slot> cache;
 
-    Key key{.entriesVersion = desktopEntriesVersion(), .runningIds = {runningIds.begin(), runningIds.end()}};
+    Key key{
+        .entriesVersion = desktopEntriesVersion(),
+        .runningIds = {runningIds.begin(), runningIds.end()}
+    };
     key.pinnedIds.reserve(pinnedEntries.size());
     for (const auto& entry : pinnedEntries) {
       key.pinnedIds.push_back(entry.id);
@@ -72,7 +78,9 @@ namespace {
     const std::uint64_t version = desktopEntriesVersion();
     // The initial empty state is already correct: an empty app id resolves to an empty entry id.
     if (version != cachedVersion || appId != cachedAppId) {
-      cachedIdLower = StringUtils::toLower(app_identity::resolveRunningDesktopEntry(appId, desktopEntries()).id);
+      cachedIdLower = StringUtils::toLower(
+          app_identity::resolveRunningDesktopEntry(appId, desktopEntries()).id
+      );
       cachedAppId = std::string(appId);
       cachedVersion = version;
     }
@@ -98,8 +106,11 @@ namespace shell::dock {
   }
 
   bool refreshPinnedAppsIfNeeded(
-      const DockConfig& cfg, std::vector<std::string>& lastPinnedConfig, std::vector<DesktopEntry>& pinnedEntries,
-      std::uint64_t& modelSerial, std::uint64_t& entriesVersion
+      const DockConfig& cfg,
+      std::vector<std::string>& lastPinnedConfig,
+      std::vector<DesktopEntry>& pinnedEntries,
+      std::uint64_t& modelSerial,
+      std::uint64_t& entriesVersion
   ) {
     if (desktopEntriesVersion() == entriesVersion && cfg.pinned == lastPinnedConfig) {
       return false;
@@ -116,8 +127,10 @@ namespace shell::dock {
 
   namespace {
 
-    bool
-    alreadyListsResolvedEntry(const std::vector<DesktopEntry>& entries, const app_identity::ResolvedRunningApp& run) {
+    bool alreadyListsResolvedEntry(
+        const std::vector<DesktopEntry>& entries,
+        const app_identity::ResolvedRunningApp& run
+    ) {
       const std::string resolvedIdLower = StringUtils::toLower(run.entry.id);
       return std::ranges::any_of(entries, [&](const auto& entry) {
         return StringUtils::toLower(entry.id) == resolvedIdLower;
@@ -126,15 +139,27 @@ namespace shell::dock {
 
   } // namespace
 
-  std::vector<ToplevelInfo>
-  windowsForDockItem(CompositorPlatform& platform, const DockItemModel& item, wl_output* outputFilter) {
-    return windowsForDockItem(platform, item.windowLookupIdLower, item.windowLookupWmClassLower, outputFilter);
+  std::vector<ToplevelInfo> windowsForDockItem(
+      CompositorPlatform& platform,
+      const DockItemModel& item,
+      wl_output* outputFilter
+  ) {
+    return windowsForDockItem(
+        platform,
+        item.windowLookupIdLower,
+        item.windowLookupWmClassLower,
+        outputFilter
+    );
   }
 
   std::vector<ToplevelInfo> windowsForDockItem(
-      CompositorPlatform& platform, std::string_view idLower, std::string_view wmClassLower, wl_output* outputFilter
+      CompositorPlatform& platform,
+      std::string_view idLower,
+      std::string_view wmClassLower,
+      wl_output* outputFilter
   ) {
-    return platform.enrichedWindowsForApp(std::string(idLower), std::string(wmClassLower), outputFilter);
+    return platform
+        .enrichedWindowsForApp(std::string(idLower), std::string(wmClassLower), outputFilter);
   }
 
   DockSnapshot buildDockSnapshot(DockModelDependencies deps) {
@@ -144,11 +169,13 @@ namespace shell::dock {
     snapshot.sourceSerial = deps.sourceSerial;
 
     wl_output* const activeOutput = deps.platform.activeToplevelOutput();
-    snapshot.activeAppIdLower =
-        (deps.config.activeMonitorOnly && activeOutput != deps.output) ? std::string{} : deps.globalActiveIdLower;
+    snapshot.activeAppIdLower = (deps.config.activeMonitorOnly && activeOutput != deps.output)
+        ? std::string{}
+        : deps.globalActiveIdLower;
 
-    const auto runningIds =
-        deps.config.showRunning ? deps.platform.runningAppIds(snapshot.filterOutput) : std::vector<std::string>{};
+    const auto runningIds = deps.config.showRunning
+        ? deps.platform.runningAppIds(snapshot.filterOutput)
+        : std::vector<std::string>{};
     const auto& resolvedRunning = resolveRunningAppsCached(runningIds, deps.pinnedEntries);
 
     std::unordered_map<std::string, std::string> compositorIdByEntryId;
@@ -173,17 +200,21 @@ namespace shell::dock {
       dockItem.idLower = StringUtils::toLower(entry.id);
       dockItem.startupWmClassLower = StringUtils::toLower(entry.startupWmClass);
 
-      if (const auto it = compositorIdByEntryId.find(dockItem.idLower); it != compositorIdByEntryId.end()) {
+      if (const auto it = compositorIdByEntryId.find(dockItem.idLower);
+          it != compositorIdByEntryId.end()) {
         dockItem.running = true;
         dockItem.windowLookupIdLower = it->second;
-        dockItem.windowLookupWmClassLower = taskbarStyleWmClassLower(entry.startupWmClass, it->second);
+        dockItem.windowLookupWmClassLower =
+            taskbarStyleWmClassLower(entry.startupWmClass, it->second);
       } else {
         dockItem.running = false;
         dockItem.windowLookupIdLower = dockItem.idLower;
-        dockItem.windowLookupWmClassLower = taskbarStyleWmClassLower(entry.startupWmClass, dockItem.idLower);
+        dockItem.windowLookupWmClassLower =
+            taskbarStyleWmClassLower(entry.startupWmClass, dockItem.idLower);
       }
 
-      dockItem.active = !snapshot.activeAppIdLower.empty() && snapshot.activeAppIdLower == dockItem.idLower;
+      dockItem.active =
+          !snapshot.activeAppIdLower.empty() && snapshot.activeAppIdLower == dockItem.idLower;
       const auto windows = windowsForDockItem(deps.platform, dockItem, snapshot.filterOutput);
       dockItem.running = dockItem.running || !windows.empty();
       dockItem.instanceCount = windows.size();
@@ -202,7 +233,8 @@ namespace shell::dock {
     return snapshot;
   }
 
-  void keepRunningItemOrder(const DockSnapshot& previous, DockSnapshot& next, std::size_t pinnedCount) {
+  void
+  keepRunningItemOrder(const DockSnapshot& previous, DockSnapshot& next, std::size_t pinnedCount) {
     std::unordered_map<std::string_view, std::size_t> previousPositions;
     previousPositions.reserve(previous.items.size());
     for (std::size_t i = 0; i < previous.items.size(); ++i) {
@@ -213,7 +245,9 @@ namespace shell::dock {
       return it != previousPositions.end() ? it->second : previous.items.size();
     };
     auto runningItems = std::span(next.items).subspan(pinnedCount);
-    std::ranges::stable_sort(runningItems, [&](const auto& a, const auto& b) { return position(a) < position(b); });
+    std::ranges::stable_sort(runningItems, [&](const auto& a, const auto& b) {
+      return position(a) < position(b);
+    });
   }
 
   bool sameDockItemSet(const DockSnapshot& a, const DockSnapshot& b) {

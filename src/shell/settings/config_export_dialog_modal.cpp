@@ -48,7 +48,10 @@ namespace settings {
     m_aliveGuard.reset();
   }
 
-  void ConfigExportDialogModal::initialize(SettingsModalHost& host, std::function<void()> dismissSelectDropdown) {
+  void ConfigExportDialogModal::initialize(
+      SettingsModalHost& host,
+      std::function<void()> dismissSelectDropdown
+  ) {
     m_host = &host;
     m_dismissSelectDropdown = std::move(dismissSelectDropdown);
   }
@@ -74,11 +77,21 @@ namespace settings {
     const std::weak_ptr<void> aliveGuard = m_aliveGuard;
     m_modalId = m_host->push(
         SettingsModalRequest{
-            .build = [this, aliveGuard] -> std::unique_ptr<Node> { return aliveGuard.expired() ? nullptr : build(); },
+            .build = [this, aliveGuard] -> std::unique_ptr<Node> {
+              return aliveGuard.expired() ? nullptr : build();
+            },
             .measure =
-                [this](Renderer& renderer, const SettingsModalLayoutSpace& space) { return measure(renderer, space); },
-            .arrange = [this](Renderer& renderer, float width, float height) { arrange(renderer, width, height); },
-            .initialFocusArea = [this] { return m_exportButton != nullptr ? m_exportButton->inputArea() : nullptr; },
+                [this](Renderer& renderer, const SettingsModalLayoutSpace& space) {
+                  return measure(renderer, space);
+                },
+            .arrange =
+                [this](Renderer& renderer, float width, float height) {
+                  arrange(renderer, width, height);
+                },
+            .initialFocusArea =
+                [this] {
+                  return m_exportButton != nullptr ? m_exportButton->inputArea() : nullptr;
+                },
             .requestClose =
                 [this, aliveGuard] {
                   if (!aliveGuard.expired()) {
@@ -171,11 +184,13 @@ namespace settings {
                 .gap = Style::spaceSm * m_scale,
             },
             makeOption(
-                ConfigExportMode::MergedUser, i18n::tr("settings.export-config.merged-user-title"),
+                ConfigExportMode::MergedUser,
+                i18n::tr("settings.export-config.merged-user-title"),
                 i18n::tr("settings.export-config.merged-user-description")
             ),
             makeOption(
-                ConfigExportMode::FullEffective, i18n::tr("settings.export-config.full-effective-title"),
+                ConfigExportMode::FullEffective,
+                i18n::tr("settings.export-config.full-effective-title"),
                 i18n::tr("settings.export-config.full-effective-description")
             )
         )
@@ -234,7 +249,10 @@ namespace settings {
                     [this](Flex& warning) {
                       warning.setStyleRadius(Style::radiusMd, m_scale);
                       warning.setFill(colorSpecFromRole(ColorRole::SecondaryContainer));
-                      warning.setBorder(colorSpecFromRole(ColorRole::Secondary), Style::borderWidth);
+                      warning.setBorder(
+                          colorSpecFromRole(ColorRole::Secondary),
+                          Style::borderWidth
+                      );
                     },
             },
             ui::label({
@@ -305,14 +323,16 @@ namespace settings {
     return root;
   }
 
-  LayoutSize ConfigExportDialogModal::measure(Renderer& renderer, const SettingsModalLayoutSpace& space) {
+  LayoutSize
+  ConfigExportDialogModal::measure(Renderer& renderer, const SettingsModalLayoutSpace& space) {
     if (m_root == nullptr) {
       return {.width = 1.0F, .height = 1.0F};
     }
     const float width = std::min(kDialogWidth * m_scale, space.maxContentWidth);
     LayoutConstraints constraints;
     constraints.setExactWidth(width);
-    const float height = std::min(m_root->measure(renderer, constraints).height, space.maxContentHeight);
+    const float height =
+        std::min(m_root->measure(renderer, constraints).height, space.maxContentHeight);
     return {.width = width, .height = height};
   }
 
@@ -357,8 +377,11 @@ namespace settings {
     }
   }
 
-  std::unique_ptr<Flex>
-  ConfigExportDialogModal::makeOption(ConfigExportMode mode, const std::string& title, const std::string& description) {
+  std::unique_ptr<Flex> ConfigExportDialogModal::makeOption(
+      ConfigExportMode mode,
+      const std::string& title,
+      const std::string& description
+  ) {
     RadioButton* radio = nullptr;
     auto option = ui::row(
         {

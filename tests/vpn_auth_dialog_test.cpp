@@ -83,7 +83,10 @@ namespace {
         == vpn_auth::StringMap{{"password", "hunter2"}, {"cookie", "a=b"}}
     );
     // The process runner trims trailing newlines from captured output.
-    TEST_CHECK(vpn_auth::parseLegacyOutput("password\nhunter2") == vpn_auth::StringMap{{"password", "hunter2"}});
+    TEST_CHECK(
+        vpn_auth::parseLegacyOutput("password\nhunter2")
+        == vpn_auth::StringMap{{"password", "hunter2"}}
+    );
     TEST_CHECK(vpn_auth::parseLegacyOutput("").empty());
   }
 
@@ -128,7 +131,8 @@ namespace {
     // Legacy helpers must not get external UI mode or hints.
     TEST_CHECK(
         vpn_auth::dialogArgs(legacy, request)
-        == std::vector<std::string>{legacy.authDialog, "-u", "uuid", "-n", "Work", "-s", plugin.service, "-i"}
+        == std::vector<
+            std::string>{legacy.authDialog, "-u", "uuid", "-n", "Work", "-s", plugin.service, "-i"}
     );
 
     TEST_CHECK(
@@ -147,13 +151,14 @@ namespace {
     std::filesystem::create_directories(etc);
     std::filesystem::create_directories(lib);
     {
-      std::ofstream(lib / "nm-openvpn-service.name") << "[VPN Connection]\n"
-                                                        "service=org.freedesktop.NetworkManager.openvpn\n"
-                                                        "aliases=org.example.openvpn;org.example.ovpn\n"
-                                                        "[GNOME]\n"
-                                                        "auth-dialog=/lib/auth-dialog\n"
-                                                        "supports-external-ui-mode=true\n"
-                                                        "supports-hints=true\n";
+      std::ofstream(lib / "nm-openvpn-service.name")
+          << "[VPN Connection]\n"
+             "service=org.freedesktop.NetworkManager.openvpn\n"
+             "aliases=org.example.openvpn;org.example.ovpn\n"
+             "[GNOME]\n"
+             "auth-dialog=/lib/auth-dialog\n"
+             "supports-external-ui-mode=true\n"
+             "supports-hints=true\n";
       std::ofstream(etc / "override.name") << "[VPN Connection]\n"
                                               "service=org.freedesktop.NetworkManager.vpnc\n"
                                               "[GNOME]\n"

@@ -34,7 +34,10 @@ namespace {
     control_center::applySectionCardStyle(section, scale, opacity);
     section.setGap(Style::spaceXs * scale);
     section.setPadding(
-        kGraphCardPadTop * scale, kGraphCardPadH * scale, kGraphCardPadV * scale, kGraphCardPadH * scale
+        kGraphCardPadTop * scale,
+        kGraphCardPadH * scale,
+        kGraphCardPadV * scale,
+        kGraphCardPadH * scale
     );
   }
 
@@ -120,7 +123,11 @@ namespace {
   // Resource row: glyph + name (grows, left) + value (natural width, right-aligned).
   // A non-empty tooltip is attached to the row's text (labels opt out of hit-testing by default).
   Label* addResourceRow(
-      Flex& card, const char* glyphName, const std::string& name, float scale, Flex** outRow = nullptr,
+      Flex& card,
+      const char* glyphName,
+      const std::string& name,
+      float scale,
+      Flex** outRow = nullptr,
       const std::string& tooltip = {}
   ) {
     Label* value = nullptr;
@@ -164,8 +171,14 @@ namespace {
   }
 
   Flex* makeInfoCard(
-      Flex& parent, const std::string& title, float scale, float grow, float fillOpacity, Label** outLines,
-      int lineCount, const char* const* glyphs
+      Flex& parent,
+      const std::string& title,
+      float scale,
+      float grow,
+      float fillOpacity,
+      Label** outLines,
+      int lineCount,
+      const char* const* glyphs
   ) {
     auto card = ui::column({
         .flexGrow = grow,
@@ -231,7 +244,9 @@ std::unique_ptr<Flex> SystemTab::create() {
       auto card = ui::column({
           .out = &m_cpuCard,
           .flexGrow = 1.0F,
-          .configure = [sc, opacity = panelCardOpacity()](Flex& section) { applyGraphCardStyle(section, sc, opacity); },
+          .configure = [sc, opacity = panelCardOpacity()](Flex& section) {
+            applyGraphCardStyle(section, sc, opacity);
+          },
       });
 
       makeHeaderRow(*card, i18n::tr("control-center.system.titles.cpu"), sc);
@@ -251,7 +266,9 @@ std::unique_ptr<Flex> SystemTab::create() {
       auto card = ui::column({
           .out = &m_ramCard,
           .flexGrow = 1.0F,
-          .configure = [sc, opacity = panelCardOpacity()](Flex& section) { applyGraphCardStyle(section, sc, opacity); },
+          .configure = [sc, opacity = panelCardOpacity()](Flex& section) {
+            applyGraphCardStyle(section, sc, opacity);
+          },
       });
 
       makeHeaderRow(*card, i18n::tr("control-center.system.titles.memory"), sc);
@@ -281,7 +298,9 @@ std::unique_ptr<Flex> SystemTab::create() {
           .out = &m_gpuCard,
           .flexGrow = 1.0F,
           .visible = false,
-          .configure = [sc, opacity = panelCardOpacity()](Flex& section) { applyGraphCardStyle(section, sc, opacity); },
+          .configure = [sc, opacity = panelCardOpacity()](Flex& section) {
+            applyGraphCardStyle(section, sc, opacity);
+          },
       });
 
       makeHeaderRow(*card, i18n::tr("control-center.system.titles.gpu"), sc);
@@ -306,7 +325,9 @@ std::unique_ptr<Flex> SystemTab::create() {
       auto card = ui::column({
           .out = &m_netCard,
           .flexGrow = 1.0F,
-          .configure = [sc, opacity = panelCardOpacity()](Flex& section) { applyGraphCardStyle(section, sc, opacity); },
+          .configure = [sc, opacity = panelCardOpacity()](Flex& section) {
+            applyGraphCardStyle(section, sc, opacity);
+          },
       });
 
       makeHeaderRow(*card, i18n::tr("control-center.system.titles.network"), sc);
@@ -330,28 +351,51 @@ std::unique_ptr<Flex> SystemTab::create() {
         .align = FlexAlign::Stretch,
         .gap = Style::spaceMd * sc,
     });
-    static constexpr const char* kSystemGlyphs[] = {"cpu-usage",        "video",      "device-desktop",
-                                                    "layers-intersect", "app-window", "clock"};
+    static constexpr const char* kSystemGlyphs[] =
+        {"cpu-usage", "video", "device-desktop", "layers-intersect", "app-window", "clock"};
     makeInfoCard(
-        *row, i18n::tr("control-center.system.titles.system"), sc, 1.0F, panelCardOpacity(), m_systemLines,
-        kSystemLines, kSystemGlyphs
+        *row,
+        i18n::tr("control-center.system.titles.system"),
+        sc,
+        1.0F,
+        panelCardOpacity(),
+        m_systemLines,
+        kSystemLines,
+        kSystemGlyphs
     );
 
     auto* resourcesCard = makeInfoCard(
-        *row, i18n::tr("control-center.system.titles.resources"), sc, 1.0F, panelCardOpacity(), nullptr, 0, nullptr
+        *row,
+        i18n::tr("control-center.system.titles.resources"),
+        sc,
+        1.0F,
+        panelCardOpacity(),
+        nullptr,
+        0,
+        nullptr
     );
 
     // Named rows with right-aligned values: load, RAM, then swap (hidden in doUpdate when absent).
     m_resourcesLines[0] = addResourceRow(
-        *resourcesCard, "activity", i18n::tr("control-center.system.labels.load"), sc, nullptr,
+        *resourcesCard,
+        "activity",
+        i18n::tr("control-center.system.labels.load"),
+        sc,
+        nullptr,
         i18n::tr("control-center.system.tooltips.load")
     );
-    m_resourcesLines[1] = addResourceRow(*resourcesCard, "memory", i18n::tr("control-center.system.labels.ram"), sc);
+    m_resourcesLines[1] =
+        addResourceRow(*resourcesCard, "memory", i18n::tr("control-center.system.labels.ram"), sc);
     m_swapLabel = addResourceRow(
-        *resourcesCard, "arrows-exchange", i18n::tr("control-center.system.labels.swap"), sc, &m_swapRow
+        *resourcesCard,
+        "arrows-exchange",
+        i18n::tr("control-center.system.labels.swap"),
+        sc,
+        &m_swapRow
     );
 
-    // Up to four physical disks, discovered automatically (root first). Usage refreshes in doUpdate.
+    // Up to four physical disks, discovered automatically (root first). Usage refreshes in
+    // doUpdate.
     m_diskMountPoints = physicalDiskMountPoints();
     if (m_diskMountPoints.size() > kMaxDiskRows) {
       m_diskMountPoints.resize(kMaxDiskRows);
@@ -376,7 +420,8 @@ std::unique_ptr<Flex> SystemTab::create() {
                   .fontSize = Style::fontSizeMini * sc,
                   .color = colorSpecFromRole(ColorRole::OnSurfaceVariant),
                   .maxLines = 1,
-                  // Ellipsize from the start so the identifying tail stays visible ("…/long/mount/point").
+                  // Ellipsize from the start so the identifying tail stays visible
+                  // ("…/long/mount/point").
                   .ellipsize = TextEllipsize::Start,
                   .flexGrow = 1.0F,
                   .configure = [mountPoint](Label& label) { label.setTooltip(mountPoint); },
@@ -495,7 +540,8 @@ void SystemTab::onFrameTick(float deltaMs, Renderer& /*renderer*/) {
   }
 
   const auto latestSampleAt = m_monitor->latest().sampledAt;
-  if (latestSampleAt != std::chrono::steady_clock::time_point{} && latestSampleAt != m_lastSampleAt) {
+  if (latestSampleAt != std::chrono::steady_clock::time_point{}
+      && latestSampleAt != m_lastSampleAt) {
     PanelManager::instance().requestUpdateOnly();
   }
 
@@ -684,7 +730,9 @@ void SystemTab::updateGraphs(Renderer& renderer) {
         m_cpuTempMin = std::min(m_cpuTempMin, t);
         m_cpuTempMax = std::max(m_cpuTempMax, t);
         const double range = m_cpuTempMax - m_cpuTempMin;
-        cpuTemp[i] = range > 0.0 ? static_cast<float>(std::clamp((t - m_cpuTempMin) / range, 0.0, 1.0)) : 0.5F;
+        cpuTemp[i] = range > 0.0
+            ? static_cast<float>(std::clamp((t - m_cpuTempMin) / range, 0.0, 1.0))
+            : 0.5F;
       }
     }
     m_cpuGraph->setValues(std::move(usage));
@@ -716,11 +764,15 @@ void SystemTab::updateGraphs(Renderer& renderer) {
         hasGpuUsage = true;
         gpuUsage[i] = static_cast<float>(std::clamp(*s.gpuUsagePercent / 100.0, 0.0, 1.0));
       }
-      if (s.gpuVramUsedBytes.has_value() && s.gpuVramTotalBytes.has_value() && *s.gpuVramTotalBytes > 0) {
+      if (s.gpuVramUsedBytes.has_value()
+          && s.gpuVramTotalBytes.has_value()
+          && *s.gpuVramTotalBytes > 0) {
         hasGpuVram = true;
-        gpuVram[i] = static_cast<float>(
-            std::clamp(static_cast<double>(*s.gpuVramUsedBytes) / static_cast<double>(*s.gpuVramTotalBytes), 0.0, 1.0)
-        );
+        gpuVram[i] = static_cast<float>(std::clamp(
+            static_cast<double>(*s.gpuVramUsedBytes) / static_cast<double>(*s.gpuVramTotalBytes),
+            0.0,
+            1.0
+        ));
       }
       if (s.gpuTempC.has_value()) {
         hasGpuTemp = true;
@@ -728,7 +780,9 @@ void SystemTab::updateGraphs(Renderer& renderer) {
         m_gpuTempMin = std::min(m_gpuTempMin, t);
         m_gpuTempMax = std::max(m_gpuTempMax, t);
         const double range = m_gpuTempMax - m_gpuTempMin;
-        gpuTemp[i] = range > 0.0 ? static_cast<float>(std::clamp((t - m_gpuTempMin) / range, 0.0, 1.0)) : 0.5F;
+        gpuTemp[i] = range > 0.0
+            ? static_cast<float>(std::clamp((t - m_gpuTempMin) / range, 0.0, 1.0))
+            : 0.5F;
       }
     }
     m_gpuGraph->setValues(hasGpuUsage ? std::move(gpuUsage) : std::vector<float>{});
@@ -857,7 +911,8 @@ void SystemTab::syncLabels() {
   }
   if (m_ramLabel != nullptr) {
     m_ramLabel->setText(
-        FormatUnits::formatBinaryMibAsGib(stats.ramUsedMb) + std::format(" · {:.0F}%", stats.ramUsagePercent)
+        FormatUnits::formatBinaryMibAsGib(stats.ramUsedMb)
+        + std::format(" · {:.0F}%", stats.ramUsagePercent)
     );
   }
   if (m_rxLabel != nullptr) {
@@ -906,7 +961,9 @@ void SystemTab::syncLabels() {
     const bool hasSwap = stats.swapTotalMb > 0;
     m_swapRow->setVisible(hasSwap);
     if (hasSwap && m_swapLabel != nullptr) {
-      m_swapLabel->setText(FormatUnits::formatBinaryMibUsageAsGib(stats.swapUsedMb, stats.swapTotalMb));
+      m_swapLabel->setText(
+          FormatUnits::formatBinaryMibUsageAsGib(stats.swapUsedMb, stats.swapTotalMb)
+      );
     }
   }
   for (std::size_t i = 0; i < m_diskLabels.size(); ++i) {
@@ -921,13 +978,16 @@ float SystemTab::scrollProgressForSample(std::chrono::steady_clock::time_point s
     return 1.0F;
   }
 
-  const auto sampleInterval = m_monitor != nullptr ? m_monitor->historySampleInterval()
-                                                   : std::chrono::steady_clock::duration{std::chrono::seconds(1)};
+  const auto sampleInterval = m_monitor != nullptr
+      ? m_monitor->historySampleInterval()
+      : std::chrono::steady_clock::duration{std::chrono::seconds(1)};
   if (sampleInterval.count() <= 0) {
     return 1.0F;
   }
 
   const auto elapsed = std::chrono::steady_clock::now() - sampledAt;
-  const auto clamped = std::clamp(elapsed, std::chrono::steady_clock::duration::zero(), sampleInterval);
-  return std::chrono::duration<float>(clamped).count() / std::chrono::duration<float>(sampleInterval).count();
+  const auto clamped =
+      std::clamp(elapsed, std::chrono::steady_clock::duration::zero(), sampleInterval);
+  return std::chrono::duration<float>(clamped).count()
+      / std::chrono::duration<float>(sampleInterval).count();
 }

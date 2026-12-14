@@ -18,7 +18,10 @@ namespace {
 ForeignToplevels::ForeignToplevels(WaylandConnection& connection) : m_connection(connection) {}
 
 void ForeignToplevels::onGlobal(
-    wl_registry* registry, std::uint32_t name, std::string_view interface, std::uint32_t version
+    wl_registry* registry,
+    std::uint32_t name,
+    std::string_view interface,
+    std::uint32_t version
 ) {
   if (interface == zwlr_foreign_toplevel_manager_v1_interface.name) {
     m_hasWlrManagerGlobal = true;
@@ -57,7 +60,9 @@ void ForeignToplevels::setChangeCallback(ChangeCallback callback) {
 std::optional<ActiveToplevel> ForeignToplevels::activeToplevel() const { return m_wlr.current(); }
 
 std::optional<ActiveToplevel> ForeignToplevels::matchToplevelByTitleAndAppId(
-    std::string_view title, std::string_view appId, wl_output* preferredOutput
+    std::string_view title,
+    std::string_view appId,
+    wl_output* preferredOutput
 ) const {
   return m_wlr.matchByTitleAndAppId(title, appId, preferredOutput);
 }
@@ -78,7 +83,9 @@ std::vector<std::string> ForeignToplevels::runningAppIds(wl_output* outputFilter
 }
 
 std::vector<ToplevelInfo> ForeignToplevels::windowsForApp(
-    const std::string& idLower, const std::string& wmClassLower, wl_output* outputFilter
+    const std::string& idLower,
+    const std::string& wmClassLower,
+    wl_output* outputFilter
 ) const {
   if (usesExtForAppQueries()) {
     return m_ext.windowsForApp(idLower, wmClassLower);
@@ -93,8 +100,10 @@ std::vector<ToplevelInfo> ForeignToplevels::windowsWithoutAppId(wl_output* outpu
   return m_wlr.windowsWithoutAppId(outputFilter);
 }
 
-std::vector<ToplevelInfo>
-ForeignToplevels::extWindowsForApp(const std::string& idLower, const std::string& wmClassLower) const {
+std::vector<ToplevelInfo> ForeignToplevels::extWindowsForApp(
+    const std::string& idLower,
+    const std::string& wmClassLower
+) const {
   if (!m_ext.isBound()) {
     return {};
   }
@@ -105,7 +114,8 @@ std::vector<ToplevelInfo> ForeignToplevels::extWindowsWithoutAppId() const {
   return m_ext.isBound() ? m_ext.windowsWithoutAppId() : std::vector<ToplevelInfo>{};
 }
 
-ext_foreign_toplevel_handle_v1* ForeignToplevels::extHandleForIdentifier(std::string_view identifier) const {
+ext_foreign_toplevel_handle_v1*
+ForeignToplevels::extHandleForIdentifier(std::string_view identifier) const {
   return m_ext.isBound() ? m_ext.extHandleForIdentifier(identifier) : nullptr;
 }
 
@@ -121,8 +131,11 @@ bool ForeignToplevels::minimizeToplevel(zwlr_foreign_toplevel_handle_v1* handle)
   return m_wlr.minimizeHandle(handle);
 }
 
-std::optional<bool> ForeignToplevels::toplevelMinimized(zwlr_foreign_toplevel_handle_v1* handle) const {
+std::optional<bool>
+ForeignToplevels::toplevelMinimized(zwlr_foreign_toplevel_handle_v1* handle) const {
   return m_wlr.minimized(handle);
 }
 
-void ForeignToplevels::closeToplevel(zwlr_foreign_toplevel_handle_v1* handle) { m_wlr.closeHandle(handle); }
+void ForeignToplevels::closeToplevel(zwlr_foreign_toplevel_handle_v1* handle) {
+  m_wlr.closeHandle(handle);
+}

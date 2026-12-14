@@ -21,12 +21,18 @@ namespace screencopy {
   };
 
   CaptureOutputStatus captureOutputBlocking(
-      ScreencopyCapture& capture, WaylandConnection& wayland, wl_output* output, ScreencopyImage& out,
-      std::string& error, bool overlayCursor = false, WaylandConnection* eventConnection = nullptr,
+      ScreencopyCapture& capture,
+      WaylandConnection& wayland,
+      wl_output* output,
+      ScreencopyImage& out,
+      std::string& error,
+      bool overlayCursor = false,
+      WaylandConnection* eventConnection = nullptr,
       std::optional<std::chrono::steady_clock::time_point> deadline = std::nullopt
   );
 
-  [[nodiscard]] bool orientCaptureNative(ScreencopyImage& image, const WaylandConnection& wayland, wl_output* output);
+  [[nodiscard]] bool
+  orientCaptureNative(ScreencopyImage& image, const WaylandConnection& wayland, wl_output* output);
 
   void orientCaptureForTransform(ScreencopyImage& image, std::int32_t transform);
 

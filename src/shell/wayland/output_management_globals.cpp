@@ -23,22 +23,34 @@ namespace {
 
   // libwayland aborts on an event with a null listener slot, even one we don't need.
   const zwlr_output_head_v1_listener kHeadListener = {
-      .name = [](void* data, zwlr_output_head_v1* head, const char* name) { self(data).onHeadName(head, name); },
+      .name = [](void* data,
+                 zwlr_output_head_v1* head,
+                 const char* name) { self(data).onHeadName(head, name); },
       .description = [](void*, zwlr_output_head_v1*, const char*) {},
       .physical_size = [](void*, zwlr_output_head_v1*, int32_t, int32_t) {},
-      .mode = [](void* data, zwlr_output_head_v1* /*head*/, zwlr_output_mode_v1* mode) { self(data).onHeadMode(mode); },
+      .mode = [](void* data,
+                 zwlr_output_head_v1* /*head*/,
+                 zwlr_output_mode_v1* mode) { self(data).onHeadMode(mode); },
       .enabled = [](void*, zwlr_output_head_v1*, int32_t) {},
       .current_mode = [](void*, zwlr_output_head_v1*, zwlr_output_mode_v1*) {},
       .position = [](void*, zwlr_output_head_v1*, int32_t, int32_t) {},
-      .transform = [](void* data, zwlr_output_head_v1* head,
+      .transform = [](void* data,
+                      zwlr_output_head_v1* head,
                       int32_t transform) { self(data).onHeadTransform(head, transform); },
-      .scale = [](void* data, zwlr_output_head_v1* head,
+      .scale = [](void* data,
+                  zwlr_output_head_v1* head,
                   wl_fixed_t scale) { self(data).onHeadScale(head, wl_fixed_to_double(scale)); },
       .finished = [](void* data, zwlr_output_head_v1* head) { self(data).onHeadFinished(head); },
-      .make = [](void* data, zwlr_output_head_v1* head, const char* make) { self(data).onHeadMake(head, make); },
-      .model = [](void* data, zwlr_output_head_v1* head, const char* model) { self(data).onHeadModel(head, model); },
-      .serial_number = [](void* data, zwlr_output_head_v1* head,
-                          const char* serialNumber) { self(data).onHeadSerialNumber(head, serialNumber); },
+      .make = [](void* data,
+                 zwlr_output_head_v1* head,
+                 const char* make) { self(data).onHeadMake(head, make); },
+      .model = [](void* data,
+                  zwlr_output_head_v1* head,
+                  const char* model) { self(data).onHeadModel(head, model); },
+      .serial_number =
+          [](void* data, zwlr_output_head_v1* head, const char* serialNumber) {
+            self(data).onHeadSerialNumber(head, serialNumber);
+          },
       .adaptive_sync = [](void*, zwlr_output_head_v1*, uint32_t) {},
   };
 
@@ -48,16 +60,22 @@ namespace {
             self(data).onHead(head);
             zwlr_output_head_v1_add_listener(head, &kHeadListener, data);
           },
-      .done = [](void* data, zwlr_output_manager_v1* /*manager*/, std::uint32_t /*serial*/) { self(data).onDone(); },
+      .done = [](void* data,
+                 zwlr_output_manager_v1* /*manager*/,
+                 std::uint32_t /*serial*/) { self(data).onDone(); },
       .finished = [](void* data, zwlr_output_manager_v1* /*manager*/) { self(data).onFinished(); },
   };
 
 } // namespace
 
-OutputManagementGlobals::OutputManagementGlobals(WaylandConnection& connection) : m_connection(connection) {}
+OutputManagementGlobals::OutputManagementGlobals(WaylandConnection& connection)
+    : m_connection(connection) {}
 
 void OutputManagementGlobals::onGlobal(
-    wl_registry* registry, std::uint32_t name, std::string_view interface, std::uint32_t version
+    wl_registry* registry,
+    std::uint32_t name,
+    std::string_view interface,
+    std::uint32_t version
 ) {
   // head/mode release requests need v3; nothing useful to bind below that anyway.
   if (interface != zwlr_output_manager_v1_interface.name || version < kOutputManagerMinVersion) {
@@ -68,7 +86,9 @@ void OutputManagementGlobals::onGlobal(
       wl_registry_bind(registry, name, &zwlr_output_manager_v1_interface, bindVersion)
   );
   zwlr_output_manager_v1_add_listener(m_manager, &kManagerListener, this);
-  m_connection.setOutputMetadataSource([this] { return std::span<const WaylandOutputMetadata>(m_metadata); });
+  m_connection.setOutputMetadataSource([this] {
+    return std::span<const WaylandOutputMetadata>(m_metadata);
+  });
 }
 
 void OutputManagementGlobals::releaseGlobals() {
@@ -114,7 +134,10 @@ void OutputManagementGlobals::onHeadModel(zwlr_output_head_v1* head, const char*
   }
 }
 
-void OutputManagementGlobals::onHeadSerialNumber(zwlr_output_head_v1* head, const char* serialNumber) {
+void OutputManagementGlobals::onHeadSerialNumber(
+    zwlr_output_head_v1* head,
+    const char* serialNumber
+) {
   if (auto* metadata = metadataFor(head); metadata != nullptr && serialNumber != nullptr) {
     metadata->serialNumber = serialNumber;
   }

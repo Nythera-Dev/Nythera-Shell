@@ -45,10 +45,13 @@ int main() {
   // ---- useDefault falls back to the calendar defaults ----
   {
     const auto item = nlohmann::json::parse(R"({"reminders": {"useDefault": true}})");
-    TEST_CHECK(calendar::detail::googleEventReminders(item, Leads{600, 1800}) == (Leads{600, 1800}));
+    TEST_CHECK(
+        calendar::detail::googleEventReminders(item, Leads{600, 1800}) == (Leads{600, 1800})
+    );
   }
 
-  // ---- useDefault on a calendar without defaults leaves the configured default lead in charge ----
+  // ---- useDefault on a calendar without defaults leaves the configured default lead in charge
+  // ----
   {
     const auto item = nlohmann::json::parse(R"({"reminders": {"useDefault": true}})");
     TEST_CHECK(!calendar::detail::googleEventReminders(item, {}).has_value());
@@ -64,7 +67,8 @@ int main() {
 
   // ---- an event with its notifications removed is explicitly silent ----
   {
-    const auto item = nlohmann::json::parse(R"({"reminders": {"useDefault": false, "overrides": []}})");
+    const auto item =
+        nlohmann::json::parse(R"({"reminders": {"useDefault": false, "overrides": []}})");
     TEST_CHECK(calendar::detail::googleEventReminders(item, Leads{600}) == Leads{});
   }
   {
@@ -74,7 +78,9 @@ int main() {
 
   // ---- a missing reminders object says nothing ----
   {
-    TEST_CHECK(!calendar::detail::googleEventReminders(nlohmann::json::object(), Leads{600}).has_value());
+    TEST_CHECK(
+        !calendar::detail::googleEventReminders(nlohmann::json::object(), Leads{600}).has_value()
+    );
   }
 
   // ---- overrides are filtered, converted, sorted, deduplicated and bounded ----
@@ -101,7 +107,8 @@ int main() {
     }
     const nlohmann::json item{{"reminders", {{"overrides", overrides}}}};
     TEST_CHECK(
-        calendar::detail::googleEventReminders(item, {}).value_or(Leads{}).size() == calendar::kMaxRemindersPerEvent
+        calendar::detail::googleEventReminders(item, {}).value_or(Leads{}).size()
+        == calendar::kMaxRemindersPerEvent
     );
   }
 

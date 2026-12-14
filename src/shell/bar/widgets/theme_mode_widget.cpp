@@ -14,7 +14,8 @@ namespace {
 
 } // namespace
 
-ThemeModeWidget::ThemeModeWidget(nythera::theme::ThemeService* themeService) : m_themeService(themeService) {}
+ThemeModeWidget::ThemeModeWidget(nythera::theme::ThemeService* themeService)
+    : m_themeService(themeService) {}
 
 void ThemeModeWidget::create() {
   auto area = ui::inputArea({});
@@ -32,7 +33,8 @@ void ThemeModeWidget::create() {
   setRoot(std::move(area));
 }
 
-void ThemeModeWidget::doLayout(Renderer& renderer, float /*containerWidth*/, float /*containerHeight*/) {
+void ThemeModeWidget::
+    doLayout(Renderer& renderer, float /*containerWidth*/, float /*containerHeight*/) {
   if (m_glyph == nullptr) {
     return;
   }

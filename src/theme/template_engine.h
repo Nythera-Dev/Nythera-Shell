@@ -48,7 +48,8 @@ namespace nythera::theme {
       HookRunner* hookRunner = nullptr;
       std::uint64_t generation = 0;
       // Hard cancel for synchronous user commands: when set true (e.g. at shutdown) an in-flight
-      // inline hook or dynamic path command has its process group terminated instead of blocking teardown.
+      // inline hook or dynamic path command has its process group terminated instead of blocking
+      // teardown.
       std::shared_ptr<std::atomic<bool>> hookCancel;
     };
 
@@ -58,7 +59,8 @@ namespace nythera::theme {
     static ThemeData makeThemeData(const GeneratedPalette& palette);
 
     RenderResult render(std::string_view templateText);
-    RenderFileResult renderFile(const std::filesystem::path& inputPath, const std::filesystem::path& outputPath);
+    RenderFileResult
+    renderFile(const std::filesystem::path& inputPath, const std::filesystem::path& outputPath);
     bool processConfigFile(const std::filesystem::path& configPath);
     bool processConfigTable(const toml::table& root, const std::filesystem::path& configPath);
 

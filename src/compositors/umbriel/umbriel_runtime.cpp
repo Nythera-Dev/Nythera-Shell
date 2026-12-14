@@ -72,13 +72,17 @@ namespace compositors::umbriel {
   }
 
   std::string findSocketPath() {
-    if (const char* socketPath = std::getenv("UMBRIEL_SOCKET"); socketPath != nullptr && socketPath[0] != '\0') {
+    if (const char* socketPath = std::getenv("UMBRIEL_SOCKET");
+        socketPath != nullptr && socketPath[0] != '\0') {
       return socketPath;
     }
 
     const char* runtimeDir = std::getenv("XDG_RUNTIME_DIR");
     const char* waylandDisplay = std::getenv("WAYLAND_DISPLAY");
-    if (runtimeDir == nullptr || runtimeDir[0] == '\0' || waylandDisplay == nullptr || waylandDisplay[0] == '\0') {
+    if (runtimeDir == nullptr
+        || runtimeDir[0] == '\0'
+        || waylandDisplay == nullptr
+        || waylandDisplay[0] == '\0') {
       return {};
     }
 
@@ -86,7 +90,11 @@ namespace compositors::umbriel {
     return isSocketPath(fallback) ? fallback : std::string();
   }
 
-  IpcReply exchange(const std::string& socketPath, std::string_view payload, std::chrono::milliseconds timeout) {
+  IpcReply exchange(
+      const std::string& socketPath,
+      std::string_view payload,
+      std::chrono::milliseconds timeout
+  ) {
     if (socketPath.empty() || payload.empty()) {
       return {IpcReply::Status::Unavailable, std::nullopt};
     }
@@ -103,7 +111,8 @@ namespace compositors::umbriel {
         ::close(fd);
         return {IpcReply::Status::WriteFailed, std::nullopt};
       }
-      const ssize_t written = ::send(fd, payload.data() + offset, payload.size() - offset, MSG_NOSIGNAL);
+      const ssize_t written =
+          ::send(fd, payload.data() + offset, payload.size() - offset, MSG_NOSIGNAL);
       if (written <= 0) {
         if (written < 0 && (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK)) {
           continue;
@@ -181,7 +190,9 @@ namespace compositors::umbriel {
     }
   }
 
-  void UmbrielRuntime::unregisterEventHandler(UmbrielEventHandler* handler) { std::erase(m_eventHandlers, handler); }
+  void UmbrielRuntime::unregisterEventHandler(UmbrielEventHandler* handler) {
+    std::erase(m_eventHandlers, handler);
+  }
 
   void UmbrielRuntime::dispatchEvent(std::string_view event, const nlohmann::json& data) const {
     for (auto* handler : m_eventHandlers) {
@@ -206,8 +217,10 @@ namespace compositors::umbriel {
     if (m_nextReconnectAt.time_since_epoch().count() == 0) {
       return 0;
     }
-    const auto remaining =
-        std::chrono::ceil<std::chrono::milliseconds>(m_nextReconnectAt - std::chrono::steady_clock::now()).count();
+    const auto remaining = std::chrono::ceil<std::chrono::milliseconds>(
+                               m_nextReconnectAt - std::chrono::steady_clock::now()
+    )
+                               .count();
     return static_cast<int>(std::max<std::int64_t>(0, remaining));
   }
 
@@ -293,7 +306,10 @@ namespace compositors::umbriel {
       if (readBytes > 0) {
         m_readBuffer.insert(m_readBuffer.end(), buffer.begin(), buffer.begin() + readBytes);
         if (m_readBuffer.size() > kReadBufferMaxBytes) {
-          kLog.warn("umbriel event stream read buffer exceeded {} bytes; reconnecting", kReadBufferMaxBytes);
+          kLog.warn(
+              "umbriel event stream read buffer exceeded {} bytes; reconnecting",
+              kReadBufferMaxBytes
+          );
           closeSocket(true);
           m_readBuffer.clear();
           return;

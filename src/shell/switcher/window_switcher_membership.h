@@ -22,7 +22,8 @@ namespace switcher_membership {
     std::vector<WorkspaceWindowAssignment> assignments;
   };
 
-  inline bool workspaceKeyMatchesAssignment(std::string_view assignmentKey, const Workspace& workspace) {
+  inline bool
+  workspaceKeyMatchesAssignment(std::string_view assignmentKey, const Workspace& workspace) {
     if (assignmentKey.empty()) {
       return false;
     }
@@ -40,9 +41,11 @@ namespace switcher_membership {
     if (workspace.id.empty() || workspace.id != workspace.name) {
       return false;
     }
-    const auto leadingNumericAssignmentKey = [](std::string_view label) -> std::optional<std::string_view> {
+    const auto leadingNumericAssignmentKey =
+        [](std::string_view label) -> std::optional<std::string_view> {
       std::size_t digits = 0;
-      while (digits < label.size() && std::isdigit(static_cast<unsigned char>(label[digits])) != 0) {
+      while (digits < label.size()
+             && std::isdigit(static_cast<unsigned char>(label[digits])) != 0) {
         ++digits;
       }
       if (digits == 0) {
@@ -60,7 +63,10 @@ namespace switcher_membership {
     return false;
   }
 
-  inline bool assignmentOnActiveWorkspace(std::string_view workspaceKey, const std::vector<Workspace>& workspaces) {
+  inline bool assignmentOnActiveWorkspace(
+      std::string_view workspaceKey,
+      const std::vector<Workspace>& workspaces
+  ) {
     if (workspaceKey.empty()) {
       return false;
     }
@@ -69,7 +75,8 @@ namespace switcher_membership {
     });
   }
 
-  inline bool assignmentOnVisibleWorkspace(const OutputMembership& membership, std::string_view assignmentKey) {
+  inline bool
+  assignmentOnVisibleWorkspace(const OutputMembership& membership, std::string_view assignmentKey) {
     if (assignmentKey.empty()) {
       return false;
     }
@@ -86,8 +93,12 @@ namespace switcher_membership {
       return true;
     }
     const bool hasActive =
-        std::ranges::any_of(membership.workspaces, [](const Workspace& workspace) { return workspace.active; });
-    return !hasActive && !membership.focusedKey.empty() && std::string_view(membership.focusedKey) == assignmentKey;
+        std::ranges::any_of(membership.workspaces, [](const Workspace& workspace) {
+          return workspace.active;
+        });
+    return !hasActive
+        && !membership.focusedKey.empty()
+        && std::string_view(membership.focusedKey) == assignmentKey;
   }
 
   // Without assignments from any output the switcher cannot tell which workspace a window

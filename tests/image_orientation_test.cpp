@@ -157,18 +157,25 @@ namespace {
     const auto decodedUpright = decodeRasterImage(upright.data(), upright.size());
     TEST_CHECK(decodedUpright.has_value());
     TEST_CHECK(decodedUpright->width == 3 && decodedUpright->height == 2);
-    TEST_CHECK(redChannel(decodedUpright->pixels) == std::vector<std::uint8_t>{0, 1, 2, 10, 11, 12});
+    TEST_CHECK(
+        redChannel(decodedUpright->pixels) == std::vector<std::uint8_t>{0, 1, 2, 10, 11, 12}
+    );
 
     const auto decodedRotated = decodeRasterImage(rotated.data(), rotated.size());
     TEST_CHECK(decodedRotated.has_value());
     TEST_CHECK(decodedRotated->width == 2 && decodedRotated->height == 3);
-    TEST_CHECK(redChannel(decodedRotated->pixels) == std::vector<std::uint8_t>{10, 0, 11, 1, 12, 2});
+    TEST_CHECK(
+        redChannel(decodedRotated->pixels) == std::vector<std::uint8_t>{10, 0, 11, 1, 12, 2}
+    );
   }
 
   void checkMalformed() {
     // JPEG SOI followed by a truncated APP1 Exif segment.
-    constexpr std::array<std::uint8_t, 10> kTruncatedApp1{0xFF, 0xD8, 0xFF, 0xE1, 0x00, 0x20, 'E', 'x', 'i', 'f'};
-    TEST_CHECK(exifOrientation(kTruncatedApp1.data(), kTruncatedApp1.size()) == ImageOrientation::Normal);
+    constexpr std::array<std::uint8_t, 10>
+        kTruncatedApp1{0xFF, 0xD8, 0xFF, 0xE1, 0x00, 0x20, 'E', 'x', 'i', 'f'};
+    TEST_CHECK(
+        exifOrientation(kTruncatedApp1.data(), kTruncatedApp1.size()) == ImageOrientation::Normal
+    );
 
     constexpr std::array<std::uint8_t, 4> kGarbage{0x01, 0x02, 0x03, 0x04};
     TEST_CHECK(exifOrientation(kGarbage.data(), kGarbage.size()) == ImageOrientation::Normal);

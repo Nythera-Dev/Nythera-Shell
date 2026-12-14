@@ -56,8 +56,19 @@ public:
   bool initialize() override { return false; }
   bool initialize(ext_session_lock_v1* lock, wl_output* output, std::int32_t scale);
   void setLockedState(bool locked);
-  void setPromptState(std::string user, std::string password, std::string status, bool error, bool authenticating);
-  void setKeyboardIndicators(bool capsLock, bool hasMultipleLayouts, bool layoutSwitchable, std::string layoutLabel);
+  void setPromptState(
+      std::string user,
+      std::string password,
+      std::string status,
+      bool error,
+      bool authenticating
+  );
+  void setKeyboardIndicators(
+      bool capsLock,
+      bool hasMultipleLayouts,
+      bool layoutSwitchable,
+      std::string layoutLabel
+  );
   void setTextureCache(SharedTextureCache* cache) noexcept { m_textureCache = cache; }
   void setWallpaperPath(std::string wallpaperPath);
   void setWallpaperFillMode(WallpaperFillMode fillMode);
@@ -65,14 +76,18 @@ public:
   void setWallpaperFillColor(Color fillColor);
   void setDesktopCapture(std::optional<ScreencopyImage> capture, bool useAsBackground);
   void configureTransition(
-      std::optional<LockscreenTransitionKind> transition, const LockscreenTransitionParams& params, float durationMs
+      std::optional<LockscreenTransitionKind> transition,
+      const LockscreenTransitionParams& params,
+      float durationMs
   );
   void startEnterTransition();
   void suppressEntryTransition();
   void startExitTransition();
   bool transitionInputReady() const noexcept;
   bool exitTransitionComplete() const noexcept;
-  void setTransitionCallback(std::function<void()> callback) { m_transitionCallback = std::move(callback); }
+  void setTransitionCallback(std::function<void()> callback) {
+    m_transitionCallback = std::move(callback);
+  }
   void setBackgroundStyle(float blurIntensity, float tintIntensity, const ColorSpec& tintColor);
   void setBlackout(bool blackout);
   bool isBlackout() const noexcept { return m_blackout; }
@@ -80,7 +95,10 @@ public:
   void setOnCycleLayout(std::function<void()> onCycleLayout);
   void setOnPasswordChanged(std::function<void(const std::string&)> onPasswordChanged);
   void setLoginBoxServices(
-      SessionActionRunner* sessionActions, MprisService* mpris, const WeatherService* weather, HttpClient* httpClient
+      SessionActionRunner* sessionActions,
+      MprisService* mpris,
+      const WeatherService* weather,
+      HttpClient* httpClient
   );
   void onThemeChanged();
   void onGpuResourcesInvalidated();
@@ -96,10 +114,15 @@ public:
   void setWidgetsHost(LockscreenWidgetsHost* host) noexcept { m_widgetsHost = host; }
 
   bool readyForSleep() const noexcept { return m_sleepFrameReady; }
-  void setSleepReadyCallback(std::function<void()> callback) { m_sleepReadyCallback = std::move(callback); }
+  void setSleepReadyCallback(std::function<void()> callback) {
+    m_sleepReadyCallback = std::move(callback);
+  }
 
   static void handleConfigure(
-      void* data, ext_session_lock_surface_v1* lockSurface, std::uint32_t serial, std::uint32_t width,
+      void* data,
+      ext_session_lock_surface_v1* lockSurface,
+      std::uint32_t serial,
+      std::uint32_t width,
       std::uint32_t height
   );
 
@@ -149,7 +172,8 @@ private:
   std::vector<SessionPanelActionConfig> resolveSessionActions() const;
   lockscreen_login_box::LoginBoxStyle resolveLoginStyle() const;
   bool isLoginBoxEnabled() const;
-  std::string resolveStatusText(const lockscreen_login_box::LoginBoxStyle& style, bool& isError) const;
+  std::string
+  resolveStatusText(const lockscreen_login_box::LoginBoxStyle& style, bool& isError) const;
   bool passwordFieldContainsPoint(float sceneX, float sceneY) const;
   void focusPasswordField();
 
@@ -157,7 +181,8 @@ private:
   wl_output* m_output = nullptr;
   bool m_receivedConfigure = false;
   ConfigService* m_config = nullptr;
-  // Declared before m_root so it outlives the scene: ~Node cancels its animations through this manager.
+  // Declared before m_root so it outlives the scene: ~Node cancels its animations through this
+  // manager.
   AnimationManager m_animations;
   Node m_root;
   Node* m_backgroundLayer = nullptr;

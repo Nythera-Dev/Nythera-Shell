@@ -26,7 +26,8 @@ KdeNotificationClient::KdeNotificationClient(SessionBus& bus, NotificationManage
     : m_bus(bus), m_manager(manager) {
   if (!compositors::isKde()) {
     throw sdbus::Error(
-        sdbus::Error::Name{"org.freedesktop.DBus.Error.Failed"}, "KDE notification client requires KDE Plasma"
+        sdbus::Error::Name{"org.freedesktop.DBus.Error.Failed"},
+        "KDE notification client requires KDE Plasma"
     );
   }
 
@@ -35,28 +36,55 @@ KdeNotificationClient::KdeNotificationClient(SessionBus& bus, NotificationManage
       ->addVTable(
           sdbus::registerMethod("Notify")
               .withInputParamNames(
-                  "id", "app_name", "replaces_id", "app_icon", "summary", "body", "actions", "hints", "timeout"
+                  "id",
+                  "app_name",
+                  "replaces_id",
+                  "app_icon",
+                  "summary",
+                  "body",
+                  "actions",
+                  "hints",
+                  "timeout"
               )
-              .implementedAs(
-                  [this](
-                      uint32_t id, const std::string& appName, uint32_t replacesId, const std::string& appIcon,
-                      const std::string& summary, const std::string& body, const std::vector<std::string>& actions,
-                      const std::map<std::string, sdbus::Variant>& hints, int32_t timeout
-                  ) { onWatcherNotify(id, appName, replacesId, appIcon, summary, body, actions, hints, timeout); }
-              ),
-          sdbus::registerMethod("CloseNotification").withInputParamNames("id").implementedAs([this](uint32_t id) {
-            onWatcherCloseNotification(id);
-          })
+              .implementedAs([this](
+                                 uint32_t id,
+                                 const std::string& appName,
+                                 uint32_t replacesId,
+                                 const std::string& appIcon,
+                                 const std::string& summary,
+                                 const std::string& body,
+                                 const std::vector<std::string>& actions,
+                                 const std::map<std::string, sdbus::Variant>& hints,
+                                 int32_t timeout
+                             ) {
+                onWatcherNotify(
+                    id,
+                    appName,
+                    replacesId,
+                    appIcon,
+                    summary,
+                    body,
+                    actions,
+                    hints,
+                    timeout
+                );
+              }),
+          sdbus::registerMethod("CloseNotification")
+              .withInputParamNames("id")
+              .implementedAs([this](uint32_t id) { onWatcherCloseNotification(id); })
       )
       .forInterface(kKdeNotificationWatcherInterface);
 
-  m_plasmaProxy = sdbus::createProxy(m_bus.connection(), kPlasmaNotifications, kPlasmaNotificationsPath);
+  m_plasmaProxy =
+      sdbus::createProxy(m_bus.connection(), kPlasmaNotifications, kPlasmaNotificationsPath);
 
   try {
     m_plasmaProxy->callMethod("Inhibit")
         .onInterface(kFdoNotificationsInterface)
         .withArguments(
-            std::string{}, std::string{"Nythera handles notifications"}, std::map<std::string, sdbus::Variant>{}
+            std::string{},
+            std::string{"Nythera handles notifications"},
+            std::map<std::string, sdbus::Variant>{}
         )
         .storeResultsTo(m_inhibitCookie);
   } catch (const sdbus::Error& e) {
@@ -70,9 +98,14 @@ KdeNotificationClient::KdeNotificationClient(SessionBus& bus, NotificationManage
     kLog.warn("KDE notification RegisterWatcher failed: {}", e.what());
     if (m_inhibitCookie != 0) {
       try {
-        m_plasmaProxy->callMethod("UnInhibit").onInterface(kFdoNotificationsInterface).withArguments(m_inhibitCookie);
+        m_plasmaProxy->callMethod("UnInhibit")
+            .onInterface(kFdoNotificationsInterface)
+            .withArguments(m_inhibitCookie);
       } catch (const sdbus::Error& unInhibitError) {
-        kLog.debug("KDE notification UnInhibit after RegisterWatcher failure failed: {}", unInhibitError.what());
+        kLog.debug(
+            "KDE notification UnInhibit after RegisterWatcher failure failed: {}",
+            unInhibitError.what()
+        );
       }
       m_inhibitCookie = 0;
     }
@@ -80,18 +113,24 @@ KdeNotificationClient::KdeNotificationClient(SessionBus& bus, NotificationManage
   }
 
   m_manager.setActionInvokeCallback([this](
-                                        uint32_t id, const std::string& actionKey,
-                                        const std::string& /*activationToken*/, const std::string& /*sender*/
+                                        uint32_t id,
+                                        const std::string& actionKey,
+                                        const std::string& /*activationToken*/,
+                                        const std::string& /*sender*/
                                     ) { proxyInvokeAction(id, actionKey); });
-  m_manager.setCloseCallback([this](uint32_t id, CloseReason /*reason*/, const std::string& /*sender*/) {
-    if (m_suppressPlasmaClose) {
-      return;
-    }
-    proxyCloseNotification(id);
-  });
-  m_manager.setReplyCallback([this](uint32_t id, const std::string&, const std::string&, const std::string&) {
-    proxyInvokeAction(id, "inline-reply");
-  });
+  m_manager.setCloseCallback(
+      [this](uint32_t id, CloseReason /*reason*/, const std::string& /*sender*/) {
+        if (m_suppressPlasmaClose) {
+          return;
+        }
+        proxyCloseNotification(id);
+      }
+  );
+  m_manager.setReplyCallback(
+      [this](uint32_t id, const std::string&, const std::string&, const std::string&) {
+        proxyInvokeAction(id, "inline-reply");
+      }
+  );
 
   m_active = true;
 }
@@ -104,7 +143,9 @@ KdeNotificationClient::~KdeNotificationClient() {
 
   if (m_inhibitCookie != 0 && m_plasmaProxy != nullptr) {
     try {
-      m_plasmaProxy->callMethod("UnInhibit").onInterface(kFdoNotificationsInterface).withArguments(m_inhibitCookie);
+      m_plasmaProxy->callMethod("UnInhibit")
+          .onInterface(kFdoNotificationsInterface)
+          .withArguments(m_inhibitCookie);
     } catch (const sdbus::Error& e) {
       kLog.debug("KDE notification UnInhibit failed: {}", e.what());
     }
@@ -132,12 +173,28 @@ void KdeNotificationClient::processExpired() {
 }
 
 void KdeNotificationClient::onWatcherNotify(
-    uint32_t id, const std::string& appName, uint32_t replacesId, const std::string& appIcon,
-    const std::string& summary, const std::string& body, const std::vector<std::string>& actions,
-    const std::map<std::string, sdbus::Variant>& hints, int32_t timeout
+    uint32_t id,
+    const std::string& appName,
+    uint32_t replacesId,
+    const std::string& appIcon,
+    const std::string& summary,
+    const std::string& body,
+    const std::vector<std::string>& actions,
+    const std::map<std::string, sdbus::Variant>& hints,
+    int32_t timeout
 ) {
   if (replacesId != 0) {
-    notification_dbus::ingestNotify(m_manager, appName, replacesId, appIcon, summary, body, actions, hints, timeout);
+    notification_dbus::ingestNotify(
+        m_manager,
+        appName,
+        replacesId,
+        appIcon,
+        summary,
+        body,
+        actions,
+        hints,
+        timeout
+    );
     return;
   }
 
@@ -171,7 +228,9 @@ void KdeNotificationClient::proxyCloseNotification(uint32_t id) {
     return;
   }
   try {
-    m_plasmaProxy->callMethod("CloseNotification").onInterface(kFdoNotificationsInterface).withArguments(id);
+    m_plasmaProxy->callMethod("CloseNotification")
+        .onInterface(kFdoNotificationsInterface)
+        .withArguments(id);
   } catch (const sdbus::Error& e) {
     kLog.debug("KDE notification #{}: plasma CloseNotification failed: {}", id, e.what());
   }
@@ -182,9 +241,16 @@ void KdeNotificationClient::proxyInvokeAction(uint32_t id, const std::string& ac
     return;
   }
   try {
-    m_plasmaProxy->callMethod("InvokeAction").onInterface(kFdoNotificationsInterface).withArguments(id, actionKey);
+    m_plasmaProxy->callMethod("InvokeAction")
+        .onInterface(kFdoNotificationsInterface)
+        .withArguments(id, actionKey);
   } catch (const sdbus::Error& e) {
-    kLog.debug("KDE notification #{}: plasma InvokeAction failed key='{}': {}", id, actionKey, e.what());
+    kLog.debug(
+        "KDE notification #{}: plasma InvokeAction failed key='{}': {}",
+        id,
+        actionKey,
+        e.what()
+    );
   }
 }
 

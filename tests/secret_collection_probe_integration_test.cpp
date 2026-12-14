@@ -132,7 +132,9 @@ int main() {
   // A synchronous ReadAlias implementation blocks here until the fake service's
   // nested Introspect times out. The production probe must only enqueue work.
   TEST_CHECK(requestElapsed < std::chrono::milliseconds(500));
-  TEST_CHECK(drainUntil(bus, [&results]() { return results.size() == 1; }, std::chrono::seconds(3)));
+  TEST_CHECK(
+      drainUntil(bus, [&results]() { return results.size() == 1; }, std::chrono::seconds(3))
+  );
 
   TEST_CHECK(secretService.validAlias());
   TEST_CHECK(secretService.readAliasCalls() == 1);
@@ -145,7 +147,9 @@ int main() {
   probe.request();
   probe.request();
   probe.request();
-  TEST_CHECK(drainUntil(bus, [&results]() { return results.size() == 3; }, std::chrono::seconds(3)));
+  TEST_CHECK(
+      drainUntil(bus, [&results]() { return results.size() == 3; }, std::chrono::seconds(3))
+  );
   TEST_CHECK(secretService.readAliasCalls() == 3);
   TEST_CHECK(secretService.lockedReads() == 3);
   TEST_CHECK(secretService.introspectionAttempts() == 6);
@@ -160,7 +164,11 @@ int main() {
   probe.request();
   TEST_CHECK(drainUntil(
       bus,
-      [&]() { return results.size() == 4 && secretService.readAliasCalls() == 5 && secretService.lockedReads() == 4; },
+      [&]() {
+        return results.size() == 4
+            && secretService.readAliasCalls() == 5
+            && secretService.lockedReads() == 4;
+      },
       std::chrono::seconds(3)
   ));
   for (int attempt = 0; attempt < 20; ++attempt) {

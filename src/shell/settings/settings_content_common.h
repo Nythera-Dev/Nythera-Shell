@@ -33,8 +33,12 @@ namespace settings {
     Label** messageOut = nullptr;
   };
 
-  [[nodiscard]] std::unique_ptr<Label>
-  makeLabel(std::string_view text, float fontSize, const ColorSpec& color, FontWeight fontWeight = FontWeight::Normal);
+  [[nodiscard]] std::unique_ptr<Label> makeLabel(
+      std::string_view text,
+      float fontSize,
+      const ColorSpec& color,
+      FontWeight fontWeight = FontWeight::Normal
+  );
   [[nodiscard]] std::unique_ptr<Flex> makeSettingsStatusBanner(SettingsStatusBannerProps props);
   void updateSettingsStatusBanner(Flex& banner, Label& message, std::string_view text, bool error);
 
@@ -59,16 +63,19 @@ namespace settings {
   Flex* addSettingsGroupCard(SettingsGroupCardProps props);
   // Same card as addSettingsGroupCard without the collapsible header, for transient groupings
   // (search results) that must never start hidden and hold no expanded state.
-  [[nodiscard]] Flex* addSettingsCard(Flex& parent, std::string_view title, float scale, bool hazeEnabled = false);
+  [[nodiscard]] Flex*
+  addSettingsCard(Flex& parent, std::string_view title, float scale, bool hazeEnabled = false);
 
-  std::optional<std::size_t> optionIndex(const std::vector<SelectOption>& options, std::string_view value);
+  std::optional<std::size_t>
+  optionIndex(const std::vector<SelectOption>& options, std::string_view value);
   std::string optionLabel(const std::vector<SelectOption>& options, std::string_view value);
   std::vector<std::string> optionLabels(const std::vector<SelectOption>& options);
   std::vector<ColorSwatchPreview> optionSwatchPreviews(const std::vector<SelectOption>& options);
 
   bool isMonitorOverrideSettingPath(const std::vector<std::string>& path);
   bool monitorOverrideHasExplicitValue(const Config& cfg, const std::vector<std::string>& path);
-  bool settingEntryHasEffectiveOverride(const SettingEntry& entry, const ConfigService& configService);
+  bool
+  settingEntryHasEffectiveOverride(const SettingEntry& entry, const ConfigService& configService);
 
   // Explains a refused shortcut through an internal error notification.
   void notifyKeybindRejected(KeybindRejection reason);
@@ -78,13 +85,16 @@ namespace settings {
   std::optional<double> parseDoubleInput(std::string_view text);
 
   std::vector<SelectOption> sessionActionKindOptions();
-  std::string
-  sessionActionRowSummary(const std::vector<SelectOption>& kindOptions, const SessionPanelActionConfig& row);
+  std::string sessionActionRowSummary(
+      const std::vector<SelectOption>& kindOptions,
+      const SessionPanelActionConfig& row
+  );
   std::string sessionActionDisplayTitle(const SessionPanelActionConfig& row);
 
   std::string sanitizedIdleBehaviorName(std::string_view text);
   std::string uniqueIdleBehaviorName(
-      std::string base, const std::vector<IdleBehaviorConfig>& rows,
+      std::string base,
+      const std::vector<IdleBehaviorConfig>& rows,
       std::optional<std::size_t> ignoreIndex = std::nullopt
   );
   void normalizeIdleBehaviorNames(std::vector<IdleBehaviorConfig>& rows);

@@ -5,7 +5,9 @@
 
 namespace compositors::hyprland {
 
-  std::string formatWindowAddress(const std::uint64_t address) { return std::format("{:x}", address); }
+  std::string formatWindowAddress(const std::uint64_t address) {
+    return std::format("{:x}", address);
+  }
 
   std::string normalizeWindowId(const std::string_view value) {
     if (const auto parsed = parseWindowAddress(value); parsed.has_value()) {

@@ -124,7 +124,8 @@ struct ModemManagerService::Impl {
     proxy->uponSignal("PropertiesChanged")
         .onInterface(kPropertiesInterface)
         .call([this, path](
-                  const std::string& interfaceName, const InterfaceProps& changed,
+                  const std::string& interfaceName,
+                  const InterfaceProps& changed,
                   const std::vector<std::string>& /*invalidated*/
               ) { onPropertiesChanged(path, interfaceName, changed); });
     modemProxies.emplace(path, std::move(proxy));
@@ -159,7 +160,8 @@ struct ModemManagerService::Impl {
     self.emitChanged();
   }
 
-  void onInterfacesRemoved(const sdbus::ObjectPath& path, const std::vector<std::string>& interfaces) {
+  void
+  onInterfacesRemoved(const sdbus::ObjectPath& path, const std::vector<std::string>& interfaces) {
     if (std::ranges::find(interfaces, kModemInterface) == interfaces.end()) {
       return;
     }
@@ -169,8 +171,11 @@ struct ModemManagerService::Impl {
     self.emitChanged();
   }
 
-  void
-  onPropertiesChanged(const std::string& objectPath, const std::string& interfaceName, const InterfaceProps& changed) {
+  void onPropertiesChanged(
+      const std::string& objectPath,
+      const std::string& interfaceName,
+      const InterfaceProps& changed
+  ) {
     auto* modem = findModem(objectPath);
     if (modem == nullptr) {
       return;
@@ -241,7 +246,8 @@ struct ModemManagerService::Impl {
   }
 };
 
-ModemManagerService::ModemManagerService(SystemBus& bus) : m_impl(std::make_unique<Impl>(*this, bus)) {
+ModemManagerService::ModemManagerService(SystemBus& bus)
+    : m_impl(std::make_unique<Impl>(*this, bus)) {
   // ModemManager is D-Bus-activated and not tied to the shell's lifetime: it starts
   // on demand and can die mid-session, e.g. killed while hanging on an unresponsive
   // modem port. Follow the bus name instead of fixing availability at construction,
@@ -249,7 +255,11 @@ ModemManagerService::ModemManagerService(SystemBus& bus) : m_impl(std::make_uniq
   m_impl->daemon = sdbus::createProxy(bus.connection(), kDaemonBusName, kDaemonPath);
   m_impl->daemon->uponSignal("NameOwnerChanged")
       .onInterface(kDaemonInterface)
-      .call([this](const std::string& name, const std::string& /*oldOwner*/, const std::string& newOwner) {
+      .call([this](
+                const std::string& name,
+                const std::string& /*oldOwner*/,
+                const std::string& newOwner
+            ) {
         if (name != kMmBusName) {
           return;
         }
@@ -265,7 +275,9 @@ ModemManagerService::ModemManagerService(SystemBus& bus) : m_impl(std::make_uniq
 
 ModemManagerService::~ModemManagerService() = default;
 
-void ModemManagerService::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void ModemManagerService::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void ModemManagerService::refresh() {
   if (m_impl == nullptr || m_impl->root == nullptr) {

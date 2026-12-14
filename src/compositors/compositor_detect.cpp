@@ -10,7 +10,8 @@ namespace compositors {
   namespace {
 
     std::string buildEnvHint() {
-      constexpr const char* vars[] = {"XDG_CURRENT_DESKTOP", "XDG_SESSION_DESKTOP", "DESKTOP_SESSION"};
+      constexpr const char* vars[] =
+          {"XDG_CURRENT_DESKTOP", "XDG_SESSION_DESKTOP", "DESKTOP_SESSION"};
       std::string hint;
       for (const char* var : vars) {
         const char* value = std::getenv(var);
@@ -36,7 +37,8 @@ namespace compositors {
       if (const char* v = std::getenv("NIRI_SOCKET"); v != nullptr && v[0] != '\0') {
         return CompositorKind::Niri;
       }
-      if (const char* v = std::getenv("HYPRLAND_INSTANCE_SIGNATURE"); v != nullptr && v[0] != '\0') {
+      if (const char* v = std::getenv("HYPRLAND_INSTANCE_SIGNATURE");
+          v != nullptr && v[0] != '\0') {
         return CompositorKind::Hyprland;
       }
       if (const char* v = std::getenv("SWAYSOCK"); v != nullptr && v[0] != '\0') {
@@ -46,7 +48,8 @@ namespace compositors {
         return CompositorKind::Mango;
       }
 
-      // Fall back to the desktop env hint (covers dwl-style compositors that don't expose a socket var).
+      // Fall back to the desktop env hint (covers dwl-style compositors that don't expose a socket
+      // var).
       const std::string hint = buildEnvHint();
       if (StringUtils::containsInsensitive(hint, "umbriel")) {
         return CompositorKind::Umbriel;
@@ -69,7 +72,8 @@ namespace compositors {
       if (StringUtils::containsInsensitive(hint, "labwc")) {
         return CompositorKind::Labwc;
       }
-      if (StringUtils::containsInsensitive(hint, "kde") || StringUtils::containsInsensitive(hint, "plasma")) {
+      if (StringUtils::containsInsensitive(hint, "kde")
+          || StringUtils::containsInsensitive(hint, "plasma")) {
         return CompositorKind::Kde;
       }
       return CompositorKind::Unknown;

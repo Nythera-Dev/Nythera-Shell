@@ -10,8 +10,10 @@ ThemeMode wallpaper::effectiveThemeMode(ThemeMode mode, bool isLight) noexcept {
   return mode;
 }
 
-const WallpaperMonitorOverride*
-wallpaper::findWallpaperMonitorOverride(const WallpaperConfig& config, const WaylandOutput& output) {
+const WallpaperMonitorOverride* wallpaper::findWallpaperMonitorOverride(
+    const WallpaperConfig& config,
+    const WaylandOutput& output
+) {
   for (const auto& ovr : config.monitorOverrides) {
     if (outputMatchesSelector(ovr.match, output)) {
       return &ovr;
@@ -20,14 +22,21 @@ wallpaper::findWallpaperMonitorOverride(const WallpaperConfig& config, const Way
   return nullptr;
 }
 
-std::string
-wallpaper::resolveWallpaperDirectory(const WallpaperConfig& config, const WaylandOutput& output, ThemeMode mode) {
+std::string wallpaper::resolveWallpaperDirectory(
+    const WallpaperConfig& config,
+    const WaylandOutput& output,
+    ThemeMode mode
+) {
   if (config.perMonitorDirectories) {
     if (const auto* ovr = findWallpaperMonitorOverride(config, output); ovr != nullptr) {
-      if (mode == ThemeMode::Light && ovr->directoryLight.has_value() && !ovr->directoryLight->empty()) {
+      if (mode == ThemeMode::Light
+          && ovr->directoryLight.has_value()
+          && !ovr->directoryLight->empty()) {
         return *ovr->directoryLight;
       }
-      if (mode == ThemeMode::Dark && ovr->directoryDark.has_value() && !ovr->directoryDark->empty()) {
+      if (mode == ThemeMode::Dark
+          && ovr->directoryDark.has_value()
+          && !ovr->directoryDark->empty()) {
         return *ovr->directoryDark;
       }
       if (ovr->directory.has_value() && !ovr->directory->empty()) {
@@ -38,7 +47,8 @@ wallpaper::resolveWallpaperDirectory(const WallpaperConfig& config, const Waylan
   return resolveGlobalWallpaperDirectory(config, mode);
 }
 
-std::string wallpaper::resolveGlobalWallpaperDirectory(const WallpaperConfig& config, ThemeMode mode) {
+std::string
+wallpaper::resolveGlobalWallpaperDirectory(const WallpaperConfig& config, ThemeMode mode) {
   if (mode == ThemeMode::Light && !config.directoryLight.empty()) {
     return config.directoryLight;
   }

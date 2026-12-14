@@ -18,7 +18,8 @@
 namespace {
 
   std::filesystem::path makeTempDir() {
-    std::string pattern = (std::filesystem::temp_directory_path() / "nythera-plugin-git-export-XXXXXX").string();
+    std::string pattern =
+        (std::filesystem::temp_directory_path() / "nythera-plugin-git-export-XXXXXX").string();
     std::vector<char> buffer(pattern.begin(), pattern.end());
     buffer.push_back('\0');
     char* result = ::mkdtemp(buffer.data());
@@ -53,7 +54,8 @@ namespace {
   }
 
   std::string gitConfigValue(const std::filesystem::path& repo, std::string_view key) {
-    auto result = process::runSync({"git", "-C", repo.string(), "config", "--get", std::string(key)});
+    auto result =
+        process::runSync({"git", "-C", repo.string(), "config", "--get", std::string(key)});
     std::string value = result.out;
     while (!value.empty() && (value.back() == '\n' || value.back() == '\r')) {
       value.pop_back();
@@ -95,12 +97,24 @@ int main() {
 
   std::filesystem::create_directories(source);
   TEST_CHECK(runGit({"git", "-C", source.string(), "init", "-q"}));
-  TEST_CHECK(writeText(source / "clock/plugin.toml", "id = \"nythera/clock\"\nversion = \"1.0.0\"\nplugin_api = 3\n"));
+  TEST_CHECK(writeText(
+      source / "clock/plugin.toml",
+      "id = \"nythera/clock\"\nversion = \"1.0.0\"\nplugin_api = 3\n"
+  ));
   TEST_CHECK(writeText(source / "clock/main.luau", "barWidget.setText(\"ok\")\n"));
   TEST_CHECK(runGit({"git", "-C", source.string(), "add", "clock/plugin.toml", "clock/main.luau"}));
   TEST_CHECK(runGit(
-      {"git", "-C", source.string(), "-c", "user.name=test", "-c", "user.email=test@example.invalid", "commit", "-q",
-       "-m", "init"}
+      {"git",
+       "-C",
+       source.string(),
+       "-c",
+       "user.name=test",
+       "-c",
+       "user.email=test@example.invalid",
+       "commit",
+       "-q",
+       "-m",
+       "init"}
   ));
 
   const auto cloned = scripting::plugin_git::cloneBlobless(source.string(), repo);
@@ -115,12 +129,24 @@ int main() {
   const auto initialHead = scripting::plugin_git::headRevision(repo);
   TEST_CHECK(initialHead);
 
-  TEST_CHECK(writeText(source / "cat/plugin.toml", "id = \"dotnetrob/cat\"\nversion = \"1.0.0\"\nplugin_api = 3\n"));
+  TEST_CHECK(writeText(
+      source / "cat/plugin.toml",
+      "id = \"dotnetrob/cat\"\nversion = \"1.0.0\"\nplugin_api = 3\n"
+  ));
   TEST_CHECK(writeText(source / "cat/main.luau", "barWidget.setText(\"cat\")\n"));
   TEST_CHECK(runGit({"git", "-C", source.string(), "add", "cat/plugin.toml", "cat/main.luau"}));
   TEST_CHECK(runGit(
-      {"git", "-C", source.string(), "-c", "user.name=test", "-c", "user.email=test@example.invalid", "commit", "-q",
-       "-m", "add cat"}
+      {"git",
+       "-C",
+       source.string(),
+       "-c",
+       "user.name=test",
+       "-c",
+       "user.email=test@example.invalid",
+       "commit",
+       "-q",
+       "-m",
+       "add cat"}
   ));
 
   TEST_CHECK(scripting::plugin_git::ensureRepo(repo, source.string()));
@@ -130,10 +156,12 @@ int main() {
   TEST_CHECK(fetchedHead);
   TEST_CHECK(fetchedHead.out != initialHead.out);
 
-  const auto staleExport = scripting::plugin_git::exportSubdir(repo, "HEAD", "cat", root / "stale-export");
+  const auto staleExport =
+      scripting::plugin_git::exportSubdir(repo, "HEAD", "cat", root / "stale-export");
   TEST_CHECK(!staleExport);
 
-  const auto fetchedExport = scripting::plugin_git::exportSubdir(repo, fetchedHead.out, "cat", root / "fetched-export");
+  const auto fetchedExport =
+      scripting::plugin_git::exportSubdir(repo, fetchedHead.out, "cat", root / "fetched-export");
   TEST_CHECK(fetchedExport);
   TEST_CHECK(std::filesystem::exists(root / "fetched-export/cat/plugin.toml"));
 
@@ -142,24 +170,38 @@ int main() {
   TEST_CHECK(writeText(
       source / "clock/plugin.toml",
       std::format(
-          "id = \"nythera/clock\"\nversion = \"2.0.0\"\nplugin_api = {}\n", scripting::kCurrentPluginApiVersion + 1
+          "id = \"nythera/clock\"\nversion = \"2.0.0\"\nplugin_api = {}\n",
+          scripting::kCurrentPluginApiVersion + 1
       )
   ));
   TEST_CHECK(runGit({"git", "-C", source.string(), "add", "clock/plugin.toml"}));
   TEST_CHECK(runGit(
-      {"git", "-C", source.string(), "-c", "user.name=test", "-c", "user.email=test@example.invalid", "commit", "-q",
-       "-m", "clock requires a newer api"}
+      {"git",
+       "-C",
+       source.string(),
+       "-c",
+       "user.name=test",
+       "-c",
+       "user.email=test@example.invalid",
+       "commit",
+       "-q",
+       "-m",
+       "clock requires a newer api"}
   ));
   TEST_CHECK(scripting::plugin_git::fetch(repo));
   const auto bumpedHead = scripting::plugin_git::remoteHead(repo);
   TEST_CHECK(bumpedHead);
 
-  const auto tipExport = scripting::plugin_git::exportSubdir(repo, bumpedHead.out, "clock", root / "tip-export");
+  const auto tipExport =
+      scripting::plugin_git::exportSubdir(repo, bumpedHead.out, "clock", root / "tip-export");
   TEST_CHECK(tipExport);
-  TEST_CHECK(readText(root / "tip-export/clock/plugin.toml")
-                 .contains(std::format("plugin_api = {}", scripting::kCurrentPluginApiVersion + 1)));
+  TEST_CHECK(
+      readText(root / "tip-export/clock/plugin.toml")
+          .contains(std::format("plugin_api = {}", scripting::kCurrentPluginApiVersion + 1))
+  );
 
-  const auto olderExport = scripting::plugin_git::exportSubdir(repo, initialHead.out, "clock", root / "older-export");
+  const auto olderExport =
+      scripting::plugin_git::exportSubdir(repo, initialHead.out, "clock", root / "older-export");
   TEST_CHECK(olderExport);
   const auto olderManifest = readText(root / "older-export/clock/plugin.toml");
   TEST_CHECK(olderManifest.contains("plugin_api = 3"));
@@ -173,8 +215,17 @@ int main() {
   TEST_CHECK(writeText(replacementSource / "replacement.txt", "replacement\n"));
   TEST_CHECK(runGit({"git", "-C", replacementSource.string(), "add", "replacement.txt"}));
   TEST_CHECK(runGit(
-      {"git", "-C", replacementSource.string(), "-c", "user.name=test", "-c", "user.email=test@example.invalid",
-       "commit", "-q", "-m", "replacement source"}
+      {"git",
+       "-C",
+       replacementSource.string(),
+       "-c",
+       "user.name=test",
+       "-c",
+       "user.email=test@example.invalid",
+       "commit",
+       "-q",
+       "-m",
+       "replacement source"}
   ));
   const auto replacementHead = scripting::plugin_git::headRevision(replacementSource);
   TEST_CHECK(replacementHead);
@@ -188,7 +239,9 @@ int main() {
   // interrupted clone) has no `origin`, so nothing in it can fetch. Preparing it must
   // rebuild the cache instead of failing every later git operation.
   const auto strayRemoteRepo = root / "stray-remote-repo";
-  TEST_CHECK(runGit({"git", "clone", "-q", "--no-checkout", source.string(), strayRemoteRepo.string()}));
+  TEST_CHECK(
+      runGit({"git", "clone", "-q", "--no-checkout", source.string(), strayRemoteRepo.string()})
+  );
   TEST_CHECK(gitConfigValue(strayRemoteRepo, "remote.origin.url").empty());
   TEST_CHECK(scripting::plugin_git::ensureRepo(strayRemoteRepo, source.string()));
   TEST_CHECK(gitConfigValue(strayRemoteRepo, "remote.origin.url") == source.string());

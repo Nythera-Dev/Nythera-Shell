@@ -40,7 +40,9 @@ namespace {
             return;
           }
           std::error_code typeEc;
-          if (!entry.is_regular_file(typeEc) || typeEc || !DirectoryScanner::isImagePath(entry.path())) {
+          if (!entry.is_regular_file(typeEc)
+              || typeEc
+              || !DirectoryScanner::isImagePath(entry.path())) {
             return;
           }
           WallpaperEntry e;
@@ -55,8 +57,11 @@ namespace {
 
   void collectShallow(const std::filesystem::path& dir, std::vector<WallpaperEntry>& out) {
     std::error_code ec;
-    for (const auto& entry :
-         std::filesystem::directory_iterator(dir, std::filesystem::directory_options::skip_permission_denied, ec)) {
+    for (const auto& entry : std::filesystem::directory_iterator(
+             dir,
+             std::filesystem::directory_options::skip_permission_denied,
+             ec
+         )) {
       if (ec) {
         break;
       }
@@ -94,7 +99,8 @@ namespace {
     });
   }
 
-  WallpaperScanResult scanDirectory(const std::string& dir, bool flatten, std::filesystem::file_time_type dirMtime) {
+  WallpaperScanResult
+  scanDirectory(const std::string& dir, bool flatten, std::filesystem::file_time_type dirMtime) {
     WallpaperScanResult result;
     result.dir = dir;
     result.flatten = flatten;
@@ -168,7 +174,8 @@ bool WallpaperScanner::requestScan(const std::filesystem::path& dir, bool flatte
   return false;
 }
 
-const WallpaperScanResult* WallpaperScanner::cached(const std::filesystem::path& dir, bool flatten) const {
+const WallpaperScanResult*
+WallpaperScanner::cached(const std::filesystem::path& dir, bool flatten) const {
   const auto it = m_cache.find(CacheKey{dir.string(), flatten});
   return it == m_cache.end() ? nullptr : &it->second;
 }
@@ -244,7 +251,12 @@ void WallpaperScanner::workerLoop() {
     }
 
     WallpaperScanResult result = scanDirectory(job.dir, job.flatten, job.dirMtime);
-    kLog.debug("scanned {} ({}): {} entries", result.dir, result.flatten ? "flat" : "shallow", result.entries.size());
+    kLog.debug(
+        "scanned {} ({}): {} entries",
+        result.dir,
+        result.flatten ? "flat" : "shallow",
+        result.entries.size()
+    );
     {
       std::scoped_lock lock(m_resultMutex);
       m_results.push_back(std::move(result));

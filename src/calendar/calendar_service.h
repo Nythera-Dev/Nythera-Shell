@@ -64,15 +64,20 @@ public:
   using CredentialOperationCallback = std::function<void(CredentialOperationResult)>;
 
   CalendarService(
-      ConfigService& configService, HttpClient& httpClient, security::SecretStore& secretStore,
-      security::StorageKeyProvider& storageKeyProvider, NotificationManager* notifications = nullptr
+      ConfigService& configService,
+      HttpClient& httpClient,
+      security::SecretStore& secretStore,
+      security::StorageKeyProvider& storageKeyProvider,
+      NotificationManager* notifications = nullptr
   );
   ~CalendarService();
 
   void initialize();
   [[nodiscard]] ChangeCallbackId addChangeCallback(ChangeCallback callback);
   void removeChangeCallback(ChangeCallbackId callbackId);
-  void setCredentialChangeCallback(ChangeCallback callback) { m_credentialChangeCallback = std::move(callback); }
+  void setCredentialChangeCallback(ChangeCallback callback) {
+    m_credentialChangeCallback = std::move(callback);
+  }
 
   int pollTimeoutMs() const;
   void tick();
@@ -86,10 +91,18 @@ public:
   // Start the Google OAuth Connect flow for a configured google account (opens a browser).
   void connectGoogleAccount(const std::string& accountId, const std::string& activationToken = {});
   void saveCalDavAccount(
-      const std::string& accountId, CalendarCredentialSource credentialSource, const std::string& passwordFile,
-      std::string password, ConfigMutation persistConfig, CredentialOperationCallback callback
+      const std::string& accountId,
+      CalendarCredentialSource credentialSource,
+      const std::string& passwordFile,
+      std::string password,
+      ConfigMutation persistConfig,
+      CredentialOperationCallback callback
   );
-  void deleteAccount(const std::string& accountId, ConfigMutation removeConfig, CredentialOperationCallback callback);
+  void deleteAccount(
+      const std::string& accountId,
+      ConfigMutation removeConfig,
+      CredentialOperationCallback callback
+  );
   void retryCredentialMigration();
   void syncCachePersistence();
   void retryCachePersistence();
@@ -101,8 +114,8 @@ public:
   calendar::CredentialState credentialState() const noexcept { return m_credentials.state(); }
   bool credentialMigrationPending() const noexcept { return m_credentials.migrationPending(); }
   bool hasMissingRefreshTokens() const { return m_credentials.anyRefreshTokenMissing(); }
-  // What an account's Settings row shows, the same way for every account type: why its sync is failing and
-  // what fixes it, or when it last synced.
+  // What an account's Settings row shows, the same way for every account type: why its sync is
+  // failing and what fixes it, or when it last synced.
   struct AccountStatus {
     enum class Action : std::uint8_t {
       Edit,      // in the account's settings
@@ -143,9 +156,12 @@ private:
   void onConfigReload();
   void notifyChanged();
   void startRefresh();
-  // `retainedSources` lists the calendars of the account that failed to load; their previous events are kept.
+  // `retainedSources` lists the calendars of the account that failed to load; their previous events
+  // are kept.
   void accountDone(
-      const std::string& accountId, calendar::SyncFailure failure, std::vector<CalendarEvent> events,
+      const std::string& accountId,
+      calendar::SyncFailure failure,
+      std::vector<CalendarEvent> events,
       const std::vector<std::string>& retainedSources = {}
   );
   // Records the account's latest failure, or its last successful sync.
@@ -157,17 +173,21 @@ private:
 
   void fetchCalDav(const CalendarConfig::Account& account);
   void lookupCalDavPassword(
-      const CalendarConfig::Account& account, calendar::CalendarCredentialStore::LookupCallback callback
+      const CalendarConfig::Account& account,
+      calendar::CalendarCredentialStore::LookupCallback callback
   );
   void fetchIcs(const CalendarConfig::Account& account);
   void fetchVdir(const CalendarConfig::Account& account);
   void updateVdirWatches();
   void fetchGoogle(const CalendarConfig::Account& account);
   void refreshGoogleToken(
-      const std::string& accountId, std::function<void(calendar::SyncFailure failure, std::string accessToken)> cb
+      const std::string& accountId,
+      std::function<void(calendar::SyncFailure failure, std::string accessToken)> cb
   );
   void googleFetchWithToken(
-      const std::string& accountId, const std::vector<std::string>& selectedCalendars, const std::string& accessToken,
+      const std::string& accountId,
+      const std::vector<std::string>& selectedCalendars,
+      const std::string& accessToken,
       bool allowRefreshRetry
   );
   void pollConnect();
@@ -176,7 +196,8 @@ private:
   void initializeCredentials();
   calendar::CredentialMigration credentialMigration();
   void storeGoogleTokens(
-      const std::string& accountId, calendar::OAuthTokens tokens,
+      const std::string& accountId,
+      calendar::OAuthTokens tokens,
       std::function<void(security::SecretStoreStatus)> callback
   );
   void clearGoogleSession(const std::string& accountId);
@@ -213,7 +234,8 @@ private:
   std::map<std::string, std::vector<CalendarEvent>> m_eventsByAccount;
   std::chrono::steady_clock::time_point m_nextRefreshAt;
   bool m_refreshing = false;
-  // Bumped on every config change; results of a refresh started under an older generation are dropped.
+  // Bumped on every config change; results of a refresh started under an older generation are
+  // dropped.
   std::uint64_t m_refreshGeneration = 0;
   std::uint64_t m_runningRefreshGeneration = 0;
   bool m_credentialsInitialized = false;

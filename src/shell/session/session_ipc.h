@@ -5,4 +5,9 @@ class IpcService;
 class LockScreen;
 class SessionActionRunner;
 
-void registerSessionIpc(IpcService& ipc, SessionActionRunner& runner, LockScreen& lockScreen, ConfigService& config);
+void registerSessionIpc(
+    IpcService& ipc,
+    SessionActionRunner& runner,
+    LockScreen& lockScreen,
+    ConfigService& config
+);

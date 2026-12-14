@@ -27,7 +27,8 @@ namespace {
       const std::string_view pair = query.substr(0, ampPos);
       const auto eqPos = pair.find('=');
       if (pair.substr(0, eqPos) == key) {
-        return eqPos == std::string_view::npos ? std::string{} : std::string(pair.substr(eqPos + 1));
+        return eqPos == std::string_view::npos ? std::string{}
+                                               : std::string(pair.substr(eqPos + 1));
       }
       if (ampPos == std::string_view::npos) {
         break;
@@ -87,14 +88,18 @@ namespace {
       const auto marker = sourceUrl.find("youtu.be/");
       const auto start = marker + std::string_view("youtu.be/").size();
       const auto end = sourceUrl.find_first_of("?#&/", start);
-      videoId =
-          std::string(sourceUrl.substr(start, end == std::string_view::npos ? sourceUrl.size() - start : end - start));
+      videoId = std::string(sourceUrl.substr(
+          start,
+          end == std::string_view::npos ? sourceUrl.size() - start : end - start
+      ));
     } else if (sourceUrl.contains("youtube.com/shorts/")) {
       const auto marker = sourceUrl.find("youtube.com/shorts/");
       const auto start = marker + std::string_view("youtube.com/shorts/").size();
       const auto end = sourceUrl.find_first_of("?#&/", start);
-      videoId =
-          std::string(sourceUrl.substr(start, end == std::string_view::npos ? sourceUrl.size() - start : end - start));
+      videoId = std::string(sourceUrl.substr(
+          start,
+          end == std::string_view::npos ? sourceUrl.size() - start : end - start
+      ));
     }
     if (videoId.empty()) {
       return {};
@@ -117,9 +122,12 @@ namespace {
     return upgraded;
   }
 
-  bool isYouTubeMusicSourceUrl(std::string_view sourceUrl) { return sourceUrl.contains("music.youtube.com"); }
+  bool isYouTubeMusicSourceUrl(std::string_view sourceUrl) {
+    return sourceUrl.contains("music.youtube.com");
+  }
 
-  // /tmp is usually tmpfs, so cached art costs RAM; MPRIS only exposes current tracks, so keep the newest few.
+  // /tmp is usually tmpfs, so cached art costs RAM; MPRIS only exposes current tracks, so keep the
+  // newest few.
   constexpr std::size_t kMaxCachedArtFiles = 32;
 
   void pruneArtCache(const std::filesystem::path& dir) {
@@ -212,8 +220,11 @@ namespace mpris {
   }
 
   std::string resolveArtworkSource(
-      HttpClient* httpClient, std::unordered_set<std::string>& pending, std::string_view artUrl,
-      std::function<void()> onReady, std::weak_ptr<void> lifetime
+      HttpClient* httpClient,
+      std::unordered_set<std::string>& pending,
+      std::string_view artUrl,
+      std::function<void()> onReady,
+      std::weak_ptr<void> lifetime
   ) {
     std::string path = cachedArtworkPath(artUrl);
     if (!path.empty() || !isRemoteArtUrl(artUrl) || httpClient == nullptr) {
@@ -227,8 +238,12 @@ namespace mpris {
     std::error_code ec;
     std::filesystem::create_directories(cached.parent_path(), ec);
     httpClient->download(
-        artFetchCandidates(artUrl), cached,
-        [&pending, key, dir = cached.parent_path(), onReady = std::move(onReady),
+        artFetchCandidates(artUrl),
+        cached,
+        [&pending,
+         key,
+         dir = cached.parent_path(),
+         onReady = std::move(onReady),
          lifetime = std::move(lifetime)](bool success) {
           if (lifetime.expired()) {
             return;

@@ -139,7 +139,8 @@ std::string_view profileGlyphName(std::string_view profile) {
 }
 
 std::span<const std::string_view> powerProfileOrder() {
-  static constexpr std::array<std::string_view, 3> kOrder = {"power-saver", "balanced", "performance"};
+  static constexpr std::array<std::string_view, 3> kOrder =
+      {"power-saver", "balanced", "performance"};
   return kOrder;
 }
 
@@ -149,7 +150,8 @@ PowerProfilesService::PowerProfilesService(SystemBus& bus) : m_bus(bus) {
   m_proxy->uponSignal("PropertiesChanged")
       .onInterface(kPropertiesInterface)
       .call([this](
-                const std::string& interfaceName, const std::map<std::string, sdbus::Variant>& changedProperties,
+                const std::string& interfaceName,
+                const std::map<std::string, sdbus::Variant>& changedProperties,
                 const std::vector<std::string>& invalidatedProperties
             ) {
         if (interfaceName != kPowerProfilesInterface) {
@@ -176,7 +178,9 @@ PowerProfilesService::PowerProfilesService(SystemBus& bus) : m_bus(bus) {
 
 PowerProfilesService::~PowerProfilesService() { m_lifetimeToken.reset(); }
 
-void PowerProfilesService::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void PowerProfilesService::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void PowerProfilesService::refresh() {
   if (m_refreshInFlight) {
@@ -191,26 +195,28 @@ void PowerProfilesService::refresh() {
     m_proxy->callMethodAsync("GetAll")
         .onInterface(kPropertiesInterface)
         .withArguments(std::string{kPowerProfilesInterface})
-        .uponReplyInvoke([this, lifetimeToken](std::optional<sdbus::Error> err, const VariantMap& properties) {
-          if (lifetimeToken.expired()) {
-            return;
-          }
+        .uponReplyInvoke(
+            [this, lifetimeToken](std::optional<sdbus::Error> err, const VariantMap& properties) {
+              if (lifetimeToken.expired()) {
+                return;
+              }
 
-          if (err.has_value()) {
-            kLog.debug("power profiles refresh failed: {}", err->what());
-            if (!m_hasStateSnapshot && isTimeoutError(*err)) {
-              m_refreshQueued = true;
+              if (err.has_value()) {
+                kLog.debug("power profiles refresh failed: {}", err->what());
+                if (!m_hasStateSnapshot && isTimeoutError(*err)) {
+                  m_refreshQueued = true;
+                }
+              } else {
+                emitChangedIfNeeded(decodeState(properties), true);
+              }
+
+              m_refreshInFlight = false;
+              if (m_refreshQueued) {
+                m_refreshQueued = false;
+                refresh();
+              }
             }
-          } else {
-            emitChangedIfNeeded(decodeState(properties), true);
-          }
-
-          m_refreshInFlight = false;
-          if (m_refreshQueued) {
-            m_refreshQueued = false;
-            refresh();
-          }
-        });
+        );
   } catch (const sdbus::Error& e) {
     kLog.debug("power profiles refresh dispatch failed: {}", e.what());
     m_refreshInFlight = false;
@@ -279,13 +285,15 @@ bool PowerProfilesService::cycleActiveProfile(int direction) {
   return setActiveProfile(seq[static_cast<std::size_t>(target)]);
 }
 
-PowerProfilesChangeOrigin PowerProfilesService::consumeActiveProfileChangeOrigin(std::string_view profile) {
+PowerProfilesChangeOrigin
+PowerProfilesService::consumeActiveProfileChangeOrigin(std::string_view profile) {
   if (!m_pendingLocalActiveProfile.has_value()) {
     return PowerProfilesChangeOrigin::External;
   }
   const bool matchesLocalRequest = *m_pendingLocalActiveProfile == profile;
   m_pendingLocalActiveProfile.reset();
-  return matchesLocalRequest ? PowerProfilesChangeOrigin::Nythera : PowerProfilesChangeOrigin::External;
+  return matchesLocalRequest ? PowerProfilesChangeOrigin::Nythera
+                             : PowerProfilesChangeOrigin::External;
 }
 
 void PowerProfilesService::emitChangedIfNeeded(PowerProfilesState next, bool stateSnapshot) {
@@ -296,8 +304,9 @@ void PowerProfilesService::emitChangedIfNeeded(PowerProfilesState next, bool sta
   const bool firstSnapshot = stateSnapshot && !m_hasStateSnapshot;
   const bool stateChanged = next != m_state;
   const bool activeProfileChanged = next.activeProfile != m_state.activeProfile;
-  const PowerProfilesChangeOrigin origin =
-      activeProfileChanged ? consumeActiveProfileChangeOrigin(next.activeProfile) : PowerProfilesChangeOrigin::External;
+  const PowerProfilesChangeOrigin origin = activeProfileChanged
+      ? consumeActiveProfileChangeOrigin(next.activeProfile)
+      : PowerProfilesChangeOrigin::External;
 
   m_state = std::move(next);
   if (stateSnapshot) {
@@ -309,51 +318,61 @@ void PowerProfilesService::emitChangedIfNeeded(PowerProfilesState next, bool sta
   }
 }
 
-void PowerProfilesService::registerIpc(IpcService& ipc, const StateFeedbackCallback& stateFeedback) {
-  ipc.bind(nythera::cli::msg::powerSet, [this, stateFeedback](const std::string& args) -> std::string {
-    const std::string profile = StringUtils::trim(args);
-    if (profile.empty()) {
-      return "error: profile required (power-set <profile>); typical values: performance, balanced, "
-             "power-saver\n";
-    }
-    const auto& available = profiles();
-    if (!available.empty() && !std::ranges::contains(available, profile)) {
-      std::string suffix = "; available:";
-      for (const auto& availableProfile : available) {
-        suffix.push_back(' ');
-        suffix += availableProfile;
-      }
-      suffix.push_back('\n');
-      return "error: unknown profile \"" + profile + "\"" + suffix;
-    }
+void PowerProfilesService::registerIpc(
+    IpcService& ipc,
+    const StateFeedbackCallback& stateFeedback
+) {
+  ipc.bind(
+      nythera::cli::msg::powerSet,
+      [this, stateFeedback](const std::string& args) -> std::string {
+        const std::string profile = StringUtils::trim(args);
+        if (profile.empty()) {
+          return "error: profile required (power-set <profile>); typical values: performance, "
+                 "balanced, "
+                 "power-saver\n";
+        }
+        const auto& available = profiles();
+        if (!available.empty() && !std::ranges::contains(available, profile)) {
+          std::string suffix = "; available:";
+          for (const auto& availableProfile : available) {
+            suffix.push_back(' ');
+            suffix += availableProfile;
+          }
+          suffix.push_back('\n');
+          return "error: unknown profile \"" + profile + "\"" + suffix;
+        }
 
-    const std::string previous = activeProfile();
-    if (!setActiveProfile(profile)) {
-      return "error: failed to set power profile\n";
-    }
-    if (stateFeedback && previous != activeProfile() && !activeProfile().empty()) {
-      stateFeedback(activeProfile());
-    }
-    return "ok\n";
-  });
-  ipc.bindCycle(nythera::cli::msg::powerCycle, [this, stateFeedback](const std::string& args) -> std::string {
-    const std::string direction = StringUtils::trim(args);
-    int step = 1;
-    if (direction == "prev") {
-      step = -1;
-    } else if (!direction.empty() && direction != "next") {
-      return "error: power-cycle takes next or prev\n";
-    }
-    const std::string previous = activeProfile();
-    if (!cycleActiveProfile(step)) {
-      if (profiles().empty() && activeProfile().empty()) {
-        return "error: could not cycle power profile (UPower profile list not loaded)\n";
+        const std::string previous = activeProfile();
+        if (!setActiveProfile(profile)) {
+          return "error: failed to set power profile\n";
+        }
+        if (stateFeedback && previous != activeProfile() && !activeProfile().empty()) {
+          stateFeedback(activeProfile());
+        }
+        return "ok\n";
       }
-      return "error: could not cycle power profile (set failed)\n";
-    }
-    if (stateFeedback && previous != activeProfile() && !activeProfile().empty()) {
-      stateFeedback(activeProfile());
-    }
-    return "ok\n";
-  });
+  );
+  ipc.bindCycle(
+      nythera::cli::msg::powerCycle,
+      [this, stateFeedback](const std::string& args) -> std::string {
+        const std::string direction = StringUtils::trim(args);
+        int step = 1;
+        if (direction == "prev") {
+          step = -1;
+        } else if (!direction.empty() && direction != "next") {
+          return "error: power-cycle takes next or prev\n";
+        }
+        const std::string previous = activeProfile();
+        if (!cycleActiveProfile(step)) {
+          if (profiles().empty() && activeProfile().empty()) {
+            return "error: could not cycle power profile (UPower profile list not loaded)\n";
+          }
+          return "error: could not cycle power profile (set failed)\n";
+        }
+        if (stateFeedback && previous != activeProfile() && !activeProfile().empty()) {
+          stateFeedback(activeProfile());
+        }
+        return "ok\n";
+      }
+  );
 }

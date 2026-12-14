@@ -6,7 +6,8 @@
 namespace {
   constexpr std::size_t kMaxText = 4096;
 
-  template <typename T> bool read(const std::map<std::string, sdbus::Variant>& props, const char* key, T& out) {
+  template <typename T>
+  bool read(const std::map<std::string, sdbus::Variant>& props, const char* key, T& out) {
     const auto it = props.find(key);
     if (it == props.end()) {
       return true;
@@ -19,15 +20,19 @@ namespace {
     return true;
   }
 
-  bool readText(const std::map<std::string, sdbus::Variant>& props, const char* key, std::string& out) {
+  bool
+  readText(const std::map<std::string, sdbus::Variant>& props, const char* key, std::string& out) {
     if (!read(props, key, out)) {
       return false;
     }
     return out.size() <= kMaxText;
   }
 
-  bool
-  readCount(const std::map<std::string, sdbus::Variant>& props, const char* key, std::optional<std::uint64_t>& out) {
+  bool readCount(
+      const std::map<std::string, sdbus::Variant>& props,
+      const char* key,
+      std::optional<std::uint64_t>& out
+  ) {
     std::uint64_t value = 0;
     const auto it = props.find(key);
     if (it == props.end()) {
@@ -60,7 +65,11 @@ std::optional<float> JobProgress::fraction() const {
     return static_cast<float>(*percent) / 100.0F;
   }
   if (processedBytes && totalBytes && *totalBytes > 0) {
-    return std::clamp(static_cast<float>(*processedBytes) / static_cast<float>(*totalBytes), 0.0F, 1.0F);
+    return std::clamp(
+        static_cast<float>(*processedBytes) / static_cast<float>(*totalBytes),
+        0.0F,
+        1.0F
+    );
   }
   return std::nullopt;
 }
@@ -75,7 +84,8 @@ const JobProgress* JobProgressManager::find(std::uint32_t id) const {
   return it == m_jobs.end() ? nullptr : &*it;
 }
 
-std::uint32_t JobProgressManager::add(std::string owner, std::string desktopEntry, std::uint32_t capabilities) {
+std::uint32_t
+JobProgressManager::add(std::string owner, std::string desktopEntry, std::uint32_t capabilities) {
   JobProgress job;
   job.id = m_nextId++;
   if (job.id == 0) {
@@ -146,7 +156,11 @@ bool JobProgressManager::update(std::uint32_t id, const std::map<std::string, sd
   return true;
 }
 
-bool JobProgressManager::finish(std::uint32_t id, std::uint32_t errorCode, std::string errorMessage) {
+bool JobProgressManager::finish(
+    std::uint32_t id,
+    std::uint32_t errorCode,
+    std::string errorMessage
+) {
   JobProgress* job = find(id);
   if (job == nullptr || job->terminated || errorMessage.size() > kMaxText) {
     return false;

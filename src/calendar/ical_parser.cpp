@@ -61,7 +61,9 @@ namespace calendar {
     }
 
     time_t toUnix(std::chrono::system_clock::time_point t) {
-      return static_cast<time_t>(std::chrono::duration_cast<std::chrono::seconds>(t.time_since_epoch()).count());
+      return static_cast<time_t>(
+          std::chrono::duration_cast<std::chrono::seconds>(t.time_since_epoch()).count()
+      );
     }
 
     std::chrono::system_clock::time_point localMidnight(const icaltimetype& t) {
@@ -80,9 +82,12 @@ namespace calendar {
       }
     }
 
-    std::chrono::system_clock::time_point localDateTime(int y, int mo, int d, int h, int mi, int s) {
+    std::chrono::system_clock::time_point
+    localDateTime(int y, int mo, int d, int h, int mi, int s) {
       using namespace std::chrono;
-      const year_month_day ymd{year{y} / month{static_cast<unsigned>(mo)} / day{static_cast<unsigned>(d)}};
+      const year_month_day ymd{
+          year{y} / month{static_cast<unsigned>(mo)} / day{static_cast<unsigned>(d)}
+      };
       if (!ymd.ok()) {
         return {};
       }
@@ -106,9 +111,12 @@ namespace calendar {
       const year_month_day ymd{day};
       const hh_mm_ss time{wall - day};
       return localDateTime(
-          static_cast<int>(ymd.year()), static_cast<int>(static_cast<unsigned>(ymd.month())),
-          static_cast<int>(static_cast<unsigned>(ymd.day())), static_cast<int>(time.hours().count()),
-          static_cast<int>(time.minutes().count()), static_cast<int>(time.seconds().count())
+          static_cast<int>(ymd.year()),
+          static_cast<int>(static_cast<unsigned>(ymd.month())),
+          static_cast<int>(static_cast<unsigned>(ymd.day())),
+          static_cast<int>(time.hours().count()),
+          static_cast<int>(time.minutes().count()),
+          static_cast<int>(time.seconds().count())
       );
     }
 
@@ -169,7 +177,8 @@ namespace calendar {
       return result;
     }
 
-    icaltimetype recurrenceBound(std::chrono::system_clock::time_point t, const icaltimetype& recurrenceStart) {
+    icaltimetype
+    recurrenceBound(std::chrono::system_clock::time_point t, const icaltimetype& recurrenceStart) {
       if (icaltime_is_date(recurrenceStart) || isFloatingDateTime(recurrenceStart)) {
         return localICalTime(t);
       }
@@ -180,7 +189,9 @@ namespace calendar {
       return icalcomponent_get_first_property(component, kind) != nullptr;
     }
 
-    bool isCancelled(icalcomponent* component) { return icalcomponent_get_status(component) == ICAL_STATUS_CANCELLED; }
+    bool isCancelled(icalcomponent* component) {
+      return icalcomponent_get_status(component) == ICAL_STATUS_CANCELLED;
+    }
 
     bool hasValidStart(icalcomponent* component) {
       if (!hasProperty(component, ICAL_DTSTART_PROPERTY)) {
@@ -197,10 +208,10 @@ namespace calendar {
       return std::ranges::contains(exclusions, occurrence);
     }
 
-    // VALARM ACTION policy: DISPLAY and AUDIO both mean "alert the user on this device" and map onto
-    // a toast. EMAIL is server-side delivery (honoring it would double-notify), PROCEDURE asks us to
-    // run a script, and NONE/X are not actionable. ACTION is mandatory per RFC 5545, but a feed that
-    // omits it still means "alert me".
+    // VALARM ACTION policy: DISPLAY and AUDIO both mean "alert the user on this device" and map
+    // onto a toast. EMAIL is server-side delivery (honoring it would double-notify), PROCEDURE asks
+    // us to run a script, and NONE/X are not actionable. ACTION is mandatory per RFC 5545, but a
+    // feed that omits it still means "alert me".
     bool alarmActionIsNotifiable(icalcomponent* alarm) {
       icalproperty* action = icalcomponent_get_first_property(alarm, ICAL_ACTION_PROPERTY);
       if (action == nullptr) {
@@ -215,16 +226,19 @@ namespace calendar {
       }
     }
 
-    // Reminder lead times of `component`, in seconds before DTSTART. REPEAT/DURATION inside a VALARM
-    // are deliberately ignored: they describe a snooze ladder ("re-alert N more times"), and without
-    // dismissal semantics honoring it would just multiply toasts.
-    std::vector<std::int32_t> alarmLeadSeconds(icalcomponent* component, const CalendarEvent& event, bool recurring) {
+    // Reminder lead times of `component`, in seconds before DTSTART. REPEAT/DURATION inside a
+    // VALARM are deliberately ignored: they describe a snooze ladder ("re-alert N more times"), and
+    // without dismissal semantics honoring it would just multiply toasts.
+    std::vector<std::int32_t>
+    alarmLeadSeconds(icalcomponent* component, const CalendarEvent& event, bool recurring) {
       std::vector<std::int32_t> leads;
       const auto eventDuration = event.end > event.start
           ? std::chrono::duration_cast<std::chrono::seconds>(event.end - event.start).count()
           : 0;
 
-      for (icalcomponent* alarm = icalcomponent_get_first_component(component, ICAL_VALARM_COMPONENT); alarm != nullptr;
+      for (icalcomponent* alarm =
+               icalcomponent_get_first_component(component, ICAL_VALARM_COMPONENT);
+           alarm != nullptr;
            alarm = icalcomponent_get_next_component(component, ICAL_VALARM_COMPONENT)) {
         if (!alarmActionIsNotifiable(alarm)) {
           continue;
@@ -244,10 +258,12 @@ namespace calendar {
         if (icaltime_is_null_time(value.time)) {
           // RFC 5545: a negative duration means "before" the anchor.
           lead = -static_cast<std::int64_t>(durationSeconds(value.duration));
-          const icalparameter* related = icalproperty_get_first_parameter(trigger, ICAL_RELATED_PARAMETER);
+          const icalparameter* related =
+              icalproperty_get_first_parameter(trigger, ICAL_RELATED_PARAMETER);
           if (related != nullptr && icalparameter_get_related(related) == ICAL_RELATED_END) {
             // Anchored to DTEND: fire at end + duration, so the lead before DTSTART shrinks by the
-            // event's own length. Short triggers on long events land after the start and are dropped.
+            // event's own length. Short triggers on long events land after the start and are
+            // dropped.
             lead -= eventDuration;
           }
         } else {
@@ -260,7 +276,8 @@ namespace calendar {
           if (triggerTime == std::chrono::system_clock::time_point{}) {
             continue;
           }
-          lead = std::chrono::duration_cast<std::chrono::seconds>(event.start - triggerTime).count();
+          lead =
+              std::chrono::duration_cast<std::chrono::seconds>(event.start - triggerTime).count();
         }
 
         if (lead < 0 || lead > calendar::kMaxLeadSeconds) {
@@ -290,7 +307,8 @@ namespace calendar {
       };
 
       // 1. RFC 7986 COLOR property
-      if (icalproperty* prop = icalcomponent_get_first_property(component, ICAL_COLOR_PROPERTY); prop != nullptr) {
+      if (icalproperty* prop = icalcomponent_get_first_property(component, ICAL_COLOR_PROPERTY);
+          prop != nullptr) {
         if (auto hex = parseColor(icalproperty_get_color(prop)); !hex.empty()) {
           return hex;
         }
@@ -302,7 +320,8 @@ namespace calendar {
                      == std::tolower(static_cast<unsigned char>(right));
                });
       };
-      for (icalproperty* prop = icalcomponent_get_first_property(component, ICAL_X_PROPERTY); prop != nullptr;
+      for (icalproperty* prop = icalcomponent_get_first_property(component, ICAL_X_PROPERTY);
+           prop != nullptr;
            prop = icalcomponent_get_next_property(component, ICAL_X_PROPERTY)) {
         const char* xname = icalproperty_get_x_name(prop);
         if (xname == nullptr) {
@@ -337,7 +356,8 @@ namespace calendar {
         description = value;
       }
       std::string urlProperty;
-      if (icalproperty* url = icalcomponent_get_first_property(component, ICAL_URL_PROPERTY); url != nullptr) {
+      if (icalproperty* url = icalcomponent_get_first_property(component, ICAL_URL_PROPERTY);
+          url != nullptr) {
         if (const char* value = icalproperty_get_url(url); value != nullptr) {
           urlProperty = value;
         }
@@ -349,7 +369,8 @@ namespace calendar {
       event.start = timePointFromICal(start);
       event.end = timePointFromICal(end);
       event.allDay = icaltime_is_date(start) != 0;
-      const bool recurring = hasProperty(component, ICAL_RRULE_PROPERTY) || hasProperty(component, ICAL_RDATE_PROPERTY);
+      const bool recurring = hasProperty(component, ICAL_RRULE_PROPERTY)
+          || hasProperty(component, ICAL_RDATE_PROPERTY);
       // A feed without usable alarms says nothing about reminders, so the default lead applies.
       if (auto leads = alarmLeadSeconds(component, event, recurring); !leads.empty()) {
         event.reminderLeadSeconds = std::move(leads);
@@ -377,7 +398,8 @@ namespace calendar {
         out.push_back(component);
         return;
       }
-      for (icalcomponent* child = icalcomponent_get_first_component(component, ICAL_ANY_COMPONENT); child != nullptr;
+      for (icalcomponent* child = icalcomponent_get_first_component(component, ICAL_ANY_COMPONENT);
+           child != nullptr;
            child = icalcomponent_get_next_component(component, ICAL_ANY_COMPONENT)) {
         collectVEvents(child, out);
       }
@@ -403,10 +425,14 @@ namespace calendar {
 
     time_t recurrenceUnixTime(const icaltimetype& time) {
       const icaltimezone* zone = icaltime_get_timezone(time);
-      return icaltime_as_timet_with_zone(time, zone != nullptr ? zone : icaltimezone_get_utc_timezone());
+      return icaltime_as_timet_with_zone(
+          time,
+          zone != nullptr ? zone : icaltimezone_get_utc_timezone()
+      );
     }
 
-    void addRecurrence(const icaltime_span& span, RecurrenceData& data, bool preferExplicitDuration) {
+    void
+    addRecurrence(const icaltime_span& span, RecurrenceData& data, bool preferExplicitDuration) {
       CalendarEvent event = data.base;
       if (event.allDay) {
         event.start = localMidnightFromUnixDate(span.start);
@@ -437,7 +463,10 @@ namespace calendar {
     }
 
     ICalParseStatus expandRecurrences(
-        icalcomponent* component, const icaltimetype& componentStart, ICalParseControl& control, RecurrenceData& data
+        icalcomponent* component,
+        const icaltimetype& componentStart,
+        ICalParseControl& control,
+        RecurrenceData& data
     ) {
       const icaltimetype componentEnd = icalcomponent_get_dtend(component);
       const icaltime_span baseSpan = icaltime_span_new(componentStart, componentEnd, true);
@@ -452,7 +481,8 @@ namespace calendar {
         }
       }
 
-      for (; ruleProperty != nullptr; ruleProperty = icalcomponent_get_next_property(component, ICAL_RRULE_PROPERTY)) {
+      for (; ruleProperty != nullptr;
+           ruleProperty = icalcomponent_get_next_property(component, ICAL_RRULE_PROPERTY)) {
 #if ICAL_CHECK_VERSION(4, 0, 0)
         icalrecurrencetype* rule = icalproperty_get_rrule(ruleProperty);
         if (rule == nullptr) {
@@ -469,7 +499,10 @@ namespace calendar {
           continue;
         }
         if (unbounded) {
-          icalrecur_iterator_set_start(iterator.get(), recurrenceBound(data.windowStart, componentStart));
+          icalrecur_iterator_set_start(
+              iterator.get(),
+              recurrenceBound(data.windowStart, componentStart)
+          );
         }
 
         while (!control.stopToken.stop_requested()) {
@@ -491,7 +524,13 @@ namespace calendar {
           }
           const time_t occurrenceStart = recurrenceUnixTime(occurrence);
           addRecurrence(
-              icaltime_span{.start = occurrenceStart, .end = occurrenceStart + duration, .is_busy = 1}, data, false
+              icaltime_span{
+                  .start = occurrenceStart,
+                  .end = occurrenceStart + duration,
+                  .is_busy = 1
+              },
+              data,
+              false
           );
         }
         if (control.stopToken.stop_requested()) {
@@ -499,10 +538,13 @@ namespace calendar {
         }
       }
 
-      for (icalproperty* property = icalcomponent_get_first_property(component, ICAL_RDATE_PROPERTY);
-           property != nullptr; property = icalcomponent_get_next_property(component, ICAL_RDATE_PROPERTY)) {
+      for (icalproperty* property =
+               icalcomponent_get_first_property(component, ICAL_RDATE_PROPERTY);
+           property != nullptr;
+           property = icalcomponent_get_next_property(component, ICAL_RDATE_PROPERTY)) {
         if (!consumeRecurrenceWork(control)) {
-          return control.stopToken.stop_requested() ? ICalParseStatus::Cancelled : ICalParseStatus::WorkBudgetExceeded;
+          return control.stopToken.stop_requested() ? ICalParseStatus::Cancelled
+                                                    : ICalParseStatus::WorkBudgetExceeded;
         }
 
         const icaldatetimeperiodtype rdate = icalproperty_get_rdate(property);
@@ -524,22 +566,28 @@ namespace calendar {
           if (!icaltime_is_null_time(rdate.period.end)) {
             occurrenceEnd = recurrenceUnixTime(rdate.period.end);
           } else {
-            occurrenceEnd = occurrenceStart + static_cast<time_t>(durationSeconds(rdate.period.duration));
+            occurrenceEnd =
+                occurrenceStart + static_cast<time_t>(durationSeconds(rdate.period.duration));
           }
         }
         addRecurrence(
-            icaltime_span{.start = occurrenceStart, .end = occurrenceEnd, .is_busy = 1}, data, explicitPeriod
+            icaltime_span{.start = occurrenceStart, .end = occurrenceEnd, .is_busy = 1},
+            data,
+            explicitPeriod
         );
       }
 
-      return control.stopToken.stop_requested() ? ICalParseStatus::Cancelled : ICalParseStatus::Complete;
+      return control.stopToken.stop_requested() ? ICalParseStatus::Cancelled
+                                                : ICalParseStatus::Complete;
     }
 
   } // namespace
 
   ICalParseResult parseICalEvents(
-      std::string_view ics, std::chrono::system_clock::time_point windowStart,
-      std::chrono::system_clock::time_point windowEnd, ICalParseControl& control
+      std::string_view ics,
+      std::chrono::system_clock::time_point windowStart,
+      std::chrono::system_clock::time_point windowEnd,
+      ICalParseControl& control
   ) {
     std::string text{ics};
     ICalComponentPtr root{icalcomponent_new_from_string(text.c_str())};
@@ -567,8 +615,10 @@ namespace calendar {
         return {.status = ICalParseStatus::Cancelled};
       }
       const char* uid = icalcomponent_get_uid(component);
-      const bool cancelledWithoutStart = isCancelled(component) && !hasProperty(component, ICAL_DTSTART_PROPERTY);
-      if (auto id = recurrenceId(component); id && (hasValidStart(component) || cancelledWithoutStart)) {
+      const bool cancelledWithoutStart =
+          isCancelled(component) && !hasProperty(component, ICAL_DTSTART_PROPERTY);
+      if (auto id = recurrenceId(component);
+          id && (hasValidStart(component) || cancelledWithoutStart)) {
         overrides[uid != nullptr ? std::string(uid) : std::string{}].push_back(*id);
       }
     }
@@ -585,7 +635,8 @@ namespace calendar {
       CalendarEvent event = baseEventFromComponent(component);
 
       if (recurrenceId(component).has_value()
-          || (!hasProperty(component, ICAL_RRULE_PROPERTY) && !hasProperty(component, ICAL_RDATE_PROPERTY))) {
+          || (!hasProperty(component, ICAL_RRULE_PROPERTY)
+              && !hasProperty(component, ICAL_RDATE_PROPERTY))) {
         events.push_back(std::move(event));
         continue;
       }

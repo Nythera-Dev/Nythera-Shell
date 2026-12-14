@@ -42,15 +42,24 @@ public:
   ~LockScreen();
 
   bool initialize(
-      WaylandConnection& wayland, RenderContext* renderContext, ConfigService* configService,
-      SharedTextureCache* textureCache, SystemBus* systemBus, CompositorPlatform* compositorPlatform
+      WaylandConnection& wayland,
+      RenderContext* renderContext,
+      ConfigService* configService,
+      SharedTextureCache* textureCache,
+      SystemBus* systemBus,
+      CompositorPlatform* compositorPlatform
   );
   void setSessionHooks(
-      std::function<void()> onLocked, std::function<void()> onUnlocked, std::function<void()> onLockAborted,
+      std::function<void()> onLocked,
+      std::function<void()> onUnlocked,
+      std::function<void()> onLockAborted,
       std::function<void()> onReadyForSleep
   );
   void setLoginBoxServices(
-      SessionActionRunner* sessionActions, MprisService* mpris, const WeatherService* weather, HttpClient* httpClient
+      SessionActionRunner* sessionActions,
+      MprisService* mpris,
+      const WeatherService* weather,
+      HttpClient* httpClient
   );
   bool lock();
   void primeDesktopCaptures();

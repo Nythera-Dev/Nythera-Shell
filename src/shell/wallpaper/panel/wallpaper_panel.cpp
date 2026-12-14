@@ -61,7 +61,8 @@ namespace {
   constexpr float kPaletteButtonMinWidth = 96.0F;
   constexpr float kPaletteButtonMaxWidth = 160.0F;
   constexpr float kThemeRowGap = Style::spaceSm;
-  constexpr float kTileAspect = 0.78F; // height / width, leaves room for label under widescreen thumb
+  constexpr float kTileAspect =
+      0.78F; // height / width, leaves room for label under widescreen thumb
 
   std::size_t themeModeSegmentIndex(ThemeMode mode) {
     switch (mode) {
@@ -163,7 +164,8 @@ namespace {
     return ec ? dir.lexically_normal() : canonical;
   }
 
-  bool wallpaperDirectoriesEquivalent(const std::filesystem::path& a, const std::filesystem::path& b) {
+  bool
+  wallpaperDirectoriesEquivalent(const std::filesystem::path& a, const std::filesystem::path& b) {
     if (a.empty() || b.empty()) {
       return a.empty() && b.empty();
     }
@@ -174,7 +176,10 @@ namespace {
     return canonicalWallpaperDirectory(a) == canonicalWallpaperDirectory(b);
   }
 
-  bool wallpaperPathInsideDirectory(const std::filesystem::path& file, const std::filesystem::path& directory) {
+  bool wallpaperPathInsideDirectory(
+      const std::filesystem::path& file,
+      const std::filesystem::path& directory
+  ) {
     const std::filesystem::path dir = canonicalWallpaperDirectory(directory);
     if (dir.empty()) {
       return false;
@@ -226,14 +231,17 @@ namespace {
   }
 
   bool favoriteVisibleInBrowseContext(
-      std::string_view favoritePath, const std::filesystem::path& activeDir, const std::filesystem::path& rootDir,
+      std::string_view favoritePath,
+      const std::filesystem::path& activeDir,
+      const std::filesystem::path& rootDir,
       bool flatten
   ) {
     if (favoritePath.starts_with("color:")) {
       return wallpaperDirectoriesEquivalent(activeDir, rootDir);
     }
 
-    const std::filesystem::path favoriteFile = std::filesystem::path(FileUtils::normalizeWallpaperPath(favoritePath));
+    const std::filesystem::path favoriteFile =
+        std::filesystem::path(FileUtils::normalizeWallpaperPath(favoritePath));
     if (wallpaperDirectoriesEquivalent(activeDir, rootDir)) {
       return true;
     }
@@ -311,7 +319,8 @@ public:
       if (m_config != nullptr && !entry.isDir) {
         const std::string path = entry.absPath.string();
         wt->setFavoriteState(
-            m_config->isWallpaperFavorite(path), favoriteThemeBadge(m_config->wallpaperFavorite(path))
+            m_config->isWallpaperFavorite(path),
+            favoriteThemeBadge(m_config->wallpaperFavorite(path))
         );
       } else {
         wt->setFavoriteState(false, std::nullopt);
@@ -327,8 +336,13 @@ public:
   }
 
   // Grid overlay owns clicks; star toggles dispatch here.
-  bool
-  onPointerPress(std::size_t index, float cellLocalX, float cellLocalY, float cellWidth, float cellHeight) override {
+  bool onPointerPress(
+      std::size_t index,
+      float cellLocalX,
+      float cellLocalY,
+      float cellWidth,
+      float cellHeight
+  ) override {
     if (m_entries == nullptr || index >= m_entries->size()) {
       return false;
     }
@@ -346,7 +360,11 @@ public:
   }
 
   bool overlayHitTest(
-      std::size_t index, float cellLocalX, float cellLocalY, float cellWidth, float cellHeight
+      std::size_t index,
+      float cellLocalX,
+      float cellLocalY,
+      float cellWidth,
+      float cellHeight
   ) const override {
     if (m_entries == nullptr || index >= m_entries->size()) {
       return false;
@@ -362,17 +380,24 @@ public:
   }
 
   std::string overlayTooltip(std::size_t index) const override {
-    if (m_config == nullptr || m_entries == nullptr || index >= m_entries->size() || (*m_entries)[index].isDir) {
+    if (m_config == nullptr
+        || m_entries == nullptr
+        || index >= m_entries->size()
+        || (*m_entries)[index].isDir) {
       return {};
     }
     return i18n::tr(
-        m_config->isWallpaperFavorite((*m_entries)[index].absPath.string()) ? "wallpaper.panel.favorite-remove"
-                                                                            : "wallpaper.panel.favorite-add"
+        m_config->isWallpaperFavorite((*m_entries)[index].absPath.string())
+            ? "wallpaper.panel.favorite-remove"
+            : "wallpaper.panel.favorite-add"
     );
   }
 
   std::optional<TooltipAnchorInsets> itemTooltipAnchorInsets(
-      std::size_t index, float cellWidth, float cellHeight, bool /*overlayHovered*/
+      std::size_t index,
+      float cellWidth,
+      float cellHeight,
+      bool /*overlayHovered*/
   ) const override {
     if (m_entries == nullptr || index >= m_entries->size() || (*m_entries)[index].isDir) {
       return std::nullopt;
@@ -402,10 +427,17 @@ private:
 };
 
 WallpaperPanel::WallpaperPanel(
-    WaylandConnection* wayland, ConfigService* config, ThumbnailService* thumbnails, WallpaperScanner* scanner,
+    WaylandConnection* wayland,
+    ConfigService* config,
+    ThumbnailService* thumbnails,
+    WallpaperScanner* scanner,
     nythera::theme::ThemeService* themeService
 )
-    : m_wayland(wayland), m_config(config), m_thumbnails(thumbnails), m_scanner(scanner), m_themeService(themeService) {
+    : m_wayland(wayland),
+      m_config(config),
+      m_thumbnails(thumbnails),
+      m_scanner(scanner),
+      m_themeService(themeService) {
   if (m_config != nullptr) {
     m_flatten = m_config->stateBool("wallpaper_panel", "flatten").value_or(false);
     m_showNames = m_config->config().shell.panel.wallpaperShowNames;
@@ -425,7 +457,8 @@ WallpaperPanel::~WallpaperPanel() {
 }
 
 PanelPlacement WallpaperPanel::panelPlacement() const noexcept {
-  return m_config == nullptr ? PanelPlacement::Attached : m_config->config().shell.panel.wallpaperPlacement;
+  return m_config == nullptr ? PanelPlacement::Attached
+                             : m_config->config().shell.panel.wallpaperPlacement;
 }
 
 void WallpaperPanel::create() {
@@ -483,7 +516,10 @@ void WallpaperPanel::create() {
                   PanelManager::instance().refresh();
                 });
               },
-          .onKeyEvent = [this](std::uint32_t sym, std::uint32_t modifiers) { return handleKeyEvent(sym, modifiers); },
+          .onKeyEvent =
+              [this](std::uint32_t sym, std::uint32_t modifiers) {
+                return handleKeyEvent(sym, modifiers);
+              },
       })
   );
 
@@ -552,7 +588,8 @@ void WallpaperPanel::create() {
                 m_dirty = true;
                 PanelManager::instance().refresh();
               },
-          .configure = [scale](Select& select) { select.setMinWidth(kMonitorSelectMinWidth * scale); },
+          .configure =
+              [scale](Select& select) { select.setMinWidth(kMonitorSelectMinWidth * scale); },
       })
   );
 
@@ -640,8 +677,8 @@ void WallpaperPanel::create() {
 
   const float themeControlHeight = Style::controlHeightSm * scale;
 
-  // Two groups so long translations or wide fonts wrap the theme controls onto a second line instead of
-  // overflowing; SpaceBetween keeps them at opposite ends while they fit on one line.
+  // Two groups so long translations or wide fonts wrap the theme controls onto a second line
+  // instead of overflowing; SpaceBetween keeps them at opposite ends while they fit on one line.
   auto themeRow = ui::row({
       .out = &m_themeRow,
       .align = FlexAlign::Center,
@@ -1058,7 +1095,11 @@ void WallpaperPanel::onClose() {
 }
 
 bool WallpaperPanel::handleGlobalKey(
-    std::uint32_t sym, std::uint32_t modifiers, bool pressed, bool preedit, bool /*repeat*/
+    std::uint32_t sym,
+    std::uint32_t modifiers,
+    bool pressed,
+    bool preedit,
+    bool /*repeat*/
 ) {
   if (!pressed || preedit) {
     return false;
@@ -1134,7 +1175,8 @@ std::filesystem::path WallpaperPanel::rootDirectoryForSelection() const {
   }
   const auto& wp = m_config->config().wallpaper;
   const ThemeMode configured = shellThemeMode(m_config->config().theme);
-  const bool isLight = m_themeService != nullptr ? m_themeService->isLightMode() : configured == ThemeMode::Light;
+  const bool isLight =
+      m_themeService != nullptr ? m_themeService->isLightMode() : configured == ThemeMode::Light;
   const ThemeMode mode = wallpaper::effectiveThemeMode(configured, isLight);
 
   const auto& choice = m_monitorChoices[m_selectedMonitorIndex];
@@ -1165,7 +1207,8 @@ std::string WallpaperPanel::currentWallpaperPathForSelection() const {
   }
 
   const auto& choice = m_monitorChoices[m_selectedMonitorIndex];
-  return choice.connector.empty() ? m_config->getDefaultWallpaperPath() : m_config->getWallpaperPath(choice.connector);
+  return choice.connector.empty() ? m_config->getDefaultWallpaperPath()
+                                  : m_config->getWallpaperPath(choice.connector);
 }
 
 std::optional<Color> WallpaperPanel::selectedFillColor() const {
@@ -1176,8 +1219,9 @@ std::optional<Color> WallpaperPanel::selectedFillColor() const {
   const auto& wp = m_config->config().wallpaper;
   const auto& choice = m_monitorChoices[m_selectedMonitorIndex];
   Color sourceColor;
-  const std::string currentPath =
-      choice.connector.empty() ? m_config->getDefaultWallpaperPath() : m_config->getWallpaperPath(choice.connector);
+  const std::string currentPath = choice.connector.empty()
+      ? m_config->getDefaultWallpaperPath()
+      : m_config->getWallpaperPath(choice.connector);
   if (parseColorWallpaperPath(currentPath, sourceColor)) {
     return sourceColor;
   }
@@ -1230,7 +1274,9 @@ void WallpaperPanel::syncBrowseChrome() {
     m_favoriteCurrentButton->setEnabled(!current.empty());
     m_favoriteCurrentButton->setGlyph(favorite ? "star-filled" : "star");
     m_favoriteCurrentButton->setTooltip(
-        i18n::tr(favorite ? "wallpaper.panel.unfavorite-current" : "wallpaper.panel.favorite-current")
+        i18n::tr(
+            favorite ? "wallpaper.panel.unfavorite-current" : "wallpaper.panel.favorite-current"
+        )
     );
   }
   syncThemeControls();
@@ -1248,8 +1294,10 @@ std::string WallpaperPanel::selectedWallpaperPath() const {
 }
 
 void WallpaperPanel::appendFilteredFavoriteEntries(
-    std::vector<WallpaperEntry>& out, std::unordered_set<std::string>& favoritePaths,
-    const std::filesystem::path& activeDir, const std::filesystem::path& rootDir
+    std::vector<WallpaperEntry>& out,
+    std::unordered_set<std::string>& favoritePaths,
+    const std::filesystem::path& activeDir,
+    const std::filesystem::path& rootDir
 ) const {
   if (m_config == nullptr) {
     return;
@@ -1289,11 +1337,14 @@ void WallpaperPanel::rebuildPalettePicker(const WallpaperFavorite* theme) {
   std::string selectedValue;
 
   if (theme != nullptr) {
-    // Swatches follow the mode these settings apply; Auto previews whichever variant is showing now.
-    ThemeMode previewMode =
-        theme->themeMode.value_or(m_config != nullptr ? m_config->config().theme.mode : ThemeMode::Dark);
+    // Swatches follow the mode these settings apply; Auto previews whichever variant is showing
+    // now.
+    ThemeMode previewMode = theme->themeMode.value_or(
+        m_config != nullptr ? m_config->config().theme.mode : ThemeMode::Dark
+    );
     if (previewMode == ThemeMode::Auto) {
-      previewMode = m_themeService != nullptr && m_themeService->isLightMode() ? ThemeMode::Light : ThemeMode::Dark;
+      previewMode = m_themeService != nullptr && m_themeService->isLightMode() ? ThemeMode::Light
+                                                                               : ThemeMode::Dark;
     }
     const PaletteSource source = theme->paletteSource.value_or(PaletteSource::Builtin);
     switch (source) {
@@ -1366,7 +1417,8 @@ void WallpaperPanel::openPalettePicker() {
 
   const char* titleKey = "settings.schema.appearance.builtin-palette.label";
   if (m_paletteSourceSegmented != nullptr) {
-    switch (paletteSourceForSegment(m_paletteSourceSegmented->selectedIndex()).value_or(PaletteSource::Builtin)) {
+    switch (paletteSourceForSegment(m_paletteSourceSegmented->selectedIndex())
+                .value_or(PaletteSource::Builtin)) {
     case PaletteSource::Builtin:
       break;
     case PaletteSource::Wallpaper:
@@ -1425,12 +1477,15 @@ std::size_t WallpaperPanel::segmentForPaletteSource(PaletteSource source) const 
 }
 
 WallpaperFavorite WallpaperPanel::activeThemeSettings() const {
-  // A selected favorite wallpaper's saved preset is the source of truth; otherwise the live global theme is.
-  WallpaperFavorite theme =
-      (m_config != nullptr) ? wallpaperFavoriteFromTheme(m_config->config().theme) : WallpaperFavorite{};
+  // A selected favorite wallpaper's saved preset is the source of truth; otherwise the live global
+  // theme is.
+  WallpaperFavorite theme = (m_config != nullptr)
+      ? wallpaperFavoriteFromTheme(m_config->config().theme)
+      : WallpaperFavorite{};
   if (m_config != nullptr) {
     if (const std::string path = selectedWallpaperPath(); !path.empty()) {
-      if (const WallpaperFavorite* favorite = m_config->wallpaperFavorite(path); favorite != nullptr) {
+      if (const WallpaperFavorite* favorite = m_config->wallpaperFavorite(path);
+          favorite != nullptr) {
         theme = *favorite;
       }
     }
@@ -1446,7 +1501,8 @@ void WallpaperPanel::applyThemeFromControls() {
   const std::string path = selectedWallpaperPath();
 
   if (!path.empty() && m_config->isWallpaperFavorite(path)) {
-    // Edit the selected wallpaper's favorite preset and apply it live (also re-asserts the wallpaper).
+    // Edit the selected wallpaper's favorite preset and apply it live (also re-asserts the
+    // wallpaper).
     if (theme.themeMode.has_value()) {
       m_config->setWallpaperFavoriteThemeMode(path, *theme.themeMode);
     }
@@ -1480,8 +1536,9 @@ void WallpaperPanel::syncThemeControls() {
   );
 
   if (m_paletteSourceSegmented != nullptr) {
-    const std::size_t sourceIndex =
-        themeSettings.paletteSource.has_value() ? segmentForPaletteSource(*themeSettings.paletteSource) : 0;
+    const std::size_t sourceIndex = themeSettings.paletteSource.has_value()
+        ? segmentForPaletteSource(*themeSettings.paletteSource)
+        : 0;
     m_paletteSourceSegmented->setSelectedIndex(sourceIndex);
   }
 
@@ -1593,7 +1650,9 @@ void WallpaperPanel::rebindGrid(bool resetScroll) {
 
 void WallpaperPanel::resetSelection() { m_selectedVisibleIndex = kNoVisibleSelection; }
 
-bool WallpaperPanel::hasVisibleSelection() const { return m_selectedVisibleIndex < m_visibleEntries.size(); }
+bool WallpaperPanel::hasVisibleSelection() const {
+  return m_selectedVisibleIndex < m_visibleEntries.size();
+}
 
 void WallpaperPanel::toggleFavoriteForPath(const std::string& path) {
   if (m_config == nullptr || path.empty()) {
@@ -1606,7 +1665,8 @@ void WallpaperPanel::toggleFavoriteForPath(const std::string& path) {
     std::optional<WallpaperFavorite> preset;
     const std::string currentPath = currentWallpaperPathForSelection();
     if (!currentPath.empty()
-        && FileUtils::normalizeWallpaperPath(path) == FileUtils::normalizeWallpaperPath(currentPath)) {
+        && FileUtils::normalizeWallpaperPath(path)
+            == FileUtils::normalizeWallpaperPath(currentPath)) {
       preset = wallpaperFavoriteFromTheme(m_config->config().theme);
     }
     m_config->addWallpaperFavorite(path, preset);
@@ -1619,14 +1679,18 @@ void WallpaperPanel::toggleFavoriteForPath(const std::string& path) {
   PanelManager::instance().refresh();
 }
 
-void WallpaperPanel::applyWallpaperPath(const std::string& path, const WallpaperFavorite* applyTheme) {
+void WallpaperPanel::applyWallpaperPath(
+    const std::string& path,
+    const WallpaperFavorite* applyTheme
+) {
   if (m_config == nullptr || m_selectedMonitorIndex >= m_monitorChoices.size()) {
     return;
   }
 
   const auto& choice = m_monitorChoices[m_selectedMonitorIndex];
-  const std::optional<std::string> connector =
-      choice.connector.empty() ? std::optional<std::string>{} : std::optional<std::string>{choice.connector};
+  const std::optional<std::string> connector = choice.connector.empty()
+      ? std::optional<std::string>{}
+      : std::optional<std::string>{choice.connector};
   m_config->applyWallpaperSelection(connector, path, applyTheme, allMonitorConnectors());
   rebindGrid();
   syncBrowseChrome();
@@ -1712,7 +1776,8 @@ bool WallpaperPanel::handleKeyEvent(std::uint32_t sym, std::uint32_t modifiers) 
     const float cellW = kMinTileWidth * contentScale();
     const float gap = Style::spaceMd * contentScale();
     if (cellW > 0.0F) {
-      columns = std::max<std::size_t>(1, static_cast<std::size_t>((viewportW + gap) / (cellW + gap)));
+      columns =
+          std::max<std::size_t>(1, static_cast<std::size_t>((viewportW + gap) / (cellW + gap)));
     }
   }
 
@@ -1881,7 +1946,8 @@ void WallpaperPanel::syncSortButtonGlyph() {
   if (!parentCtx.has_value() || parentCtx->output == nullptr || m_wayland == nullptr) {
     return;
   }
-  zwlr_layer_surface_v1* layerSurface = m_wayland->extension<LayerShell>().layerSurfaceFor(parentCtx->surface);
+  zwlr_layer_surface_v1* layerSurface =
+      m_wayland->extension<LayerShell>().layerSurfaceFor(parentCtx->surface);
   if (layerSurface == nullptr) {
     return;
   }
@@ -1983,21 +2049,23 @@ void WallpaperPanel::sortVisibleEntries() {
     }
   };
 
-  const auto sortRange = [&](const std::size_t beginIndex, const std::size_t endIndex, const bool foldersFirst) {
-    if (beginIndex >= endIndex || beginIndex >= m_visibleEntries.size()) {
-      return;
-    }
-    const std::size_t end = std::min(endIndex, m_visibleEntries.size());
-    const auto begin = m_visibleEntries.begin() + static_cast<std::ptrdiff_t>(beginIndex);
-    const auto endIt = m_visibleEntries.begin() + static_cast<std::ptrdiff_t>(end);
-    if (foldersFirst) {
-      const auto folderEnd = std::partition(begin, endIt, [](const WallpaperEntry& entry) { return entry.isDir; });
-      std::sort(begin, folderEnd, compareEntries);
-      std::sort(folderEnd, endIt, compareEntries);
-    } else {
-      std::sort(begin, endIt, compareEntries);
-    }
-  };
+  const auto sortRange =
+      [&](const std::size_t beginIndex, const std::size_t endIndex, const bool foldersFirst) {
+        if (beginIndex >= endIndex || beginIndex >= m_visibleEntries.size()) {
+          return;
+        }
+        const std::size_t end = std::min(endIndex, m_visibleEntries.size());
+        const auto begin = m_visibleEntries.begin() + static_cast<std::ptrdiff_t>(beginIndex);
+        const auto endIt = m_visibleEntries.begin() + static_cast<std::ptrdiff_t>(end);
+        if (foldersFirst) {
+          const auto folderEnd =
+              std::partition(begin, endIt, [](const WallpaperEntry& entry) { return entry.isDir; });
+          std::sort(begin, folderEnd, compareEntries);
+          std::sort(folderEnd, endIt, compareEntries);
+        } else {
+          std::sort(begin, endIt, compareEntries);
+        }
+      };
 
   sortRange(0, m_pinnedFavoriteCount, false);
   sortRange(m_pinnedFavoriteCount, m_visibleEntries.size(), !m_flatten);
@@ -2011,7 +2079,8 @@ void WallpaperPanel::applyWallpaperFromEntry(const WallpaperEntry& entry) {
   const std::string path = entry.absPath.string();
   applyWallpaperPath(path, favoriteThemeToApply(path));
   kLog.info(
-      "applied wallpaper {} to {}", path,
+      "applied wallpaper {} to {}",
+      path,
       m_selectedMonitorIndex == 0 ? "ALL" : m_monitorChoices[m_selectedMonitorIndex].connector
   );
 }

@@ -7,7 +7,8 @@
 int main() {
   namespace fs = std::filesystem;
   using namespace nythera::config::legacy_profile;
-  const auto root = fs::temp_directory_path() / ("nythera-migration-test-" + std::to_string(getpid()));
+  const auto root =
+      fs::temp_directory_path() / ("nythera-migration-test-" + std::to_string(getpid()));
   fs::create_directories(root / "legacy/nested");
   fs::create_directories(root / "new");
   std::ofstream(root / "legacy/config.toml") << "command = 'noctalia msg status'\n";
@@ -16,7 +17,8 @@ int main() {
   std::ofstream(root / "new/keep") << "new";
   fs::create_directory_symlink(root / "legacy/nested", root / "legacy/link");
   auto log = [](const std::string&) {};
-  auto result = migrate({{root / "legacy", root / "new"}, {root / "missing", root / "absent"}}, log);
+  auto result =
+      migrate({{root / "legacy", root / "new"}, {root / "missing", root / "absent"}}, log);
   assert(result.failed == 0 && result.copied == 2 && result.preserved == 2);
   assert(fs::exists(root / "new/nested/data") && !fs::exists(root / "new/link"));
   std::ifstream in(root / "new/config.toml");

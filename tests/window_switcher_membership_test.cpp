@@ -21,12 +21,18 @@ namespace {
   }
 
   WorkspaceWindowAssignment assignment(std::string windowId, std::string workspaceKey) {
-    return WorkspaceWindowAssignment{.windowId = std::move(windowId), .workspaceKey = std::move(workspaceKey)};
+    return WorkspaceWindowAssignment{
+        .windowId = std::move(windowId),
+        .workspaceKey = std::move(workspaceKey)
+    };
   }
 
   // The expected ids go through a function call so the commas stay inside parentheses:
   // TEST_CHECK takes a single argument and braces do not protect them.
-  bool listsWindows(const std::vector<OutputMembership>& memberships, const std::vector<std::string>& expected) {
+  bool listsWindows(
+      const std::vector<OutputMembership>& memberships,
+      const std::vector<std::string>& expected
+  ) {
     std::vector<std::string> ids;
     for (const auto& entry : switcher_membership::assignmentsOnVisibleWorkspaces(memberships)) {
       ids.push_back(entry.windowId);
@@ -86,7 +92,10 @@ namespace {
     OutputMembership left;
     left.workspaces = {workspace("1", "1", 0, true)};
     left.overlayKeys = {"special:magic"};
-    left.assignments = {assignment("left-regular", "1"), assignment("left-scratch", "special:magic")};
+    left.assignments = {
+        assignment("left-regular", "1"),
+        assignment("left-scratch", "special:magic")
+    };
 
     OutputMembership right;
     right.workspaces = {workspace("1", "1", 0, true)};
@@ -152,7 +161,9 @@ namespace {
     // One output reporting data is enough to turn the filter on everywhere.
     OutputMembership withAssignments;
     withAssignments.assignments = {assignment("w1", "1")};
-    TEST_CHECK(switcher_membership::hasWorkspaceMembershipData({withoutAssignments, withAssignments}));
+    TEST_CHECK(
+        switcher_membership::hasWorkspaceMembershipData({withoutAssignments, withAssignments})
+    );
   }
 
   // Turning the filter on with no data would hide every window instead of none, so an

@@ -17,7 +17,8 @@ namespace {
   const security::EncryptionContext kHistoryContext{"notification-history-v1", "history"};
 
   struct TestDirectory {
-    fs::path path = fs::temp_directory_path() / ("nythera-notification-encryption-" + std::to_string(getpid()));
+    fs::path path =
+        fs::temp_directory_path() / ("nythera-notification-encryption-" + std::to_string(getpid()));
     TestDirectory() {
       fs::remove_all(path);
       fs::create_directories(path);
@@ -60,7 +61,10 @@ namespace {
                 .body = "Your code is 482913",
                 .imageData =
                     NotificationImageData{
-                        .width = 2, .height = 2, .rowStride = 8, .data = std::vector<std::uint8_t>(16, 128)
+                        .width = 2,
+                        .height = 2,
+                        .rowStride = 8,
+                        .data = std::vector<std::uint8_t>(16, 128)
                     },
             },
         .eventSerial = 9,
@@ -71,16 +75,23 @@ namespace {
     TEST_CHECK(ciphertext.starts_with("NOCTALIAENC1"));
     TEST_CHECK(!ciphertext.contains("482913"));
     const auto manifest = readNotificationHistoryJson(path, key);
-    const auto filename = manifest["entries"][0]["notification"]["image_data"]["image_file"].get<std::string>();
+    const auto filename =
+        manifest["entries"][0]["notification"]["image_data"]["image_file"].get<std::string>();
     const auto asset = dir / "notification_history_assets" / filename;
     TEST_CHECK(filename.ends_with(".webp.enc"));
     privateFile(asset);
-    TEST_CHECK((fs::status(asset.parent_path()).permissions() & fs::perms::mask) == static_cast<fs::perms>(0700));
+    TEST_CHECK(
+        (fs::status(asset.parent_path()).permissions() & fs::perms::mask)
+        == static_cast<fs::perms>(0700)
+    );
     const auto imageCiphertext = contents(asset);
     TEST_CHECK(imageCiphertext.starts_with("NOCTALIAENC1"));
     TEST_CHECK(!imageCiphertext.contains("WEBP"));
     TEST_CHECK(!security::readEncryptedFile(asset, key, kHistoryContext, 1024).succeeded());
-    TEST_CHECK(!security::readEncryptedFile(asset, key, {"notification-image-v1", "other.webp.enc"}, 1024).succeeded());
+    TEST_CHECK(
+        !security::readEncryptedFile(asset, key, {"notification-image-v1", "other.webp.enc"}, 1024)
+             .succeeded()
+    );
 
     std::deque<NotificationHistoryEntry> loaded;
     std::uint32_t nextId = 0;
@@ -139,7 +150,9 @@ namespace {
     TEST_CHECK(secureNotificationHistory(path));
     privateFile(legacy);
     privateFile(legacy.string() + ".tmp");
-    TEST_CHECK((fs::status(assets).permissions() & fs::perms::mask) == static_cast<fs::perms>(0700));
+    TEST_CHECK(
+        (fs::status(assets).permissions() & fs::perms::mask) == static_cast<fs::perms>(0700)
+    );
     std::deque<NotificationHistoryEntry> loaded;
     std::uint32_t nextId = 0;
     std::uint64_t serial = 0;
@@ -182,7 +195,10 @@ namespace {
     TEST_CHECK(!loadNotificationHistoryFromFile(invalid, loaded, nextId, serial, key));
     TEST_CHECK(fs::exists(dir / "invalid.json"));
     TEST_CHECK(!fs::exists(invalid));
-    write(dir / "invalid.json", R"({"entries":[{"notification":{"image_data":{"image_file":"../outside"}}}]})");
+    write(
+        dir / "invalid.json",
+        R"({"entries":[{"notification":{"image_data":{"image_file":"../outside"}}}]})"
+    );
     TEST_CHECK(!loadNotificationHistoryFromFile(invalid, loaded, nextId, serial, key));
     write(dir / "invalid.json", std::string(16 * 1024 * 1024 + 1, 'x'));
     TEST_CHECK(!loadNotificationHistoryFromFile(invalid, loaded, nextId, serial, key));
@@ -203,7 +219,9 @@ namespace {
   void testManager(const fs::path& dir) {
     TEST_CHECK(setenv("NYTHERA_CONFIG_HOME", (dir / "config").c_str(), 1) == 0);
     TEST_CHECK(setenv("NYTHERA_STATE_HOME", dir.c_str(), 1) == 0);
-    const auto path = fs::path(ConfigService::resolveActiveStateDir()) / "notifications" / "notification_history.enc";
+    const auto path = fs::path(ConfigService::resolveActiveStateDir())
+        / "notifications"
+        / "notification_history.enc";
     TEST_CHECK(path == dir / "nythera/shell/notifications/notification_history.enc");
     const auto keyFile = dir / "storage-key";
     write(keyFile, std::string(64, '1'));
@@ -219,18 +237,24 @@ namespace {
     TEST_CHECK(calendarKey);
     const std::deque<NotificationHistoryEntry> saved{
         {.notification = {
-             .id = 1, .origin = NotificationOrigin::External, .body = "saved secret", .urgency = Urgency::Normal
+             .id = 1,
+             .origin = NotificationOrigin::External,
+             .body = "saved secret",
+             .urgency = Urgency::Normal
          }}
     };
     TEST_CHECK(saveNotificationHistoryToFile(path, saved, 2, 1, *key));
-    TEST_CHECK(!security::readEncryptedFile(path, *clipboardKey, kHistoryContext, 4096).succeeded());
+    TEST_CHECK(
+        !security::readEncryptedFile(path, *clipboardKey, kHistoryContext, 4096).succeeded()
+    );
     TEST_CHECK(!security::readEncryptedFile(path, *calendarKey, kHistoryContext, 4096).succeeded());
     const auto before = contents(path);
 
     NotificationManager manager;
     manager.loadPersistedHistory();
     TEST_CHECK(manager.history().empty());
-    const auto liveId = manager.addOrReplace({.appName = "test", .body = "session secret", .timeout = 0});
+    const auto liveId =
+        manager.addOrReplace({.appName = "test", .body = "session secret", .timeout = 0});
     manager.flushPersistedHistory();
     TEST_CHECK(contents(path) == before);
     TEST_CHECK(!fs::exists(path.parent_path() / "notification_history.json"));
@@ -286,7 +310,9 @@ namespace {
   void testClearBeforeUnlock(const fs::path& dir) {
     TEST_CHECK(setenv("NYTHERA_CONFIG_HOME", (dir / "config").c_str(), 1) == 0);
     TEST_CHECK(setenv("NYTHERA_STATE_HOME", dir.c_str(), 1) == 0);
-    const auto path = fs::path(ConfigService::resolveActiveStateDir()) / "notifications" / "notification_history.enc";
+    const auto path = fs::path(ConfigService::resolveActiveStateDir())
+        / "notifications"
+        / "notification_history.enc";
     TEST_CHECK(path == dir / "nythera/shell/notifications/notification_history.enc");
     const auto keyFile = dir / "storage-key";
     write(keyFile, std::string(64, '1'));
@@ -297,7 +323,10 @@ namespace {
     TEST_CHECK(key.has_value());
     const std::deque<NotificationHistoryEntry> saved{
         {.notification = {
-             .id = 1, .origin = NotificationOrigin::External, .body = "cleared secret", .urgency = Urgency::Normal
+             .id = 1,
+             .origin = NotificationOrigin::External,
+             .body = "cleared secret",
+             .urgency = Urgency::Normal
          }}
     };
     TEST_CHECK(saveNotificationHistoryToFile(path, saved, 2, 1, *key));

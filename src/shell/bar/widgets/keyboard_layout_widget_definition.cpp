@@ -10,7 +10,8 @@ namespace {
 
 } // namespace
 
-const nythera::bar::WidgetDefinition<KeyboardLayoutWidget::Options>& keyboardLayoutWidgetDefinition() {
+const nythera::bar::WidgetDefinition<KeyboardLayoutWidget::Options>&
+keyboardLayoutWidgetDefinition() {
   using nythera::bar::field;
   using Options = KeyboardLayoutWidget::Options;
   using nythera::bar::glyphPositionField;

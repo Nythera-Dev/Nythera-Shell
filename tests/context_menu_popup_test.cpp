@@ -60,7 +60,9 @@ public:
     control->setMaxVisible(entries.size());
     control->setEntries(entries);
     control->setHighlightedIndex(noHighlight);
-    control->setOnPointerHighlight([&popup](std::size_t index) { popup.handlePointerHighlight(index); });
+    control->setOnPointerHighlight([&popup](std::size_t index) {
+      popup.handlePointerHighlight(index);
+    });
 
     std::vector<bool> submenuOpenedByKeyboard;
     const auto recordSubmenuOpen = [&](const ContextMenuControlEntry& entry, float) {
@@ -187,7 +189,10 @@ namespace {
     float preferredHeight() const override { return 1.0F; }
 
     void deferActivation() {
-      ContextMenuPopupTestAccess::activate(m_popup, ContextMenuControlEntry{.id = 2, .label = "Delete"});
+      ContextMenuPopupTestAccess::activate(
+          m_popup,
+          ContextMenuControlEntry{.id = 2, .label = "Delete"}
+      );
     }
 
   protected:
@@ -278,10 +283,16 @@ int main() {
       TEST_CHECK(entry.id == 5);
       ++activations;
     });
-    ContextMenuPopupTestAccess::activate(popup, ContextMenuControlEntry{.id = 4, .label = "Previous menu"});
+    ContextMenuPopupTestAccess::activate(
+        popup,
+        ContextMenuControlEntry{.id = 4, .label = "Previous menu"}
+    );
     ContextMenuPopupTestAccess::dismiss(popup);
     popup.close();
-    ContextMenuPopupTestAccess::activate(popup, ContextMenuControlEntry{.id = 5, .label = "Current menu"});
+    ContextMenuPopupTestAccess::activate(
+        popup,
+        ContextMenuControlEntry{.id = 5, .label = "Current menu"}
+    );
     drainDeferredCalls();
   }
   TEST_CHECK(activations == 3);

@@ -18,7 +18,8 @@ enum class AudioEffectsProfileKind : std::uint8_t {
 class EasyEffectsService {
 public:
   using ChangeCallback = std::function<void()>;
-  using EffectsProfileFeedbackCallback = std::function<void(AudioEffectsProfileKind kind, std::string_view profile)>;
+  using EffectsProfileFeedbackCallback =
+      std::function<void(AudioEffectsProfileKind kind, std::string_view profile)>;
 
   void setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
   const std::vector<std::string>& effectsProfiles(AudioEffectsProfileKind kind) const;
@@ -27,7 +28,9 @@ public:
   void refreshActiveEffectsProfiles();
   bool loadEffectsProfile(AudioEffectsProfileKind kind, std::string_view profile);
   void registerIpc(
-      IpcService& ipc, const ConfigService& config, const EffectsProfileFeedbackCallback& effectsProfileFeedback = {}
+      IpcService& ipc,
+      const ConfigService& config,
+      const EffectsProfileFeedbackCallback& effectsProfileFeedback = {}
   );
 
 private:

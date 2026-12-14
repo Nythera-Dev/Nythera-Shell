@@ -159,13 +159,15 @@ void AudioOsd::onAudioStateChanged(const PipeWireService& service) {
   const std::uint32_t sinkId = sink != nullptr ? sink->id : 0;
   const std::string sinkName = sink != nullptr ? audioDeviceLabel(*sink) : "";
   const float sinkVolume = sink != nullptr ? sink->volume : 0.0F;
-  const int sinkPercent = sink != nullptr ? static_cast<int>(std::round(std::max(0.0F, sinkVolume) * 100.0F)) : 0;
+  const int sinkPercent =
+      sink != nullptr ? static_cast<int>(std::round(std::max(0.0F, sinkVolume) * 100.0F)) : 0;
   const bool sinkMuted = sink != nullptr ? sink->muted : false;
 
   const std::uint32_t sourceId = source != nullptr ? source->id : 0;
   const std::string sourceName = source != nullptr ? audioDeviceLabel(*source) : "";
   const float sourceVolume = source != nullptr ? source->volume : 0.0F;
-  const int sourcePercent = source != nullptr ? static_cast<int>(std::round(std::max(0.0F, sourceVolume) * 100.0F)) : 0;
+  const int sourcePercent =
+      source != nullptr ? static_cast<int>(std::round(std::max(0.0F, sourceVolume) * 100.0F)) : 0;
   const bool sourceMuted = source != nullptr ? source->muted : false;
 
   const auto now = std::chrono::steady_clock::now();
@@ -178,7 +180,11 @@ void AudioOsd::onAudioStateChanged(const PipeWireService& service) {
   if (m_overlay != nullptr && m_overlay->isVisible()) {
     if (sink != nullptr && m_currentKind == OsdKind::Volume && sinkMuted != m_lastSinkMuted) {
       m_overlay->show(makeOutputContent(sinkVolume, sinkMuted));
-    } else if (source != nullptr && m_currentKind == OsdKind::Microphone && sourceMuted != m_lastSourceMuted) {
+    } else if (
+        source != nullptr
+        && m_currentKind == OsdKind::Microphone
+        && sourceMuted != m_lastSourceMuted
+    ) {
       m_overlay->show(makeInputContent(sourceVolume, sourceMuted));
     }
   }
@@ -199,7 +205,8 @@ void AudioOsd::onAudioStateChanged(const PipeWireService& service) {
   const bool sinkMuteChanged = sink != nullptr && sinkMuted != m_lastSinkMuted;
   const bool sinkRouteChanged = sink != nullptr && sinkId != m_lastSinkId;
   const bool sinkDisappeared = sink == nullptr && m_lastSinkId != 0;
-  const bool sourceVolumeChanged = source != nullptr && volumeChanged(sourceVolume, m_lastSourceVolume);
+  const bool sourceVolumeChanged =
+      source != nullptr && volumeChanged(sourceVolume, m_lastSourceVolume);
   const bool sourceMuteChanged = source != nullptr && sourceMuted != m_lastSourceMuted;
   const bool sourceRouteChanged = source != nullptr && sourceId != m_lastSourceId;
 

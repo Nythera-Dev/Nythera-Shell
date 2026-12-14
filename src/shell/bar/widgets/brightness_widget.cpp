@@ -23,9 +23,17 @@ namespace {
 
 } // namespace
 
-BrightnessWidget::BrightnessWidget(BrightnessService* brightness, wl_output* output, Options options)
-    : m_brightness(brightness), m_output(output), m_showGlyph(options.showGlyph), m_showLabel(options.showLabel),
-      m_showWhenUnavailable(options.showWhenUnavailable), m_glyphPosition(options.glyphPosition) {
+BrightnessWidget::BrightnessWidget(
+    BrightnessService* brightness,
+    wl_output* output,
+    Options options
+)
+    : m_brightness(brightness),
+      m_output(output),
+      m_showGlyph(options.showGlyph),
+      m_showLabel(options.showLabel),
+      m_showWhenUnavailable(options.showWhenUnavailable),
+      m_glyphPosition(options.glyphPosition) {
   setPeek(options.peek, options.peekDelayMs);
 }
 
@@ -87,8 +95,8 @@ void BrightnessWidget::doLayout(Renderer& renderer, float containerWidth, float 
 void BrightnessWidget::doUpdate(Renderer& renderer) { syncState(renderer); }
 
 void BrightnessWidget::syncWidgetVisibility(bool showWidget) {
-  if (Node* rootNode = root();
-      rootNode != nullptr && (rootNode->visible() != showWidget || rootNode->participatesInLayout() != showWidget)) {
+  if (Node* rootNode = root(); rootNode != nullptr
+      && (rootNode->visible() != showWidget || rootNode->participatesInLayout() != showWidget)) {
     rootNode->setVisible(showWidget);
     rootNode->setParticipatesInLayout(showWidget);
     requestUpdate();
@@ -108,7 +116,9 @@ void BrightnessWidget::syncState(Renderer& renderer) {
   if (m_haveLastState
       && available == m_lastAvailable
       && displayLabel == m_lastDisplayLabel
-      && (!available || (std::abs(brightness - m_lastBrightness) < 0.001F && m_isVertical == m_lastVertical))) {
+      && (!available
+          || (std::abs(brightness - m_lastBrightness) < 0.001F
+              && m_isVertical == m_lastVertical))) {
     return;
   }
 
@@ -147,7 +157,9 @@ void BrightnessWidget::syncState(Renderer& renderer) {
   m_label->setVisible(m_showLabel);
   if (m_showLabel) {
     int pct = static_cast<int>(std::round(brightness * 100.0F));
-    m_label->setFontSize((m_isVertical ? Style::fontSizeCaption : Style::fontSizeBody) * fontScale());
+    m_label->setFontSize(
+        (m_isVertical ? Style::fontSizeCaption : Style::fontSizeBody) * fontScale()
+    );
     m_label->setText(m_isVertical ? std::to_string(pct) : std::to_string(pct) + "%");
     m_label->setColor(widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface)));
     m_label->measure(renderer);

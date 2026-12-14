@@ -19,7 +19,8 @@
 #include <utility>
 
 namespace {
-  template <typename T, std::size_t N> std::vector<std::string> optionLabels(const EnumOption<T> (&options)[N]) {
+  template <typename T, std::size_t N>
+  std::vector<std::string> optionLabels(const EnumOption<T> (&options)[N]) {
     std::vector<std::string> labels;
     labels.reserve(N);
     for (const auto& option : options) {
@@ -28,7 +29,8 @@ namespace {
     return labels;
   }
 
-  template <typename T, std::size_t N> std::size_t selectedIndex(const EnumOption<T> (&options)[N], T value) {
+  template <typename T, std::size_t N>
+  std::size_t selectedIndex(const EnumOption<T> (&options)[N], T value) {
     const auto* match = std::ranges::find(options, value, &EnumOption<T>::value);
     return static_cast<std::size_t>(match - options);
   }
@@ -40,9 +42,11 @@ PanelPlacement ScreenRecorderPanel::panelPlacement() const noexcept {
 
 void ScreenRecorderPanel::create() {
   const float scale = contentScale();
-  auto layout = ui::column({.out = &m_layout, .align = FlexAlign::Stretch, .gap = scaled(Style::spaceSm)});
+  auto layout =
+      ui::column({.out = &m_layout, .align = FlexAlign::Stretch, .gap = scaled(Style::spaceSm)});
   const auto set = [&config = m_config](std::string name, ConfigOverrideValue value) {
-    (void)config.setOverride({"shell", "screenshot", "recorder", std::move(name)}, std::move(value));
+    (void)
+        config.setOverride({"shell", "screenshot", "recorder", std::move(name)}, std::move(value));
   };
   const auto addRow = [&](std::string text, std::unique_ptr<Node> control) {
     auto row = ui::row({.align = FlexAlign::Center, .gap = scaled(Style::spaceSm)});
@@ -168,8 +172,12 @@ void ScreenRecorderPanel::doLayout(Renderer& renderer, float width, float height
 
 void ScreenRecorderPanel::doUpdate(Renderer& /*renderer*/) {
   const auto& settings = m_recorder.settings();
-  m_mode->setSelectedIndexSilently(selectedIndex(kRecorderVideoSourceOptions, settings.videoSource));
-  m_audio->setSelectedIndexSilently(selectedIndex(kRecorderAudioSourceOptions, settings.audioSource));
+  m_mode->setSelectedIndexSilently(
+      selectedIndex(kRecorderVideoSourceOptions, settings.videoSource)
+  );
+  m_audio->setSelectedIndexSilently(
+      selectedIndex(kRecorderAudioSourceOptions, settings.audioSource)
+  );
   m_fps->setValue(settings.frameRate);
   m_replay->setCheckedImmediate(settings.replayEnabled);
   m_cursor->setCheckedImmediate(settings.showCursor);

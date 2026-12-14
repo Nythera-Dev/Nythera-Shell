@@ -33,7 +33,9 @@ namespace shell::dock {
       return cfg.autoHide;
     }
 
-    bool dockUsesAnyAutoHide(const DockConfig& cfg) noexcept { return cfg.autoHide || cfg.smartAutoHide; }
+    bool dockUsesAnyAutoHide(const DockConfig& cfg) noexcept {
+      return cfg.autoHide || cfg.smartAutoHide;
+    }
 
     void applyDockScrollOffset(DockInstance& instance, const DockConfig& cfg) {
       if (instance.row == nullptr) {
@@ -50,7 +52,10 @@ namespace shell::dock {
   } // namespace
 
   void prepareFrame(
-      DockInstance& instance, DockInstanceDependencies deps, const DockInstanceCallbacks& callbacks, bool needsUpdate,
+      DockInstance& instance,
+      DockInstanceDependencies deps,
+      const DockInstanceCallbacks& callbacks,
+      bool needsUpdate,
       bool needsLayout
   ) {
     if (instance.surface == nullptr) {
@@ -102,8 +107,8 @@ namespace shell::dock {
     }
   }
 
-  // While slid away or waiting for the reveal dwell use the edge strip; when pinned or hovered use the
-  // unslid capsule region. Never hit-test the slide-translated panel: it goes off-surface when
+  // While slid away or waiting for the reveal dwell use the edge strip; when pinned or hovered use
+  // the unslid capsule region. Never hit-test the slide-translated panel: it goes off-surface when
   // smart_auto_hide flips to pinned before hideOpacity recovers (dock rebuild on a new window).
   void syncDockAutoHideInputRegion(DockInstance& instance, const DockConfig& cfg) {
     if (instance.surface == nullptr) {
@@ -117,15 +122,30 @@ namespace shell::dock {
 
     if (!dockUsesAnyAutoHide(cfg)) {
       instance.surface->setInputRegion(
-          shell::dock::computeInputRegion(cfg, instance.panelGeometry, surfW, surfH, false, instance.fractionalScale)
+          shell::dock::computeInputRegion(
+              cfg,
+              instance.panelGeometry,
+              surfW,
+              surfH,
+              false,
+              instance.fractionalScale
+          )
       );
       return;
     }
 
-    const bool revealed = (instance.pointerInside || (cfg.smartAutoHide && instance.smartAutoHidePinnedVisible))
+    const bool revealed =
+        (instance.pointerInside || (cfg.smartAutoHide && instance.smartAutoHidePinnedVisible))
         && !instance.revealTimer.active();
     instance.surface->setInputRegion(
-        shell::dock::computeInputRegion(cfg, instance.panelGeometry, surfW, surfH, !revealed, instance.fractionalScale)
+        shell::dock::computeInputRegion(
+            cfg,
+            instance.panelGeometry,
+            surfW,
+            surfH,
+            !revealed,
+            instance.fractionalScale
+        )
     );
   }
 
@@ -161,11 +181,23 @@ namespace shell::dock {
     const int py = static_cast<int>(std::lround(absY + insetT));
     const int pw = static_cast<int>(std::lround(instance.panel->width() - insetL - insetR));
     const int ph = static_cast<int>(std::lround(instance.panel->height() - insetT - insetB));
-    auto blurStrips = Surface::tessellateShape(px, py, pw, ph, concave.corners, concave.logicalInset, concave.radii);
+    auto blurStrips = Surface::tessellateShape(
+        px,
+        py,
+        pw,
+        ph,
+        concave.corners,
+        concave.logicalInset,
+        concave.radii
+    );
     instance.surface->setBlurRegion(blurStrips);
   }
 
-  void buildScene(DockInstance& instance, DockInstanceDependencies deps, const DockInstanceCallbacks& callbacks) {
+  void buildScene(
+      DockInstance& instance,
+      DockInstanceDependencies deps,
+      const DockInstanceCallbacks& callbacks
+  ) {
     uiAssertNotRendering("shell::dock::buildScene");
     if (instance.surface == nullptr) {
       return;
@@ -211,7 +243,8 @@ namespace shell::dock {
       ));
       instance.panel->setZIndex(0);
 
-      // Clip overflow along the dock while retaining the cross-axis surface room used by magnification.
+      // Clip overflow along the dock while retaining the cross-axis surface room used by
+      // magnification.
       auto viewport = ui::inputArea({});
       viewport->setOnAxisHandler([inst = &instance](const InputArea::PointerData& data) {
         if (inst->row == nullptr || inst->maxScrollOffset <= 0.0F) {
@@ -219,9 +252,10 @@ namespace shell::dock {
         }
         const auto& dockConfig = inst->config;
         const bool vertical = shell::dock::isVerticalEdge(dockConfig.position);
-        const bool mainAxis =
-            data.axis == (vertical ? WL_POINTER_AXIS_VERTICAL_SCROLL : WL_POINTER_AXIS_HORIZONTAL_SCROLL);
-        const bool verticalWheelOnHorizontalDock = !vertical && data.axis == WL_POINTER_AXIS_VERTICAL_SCROLL;
+        const bool mainAxis = data.axis
+            == (vertical ? WL_POINTER_AXIS_VERTICAL_SCROLL : WL_POINTER_AXIS_HORIZONTAL_SCROLL);
+        const bool verticalWheelOnHorizontalDock =
+            !vertical && data.axis == WL_POINTER_AXIS_VERTICAL_SCROLL;
         if (!mainAxis && !verticalWheelOnHorizontalDock) {
           return false;
         }
@@ -233,24 +267,34 @@ namespace shell::dock {
         float viewportX = 0.0F;
         float viewportY = 0.0F;
         Node::absolutePosition(inst->viewport, viewportX, viewportY);
-        shell::dock::syncHoverPointerFromScene(*inst, dockConfig, viewportX + data.localX, viewportY + data.localY);
+        shell::dock::syncHoverPointerFromScene(
+            *inst,
+            dockConfig,
+            viewportX + data.localX,
+            viewportY + data.localY
+        );
         if (inst->surface != nullptr) {
           inst->surface->requestFrameTick();
           inst->surface->requestRedraw();
         }
         return true;
       });
-      instance.viewport = static_cast<InputArea*>(instance.slideRoot->addChild(std::move(viewport)));
+      instance.viewport =
+          static_cast<InputArea*>(instance.slideRoot->addChild(std::move(viewport)));
       instance.row = static_cast<Flex*>(instance.viewport->addChild(makeDockItemRow(cfg, vert)));
       instance.row->setZIndex(1);
 
       // Wire up InputDispatcher.
       instance.inputDispatcher.setSceneRoot(instance.sceneRoot.get());
-      instance.inputDispatcher.setCursorShapeCallback([&platform =
-                                                           deps.platform](std::uint32_t serial, std::uint32_t shape) {
-        platform.setCursorShape(serial, shape);
-      });
-      instance.inputDispatcher.setHoverChangeCallback([inst = &instance](InputArea* /*old*/, InputArea* next) {
+      instance.inputDispatcher.setCursorShapeCallback(
+          [&platform = deps.platform](std::uint32_t serial, std::uint32_t shape) {
+            platform.setCursorShape(serial, shape);
+          }
+      );
+      instance.inputDispatcher.setHoverChangeCallback([inst = &instance](
+                                                          InputArea* /*old*/,
+                                                          InputArea* next
+                                                      ) {
         TooltipManager::instance().onHoverChange(next, inst->surface->layerSurface(), inst->output);
       });
 
@@ -260,17 +304,23 @@ namespace shell::dock {
       }
 
       if (dockUsesAnyAutoHide(cfg)) {
-        instance.smartAutoHidePinnedVisible =
-            cfg.smartAutoHide && shell::smart_auto_hide::smartWantsPinnedVisible(deps.platform, instance.output);
+        instance.smartAutoHidePinnedVisible = cfg.smartAutoHide
+            && shell::smart_auto_hide::smartWantsPinnedVisible(deps.platform, instance.output);
         instance.slideRoot->setOpacity(1.0F);
-        const bool startHidden = cfg.smartAutoHide ? !instance.smartAutoHidePinnedVisible : cfg.autoHide;
+        const bool startHidden =
+            cfg.smartAutoHide ? !instance.smartAutoHidePinnedVisible : cfg.autoHide;
         instance.hideOpacity = startHidden ? 0.0F : 1.0F;
       } else {
         instance.slideRoot->setOpacity(0.0F);
         instance.hideOpacity = 1.0F;
         instance.animations.animate(
-            0.0F, 1.0F, Style::animSlow, Easing::EaseOutCubic,
-            [slide = instance.slideRoot](float v) { slide->setOpacity(v); }, {}, instance.slideRoot
+            0.0F,
+            1.0F,
+            Style::animSlow,
+            Easing::EaseOutCubic,
+            [slide = instance.slideRoot](float v) { slide->setOpacity(v); },
+            {},
+            instance.slideRoot
         );
       }
 
@@ -283,7 +333,8 @@ namespace shell::dock {
     }
 
     const auto totalItemCount = instance.items.size() + shell::dock::dockLauncherButtonCount(cfg);
-    instance.panelGeometry = shell::dock::computePanelGeometry(cfg, shadowConfig, w, h, totalItemCount);
+    instance.panelGeometry =
+        shell::dock::computePanelGeometry(cfg, shadowConfig, w, h, totalItemCount);
     const auto& panelGeometry = instance.panelGeometry;
 
     // Update root size on reconfigure.
@@ -298,9 +349,12 @@ namespace shell::dock {
       const auto shadowOffsetX = static_cast<float>(shadowOff.x);
       const auto shadowOffsetY = static_cast<float>(shadowOff.y);
       const RoundedRectStyle shadowStyle = shell::surface_shadow::style(
-          shadowConfig, cfg.backgroundOpacity,
+          shadowConfig,
+          cfg.backgroundOpacity,
           shell::surface_shadow::Shape{
-              .corners = concave.corners, .logicalInset = concave.logicalInset, .radius = concave.radii
+              .corners = concave.corners,
+              .logicalInset = concave.logicalInset,
+              .radius = concave.radii
           }
       );
       instance.shadow->setStyle(shadowStyle);
@@ -318,16 +372,18 @@ namespace shell::dock {
     // Panel
     applyPanelPalette(instance, cfg);
     instance.panel->setPosition(
-        panelGeometry.panelX - concave.logicalInset.left, panelGeometry.panelY - concave.logicalInset.top
+        panelGeometry.panelX - concave.logicalInset.left,
+        panelGeometry.panelY - concave.logicalInset.top
     );
     instance.panel->setSize(
         panelGeometry.panelW + concave.logicalInset.left + concave.logicalInset.right,
         panelGeometry.panelH + concave.logicalInset.top + concave.logicalInset.bottom
     );
 
-    // The viewport follows the visible pill on its main axis and spans the surface on its cross axis,
-    // allowing magnified icons to grow away from the screen edge.
-    const auto contentLength = static_cast<float>(shell::dock::dockContentSize(cfg, totalItemCount));
+    // The viewport follows the visible pill on its main axis and spans the surface on its cross
+    // axis, allowing magnified icons to grow away from the screen edge.
+    const auto contentLength =
+        static_cast<float>(shell::dock::dockContentSize(cfg, totalItemCount));
     if (vert) {
       instance.viewport->setPosition(0.0F, panelGeometry.panelY);
       instance.viewport->setSize(w, panelGeometry.panelH);
@@ -347,7 +403,8 @@ namespace shell::dock {
     shell::dock::syncDockItemRestPositions(instance, cfg);
 
     if (dockUsesAnyAutoHide(cfg)) {
-      const auto hiddenDelta = shell::dock::computeHiddenSlideDelta(cfg, shadowConfig, w, h, panelGeometry);
+      const auto hiddenDelta =
+          shell::dock::computeHiddenSlideDelta(cfg, shadowConfig, w, h, panelGeometry);
       instance.slideHiddenDx = hiddenDelta.first;
       instance.slideHiddenDy = hiddenDelta.second;
     } else {
@@ -381,13 +438,21 @@ namespace shell::dock {
     instance.panel->setBorder(cfg.border, cfg.borderWidth);
   }
 
-  void resizeSurface(DockInstance& instance, const DockConfig& cfg, const ShellConfig::ShadowConfig& shadowConfig) {
+  void resizeSurface(
+      DockInstance& instance,
+      const DockConfig& cfg,
+      const ShellConfig::ShadowConfig& shadowConfig
+  ) {
     if (instance.surface == nullptr) {
       return;
     }
 
     const auto surfaceGeometry = shell::dock::computeSurfaceGeometry(
-        cfg, shadowConfig, instance.fractionalScale, instance.outputLogicalWidth, instance.outputLogicalHeight
+        cfg,
+        shadowConfig,
+        instance.fractionalScale,
+        instance.outputLogicalWidth,
+        instance.outputLogicalHeight
     );
 
     if (instance.surface->width() != surfaceGeometry.surfaceW
@@ -417,7 +482,10 @@ namespace shell::dock {
     }
 
     inst.hideAnimId = inst.animations.animate(
-        current, 1.0F, Style::animNormal, Easing::EaseOutCubic,
+        current,
+        1.0F,
+        Style::animNormal,
+        Easing::EaseOutCubic,
         [&inst](float v) {
           inst.hideOpacity = v;
           syncDockSlideLayerTransform(inst, inst.config);
@@ -440,7 +508,10 @@ namespace shell::dock {
     }
     const float current = inst.hideOpacity;
     inst.hideAnimId = inst.animations.animate(
-        current, 0.0F, Style::animNormal, Easing::EaseInQuad,
+        current,
+        0.0F,
+        Style::animNormal,
+        Easing::EaseInQuad,
         [&inst](float v) {
           inst.hideOpacity = v;
           syncDockSlideLayerTransform(inst, inst.config);

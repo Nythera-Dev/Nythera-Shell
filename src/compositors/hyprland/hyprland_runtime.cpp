@@ -53,7 +53,11 @@ namespace compositors::hyprland {
 
     m_eventSocketFd = connectUnixSocket(m_socketPaths.event);
     if (m_eventSocketFd < 0) {
-      kLog.warn("failed to connect to hyprland IPC {}: {}", m_socketPaths.event, std::strerror(errno));
+      kLog.warn(
+          "failed to connect to hyprland IPC {}: {}",
+          m_socketPaths.event,
+          std::strerror(errno)
+      );
       return false;
     }
 
@@ -102,7 +106,11 @@ namespace compositors::hyprland {
 
     const int fd = connectUnixSocket(m_socketPaths.request, SOCK_NONBLOCK);
     if (fd < 0) {
-      kLog.debug("failed to connect to request socket {}: {}", m_socketPaths.request, std::strerror(errno));
+      kLog.debug(
+          "failed to connect to request socket {}: {}",
+          m_socketPaths.request,
+          std::strerror(errno)
+      );
       return std::nullopt;
     }
 
@@ -115,12 +123,16 @@ namespace compositors::hyprland {
         ::close(fd);
         return std::nullopt;
       }
-      const ssize_t written = ::send(fd, command.data() + offset, command.size() - offset, MSG_NOSIGNAL);
+      const ssize_t written =
+          ::send(fd, command.data() + offset, command.size() - offset, MSG_NOSIGNAL);
       if (written <= 0) {
         if (written < 0 && (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK)) {
           continue;
         }
-        kLog.debug("failed to write request: {}", written < 0 ? std::strerror(errno) : "short write");
+        kLog.debug(
+            "failed to write request: {}",
+            written < 0 ? std::strerror(errno) : "short write"
+        );
         ::close(fd);
         return std::nullopt;
       }
@@ -212,7 +224,8 @@ namespace compositors::hyprland {
     };
   }
 
-  // Leaves the provider unknown when Hyprland does not answer, so the next configIsLua() call asks again.
+  // Leaves the provider unknown when Hyprland does not answer, so the next configIsLua() call asks
+  // again.
   void HyprlandRuntime::updateConfigProvider() const {
     const auto response = request("j/status");
     if (!response.has_value()) {
@@ -223,9 +236,13 @@ namespace compositors::hyprland {
     m_configIsLua = json.is_object() && json.value("configProvider", "") == "lua";
   }
 
-  void HyprlandRuntime::registerEventHandler(HyprlandEventHandler* handler) { m_eventHandlers.push_back(handler); }
+  void HyprlandRuntime::registerEventHandler(HyprlandEventHandler* handler) {
+    m_eventHandlers.push_back(handler);
+  }
 
-  void HyprlandRuntime::unregisterEventHandler(HyprlandEventHandler* handler) { std::erase(m_eventHandlers, handler); }
+  void HyprlandRuntime::unregisterEventHandler(HyprlandEventHandler* handler) {
+    std::erase(m_eventHandlers, handler);
+  }
 
   void HyprlandRuntime::handleEvent(std::string_view line) {
     const auto split = line.find(">>");

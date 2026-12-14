@@ -17,7 +17,8 @@ namespace {
   constexpr double kSlowEventWarnMs = 1000.0;
 
   double elapsedMs(std::chrono::steady_clock::time_point start) {
-    return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+    return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start)
+        .count();
   }
 
   void logSlowEvent(double ms) {
@@ -31,7 +32,9 @@ namespace {
 
 SystemBus::SystemBus() : m_connection(sdbus::createSystemBusConnection()) {}
 
-sdbus::IConnection::PollData SystemBus::getPollData() const { return m_connection->getEventLoopPollData(); }
+sdbus::IConnection::PollData SystemBus::getPollData() const {
+  return m_connection->getEventLoopPollData();
+}
 
 bool SystemBus::nameHasOwner(std::string_view name) const {
   auto proxy = sdbus::createProxy(*m_connection, kDbusName, kDbusPath);
@@ -45,7 +48,9 @@ bool SystemBus::nameHasOwner(std::string_view name) const {
 
 bool SystemBus::systemdUnitEnabled(std::string_view unit) const {
   auto proxy = sdbus::createProxy(
-      *m_connection, sdbus::ServiceName{"org.freedesktop.systemd1"}, sdbus::ObjectPath{"/org/freedesktop/systemd1"}
+      *m_connection,
+      sdbus::ServiceName{"org.freedesktop.systemd1"},
+      sdbus::ObjectPath{"/org/freedesktop/systemd1"}
   );
   try {
     std::string state;
@@ -60,7 +65,8 @@ bool SystemBus::systemdUnitEnabled(std::string_view unit) const {
   }
 }
 
-// Directed signals reach the handler even when another peer sent them, so callers check the sender here.
+// Directed signals reach the handler even when another peer sent them, so callers check the sender
+// here.
 bool SystemBus::isNameOwner(std::string_view name, std::string_view sender) const {
   try {
     auto proxy = sdbus::createProxy(*m_connection, kDbusName, kDbusPath);
@@ -89,7 +95,8 @@ void SystemBus::processPendingEvents() {
 
     logSlowEvent(elapsedMs(eventStart));
 
-    if (processed + 1 >= kMaxEventsPerDispatch || std::chrono::steady_clock::now() - batchStart >= kMaxDispatchBudget) {
+    if (processed + 1 >= kMaxEventsPerDispatch
+        || std::chrono::steady_clock::now() - batchStart >= kMaxDispatchBudget) {
       m_hasPendingEvents = true;
       return;
     }

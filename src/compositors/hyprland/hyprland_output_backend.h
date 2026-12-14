@@ -34,7 +34,10 @@ namespace compositors::hyprland {
   [[nodiscard]] bool focusOutput(HyprlandRuntime& runtime, std::string_view connectorName);
 
   // Move `windowSelector` (e.g. address:0x…) to the active workspace on `connectorName`.
-  [[nodiscard]] bool
-  moveWindowToOutput(HyprlandRuntime& runtime, std::string_view windowSelector, std::string_view connectorName);
+  [[nodiscard]] bool moveWindowToOutput(
+      HyprlandRuntime& runtime,
+      std::string_view windowSelector,
+      std::string_view connectorName
+  );
 
 } // namespace compositors::hyprland

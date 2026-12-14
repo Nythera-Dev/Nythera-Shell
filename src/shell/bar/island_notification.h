@@ -15,7 +15,8 @@ struct IslandNotificationGlyph {
   ColorRole colorRole = ColorRole::Primary;
 };
 
-inline IslandNotificationGlyph islandNotificationGlyph(const std::optional<NotificationPresentationHints>& hints) {
+inline IslandNotificationGlyph
+islandNotificationGlyph(const std::optional<NotificationPresentationHints>& hints) {
   if (hints.has_value() && !hints->titleGlyph.empty()) {
     const ColorRole role = hints->titleGlyphTone == "error" ? ColorRole::Error : ColorRole::Primary;
     return {.glyph = hints->titleGlyph, .colorRole = role};
@@ -23,7 +24,8 @@ inline IslandNotificationGlyph islandNotificationGlyph(const std::optional<Notif
   return {.glyph = "bell", .colorRole = ColorRole::Primary};
 }
 
-inline IslandNotificationTransition islandNotificationTransition(bool call, bool queued, bool storedCall) {
+inline IslandNotificationTransition
+islandNotificationTransition(bool call, bool queued, bool storedCall) {
   if (call && queued) {
     return IslandNotificationTransition::ToCall;
   }
@@ -51,5 +53,7 @@ inline bool isIslandCall(const Notification& n) {
     return true;
   }
   return (discord || kde)
-      && (text.contains("incoming call") || text.contains("incoming voice call") || text.contains("is calling you"));
+      && (text.contains("incoming call")
+          || text.contains("incoming voice call")
+          || text.contains("is calling you"));
 }

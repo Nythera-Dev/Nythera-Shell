@@ -16,7 +16,10 @@ namespace {
 } // namespace
 
 NotificationWidget::NotificationWidget(
-    NotificationManager* manager, JobProgressManager* jobs, wl_output* /*output*/, Options options
+    NotificationManager* manager,
+    JobProgressManager* jobs,
+    wl_output* /*output*/,
+    Options options
 )
     : m_manager(manager), m_jobs(jobs), m_hideWhenNoUnread(options.hideWhenNoUnread) {}
 
@@ -49,13 +52,17 @@ void NotificationWidget::create() {
 
 // hide_when_no_unread would pull the widget out from under the pointer the moment the panel it
 // just opened marks everything read. The latch clears itself once that panel closes.
-void NotificationWidget::onGestureDispatch(nythera::bar::Gesture gesture, const nythera::bar::WidgetAction& action) {
+void NotificationWidget::onGestureDispatch(
+    nythera::bar::Gesture gesture,
+    const nythera::bar::WidgetAction& action
+) {
   (void)gesture;
   (void)action;
   m_openedPanelByClick = true;
 }
 
-void NotificationWidget::doLayout(Renderer& renderer, float /*containerWidth*/, float /*containerHeight*/) {
+void NotificationWidget::
+    doLayout(Renderer& renderer, float /*containerWidth*/, float /*containerHeight*/) {
   auto* rootNode = root();
   if (m_glyph == nullptr || rootNode == nullptr) {
     return;
@@ -91,7 +98,8 @@ void NotificationWidget::refreshIndicatorState() {
     if (m_openedPanelByClick) {
       m_openedPanelByClick = PanelManager::instance().isOpenPanel("control-center");
     }
-    const bool showWidget = m_openedPanelByClick || !m_hideWhenNoUnread || hasNotifications || hasJobs;
+    const bool showWidget =
+        m_openedPanelByClick || !m_hideWhenNoUnread || hasNotifications || hasJobs;
     rootNode->setVisible(showWidget);
     rootNode->setParticipatesInLayout(showWidget);
     if (!showWidget) {
@@ -99,7 +107,9 @@ void NotificationWidget::refreshIndicatorState() {
     }
   }
 
-  if (hasNotifications == m_hasNotifications && hasJobs == m_hasJobs && dndEnabled == m_dndEnabled) {
+  if (hasNotifications == m_hasNotifications
+      && hasJobs == m_hasJobs
+      && dndEnabled == m_dndEnabled) {
     return;
   }
   m_hasNotifications = hasNotifications;

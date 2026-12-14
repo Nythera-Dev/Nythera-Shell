@@ -155,7 +155,9 @@ namespace {
     return std::ranges::contains(cfg.plugins.sources, name, &PluginSourceConfig::name);
   }
 
-  std::size_t pluginSourceKindIndex(PluginSourceKind kind) { return kind == PluginSourceKind::Path ? 1U : 0U; }
+  std::size_t pluginSourceKindIndex(PluginSourceKind kind) {
+    return kind == PluginSourceKind::Path ? 1U : 0U;
+  }
 
   const CalendarConfig::Account* findCalendarAccount(const Config& cfg, std::string_view id) {
     const auto it = std::ranges::find(cfg.calendar.accounts, id, &CalendarConfig::Account::id);
@@ -195,10 +197,13 @@ namespace {
   }
 
   bool calendarSourceChecked(const CalendarAccountDraft& draft, const CalendarSource& source) {
-    return draft.calendars.empty() ? source.defaultSelected : std::ranges::contains(draft.calendars, source.id);
+    return draft.calendars.empty() ? source.defaultSelected
+                                   : std::ranges::contains(draft.calendars, source.id);
   }
 
-  std::string trimInput(Input* input) { return input != nullptr ? StringUtils::trim(input->value()) : std::string{}; }
+  std::string trimInput(Input* input) {
+    return input != nullptr ? StringUtils::trim(input->value()) : std::string{};
+  }
 
   std::string sessionActionTitle(const SessionPanelActionConfig& row) {
     return settings::sessionActionDisplayTitle(row);
@@ -266,7 +271,8 @@ namespace {
     return key == "start" || key == "center" || key == "end";
   }
 
-  std::vector<std::string> barWidgetItemsForPath(const Config& cfg, const std::vector<std::string>& path) {
+  std::vector<std::string>
+  barWidgetItemsForPath(const Config& cfg, const std::vector<std::string>& path) {
     if (!isBarWidgetListPath(path) || path.size() < 3) {
       return {};
     }
@@ -404,9 +410,10 @@ void SettingsWindow::openConfigExportDialog() {
   m_configExportDialogModal->open(
       settings::ConfigExportDialogRequest{
           .scale = uiScale(),
-          .callback = [this](settings::ConfigExportMode mode, nythera::config::CredentialExportMode credentials) {
-            saveConfigExport(mode, credentials);
-          },
+          .callback = [this](
+                          settings::ConfigExportMode mode,
+                          nythera::config::CredentialExportMode credentials
+                      ) { saveConfigExport(mode, credentials); },
       }
   );
 }
@@ -431,39 +438,43 @@ void SettingsWindow::openBarWidgetAddPopup(const std::vector<std::string>& laneP
     m_widgetAddPopup = std::make_unique<settings::WidgetAddPopup>();
     m_widgetAddPopup->initialize(*m_wayland, *m_config, *m_renderContext);
     m_widgetAddPopup->setTextScale(m_textScale);
-    m_widgetAddPopup->setOnSelect([this](
-                                      const std::vector<std::string>& selectedLanePath, const std::string& value,
-                                      const std::string& newInstanceType, const std::string& newInstanceId,
-                                      const std::vector<std::pair<std::string, std::string>>& initialSettings
-                                  ) {
-      if (value.empty() || m_config == nullptr) {
-        return;
-      }
+    m_widgetAddPopup->setOnSelect(
+        [this](
+            const std::vector<std::string>& selectedLanePath,
+            const std::string& value,
+            const std::string& newInstanceType,
+            const std::string& newInstanceId,
+            const std::vector<std::pair<std::string, std::string>>& initialSettings
+        ) {
+          if (value.empty() || m_config == nullptr) {
+            return;
+          }
 
-      const Config& activeConfig = m_config->config();
-      auto laneItems = barWidgetItemsForPath(activeConfig, selectedLanePath);
+          const Config& activeConfig = m_config->config();
+          auto laneItems = barWidgetItemsForPath(activeConfig, selectedLanePath);
 
-      m_pendingDeleteWidgetName.clear();
-      m_pendingDeleteWidgetSettingPath.clear();
-      m_renamingWidgetName.clear();
-      m_editingWidgetName.clear();
+          m_pendingDeleteWidgetName.clear();
+          m_pendingDeleteWidgetSettingPath.clear();
+          m_renamingWidgetName.clear();
+          m_editingWidgetName.clear();
 
-      if (!newInstanceType.empty() && !newInstanceId.empty()) {
-        laneItems.push_back(newInstanceId);
-        std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>> overrides = {
-            {{"widget", newInstanceId, "type"}, newInstanceType},
-        };
-        for (const auto& [key, settingValue] : initialSettings) {
-          overrides.push_back({{"widget", newInstanceId, key}, settingValue});
+          if (!newInstanceType.empty() && !newInstanceId.empty()) {
+            laneItems.push_back(newInstanceId);
+            std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>> overrides = {
+                {{"widget", newInstanceId, "type"}, newInstanceType},
+            };
+            for (const auto& [key, settingValue] : initialSettings) {
+              overrides.push_back({{"widget", newInstanceId, key}, settingValue});
+            }
+            overrides.emplace_back(selectedLanePath, laneItems);
+            setSettingOverrides(overrides);
+            return;
+          }
+
+          laneItems.push_back(value);
+          setSettingOverride(selectedLanePath, laneItems);
         }
-        overrides.emplace_back(selectedLanePath, laneItems);
-        setSettingOverrides(overrides);
-        return;
-      }
-
-      laneItems.push_back(value);
-      setSettingOverride(selectedLanePath, laneItems);
-    });
+    );
   }
 
   wl_output* output = m_wayland->lastPointerOutput();
@@ -501,8 +512,11 @@ void SettingsWindow::openSearchPickerPopup(settings::SearchPickerOpenRequest req
     m_widgetAddPopup->close();
   }
 
-  // `currentValue` follows picks so a picker that stays open skips re-applying the option already applied.
-  m_searchPickerPopup->setOnSelect([this, settingPath = request.settingPath, currentValue = request.selectedValue,
+  // `currentValue` follows picks so a picker that stays open skips re-applying the option already
+  // applied.
+  m_searchPickerPopup->setOnSelect([this,
+                                    settingPath = request.settingPath,
+                                    currentValue = request.selectedValue,
                                     onSelect = request.onSelect](const std::string& value) mutable {
     if (value == currentValue) {
       return;
@@ -604,8 +618,8 @@ void SettingsWindow::openMonitorOverrideCreateDialog(std::optional<std::string> 
 
   // Transient value of the pending match, shared between the segmented picker, the free-text input,
   // and the create action. Held here (not on SettingsWindow) so it lives and dies with this dialog.
-  // Defaults to the first detected output so the common case (pick a connected monitor) is one click;
-  // with no detected outputs it stays empty and the "Custom" free-text field takes over.
+  // Defaults to the first detected output so the common case (pick a connected monitor) is one
+  // click; with no detected outputs it stays empty and the "Custom" free-text field takes over.
   auto matchState = std::make_shared<std::string>();
   if (!outputs.empty()) {
     *matchState = outputs.front().value;
@@ -613,8 +627,8 @@ void SettingsWindow::openMonitorOverrideCreateDialog(std::optional<std::string> 
 
   auto populate = [this, scale, outputs, existingMatches, barName, matchState](Flex& body) {
     // Derive the selected segment and whether the free-text input is shown from the current value.
-    // A detected connector match selects its segment and hides the input; anything else (an empty or
-    // free-text value) selects the trailing "Custom" segment and shows the input.
+    // A detected connector match selects its segment and hides the input; anything else (an empty
+    // or free-text value) selects the trailing "Custom" segment and shows the input.
     std::size_t selectedOutput = outputs.size();
     for (std::size_t i = 0; i < outputs.size(); ++i) {
       if (outputs[i].value == *matchState) {
@@ -654,7 +668,10 @@ void SettingsWindow::openMonitorOverrideCreateDialog(std::optional<std::string> 
       if (std::ranges::contains(existingMatches, match)) {
         inputPtr->setInvalid(true);
         if (m_editorSheetModal != nullptr) {
-          m_editorSheetModal->setStatusMessage(i18n::tr("settings.entities.monitor-override.exists"), true);
+          m_editorSheetModal->setStatusMessage(
+              i18n::tr("settings.entities.monitor-override.exists"),
+              true
+          );
         }
         return;
       }
@@ -671,9 +688,10 @@ void SettingsWindow::openMonitorOverrideCreateDialog(std::optional<std::string> 
 
     if (!outputs.empty()) {
       // Wrapping, fill-width pill row (same idiom as the settings group-jump pills): one pill per
-      // detected output plus a trailing "Custom" pill. A fill-width wrapping row breaks onto the next
-      // line for many-monitor setups; a single Segmented cannot, since it keeps every segment on one
-      // line (its surface background would trail past the last segment when given room to wrap).
+      // detected output plus a trailing "Custom" pill. A fill-width wrapping row breaks onto the
+      // next line for many-monitor setups; a single Segmented cannot, since it keeps every segment
+      // on one line (its surface background would trail past the last segment when given room to
+      // wrap).
       Flex* pickerRow = nullptr;
       body.addChild(
           ui::row({
@@ -685,13 +703,17 @@ void SettingsWindow::openMonitorOverrideCreateDialog(std::optional<std::string> 
           })
       );
 
-      const auto addPill = [&](std::string text, std::string tooltip, bool selected, std::function<void()> onSelect) {
+      const auto addPill = [&](std::string text,
+                               std::string tooltip,
+                               bool selected,
+                               std::function<void()> onSelect) {
         pickerRow->addChild(
             ui::button({
                 .text = std::move(text),
                 .fontSize = Style::fontSizeBody * scale,
                 .variant = selected ? ButtonVariant::Primary : ButtonVariant::Default,
-                .tooltip = tooltip.empty() ? std::nullopt : std::optional<std::string>{std::move(tooltip)},
+                .tooltip =
+                    tooltip.empty() ? std::nullopt : std::optional<std::string>{std::move(tooltip)},
                 .minHeight = Style::controlHeight * scale,
                 .paddingV = Style::spaceXs * scale,
                 .paddingH = Style::spaceMd * scale,
@@ -703,10 +725,12 @@ void SettingsWindow::openMonitorOverrideCreateDialog(std::optional<std::string> 
       };
 
       for (std::size_t i = 0; i < outputs.size(); ++i) {
-        // Connector name only on the pill (e.g. "DP-1"); the fuller "DP-1 (description)" label is the
-        // tooltip and would make the pills too wide.
+        // Connector name only on the pill (e.g. "DP-1"); the fuller "DP-1 (description)" label is
+        // the tooltip and would make the pills too wide.
         addPill(
-            outputs[i].value, outputs[i].label, !customSelected && i == selectedOutput,
+            outputs[i].value,
+            outputs[i].label,
+            !customSelected && i == selectedOutput,
             [this, matchState, value = outputs[i].value] {
               *matchState = value;
               if (m_editorSheetModal != nullptr) {
@@ -716,15 +740,20 @@ void SettingsWindow::openMonitorOverrideCreateDialog(std::optional<std::string> 
             }
         );
       }
-      // Trailing "Custom": clear the match so the free-text input takes over. Rebuild re-derives the
-      // selection and the input's visibility.
-      addPill(i18n::tr("settings.entities.monitor-override.custom"), {}, customSelected, [this, matchState] {
-        matchState->clear();
-        if (m_editorSheetModal != nullptr) {
-          m_editorSheetModal->clearStatusMessage();
-          m_editorSheetModal->rebuildBody();
-        }
-      });
+      // Trailing "Custom": clear the match so the free-text input takes over. Rebuild re-derives
+      // the selection and the input's visibility.
+      addPill(
+          i18n::tr("settings.entities.monitor-override.custom"),
+          {},
+          customSelected,
+          [this, matchState] {
+            matchState->clear();
+            if (m_editorSheetModal != nullptr) {
+              m_editorSheetModal->clearStatusMessage();
+              m_editorSheetModal->rebuildBody();
+            }
+          }
+      );
     }
 
     body.addChild(std::move(input));
@@ -805,7 +834,8 @@ void SettingsWindow::openSessionActionEntryEditor(std::size_t index) {
   const BarConfig* selectedBar = settings::findBar(cfg, m_selectedBarName);
   const BarMonitorOverride* selectedMonitorOverride = nullptr;
   if (selectedBar != nullptr && !m_selectedMonitorOverride.empty()) {
-    selectedMonitorOverride = settings::findMonitorOverride(*selectedBar, m_selectedMonitorOverride);
+    selectedMonitorOverride =
+        settings::findMonitorOverride(*selectedBar, m_selectedMonitorOverride);
   }
 
   auto rowState = std::make_shared<SessionPanelActionConfig>(cfg.shell.session.actions[index]);
@@ -905,7 +935,8 @@ void SettingsWindow::openIdleBehaviorEntryEditor(std::size_t index) {
   const BarConfig* selectedBar = settings::findBar(cfg, m_selectedBarName);
   const BarMonitorOverride* selectedMonitorOverride = nullptr;
   if (selectedBar != nullptr && !m_selectedMonitorOverride.empty()) {
-    selectedMonitorOverride = settings::findMonitorOverride(*selectedBar, m_selectedMonitorOverride);
+    selectedMonitorOverride =
+        settings::findMonitorOverride(*selectedBar, m_selectedMonitorOverride);
   }
 
   auto rowState = std::make_shared<IdleBehaviorConfig>(cfg.idle.behaviors[index]);
@@ -1005,7 +1036,8 @@ void SettingsWindow::openIdleBehaviorCreateEditor() {
   const BarConfig* selectedBar = settings::findBar(cfg, m_selectedBarName);
   const BarMonitorOverride* selectedMonitorOverride = nullptr;
   if (selectedBar != nullptr && !m_selectedMonitorOverride.empty()) {
-    selectedMonitorOverride = settings::findMonitorOverride(*selectedBar, m_selectedMonitorOverride);
+    selectedMonitorOverride =
+        settings::findMonitorOverride(*selectedBar, m_selectedMonitorOverride);
   }
 
   auto rowState = std::make_shared<IdleBehaviorConfig>(IdleBehaviorConfig{
@@ -1089,7 +1121,8 @@ void SettingsWindow::openNotificationFilterEntryEditor(std::size_t index) {
   const BarConfig* selectedBar = settings::findBar(cfg, m_selectedBarName);
   const BarMonitorOverride* selectedMonitorOverride = nullptr;
   if (selectedBar != nullptr && !m_selectedMonitorOverride.empty()) {
-    selectedMonitorOverride = settings::findMonitorOverride(*selectedBar, m_selectedMonitorOverride);
+    selectedMonitorOverride =
+        settings::findMonitorOverride(*selectedBar, m_selectedMonitorOverride);
   }
 
   auto rowState = std::make_shared<NotificationFilterConfig>(cfg.notification.filters[index]);
@@ -1187,7 +1220,8 @@ void SettingsWindow::openNotificationFilterCreateEditor() {
   const BarConfig* selectedBar = settings::findBar(cfg, m_selectedBarName);
   const BarMonitorOverride* selectedMonitorOverride = nullptr;
   if (selectedBar != nullptr && !m_selectedMonitorOverride.empty()) {
-    selectedMonitorOverride = settings::findMonitorOverride(*selectedBar, m_selectedMonitorOverride);
+    selectedMonitorOverride =
+        settings::findMonitorOverride(*selectedBar, m_selectedMonitorOverride);
   }
 
   auto rowState = std::make_shared<NotificationFilterConfig>(NotificationFilterConfig{
@@ -1232,7 +1266,12 @@ void SettingsWindow::openNotificationFilterCreateEditor() {
           .removeAction = nullptr,
           .populateSheetBody =
               [ctx, rowState, persistDraft](Flex& body) mutable {
-                settings::buildNotificationFilterEntryDetailContent(body, ctx, *rowState, persistDraft);
+                settings::buildNotificationFilterEntryDetailContent(
+                    body,
+                    ctx,
+                    *rowState,
+                    persistDraft
+                );
               },
           .scale = scale,
       }
@@ -1283,7 +1322,8 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
     if (account->type == "google") {
       draft->provider = CalendarAccountProvider::Google;
       const std::string rawDiscovery =
-          m_config->stateString(kCalendarDiscoveryOwner, account->id + "_calendars").value_or(std::string{});
+          m_config->stateString(kCalendarDiscoveryOwner, account->id + "_calendars")
+              .value_or(std::string{});
       draft->discoveredCalendars = calendar::parseCalendarSources(rawDiscovery);
     } else if (account->type == "ics") {
       draft->provider = CalendarAccountProvider::IcsFileURL;
@@ -1291,13 +1331,15 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
       draft->provider = CalendarAccountProvider::Vdir;
       draft->path = account->path;
       const std::string rawDiscovery =
-          m_config->stateString(kCalendarDiscoveryOwner, account->id + "_calendars").value_or(std::string{});
+          m_config->stateString(kCalendarDiscoveryOwner, account->id + "_calendars")
+              .value_or(std::string{});
       draft->discoveredCalendars = calendar::parseCalendarSources(rawDiscovery);
     } else {
-      draft->provider =
-          account->provider == "custom" ? CalendarAccountProvider::CustomCalDav : CalendarAccountProvider::ICloud;
+      draft->provider = account->provider == "custom" ? CalendarAccountProvider::CustomCalDav
+                                                      : CalendarAccountProvider::ICloud;
       const std::string rawDiscovery =
-          m_config->stateString(kCalendarDiscoveryOwner, account->id + "_calendars").value_or(std::string{});
+          m_config->stateString(kCalendarDiscoveryOwner, account->id + "_calendars")
+              .value_or(std::string{});
       draft->discoveredCalendars = calendar::parseCalendarSources(rawDiscovery);
     }
   }
@@ -1330,7 +1372,8 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
           [this, draft, accountId](CalendarService::CredentialOperationResult result) {
             draft->credentialOperationInFlight = false;
             if (result != CalendarService::CredentialOperationResult::Success) {
-              const std::string message = result == CalendarService::CredentialOperationResult::ConfigError
+              const std::string message =
+                  result == CalendarService::CredentialOperationResult::ConfigError
                   ? i18n::tr("settings.calendar-accounts.delete-error")
                   : calendarCredentialError(result);
               markSettingsWriteError(message);
@@ -1349,7 +1392,10 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
   auto populateSheetBody = [this, draft, scale](Flex& body) mutable {
     if (m_config != nullptr && m_config->config().shell.offlineMode) {
       body.addChild(
-          settings::makeOfflineModeNotice(scale, i18n::tr("settings.window.offline-mode-notice.calendar-account"))
+          settings::makeOfflineModeNotice(
+              scale,
+              i18n::tr("settings.window.offline-mode-notice.calendar-account")
+          )
       );
     }
 
@@ -1386,15 +1432,21 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
       return 0;
     };
     addField(
-        body, i18n::tr("settings.calendar-accounts.provider-label"),
+        body,
+        i18n::tr("settings.calendar-accounts.provider-label"),
         ui::segmented({
             .options =
                 std::vector<ui::SegmentedOption>{
-                    {.label = calendarProviderTitle(CalendarAccountProvider::ICloud), .glyph = "brand-apple"},
-                    {.label = calendarProviderTitle(CalendarAccountProvider::CustomCalDav), .glyph = "calendar-cog"},
-                    {.label = calendarProviderTitle(CalendarAccountProvider::Google), .glyph = "brand-google"},
-                    {.label = calendarProviderTitle(CalendarAccountProvider::IcsFileURL), .glyph = "link"},
-                    {.label = calendarProviderTitle(CalendarAccountProvider::Vdir), .glyph = "folder"}
+                    {.label = calendarProviderTitle(CalendarAccountProvider::ICloud),
+                     .glyph = "brand-apple"},
+                    {.label = calendarProviderTitle(CalendarAccountProvider::CustomCalDav),
+                     .glyph = "calendar-cog"},
+                    {.label = calendarProviderTitle(CalendarAccountProvider::Google),
+                     .glyph = "brand-google"},
+                    {.label = calendarProviderTitle(CalendarAccountProvider::IcsFileURL),
+                     .glyph = "link"},
+                    {.label = calendarProviderTitle(CalendarAccountProvider::Vdir),
+                     .glyph = "folder"}
                 },
             .selectedIndex = providerIndex(draft->provider),
             .scale = scale,
@@ -1413,7 +1465,8 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
               }
 
               draft->provider = provider;
-              if (provider == CalendarAccountProvider::Google || provider == CalendarAccountProvider::Vdir) {
+              if (provider == CalendarAccountProvider::Google
+                  || provider == CalendarAccountProvider::Vdir) {
                 draft->credentialSource = CalendarCredentialSource::SecretService;
                 draft->passwordFile.clear();
               }
@@ -1449,7 +1502,8 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
 
     Input* idInput = nullptr;
     addField(
-        body, i18n::tr("settings.calendar-accounts.id-label"),
+        body,
+        i18n::tr("settings.calendar-accounts.id-label"),
         ui::input({
             .out = &idInput,
             .value = draft->id,
@@ -1467,7 +1521,8 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
 
     Input* nameInput = nullptr;
     addField(
-        body, i18n::tr("settings.calendar-accounts.name-label"),
+        body,
+        i18n::tr("settings.calendar-accounts.name-label"),
         ui::input({
             .out = &nameInput,
             .value = draft->name,
@@ -1487,20 +1542,23 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
         && draft->provider != CalendarAccountProvider::IcsFileURL
         && draft->provider != CalendarAccountProvider::Vdir) {
       addField(
-          body, i18n::tr("settings.calendar-accounts.credential-source-label"),
+          body,
+          i18n::tr("settings.calendar-accounts.credential-source-label"),
           ui::segmented({
               .options =
                   std::vector<ui::SegmentedOption>{
-                      {.label = i18n::tr("settings.calendar-accounts.credential-source-keyring"), .glyph = "key"},
-                      {.label = i18n::tr("settings.calendar-accounts.credential-source-file"), .glyph = "file-text"},
+                      {.label = i18n::tr("settings.calendar-accounts.credential-source-keyring"),
+                       .glyph = "key"},
+                      {.label = i18n::tr("settings.calendar-accounts.credential-source-file"),
+                       .glyph = "file-text"},
                   },
               .selectedIndex = draft->credentialSource == CalendarCredentialSource::File ? 1U : 0U,
               .scale = scale,
               .enabled = draft->creating,
               .equalSegmentWidths = true,
               .onChange = [this, draft](std::size_t index) {
-                draft->credentialSource =
-                    index == 1 ? CalendarCredentialSource::File : CalendarCredentialSource::SecretService;
+                draft->credentialSource = index == 1 ? CalendarCredentialSource::File
+                                                     : CalendarCredentialSource::SecretService;
                 draft->password.clear();
                 draft->passwordFile.clear();
                 draft->passwordInvalid = false;
@@ -1512,7 +1570,8 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
           })
       );
       addField(
-          body, i18n::tr("settings.calendar-accounts.username-label"),
+          body,
+          i18n::tr("settings.calendar-accounts.username-label"),
           ui::input({
               .out = &usernameInput,
               .value = draft->username,
@@ -1526,12 +1585,14 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
       );
       if (draft->credentialSource == CalendarCredentialSource::SecretService) {
         addField(
-            body, i18n::tr("settings.calendar-accounts.password-label"),
+            body,
+            i18n::tr("settings.calendar-accounts.password-label"),
             ui::input({
                 .out = &passwordInput,
                 .value = {},
-                .placeholder = draft->creating ? i18n::tr("settings.calendar-accounts.password-placeholder")
-                                               : i18n::tr("settings.calendar-accounts.password-keep-placeholder"),
+                .placeholder = draft->creating
+                    ? i18n::tr("settings.calendar-accounts.password-placeholder")
+                    : i18n::tr("settings.calendar-accounts.password-keep-placeholder"),
                 .passwordMode = true,
                 .invalid = draft->passwordInvalid,
                 .onChange = [draft](const std::string& value) {
@@ -1542,7 +1603,8 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
         );
       } else {
         addField(
-            body, i18n::tr("settings.calendar-accounts.password-file-label"),
+            body,
+            i18n::tr("settings.calendar-accounts.password-file-label"),
             ui::input({
                 .out = &passwordFileInput,
                 .value = draft->passwordFile,
@@ -1559,7 +1621,8 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
     }
     if (draft->provider == CalendarAccountProvider::CustomCalDav) {
       addField(
-          body, i18n::tr("settings.calendar-accounts.server-url-label"),
+          body,
+          i18n::tr("settings.calendar-accounts.server-url-label"),
           ui::input({
               .out = &serverInput,
               .value = draft->serverUrl,
@@ -1572,7 +1635,8 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
           })
       );
       addField(
-          body, i18n::tr("settings.calendar-accounts.client-cert-label"),
+          body,
+          i18n::tr("settings.calendar-accounts.client-cert-label"),
           ui::input({
               .out = &clientCertInput,
               .value = draft->clientCertFile,
@@ -1585,7 +1649,8 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
           })
       );
       addField(
-          body, i18n::tr("settings.calendar-accounts.client-key-label"),
+          body,
+          i18n::tr("settings.calendar-accounts.client-key-label"),
           ui::input({
               .out = &clientKeyInput,
               .value = draft->clientKeyFile,
@@ -1600,7 +1665,8 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
     }
     if (draft->provider == CalendarAccountProvider::IcsFileURL) {
       addField(
-          body, i18n::tr("settings.calendar-accounts.ics-url-label"),
+          body,
+          i18n::tr("settings.calendar-accounts.ics-url-label"),
           ui::input({
               .out = &serverInput,
               .value = draft->serverUrl,
@@ -1615,7 +1681,8 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
     }
     if (draft->provider == CalendarAccountProvider::Vdir) {
       addField(
-          body, i18n::tr("settings.calendar-accounts.vdir-path-label"),
+          body,
+          i18n::tr("settings.calendar-accounts.vdir-path-label"),
           ui::input({
               .out = &pathInput,
               .value = draft->path,
@@ -1630,7 +1697,8 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
     }
 
     addField(
-        body, i18n::tr("settings.calendar-accounts.color-label"),
+        body,
+        i18n::tr("settings.calendar-accounts.color-label"),
         settings::makeColorSpecSelect(
             settings::ColorSpecSelectOptions{
                 .roles = {},
@@ -1709,8 +1777,12 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
                 .checked = checked,
                 .scale = scale,
                 .onChange = [this, draft, sourceId = source.id](bool on) {
-                  draft->calendars =
-                      calendar::setCalendarSourceChecked(draft->discoveredCalendars, draft->calendars, sourceId, on);
+                  draft->calendars = calendar::setCalendarSourceChecked(
+                      draft->discoveredCalendars,
+                      draft->calendars,
+                      sourceId,
+                      on
+                  );
                   if (m_editorSheetModal != nullptr) {
                     m_editorSheetModal->rebuildBody();
                   }
@@ -1723,8 +1795,16 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
       body.addChild(std::move(calendars));
     }
 
-    const auto persistAccount = [this, draft, idInput, nameInput, usernameInput, passwordInput, passwordFileInput,
-                                 clientCertInput, clientKeyInput, serverInput,
+    const auto persistAccount = [this,
+                                 draft,
+                                 idInput,
+                                 nameInput,
+                                 usernameInput,
+                                 passwordInput,
+                                 passwordFileInput,
+                                 clientCertInput,
+                                 clientKeyInput,
+                                 serverInput,
                                  pathInput](bool closeAfter, bool connectAfter) {
       if (m_config == nullptr) {
         return;
@@ -1775,27 +1855,34 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
       if (caldav && draft->username.empty()) {
         draft->usernameInvalid = true;
       }
-      if ((draft->provider == CalendarAccountProvider::CustomCalDav || ics) && draft->serverUrl.empty()) {
+      if ((draft->provider == CalendarAccountProvider::CustomCalDav || ics)
+          && draft->serverUrl.empty()) {
         draft->serverUrlInvalid = true;
       }
       if (caldav
           && draft->credentialSource == CalendarCredentialSource::File
-          && (draft->passwordFile.empty() || !std::filesystem::path(draft->passwordFile).is_absolute())) {
+          && (draft->passwordFile.empty()
+              || !std::filesystem::path(draft->passwordFile).is_absolute())) {
         draft->passwordFileInvalid = true;
       }
       if (caldav) {
-        const auto absolute = [](const std::string& value) { return std::filesystem::path(value).is_absolute(); };
+        const auto absolute = [](const std::string& value) {
+          return std::filesystem::path(value).is_absolute();
+        };
         const bool hasCert = !draft->clientCertFile.empty();
         const bool hasKey = !draft->clientKeyFile.empty();
-        // The cert and the key are only usable as a pair, so a lone one marks the missing side invalid.
+        // The cert and the key are only usable as a pair, so a lone one marks the missing side
+        // invalid.
         draft->clientCertInvalid = hasCert ? !absolute(draft->clientCertFile) : hasKey;
         draft->clientKeyInvalid = hasKey ? !absolute(draft->clientKeyFile) : hasCert;
       }
       if (vdir) {
-        const std::filesystem::path checkPath =
-            draft->path.empty() ? calendar::defaultVdirPath() : FileUtils::expandUserPath(draft->path);
+        const std::filesystem::path checkPath = draft->path.empty()
+            ? calendar::defaultVdirPath()
+            : FileUtils::expandUserPath(draft->path);
         std::error_code ec;
-        if (!std::filesystem::exists(checkPath, ec) || !std::filesystem::is_directory(checkPath, ec)) {
+        if (!std::filesystem::exists(checkPath, ec)
+            || !std::filesystem::is_directory(checkPath, ec)) {
           draft->pathInvalid = true;
         }
       }
@@ -1832,19 +1919,23 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
       overrides.push_back({{base[0], base[1], base[2], "calendars"}, draft->calendars});
       if (caldav) {
         overrides.push_back(
-            {{base[0], base[1], base[2], "provider"}, std::string(calendarProviderKey(draft->provider))}
+            {{base[0], base[1], base[2], "provider"},
+             std::string(calendarProviderKey(draft->provider))}
         );
         overrides.push_back({{base[0], base[1], base[2], "username"}, draft->username});
         if (draft->creating) {
           overrides.push_back(
               {{base[0], base[1], base[2], "credential_source"},
-               draft->credentialSource == CalendarCredentialSource::File ? std::string("file")
-                                                                         : std::string("secret-service")}
+               draft->credentialSource == CalendarCredentialSource::File
+                   ? std::string("file")
+                   : std::string("secret-service")}
           );
           overrides.push_back({{base[0], base[1], base[2], "password_file"}, draft->passwordFile});
         }
         // Plain paths, not secrets, so they stay editable after creation.
-        overrides.push_back({{base[0], base[1], base[2], "client_cert_file"}, draft->clientCertFile});
+        overrides.push_back(
+            {{base[0], base[1], base[2], "client_cert_file"}, draft->clientCertFile}
+        );
         overrides.push_back({{base[0], base[1], base[2], "client_key_file"}, draft->clientKeyFile});
       }
       if (draft->provider == CalendarAccountProvider::CustomCalDav || ics) {
@@ -1891,9 +1982,11 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
         }
         markSettingsWriteSuccess(closeAfter);
         if (connectAfter && m_calendarService != nullptr) {
-          DeferredCall::callLater([this, accountId = draft->id, activationToken = std::move(connectActivationToken)] {
-            m_calendarService->connectGoogleAccount(accountId, activationToken);
-          });
+          DeferredCall::callLater(
+              [this, accountId = draft->id, activationToken = std::move(connectActivationToken)] {
+                m_calendarService->connectGoogleAccount(accountId, activationToken);
+              }
+          );
         }
         if (closeAfter && m_editorSheetModal != nullptr) {
           m_editorSheetModal->close();
@@ -1912,7 +2005,10 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
       }
       draft->credentialOperationInFlight = true;
       m_calendarService->saveCalDavAccount(
-          draft->id, draft->credentialSource, draft->passwordFile, std::move(password),
+          draft->id,
+          draft->credentialSource,
+          draft->passwordFile,
+          std::move(password),
           [this, overrides = std::move(overrides), staleKeys = std::move(staleKeys)] mutable {
             const auto ownMutation = m_externalReloadGate.scopedOwnMutation();
             return m_config->mutateOverrides(overrides, staleKeys, nullptr);
@@ -2002,7 +2098,9 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
 }
 
 void SettingsWindow::openBarWidgetEditorSheet(
-    std::string title, std::function<void(Flex&)> populate, std::function<void()> removeAction
+    std::string title,
+    std::function<void(Flex&)> populate,
+    std::function<void()> removeAction
 ) {
   if (m_wayland == nullptr
       || m_renderContext == nullptr
@@ -2032,7 +2130,8 @@ void SettingsWindow::openBarWidgetEditorSheet(
   const BarConfig* selectedBar = settings::findBar(cfg, m_selectedBarName);
   const BarMonitorOverride* selectedMonitorOverride = nullptr;
   if (selectedBar != nullptr && !m_selectedMonitorOverride.empty()) {
-    selectedMonitorOverride = settings::findMonitorOverride(*selectedBar, m_selectedMonitorOverride);
+    selectedMonitorOverride =
+        settings::findMonitorOverride(*selectedBar, m_selectedMonitorOverride);
   }
 
   auto sctx = makeContentContext(cfg, selectedBar, selectedMonitorOverride);
@@ -2042,17 +2141,21 @@ void SettingsWindow::openBarWidgetEditorSheet(
       m_editorSheetModal->rebuildBody();
     }
   };
-  sctx.closeHostedEditor = [this] { DeferredCall::callLater([this] { closeWidgetInspectorPopup(); }); };
+  sctx.closeHostedEditor = [this] {
+    DeferredCall::callLater([this] { closeWidgetInspectorPopup(); });
+  };
   // A rename changes the edited widget's id: apply it, then retitle and rebuild the sheet.
   sctx.renameWidgetInstance =
       [this](
-          std::string oldName, std::string newName,
+          std::string oldName,
+          std::string newName,
           std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>> referenceOverrides
       ) {
         std::string updatedTitle = newName;
         renameWidgetInstance(std::move(oldName), std::move(newName), std::move(referenceOverrides));
         if (m_config != nullptr) {
-          const std::string display = settings::widgetReferenceInfo(m_config->config(), updatedTitle).title;
+          const std::string display =
+              settings::widgetReferenceInfo(m_config->config(), updatedTitle).title;
           if (!display.empty()) {
             updatedTitle = display;
           }
@@ -2075,33 +2178,44 @@ void SettingsWindow::openBarWidgetEditorSheet(
   );
 }
 
-void SettingsWindow::openWidgetInspectorEditor(std::vector<std::string> laneListPath, std::string widgetName) {
-  DeferredCall::callLater([this, laneListPath = std::move(laneListPath), widgetName = std::move(widgetName)] mutable {
-    m_editingWidgetName = widgetName;
-    m_editingCapsuleGroupId.clear();
-    m_renamingWidgetName.clear();
-    m_pendingDeleteWidgetName.clear();
-    m_pendingDeleteWidgetSettingPath.clear();
-    m_editorSheetListPath = std::move(laneListPath);
-    std::string title = widgetName;
-    if (m_config != nullptr) {
-      const std::string display = settings::widgetReferenceInfo(m_config->config(), widgetName).title;
-      if (!display.empty()) {
-        title = display;
+void SettingsWindow::openWidgetInspectorEditor(
+    std::vector<std::string> laneListPath,
+    std::string widgetName
+) {
+  DeferredCall::callLater(
+      [this, laneListPath = std::move(laneListPath), widgetName = std::move(widgetName)] mutable {
+        m_editingWidgetName = widgetName;
+        m_editingCapsuleGroupId.clear();
+        m_renamingWidgetName.clear();
+        m_pendingDeleteWidgetName.clear();
+        m_pendingDeleteWidgetSettingPath.clear();
+        m_editorSheetListPath = std::move(laneListPath);
+        std::string title = widgetName;
+        if (m_config != nullptr) {
+          const std::string display =
+              settings::widgetReferenceInfo(m_config->config(), widgetName).title;
+          if (!display.empty()) {
+            title = display;
+          }
+        }
+        openBarWidgetEditorSheet(std::move(title), [this](Flex& body) {
+          if (m_editorSheetFactory == nullptr) {
+            return;
+          }
+          auto ctx = settings::makeBarWidgetEditorContext(*m_editorSheetFactory);
+          settings::buildWidgetInspectorBody(body, m_editorSheetListPath, ctx);
+        });
       }
-    }
-    openBarWidgetEditorSheet(std::move(title), [this](Flex& body) {
-      if (m_editorSheetFactory == nullptr) {
-        return;
-      }
-      auto ctx = settings::makeBarWidgetEditorContext(*m_editorSheetFactory);
-      settings::buildWidgetInspectorBody(body, m_editorSheetListPath, ctx);
-    });
-  });
+  );
 }
 
-void SettingsWindow::openCapsuleGroupEditor(std::vector<std::string> laneListPath, std::string groupId) {
-  DeferredCall::callLater([this, laneListPath = std::move(laneListPath), groupId = std::move(groupId)] mutable {
+void SettingsWindow::openCapsuleGroupEditor(
+    std::vector<std::string> laneListPath,
+    std::string groupId
+) {
+  DeferredCall::callLater([this,
+                           laneListPath = std::move(laneListPath),
+                           groupId = std::move(groupId)] mutable {
     m_editingCapsuleGroupId = std::move(groupId);
     m_editingWidgetName.clear();
     m_renamingWidgetName.clear();
@@ -2159,22 +2273,23 @@ void SettingsWindow::openPluginSourceCreateEditor(std::optional<PluginSourceConf
         title,
         [this, draft, nameLocked, fieldsLocked](Flex& body) {
           const float scale = uiScale();
-          auto addField = [scale](Flex& parent, const std::string& label, std::unique_ptr<Node> control) {
-            auto field = ui::column({
-                .align = FlexAlign::Stretch,
-                .gap = Style::spaceXs * scale,
-            });
-            field->addChild(
-                ui::label({
-                    .text = label,
-                    .fontSize = Style::fontSizeCaption * scale,
-                    .fontWeight = FontWeight::Medium,
-                    .color = colorSpecFromRole(ColorRole::OnSurfaceVariant),
-                })
-            );
-            field->addChild(std::move(control));
-            parent.addChild(std::move(field));
-          };
+          auto addField =
+              [scale](Flex& parent, const std::string& label, std::unique_ptr<Node> control) {
+                auto field = ui::column({
+                    .align = FlexAlign::Stretch,
+                    .gap = Style::spaceXs * scale,
+                });
+                field->addChild(
+                    ui::label({
+                        .text = label,
+                        .fontSize = Style::fontSizeCaption * scale,
+                        .fontWeight = FontWeight::Medium,
+                        .color = colorSpecFromRole(ColorRole::OnSurfaceVariant),
+                    })
+                );
+                field->addChild(std::move(control));
+                parent.addChild(std::move(field));
+              };
 
           if (!draft->error.empty()) {
             body.addChild(
@@ -2188,12 +2303,15 @@ void SettingsWindow::openPluginSourceCreateEditor(std::optional<PluginSourceConf
           }
 
           addField(
-              body, i18n::tr("settings.plugins.sources.kind-label"),
+              body,
+              i18n::tr("settings.plugins.sources.kind-label"),
               ui::segmented({
                   .options =
                       std::vector<ui::SegmentedOption>{
-                          {.label = i18n::tr("settings.plugins.sources.kind.git"), .glyph = "brand-git"},
-                          {.label = i18n::tr("settings.plugins.sources.kind.path"), .glyph = "folder"},
+                          {.label = i18n::tr("settings.plugins.sources.kind.git"),
+                           .glyph = "brand-git"},
+                          {.label = i18n::tr("settings.plugins.sources.kind.path"),
+                           .glyph = "folder"},
                       },
                   .selectedIndex = pluginSourceKindIndex(draft->kind),
                   .scale = scale,
@@ -2210,7 +2328,8 @@ void SettingsWindow::openPluginSourceCreateEditor(std::optional<PluginSourceConf
                   .configure =
                       [](Segmented& seg) {
                         if (seg.focusArea() != nullptr) {
-                          // Stable key so rebuildBody can restore Left/Right focus after kind changes.
+                          // Stable key so rebuildBody can restore Left/Right focus after kind
+                          // changes.
                           seg.focusArea()->setTabFocusKey("plugin-source-kind");
                         }
                       },
@@ -2219,7 +2338,8 @@ void SettingsWindow::openPluginSourceCreateEditor(std::optional<PluginSourceConf
 
           Input* nameInput = nullptr;
           addField(
-              body, i18n::tr("settings.plugins.sources.name-label"),
+              body,
+              i18n::tr("settings.plugins.sources.name-label"),
               ui::input({
                   .out = &nameInput,
                   .value = draft->name,
@@ -2236,7 +2356,8 @@ void SettingsWindow::openPluginSourceCreateEditor(std::optional<PluginSourceConf
 
           Input* locationInput = nullptr;
           addField(
-              body, i18n::tr("settings.plugins.sources.location-label"),
+              body,
+              i18n::tr("settings.plugins.sources.location-label"),
               ui::input({
                   .out = &locationInput,
                   .value = draft->location,
@@ -2283,9 +2404,11 @@ void SettingsWindow::openPluginSourceCreateEditor(std::optional<PluginSourceConf
                     if (m_config == nullptr || m_pluginManager == nullptr) {
                       return;
                     }
-                    draft->name = StringUtils::trim(nameInput != nullptr ? nameInput->value() : draft->name);
-                    draft->location =
-                        StringUtils::trim(locationInput != nullptr ? locationInput->value() : draft->location);
+                    draft->name =
+                        StringUtils::trim(nameInput != nullptr ? nameInput->value() : draft->name);
+                    draft->location = StringUtils::trim(
+                        locationInput != nullptr ? locationInput->value() : draft->location
+                    );
                     draft->nameInvalid = false;
                     draft->locationInvalid = false;
                     draft->error.clear();
@@ -2293,7 +2416,9 @@ void SettingsWindow::openPluginSourceCreateEditor(std::optional<PluginSourceConf
                     if (!isValidPluginSourceName(draft->name)) {
                       draft->nameInvalid = true;
                       draft->error = i18n::tr("settings.plugins.sources.errors.invalid-name");
-                    } else if (!draft->editing && pluginSourceNameExists(m_config->config(), draft->name)) {
+                    } else if (
+                        !draft->editing && pluginSourceNameExists(m_config->config(), draft->name)
+                    ) {
                       draft->nameInvalid = true;
                       draft->error = i18n::tr("settings.plugins.sources.errors.duplicate-name");
                     } else if (draft->location.empty()) {
@@ -2361,7 +2486,13 @@ void SettingsWindow::openPluginSettingsEditor(std::string pluginId) {
         return;
       }
       settings::buildPluginSettingsEditor(
-          body, m_config->config(), *m_editorSheetFactory, pluginId, *currentManifest, m_showAdvanced, uiScale()
+          body,
+          m_config->config(),
+          *m_editorSheetFactory,
+          pluginId,
+          *currentManifest,
+          m_showAdvanced,
+          uiScale()
       );
     });
   });
@@ -2410,7 +2541,9 @@ void SettingsWindow::openPluginStore() {
       }
     }
 
-    DeferredCall::callLater([this, catalog = std::move(catalog), owners = std::move(owners)] mutable {
+    DeferredCall::callLater([this,
+                             catalog = std::move(catalog),
+                             owners = std::move(owners)] mutable {
       m_pluginStoreLoading = false;
       requestSceneRebuild();
       if (m_wayland == nullptr
@@ -2427,15 +2560,18 @@ void SettingsWindow::openPluginStore() {
       }
 
       const float scale = uiScale();
-      auto catalogOwners = std::make_shared<std::unordered_map<std::string, std::string>>(std::move(owners));
+      auto catalogOwners =
+          std::make_shared<std::unordered_map<std::string, std::string>>(std::move(owners));
 
-      auto catalogLookup = std::make_shared<std::unordered_map<std::string, settings::StoreCatalogEntry>>();
+      auto catalogLookup =
+          std::make_shared<std::unordered_map<std::string, settings::StoreCatalogEntry>>();
       for (const auto& entry : catalog) {
         catalogLookup->emplace(entry.entry.id, entry);
       }
 
       auto storeContent = std::make_shared<settings::PluginStoreContent>(
-          std::move(catalog), m_config,
+          std::move(catalog),
+          m_config,
           settings::PluginStoreCallbacks{
               .setEnabled =
                   [this, catalogLookup](std::string id, bool enable) {
@@ -2446,7 +2582,9 @@ void SettingsWindow::openPluginStore() {
                       (void)m_pluginManager->enable(id);
                       ++m_pluginListRefreshGeneration;
                       m_pluginListDirty = false;
-                      auto existing = std::ranges::find_if(m_pluginList, [&](const auto& p) { return p.id == id; });
+                      auto existing = std::ranges::find_if(m_pluginList, [&](const auto& p) {
+                        return p.id == id;
+                      });
                       if (existing != m_pluginList.end()) {
                         existing->enabled = true;
                       } else {
@@ -2464,25 +2602,33 @@ void SettingsWindow::openPluginStore() {
                       m_pluginManager->disable(id);
                       m_pluginListDirty = true;
                     }
-                    // Keep the store open, rebuild the sheet body so Add swaps to the install spinner.
+                    // Keep the store open, rebuild the sheet body so Add swaps to the install
+                    // spinner.
                     requestContentRebuild(
-                        /*refreshRegistry=*/false, /*refreshFilterRow=*/false, /*rebuildEditorSheet=*/true
+                        /*refreshRegistry=*/false,
+                        /*refreshFilterRow=*/false,
+                        /*rebuildEditorSheet=*/true
                     );
                   },
-              .isEnabling = [this](
-                                const std::string& id
-                            ) { return m_pluginManager != nullptr && m_pluginManager->isEnabling(id); },
-              .isInstalled = [this](
-                                 const std::string& id
-                             ) { return m_pluginManager != nullptr && m_pluginManager->isMaterialized(id); },
+              .isEnabling =
+                  [this](const std::string& id) {
+                    return m_pluginManager != nullptr && m_pluginManager->isEnabling(id);
+                  },
+              .isInstalled =
+                  [this](const std::string& id) {
+                    return m_pluginManager != nullptr && m_pluginManager->isMaterialized(id);
+                  },
               .ownsPlugin =
                   [this](const std::string& id, const std::string& source) {
-                    const auto plugin = std::ranges::find(m_pluginList, id, &scripting::PluginStatus::id);
+                    const auto plugin =
+                        std::ranges::find(m_pluginList, id, &scripting::PluginStatus::id);
                     return plugin == m_pluginList.end() || plugin->source == source;
                   },
               .scale = scale,
           },
-          &m_pluginFileCache, &m_pluginStoreScrollState, m_pluginRecommendations
+          &m_pluginFileCache,
+          &m_pluginStoreScrollState,
+          m_pluginRecommendations
       );
 
       if (m_pluginRecommendations != nullptr) {
@@ -2495,7 +2641,9 @@ void SettingsWindow::openPluginStore() {
       }
 
       m_pluginFileCache.setOnReady([storeContent](
-                                       const std::string& pluginId, const std::string& filename, const std::string& path
+                                       const std::string& pluginId,
+                                       const std::string& filename,
+                                       const std::string& path
                                    ) { storeContent->onFileReady(pluginId, filename, path); });
 
       if (m_editorSheetModal == nullptr) {
@@ -2587,7 +2735,8 @@ void SettingsWindow::openPluginStore() {
                     if (m_config != nullptr && m_config->config().shell.offlineMode) {
                       body.addChild(
                           settings::makeOfflineModeNotice(
-                              scale, i18n::tr("settings.window.offline-mode-notice.plugin-store")
+                              scale,
+                              i18n::tr("settings.window.offline-mode-notice.plugin-store")
                           )
                       );
                     }
@@ -2608,9 +2757,14 @@ void SettingsWindow::openPluginStore() {
               },
               .preDispatchKeyboard =
                   [storeContent, this](const KeyboardEvent& event) {
-                    InputArea* focused = m_editorSheetModal != nullptr ? m_editorSheetModal->focusedArea() : nullptr;
+                    InputArea* focused =
+                        m_editorSheetModal != nullptr ? m_editorSheetModal->focusedArea() : nullptr;
                     return storeContent->handleKeyEvent(
-                        event.sym, event.modifiers, event.pressed, event.preedit, focused
+                        event.sym,
+                        event.modifiers,
+                        event.pressed,
+                        event.preedit,
+                        focused
                     );
                   },
               .onClosed =
@@ -2649,15 +2803,19 @@ void SettingsWindow::openCommunityTemplateStore() {
   const float scale = uiScale();
   auto catalog = nythera::theme::CommunityTemplateService::availableTemplates();
   std::unordered_set<std::string> selectedIds(
-      m_config->config().theme.templates.communityIds.begin(), m_config->config().theme.templates.communityIds.end()
+      m_config->config().theme.templates.communityIds.begin(),
+      m_config->config().theme.templates.communityIds.end()
   );
 
   auto storeContent = std::make_shared<settings::TemplateStoreContent>(
-      std::move(catalog), std::move(selectedIds), m_config,
+      std::move(catalog),
+      std::move(selectedIds),
+      m_config,
       settings::TemplateStoreCallbacks{
-          .setSelected = [this](
-                             std::vector<std::string> ids
-                         ) { setSettingOverride({"theme", "templates", "community_ids"}, std::move(ids)); },
+          .setSelected =
+              [this](std::vector<std::string> ids) {
+                setSettingOverride({"theme", "templates", "community_ids"}, std::move(ids));
+              },
           .openBrowserUrl = [this](const std::string& url) { openBrowserUrl(url); },
           .scale = scale,
       }
@@ -2682,7 +2840,8 @@ void SettingsWindow::openCommunityTemplateStore() {
                 if (m_config != nullptr && m_config->config().shell.offlineMode) {
                   body.addChild(
                       settings::makeOfflineModeNotice(
-                          scale, i18n::tr("settings.window.offline-mode-notice.template-store")
+                          scale,
+                          i18n::tr("settings.window.offline-mode-notice.template-store")
                       )
                   );
                 }
@@ -2696,8 +2855,15 @@ void SettingsWindow::openCommunityTemplateStore() {
           .scrollableBody = false,
           .preDispatchKeyboard =
               [storeContent, this](const KeyboardEvent& event) {
-                InputArea* focused = m_editorSheetModal != nullptr ? m_editorSheetModal->focusedArea() : nullptr;
-                return storeContent->handleKeyEvent(event.sym, event.modifiers, event.pressed, event.preedit, focused);
+                InputArea* focused =
+                    m_editorSheetModal != nullptr ? m_editorSheetModal->focusedArea() : nullptr;
+                return storeContent->handleKeyEvent(
+                    event.sym,
+                    event.modifiers,
+                    event.pressed,
+                    event.preedit,
+                    focused
+                );
               },
       }
   );
@@ -2724,28 +2890,29 @@ void SettingsWindow::saveSupportReport() {
   options.title = i18n::tr("settings.window.support-report-title");
   options.extensions = {".toml"};
 
-  const bool opened = FileDialog::open(std::move(options), [this](std::optional<std::filesystem::path> result) {
-    if (!result.has_value() || m_config == nullptr) {
-      return;
-    }
+  const bool opened =
+      FileDialog::open(std::move(options), [this](std::optional<std::filesystem::path> result) {
+        if (!result.has_value() || m_config == nullptr) {
+          return;
+        }
 
-    auto path = *result;
-    if (path.extension().empty()) {
-      path += ".toml";
-    }
+        auto path = *result;
+        if (path.extension().empty()) {
+          path += ".toml";
+        }
 
-    const std::string content = m_config->buildSupportReport();
-    if (!writeTextFileAtomic(path, content)) {
-      m_statusMessage = i18n::tr("settings.errors.support-report");
-      m_statusIsError = true;
-      requestSceneRebuild();
-      return;
-    }
+        const std::string content = m_config->buildSupportReport();
+        if (!writeTextFileAtomic(path, content)) {
+          m_statusMessage = i18n::tr("settings.errors.support-report");
+          m_statusIsError = true;
+          requestSceneRebuild();
+          return;
+        }
 
-    m_statusMessage = i18n::tr("settings.window.support-report-saved");
-    m_statusIsError = false;
-    requestSceneRebuild();
-  });
+        m_statusMessage = i18n::tr("settings.window.support-report-saved");
+        m_statusIsError = false;
+        requestSceneRebuild();
+      });
 
   if (!opened) {
     m_statusMessage = i18n::tr("settings.errors.support-report");
@@ -2755,7 +2922,8 @@ void SettingsWindow::saveSupportReport() {
 }
 
 void SettingsWindow::saveConfigExport(
-    settings::ConfigExportMode mode, nythera::config::CredentialExportMode credentials
+    settings::ConfigExportMode mode,
+    nythera::config::CredentialExportMode credentials
 ) {
   if (m_config == nullptr) {
     return;
@@ -2770,8 +2938,9 @@ void SettingsWindow::saveConfigExport(
                                 : i18n::tr("settings.export-config.merged-user-save-title");
   options.extensions = {".toml"};
 
-  const bool opened =
-      FileDialog::open(std::move(options), [this, mode, credentials](std::optional<std::filesystem::path> result) {
+  const bool opened = FileDialog::open(
+      std::move(options),
+      [this, mode, credentials](std::optional<std::filesystem::path> result) {
         if (!result.has_value() || m_config == nullptr) {
           return;
         }
@@ -2794,7 +2963,8 @@ void SettingsWindow::saveConfigExport(
         m_statusMessage = i18n::tr("settings.window.export-config-saved");
         m_statusIsError = false;
         requestSceneRebuild();
-      });
+      }
+  );
 
   if (!opened) {
     m_statusMessage = i18n::tr("settings.errors.export-config");

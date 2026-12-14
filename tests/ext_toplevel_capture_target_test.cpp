@@ -10,8 +10,10 @@ namespace {
   int handleTokenA = 0;
   int handleTokenB = 0;
 
-  ext_foreign_toplevel_handle_v1* const handleA = reinterpret_cast<ext_foreign_toplevel_handle_v1*>(&handleTokenA);
-  ext_foreign_toplevel_handle_v1* const handleB = reinterpret_cast<ext_foreign_toplevel_handle_v1*>(&handleTokenB);
+  ext_foreign_toplevel_handle_v1* const handleA =
+      reinterpret_cast<ext_foreign_toplevel_handle_v1*>(&handleTokenA);
+  ext_foreign_toplevel_handle_v1* const handleB =
+      reinterpret_cast<ext_foreign_toplevel_handle_v1*>(&handleTokenB);
 
   ToplevelInfo window(ext_foreign_toplevel_handle_v1* extHandle, std::string title) {
     return ToplevelInfo{

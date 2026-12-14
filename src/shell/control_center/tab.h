@@ -31,10 +31,15 @@ namespace control_center {
   std::unique_ptr<Flex> makeExpandableRowHeader(float scale);
   std::unique_ptr<Flex> makeExpandableRowBody(float scale);
   // One body line: caption label on the left, control on the right.
-  std::unique_ptr<Flex> makeExpandableRowDetail(const std::string& label, std::unique_ptr<Node> control, float scale);
+  std::unique_ptr<Flex>
+  makeExpandableRowDetail(const std::string& label, std::unique_ptr<Node> control, float scale);
   // Compact glyph button for a row header's trailing actions.
-  std::unique_ptr<Button>
-  makeRowActionButton(std::string glyph, ButtonVariant variant, float scale, std::function<void()> onClick);
+  std::unique_ptr<Button> makeRowActionButton(
+      std::string glyph,
+      ButtonVariant variant,
+      float scale,
+      std::function<void()> onClick
+  );
 
 } // namespace control_center
 

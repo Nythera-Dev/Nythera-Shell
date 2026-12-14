@@ -97,12 +97,21 @@ namespace {
 } // namespace
 
 PluginLayer::PluginLayer(
-    PluginLayerServices services, scripting::PluginRuntimeContext context, const WaylandOutput& output
+    PluginLayerServices services,
+    scripting::PluginRuntimeContext context,
+    const WaylandOutput& output
 )
-    : m_services(services), m_entryId(std::move(context.entryId)), m_sourcePath(std::move(context.sourcePath)),
-      m_pluginDir(std::move(context.pluginDir)), m_scriptApi(context.scriptApi),
-      m_settings(std::move(context.settings)), m_fileWatcher(context.fileWatcher), m_httpClient(context.httpClient),
-      m_clipboard(context.clipboard), m_output(output.output), m_outputName(output.connectorName) {
+    : m_services(services),
+      m_entryId(std::move(context.entryId)),
+      m_sourcePath(std::move(context.sourcePath)),
+      m_pluginDir(std::move(context.pluginDir)),
+      m_scriptApi(context.scriptApi),
+      m_settings(std::move(context.settings)),
+      m_fileWatcher(context.fileWatcher),
+      m_httpClient(context.httpClient),
+      m_clipboard(context.clipboard),
+      m_output(output.output),
+      m_outputName(output.connectorName) {
   scripting::PluginIpcRouter::instance().registerEndpoint(this);
 }
 
@@ -133,8 +142,10 @@ PluginLayer::~PluginLayer() {
 bool PluginLayer::initialize(const scripting::PluginLayerConfig& config) {
   m_config = config;
   const WaylandOutput* output = m_services.platform.findOutputByWl(m_output);
-  const auto outputWidth = output != nullptr ? static_cast<std::uint32_t>(std::max(1, output->logicalWidth)) : 1U;
-  const auto outputHeight = output != nullptr ? static_cast<std::uint32_t>(std::max(1, output->logicalHeight)) : 1U;
+  const auto outputWidth =
+      output != nullptr ? static_cast<std::uint32_t>(std::max(1, output->logicalWidth)) : 1U;
+  const auto outputHeight =
+      output != nullptr ? static_cast<std::uint32_t>(std::max(1, output->logicalHeight)) : 1U;
 
   const std::uint32_t width = requestedExtent(config.width, stretchesWidth(config), 0.0F);
   const std::uint32_t height = requestedExtent(config.height, stretchesHeight(config), 0.0F);
@@ -154,7 +165,8 @@ bool PluginLayer::initialize(const scripting::PluginLayerConfig& config) {
       .defaultHeight = height != 0 ? height : outputHeight,
   };
 
-  m_surface = std::make_unique<LayerSurface>(m_services.platform.wayland(), std::move(surfaceConfig));
+  m_surface =
+      std::make_unique<LayerSurface>(m_services.platform.wayland(), std::move(surfaceConfig));
   m_surface->setRenderContext(m_services.renderContext);
   m_surface->setAnimationManager(&m_animations);
   m_surface->setConfigureCallback([this](std::uint32_t /*width*/, std::uint32_t /*height*/) {
@@ -169,7 +181,11 @@ bool PluginLayer::initialize(const scripting::PluginLayerConfig& config) {
     }
     // Coalesced like the desktop-widget path: a slow script only ever sees the latest frame.
     (void)m_runtime->enqueueCallStrings(
-        "onFrameTick", std::format("{:.3F}", deltaMs), {}, makeScriptSnapshot(), /*coalesce=*/true
+        "onFrameTick",
+        std::format("{:.3F}", deltaMs),
+        {},
+        makeScriptSnapshot(),
+        /*coalesce=*/true
     );
     m_surface->requestRedraw();
   });
@@ -193,10 +209,12 @@ void PluginLayer::applyConfig(const scripting::PluginLayerConfig& config) {
   }
   m_surface->setLayer(toLayerShellLayer(config.layer));
   m_surface->setAnchorAndSize(
-      config.anchors, requestedExtent(config.width, stretchesWidth(config), m_contentWidth),
+      config.anchors,
+      requestedExtent(config.width, stretchesWidth(config), m_contentWidth),
       requestedExtent(config.height, stretchesHeight(config), m_contentHeight)
   );
-  m_surface->setMargins(config.marginTop, config.marginRight, config.marginBottom, config.marginLeft);
+  m_surface
+      ->setMargins(config.marginTop, config.marginRight, config.marginBottom, config.marginLeft);
   if (!config.exclusiveZoneAuto) {
     m_surface->setExclusiveZone(config.exclusiveZone);
   }
@@ -215,7 +233,8 @@ void PluginLayer::requestLayout() {
   }
 }
 
-std::uint32_t PluginLayer::requestedExtent(std::uint32_t configured, bool stretched, float content) const {
+std::uint32_t
+PluginLayer::requestedExtent(std::uint32_t configured, bool stretched, float content) const {
   if (stretched) {
     return 0;
   }
@@ -226,7 +245,9 @@ std::uint32_t PluginLayer::requestedExtent(std::uint32_t configured, bool stretc
 }
 
 float PluginLayer::contentScale() const {
-  return m_services.config != nullptr ? std::max(0.01F, m_services.config->config().accessibility.uiScale) : 1.0F;
+  return m_services.config != nullptr
+      ? std::max(0.01F, m_services.config->config().accessibility.uiScale)
+      : 1.0F;
 }
 
 void PluginLayer::buildScene() {
@@ -244,7 +265,12 @@ void PluginLayer::buildScene() {
   m_reconciler.setCallbackSink([this](const ui::UiTreeReconciler::ControlCallback& callback) {
     if (m_runtime != nullptr) {
       (void)m_runtime->enqueueCallStrings(
-          callback.fn, callback.arg1, callback.arg2, makeScriptSnapshot(), callback.coalesce, callback.coalesceKey
+          callback.fn,
+          callback.arg1,
+          callback.arg2,
+          makeScriptSnapshot(),
+          callback.coalesce,
+          callback.coalesceKey
       );
     }
   });
@@ -252,7 +278,10 @@ void PluginLayer::buildScene() {
   m_reconciler.setFocusRequestSink([this](InputArea* area) { m_pendingFocusArea = area; });
 
   m_inputDispatcher.setSceneRoot(m_sceneRoot.get());
-  m_inputDispatcher.setTextInputContext(m_surface->wlSurface(), m_services.platform.wayland().textInputService());
+  m_inputDispatcher.setTextInputContext(
+      m_surface->wlSurface(),
+      m_services.platform.wayland().textInputService()
+  );
   m_inputDispatcher.setCursorShapeCallback([this](std::uint32_t serial, std::uint32_t shape) {
     m_services.platform.setCursorShape(serial, shape);
   });
@@ -306,16 +335,24 @@ void PluginLayer::layoutScene(Renderer& renderer) {
   const LayoutSize content = m_flex->measure(renderer, constraints);
   m_contentWidth = content.width;
   m_contentHeight = content.height;
-  m_flex->arrange(renderer, LayoutRect{.x = 0.0F, .y = 0.0F, .width = content.width, .height = content.height});
+  m_flex->arrange(
+      renderer,
+      LayoutRect{.x = 0.0F, .y = 0.0F, .width = content.width, .height = content.height}
+  );
   m_sceneRoot->setFrameSize(surfaceWidth, surfaceHeight);
 
-  const std::uint32_t width = requestedExtent(m_config.width, stretchesWidth(m_config), content.width);
-  const std::uint32_t height = requestedExtent(m_config.height, stretchesHeight(m_config), content.height);
-  if ((!fixedWidth && width != m_surface->width()) || (!fixedHeight && height != m_surface->height())) {
+  const std::uint32_t width =
+      requestedExtent(m_config.width, stretchesWidth(m_config), content.width);
+  const std::uint32_t height =
+      requestedExtent(m_config.height, stretchesHeight(m_config), content.height);
+  if ((!fixedWidth && width != m_surface->width())
+      || (!fixedHeight && height != m_surface->height())) {
     m_surface->requestSize(width, height);
   }
   if (m_config.exclusiveZoneAuto) {
-    m_surface->setExclusiveZone(autoExclusiveZone(m_config.anchors, m_surface->width(), m_surface->height()));
+    m_surface->setExclusiveZone(
+        autoExclusiveZone(m_config.anchors, m_surface->width(), m_surface->height())
+    );
   }
   if (m_pointerInside) {
     m_inputDispatcher.syncPointerHover();
@@ -349,11 +386,19 @@ void PluginLayer::onPointerEvent(const PointerEvent& event) {
     m_inputDispatcher.pointerMotion(x, y, event.serial);
     break;
   case PointerEvent::Type::Button:
-    m_inputDispatcher.pointerButton(x, y, event.button, event.pressed, event.serial, event.time, event.touch);
+    m_inputDispatcher
+        .pointerButton(x, y, event.button, event.pressed, event.serial, event.time, event.touch);
     break;
   case PointerEvent::Type::Axis:
     m_inputDispatcher.pointerAxis(
-        x, y, event.axis, event.axisSource, event.axisValue, event.axisDiscrete, event.axisValue120, event.axisLines
+        x,
+        y,
+        event.axis,
+        event.axisSource,
+        event.axisValue,
+        event.axisDiscrete,
+        event.axisValue120,
+        event.axisLines
     );
     break;
   }
@@ -365,8 +410,11 @@ void PluginLayer::onKeyboardEvent(const KeyboardEvent& event) {
   syncAfterInput();
 }
 
-PluginLayer::DispatchResult
-PluginLayer::dispatchIpc(std::string_view event, std::string_view payload, const scripting::ScriptSnapshot& snapshot) {
+PluginLayer::DispatchResult PluginLayer::dispatchIpc(
+    std::string_view event,
+    std::string_view payload,
+    const scripting::ScriptSnapshot& snapshot
+) {
   (void)snapshot;
   if (m_runtime == nullptr) {
     return DispatchResult::MissingHost;
@@ -374,7 +422,12 @@ PluginLayer::dispatchIpc(std::string_view event, std::string_view payload, const
   if (m_hasOnIpcKnown && !m_hasOnIpc) {
     return DispatchResult::MissingCallback;
   }
-  if (!m_runtime->enqueueCallStrings("onIpc", std::string(event), std::string(payload), makeScriptSnapshot())) {
+  if (!m_runtime->enqueueCallStrings(
+          "onIpc",
+          std::string(event),
+          std::string(payload),
+          makeScriptSnapshot()
+      )) {
     return DispatchResult::Failed;
   }
   return DispatchResult::Handled;
@@ -392,7 +445,12 @@ void PluginLayer::startScript() {
   }
 
   m_runtime = std::make_shared<scripting::ScriptRuntime>(
-      m_entryId, m_settings, m_scriptApi, m_pluginDir, m_httpClient, m_clipboard
+      m_entryId,
+      m_settings,
+      m_scriptApi,
+      m_pluginDir,
+      m_httpClient,
+      m_clipboard
   );
   auto alive = std::weak_ptr<bool>(m_alive);
   m_runtimeSubscription = m_runtime->subscribe([this, alive](scripting::ScriptResult result) {

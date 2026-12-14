@@ -12,9 +12,16 @@
 #include <memory>
 
 AudioVisualizerWidget::AudioVisualizerWidget(PipeWireSpectrum* spectrum, Options options)
-    : m_spectrum(spectrum), m_width(static_cast<float>(options.width)), m_bands(options.bands),
-      m_mirrored(options.mirrored), m_reversed(options.reversed), m_centered(options.centered), m_wave(options.wave),
-      m_showWhenIdle(options.showWhenIdle), m_color1(options.color1), m_color2(options.color2) {}
+    : m_spectrum(spectrum),
+      m_width(static_cast<float>(options.width)),
+      m_bands(options.bands),
+      m_mirrored(options.mirrored),
+      m_reversed(options.reversed),
+      m_centered(options.centered),
+      m_wave(options.wave),
+      m_showWhenIdle(options.showWhenIdle),
+      m_color1(options.color1),
+      m_color2(options.color2) {}
 
 AudioVisualizerWidget::~AudioVisualizerWidget() {
   cancelVisibilityAnimation();
@@ -39,16 +46,21 @@ void AudioVisualizerWidget::create() {
   root->addChild(std::move(visualizer));
 
   if (m_spectrum != nullptr) {
-    m_listenerId = m_spectrum->addChangeListener(m_wave ? kAudioSpectrumWaveBands : m_bands, [this] {
-      m_pendingSpectrumUpdate = true;
-      requestFrameTick();
-    });
+    m_listenerId =
+        m_spectrum->addChangeListener(m_wave ? kAudioSpectrumWaveBands : m_bands, [this] {
+          m_pendingSpectrumUpdate = true;
+          requestFrameTick();
+        });
   }
 
   setRoot(std::move(root));
 }
 
-void AudioVisualizerWidget::doLayout(Renderer& renderer, float containerWidth, float containerHeight) {
+void AudioVisualizerWidget::doLayout(
+    Renderer& renderer,
+    float containerWidth,
+    float containerHeight
+) {
   if (root() == nullptr) {
     return;
   }
@@ -61,8 +73,10 @@ void AudioVisualizerWidget::doLayout(Renderer& renderer, float containerWidth, f
   // containerWidth/Height are the bar's logical cross/main extents (not the widget slot).
   const bool barIsVertical = containerHeight > containerWidth;
   const float crossLimit = std::max(1.0F, barIsVertical ? containerWidth : containerHeight);
-  const float bodyExtent =
-      renderer.fontRowExtent(Style::fontSizeBody * m_contentScale, {labelFontWeight(), labelFontFamily()});
+  const float bodyExtent = renderer.fontRowExtent(
+      Style::fontSizeBody * m_contentScale,
+      {labelFontWeight(), labelFontFamily()}
+  );
   const float crossExtent = std::min(bodyExtent, crossLimit);
   const float width = std::max(1.0F, barIsVertical ? crossExtent : m_width * m_contentScale);
   const float height = std::max(1.0F, barIsVertical ? m_width * m_contentScale : crossExtent);
@@ -110,7 +124,10 @@ bool AudioVisualizerWidget::needsFrameTick() const {
   if (m_visualizer == nullptr) {
     return false;
   }
-  if (m_pendingSpectrumUpdate || shouldBeVisible() != m_visible || m_fadingOut || m_visibilityAnimId != 0) {
+  if (m_pendingSpectrumUpdate
+      || shouldBeVisible() != m_visible
+      || m_fadingOut
+      || m_visibilityAnimId != 0) {
     return true;
   }
   if (!m_visible) {
@@ -211,7 +228,10 @@ void AudioVisualizerWidget::startOpacityAnimation(float targetOpacity, bool coll
   }
 
   m_visibilityAnimId = m_animations->animate(
-      root()->opacity(), targetOpacity, Style::animNormal, Easing::EaseOutCubic,
+      root()->opacity(),
+      targetOpacity,
+      Style::animNormal,
+      Easing::EaseOutCubic,
       [this](float opacity) {
         if (root() != nullptr) {
           root()->setOpacity(opacity);

@@ -14,7 +14,10 @@ namespace {
   class TestRoot {
   public:
     explicit TestRoot(const std::string_view name)
-        : m_root(std::filesystem::temp_directory_path() / (std::string(name) + "-" + std::to_string(::getpid()))) {
+        : m_root(
+              std::filesystem::temp_directory_path()
+              / (std::string(name) + "-" + std::to_string(::getpid()))
+          ) {
       std::filesystem::remove_all(m_root);
       std::filesystem::create_directories(userDir());
       std::filesystem::create_directories(m_root / "state" / "noctalia");
@@ -35,14 +38,18 @@ namespace {
     TestRoot(const TestRoot&) = delete;
     TestRoot& operator=(const TestRoot&) = delete;
 
-    [[nodiscard]] std::filesystem::path base(const std::string_view name) const { return m_root / name; }
+    [[nodiscard]] std::filesystem::path base(const std::string_view name) const {
+      return m_root / name;
+    }
     [[nodiscard]] std::filesystem::path userDir() const { return m_root / "config" / "noctalia"; }
 
   private:
     std::filesystem::path m_root;
   };
 
-  void setSystemBases(const std::string_view bases) { ::setenv("XDG_CONFIG_DIRS", std::string(bases).c_str(), 1); }
+  void setSystemBases(const std::string_view bases) {
+    ::setenv("XDG_CONFIG_DIRS", std::string(bases).c_str(), 1);
+  }
 
   void writeFile(const std::filesystem::path& path, const std::string_view content) {
     std::filesystem::create_directories(path.parent_path());
@@ -51,13 +58,19 @@ namespace {
   }
 
   void writeWallpaper(const std::filesystem::path& path, const std::string_view wallpaper) {
-    writeFile(path, std::string("[wallpaper.default]\npath = \"") + std::string(wallpaper) + "\"\n");
+    writeFile(
+        path,
+        std::string("[wallpaper.default]\npath = \"") + std::string(wallpaper) + "\"\n"
+    );
   }
 
   void checkSystemLayerKeepsBuiltinDefaults() {
     const TestRoot root("noctalia-system-layer-defaults");
     setSystemBases(root.base("vendor").string());
-    writeWallpaper(root.base("vendor") / "noctalia" / "10-vendor.toml", "/usr/share/backgrounds/vendor.png");
+    writeWallpaper(
+        root.base("vendor") / "noctalia" / "10-vendor.toml",
+        "/usr/share/backgrounds/vendor.png"
+    );
 
     const ConfigService config;
     TEST_CHECK(config.getWallpaperPath("DP-1") == "/usr/share/backgrounds/vendor.png");

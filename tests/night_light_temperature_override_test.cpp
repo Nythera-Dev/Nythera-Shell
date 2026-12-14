@@ -47,8 +47,8 @@ namespace {
   }
 
   void testReplacementByAnotherPluginSurvivesTeardown() {
-    // A reloaded runtime gets a new host id; once it sets a different temperature, the old runtime's
-    // deferred release leaves it alone.
+    // A reloaded runtime gets a new host id; once it sets a different temperature, the old
+    // runtime's deferred release leaves it alone.
     NightLightTemperatureOverride temperature;
     TEST_CHECK(temperature.set(4500, 1));
     TEST_CHECK(temperature.set(4600, 2));

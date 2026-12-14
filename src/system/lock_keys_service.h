@@ -12,7 +12,8 @@ class WaylandConnection;
 class LockKeysService {
 public:
   using LockKeysState = WaylandSeat::LockKeysState;
-  using ChangeCallback = std::function<void(const LockKeysState& previous, const LockKeysState& current)>;
+  using ChangeCallback =
+      std::function<void(const LockKeysState& previous, const LockKeysState& current)>;
 
   explicit LockKeysService(WaylandConnection& wayland);
   ~LockKeysService();

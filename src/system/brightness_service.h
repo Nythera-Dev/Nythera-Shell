@@ -33,7 +33,9 @@ struct BrightnessDisplay {
 // gives up after the last delay. Tests shorten it to avoid waiting on real time.
 struct BrightnessDdcRetryDelays {
   std::array<std::chrono::milliseconds, 3> delays{
-      std::chrono::seconds{1}, std::chrono::seconds{2}, std::chrono::seconds{4}
+      std::chrono::seconds{1},
+      std::chrono::seconds{2},
+      std::chrono::seconds{4}
   };
 };
 
@@ -56,8 +58,13 @@ public:
   };
 
   BrightnessService(
-      SystemBus* bus, CompositorPlatform& platform, const BrightnessConfig& config, const LocationConfig& location,
-      BrightnessDdcRetryDelays retryDelays = {}, BrightnessScheduleTiming timing = {}, BrightnessClockFn clockFn = {}
+      SystemBus* bus,
+      CompositorPlatform& platform,
+      const BrightnessConfig& config,
+      const LocationConfig& location,
+      BrightnessDdcRetryDelays retryDelays = {},
+      BrightnessScheduleTiming timing = {},
+      BrightnessClockFn clockFn = {}
   );
   ~BrightnessService();
 
@@ -76,7 +83,8 @@ public:
   void reload(const BrightnessConfig& config, const LocationConfig& location);
   void setResolvedCoordinates(std::optional<double> latitude, std::optional<double> longitude);
   void onOutputsChanged();
-  void registerIpc(IpcService& ipc, const std::function<void(BatchChangePhase)>& onBatchChange = {});
+  void
+  registerIpc(IpcService& ipc, const std::function<void(BatchChangePhase)>& onBatchChange = {});
 
   void setChangeCallback(ChangeCallback callback);
 

@@ -18,8 +18,8 @@ public:
   void showInput(std::uint32_t sourceId, float volume, bool muted);
   void showInputName(std::string name, bool muted);
 
-  // Paint only: no sound, no suppression, no snapshot writes. Displaying a value on request must not
-  // look like a committed audio change to onAudioStateChanged().
+  // Paint only: no sound, no suppression, no snapshot writes. Displaying a value on request must
+  // not look like a committed audio change to onAudioStateChanged().
   void showOutputValue(float volume, bool muted);
   void showInputValue(float volume, bool muted);
 
@@ -29,7 +29,8 @@ private:
   void suppressFor(std::chrono::milliseconds duration);
 
   OsdOverlay* m_overlay = nullptr;
-  OsdKind m_currentKind = OsdKind::Volume; // what the visible OSD is showing, for live mute correction
+  OsdKind m_currentKind =
+      OsdKind::Volume; // what the visible OSD is showing, for live mute correction
   std::uint32_t m_lastSinkId = 0;
   float m_lastSinkVolume = -1.0F;
   int m_lastSinkPercent = -1;

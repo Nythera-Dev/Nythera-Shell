@@ -21,7 +21,10 @@ namespace {
 ShellGlobals::ShellGlobals(WaylandConnection& connection) : m_connection(connection) {}
 
 void ShellGlobals::onGlobal(
-    wl_registry* registry, std::uint32_t name, std::string_view interface, std::uint32_t version
+    wl_registry* registry,
+    std::uint32_t name,
+    std::string_view interface,
+    std::uint32_t version
 ) {
   if (interface == wl_seat_interface.name) {
     notifyIdleCapabilitiesReady();
@@ -86,7 +89,9 @@ void ShellGlobals::setIdleCapabilitiesReadyCallback(ChangeCallback callback) {
 }
 
 void ShellGlobals::notifyIdleCapabilitiesReady() {
-  if (m_idleNotifier == nullptr || m_connection.seat() == nullptr || !m_idleCapabilitiesReadyCallback) {
+  if (m_idleNotifier == nullptr
+      || m_connection.seat() == nullptr
+      || !m_idleCapabilitiesReadyCallback) {
     return;
   }
   m_idleCapabilitiesReadyCallback();

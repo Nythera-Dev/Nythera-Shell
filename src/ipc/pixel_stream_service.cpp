@@ -41,7 +41,8 @@ int PixelStreamService::pollTimeoutMs() const {
     return -1;
   }
   const auto remaining =
-      std::chrono::ceil<std::chrono::milliseconds>(*earliest - std::chrono::steady_clock::now()).count();
+      std::chrono::ceil<std::chrono::milliseconds>(*earliest - std::chrono::steady_clock::now())
+          .count();
   return static_cast<int>(std::max<std::int64_t>(0, remaining));
 }
 
@@ -60,7 +61,9 @@ void PixelStreamService::dispatch(const std::vector<pollfd>& fds, std::size_t st
   // step re-checks registration instead of trusting a snapshot.
   for (std::size_t i = 0; i < m_polled.size() && startIdx + i < fds.size(); ++i) {
     PixelStreamClient* client = m_polled[i];
-    if (client != nullptr && client->fd() == fds[startIdx + i].fd && fds[startIdx + i].revents != 0) {
+    if (client != nullptr
+        && client->fd() == fds[startIdx + i].fd
+        && fds[startIdx + i].revents != 0) {
       client->dispatch(fds[startIdx + i].revents);
     }
   }

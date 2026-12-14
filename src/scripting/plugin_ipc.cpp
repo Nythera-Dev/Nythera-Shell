@@ -12,7 +12,8 @@
 namespace scripting {
 
   namespace {
-    constexpr std::string_view kUsage = "plugin <author/plugin:entry> <target[:bar-name]> <event> [payload]";
+    constexpr std::string_view kUsage =
+        "plugin <author/plugin:entry> <target[:bar-name]> <event> [payload]";
 
     bool takeWord(std::string_view& text, std::string& word) {
       text = StringUtils::trimLeftView(text);
@@ -40,7 +41,9 @@ namespace scripting {
     }
   }
 
-  void PluginIpcRouter::unregisterEndpoint(PluginIpcEndpoint* endpoint) { std::erase(m_endpoints, endpoint); }
+  void PluginIpcRouter::unregisterEndpoint(PluginIpcEndpoint* endpoint) {
+    std::erase(m_endpoints, endpoint);
+  }
 
   std::string PluginIpcRouter::dispatch(std::string_view args) const {
     std::string entryId;
@@ -102,7 +105,9 @@ namespace scripting {
         }
       }
       if (connectors.size() > 1) {
-        return "error: target '" + target + "' matched multiple outputs; use a connector name or 'all'\n";
+        return "error: target '"
+            + target
+            + "' matched multiple outputs; use a connector name or 'all'\n";
       }
       for (auto* e : m_endpoints) {
         if (matchesEntry(e) && std::ranges::contains(connectors, e->ipcOutputName())) {
@@ -118,12 +123,16 @@ namespace scripting {
         return matchesEntry(e) && e->ipcOutputName().empty();
       });
       if (isSingleton) {
-        return "error: '" + entryId + "' is a service-style entry with no output; use target 'all'\n";
+        return "error: '"
+            + entryId
+            + "' is a service-style entry with no output; use target 'all'\n";
       }
       return "error: no plugin entry matched '" + entryId + "' on target '" + target + "'\n";
     }
     if (!allOutputs && candidates.size() > 1) {
-      return "error: target '" + target + "' matched multiple plugin instances; use '<target>:<bar-name>' or 'all'\n";
+      return "error: target '"
+          + target
+          + "' matched multiple plugin instances; use '<target>:<bar-name>' or 'all'\n";
     }
 
     ScriptSnapshot snapshot;
@@ -152,7 +161,11 @@ namespace scripting {
 
     if (failed > 0) {
       if (handled > 0) {
-        return "error: dispatched " + std::to_string(handled) + ", failed " + std::to_string(failed) + "\n";
+        return "error: dispatched "
+            + std::to_string(handled)
+            + ", failed "
+            + std::to_string(failed)
+            + "\n";
       }
       return "error: plugin onIpc callback failed\n";
     }

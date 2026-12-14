@@ -17,7 +17,9 @@
 
 int main() {
   scripting::ScriptApiContext api;
-  api.setConfigSnapshot(std::make_shared<const toml::table>(toml::parse("[shell]\noffline_mode = true")));
+  api.setConfigSnapshot(
+      std::make_shared<const toml::table>(toml::parse("[shell]\noffline_mode = true"))
+  );
   api.setWallpaperPaths({{"DP-1", "/tmp/wallpaper.png"}});
   LuauHost host(api, "test/plugin:service");
   scripting::PluginBindingContext bindingContext;
@@ -29,14 +31,16 @@ int main() {
   std::condition_variable ready;
   std::optional<process::RunResult> result;
   int callbackRef = 0;
-  host.setAsyncCommandResultHandler([&](std::uint64_t /*hostId*/, int ref, process::RunResult commandResult) {
-    {
-      std::scoped_lock lock(mutex);
-      callbackRef = ref;
-      result = std::move(commandResult);
-    }
-    ready.notify_one();
-  });
+  host.setAsyncCommandResultHandler(
+      [&](std::uint64_t /*hostId*/, int ref, process::RunResult commandResult) {
+        {
+          std::scoped_lock lock(mutex);
+          callbackRef = ref;
+          result = std::move(commandResult);
+        }
+        ready.notify_one();
+      }
+  );
 
   constexpr auto source = R"(
 assert(not nythera.runAsync(""))
@@ -63,7 +67,8 @@ nythera.setWallpaperMask("DP-1", nil)
   TEST_CHECK(host.exec("=direct-argv", source));
 
   std::unique_lock lock(mutex);
-  const bool completed = ready.wait_for(lock, std::chrono::seconds(10), [&] { return result.has_value(); });
+  const bool completed =
+      ready.wait_for(lock, std::chrono::seconds(10), [&] { return result.has_value(); });
   TEST_CHECK(completed);
   process::RunResult commandResult = std::move(*result);
   const int ref = callbackRef;
@@ -121,15 +126,22 @@ nythera.setWallpaperMask("DP-1", nil)
   TEST_CHECK(bindingContext.sideEffects.size() == 4);
   TEST_CHECK(
       bindingContext.sideEffects[0].kind == scripting::ScriptSideEffectKind::NightLightCommand
-      && bindingContext.sideEffects[0].nightLightCommand == scripting::ScriptNightLightCommand::SetEnabled
+      && bindingContext.sideEffects[0].nightLightCommand
+          == scripting::ScriptNightLightCommand::SetEnabled
       && !bindingContext.sideEffects[0].flag
   );
-  TEST_CHECK(bindingContext.sideEffects[1].nightLightCommand == scripting::ScriptNightLightCommand::Toggle);
   TEST_CHECK(
-      bindingContext.sideEffects[2].nightLightCommand == scripting::ScriptNightLightCommand::SetForce
+      bindingContext.sideEffects[1].nightLightCommand == scripting::ScriptNightLightCommand::Toggle
+  );
+  TEST_CHECK(
+      bindingContext.sideEffects[2].nightLightCommand
+          == scripting::ScriptNightLightCommand::SetForce
       && bindingContext.sideEffects[2].flag
   );
-  TEST_CHECK(bindingContext.sideEffects[3].nightLightCommand == scripting::ScriptNightLightCommand::ToggleForce);
+  TEST_CHECK(
+      bindingContext.sideEffects[3].nightLightCommand
+      == scripting::ScriptNightLightCommand::ToggleForce
+  );
 
   bindingContext.beginCall({});
   TEST_CHECK(host.exec(
@@ -163,12 +175,20 @@ nythera.setWallpaperMask("DP-1", nil)
   );
   const int watchId = bindingContext.sideEffects[0].callbackRef;
   TEST_CHECK(host.hasNightLightWatchCallback(watchId));
-  TEST_CHECK(host.callNightLightWatchCallback(watchId, api.nightLightState(), std::chrono::milliseconds(50)));
+  TEST_CHECK(host.callNightLightWatchCallback(
+      watchId,
+      api.nightLightState(),
+      std::chrono::milliseconds(50)
+  ));
   TEST_CHECK(host.exec(
-      "=nightlight-watched", "assert(watched ~= nil and watched.enabled == true and watched.phase == 'night')\n"
+      "=nightlight-watched",
+      "assert(watched ~= nil and watched.enabled == true and watched.phase == 'night')\n"
   ));
   bindingContext.beginCall({});
-  TEST_CHECK(host.exec("=nightlight-unwatch", "assert(noctalia.nightlight.unwatch(nightlightWatchId) == true)\n"));
+  TEST_CHECK(host.exec(
+      "=nightlight-unwatch",
+      "assert(noctalia.nightlight.unwatch(nightlightWatchId) == true)\n"
+  ));
   TEST_CHECK(!host.hasNightLightWatchCallback(watchId));
 
   return 0;

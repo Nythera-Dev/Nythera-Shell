@@ -1,6 +1,7 @@
-// Every typed widget definition validates itself lazily: `field()` and `WidgetDefinition::validate()`
-// throw std::logic_error on the first resolve()/schemaFields() call, and WidgetFactory::create() does
-// not catch. Without this test a malformed definition ships as an uncaught exception at bar build.
+// Every typed widget definition validates itself lazily: `field()` and
+// `WidgetDefinition::validate()` throw std::logic_error on the first resolve()/schemaFields() call,
+// and WidgetFactory::create() does not catch. Without this test a malformed definition ships as an
+// uncaught exception at bar build.
 #include "shell/bar/widget_gesture_defaults.h"
 #include "shell/bar/widgets/active_window_widget_definition.h"
 #include "shell/bar/widgets/audio_visualizer_widget_definition.h"
@@ -50,11 +51,13 @@
 #include <string_view>
 #include <utility>
 
-// The battery definition's finalize hook reaches into the warning-threshold helper, which would drag
-// UPower, notifications and i18n into a test about definition well-formedness. Threshold behavior is
-// not under test here, so stand the helper in rather than link that tree.
+// The battery definition's finalize hook reaches into the warning-threshold helper, which would
+// drag UPower, notifications and i18n into a test about definition well-formedness. Threshold
+// behavior is not under test here, so stand the helper in rather than link that tree.
 int batteryWarningThresholdForSelector(
-    const BatteryConfig& /*config*/, const UPowerService* /*upower*/, std::string_view /*selector*/
+    const BatteryConfig& /*config*/,
+    const UPowerService* /*upower*/,
+    std::string_view /*selector*/
 ) {
   return 0;
 }
@@ -62,9 +65,9 @@ int batteryWarningThresholdForSelector(
 namespace {
 
   // Exercises everything the settings registry and the widget factory ask of a definition: schema
-  // projection, presentation projection, and resolution of both an absent config and one that spells
-  // out every schema default. `type` is the string WidgetFactory::create() dispatches on, so a
-  // definition that disagrees with it would silently never surface its settings.
+  // projection, presentation projection, and resolution of both an absent config and one that
+  // spells out every schema default. `type` is the string WidgetFactory::create() dispatches on, so
+  // a definition that disagrees with it would silently never surface its settings.
   template <bool AllowEmpty = false, typename Accessor, typename... Context>
   void checkDefinition(std::string_view type, Accessor accessor, const Context&... context) {
     try {
@@ -111,7 +114,8 @@ namespace {
         }
       }
       const bool defaultsMatch = definition.fieldValuesEqual(
-          definition.resolve(&config, type, context...), definition.resolve(nullptr, type, context...)
+          definition.resolve(&config, type, context...),
+          definition.resolve(nullptr, type, context...)
       );
       if (!defaultsMatch) {
         std::println(stderr, "{}", type);
@@ -130,7 +134,11 @@ int main() {
 
   checkDefinition("active_window", activeWindowWidgetDefinition);
   checkDefinition("audio_visualizer", audioVisualizerWidgetDefinition);
-  checkDefinition("battery", batteryWidgetDefinition, BatteryWidgetDefinitionContext{.batteryConfig = &batteryConfig});
+  checkDefinition(
+      "battery",
+      batteryWidgetDefinition,
+      BatteryWidgetDefinitionContext{.batteryConfig = &batteryConfig}
+  );
   checkDefinition("bluetooth", bluetoothWidgetDefinition);
   checkDefinition("brightness", brightnessWidgetDefinition);
   checkDefinition<true>("caffeine", caffeineWidgetDefinition);
@@ -158,10 +166,16 @@ int main() {
   invalidKeyboardLayout.type = "keyboard_layout";
   invalidKeyboardLayout.settings["show_glyph"] = false;
   invalidKeyboardLayout.settings["show_label"] = false;
-  const auto keyboardError = settings::validateWidgetSemantics("keyboard_layout", &invalidKeyboardLayout);
-  TEST_CHECK(keyboardError.has_value() && *keyboardError == "show_glyph and show_label cannot both be false");
+  const auto keyboardError =
+      settings::validateWidgetSemantics("keyboard_layout", &invalidKeyboardLayout);
+  TEST_CHECK(
+      keyboardError.has_value()
+      && *keyboardError == "show_glyph and show_label cannot both be false"
+  );
   invalidKeyboardLayout.settings["show_label"] = true;
-  TEST_CHECK(!settings::validateWidgetSemantics("keyboard_layout", &invalidKeyboardLayout).has_value());
+  TEST_CHECK(
+      !settings::validateWidgetSemantics("keyboard_layout", &invalidKeyboardLayout).has_value()
+  );
 
   WidgetConfig invalidSysmon;
   invalidSysmon.type = "sysmon";
@@ -171,7 +185,8 @@ int main() {
   const auto sysmonError = settings::validateWidgetSemantics("sysmon", &invalidSysmon);
   TEST_CHECK(
       sysmonError.has_value()
-      && *sysmonError == "show_glyph, custom_label, show_value, and visualization cannot all be disabled"
+      && *sysmonError
+          == "show_glyph, custom_label, show_value, and visualization cannot all be disabled"
   );
   invalidSysmon.settings["custom_label"] = std::string("CPU");
   TEST_CHECK(!settings::validateWidgetSemantics("sysmon", &invalidSysmon).has_value());
@@ -197,21 +212,33 @@ int main() {
   networkPrecision.settings["network_speed_compact"] = false;
   networkPrecisionConfig.widgets.emplace("network-precision", networkPrecision);
   const auto networkPrecisionVisible = [&](const std::vector<settings::WidgetSettingSpec>& specs) {
-    const auto precision =
-        std::ranges::find(specs, "network_speed_decimal_places", [](const settings::WidgetSettingSpec& candidate) {
+    const auto precision = std::ranges::find(
+        specs,
+        "network_speed_decimal_places",
+        [](const settings::WidgetSettingSpec& candidate) {
           return std::string_view(candidate.schema.key);
-        });
+        }
+    );
     TEST_CHECK(precision != specs.end());
     return settings::widgetSettingIsVisible(
-        networkPrecisionConfig, "network-precision", *precision, specs, settings::WidgetSettingCapabilities{}
+        networkPrecisionConfig,
+        "network-precision",
+        *precision,
+        specs,
+        settings::WidgetSettingCapabilities{}
     );
   };
-  const auto barSysmonSpecs =
-      settings::widgetSettingSpecs("sysmon", &networkPrecisionConfig.widgets.at("network-precision"), "", false);
+  const auto barSysmonSpecs = settings::widgetSettingSpecs(
+      "sysmon",
+      &networkPrecisionConfig.widgets.at("network-precision"),
+      "",
+      false
+  );
   TEST_CHECK(!networkPrecisionVisible(barSysmonSpecs));
   networkPrecisionConfig.widgets.at("network-precision").settings["network_speed_compact"] = true;
   TEST_CHECK(networkPrecisionVisible(barSysmonSpecs));
-  networkPrecisionConfig.widgets.at("network-precision").settings["stat"] = std::string("cpu_usage");
+  networkPrecisionConfig.widgets.at("network-precision").settings["stat"] =
+      std::string("cpu_usage");
   TEST_CHECK(!networkPrecisionVisible(barSysmonSpecs));
 
   const auto desktopSysmonSpecs = desktop_settings::desktopWidgetSettingSpecs("sysmon");
@@ -241,18 +268,25 @@ int main() {
   taskbar.settings["capsule"] = false;
   taskbar.settings["show_window_title"] = true;
   taskbarConfig.widgets.emplace("taskbar-test", std::move(taskbar));
-  const auto taskbarSpecs =
-      settings::widgetSettingSpecs("taskbar", &taskbarConfig.widgets.at("taskbar-test"), "sans-serif");
+  const auto taskbarSpecs = settings::widgetSettingSpecs(
+      "taskbar",
+      &taskbarConfig.widgets.at("taskbar-test"),
+      "sans-serif"
+  );
   const auto settingVisible = [&](std::string_view key, bool workspaceGrouping) {
-    const auto spec = std::ranges::find(taskbarSpecs, key, [](const settings::WidgetSettingSpec& candidate) {
-      return std::string_view(candidate.schema.key);
-    });
+    const auto spec =
+        std::ranges::find(taskbarSpecs, key, [](const settings::WidgetSettingSpec& candidate) {
+          return std::string_view(candidate.schema.key);
+        });
     if (spec == taskbarSpecs.end()) {
       std::println(stderr, "missing presentation spec '{}'", key);
     }
     TEST_CHECK(spec != taskbarSpecs.end());
     return settings::widgetSettingIsVisible(
-        taskbarConfig, "taskbar-test", *spec, taskbarSpecs,
+        taskbarConfig,
+        "taskbar-test",
+        *spec,
+        taskbarSpecs,
         settings::WidgetSettingCapabilities{
             .taskbarWorkspaceGrouping = workspaceGrouping,
         }
@@ -288,7 +322,8 @@ int main() {
   WidgetConfig inputVolume;
   inputVolume.type = "volume";
   inputVolume.settings["device"] = std::string("input");
-  inputVolume.tables["effects_profile_glyphs"] = WidgetSettingStringMap{{"Noise Canceling", "microphone"}};
+  inputVolume.tables["effects_profile_glyphs"] =
+      WidgetSettingStringMap{{"Noise Canceling", "microphone"}};
   const auto inputOptions = volumeWidgetDefinition().resolve(&inputVolume, "volume");
   TEST_CHECK(
       inputOptions.device == VolumeWidgetTarget::Input
@@ -296,8 +331,11 @@ int main() {
           == std::unordered_map<std::string, std::string>{{"Noise Canceling", "microphone"}}
   );
   const auto inputGestures = nythera::bar::gestureDefaultsForType("volume", &inputVolume);
-  const auto inputMute =
-      std::ranges::find(inputGestures, nythera::bar::Gesture::Right, &nythera::bar::GestureBinding::gesture);
+  const auto inputMute = std::ranges::find(
+      inputGestures,
+      nythera::bar::Gesture::Right,
+      &nythera::bar::GestureBinding::gesture
+  );
   TEST_CHECK(inputMute != inputGestures.end() && inputMute->action == "mic-mute");
 
   Config glyphConfig;
@@ -326,12 +364,20 @@ int main() {
   const auto hideWhenInactiveVisible = [&](std::string_view widgetName) {
     const WidgetConfig& widget = glyphConfig.widgets.at(std::string(widgetName));
     const auto specs = settings::widgetSettingSpecs("volume", &widget, "", false);
-    const auto spec = std::ranges::find(specs, "hide_when_inactive", [](const settings::WidgetSettingSpec& candidate) {
-      return std::string_view(candidate.schema.key);
-    });
+    const auto spec = std::ranges::find(
+        specs,
+        "hide_when_inactive",
+        [](const settings::WidgetSettingSpec& candidate) {
+          return std::string_view(candidate.schema.key);
+        }
+    );
     TEST_CHECK(spec != specs.end());
     return settings::widgetSettingIsVisible(
-        glyphConfig, widgetName, *spec, specs, settings::WidgetSettingCapabilities{}
+        glyphConfig,
+        widgetName,
+        *spec,
+        specs,
+        settings::WidgetSettingCapabilities{}
     );
   };
   TEST_CHECK(hideWhenInactiveVisible("mic"));
@@ -351,9 +397,10 @@ int main() {
       TEST_CHECK(spec.has_value());
       TEST_CHECK(spec->schema.type == expectedType);
     }
-    const auto sysmonCount = std::ranges::count_if(sysmonSpecs, [&key](const settings::WidgetSettingSpec& spec) {
-      return spec.schema.key == key;
-    });
+    const auto sysmonCount =
+        std::ranges::count_if(sysmonSpecs, [&key](const settings::WidgetSettingSpec& spec) {
+          return spec.schema.key == key;
+        });
     if (sysmonCount != 1) {
       std::println(stderr, "sysmon: {} spec count is {}", key, sysmonCount);
     }
@@ -362,7 +409,10 @@ int main() {
   WidgetConfig customLabelConfig;
   customLabelConfig.type = "battery";
   customLabelConfig.settings["custom_label"] = std::string("BAT");
-  TEST_CHECK(resolveCommonWidgetOptions(BarConfig{}, &customLabelConfig, "battery", 1.0F).customLabel == "BAT");
+  TEST_CHECK(
+      resolveCommonWidgetOptions(BarConfig{}, &customLabelConfig, "battery", 1.0F).customLabel
+      == "BAT"
+  );
   WidgetConfig glyphHidden;
   glyphHidden.type = "battery";
   glyphHidden.settings["show_glyph"] = false;

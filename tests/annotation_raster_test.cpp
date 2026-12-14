@@ -12,7 +12,9 @@ namespace {
     cairo_surface_flush(surface);
     const unsigned char* data = cairo_image_surface_get_data(surface);
     const int stride = cairo_image_surface_get_stride(surface);
-    return *reinterpret_cast<const std::uint32_t*>(data + (static_cast<std::size_t>(y) * stride) + (x * 4));
+    return *reinterpret_cast<const std::uint32_t*>(
+        data + (static_cast<std::size_t>(y) * stride) + (x * 4)
+    );
   }
 
   // Two vertical bands, so a blur that runs has something to average across.
@@ -94,7 +96,8 @@ int main() {
   }
 
   {
-    // Export keeps the capture's native resolution: a logical crop scales by the image/logical ratio.
+    // Export keeps the capture's native resolution: a logical crop scales by the image/logical
+    // ratio.
     const ScreencopyImage background = twoToneImage(200, 200);
     capture::AnnotationDocument doc;
     doc.setCrop(capture::AnnotationRect{.x = 10.0, .y = 10.0, .width = 20.0, .height = 20.0});
@@ -121,7 +124,11 @@ int main() {
     TEST_CHECK(exported.width == 64 && exported.height == 64);
 
     const std::size_t center = ((static_cast<std::size_t>(32) * 64U) + 32U) * 4U;
-    TEST_CHECK(exported.rgba[center + 0] == 0 && exported.rgba[center + 1] == 255 && exported.rgba[center + 2] == 0);
+    TEST_CHECK(
+        exported.rgba[center + 0] == 0
+        && exported.rgba[center + 1] == 255
+        && exported.rgba[center + 2] == 0
+    );
     TEST_CHECK(exported.rgba[center + 3] == 255);
   }
 

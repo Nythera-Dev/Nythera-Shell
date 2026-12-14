@@ -14,7 +14,10 @@
 namespace settings {
   namespace {
 
-    void performCloseRequest(const std::function<bool()>& onCloseRequested, const std::function<void()>& closeAction) {
+    void performCloseRequest(
+        const std::function<bool()>& onCloseRequested,
+        const std::function<void()>& closeAction
+    ) {
       if (onCloseRequested && onCloseRequested()) {
         return;
       }
@@ -43,8 +46,10 @@ namespace settings {
     clearNodePointers();
   }
 
-  std::unique_ptr<Node>
-  SettingsSheet::build(std::function<void()> closeAction, std::function<void()> dismissSelectDropdown) {
+  std::unique_ptr<Node> SettingsSheet::build(
+      std::function<void()> closeAction,
+      std::function<void()> dismissSelectDropdown
+  ) {
     clearNodePointers();
     m_closeAction = std::move(closeAction);
     m_dismissSelectDropdown = std::move(dismissSelectDropdown);
@@ -252,7 +257,13 @@ namespace settings {
   void SettingsSheet::arrange(Renderer& renderer, float width, float height) {
     if (m_root != nullptr) {
       m_root->arrange(
-          renderer, LayoutRect{.x = 0.0F, .y = 0.0F, .width = std::max(1.0F, width), .height = std::max(1.0F, height)}
+          renderer,
+          LayoutRect{
+              .x = 0.0F,
+              .y = 0.0F,
+              .width = std::max(1.0F, width),
+              .height = std::max(1.0F, height)
+          }
       );
     }
   }

@@ -34,8 +34,12 @@ struct AudioState;
 class AudioTab : public Tab {
 public:
   AudioTab(
-      PipeWireService* audio, EasyEffectsService* easyEffects, MprisService* mpris, ConfigService* config,
-      WaylandConnection* wayland, RenderContext* renderContext
+      PipeWireService* audio,
+      EasyEffectsService* easyEffects,
+      MprisService* mpris,
+      ConfigService* config,
+      WaylandConnection* wayland,
+      RenderContext* renderContext
   );
   ~AudioTab() override;
 

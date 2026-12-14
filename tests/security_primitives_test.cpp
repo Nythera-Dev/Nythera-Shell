@@ -32,7 +32,8 @@ namespace {
   public:
     TestRoot() {
       const auto serial = std::chrono::steady_clock::now().time_since_epoch().count();
-      m_path = std::filesystem::temp_directory_path() / ("nythera-security-test-" + std::to_string(serial));
+      m_path = std::filesystem::temp_directory_path()
+          / ("nythera-security-test-" + std::to_string(serial));
       std::filesystem::create_directories(m_path);
       if (g_testRoots.empty()) {
         std::atexit(removeTestRoots);
@@ -78,7 +79,10 @@ namespace {
 
   bool writeBytes(const std::filesystem::path& path, std::span<const std::uint8_t> bytes) {
     std::ofstream output(path, std::ios::binary | std::ios::trunc);
-    output.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+    output.write(
+        reinterpret_cast<const char*>(bytes.data()),
+        static_cast<std::streamsize>(bytes.size())
+    );
     return output.good();
   }
 
@@ -145,7 +149,8 @@ namespace {
     const security::EncryptionContext context{.purpose = "test-data-v1", .objectId = "nonce"};
     const std::string secret = "distinct plaintext marker 90210";
     const auto plaintext = std::as_bytes(std::span(secret));
-    const auto bytes = std::span(reinterpret_cast<const std::uint8_t*>(plaintext.data()), plaintext.size());
+    const auto bytes =
+        std::span(reinterpret_cast<const std::uint8_t*>(plaintext.data()), plaintext.size());
     const auto firstPath = root.path() / "first.enc";
     const auto secondPath = root.path() / "second.enc";
 
@@ -154,7 +159,8 @@ namespace {
     const auto first = readBytes(firstPath);
     const auto second = readBytes(secondPath);
     TEST_CHECK(first != second);
-    const auto firstText = std::string_view(reinterpret_cast<const char*>(first.data()), first.size());
+    const auto firstText =
+        std::string_view(reinterpret_cast<const char*>(first.data()), first.size());
     TEST_CHECK(!firstText.contains(secret));
   }
 
@@ -169,14 +175,22 @@ namespace {
 
     TEST_CHECK(security::writeEncryptedFile(path, plaintext, *key, context));
     TEST_CHECK(
-        security::readEncryptedFile(path, *wrongKey, context, 64).status == EncryptedReadStatus::AuthenticationFailed
-    );
-    TEST_CHECK(
-        security::readEncryptedFile(path, *key, {.purpose = "other-purpose-v1", .objectId = "alpha"}, 64).status
+        security::readEncryptedFile(path, *wrongKey, context, 64).status
         == EncryptedReadStatus::AuthenticationFailed
     );
     TEST_CHECK(
-        security::readEncryptedFile(path, *key, {.purpose = "test-data-v1", .objectId = "beta"}, 64).status
+        security::readEncryptedFile(
+            path,
+            *key,
+            {.purpose = "other-purpose-v1", .objectId = "alpha"},
+            64
+        )
+            .status
+        == EncryptedReadStatus::AuthenticationFailed
+    );
+    TEST_CHECK(
+        security::readEncryptedFile(path, *key, {.purpose = "test-data-v1", .objectId = "beta"}, 64)
+            .status
         == EncryptedReadStatus::AuthenticationFailed
     );
 
@@ -198,12 +212,12 @@ namespace {
     TEST_CHECK(security::writeEncryptedFile(canonicalPath, plaintext, *key, context));
     const auto canonical = readBytes(canonicalPath);
 
-    const auto checkMutation = [&](std::string_view name, std::vector<std::uint8_t> bytes,
-                                   EncryptedReadStatus expected) {
-      const auto path = root.path() / (std::string(name) + ".enc");
-      TEST_CHECK(writeBytes(path, bytes));
-      TEST_CHECK(security::readEncryptedFile(path, *key, context, 64).status == expected);
-    };
+    const auto checkMutation =
+        [&](std::string_view name, std::vector<std::uint8_t> bytes, EncryptedReadStatus expected) {
+          const auto path = root.path() / (std::string(name) + ".enc");
+          TEST_CHECK(writeBytes(path, bytes));
+          TEST_CHECK(security::readEncryptedFile(path, *key, context, 64).status == expected);
+        };
 
     auto invalidMagic = canonical;
     invalidMagic[0] ^= 1;
@@ -211,19 +225,35 @@ namespace {
 
     auto unsupportedVersion = canonical;
     unsupportedVersion[security::EncryptedFileMagic.size()] = 2;
-    checkMutation("unsupported version", std::move(unsupportedVersion), EncryptedReadStatus::UnsupportedVersion);
+    checkMutation(
+        "unsupported version",
+        std::move(unsupportedVersion),
+        EncryptedReadStatus::UnsupportedVersion
+    );
 
     auto unsupportedAlgorithm = canonical;
     unsupportedAlgorithm[security::EncryptedFileMagic.size() + 1] = 2;
-    checkMutation("unsupported algorithm", std::move(unsupportedAlgorithm), EncryptedReadStatus::UnsupportedAlgorithm);
+    checkMutation(
+        "unsupported algorithm",
+        std::move(unsupportedAlgorithm),
+        EncryptedReadStatus::UnsupportedAlgorithm
+    );
 
     auto modifiedNonce = canonical;
     modifiedNonce[security::EncryptedFileMagic.size() + 2] ^= 1;
-    checkMutation("modified nonce", std::move(modifiedNonce), EncryptedReadStatus::AuthenticationFailed);
+    checkMutation(
+        "modified nonce",
+        std::move(modifiedNonce),
+        EncryptedReadStatus::AuthenticationFailed
+    );
 
     auto appended = canonical;
     appended.push_back(0);
-    checkMutation("appended garbage", std::move(appended), EncryptedReadStatus::AuthenticationFailed);
+    checkMutation(
+        "appended garbage",
+        std::move(appended),
+        EncryptedReadStatus::AuthenticationFailed
+    );
 
     auto truncatedHeader = canonical;
     truncatedHeader.resize(security::EncryptedFileHeaderSize - 1);
@@ -256,7 +286,11 @@ namespace {
 
     TEST_CHECK(security::writeEncryptedFile(firstPath, first, *key, firstContext));
     TEST_CHECK(security::writeEncryptedFile(secondPath, second, *key, secondContext));
-    std::filesystem::copy_file(firstPath, secondPath, std::filesystem::copy_options::overwrite_existing);
+    std::filesystem::copy_file(
+        firstPath,
+        secondPath,
+        std::filesystem::copy_options::overwrite_existing
+    );
     TEST_CHECK(
         security::readEncryptedFile(secondPath, *key, secondContext, 64).status
         == EncryptedReadStatus::AuthenticationFailed
@@ -283,7 +317,8 @@ namespace {
     TEST_CHECK(!std::filesystem::exists(path.string() + ".tmp"));
     const auto result = security::readEncryptedFile(path, *key, context, 64);
     TEST_CHECK(
-        result.succeeded() && result.plaintext == std::vector<std::uint8_t>(replacement.begin(), replacement.end())
+        result.succeeded()
+        && result.plaintext == std::vector<std::uint8_t>(replacement.begin(), replacement.end())
     );
   }
 } // namespace

@@ -44,7 +44,9 @@ public:
     return {result.visible, result.checked, result.enabled};
   }
 
-  static bool visible(const UPowerChargeLimitState& state) { return PowerTab::shouldShowChargeLimit(state); }
+  static bool visible(const UPowerChargeLimitState& state) {
+    return PowerTab::shouldShowChargeLimit(state);
+  }
 };
 
 namespace {
@@ -53,15 +55,18 @@ namespace {
   public:
     TempTree() {
       const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
-      root = std::filesystem::temp_directory_path() / ("nythera-charge-limit-" + std::to_string(stamp));
+      root = std::filesystem::temp_directory_path()
+          / ("nythera-charge-limit-" + std::to_string(stamp));
       std::filesystem::create_directories(root / "BAT0");
     }
 
     ~TempTree() {
       std::error_code error;
       std::filesystem::permissions(
-          root / "BAT0" / "charge_control_end_threshold", std::filesystem::perms::owner_all,
-          std::filesystem::perm_options::add, error
+          root / "BAT0" / "charge_control_end_threshold",
+          std::filesystem::perms::owner_all,
+          std::filesystem::perm_options::add,
+          error
       );
       std::filesystem::remove_all(root, error);
     }
@@ -94,7 +99,10 @@ int main() {
   TEST_CHECK(probe.start == 75U);
   TEST_CHECK(probe.end == 80U);
 
-  probe = upower::detail::readChargeThresholdsFromSysfs("/sys/devices/platform/test/power_supply/BAT0", tree.root);
+  probe = upower::detail::readChargeThresholdsFromSysfs(
+      "/sys/devices/platform/test/power_supply/BAT0",
+      tree.root
+  );
   TEST_CHECK(probe.start == 75U);
   TEST_CHECK(probe.end == 80U);
 
@@ -120,7 +128,8 @@ int main() {
 
   tree.write("charge_control_end_threshold", "80");
   std::filesystem::permissions(
-      tree.root / "BAT0" / "charge_control_end_threshold", std::filesystem::perms::none,
+      tree.root / "BAT0" / "charge_control_end_threshold",
+      std::filesystem::perms::none,
       std::filesystem::perm_options::replace
   );
   probe = upower::detail::readChargeThresholdsFromSysfs("BAT0", tree.root);
@@ -129,16 +138,25 @@ int main() {
   }
 
   for (const std::string unsafe :
-       {"", ".", "..", "../BAT0", "BAT0/../../etc", "/sys/devices/../power_supply/BAT0", "/etc/BAT0",
-        "/tmp/power_supply/BAT0", "/sys/class/power_supply/BAT0/extra", "/sys/class/power_supply/BAT 0", "BAT 0",
+       {"",
+        ".",
+        "..",
+        "../BAT0",
+        "BAT0/../../etc",
+        "/sys/devices/../power_supply/BAT0",
+        "/etc/BAT0",
+        "/tmp/power_supply/BAT0",
+        "/sys/class/power_supply/BAT0/extra",
+        "/sys/class/power_supply/BAT 0",
+        "BAT 0",
         "BAT0\\x"}) {
     probe = upower::detail::readChargeThresholdsFromSysfs(unsafe, tree.root);
     TEST_CHECK(!probe.start.has_value() && !probe.end.has_value());
   }
 
   {
-    // dell-laptop keeps its custom thresholds stored in every mode, but the firmware only applies them while
-    // charge_types selects Custom.
+    // dell-laptop keeps its custom thresholds stored in every mode, but the firmware only applies
+    // them while charge_types selects Custom.
     TempTree dell;
     dell.write("charge_control_start_threshold", "50\n");
     dell.write("charge_control_end_threshold", "90\n");

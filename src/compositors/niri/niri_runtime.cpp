@@ -150,7 +150,9 @@ namespace compositors::niri {
     }
   }
 
-  void NiriRuntime::unregisterEventHandler(NiriEventHandler* handler) { std::erase(m_eventHandlers, handler); }
+  void NiriRuntime::unregisterEventHandler(NiriEventHandler* handler) {
+    std::erase(m_eventHandlers, handler);
+  }
 
   void NiriRuntime::dispatchEvent(std::string_view key, const nlohmann::json& value) const {
     for (auto* handler : m_eventHandlers) {
@@ -175,8 +177,10 @@ namespace compositors::niri {
     if (m_nextReconnectAt.time_since_epoch().count() == 0) {
       return 0;
     }
-    const auto remaining =
-        std::chrono::ceil<std::chrono::milliseconds>(m_nextReconnectAt - std::chrono::steady_clock::now()).count();
+    const auto remaining = std::chrono::ceil<std::chrono::milliseconds>(
+                               m_nextReconnectAt - std::chrono::steady_clock::now()
+    )
+                               .count();
     return static_cast<int>(std::max<std::int64_t>(0, remaining));
   }
 
@@ -259,7 +263,10 @@ namespace compositors::niri {
       if (readBytes > 0) {
         m_readBuffer.insert(m_readBuffer.end(), buffer.begin(), buffer.begin() + readBytes);
         if (m_readBuffer.size() > kReadBufferMaxBytes) {
-          kLog.warn("niri event stream read buffer exceeded {} bytes; reconnecting", kReadBufferMaxBytes);
+          kLog.warn(
+              "niri event stream read buffer exceeded {} bytes; reconnecting",
+              kReadBufferMaxBytes
+          );
           closeSocket(true);
           m_readBuffer.clear();
           return;

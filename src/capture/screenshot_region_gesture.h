@@ -38,7 +38,8 @@ namespace capture {
   };
 
   // Edge, corner, or interior of the region under the pointer; None outside it.
-  DragMode hitTestSelection(double x, double y, double x0, double y0, double x1, double y1, double margin);
+  DragMode
+  hitTestSelection(double x, double y, double x0, double y0, double x1, double y1, double margin);
 
   // Gesture a button press starts; None ignores the press.
   DragMode regionPressGesture(const RegionPress& press);

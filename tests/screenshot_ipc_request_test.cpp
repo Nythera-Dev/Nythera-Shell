@@ -19,7 +19,8 @@ namespace {
   }
 
   auto parse(
-      const nythera::cli::Command& command, std::string_view args,
+      const nythera::cli::Command& command,
+      std::string_view args,
       std::optional<std::string_view> callerCwd = std::nullopt
   ) {
     return parseScreenshotIpcRequest(command, args, baseOptions(), callerCwd);
@@ -27,7 +28,10 @@ namespace {
 
   void checkNoArgsKeepsConfig() {
     for (const nythera::cli::Command* command :
-         {&msg::screenshotRegion, &msg::screenshotFullscreen, &msg::screenshotWindow, &msg::screenshotAnnotate,
+         {&msg::screenshotRegion,
+          &msg::screenshotFullscreen,
+          &msg::screenshotWindow,
+          &msg::screenshotAnnotate,
           &msg::annotate}) {
       const auto request = parse(*command, "");
       TEST_CHECK(request.has_value());
@@ -37,7 +41,10 @@ namespace {
   }
 
   void checkBooleanOverrides() {
-    const auto request = parse(msg::screenshotRegion, "--annotate --no-copy-to-clipboard --skip-annotate-on-copy-save");
+    const auto request = parse(
+        msg::screenshotRegion,
+        "--annotate --no-copy-to-clipboard --skip-annotate-on-copy-save"
+    );
     TEST_CHECK(request.has_value());
     Options expected = baseOptions();
     expected.annotate = true;
@@ -45,8 +52,12 @@ namespace {
     expected.skipAnnotateOnCopySave = true;
     TEST_CHECK(request->options == expected);
 
-    const auto disabled =
-        parseScreenshotIpcRequest(msg::screenshotRegion, "--no-skip-annotate-on-copy-save", expected, std::nullopt);
+    const auto disabled = parseScreenshotIpcRequest(
+        msg::screenshotRegion,
+        "--no-skip-annotate-on-copy-save",
+        expected,
+        std::nullopt
+    );
     TEST_CHECK(disabled.has_value());
     expected.skipAnnotateOnCopySave = false;
     TEST_CHECK(disabled->options == expected);

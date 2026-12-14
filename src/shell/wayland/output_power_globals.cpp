@@ -6,7 +6,10 @@
 OutputPowerGlobals::OutputPowerGlobals(WaylandConnection& connection) : m_connection(connection) {}
 
 void OutputPowerGlobals::onGlobal(
-    wl_registry* registry, std::uint32_t name, std::string_view interface, std::uint32_t /*version*/
+    wl_registry* registry,
+    std::uint32_t name,
+    std::string_view interface,
+    std::uint32_t /*version*/
 ) {
   if (interface != zwlr_output_power_manager_v1_interface.name) {
     return;
@@ -33,7 +36,8 @@ bool OutputPowerGlobals::setMode(bool on) {
     if (output.output == nullptr) {
       continue;
     }
-    // Released right away, as wlopm does: compositors may give an output's power control to one client at a time.
+    // Released right away, as wlopm does: compositors may give an output's power control to one
+    // client at a time.
     auto* power = zwlr_output_power_manager_v1_get_output_power(m_manager, output.output);
     zwlr_output_power_v1_set_mode(power, mode);
     zwlr_output_power_v1_destroy(power);

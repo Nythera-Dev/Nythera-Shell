@@ -13,6 +13,8 @@ int main() {
       nlohmann::json{{"id", "unchecked@example.com"}, {"selected", false}}
   ));
   // Omitted selected field uses Google's false default.
-  TEST_CHECK(!calendar::detail::googleCalendarListItemSelected(nlohmann::json{{"id", "omitted@example.com"}}));
+  TEST_CHECK(!calendar::detail::googleCalendarListItemSelected(
+      nlohmann::json{{"id", "omitted@example.com"}}
+  ));
   return 0;
 }

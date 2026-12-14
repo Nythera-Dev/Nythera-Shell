@@ -27,7 +27,9 @@ public:
   [[nodiscard]] bool fitsContentHeight() const noexcept override { return true; }
   [[nodiscard]] float measureContentHeight(Renderer& renderer, float contentWidth) override;
   [[nodiscard]] bool dismissTransientUi() override;
-  [[nodiscard]] PanelPlacement panelPlacement() const noexcept override { return PanelPlacement::Attached; }
+  [[nodiscard]] PanelPlacement panelPlacement() const noexcept override {
+    return PanelPlacement::Attached;
+  }
 
 private:
   void doLayout(Renderer& renderer, float width, float height) override;

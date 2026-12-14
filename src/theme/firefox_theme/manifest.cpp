@@ -44,8 +44,11 @@ namespace nythera::theme::firefox_theme::manifest {
     }
   }
 
-  bool
-  install(const std::filesystem::path& manifestPath, const std::filesystem::path& hostExecutable, std::string* error) {
+  bool install(
+      const std::filesystem::path& manifestPath,
+      const std::filesystem::path& hostExecutable,
+      std::string* error
+  ) {
     if (hostExecutable.empty() || !std::filesystem::is_regular_file(hostExecutable)) {
       if (error != nullptr) {
         *error = "nythera executable not found";

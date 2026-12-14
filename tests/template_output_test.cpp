@@ -52,7 +52,10 @@ namespace {
     TEST_CHECK(readFile(output) == kRendered);
     TEST_CHECK(fileStatus(output).st_ino != before.st_ino);
     TEST_CHECK((fileStatus(output).st_mode & 0777) == 0640);
-    const std::string oldText{std::istreambuf_iterator<char>(oldReader), std::istreambuf_iterator<char>()};
+    const std::string oldText{
+        std::istreambuf_iterator<char>(oldReader),
+        std::istreambuf_iterator<char>()
+    };
     TEST_CHECK(oldText == kPrevious);
     TEST_CHECK(!fs::exists(output.string() + ".tmp"));
 
@@ -106,7 +109,12 @@ namespace {
     const auto missing = engine.renderFile(root / "input.tmpl", dir / "missing.conf");
     TEST_CHECK(!missing.success && !missing.wrote);
     TEST_CHECK(!fs::exists(dir / "missing.conf"));
-    TEST_CHECK(!writeTextFileAtomic(fifo, "not a regular file", std::nullopt, AtomicWriteFallback::ExistingFile));
+    TEST_CHECK(!writeTextFileAtomic(
+        fifo,
+        "not a regular file",
+        std::nullopt,
+        AtomicWriteFallback::ExistingFile
+    ));
 
     writeFile(output, kPrevious);
     fs::permissions(output, fs::perms(0440));

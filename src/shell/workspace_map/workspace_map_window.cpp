@@ -17,7 +17,9 @@
 #include <xkbcommon/xkbcommon-keysyms.h>
 
 WorkspaceMapWindow::WorkspaceMapWindow(
-    CompositorPlatform& platform, ConfigService& config, RenderContext& renderContext
+    CompositorPlatform& platform,
+    ConfigService& config,
+    RenderContext& renderContext
 )
     : m_platform(platform), m_config(config), m_renderContext(renderContext) {}
 
@@ -46,7 +48,8 @@ void WorkspaceMapWindow::open(const std::string& outputName) {
   m_map->setPendingOpenContext(outputName);
   m_map->setAnimationManager(&m_animations);
   m_map->setWindowCallbacks(
-      [this] { close(); }, [this] { refresh(); },
+      [this] { close(); },
+      [this] { refresh(); },
       [this](std::uint32_t serial) {
         if (m_surface) {
           m_surface->beginResize(serial);
@@ -66,7 +69,9 @@ void WorkspaceMapWindow::open(const std::string& outputName) {
     }
   });
   m_surface->setConfigureCallback([this](std::uint32_t, std::uint32_t) { refresh(); });
-  m_surface->setPrepareFrameCallback([this](bool update, bool layout) { prepareFrame(update, layout); });
+  m_surface->setPrepareFrameCallback([this](bool update, bool layout) {
+    prepareFrame(update, layout);
+  });
   m_surface->setUpdateCallback([] {});
   ToplevelSurfaceConfig surfaceConfig{
       .width = static_cast<std::uint32_t>(std::lround(m_map->preferredWidth())),
@@ -93,7 +98,10 @@ void WorkspaceMapWindow::close() {
 void WorkspaceMapWindow::destroy() {
   ++m_generation;
   if (m_map && m_surface && m_scene) {
-    m_map->onResizeFinished(static_cast<float>(m_surface->width()), static_cast<float>(m_surface->height()));
+    m_map->onResizeFinished(
+        static_cast<float>(m_surface->width()),
+        static_cast<float>(m_surface->height())
+    );
     m_map->onClose();
   }
   if (m_surface) {
@@ -140,7 +148,9 @@ void WorkspaceMapWindow::prepareFrame(bool update, bool layout) {
     m_input.setHoverChangeCallback([this](InputArea*, InputArea* next) {
       if (m_surface) {
         TooltipManager::instance().onHoverChange(
-            next, m_surface->xdgSurface(), m_platform.wayland().outputForSurface(m_surface->wlSurface())
+            next,
+            m_surface->xdgSurface(),
+            m_platform.wayland().outputForSurface(m_surface->wlSurface())
         );
       }
     });
@@ -149,7 +159,10 @@ void WorkspaceMapWindow::prepareFrame(bool update, bool layout) {
   }
   const float backingOpacity = m_config.config().shell.settingsWindowTranslucent
       ? std::min(
-            0.8F, detachedPanelBackgroundOpacityForTransparencyMode(m_config.config().shell.panel.transparencyMode)
+            0.8F,
+            detachedPanelBackgroundOpacityForTransparencyMode(
+                m_config.config().shell.panel.transparencyMode
+            )
         )
       : 1.0F;
   m_background->setFill(colorSpecFromRole(ColorRole::Surface, backingOpacity));
@@ -166,7 +179,11 @@ void WorkspaceMapWindow::prepareFrame(bool update, bool layout) {
     m_background->setFrameSize(width, height);
     m_map->setContentScale(scale);
     m_map->root()->setPosition(padding, padding);
-    m_map->layout(renderer, std::max(1.0F, width - padding * 2), std::max(1.0F, height - padding * 2));
+    m_map->layout(
+        renderer,
+        std::max(1.0F, width - padding * 2),
+        std::max(1.0F, height - padding * 2)
+    );
   }
 }
 
@@ -193,12 +210,20 @@ bool WorkspaceMapWindow::onPointerEvent(const PointerEvent& event) {
         && y < (Style::spaceLg + Style::controlHeightSm) * m_map->contentScale()) {
       m_surface->beginMove(event.serial);
     } else {
-      m_input.pointerButton(x, y, event.button, event.pressed, event.serial, event.time, event.touch);
+      m_input
+          .pointerButton(x, y, event.button, event.pressed, event.serial, event.time, event.touch);
     }
     break;
   case PointerEvent::Type::Axis:
     m_input.pointerAxis(
-        x, y, event.axis, event.axisSource, event.axisValue, event.axisDiscrete, event.axisValue120, event.axisLines
+        x,
+        y,
+        event.axis,
+        event.axisSource,
+        event.axisValue,
+        event.axisDiscrete,
+        event.axisValue120,
+        event.axisLines
     );
     break;
   }

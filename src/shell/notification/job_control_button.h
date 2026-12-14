@@ -10,8 +10,12 @@
 
 namespace nythera::shell {
 
-  inline std::unique_ptr<Button>
-  makeJobControlButton(std::string label, std::string glyph, float scale, bool destructive = false) {
+  inline std::unique_ptr<Button> makeJobControlButton(
+      std::string label,
+      std::string glyph,
+      float scale,
+      bool destructive = false
+  ) {
     const auto normalRole = destructive ? ColorRole::Error : ColorRole::OnSurface;
     const auto activeRole = destructive ? ColorRole::Error : ColorRole::Primary;
     return ui::button({
@@ -50,7 +54,9 @@ namespace nythera::shell {
                           .bg = clearColorSpec(),
                           .border = clearColorSpec(),
                           .label = colorSpecFromRole(
-                              normalRole, 0.55F /* palette-alpha-exception: Disabled borderless job control label. */
+                              normalRole,
+                              0.55F /* palette-alpha-exception: Disabled borderless job control
+                                       label. */
                           ),
                       },
                   .selected = std::nullopt,

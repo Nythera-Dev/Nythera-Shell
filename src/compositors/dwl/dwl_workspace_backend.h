@@ -38,12 +38,17 @@ public:
   void onOutputTitle(zdwl_ipc_output_v2* handle, const char* title);
   void onOutputAppId(zdwl_ipc_output_v2* handle, const char* appId);
   void onOutputTag(
-      zdwl_ipc_output_v2* handle, std::uint32_t tag, std::uint32_t state, std::uint32_t clients, std::uint32_t focused
+      zdwl_ipc_output_v2* handle,
+      std::uint32_t tag,
+      std::uint32_t state,
+      std::uint32_t clients,
+      std::uint32_t focused
   );
   void onOutputFrame(zdwl_ipc_output_v2* handle);
 
   wl_output* ipcSelectedOutput() const;
-  std::optional<std::pair<std::string, std::string>> ipcFocusedClientForOutput(wl_output* output) const;
+  std::optional<std::pair<std::string, std::string>>
+  ipcFocusedClientForOutput(wl_output* output) const;
 
 private:
   struct TagInfo {

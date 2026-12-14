@@ -59,7 +59,11 @@ namespace {
   constexpr float kWeatherCurrentMinText = 56.0F;
 
   int fitForecastDays(
-      Renderer& renderer, float weatherBudget, float weatherGlyphSize, float forecastGlyphSize, float captionSize,
+      Renderer& renderer,
+      float weatherBudget,
+      float weatherGlyphSize,
+      float forecastGlyphSize,
+      float captionSize,
       int maxDays
   ) {
     if (maxDays <= 0 || weatherBudget <= 0.0F) {
@@ -78,7 +82,8 @@ namespace {
     return std::clamp(fit, 0, maxDays);
   }
 
-  float forecastBlockWidth(Renderer& renderer, int dayCount, float forecastGlyphSize, float captionSize) {
+  float
+  forecastBlockWidth(Renderer& renderer, int dayCount, float forecastGlyphSize, float captionSize) {
     if (dayCount <= 0) {
       return 0.0F;
     }
@@ -155,7 +160,8 @@ namespace {
 
 } // namespace
 
-LockSurface::LockSurface(WaylandConnection& connection, ConfigService* config) : Surface(connection), m_config(config) {
+LockSurface::LockSurface(WaylandConnection& connection, ConfigService* config)
+    : Surface(connection), m_config(config) {
   setHazeProfile("lock-screen");
   {
     auto backgroundLayer = ui::node({});
@@ -245,7 +251,9 @@ LockSurface::LockSurface(WaylandConnection& connection, ConfigService* config) :
           .width = kMediaArtSize,
           .height = kMediaArtSize,
           .visible = false,
-          .configure = [this](Image& image) { image.setAsyncReadyCallback([this] { requestUpdate(); }); },
+          .configure = [this](Image& image) {
+            image.setAsyncReadyCallback([this] { requestUpdate(); });
+          },
       })
   );
   m_mediaBlock->addChild(
@@ -674,7 +682,8 @@ LockSurface::LockSurface(WaylandConnection& connection, ConfigService* config) :
     auto transitionCover = std::make_unique<LockscreenTransitionCover>();
     transitionCover->setVisible(false);
     transitionCover->setZIndex(1000);
-    m_transitionCover = static_cast<LockscreenTransitionCover*>(m_root.addChild(std::move(transitionCover)));
+    m_transitionCover =
+        static_cast<LockscreenTransitionCover*>(m_root.addChild(std::move(transitionCover)));
   }
 
   m_inputDispatcher.setSceneRoot(&m_root);
@@ -685,8 +694,12 @@ LockSurface::LockSurface(WaylandConnection& connection, ConfigService* config) :
   setSceneRoot(&m_root);
   setAnimationManager(&m_animations);
   m_root.setAnimationManager(&m_animations);
-  setConfigureCallback([this](std::uint32_t /*width*/, std::uint32_t /*height*/) { requestLayout(); });
-  setPrepareFrameCallback([this](bool needsUpdate, bool needsLayout) { prepareFrame(needsUpdate, needsLayout); });
+  setConfigureCallback([this](std::uint32_t /*width*/, std::uint32_t /*height*/) {
+    requestLayout();
+  });
+  setPrepareFrameCallback([this](bool needsUpdate, bool needsLayout) {
+    prepareFrame(needsUpdate, needsLayout);
+  });
   requestUpdate();
 }
 
@@ -716,7 +729,10 @@ LockSurface::~LockSurface() {
 }
 
 void LockSurface::setLoginBoxServices(
-    SessionActionRunner* sessionActions, MprisService* mpris, const WeatherService* weather, HttpClient* httpClient
+    SessionActionRunner* sessionActions,
+    MprisService* mpris,
+    const WeatherService* weather,
+    HttpClient* httpClient
 ) {
   m_sessionActions = sessionActions;
   m_mpris = mpris;
@@ -733,7 +749,9 @@ bool LockSurface::initialize(ext_session_lock_v1* lock, wl_output* output, std::
 
   if (const auto* outputInfo = m_connection.findOutputByWl(output); outputInfo != nullptr) {
     setConfiguredScaleNumerator(
-        outputInfo->configuredScaleNumerator > 0 ? static_cast<std::uint32_t>(outputInfo->configuredScaleNumerator) : 1U
+        outputInfo->configuredScaleNumerator > 0
+            ? static_cast<std::uint32_t>(outputInfo->configuredScaleNumerator)
+            : 1U
     );
     setBufferScale(outputInfo->scale);
   } else {
@@ -776,7 +794,10 @@ bool LockSurface::initialize(ext_session_lock_v1* lock, wl_output* output, std::
   return true;
 }
 
-void LockSurface::syncOutputScale(std::int32_t bufferScale, std::uint32_t configuredScaleNumerator) {
+void LockSurface::syncOutputScale(
+    std::int32_t bufferScale,
+    std::uint32_t configuredScaleNumerator
+) {
   updateOutputScale(bufferScale, configuredScaleNumerator);
 }
 
@@ -812,7 +833,11 @@ void LockSurface::focusPasswordField() {
 }
 
 void LockSurface::setPromptState(
-    std::string user, std::string password, std::string status, bool error, bool authenticating
+    std::string user,
+    std::string password,
+    std::string status,
+    bool error,
+    bool authenticating
 ) {
   if (m_user == user
       && m_password == password
@@ -830,7 +855,10 @@ void LockSurface::setPromptState(
 }
 
 void LockSurface::setKeyboardIndicators(
-    bool capsLock, bool hasMultipleLayouts, bool layoutSwitchable, std::string layoutLabel
+    bool capsLock,
+    bool hasMultipleLayouts,
+    bool layoutSwitchable,
+    std::string layoutLabel
 ) {
   if (m_capsLock == capsLock
       && m_hasMultipleLayouts == hasMultipleLayouts
@@ -904,18 +932,23 @@ void LockSurface::setWallpaperFillColor(Color fillColor) {
 
 void LockSurface::setDesktopCapture(std::optional<ScreencopyImage> capture, bool useAsBackground) {
   m_desktopCapture = std::move(capture);
-  m_useDesktopCaptureBackground = useAsBackground && m_desktopCapture.has_value() && !m_desktopCapture->rgba.empty();
+  m_useDesktopCaptureBackground =
+      useAsBackground && m_desktopCapture.has_value() && !m_desktopCapture->rgba.empty();
   m_captureDirty = true;
   releaseCaptureTextures();
   requestLayout();
 }
 
 bool LockSurface::usesDesktopCaptureBackground() const noexcept {
-  return m_useDesktopCaptureBackground && m_desktopCapture.has_value() && !m_desktopCapture->rgba.empty();
+  return m_useDesktopCaptureBackground
+      && m_desktopCapture.has_value()
+      && !m_desktopCapture->rgba.empty();
 }
 
 void LockSurface::configureTransition(
-    std::optional<LockscreenTransitionKind> transition, const LockscreenTransitionParams& params, float durationMs
+    std::optional<LockscreenTransitionKind> transition,
+    const LockscreenTransitionParams& params,
+    float durationMs
 ) {
   invalidateSleepFrame();
   cancelTransitionAnimation();
@@ -924,7 +957,10 @@ void LockSurface::configureTransition(
   m_transitionProgress = 1.0F;
   m_enterTransitionRequested = false;
 
-  if (!transition.has_value() || m_blackout || !m_desktopCapture.has_value() || m_desktopCapture->rgba.empty()) {
+  if (!transition.has_value()
+      || m_blackout
+      || !m_desktopCapture.has_value()
+      || m_desktopCapture->rgba.empty()) {
     m_transitionPhase = TransitionPhase::Disabled;
     syncTransitionCover();
     return;
@@ -976,7 +1012,10 @@ void LockSurface::startExitTransition() {
   syncTransitionCover();
   const float durationMs = m_transitionDurationMs * m_transitionProgress;
   m_transitionAnimation = m_animations.animateTimer(
-      m_transitionProgress, 0.0F, durationMs, Easing::EaseInOutCubic,
+      m_transitionProgress,
+      0.0F,
+      durationMs,
+      Easing::EaseInOutCubic,
       [this](float progress) {
         m_transitionProgress = progress;
         syncTransitionCover();
@@ -1022,15 +1061,23 @@ void LockSurface::suppressEntryTransition() {
 }
 
 bool LockSurface::transitionInputReady() const noexcept {
-  return m_transitionPhase == TransitionPhase::Disabled || m_transitionPhase == TransitionPhase::Stable;
+  return m_transitionPhase == TransitionPhase::Disabled
+      || m_transitionPhase == TransitionPhase::Stable;
 }
 
 bool LockSurface::exitTransitionComplete() const noexcept {
-  return m_transitionPhase == TransitionPhase::Disabled || m_transitionPhase == TransitionPhase::ExitComplete;
+  return m_transitionPhase == TransitionPhase::Disabled
+      || m_transitionPhase == TransitionPhase::ExitComplete;
 }
 
-void LockSurface::setBackgroundStyle(float blurIntensity, float tintIntensity, const ColorSpec& tintColor) {
-  if (m_blurIntensity == blurIntensity && m_tintIntensity == tintIntensity && m_tintColor == tintColor) {
+void LockSurface::setBackgroundStyle(
+    float blurIntensity,
+    float tintIntensity,
+    const ColorSpec& tintColor
+) {
+  if (m_blurIntensity == blurIntensity
+      && m_tintIntensity == tintIntensity
+      && m_tintColor == tintColor) {
     return;
   }
   m_blurIntensity = blurIntensity;
@@ -1062,7 +1109,9 @@ void LockSurface::setBlackout(bool blackout) {
 
 void LockSurface::setOnLogin(std::function<void()> onLogin) { m_onLogin = std::move(onLogin); }
 
-void LockSurface::setOnCycleLayout(std::function<void()> onCycleLayout) { m_onCycleLayout = std::move(onCycleLayout); }
+void LockSurface::setOnCycleLayout(std::function<void()> onCycleLayout) {
+  m_onCycleLayout = std::move(onCycleLayout);
+}
 
 void LockSurface::setOnPasswordChanged(std::function<void(const std::string&)> onPasswordChanged) {
   m_onPasswordChanged = std::move(onPasswordChanged);
@@ -1075,13 +1124,15 @@ void LockSurface::onPointerEvent(const PointerEvent& event) {
 
   switch (event.type) {
   case PointerEvent::Type::Enter:
-    m_inputDispatcher.pointerEnter(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
+    m_inputDispatcher
+        .pointerEnter(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
     break;
   case PointerEvent::Type::Leave:
     m_inputDispatcher.pointerLeave();
     break;
   case PointerEvent::Type::Motion:
-    m_inputDispatcher.pointerMotion(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
+    m_inputDispatcher
+        .pointerMotion(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
     break;
   case PointerEvent::Type::Button: {
     const bool pressed = event.pressed;
@@ -1090,7 +1141,8 @@ void LockSurface::onPointerEvent(const PointerEvent& event) {
     if (m_locked && pressed && passwordFieldContainsPoint(x, y)) {
       focusPasswordField();
     }
-    m_inputDispatcher.pointerButton(x, y, event.button, pressed, event.serial, event.time, event.touch);
+    m_inputDispatcher
+        .pointerButton(x, y, event.button, pressed, event.serial, event.time, event.touch);
     if (m_locked && pressed && passwordFieldContainsPoint(x, y)) {
       focusPasswordField();
       requestRedraw();
@@ -1099,8 +1151,14 @@ void LockSurface::onPointerEvent(const PointerEvent& event) {
   }
   case PointerEvent::Type::Axis:
     m_inputDispatcher.pointerAxis(
-        static_cast<float>(event.sx), static_cast<float>(event.sy), event.axis, event.axisSource, event.axisValue,
-        event.axisDiscrete, event.axisValue120, event.axisLines
+        static_cast<float>(event.sx),
+        static_cast<float>(event.sy),
+        event.axis,
+        event.axisSource,
+        event.axisValue,
+        event.axisDiscrete,
+        event.axisValue120,
+        event.axisLines
     );
     break;
   }
@@ -1176,7 +1234,10 @@ void LockSurface::onKeyboardEvent(const KeyboardEvent& event) {
 }
 
 void LockSurface::handleConfigure(
-    void* data, ext_session_lock_surface_v1* lockSurface, std::uint32_t serial, std::uint32_t width,
+    void* data,
+    ext_session_lock_surface_v1* lockSurface,
+    std::uint32_t serial,
+    std::uint32_t width,
     std::uint32_t height
 ) {
   auto* self = static_cast<LockSurface*>(data);
@@ -1205,8 +1266,12 @@ bool LockSurface::ensureTransitionCaptureTexture() {
     return false;
   }
   const auto& capture = *m_desktopCapture;
-  m_transitionCaptureTexture =
-      renderContext()->textureManager().loadFromRgba(capture.rgba.data(), capture.width, capture.height, false);
+  m_transitionCaptureTexture = renderContext()->textureManager().loadFromRgba(
+      capture.rgba.data(),
+      capture.width,
+      capture.height,
+      false
+  );
   syncTransitionCover();
   return m_transitionCaptureTexture.id != 0;
 }
@@ -1267,7 +1332,10 @@ void LockSurface::beginEnterAnimation() {
   m_transitionProgress = 0.0F;
   syncTransitionCover();
   m_transitionAnimation = m_animations.animateTimer(
-      0.0F, 1.0F, m_transitionDurationMs, Easing::EaseInOutCubic,
+      0.0F,
+      1.0F,
+      m_transitionDurationMs,
+      Easing::EaseInOutCubic,
       [this](float progress) {
         m_transitionProgress = progress;
         syncTransitionCover();
@@ -1396,27 +1464,37 @@ void LockSurface::layoutScene(std::uint32_t width, std::uint32_t height) {
   }
   m_loginButton->setVisible(loginVisible && loginStyle.showLoginButton);
 
-  const bool regular = loginVisible && loginStyle.layout == lockscreen_login_box::LayoutMode::Regular;
+  const bool regular =
+      loginVisible && loginStyle.layout == lockscreen_login_box::LayoutMode::Regular;
   ensureLayoutChipInPasswordRow();
   if (regular && loginStyle.showSessionButtons) {
     rebuildSessionButtons();
   }
   const bool showSession = regular && loginStyle.showSessionButtons && !m_sessionButtons.empty();
   const bool showInfoConfigured = regular && lockscreen_login_box::styleShowsInfoExtras(loginStyle);
-  float panelHeight = lockscreen_login_box::defaultPanelHeight(loginStyle.layout, showSession, showInfoConfigured);
+  float panelHeight =
+      lockscreen_login_box::defaultPanelHeight(loginStyle.layout, showSession, showInfoConfigured);
   float panelWidth = lockscreen_login_box::defaultPanelWidth(sw, loginStyle.layout);
   float panelX = std::round((sw - panelWidth) * 0.5F);
   float panelY = std::max(Style::spaceLg, sh - panelHeight - 84.0F);
   if (m_config != nullptr) {
     if (const DesktopWidgetState* loginBox = lockscreen_login_box::findForOutput(
-            m_config->config().lockscreenWidgets.widgets, m_connection.outputs(), m_outputKey
+            m_config->config().lockscreenWidgets.widgets,
+            m_connection.outputs(),
+            m_outputKey
         );
         loginBox != nullptr) {
       float cx = loginBox->cx;
       float cy = loginBox->cy;
-      // Fit height to visible chrome so disabling media/weather/sessions does not leave empty panel space.
-      panelHeight = lockscreen_login_box::defaultPanelHeight(loginStyle.layout, showSession, showInfoConfigured);
-      panelWidth = lockscreen_login_box::resolvePanelWidth(sw, loginBox->boxWidth, loginStyle.layout);
+      // Fit height to visible chrome so disabling media/weather/sessions does not leave empty panel
+      // space.
+      panelHeight = lockscreen_login_box::defaultPanelHeight(
+          loginStyle.layout,
+          showSession,
+          showInfoConfigured
+      );
+      panelWidth =
+          lockscreen_login_box::resolvePanelWidth(sw, loginBox->boxWidth, loginStyle.layout);
       panelX = cx - panelWidth * 0.5F;
       panelY = cy - panelHeight * 0.5F;
     }
@@ -1462,7 +1540,10 @@ void LockSurface::layoutScene(std::uint32_t width, std::uint32_t height) {
   }
 
   m_loginPanel->setFill(loginStyle.panelFill);
-  m_loginPanel->setBorder(colorForRole(ColorRole::OutlineVariant, loginStyle.panelOpacity), Style::borderWidth);
+  m_loginPanel->setBorder(
+      colorForRole(ColorRole::OutlineVariant, loginStyle.panelOpacity),
+      Style::borderWidth
+  );
   m_loginPanel->setStyleRadius(loginStyle.panelRadius);
   m_loginPanel->setSoftness(1.0F);
   m_loginPanel->setClipChildren(true);
@@ -1473,19 +1554,28 @@ void LockSurface::layoutScene(std::uint32_t width, std::uint32_t height) {
 
   const bool mediaReady = m_mpris != nullptr && m_mpris->activePlayer().has_value();
   const bool weatherReady = m_weather != nullptr && m_weather->enabled() && m_weather->hasData();
-  const auto extras = lockscreen_login_box::resolveInfoExtrasVisibility(regular, loginStyle, mediaReady, weatherReady);
+  const auto extras = lockscreen_login_box::resolveInfoExtrasVisibility(
+      regular,
+      loginStyle,
+      mediaReady,
+      weatherReady
+  );
   const bool showMedia = extras.showMedia;
   const bool showWeather = extras.showWeather;
   const bool showInfoExtras = showMedia || showWeather;
   const bool weatherAlone = showWeather && !showMedia;
   const bool mediaAlone = showMedia && !showWeather;
-  const float mediaBudget = lockscreen_login_box::infoExtraBudget(contentWidth, showMedia, showWeather);
-  const float weatherBudget = lockscreen_login_box::infoExtraBudget(contentWidth, showWeather, showMedia);
+  const float mediaBudget =
+      lockscreen_login_box::infoExtraBudget(contentWidth, showMedia, showWeather);
+  const float weatherBudget =
+      lockscreen_login_box::infoExtraBudget(contentWidth, showWeather, showMedia);
   const int maxForecastDays = weatherAlone ? kForecastDayCountAlone : kForecastDayCountPaired;
   // Placeholder until fonts/glyphs are scaled below; recomputed after contentScale.
   int forecastDaysFit = 0;
-  const bool showLayoutChip =
-      loginVisible && loginStyle.showKeyboardLayout && m_layoutChip != nullptr && m_layoutChip->visible();
+  const bool showLayoutChip = loginVisible
+      && loginStyle.showKeyboardLayout
+      && m_layoutChip != nullptr
+      && m_layoutChip->visible();
 
   const lockscreen_login_box::RegularRowHeights rows = regular
       ? lockscreen_login_box::regularRowHeights(panelHeight, showSession, showInfoExtras)
@@ -1499,12 +1589,19 @@ void LockSurface::layoutScene(std::uint32_t width, std::uint32_t height) {
   const float forecastGlyphSize = kForecastGlyphSize * contentScale;
   const float sessionGlyphSize = 16.0F * contentScale;
 
-  forecastDaysFit = showWeather
-      ? fitForecastDays(renderer, weatherBudget, weatherGlyphSize, forecastGlyphSize, captionSize, maxForecastDays)
-      : 0;
+  forecastDaysFit = showWeather ? fitForecastDays(
+                                      renderer,
+                                      weatherBudget,
+                                      weatherGlyphSize,
+                                      forecastGlyphSize,
+                                      captionSize,
+                                      maxForecastDays
+                                  )
+                                : 0;
   const bool showForecast = forecastDaysFit > 0;
-  const float forecastWidth =
-      showForecast ? forecastBlockWidth(renderer, forecastDaysFit, forecastGlyphSize, captionSize) : 0.0F;
+  const float forecastWidth = showForecast
+      ? forecastBlockWidth(renderer, forecastDaysFit, forecastGlyphSize, captionSize)
+      : 0.0F;
 
   if (m_mediaArt != nullptr) {
     m_mediaArt->setSize(mediaArtSize, mediaArtSize);
@@ -1590,8 +1687,10 @@ void LockSurface::layoutScene(std::uint32_t width, std::uint32_t height) {
   }
 
   const bool showControls = m_mediaControls != nullptr && m_mediaControls->visible();
-  const float controlsWidth = showControls ? (3.0F * mediaButtonSize + 2.0F * mediaControlsGap + Style::spaceSm) : 0.0F;
-  const float mediaTextMax = std::max(48.0F, mediaBudget - mediaArtSize - Style::spaceSm - controlsWidth);
+  const float controlsWidth =
+      showControls ? (3.0F * mediaButtonSize + 2.0F * mediaControlsGap + Style::spaceSm) : 0.0F;
+  const float mediaTextMax =
+      std::max(48.0F, mediaBudget - mediaArtSize - Style::spaceSm - controlsWidth);
   if (m_mediaTitle != nullptr) {
     m_mediaTitle->setMaxWidth(mediaTextMax);
     m_mediaTitle->setEllipsize(TextEllipsize::End);
@@ -1605,7 +1704,8 @@ void LockSurface::layoutScene(std::uint32_t width, std::uint32_t height) {
   // Reserve measured forecast width so current weather + forecast never overflow the half-row.
   const float weatherTextMax = showForecast
       ? std::max(
-            kWeatherCurrentMinText, weatherBudget - weatherGlyphSize - Style::spaceSm - Style::spaceMd - forecastWidth
+            kWeatherCurrentMinText,
+            weatherBudget - weatherGlyphSize - Style::spaceSm - Style::spaceMd - forecastWidth
         )
       : std::max(kWeatherCurrentMinText, weatherBudget - weatherGlyphSize - Style::spaceSm);
   if (m_weatherTemp != nullptr) {
@@ -1615,7 +1715,9 @@ void LockSurface::layoutScene(std::uint32_t width, std::uint32_t height) {
   if (m_weatherMeta != nullptr) {
     m_weatherMeta->setMaxWidth(weatherTextMax);
     m_weatherMeta->setEllipsize(TextEllipsize::End);
-    m_weatherMeta->setVisible(showWeather && weatherBudget >= 160.0F && !m_weatherMeta->text().empty());
+    m_weatherMeta->setVisible(
+        showWeather && weatherBudget >= 160.0F && !m_weatherMeta->text().empty()
+    );
   }
 
   // Scale info / status / password / session by the same factor so extra panel
@@ -1642,7 +1744,8 @@ void LockSurface::layoutScene(std::uint32_t width, std::uint32_t height) {
     m_sessionRow->setMaxHeight(showSession ? rows.session : 0.0F);
     m_sessionRow->setFlexGrow(0.0F);
     if (showSession) {
-      const float gaps = Style::spaceSm * static_cast<float>(std::max<std::size_t>(1, m_sessionButtons.size()) - 1);
+      const float gaps = Style::spaceSm
+          * static_cast<float>(std::max<std::size_t>(1, m_sessionButtons.size()) - 1);
       const float buttonMaxWidth = m_sessionButtons.empty()
           ? contentWidth
           : std::max(48.0F, (contentWidth - gaps) / static_cast<float>(m_sessionButtons.size()));
@@ -1672,7 +1775,9 @@ void LockSurface::layoutScene(std::uint32_t width, std::uint32_t height) {
 
   m_passwordField->setSurfaceOpacity(loginStyle.inputOpacity);
   m_passwordField->setFrameRadius(loginStyle.inputRadius);
-  m_passwordField->setTextAlign(loginStyle.centerPasswordText ? TextAlign::Center : TextAlign::Start);
+  m_passwordField->setTextAlign(
+      loginStyle.centerPasswordText ? TextAlign::Center : TextAlign::Start
+  );
   m_passwordField->setControlHeight(controlHeight);
   m_passwordField->setFontSize(bodySize);
 
@@ -1701,7 +1806,9 @@ void LockSurface::layoutScene(std::uint32_t width, std::uint32_t height) {
     m_authLabel->setVisible(showAuth);
     if (showAuth) {
       m_authLabel->setText(authText);
-      m_authLabel->setColor(colorSpecFromRole(statusError ? ColorRole::Error : ColorRole::OnSurfaceVariant));
+      m_authLabel->setColor(
+          colorSpecFromRole(statusError ? ColorRole::Error : ColorRole::OnSurfaceVariant)
+      );
       const float authFontSize = captionSize + (regular ? contentScale : 1.0F);
       m_authLabel->setFontSize(authFontSize);
       m_authLabel->setEllipsize(TextEllipsize::End);
@@ -1714,7 +1821,10 @@ void LockSurface::layoutScene(std::uint32_t width, std::uint32_t height) {
 
       m_authPanel->setPadding(authPadV, authPadH);
       m_authPanel->setFill(loginStyle.panelFill);
-      m_authPanel->setBorder(colorForRole(ColorRole::OutlineVariant, loginStyle.panelOpacity), Style::borderWidth);
+      m_authPanel->setBorder(
+          colorForRole(ColorRole::OutlineVariant, loginStyle.panelOpacity),
+          Style::borderWidth
+      );
       m_authPanel->setStyleRadius(loginStyle.panelRadius);
       m_authPanel->setSoftness(1.0F);
       m_authPanel->setMinWidth(authW);
@@ -1760,13 +1870,18 @@ void LockSurface::updateCopy() {
     m_authLabel->setVisible(show);
     if (show) {
       m_authLabel->setText(text);
-      m_authLabel->setColor(colorSpecFromRole(isError ? ColorRole::Error : ColorRole::OnSurfaceVariant));
+      m_authLabel->setColor(
+          colorSpecFromRole(isError ? ColorRole::Error : ColorRole::OnSurfaceVariant)
+      );
     }
   }
 
   if (m_layoutChip != nullptr) {
-    const bool show =
-        m_locked && !m_blackout && style.showKeyboardLayout && m_hasMultipleLayouts && isLoginBoxEnabled();
+    const bool show = m_locked
+        && !m_blackout
+        && style.showKeyboardLayout
+        && m_hasMultipleLayouts
+        && isLoginBoxEnabled();
     m_layoutChip->setVisible(show);
     if (show) {
       m_layoutChip->setGlyph("keyboard");
@@ -1835,11 +1950,18 @@ void LockSurface::rebuildSessionButtons() {
   keys.reserve(actions.size());
   for (const auto& action : actions) {
     badges.push_back(
-        showShortcuts && action.lockscreenShortcut.has_value() ? keyChordDisplayLabel(*action.lockscreenShortcut)
-                                                               : std::string{}
+        showShortcuts && action.lockscreenShortcut.has_value()
+            ? keyChordDisplayLabel(*action.lockscreenShortcut)
+            : std::string{}
     );
     keys.push_back(
-        action.action + "|" + (action.label.value_or("")) + "|" + (action.glyph.value_or("")) + "|" + badges.back()
+        action.action
+        + "|"
+        + (action.label.value_or(""))
+        + "|"
+        + (action.glyph.value_or(""))
+        + "|"
+        + badges.back()
     );
   }
   if (keys == m_lastSessionActionKeys && !m_sessionButtons.empty()) {
@@ -1858,13 +1980,17 @@ void LockSurface::rebuildSessionButtons() {
 
   for (std::size_t i = 0; i < actions.size(); ++i) {
     const auto& cfg = actions[i];
-    const std::string_view labelKey =
-        cfg.action == "lock_and_suspend" ? session_action::labelKey("suspend") : session_action::labelKey(cfg.action);
-    const std::string labelText = cfg.label.has_value() && !cfg.label->empty() ? *cfg.label : i18n::tr(labelKey);
+    const std::string_view labelKey = cfg.action == "lock_and_suspend"
+        ? session_action::labelKey("suspend")
+        : session_action::labelKey(cfg.action);
+    const std::string labelText =
+        cfg.label.has_value() && !cfg.label->empty() ? *cfg.label : i18n::tr(labelKey);
     auto button = ui::button({
         .out = nullptr,
         .text = labelText,
-        .glyph = cfg.glyph.has_value() && !cfg.glyph->empty() ? *cfg.glyph : session_action::defaultGlyph(cfg.action),
+        .glyph = cfg.glyph.has_value() && !cfg.glyph->empty()
+            ? *cfg.glyph
+            : session_action::defaultGlyph(cfg.action),
         .fontSize = Style::fontSizeCaption,
         .glyphSize = 16.0F,
         .contentAlign = ButtonContentAlign::Center,
@@ -1907,13 +2033,19 @@ void LockSurface::rebuildSessionButtons() {
 
 void LockSurface::syncRegularExtras(Renderer& renderer) {
   const lockscreen_login_box::LoginBoxStyle style = resolveLoginStyle();
-  const bool regular =
-      m_locked && !m_blackout && isLoginBoxEnabled() && style.layout == lockscreen_login_box::LayoutMode::Regular;
+  const bool regular = m_locked
+      && !m_blackout
+      && isLoginBoxEnabled()
+      && style.layout == lockscreen_login_box::LayoutMode::Regular;
   const bool mediaReady = m_mpris != nullptr && m_mpris->activePlayer().has_value();
   const bool weatherReady = m_weather != nullptr && m_weather->enabled() && m_weather->hasData();
-  const auto extras = lockscreen_login_box::resolveInfoExtrasVisibility(regular, style, mediaReady, weatherReady);
+  const auto extras =
+      lockscreen_login_box::resolveInfoExtrasVisibility(regular, style, mediaReady, weatherReady);
 
-  if (m_mediaBlock != nullptr && extras.showMedia && m_mediaTitle != nullptr && m_mediaArtist != nullptr) {
+  if (m_mediaBlock != nullptr
+      && extras.showMedia
+      && m_mediaTitle != nullptr
+      && m_mediaArtist != nullptr) {
     const auto active = m_mpris != nullptr ? m_mpris->activePlayer() : std::nullopt;
     std::string title;
     std::string artist;
@@ -1939,25 +2071,34 @@ void LockSurface::syncRegularExtras(Renderer& renderer) {
       m_mediaArtist->setVisible(!artist.empty());
     }
     if (artChanged && m_mediaArt != nullptr) {
-      const int targetPx = static_cast<int>(std::round(kMediaArtSize * std::max(1.0F, m_regularContentScale)));
+      const int targetPx =
+          static_cast<int>(std::round(kMediaArtSize * std::max(1.0F, m_regularContentScale)));
       std::string artPath;
       if (!artUrl.empty()) {
         artPath = mpris::resolveArtworkSource(
-            m_httpClient, m_pendingArtDownloads, artUrl, [this] { requestUpdate(); }, m_aliveGuard
+            m_httpClient,
+            m_pendingArtDownloads,
+            artUrl,
+            [this] { requestUpdate(); },
+            m_aliveGuard
         );
       }
       if (!artPath.empty()) {
         m_mediaArt->setSourceFile(
-            renderer, artPath, {.targetSize = targetPx, .mipmap = true, .centerSquareCrop = true}
+            renderer,
+            artPath,
+            {.targetSize = targetPx, .mipmap = true, .centerSquareCrop = true}
         );
       } else {
         m_mediaArt->clear(renderer);
       }
-      // An unresolved remote URL stays unlatched so the next update retries once its download lands.
+      // An unresolved remote URL stays unlatched so the next update retries once its download
+      // lands.
       m_lastArtUrl = artUrl.empty() || !artPath.empty() ? artUrl : std::string{};
     }
     if (m_mediaArt != nullptr) {
-      // The disc fallback stands in only when there is no art or its decode failed, not while it loads.
+      // The disc fallback stands in only when there is no art or its decode failed, not while it
+      // loads.
       const ImageLoadState artState = m_mediaArt->loadState();
       const bool hasArt = artState == ImageLoadState::Loading || artState == ImageLoadState::Ready;
       m_mediaArt->setVisible(hasArt);
@@ -1980,18 +2121,24 @@ void LockSurface::syncRegularExtras(Renderer& renderer) {
       }
       if (m_mediaPlayPauseButton != nullptr) {
         m_mediaPlayPauseButton->setEnabled(active->canPlay || active->canPause);
-        m_mediaPlayPauseButton->setGlyph(active->playbackStatus == "Playing" ? "media-pause" : "media-play");
+        m_mediaPlayPauseButton->setGlyph(
+            active->playbackStatus == "Playing" ? "media-pause" : "media-play"
+        );
       }
     }
   }
 
-  if (m_mediaControls != nullptr && (!extras.showMedia || !mediaReady || !style.showMediaControls)) {
+  if (m_mediaControls != nullptr
+      && (!extras.showMedia || !mediaReady || !style.showMediaControls)) {
     m_mediaControls->setVisible(false);
   }
 
   if (m_weatherBlock != nullptr) {
     // Visibility/budgets are owned by layout; only push content when shown.
-    if (extras.showWeather && m_weatherGlyph != nullptr && m_weatherTemp != nullptr && m_weatherMeta != nullptr) {
+    if (extras.showWeather
+        && m_weatherGlyph != nullptr
+        && m_weatherTemp != nullptr
+        && m_weatherMeta != nullptr) {
       std::string fingerprint;
       std::string glyphName = "weather-cloud";
       std::string tempText = "--";
@@ -2000,14 +2147,19 @@ void LockSurface::syncRegularExtras(Renderer& renderer) {
 
       if (weatherReady) {
         const auto& snapshot = m_weather->snapshot();
-        glyphName = WeatherService::glyphForCode(snapshot.current.weatherCode, snapshot.current.isDay);
-        const int temp = static_cast<int>(std::lround(m_weather->displayTemperature(snapshot.current.temperatureC)));
+        glyphName =
+            WeatherService::glyphForCode(snapshot.current.weatherCode, snapshot.current.isDay);
+        const int temp = static_cast<int>(
+            std::lround(m_weather->displayTemperature(snapshot.current.temperatureC))
+        );
         tempText = std::format("{}{}", temp, m_weather->displayTemperatureUnit());
         const bool imperial = m_weather->useImperial();
-        const double wind = imperial ? snapshot.current.windSpeedKmh * 0.621371 : snapshot.current.windSpeedKmh;
+        const double wind =
+            imperial ? snapshot.current.windSpeedKmh * 0.621371 : snapshot.current.windSpeedKmh;
         const char* windUnit = imperial
             ? "mph"
-            : (snapshot.currentUnits.windSpeed.empty() ? "km/h" : snapshot.currentUnits.windSpeed.c_str());
+            : (snapshot.currentUnits.windSpeed.empty() ? "km/h"
+                                                       : snapshot.currentUnits.windSpeed.c_str());
         metaText = std::format("{} {}", static_cast<int>(std::lround(wind)), windUnit);
         const bool showLocation = m_config == nullptr || m_config->config().shell.showLocation;
         if (showLocation && !snapshot.locationName.empty()) {
@@ -2015,7 +2167,8 @@ void LockSurface::syncRegularExtras(Renderer& renderer) {
         }
 
         const bool weatherAlone = extras.showWeather && !extras.showMedia;
-        const int forecastDayCount = weatherAlone ? kForecastDayCountAlone : kForecastDayCountPaired;
+        const int forecastDayCount =
+            weatherAlone ? kForecastDayCountAlone : kForecastDayCountPaired;
         const bool firstForecastIsToday = !snapshot.forecastDays.empty()
             && snapshot.forecastDays.front().dateIso == todayIso(snapshot.utcOffsetSeconds);
         const std::size_t forecastStart = firstForecastIsToday ? 1 : 0;
@@ -2026,15 +2179,23 @@ void LockSurface::syncRegularExtras(Renderer& renderer) {
           }
           const auto& day = snapshot.forecastDays[dayIndex];
           forecast.emplace_back(
-              weekdayAbbrev(day.dateIso), WeatherService::glyphForCode(day.weatherCode, true),
+              weekdayAbbrev(day.dateIso),
+              WeatherService::glyphForCode(day.weatherCode, true),
               std::format(
-                  "{}°/{}°", static_cast<int>(std::lround(m_weather->displayTemperature(day.temperatureMinC))),
+                  "{}°/{}°",
+                  static_cast<int>(std::lround(m_weather->displayTemperature(day.temperatureMinC))),
                   static_cast<int>(std::lround(m_weather->displayTemperature(day.temperatureMaxC)))
               )
           );
         }
         fingerprint = std::format(
-            "{}|{}|{}|{}|{}|{}", glyphName, tempText, metaText, forecast.size(), showLocation, weatherAlone
+            "{}|{}|{}|{}|{}|{}",
+            glyphName,
+            tempText,
+            metaText,
+            forecast.size(),
+            showLocation,
+            weatherAlone
         );
       } else {
         fingerprint = "nodata";
@@ -2072,7 +2233,9 @@ lockscreen_login_box::LoginBoxStyle LockSurface::resolveLoginStyle() const {
     return lockscreen_login_box::LoginBoxStyle{};
   }
   if (const DesktopWidgetState* loginBox = lockscreen_login_box::findForOutput(
-          m_config->config().lockscreenWidgets.widgets, m_connection.outputs(), m_outputKey
+          m_config->config().lockscreenWidgets.widgets,
+          m_connection.outputs(),
+          m_outputKey
       );
       loginBox != nullptr) {
     return lockscreen_login_box::resolveStyle(loginBox->settings);
@@ -2085,7 +2248,9 @@ bool LockSurface::isLoginBoxEnabled() const {
     return true;
   }
   if (const DesktopWidgetState* loginBox = lockscreen_login_box::findForOutput(
-          m_config->config().lockscreenWidgets.widgets, m_connection.outputs(), m_outputKey
+          m_config->config().lockscreenWidgets.widgets,
+          m_connection.outputs(),
+          m_outputKey
       );
       loginBox != nullptr) {
     return loginBox->enabled;
@@ -2093,7 +2258,10 @@ bool LockSurface::isLoginBoxEnabled() const {
   return true;
 }
 
-std::string LockSurface::resolveStatusText(const lockscreen_login_box::LoginBoxStyle& style, bool& isError) const {
+std::string LockSurface::resolveStatusText(
+    const lockscreen_login_box::LoginBoxStyle& style,
+    bool& isError
+) const {
   isError = false;
   // Errors always show. Caps Lock has its own toggle. Everything else (idle hint,
   // authenticating, PAM prompts) is gated by showUnlockHint.
@@ -2139,8 +2307,16 @@ void LockSurface::applyWallpaperTexture() {
       m_blurredWallpaperTexture = {};
     }
     m_wallpaper->setSources(
-        WallpaperSourceKind::Color, {}, color, WallpaperSourceKind::Image, {}, rgba(0.0F, 0.0F, 0.0F, 1.0F), 0.0F, 0.0F,
-        0.0F, 0.0F
+        WallpaperSourceKind::Color,
+        {},
+        color,
+        WallpaperSourceKind::Image,
+        {},
+        rgba(0.0F, 0.0F, 0.0F, 1.0F),
+        0.0F,
+        0.0F,
+        0.0F,
+        0.0F
     );
     m_wallpaper->setTransition(WallpaperTransition::Fade, 0.0F, TransitionParams{});
     m_wallpaper->setFillMode(m_wallpaperFillMode);
@@ -2153,7 +2329,8 @@ void LockSurface::applyWallpaperTexture() {
       m_pendingWallpaperPath.clear();
     } else if (m_pendingWallpaperPath != m_wallpaperPath && renderContext() != nullptr) {
       m_pendingWallpaperLease = m_textureCache->acquire(
-          SharedTextureRequest{.path = m_wallpaperPath, .coverage = m_wallpaperCoverage}, &renderContext()->backend(),
+          SharedTextureRequest{.path = m_wallpaperPath, .coverage = m_wallpaperCoverage},
+          &renderContext()->backend(),
           [this] {
             m_wallpaperDirty = true;
             requestLayout();
@@ -2192,14 +2369,23 @@ void LockSurface::applyWallpaperTexture() {
         const std::uint32_t blurWidth = renderTarget().bufferWidth();
         const std::uint32_t blurHeight = renderTarget().bufferHeight();
         m_blurredWallpaperTexture = m_wallpaperBlurCache.get(
-            renderer->backend(), wallpaperTexture, blurWidth, blurHeight, blurRadius, kBlurRounds
+            renderer->backend(),
+            wallpaperTexture,
+            blurWidth,
+            blurHeight,
+            blurRadius,
+            kBlurRounds
         );
       }
       const TextureHandle textureToDisplay =
           m_blurredWallpaperTexture.id != 0 ? m_blurredWallpaperTexture : wallpaperTexture;
       m_wallpaper->setTextures(
-          textureToDisplay.id, {}, static_cast<float>(textureToDisplay.width),
-          static_cast<float>(textureToDisplay.height), 0.0F, 0.0F
+          textureToDisplay.id,
+          {},
+          static_cast<float>(textureToDisplay.width),
+          static_cast<float>(textureToDisplay.height),
+          0.0F,
+          0.0F
       );
       m_wallpaper->setTransition(WallpaperTransition::Fade, 0.0F, TransitionParams{});
       m_wallpaper->setFillMode(m_wallpaperFillMode);
@@ -2279,7 +2465,8 @@ void LockSurface::applyBlurredDesktopTexture() {
   const float blurRadius = m_blurIntensity * 40.0F;
   const std::uint32_t blurWidth = renderTarget().bufferWidth();
   const std::uint32_t blurHeight = renderTarget().bufferHeight();
-  // Only reached for a new capture; GL reuses freed texture names, so the id-keyed cache must not skip the rebuild.
+  // Only reached for a new capture; GL reuses freed texture names, so the id-keyed cache must not
+  // skip the rebuild.
   m_blurCache.invalidate();
   m_blurredDesktopTexture =
       m_blurCache.get(renderer->backend(), source, blurWidth, blurHeight, blurRadius, kBlurRounds);
@@ -2290,8 +2477,12 @@ void LockSurface::applyBlurredDesktopTexture() {
   }
 
   m_wallpaper->setTextures(
-      m_blurredDesktopTexture.id, {}, static_cast<float>(m_blurredDesktopTexture.width),
-      static_cast<float>(m_blurredDesktopTexture.height), 0.0F, 0.0F
+      m_blurredDesktopTexture.id,
+      {},
+      static_cast<float>(m_blurredDesktopTexture.width),
+      static_cast<float>(m_blurredDesktopTexture.height),
+      0.0F,
+      0.0F
   );
   m_wallpaper->setTransition(WallpaperTransition::Fade, 0.0F, TransitionParams{});
   m_wallpaper->setFillMode(m_wallpaperFillMode);
@@ -2303,8 +2494,8 @@ void LockSurface::applyBlurredDesktopTexture() {
 
 void LockSurface::onGpuResourcesInvalidated() {
   invalidateSleepFrame();
-  const bool exitWasActive =
-      m_transitionPhase == TransitionPhase::Exiting || m_transitionPhase == TransitionPhase::ExitEndpoint;
+  const bool exitWasActive = m_transitionPhase == TransitionPhase::Exiting
+      || m_transitionPhase == TransitionPhase::ExitEndpoint;
   const bool entryWasActive = m_transitionPhase == TransitionPhase::Cover
       || m_transitionPhase == TransitionPhase::FinalPrime
       || m_transitionPhase == TransitionPhase::Ready
@@ -2340,14 +2531,17 @@ void LockSurface::prepareForGraphicsReset() noexcept {
 void LockSurface::forceRepaintAfterResume() {
   invalidateSleepFrame();
   discardPendingFrameCallback();
-  const bool exiting =
-      m_transitionPhase == TransitionPhase::Exiting || m_transitionPhase == TransitionPhase::ExitEndpoint;
+  const bool exiting = m_transitionPhase == TransitionPhase::Exiting
+      || m_transitionPhase == TransitionPhase::ExitEndpoint;
   cancelTransitionAnimation();
   if (exiting) {
     m_transitionPhase = TransitionPhase::ExitComplete;
     m_transitionProgress = 0.0F;
     notifyTransitionStateChanged();
-  } else if (m_transitionPhase != TransitionPhase::Disabled && m_transitionPhase != TransitionPhase::ExitComplete) {
+  } else if (
+      m_transitionPhase != TransitionPhase::Disabled
+      && m_transitionPhase != TransitionPhase::ExitComplete
+  ) {
     m_transitionPhase = TransitionPhase::Stable;
     m_transitionProgress = 1.0F;
   }
@@ -2374,7 +2568,8 @@ void LockSurface::render() {
       && (m_transitionPhase == TransitionPhase::Disabled
           || m_transitionPhase == TransitionPhase::EnterEndpoint
           || m_transitionPhase == TransitionPhase::Stable)) {
-    // This callback belongs to the uncovered buffer committed by this render, not an earlier animation frame.
+    // This callback belongs to the uncovered buffer committed by this render, not an earlier
+    // animation frame.
     static const wl_callback_listener listener = {.done = &LockSurface::handleSleepFrameDone};
     m_sleepFrameCallback = wl_surface_frame(m_surface);
     if (m_sleepFrameCallback != nullptr) {
@@ -2384,7 +2579,8 @@ void LockSurface::render() {
   Surface::render();
 }
 
-void LockSurface::handleSleepFrameDone(void* data, wl_callback* callback, std::uint32_t /*callbackData*/) {
+void LockSurface::
+    handleSleepFrameDone(void* data, wl_callback* callback, std::uint32_t /*callbackData*/) {
   auto* self = static_cast<LockSurface*>(data);
   if (callback != self->m_sleepFrameCallback) {
     return;

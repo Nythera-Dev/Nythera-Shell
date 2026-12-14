@@ -86,31 +86,34 @@ struct ScreenWrap::Shared {
           strip.surface->requestRedraw();
         }
       });
-      wallpaperTransitionChanged = wallpaper->backingTransitionChanged().connect([this](wl_output* changedOutput) {
-        if (changedOutput != output) {
-          return;
-        }
-        wallpaperSource = wallpaper->backingSource(output);
-        if (std::ranges::none_of(bars, [](const auto& entry) {
-              return entry.second.config.wrapWallpaperBacking && entry.second.opacity > 0.0F;
-            })) {
-          return;
-        }
-        for (auto& strip : strips) {
-          if (!strip.root) {
-            continue;
-          }
-          buildBacking(strip);
-          strip.surface->requestRedraw();
-        }
-      });
+      wallpaperTransitionChanged =
+          wallpaper->backingTransitionChanged().connect([this](wl_output* changedOutput) {
+            if (changedOutput != output) {
+              return;
+            }
+            wallpaperSource = wallpaper->backingSource(output);
+            if (std::ranges::none_of(bars, [](const auto& entry) {
+                  return entry.second.config.wrapWallpaperBacking && entry.second.opacity > 0.0F;
+                })) {
+              return;
+            }
+            for (auto& strip : strips) {
+              if (!strip.root) {
+                continue;
+              }
+              buildBacking(strip);
+              strip.surface->requestRedraw();
+            }
+          });
     }
   }
 
   void buildBacking(Strip& strip) {
-    if (!backingLogged && wallpaperSource && std::ranges::any_of(backingRects, [](const auto& rect) {
-          return rect.width > 0 && rect.height > 0;
-        })) {
+    if (!backingLogged
+        && wallpaperSource
+        && std::ranges::any_of(backingRects, [](const auto& rect) {
+             return rect.width > 0 && rect.height > 0;
+           })) {
       static constexpr Logger log("screen-wrap");
       log.info("using resident wallpaper backing on {}x{} (no capture or blur)", width, height);
       backingLogged = true;
@@ -137,8 +140,16 @@ struct ScreenWrap::Shared {
       node->setPosition(static_cast<float>(-x), static_cast<float>(-y));
       node->setSize(static_cast<float>(width), static_cast<float>(height));
       node->setSources(
-          source.from.kind, source.from.texture, source.from.color, source.to.kind, source.to.texture, source.to.color,
-          source.from.imageWidth, source.from.imageHeight, source.to.imageWidth, source.to.imageHeight
+          source.from.kind,
+          source.from.texture,
+          source.from.color,
+          source.to.kind,
+          source.to.texture,
+          source.to.color,
+          source.from.imageWidth,
+          source.from.imageHeight,
+          source.to.imageWidth,
+          source.to.imageHeight
       );
       node->setTransition(source.transition, source.progress, source.params);
       node->setFillMode(static_cast<WallpaperFillMode>(source.fillMode));
@@ -164,8 +175,10 @@ struct ScreenWrap::Shared {
         const float gx = static_cast<float>(rect.x + x) + 0.5F;
         const float gy = static_cast<float>(rect.y + y) + 0.5F;
         const auto& h = material.exclusion;
-        const bool excluded = h[2] > 0 && gx >= h[0] && gy >= h[1] && gx < h[0] + h[2] && gy < h[1] + h[3];
-        const bool inside = x < rect.width && !excluded && screenFrameDistance(material.contour, gx, gy) < 0;
+        const bool excluded =
+            h[2] > 0 && gx >= h[0] && gy >= h[1] && gx < h[0] + h[2] && gy < h[1] + h[3];
+        const bool inside =
+            x < rect.width && !excluded && screenFrameDistance(material.contour, gx, gy) < 0;
         if (inside && start < 0) {
           start = x;
         }
@@ -206,7 +219,10 @@ struct ScreenWrap::Shared {
       }
       strip.surface->setSceneRoot(strip.root.get());
     }
-    strip.root->setSize(static_cast<float>(strip.rect.width), static_cast<float>(strip.rect.height));
+    strip.root->setSize(
+        static_cast<float>(strip.rect.width),
+        static_cast<float>(strip.rect.height)
+    );
     buildBacking(strip);
     auto* node = strip.frame;
     node->setSize(static_cast<float>(strip.rect.width), static_cast<float>(strip.rect.height));
@@ -237,9 +253,12 @@ struct ScreenWrap::Shared {
           && logo.x + logo.width > strip.rect.x
           && logo.y < strip.rect.y + strip.rect.height
           && logo.y + logo.height > strip.rect.y;
-      strip.cornerLogo->setVisible(logo.width > 0 && intersectsStrip && screen_wrap::hasTopLeftJoin(material.contour));
+      strip.cornerLogo->setVisible(
+          logo.width > 0 && intersectsStrip && screen_wrap::hasTopLeftJoin(material.contour)
+      );
       strip.cornerLogo->setPosition(
-          static_cast<float>(logo.x - strip.rect.x), static_cast<float>(logo.y - strip.rect.y)
+          static_cast<float>(logo.x - strip.rect.x),
+          static_cast<float>(logo.y - strip.rect.y)
       );
       strip.cornerLogo->setSize(static_cast<float>(logo.width), static_cast<float>(logo.height));
       strip.cornerLogo->setOpacity(std::min(topOpacity, leftOpacity));
@@ -251,8 +270,9 @@ struct ScreenWrap::Shared {
     }
 
     strip.surface->setInputRegion({});
-    const bool blur =
-        std::ranges::any_of(bars, [](const auto& p) { return p.second.config.compositorBlur && p.second.opacity > 0; });
+    const bool blur = std::ranges::any_of(bars, [](const auto& p) {
+      return p.second.config.compositorBlur && p.second.opacity > 0;
+    });
     if (blur && usesClientBlurRegion()) {
       strip.surface->setBlurRegion(blurRegion(strip.rect));
     } else {
@@ -272,7 +292,11 @@ struct ScreenWrap::Shared {
     const auto zones = screen_wrap::boundedReservations(requested, width, height);
     if (zones != requested) {
       static constexpr Logger log("screen-wrap");
-      log.warn("requested frame clearance cannot fit output {}x{}; work-area reservations were bounded", width, height);
+      log.warn(
+          "requested frame clearance cannot fit output {}x{}; work-area reservations were bounded",
+          width,
+          height
+      );
     }
     for (std::size_t i = 0; i < zones.size(); ++i) {
       auto& strip = reservations[i];
@@ -342,7 +366,8 @@ struct ScreenWrap::Shared {
       if (b.config.wrapWallpaperBacking && b.config.enabled && b.config.position != "top") {
         const auto edge = screen_wrap::edgeIndex(b.config.position);
         const int extension = edge == 3 ? screen_wrap::leftBackingExtension : 0;
-        backingDepths[edge] = std::max(backingDepths[edge], b.config.marginEdge + b.config.thickness + extension);
+        backingDepths[edge] =
+            std::max(backingDepths[edge], b.config.marginEdge + b.config.thickness + extension);
         backingOpacities[edge] = std::max(backingOpacities[edge], b.opacity);
       }
     }
@@ -360,12 +385,16 @@ struct ScreenWrap::Shared {
     for (const auto& [id, b] : bars) {
       const auto& c = b.config;
       const auto stableDepth = static_cast<float>(c.marginEdge + c.thickness);
-      const float rounding = std::min(static_cast<float>(c.radius), static_cast<float>(c.thickness) / 2);
-      const float join = 2 * std::min(rounding, (static_cast<float>(c.thickness) - static_cast<float>(rail)) / 2);
+      const float rounding =
+          std::min(static_cast<float>(c.radius), static_cast<float>(c.thickness) / 2);
+      const float join =
+          2 * std::min(rounding, (static_cast<float>(c.thickness) - static_cast<float>(rail)) / 2);
       screen_wrap::reserveIslandSpace(
-          geometry, c.position,
+          geometry,
+          c.position,
           static_cast<int>(std::ceil(
-              std::max(stableDepth, static_cast<float>(c.marginEdge) + b.toolBufferDepth) + std::max(0.0F, join)
+              std::max(stableDepth, static_cast<float>(c.marginEdge) + b.toolBufferDepth)
+              + std::max(0.0F, join)
           )) + 1
       );
       if (b.opacity <= 0) {
@@ -390,12 +419,16 @@ struct ScreenWrap::Shared {
       band.borderWidth = material.borderWidth;
       const bool chamferedIsland = c.surfaceMode == "islands" && band.softChamfer;
       if (c.surfaceMode == "full") {
-        const float length = band.edge == 1 || band.edge == 3 ? static_cast<float>(height) : static_cast<float>(width);
+        const float length = band.edge == 1 || band.edge == 3 ? static_cast<float>(height)
+                                                              : static_cast<float>(width);
         band.spans = {ScreenFrameSpan{-stableDepth, length + stableDepth}, {}, {}};
       } else {
         band.spans = joinedScreenFrameSpans(
-            band.spans, band.edge == 1 || band.edge == 3 ? static_cast<float>(height) : static_cast<float>(width),
-            static_cast<float>(c.wrapJoinDistance), stableDepth
+            band.spans,
+            band.edge == 1 || band.edge == 3 ? static_cast<float>(height)
+                                             : static_cast<float>(width),
+            static_cast<float>(c.wrapJoinDistance),
+            stableDepth
         );
       }
       // The horizontal phase uses the bar's material, without a panel backdrop.
@@ -409,7 +442,11 @@ struct ScreenWrap::Shared {
         }
         if (!chamferedIsland) {
           appendScreenFrameTool(
-              material.contour, band, *b.toolSpan, static_cast<float>(c.marginEdge) + b.toolDepth, b.toolIslandIndex
+              material.contour,
+              band,
+              *b.toolSpan,
+              static_cast<float>(c.marginEdge) + b.toolDepth,
+              b.toolIslandIndex
           );
         }
       }
@@ -417,12 +454,19 @@ struct ScreenWrap::Shared {
       if (chamferedIsland && b.toolSpan && b.toolIslandIndex >= 0) {
         const auto compact = band.spans[static_cast<std::size_t>(b.toolIslandIndex)];
         screen_wrap::appendChamferedTool(
-            material.contour, band, *b.toolSpan, band.outer + b.toolDepth, compact, b.toolExpansion
+            material.contour,
+            band,
+            *b.toolSpan,
+            band.outer + b.toolDepth,
+            compact,
+            b.toolExpansion
         );
       }
       if (b.hole.width > 0) {
         material.exclusion = {
-            static_cast<float>(b.hole.x), static_cast<float>(b.hole.y), static_cast<float>(b.hole.width),
+            static_cast<float>(b.hole.x),
+            static_cast<float>(b.hole.y),
+            static_cast<float>(b.hole.width),
             static_cast<float>(b.hole.height)
         };
       }
@@ -473,8 +517,10 @@ struct ScreenWrap::Shared {
           if (s.cornerLogo && s.cornerLogo->visible()) {
             const bool hadImage = s.cornerLogo->hasImage();
             const bool loaded = s.cornerLogo->setSourceFile(
-                s.surface->renderTarget().renderer(), paths::sharedAssetPath("nythera-logo.svg").string(),
-                static_cast<int>(std::ceil(s.cornerLogo->width())), true
+                s.surface->renderTarget().renderer(),
+                paths::sharedAssetPath("nythera-logo.svg").string(),
+                static_cast<int>(std::ceil(s.cornerLogo->width())),
+                true
             );
             if (!hadImage && loaded) {
               static constexpr Logger log("screen-wrap");
@@ -482,7 +528,9 @@ struct ScreenWrap::Shared {
             }
           }
         });
-        strip.surface->setConfigureCallback([this, i](std::uint32_t, std::uint32_t) { buildStrip(i); });
+        strip.surface->setConfigureCallback([this, i](std::uint32_t, std::uint32_t) {
+          buildStrip(i);
+        });
         if (!strip.surface->initialize(output)) {
           strip.surface.reset();
         }
@@ -490,7 +538,10 @@ struct ScreenWrap::Shared {
         strip.surface->setLayer(layer);
         if (moved) {
           strip.surface->setMargins(strip.rect.y, 0, 0, strip.rect.x);
-          strip.surface->requestSize(static_cast<unsigned>(strip.rect.width), static_cast<unsigned>(strip.rect.height));
+          strip.surface->requestSize(
+              static_cast<unsigned>(strip.rect.width),
+              static_cast<unsigned>(strip.rect.height)
+          );
         }
       }
       buildStrip(i);
@@ -499,16 +550,26 @@ struct ScreenWrap::Shared {
 };
 
 ScreenWrap::ScreenWrap(
-    WaylandConnection& w, RenderContext* r, wl_output* o, const BarConfig& config, int width, int height,
-    ScreenWrap* sibling, std::size_t priority, Wallpaper* wallpaper
+    WaylandConnection& w,
+    RenderContext* r,
+    wl_output* o,
+    const BarConfig& config,
+    int width,
+    int height,
+    ScreenWrap* sibling,
+    std::size_t priority,
+    Wallpaper* wallpaper
 )
-    : m_shared(sibling ? sibling->m_shared : std::make_shared<Shared>(w, r, o, width, height, wallpaper)),
+    : m_shared(
+          sibling ? sibling->m_shared : std::make_shared<Shared>(w, r, o, width, height, wallpaper)
+      ),
       m_id(priority) {
   auto& entry = m_shared->bars[m_id];
   entry.config = config;
   entry.depth = static_cast<float>(config.thickness);
   entry.layer = layerShellLayerFromConfig(config.layer);
-  entry.reservation = config.reserveSpace ? config.marginEdge + config.thickness + config.marginOppositeEdge : 0;
+  entry.reservation =
+      config.reserveSpace ? config.marginEdge + config.thickness + config.marginOppositeEdge : 0;
   m_shared->refresh();
   m_shared->reserveEdges();
 }
@@ -527,10 +588,16 @@ void ScreenWrap::updateWallpaperUnderlap(const CompositorPlatform& platform) {
     configs.push_back(bar.config);
     requests.push_back(bar.reservation);
   }
-  const auto zones =
-      screen_wrap::boundedReservations(screen_wrap::reservations(configs, requests), m_shared->width, m_shared->height);
-  const bool underlap =
-      platform.hasVisibleLeftUnderlap(m_shared->output, zones[3] + screen_wrap::leftBackingExtension, zones[1]);
+  const auto zones = screen_wrap::boundedReservations(
+      screen_wrap::reservations(configs, requests),
+      m_shared->width,
+      m_shared->height
+  );
+  const bool underlap = platform.hasVisibleLeftUnderlap(
+      m_shared->output,
+      zones[3] + screen_wrap::leftBackingExtension,
+      zones[1]
+  );
   if (underlap) {
     m_shared->backingRestoreTimer.stop();
   }
@@ -543,9 +610,10 @@ void ScreenWrap::updateWallpaperUnderlap(const CompositorPlatform& platform) {
     // Umbriel's tiled IPC geometry is the destination, not the in-flight
     // presentation. Keep the backing out of the returning window's way while
     // its move settles. Reentry cancels this one-shot; no animation polling.
-    m_shared->backingRestoreTimer.start(std::chrono::milliseconds(Style::animSlow), [shared = m_shared.get()] {
-      shared->setLeftWallpaperUnderlap(false);
-    });
+    m_shared->backingRestoreTimer.start(
+        std::chrono::milliseconds(Style::animSlow),
+        [shared = m_shared.get()] { shared->setLeftWallpaperUnderlap(false); }
+    );
   }
 }
 void ScreenWrap::setOpacity(float opacity) {
@@ -588,7 +656,10 @@ const ScreenFrameContour& ScreenWrap::contour() const { return m_shared->materia
 ScreenFrameStyle ScreenWrap::style() const { return m_shared->material; }
 void ScreenWrap::setForegroundHole(InputRect rect) {
   auto& b = m_shared->bars.at(m_id);
-  if (b.hole.x == rect.x && b.hole.y == rect.y && b.hole.width == rect.width && b.hole.height == rect.height) {
+  if (b.hole.x == rect.x
+      && b.hole.y == rect.y
+      && b.hole.width == rect.width
+      && b.hole.height == rect.height) {
     return;
   }
   b.hole = rect;
@@ -599,8 +670,14 @@ std::vector<InputRect> ScreenWrap::blurRegion(const screen_wrap::Rect& rect) con
 }
 
 void ScreenWrap::setAttachedTool(
-    std::optional<ScreenFrameSpan> span, float depth, float bufferDepth, int islandIndex, ScreenFrameBackdrop backdrop,
-    std::string hazeProfile, std::array<float, 4> hazeBounds, float expansion
+    std::optional<ScreenFrameSpan> span,
+    float depth,
+    float bufferDepth,
+    int islandIndex,
+    ScreenFrameBackdrop backdrop,
+    std::string hazeProfile,
+    std::array<float, 4> hazeBounds,
+    float expansion
 ) {
   auto& b = m_shared->bars.at(m_id);
   // The opening width phase does not resize the strips. On close, keep the

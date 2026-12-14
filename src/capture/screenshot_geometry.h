@@ -16,7 +16,8 @@ namespace capture {
 
   // Pixels per logical unit: the mode/logical ratio the crop derives, else the resolved output
   // scale. Buffer scale misses viewporter-scaled compositors and wl_output.scale misses fractions.
-  constexpr double devicePixelsPerLogicalUnit(int modeExtent, int logicalExtent, double resolvedOutputScale) {
+  constexpr double
+  devicePixelsPerLogicalUnit(int modeExtent, int logicalExtent, double resolvedOutputScale) {
     if (modeExtent > 0 && logicalExtent > 0) {
       return static_cast<double>(modeExtent) / static_cast<double>(logicalExtent);
     }
@@ -42,8 +43,11 @@ namespace capture {
 
   // The saved file's dimensions mirror composeGlobalRegion(). One output's crop passes through,
   // several compose onto a canvas at the sharpest output's mode/logical ratio.
-  constexpr RegionCanvasSize
-  regionCanvasSize(int selectionWidth, int selectionHeight, std::span<const RegionPieceRatio> pieces) {
+  constexpr RegionCanvasSize regionCanvasSize(
+      int selectionWidth,
+      int selectionHeight,
+      std::span<const RegionPieceRatio> pieces
+  ) {
     if (pieces.size() == 1) {
       return {pieces[0].cropWidth, pieces[0].cropHeight};
     }
@@ -52,10 +56,17 @@ namespace capture {
     }
     double density = 1.0;
     for (const auto& piece : pieces) {
-      density =
-          std::max(density, devicePixelsPerLogicalUnit(piece.outputWidth, piece.outputLogicalWidth, piece.outputScale));
       density = std::max(
-          density, devicePixelsPerLogicalUnit(piece.outputHeight, piece.outputLogicalHeight, piece.outputScale)
+          density,
+          devicePixelsPerLogicalUnit(piece.outputWidth, piece.outputLogicalWidth, piece.outputScale)
+      );
+      density = std::max(
+          density,
+          devicePixelsPerLogicalUnit(
+              piece.outputHeight,
+              piece.outputLogicalHeight,
+              piece.outputScale
+          )
       );
     }
     return {

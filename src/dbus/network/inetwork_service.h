@@ -24,8 +24,8 @@ public:
   virtual void setChangeCallback(ChangeCallback callback) = 0;
   virtual void refresh() = 0;
 
-  // False while the backend daemon is off the bus. State then reads as defaults and actions are no-ops;
-  // the UI presents the network as unavailable.
+  // False while the backend daemon is off the bus. State then reads as defaults and actions are
+  // no-ops; the UI presents the network as unavailable.
   virtual bool available() const noexcept { return true; }
   virtual const NetworkState& state() const noexcept = 0;
   virtual bool hasStateSnapshot() const noexcept = 0;
@@ -40,7 +40,8 @@ public:
   // defaults, and the UI offers the enterprise form only where it is supported.
   virtual bool supportsEnterprise() const noexcept { return false; }
   virtual bool activateEnterpriseAccessPoint(
-      const AccessPointInfo& /*ap*/, const network_enterprise::EnterpriseCredentials& /*credentials*/
+      const AccessPointInfo& /*ap*/,
+      const network_enterprise::EnterpriseCredentials& /*credentials*/
   ) {
     return false;
   }
@@ -61,7 +62,9 @@ public:
   virtual bool hasSavedConnection(const std::string& ssid) const = 0;
   // Autoconnect priority of the saved profile(s) for an SSID; nullopt when the SSID has no saved
   // profile or the backend has no per-network priority (only NetworkManager has one).
-  virtual std::optional<std::int32_t> connectionPriority(const std::string& /*ssid*/) const { return std::nullopt; }
+  virtual std::optional<std::int32_t> connectionPriority(const std::string& /*ssid*/) const {
+    return std::nullopt;
+  }
   virtual void setConnectionPriority(const std::string& /*ssid*/, std::int32_t /*priority*/) {}
   void registerIpc(IpcService& ipc, const WirelessFeedbackCallback& wirelessFeedback = {});
 };

@@ -18,7 +18,10 @@ namespace {
 ClipboardGlobals::ClipboardGlobals(WaylandConnection& connection) : m_connection(connection) {}
 
 void ClipboardGlobals::onGlobal(
-    wl_registry* registry, std::uint32_t name, std::string_view interface, std::uint32_t version
+    wl_registry* registry,
+    std::uint32_t name,
+    std::string_view interface,
+    std::uint32_t version
 ) {
   if (interface == wl_seat_interface.name) {
     bindClipboardService();
@@ -97,7 +100,9 @@ void ClipboardGlobals::bindClipboardService() {
 
 void ClipboardGlobals::bindVirtualKeyboardService() {
   wl_seat* const seat = m_connection.seat();
-  if (m_virtualKeyboardService == nullptr || m_virtualKeyboardManager == nullptr || seat == nullptr) {
+  if (m_virtualKeyboardService == nullptr
+      || m_virtualKeyboardManager == nullptr
+      || seat == nullptr) {
     return;
   }
   m_virtualKeyboardService->bind(m_virtualKeyboardManager, seat);

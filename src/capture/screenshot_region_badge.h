@@ -13,7 +13,14 @@ namespace capture {
   // fills almost the whole surface, and only then does the badge sit inside its top-left corner.
   // `sel*` is the outer edge of the selection outline, clipped to the surface.
   RegionBadgePosition placeRegionBadge(
-      float surfaceW, float surfaceH, float selX0, float selY0, float selX1, float selY1, float badgeW, float badgeH
+      float surfaceW,
+      float surfaceH,
+      float selX0,
+      float selY0,
+      float selX1,
+      float selY1,
+      float badgeW,
+      float badgeH
   );
 
 } // namespace capture

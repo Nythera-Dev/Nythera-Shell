@@ -18,7 +18,11 @@ namespace fs = std::filesystem;
 namespace {
 
   void writeDesktopEntry(
-      const fs::path& dir, std::string_view id, std::string_view name, std::string_view icon, std::string_view wmClass
+      const fs::path& dir,
+      std::string_view id,
+      std::string_view name,
+      std::string_view icon,
+      std::string_view wmClass
   ) {
     std::ofstream(dir / (std::string(id) + ".desktop"))
         << "[Desktop Entry]\n"
@@ -52,17 +56,32 @@ int main() {
   fs::create_directories(applications);
   fs::create_directories(pixmaps);
 
-  // Shaped like com.microsoft.VSCode / com.microsoft.VSCodeInsiders (issue #5250), with made-up names
-  // because the scan always appends /usr/share and host entries or themed icons must not interfere.
+  // Shaped like com.microsoft.VSCode / com.microsoft.VSCodeInsiders (issue #5250), with made-up
+  // names because the scan always appends /usr/share and host entries or themed icons must not
+  // interfere.
   writeDesktopEntry(
-      applications, "org.example.NoctaliaSample", "Noctalia Sample", "noctaliasample", "org.example.NoctaliaSample"
+      applications,
+      "org.example.NoctaliaSample",
+      "Noctalia Sample",
+      "noctaliasample",
+      "org.example.NoctaliaSample"
   );
   writeDesktopEntry(
-      applications, "org.example.NoctaliaSampleInsiders", "Noctalia Sample - Insiders", "noctaliasample-insiders",
+      applications,
+      "org.example.NoctaliaSampleInsiders",
+      "Noctalia Sample - Insiders",
+      "noctaliasample-insiders",
       "org.example.NoctaliaSampleInsiders"
   );
-  writeDesktopEntry(applications, "org.example.noctaliawrapped", "Wrapped Sample", "org.example.noctaliawrapped", "");
-  for (const char* icon : {"noctaliasample.png", "noctaliasample-insiders.png", "org.example.noctaliawrapped.png"}) {
+  writeDesktopEntry(
+      applications,
+      "org.example.noctaliawrapped",
+      "Wrapped Sample",
+      "org.example.noctaliawrapped",
+      ""
+  );
+  for (const char* icon :
+       {"noctaliasample.png", "noctaliasample-insiders.png", "org.example.noctaliawrapped.png"}) {
     std::ofstream(pixmaps / icon) << "png";
   }
 
@@ -72,7 +91,8 @@ int main() {
   // Populates the snapshot the binding reads.
   TEST_CHECK(
       std::ranges::count_if(
-          desktopEntries(), [](const DesktopEntry& entry) { return entry.id.starts_with("org.example."); }
+          desktopEntries(),
+          [](const DesktopEntry& entry) { return entry.id.starts_with("org.example."); }
       )
       == 3
   );

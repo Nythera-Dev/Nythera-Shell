@@ -36,8 +36,8 @@ namespace {
       return i18n::tr("notifications.internal.battery");
     }
 
-    std::string nativeName =
-        !device.nativePath.empty() ? StringUtils::pathTail(device.nativePath) : StringUtils::pathTail(device.path);
+    std::string nativeName = !device.nativePath.empty() ? StringUtils::pathTail(device.nativePath)
+                                                        : StringUtils::pathTail(device.path);
     if (!device.vendor.empty() && !device.model.empty()) {
       return device.vendor + " " + device.model;
     }
@@ -60,7 +60,9 @@ namespace {
 } // namespace
 
 int batteryWarningThresholdForDevice(
-    const BatteryConfig& config, const UPowerDeviceInfo& device, const UPowerDeviceInfo* systemBattery
+    const BatteryConfig& config,
+    const UPowerDeviceInfo& device,
+    const UPowerDeviceInfo* systemBattery
 ) {
   if (isSystemBattery(device, systemBattery)) {
     return config.warningThreshold;
@@ -76,7 +78,9 @@ int batteryWarningThresholdForDevice(
 }
 
 int batteryWarningThresholdForSelector(
-    const BatteryConfig& config, const UPowerService* upower, std::string_view selector
+    const BatteryConfig& config,
+    const UPowerService* upower,
+    std::string_view selector
 ) {
   if (upower != nullptr) {
     const auto* systemBattery = upower->defaultSystemBattery();
@@ -93,8 +97,9 @@ int batteryWarningThresholdForSelector(
 
 namespace {
 
-  // Escalating alert levels (percent), descending. The system battery adds fixed deeper levels at 5%
-  // and 2% below the configurable threshold; peripherals warn only at their single configured level.
+  // Escalating alert levels (percent), descending. The system battery adds fixed deeper levels at
+  // 5% and 2% below the configurable threshold; peripherals warn only at their single configured
+  // level.
   std::vector<int> alertPointsForDevice(int threshold, bool isSystem) {
     std::vector<int> points;
     if (threshold <= 0) {
@@ -124,7 +129,10 @@ namespace {
   }
 
   void fireLowBatteryNotification(
-      NotificationManager& notifications, const UPowerDeviceInfo& device, const UPowerState& warningState, int level,
+      NotificationManager& notifications,
+      const UPowerDeviceInfo& device,
+      const UPowerState& warningState,
+      int level,
       bool isSystem
   ) {
     const int percent = std::clamp(static_cast<int>(std::round(warningState.percentage)), 0, 100);
@@ -137,19 +145,33 @@ namespace {
     if (isSystem && level <= 2) {
       timeout = 0; // persistent: imminent shutdown stays on screen until charged or dismissed
       title = i18n::tr("notifications.internal.battery-critical-title");
-      body = i18n::tr("notifications.internal.battery-critical-body", "device", label, "percent", percent);
+      body = i18n::tr(
+          "notifications.internal.battery-critical-body",
+          "device",
+          label,
+          "percent",
+          percent
+      );
     } else {
       if (isSystem && level > 5) {
         urgency = Urgency::Normal;
         timeout = kDefaultNotificationTimeout;
       }
       title = i18n::tr("notifications.internal.battery-low-title");
-      body = i18n::tr("notifications.internal.battery-low-body", "device", label, "percent", percent);
+      body =
+          i18n::tr("notifications.internal.battery-low-body", "device", label, "percent", percent);
     }
 
     notifications.addInternal(
-        i18n::tr("notifications.internal.battery"), title, body, urgency, timeout,
-        std::string("nythera-glyph:battery-exclamation"), std::nullopt, std::nullopt, std::nullopt,
+        i18n::tr("notifications.internal.battery"),
+        title,
+        body,
+        urgency,
+        timeout,
+        std::string("nythera-glyph:battery-exclamation"),
+        std::nullopt,
+        std::nullopt,
+        std::nullopt,
         isSystem ? NotificationDndPolicy::ShowToast : NotificationDndPolicy::Respect
     );
   }
@@ -157,7 +179,9 @@ namespace {
 } // namespace
 
 void BatteryWarningMonitor::evaluate(
-    const BatteryConfig& config, const UPowerService& upower, NotificationManager& notifications
+    const BatteryConfig& config,
+    const UPowerService& upower,
+    NotificationManager& notifications
 ) {
   std::unordered_set<std::string> seen;
   const auto* systemBattery = upower.defaultSystemBattery();
@@ -179,7 +203,9 @@ void BatteryWarningMonitor::evaluate(
 
     // Re-arm when charging, absent, or warnings disabled. firedLevel is percentage-based, so a
     // threshold change across config reloads needs no special handling — the next level decides.
-    if (!warningState.isPresent || batteryStatePlugged(warningState.state).value_or(false) || threshold <= 0) {
+    if (!warningState.isPresent
+        || batteryStatePlugged(warningState.state).value_or(false)
+        || threshold <= 0) {
       state.firedLevel = kNoLevel;
       continue;
     }

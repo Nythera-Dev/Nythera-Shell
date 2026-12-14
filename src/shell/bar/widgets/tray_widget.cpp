@@ -33,7 +33,11 @@ namespace {
 
   using tray::identifierVariants;
 
-  void addIconAlias(std::unordered_map<std::string, std::string>& index, std::string_view key, std::string_view icon) {
+  void addIconAlias(
+      std::unordered_map<std::string, std::string>& index,
+      std::string_view key,
+      std::string_view icon
+  ) {
     if (key.empty() || icon.empty()) {
       return;
     }
@@ -69,7 +73,8 @@ namespace {
     if (token.empty()) {
       return {};
     }
-    if (const auto slash = token.find_last_of('/'); slash != std::string::npos && slash + 1 < token.size()) {
+    if (const auto slash = token.find_last_of('/');
+        slash != std::string::npos && slash + 1 < token.size()) {
       token = token.substr(slash + 1);
     }
     return token;
@@ -79,11 +84,14 @@ namespace {
     return name.contains("symbolic") || name.ends_with("-panel") || name.ends_with("_panel");
   }
 
-  bool isSymbolicIconPath(std::string_view path) { return path.contains("symbolic") || path.contains("/status/"); }
+  bool isSymbolicIconPath(std::string_view path) {
+    return path.contains("symbolic") || path.contains("/status/");
+  }
 
   bool isSvgPath(std::string_view path) { return path.ends_with(".svg") || path.ends_with(".SVG"); }
 
-  std::pair<std::int32_t, std::int32_t> trayPointerCoords(const InputArea& area, const InputArea::PointerData& data) {
+  std::pair<std::int32_t, std::int32_t>
+  trayPointerCoords(const InputArea& area, const InputArea::PointerData& data) {
     float absX = 0.0F;
     float absY = 0.0F;
     Node::absolutePosition(&area, absX, absY);
@@ -98,14 +106,23 @@ namespace {
 } // namespace
 
 TrayWidget::TrayWidget(ConfigService& config, TrayService* tray, Options options)
-    : m_config(config), m_tray(tray), m_hiddenItems(std::move(options.hiddenItems)),
-      m_pinnedItems(std::move(options.pinnedItems)), m_hidePassive(options.hidePassive),
-      m_colorizeIcons(options.colorizeIcons), m_drawerMode(options.drawerMode), m_glyph(std::move(options.glyph)),
-      m_glyphPosition(options.glyphPosition), m_itemActivated(std::move(options.itemActivated)),
-      m_barPosition(std::move(options.barPosition)), m_panelGridMode(options.panelGridMode),
+    : m_config(config),
+      m_tray(tray),
+      m_hiddenItems(std::move(options.hiddenItems)),
+      m_pinnedItems(std::move(options.pinnedItems)),
+      m_hidePassive(options.hidePassive),
+      m_colorizeIcons(options.colorizeIcons),
+      m_drawerMode(options.drawerMode),
+      m_glyph(std::move(options.glyph)),
+      m_glyphPosition(options.glyphPosition),
+      m_itemActivated(std::move(options.itemActivated)),
+      m_barPosition(std::move(options.barPosition)),
+      m_panelGridMode(options.panelGridMode),
       m_panelGridColumns(std::clamp<std::size_t>(options.panelGridColumns, 1U, 5U)),
-      m_inlineEntryGap(std::max(0.0F, options.inlineEntryGap)), m_matchAdjacentSpacing(options.matchAdjacentSpacing),
-      m_customItemSize(options.customItemSize), m_iconOverrideBlacklist(std::move(options.iconOverrideBlacklist)),
+      m_inlineEntryGap(std::max(0.0F, options.inlineEntryGap)),
+      m_matchAdjacentSpacing(options.matchAdjacentSpacing),
+      m_customItemSize(options.customItemSize),
+      m_iconOverrideBlacklist(std::move(options.iconOverrideBlacklist)),
       m_iconType(options.iconType) {
   setPeek(options.peek && !m_drawerMode && !m_panelGridMode, options.peekDelayMs);
   auto normalizeTokens = [](std::vector<std::string>& tokens) {
@@ -208,7 +225,8 @@ void TrayWidget::create() {
       {
           .out = &m_container,
           .align = m_panelGridMode ? FlexAlign::Start : FlexAlign::Center,
-          .justify = m_panelGridMode ? std::optional<FlexJustify>{} : std::optional<FlexJustify>{FlexJustify::Start},
+          .justify = m_panelGridMode ? std::optional<FlexJustify>{}
+                                     : std::optional<FlexJustify>{FlexJustify::Start},
           .gap = resolvedInlineEntryGap(),
       }
   );
@@ -327,7 +345,9 @@ void TrayWidget::syncState(Renderer& renderer) {
       if (vec.empty()) {
         return 0;
       }
-      return std::hash<std::string_view>{}(std::string_view(reinterpret_cast<const char*>(vec.data()), vec.size()));
+      return std::hash<std::string_view>{}(
+          std::string_view(reinterpret_cast<const char*>(vec.data()), vec.size())
+      );
     };
     const std::size_t currentHash = hashVec(item.iconArgb32) ^ (hashVec(item.attentionArgb32) << 1);
 
@@ -409,8 +429,8 @@ void TrayWidget::rebuild(Renderer& renderer) {
 
   clearHoverOverlays();
 
-  // Keep each item's InputArea across rebuilds: animated icons rebuild faster than a click, and fresh
-  // areas would drop hover and press capture.
+  // Keep each item's InputArea across rebuilds: animated icons rebuild faster than a click, and
+  // fresh areas would drop hover and press capture.
   std::unordered_map<std::string, std::unique_ptr<Node>> reusableAreas;
   for (auto& [id, area] : m_itemAreas) {
     if (area->parent() != nullptr) {
@@ -467,7 +487,10 @@ void TrayWidget::rebuild(Renderer& renderer) {
       m_animations->cancelForOwner(hoverBoxPtr);
       const ColorSpec fill = widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface));
       m_animations->animate(
-          *progress, 1.0F, Style::animFast, Easing::EaseOutCubic,
+          *progress,
+          1.0F,
+          Style::animFast,
+          Easing::EaseOutCubic,
           [this, hoverBoxPtr, fill, progress](float p) {
             *progress = p;
             hoverBoxPtr->setVisible(p > 0.001F);
@@ -476,7 +499,8 @@ void TrayWidget::rebuild(Renderer& renderer) {
             hoverBoxPtr->setFill(c);
             requestRedraw();
           },
-          {}, hoverBoxPtr
+          {},
+          hoverBoxPtr
       );
       requestFrameTick();
     });
@@ -488,7 +512,10 @@ void TrayWidget::rebuild(Renderer& renderer) {
       m_animations->cancelForOwner(hoverBoxPtr);
       const ColorSpec fill = widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface));
       m_animations->animate(
-          *progress, 0.0F, Style::animFast, Easing::EaseOutCubic,
+          *progress,
+          0.0F,
+          Style::animFast,
+          Easing::EaseOutCubic,
           [this, hoverBoxPtr, fill, progress](float p) {
             *progress = p;
             hoverBoxPtr->setVisible(p > 0.001F);
@@ -497,7 +524,8 @@ void TrayWidget::rebuild(Renderer& renderer) {
             hoverBoxPtr->setFill(c);
             requestRedraw();
           },
-          {}, hoverBoxPtr
+          {},
+          hoverBoxPtr
       );
       requestFrameTick();
     });
@@ -508,7 +536,9 @@ void TrayWidget::rebuild(Renderer& renderer) {
     m_drawerTrigger = nullptr;
     bool hasDrawerItems = false;
     for (const auto& item : m_items) {
-      if ((m_hidePassive && tray::isPassiveStatus(item)) || isHiddenItem(item) || isPinnedItem(item)) {
+      if ((m_hidePassive && tray::isPassiveStatus(item))
+          || isHiddenItem(item)
+          || isPinnedItem(item)) {
         continue;
       }
       hasDrawerItems = true;
@@ -516,7 +546,8 @@ void TrayWidget::rebuild(Renderer& renderer) {
     }
     if (hasDrawerItems) {
       const float itemSize = m_customItemSize.value_or(Style::baseGlyphSize) * m_contentScale;
-      // Keep the trigger's InputArea across rebuilds so hover and press capture survive icon updates.
+      // Keep the trigger's InputArea across rebuilds so hover and press capture survive icon
+      // updates.
       InputArea* triggerPtr = nullptr;
       if (reusableTrigger != nullptr) {
         triggerArea = std::move(reusableTrigger);
@@ -560,7 +591,8 @@ void TrayWidget::rebuild(Renderer& renderer) {
       });
       glyph->measure(renderer);
       glyph->setPosition(
-          std::round((itemSize - glyph->width()) * 0.5F), std::round((itemSize - glyph->height()) * 0.5F)
+          std::round((itemSize - glyph->width()) * 0.5F),
+          std::round((itemSize - glyph->height()) * 0.5F)
       );
       triggerArea->addChild(std::move(glyph));
       attachHover(*triggerPtr, itemSize);
@@ -570,8 +602,8 @@ void TrayWidget::rebuild(Renderer& renderer) {
     }
   }
 
-  // A file icon still loading counts as shown; if its decode fails, the next rebuild settles it as Failed right away
-  // and falls back to the pixmap or glyph.
+  // A file icon still loading counts as shown; if its decode fails, the next rebuild settles it as
+  // Failed right away and falls back to the pixmap or glyph.
   const auto rebuildOnFailedLoad = [this](Image& image) {
     image.setAsyncReadyCallback([this, imagePtr = &image] {
       if (imagePtr->loadState() == ImageLoadState::Failed) {
@@ -616,10 +648,12 @@ void TrayWidget::rebuild(Renderer& renderer) {
       if (!symbolicPath && appIconTint.has_value()) {
         image->setAppIconColorization(appIconTint);
       }
-      const Color symbolicColor = resolveColorSpec(widgetIconColorOr(colorSpecFromRole(ColorRole::OnSurface)));
+      const Color symbolicColor =
+          resolveColorSpec(widgetIconColorOr(colorSpecFromRole(ColorRole::OnSurface)));
       const bool symbolicSvg = symbolicPath && isSvgPath(iconPath);
       image->setSourceFile(
-          renderer, iconPath,
+          renderer,
+          iconPath,
           {
               .targetSize = static_cast<int>(std::round(iconSize)),
               .mipmap = true,
@@ -647,12 +681,15 @@ void TrayWidget::rebuild(Renderer& renderer) {
     }
 
     if (iconNode == nullptr) {
-      const auto& pixmap =
-          item.needsAttention && !item.attentionArgb32.empty() ? item.attentionArgb32 : item.iconArgb32;
-      const std::int32_t pixmapW =
-          item.needsAttention && !item.attentionArgb32.empty() ? item.attentionWidth : item.iconWidth;
-      const std::int32_t pixmapH =
-          item.needsAttention && !item.attentionArgb32.empty() ? item.attentionHeight : item.iconHeight;
+      const auto& pixmap = item.needsAttention && !item.attentionArgb32.empty()
+          ? item.attentionArgb32
+          : item.iconArgb32;
+      const std::int32_t pixmapW = item.needsAttention && !item.attentionArgb32.empty()
+          ? item.attentionWidth
+          : item.iconWidth;
+      const std::int32_t pixmapH = item.needsAttention && !item.attentionArgb32.empty()
+          ? item.attentionHeight
+          : item.iconHeight;
 
       if (!pixmap.empty() && pixmapW > 0 && pixmapH > 0) {
         auto image = ui::image({
@@ -665,7 +702,14 @@ void TrayWidget::rebuild(Renderer& renderer) {
           image->setAppIconColorization(pixmapTint);
         }
         if (image->setSourceRaw(
-                renderer, pixmap.data(), pixmap.size(), pixmapW, pixmapH, 0, PixmapFormat::ARGB, true
+                renderer,
+                pixmap.data(),
+                pixmap.size(),
+                pixmapW,
+                pixmapH,
+                0,
+                PixmapFormat::ARGB,
+                true
             )) {
           iconW = iconSize;
           iconH = iconSize;
@@ -675,7 +719,12 @@ void TrayWidget::rebuild(Renderer& renderer) {
           }
           iconNode = std::move(image);
         } else {
-          kLog.debug("tray widget icon id={} source=pixmap size={}x{} failed-to-load", item.id, pixmapW, pixmapH);
+          kLog.debug(
+              "tray widget icon id={} source=pixmap size={}x{} failed-to-load",
+              item.id,
+              pixmapW,
+              pixmapH
+          );
         }
       }
     }
@@ -684,15 +733,18 @@ void TrayWidget::rebuild(Renderer& renderer) {
     float overlayW = iconSize;
     float overlayH = iconSize;
     if (!item.needsAttention) {
-      auto resolveOverlayPath = [this, &item, iconResolveSize](const std::string& overlayName) -> std::string {
+      auto resolveOverlayPath =
+          [this, &item, iconResolveSize](const std::string& overlayName) -> std::string {
         if (overlayName.empty()) {
           return {};
         }
-        if (const auto themed = tray::ThemePathIconStore::instance().resolve(item.iconThemePath, overlayName);
+        if (const auto themed =
+                tray::ThemePathIconStore::instance().resolve(item.iconThemePath, overlayName);
             !themed.empty()) {
           return themed;
         }
-        if (const auto direct = m_iconResolver.resolve(overlayName, iconResolveSize); !direct.empty()) {
+        if (const auto direct = m_iconResolver.resolve(overlayName, iconResolveSize);
+            !direct.empty()) {
           return direct;
         }
         if (const auto it = m_appIcons.find(overlayName); it != m_appIcons.end()) {
@@ -713,7 +765,9 @@ void TrayWidget::rebuild(Renderer& renderer) {
             .height = iconSize,
         });
         overlayImage->setSourceFile(
-            renderer, overlayPath, {.targetSize = static_cast<int>(std::round(iconSize)), .mipmap = true}
+            renderer,
+            overlayPath,
+            {.targetSize = static_cast<int>(std::round(iconSize)), .mipmap = true}
         );
         if (overlayImage->loadState() != ImageLoadState::Failed) {
           if (overlayImage->loadState() == ImageLoadState::Loading) {
@@ -726,15 +780,24 @@ void TrayWidget::rebuild(Renderer& renderer) {
         }
       }
 
-      if (overlayNode == nullptr && !item.overlayArgb32.empty() && item.overlayWidth > 0 && item.overlayHeight > 0) {
+      if (overlayNode == nullptr
+          && !item.overlayArgb32.empty()
+          && item.overlayWidth > 0
+          && item.overlayHeight > 0) {
         auto overlayImage = ui::image({
             .fit = ImageFit::Contain,
             .width = iconSize,
             .height = iconSize,
         });
         if (overlayImage->setSourceRaw(
-                renderer, item.overlayArgb32.data(), item.overlayArgb32.size(), item.overlayWidth, item.overlayHeight,
-                0, PixmapFormat::ARGB, true
+                renderer,
+                item.overlayArgb32.data(),
+                item.overlayArgb32.size(),
+                item.overlayWidth,
+                item.overlayHeight,
+                0,
+                PixmapFormat::ARGB,
+                true
             )) {
           overlayW = iconSize;
           overlayH = iconSize;
@@ -761,8 +824,14 @@ void TrayWidget::rebuild(Renderer& renderer) {
     if (overlayNode != nullptr && iconNode != nullptr) {
       auto stack = ui::node({});
       stack->setSize(itemSize, itemSize);
-      iconNode->setPosition(std::round((itemSize - iconW) * 0.5F), std::round((itemSize - iconH) * 0.5F));
-      overlayNode->setPosition(std::round((itemSize - overlayW) * 0.5F), std::round((itemSize - overlayH) * 0.5F));
+      iconNode->setPosition(
+          std::round((itemSize - iconW) * 0.5F),
+          std::round((itemSize - iconH) * 0.5F)
+      );
+      overlayNode->setPosition(
+          std::round((itemSize - overlayW) * 0.5F),
+          std::round((itemSize - overlayH) * 0.5F)
+      );
       stack->addChild(std::move(iconNode));
       stack->addChild(std::move(overlayNode));
       iconNode = std::move(stack);
@@ -787,7 +856,10 @@ void TrayWidget::rebuild(Renderer& renderer) {
     }
     m_itemAreas[item.id] = areaPtr;
     areaPtr->setSize(itemSize, itemSize);
-    iconNode->setPosition(std::round((itemSize - iconW) * 0.5F), std::round((itemSize - iconH) * 0.5F));
+    iconNode->setPosition(
+        std::round((itemSize - iconW) * 0.5F),
+        std::round((itemSize - iconH) * 0.5F)
+    );
     auto itemId = item.id;
     areaPtr->setAcceptedButtons(InputArea::buttonMask({BTN_LEFT, BTN_RIGHT}));
     areaPtr->setOnClick([this, itemId, areaPtr](const InputArea::PointerData& data) {
@@ -800,13 +872,14 @@ void TrayWidget::rebuild(Renderer& renderer) {
         // offer a menu, so open it. Close the drawer only after the reply, because the menu
         // anchors to the surface under the pointer.
         if (m_tray->itemUsesDBusMenu(itemId)) {
-          auto onReply = [tray = m_tray, itemId, itemActivated = m_itemActivated](bool unknownMethod) {
-            if (unknownMethod) {
-              tray->requestMenuToggle(itemId);
-            } else if (itemActivated) {
-              itemActivated();
-            }
-          };
+          auto onReply =
+              [tray = m_tray, itemId, itemActivated = m_itemActivated](bool unknownMethod) {
+                if (unknownMethod) {
+                  tray->requestMenuToggle(itemId);
+                } else if (itemActivated) {
+                  itemActivated();
+                }
+              };
           if (m_tray->activateItem(itemId, x, y, std::move(onReply))) {
             return;
           }
@@ -845,7 +918,8 @@ void TrayWidget::rebuild(Renderer& renderer) {
     }
 
     // Touch the tooltip only when its text changed, and only once the area is back in the scene:
-    // a change notification re-anchors the shown tooltip, and a detached area has no on-screen position.
+    // a change notification re-anchors the shown tooltip, and a detached area has no on-screen
+    // position.
     const std::string tooltipText = tray::formatTrayItemTooltip(item);
     const TooltipContent currentTooltip = areaPtr->tooltipContent();
     const auto* currentText = std::get_if<std::string>(&currentTooltip);
@@ -948,14 +1022,17 @@ std::string TrayWidget::resolveIconPath(const TrayItemInfo& item) {
     }
   }
 
-  const bool hasNamedIcon = item.needsAttention ? !item.attentionIconName.empty() : !item.iconName.empty();
+  const bool hasNamedIcon =
+      item.needsAttention ? !item.attentionIconName.empty() : !item.iconName.empty();
   // Some indicators publish pixmaps late (after startup) that are monochrome
   // or stale. Keep using named-icon resolution when available.
-  if (const auto it = m_preferPixmap.find(item.id); it != m_preferPixmap.end() && it->second && !hasNamedIcon) {
+  if (const auto it = m_preferPixmap.find(item.id);
+      it != m_preferPixmap.end() && it->second && !hasNamedIcon) {
     return {};
   }
 
-  if (const auto it = m_preferredIconPaths.find(item.id); it != m_preferredIconPaths.end() && !it->second.empty()) {
+  if (const auto it = m_preferredIconPaths.find(item.id);
+      it != m_preferredIconPaths.end() && !it->second.empty()) {
     return it->second;
   }
 
@@ -967,7 +1044,8 @@ std::string TrayWidget::resolveIconPath(const TrayItemInfo& item) {
   } else {
     preferred = item.iconName;
   }
-  if (const auto themed = tray::ThemePathIconStore::instance().resolve(item.iconThemePath, preferred);
+  if (const auto themed =
+          tray::ThemePathIconStore::instance().resolve(item.iconThemePath, preferred);
       !themed.empty()) {
     m_preferredIconPaths[item.id] = themed;
     return themed;
@@ -1044,7 +1122,8 @@ std::string TrayWidget::resolveIconPath(const TrayItemInfo& item) {
   // When an explicit tray IconName is provided, treat it as authoritative.
   // Falling back to generic app-id/title mappings can hide stateful icon
   // changes (e.g. indicator on/off variants) behind a constant app icon.
-  const bool hasTargetPixmap = item.needsAttention ? !item.attentionArgb32.empty() : !item.iconArgb32.empty();
+  const bool hasTargetPixmap =
+      item.needsAttention ? !item.attentionArgb32.empty() : !item.iconArgb32.empty();
   if (preferred.empty() && !hasTargetPixmap) {
     candidates.emplace_back("itemName", &item.itemName);
     candidates.emplace_back("processName", &item.processName);
@@ -1086,8 +1165,9 @@ std::string TrayWidget::resolveIconPath(const TrayItemInfo& item) {
 }
 
 std::string TrayWidget::iconForItem(const TrayItemInfo& item) const {
-  std::string preferred =
-      item.needsAttention && !item.attentionIconName.empty() ? item.attentionIconName : item.iconName;
+  std::string preferred = item.needsAttention && !item.attentionIconName.empty()
+      ? item.attentionIconName
+      : item.iconName;
   if (!preferred.empty() && GlyphRegistry::contains(preferred)) {
     return preferred;
   }
@@ -1139,7 +1219,9 @@ void TrayWidget::layoutHoverOverlays() {
 // wiped by `attachWidgetsToSections` before the next widget batch), and the entries' `area`
 // pointers are inside our own scene subtree, which the bar destroys *before* clearing the widget
 // vector. Touching either from the destructor is redundant at best and a use-after-free at worst.
-TrayWidget::~TrayWidget() { tray::ThemePathIconStore::instance().removeListener(m_themePathIndexListener); }
+TrayWidget::~TrayWidget() {
+  tray::ThemePathIconStore::instance().removeListener(m_themePathIndexListener);
+}
 
 void TrayWidget::clearHoverOverlays() {
   if (m_hoverOverlayParent != nullptr) {

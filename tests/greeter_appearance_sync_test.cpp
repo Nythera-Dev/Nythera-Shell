@@ -27,7 +27,8 @@ int main(const int argc, char* argv[]) {
   TEST_CHECK(classifyApplyHelperProtocol(legacy) == ApplyHelperProtocol::Legacy);
 
   process::RunResult currentUsage = legacy;
-  currentUsage.err += "       /usr/bin/nythera-greeter-apply-appearance --sync <staging-directory>\n";
+  currentUsage.err +=
+      "       /usr/bin/nythera-greeter-apply-appearance --sync <staging-directory>\n";
   TEST_CHECK(classifyApplyHelperProtocol(currentUsage) == ApplyHelperProtocol::Unknown);
 
   process::RunResult malformed = secure;
@@ -84,14 +85,22 @@ int main(const int argc, char* argv[]) {
     process::RunOptions options;
     options.timeout = std::chrono::seconds(2);
     options.maxOutputBytes = 16U * 1024U;
-    const process::RunResult actual =
-        process::runSync(std::vector<std::string>{argv[1], "--supports", "secure-sync-v1"}, options);
+    const process::RunResult actual = process::runSync(
+        std::vector<std::string>{argv[1], "--supports", "secure-sync-v1"},
+        options
+    );
     if (classifyApplyHelperProtocol(actual) != expected) {
       std::println(
           stderr,
-          "actual helper probe: exit={} timeout={:d} stdout-truncated={:d} stderr-truncated={:d} stdout=<{}> "
+          "actual helper probe: exit={} timeout={:d} stdout-truncated={:d} stderr-truncated={:d} "
+          "stdout=<{}> "
           "stderr=<{}>",
-          actual.exitCode, actual.timedOut, actual.outTruncated, actual.errTruncated, actual.out, actual.err
+          actual.exitCode,
+          actual.timedOut,
+          actual.outTruncated,
+          actual.errTruncated,
+          actual.out,
+          actual.err
       );
     }
     TEST_CHECK(classifyApplyHelperProtocol(actual) == expected);

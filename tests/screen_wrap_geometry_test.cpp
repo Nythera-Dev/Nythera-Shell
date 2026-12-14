@@ -61,17 +61,28 @@ int main() {
     const auto chamfered = [&](float u, float v) {
       return screenFrameChamferedBandDistance(u, v, span, 50.0F, 10.0F, true, true);
     };
-    assert(std::abs(screenFrameChamferedBandDistance(200.0F, 50.0F, span, 50.0F, 10.0F, true, true, 0.0F)) < 0.02F);
-    assert(screenFrameChamferedBandDistance(200.0F, 50.0F, span, 50.0F, 10.0F, true, true, 36.0F) > 0.0F);
-    const float lowerTangent = 28.0F * (std::numbers::sqrt2_v<float> - 1.0F); // clamped by the available depth
+    assert(
+        std::abs(
+            screenFrameChamferedBandDistance(200.0F, 50.0F, span, 50.0F, 10.0F, true, true, 0.0F)
+        )
+        < 0.02F
+    );
+    assert(
+        screenFrameChamferedBandDistance(200.0F, 50.0F, span, 50.0F, 10.0F, true, true, 36.0F)
+        > 0.0F
+    );
+    const float lowerTangent =
+        28.0F * (std::numbers::sqrt2_v<float> - 1.0F); // clamped by the available depth
     const float invSqrtTwo = 1.0F / std::numbers::sqrt2_v<float>;
     const float diagTopU = 150.0F;
     const float diagTopV = 0.0F;
     const float diagLowerU = 200.0F - lowerTangent * invSqrtTwo;
     const float diagLowerV = 50.0F - lowerTangent * invSqrtTwo;
-    assert(std::abs(chamfered(150.0F, 0.0F)) < 0.02F);                 // straight diagonal at the screen edge
+    assert(std::abs(chamfered(150.0F, 0.0F)) < 0.02F); // straight diagonal at the screen edge
     assert(std::abs(chamfered(200.0F + lowerTangent, 50.0F)) < 0.02F); // lower horizontal tangent
-    assert(std::abs(chamfered((diagTopU + diagLowerU) / 2.0F, (diagTopV + diagLowerV) / 2.0F)) < 0.02F);
+    assert(
+        std::abs(chamfered((diagTopU + diagLowerU) / 2.0F, (diagTopV + diagLowerV) / 2.0F)) < 0.02F
+    );
     assert(chamfered(140.0F, 0.0F) > 0.0F);
     assert(chamfered(199.0F, 30.0F) < 0.0F);
     assert(chamfered(140.0F, 30.0F) > 0.0F);
@@ -111,7 +122,11 @@ int main() {
     auto unjoinedStyle = joined;
     unjoinedStyle.bands[0].softChamfer = false;
     assert(
-        std::abs(screenFrameDistance(joined, -1.0F, 30.0F) - screenFrameDistance(unjoinedStyle, -1.0F, 30.0F)) < 0.001F
+        std::abs(
+            screenFrameDistance(joined, -1.0F, 30.0F)
+            - screenFrameDistance(unjoinedStyle, -1.0F, 30.0F)
+        )
+        < 0.001F
     );
     ScreenFrameContour panelContour;
     auto panelOwner = wrapped.bands[0];
@@ -139,9 +154,17 @@ int main() {
     UmbrielWorkspaceBackend backend(runtime);
     int changes = 0;
     backend.setWindowChangeCallback([&] { ++changes; });
-    auto window = nlohmann::json{{"id", "wide"},       {"workspace", "ws-1"}, {"x", 99},
-                                 {"w", 500},           {"visible", true},     {"active", false},
-                                 {"minimized", false}, {"minimizable", true}, {"output", "DP-3"}};
+    auto window = nlohmann::json{
+        {"id", "wide"},
+        {"workspace", "ws-1"},
+        {"x", 99},
+        {"w", 500},
+        {"visible", true},
+        {"active", false},
+        {"minimized", false},
+        {"minimizable", true},
+        {"output", "DP-3"}
+    };
     const auto underlap = [&] {
       backend.handleEvent("windows", nlohmann::json::array({window}));
       return backend.hasVisibleLeftUnderlap("DP-3", 140, 1000, 100);
@@ -194,7 +217,9 @@ int main() {
     // never enters this geometry, and corners belong to exactly one rectangle.
     const auto tracks = screen_wrap::wallpaperBackingRects(1000, 600, {50, 30, 20, 40});
     assert(tracks[0].width == 1000 && tracks[0].height == 50);
-    assert(tracks[3].x == 0 && tracks[3].y == 50 && tracks[3].width == 40 && tracks[3].height == 530);
+    assert(
+        tracks[3].x == 0 && tracks[3].y == 50 && tracks[3].width == 40 && tracks[3].height == 530
+    );
     assert(tracks[1].x == 970 && tracks[1].width == 30);
     assert(tracks[2].y == 580 && tracks[2].height == 20);
     for (int y = 0; y < 600; ++y) {
@@ -219,7 +244,9 @@ int main() {
     constexpr int height = 600;
     constexpr int leftThickness = 40;
     const auto backing = screen_wrap::wallpaperBackingRects(
-        width, height, {0, 30, 25, leftThickness + screen_wrap::leftBackingExtension}
+        width,
+        height,
+        {0, 30, 25, leftThickness + screen_wrap::leftBackingExtension}
     )[3];
     const auto contains = [](const screen_wrap::Rect& r, int x, int y) {
       return x >= r.x && y >= r.y && x < r.x + r.width && y < r.y + r.height;
@@ -443,23 +470,38 @@ int main() {
             {1.0F, 0.0F},
             {0.5F, 0.0F},
             {0.0F, 0.0F}}) {
-        const auto reveal = attached_panel::islandRevealBounds(compact, target, panelDepth, expansion, progress);
+        const auto reveal =
+            attached_panel::islandRevealBounds(compact, target, panelDepth, expansion, progress);
         assert(reveal.depth == panelDepth * progress);
         assert(reveal.span.begin == std::lerp(compact.begin, target.begin, expansion));
         assert(reveal.span.end == std::lerp(compact.end, target.end, expansion));
         frame = closed;
         screen_wrap::appendChamferedTool(
-            frame, shoulder, reveal.span, shoulder.depth + reveal.depth, compact, expansion
+            frame,
+            shoulder,
+            reveal.span,
+            shoulder.depth + reveal.depth,
+            compact,
+            expansion
         );
         for (const auto direction :
-             {AttachedRevealDirection::Down, AttachedRevealDirection::Up, AttachedRevealDirection::Right,
+             {AttachedRevealDirection::Down,
+              AttachedRevealDirection::Up,
+              AttachedRevealDirection::Right,
               AttachedRevealDirection::Left}) {
-          const bool side = direction == AttachedRevealDirection::Right || direction == AttachedRevealDirection::Left;
-          const bool reverse = direction == AttachedRevealDirection::Up || direction == AttachedRevealDirection::Left;
+          const bool side = direction == AttachedRevealDirection::Right
+              || direction == AttachedRevealDirection::Left;
+          const bool reverse = direction == AttachedRevealDirection::Up
+              || direction == AttachedRevealDirection::Left;
           const float origin = 120.0F, along = target.begin - origin, across = 50.0F;
           const auto clip = attached_panel::islandBodyRevealClip(
-              direction, side ? across : along, side ? along : across, side ? panelDepth : extent,
-              side ? extent : panelDepth, origin, reveal
+              direction,
+              side ? across : along,
+              side ? along : across,
+              side ? panelDepth : extent,
+              side ? extent : panelDepth,
+              origin,
+              reveal
           );
           assert((side ? clip.y : clip.x) + origin == reveal.span.begin);
           assert((side ? clip.height : clip.width) == reveal.span.end - reveal.span.begin);
@@ -496,15 +538,20 @@ int main() {
   // A full-width native panel slides only into the body region. At zero reveal
   // no controls can leak into the neck, in any orientation.
   for (auto direction :
-       {AttachedRevealDirection::Down, AttachedRevealDirection::Up, AttachedRevealDirection::Right,
+       {AttachedRevealDirection::Down,
+        AttachedRevealDirection::Up,
+        AttachedRevealDirection::Right,
         AttachedRevealDirection::Left}) {
-    const bool side = direction == AttachedRevealDirection::Right || direction == AttachedRevealDirection::Left;
-    const bool forward = direction == AttachedRevealDirection::Down || direction == AttachedRevealDirection::Right;
+    const bool side =
+        direction == AttachedRevealDirection::Right || direction == AttachedRevealDirection::Left;
+    const bool forward =
+        direction == AttachedRevealDirection::Down || direction == AttachedRevealDirection::Right;
     const float panelW = 600, panelH = 500;
     const float sw = side ? 670 : 660, sh = side ? 560 : 570;
     const float ix = side ? (forward ? 50.0F : 20.0F) : 30.0F;
     const float iy = side ? 30.0F : (forward ? 50.0F : 20.0F);
-    const auto clip = attached_panel::stagedPanelBodyClip(direction, sw, sh, ix, iy, panelW, panelH);
+    const auto clip =
+        attached_panel::stagedPanelBodyClip(direction, sw, sh, ix, iy, panelW, panelH);
     const auto overlap = [](float a, float length, float b, float otherLength) {
       return std::max(0.0F, std::min(a + length, b + otherLength) - std::max(a, b));
     };
@@ -546,10 +593,13 @@ int main() {
     const bool vertical = edge == 1 || edge == 3;
     rotated.width = vertical ? 600 : 1000;
     rotated.height = vertical ? 1000 : 600;
-    for (const auto [u, v] : {std::pair{20.0F, 35.0F}, std::pair{201.0F, 12.0F}, std::pair{500.0F, 49.0F}}) {
+    for (const auto [u, v] :
+         {std::pair{20.0F, 35.0F}, std::pair{201.0F, 12.0F}, std::pair{500.0F, 49.0F}}) {
       const float x = edge == 1 ? 600 - v : vertical ? v : u;
       const float y = edge == 2 ? 600 - v : vertical ? u : v;
-      assert(std::abs(screenFrameDistance(rotated, x, y) - screenFrameDistance(contour, u, v)) < 0.001F);
+      assert(
+          std::abs(screenFrameDistance(rotated, x, y) - screenFrameDistance(contour, u, v)) < 0.001F
+      );
     }
   }
   // The shared join is inside the fill, never on an outline or rounded cutout,
@@ -646,7 +696,9 @@ int main() {
     auto mixed = bars;
     mixed[2].wrapWidth = 20;
     const auto mixedZones = screen_wrap::reservations(mixed, std::array<int, 3>{50, 40, 0});
-    assert(mixedZones[1] == 32 && mixedZones[2] == 32); // shared rail includes a non-reserving bar's request
+    assert(
+        mixedZones[1] == 32 && mixedZones[2] == 32
+    ); // shared rail includes a non-reserving bar's request
     auto expanded = contour;
     expanded.bands[0].depth = 300; // transient native panel cannot change work-area requests
     assert(screenFrameDistance(expanded, 500, 200) < 0);
@@ -704,7 +756,9 @@ int main() {
   {
     const auto entries = settings::buildSettingsRegistry(config, &bar, nullptr);
     const auto backing = std::ranges::find(
-        entries, std::vector<std::string>{"shell", "screen_wrap", "wallpaper_backing"}, &settings::SettingEntry::path
+        entries,
+        std::vector<std::string>{"shell", "screen_wrap", "wallpaper_backing"},
+        &settings::SettingEntry::path
     );
     assert(backing != entries.end());
     Config visibility;
@@ -713,13 +767,17 @@ int main() {
     assert(backing->visibleWhen(visibility));
     assert(
         std::ranges::find(
-            entries, std::vector<std::string>{"shell", "screen_wrap", "enabled"}, &settings::SettingEntry::path
+            entries,
+            std::vector<std::string>{"shell", "screen_wrap", "enabled"},
+            &settings::SettingEntry::path
         )
         != entries.end()
     );
     assert(
         std::ranges::find(
-            entries, std::vector<std::string>{"bar", "default", "screen_wrap"}, &settings::SettingEntry::path
+            entries,
+            std::vector<std::string>{"bar", "default", "screen_wrap"},
+            &settings::SettingEntry::path
         )
         == entries.end()
     );
@@ -758,7 +816,7 @@ int main() {
       assert(at(200, 40) < 0);
       assert(at(400, 40) > 0);       // other gaps stay transparent
       detached.bands[0].depth = 250; // native tool grows out of that island
-      assert(at(200, 70) < -2);      // the former bar edge is inside the union, not an outlined seam
+      assert(at(200, 70) < -2); // the former bar edge is inside the union, not an outlined seam
     }
   }
   // Visibility follows live base/monitor choices, not the config used to build the registry.
@@ -769,8 +827,9 @@ int main() {
       std::vector<std::string> path;
       if (key == "screen_wrap" || key.starts_with("wrap_")) {
         const std::string field = key == "screen_wrap" ? "enabled" : key.substr(5);
-        path = perMonitor ? std::vector<std::string>{"shell", "screen_wrap", "monitor", "DP-1", field}
-                          : std::vector<std::string>{"shell", "screen_wrap", field};
+        path = perMonitor
+            ? std::vector<std::string>{"shell", "screen_wrap", "monitor", "DP-1", field}
+            : std::vector<std::string>{"shell", "screen_wrap", field};
       } else {
         path = perMonitor ? std::vector<std::string>{"bar", "default", "monitor", "DP-1", key}
                           : std::vector<std::string>{"bar", "default", key};
@@ -797,7 +856,11 @@ int main() {
     assert(visible("wrap_join_distance"));
     assert(!visible("start") && !visible("capsule") && !visible("dynamic_center"));
     assert(visible("font_family") && visible("font_weight") && visible("font_family", true));
-    assert(visible("dynamic_privacy") && visible("dynamic_devices") && visible("dynamic_activity_indicators"));
+    assert(
+        visible("dynamic_privacy")
+        && visible("dynamic_devices")
+        && visible("dynamic_activity_indicators")
+    );
     assert(visible("dynamic_visualizer"));
     b.dynamicMedia = false;
     assert(!visible("dynamic_visualizer"));
@@ -851,7 +914,12 @@ int main() {
           area += a.width * a.height;
           for (std::size_t j = i + 1; j < g.strips.size(); ++j) {
             const auto& b = g.strips[j];
-            assert(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y);
+            assert(
+                a.x + a.width <= b.x
+                || b.x + b.width <= a.x
+                || a.y + a.height <= b.y
+                || b.y + b.height <= a.y
+            );
           }
         }
         assert(area < g.width * g.height / 3);

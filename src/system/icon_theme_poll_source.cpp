@@ -25,7 +25,8 @@ namespace {
   // rebuilds the bar. Wait until the writes have stopped for a moment, but not forever.
   constexpr std::chrono::milliseconds kDebounceInterval{2000};
   constexpr std::chrono::milliseconds kMaxDebounceInterval{30000};
-  constexpr std::uint32_t kCompletedFileChange = IN_CLOSE_WRITE | IN_DELETE | IN_MOVED_FROM | IN_MOVED_TO;
+  constexpr std::uint32_t kCompletedFileChange =
+      IN_CLOSE_WRITE | IN_DELETE | IN_MOVED_FROM | IN_MOVED_TO;
   constexpr std::uint32_t kDirectoryChange = IN_CREATE | IN_DELETE | IN_MOVED_FROM | IN_MOVED_TO;
 
   enum WatchRole : std::uint8_t {
@@ -45,9 +46,13 @@ namespace {
     std::unordered_set<std::string> settingsFiles;
   };
 
-  bool hasRole(std::uint8_t roles, WatchRole role) { return (roles & static_cast<std::uint8_t>(role)) != 0; }
+  bool hasRole(std::uint8_t roles, WatchRole role) {
+    return (roles & static_cast<std::uint8_t>(role)) != 0;
+  }
 
-  bool isIconFile(std::string_view name) { return name.ends_with(".svg") || name.ends_with(".png"); }
+  bool isIconFile(std::string_view name) {
+    return name.ends_with(".svg") || name.ends_with(".png");
+  }
 
   int millisecondsUntil(Clock::time_point deadline, Clock::time_point now) {
     if (now >= deadline) {
@@ -93,8 +98,13 @@ struct IconThemePollSource::Impl {
       watch.settingsFiles.emplace(settingsPath.filename().string());
     }
 
-    constexpr std::uint32_t mask =
-        IN_CLOSE_WRITE | IN_CREATE | IN_DELETE | IN_MOVED_FROM | IN_MOVED_TO | IN_DELETE_SELF | IN_MOVE_SELF;
+    constexpr std::uint32_t mask = IN_CLOSE_WRITE
+        | IN_CREATE
+        | IN_DELETE
+        | IN_MOVED_FROM
+        | IN_MOVED_TO
+        | IN_DELETE_SELF
+        | IN_MOVE_SELF;
     for (auto& [path, watch] : desired) {
       std::error_code ec;
       if (!fs::is_directory(path, ec)) {
@@ -130,9 +140,11 @@ struct IconThemePollSource::Impl {
     }
 
     const auto& watch = it->second;
-    const std::string_view name = event->len > 0 ? std::string_view(event->name) : std::string_view{};
+    const std::string_view name =
+        event->len > 0 ? std::string_view(event->name) : std::string_view{};
     const bool completedFileChange = (event->mask & kCompletedFileChange) != 0;
-    const bool directoryChange = (event->mask & IN_ISDIR) != 0 && (event->mask & kDirectoryChange) != 0;
+    const bool directoryChange =
+        (event->mask & IN_ISDIR) != 0 && (event->mask & kDirectoryChange) != 0;
     bool content = false;
     bool metadata = (event->mask & (IN_DELETE_SELF | IN_MOVE_SELF)) != 0;
 

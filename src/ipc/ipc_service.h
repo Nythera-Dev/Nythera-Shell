@@ -87,7 +87,9 @@ public:
 
   // Where the running command was invoked from, when it did not arrive over the socket.
   // Empty for socket-originated commands.
-  const std::optional<IpcInvocationContext>& invocationContext() const noexcept { return m_invocationContext; }
+  const std::optional<IpcInvocationContext>& invocationContext() const noexcept {
+    return m_invocationContext;
+  }
 
   // Registered commands, sorted by name.
   std::vector<HandlerInfo> handlers() const;
@@ -101,7 +103,8 @@ public:
   // A command that steps one position along an ordered set (workspaces, tracks, power profiles).
   // Bound like any other; on a scroll gesture it runs once per flick instead of once per notch,
   // so an eager wheel movement moves one position rather than several.
-  void bindCycle(const nythera::cli::Command& command, Handler handler, HandlerOptions options = {});
+  void
+  bindCycle(const nythera::cli::Command& command, Handler handler, HandlerOptions options = {});
 
   // True when `command` was registered with bindCycle().
   bool handlerCycles(std::string_view command) const noexcept;

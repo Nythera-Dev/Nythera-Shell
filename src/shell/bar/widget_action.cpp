@@ -30,9 +30,11 @@ namespace nythera::bar {
     }
 
     const auto space = trimmed.find(' ');
-    const std::string_view verb = space == std::string_view::npos ? trimmed : trimmed.substr(0, space);
-    const std::string_view tail =
-        space == std::string_view::npos ? std::string_view{} : StringUtils::trimLeftView(trimmed.substr(space + 1));
+    const std::string_view verb =
+        space == std::string_view::npos ? trimmed : trimmed.substr(0, space);
+    const std::string_view tail = space == std::string_view::npos
+        ? std::string_view{}
+        : StringUtils::trimLeftView(trimmed.substr(space + 1));
 
     if (verb == kNoneVerb) {
       if (!tail.empty()) {
@@ -68,18 +70,22 @@ namespace nythera::bar {
 
     // Layers 1 and 2 are declared in C++ and are a programming error if malformed, so a bad entry
     // is loud but does not disable the widget.
-    const auto applyDefaults = [this](std::span<const GestureBinding> defaults, std::string_view origin) {
-      for (const auto& binding : defaults) {
-        auto parsed = parseWidgetAction(binding.action);
-        if (!parsed.has_value()) {
-          kLog.error(
-              "{} declares an invalid default for '{}': {}", origin, gestureConfigKey(binding.gesture), parsed.error()
-          );
-          continue;
-        }
-        m_actions[static_cast<std::size_t>(binding.gesture)] = std::move(*parsed);
-      }
-    };
+    const auto applyDefaults =
+        [this](std::span<const GestureBinding> defaults, std::string_view origin) {
+          for (const auto& binding : defaults) {
+            auto parsed = parseWidgetAction(binding.action);
+            if (!parsed.has_value()) {
+              kLog.error(
+                  "{} declares an invalid default for '{}': {}",
+                  origin,
+                  gestureConfigKey(binding.gesture),
+                  parsed.error()
+              );
+              continue;
+            }
+            m_actions[static_cast<std::size_t>(binding.gesture)] = std::move(*parsed);
+          }
+        };
     applyDefaults(inputs.builtinDefaults, "built-in widget defaults");
     const std::string typeOrigin = std::format("'{}' widget defaults", inputs.widgetType);
     applyDefaults(inputs.widgetDefaults, typeOrigin);
@@ -100,13 +106,19 @@ namespace nythera::bar {
           // only an explicit per-widget binding is a mistake worth shouting about.
           if (barWide) {
             kLog.debug(
-                "{}.{}.{}: not applied to '{}', which handles it on its individual items", context, kActionsTableKey,
-                key, inputs.widgetName
+                "{}.{}.{}: not applied to '{}', which handles it on its individual items",
+                context,
+                kActionsTableKey,
+                key,
+                inputs.widgetName
             );
           } else {
             kLog.error(
-                "{}.{}.{}: '{}' handles this on its individual items and it cannot be rebound", context,
-                kActionsTableKey, key, inputs.widgetName
+                "{}.{}.{}: '{}' handles this on its individual items and it cannot be rebound",
+                context,
+                kActionsTableKey,
+                key,
+                inputs.widgetName
             );
           }
           continue;

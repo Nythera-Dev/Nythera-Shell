@@ -30,7 +30,9 @@ namespace {
     wl_resource* m_textInput = nullptr;
     TextInputService m_service;
 
-    static Peer& owner(wl_resource* resource) { return *static_cast<Peer*>(wl_resource_get_user_data(resource)); }
+    static Peer& owner(wl_resource* resource) {
+      return *static_cast<Peer*>(wl_resource_get_user_data(resource));
+    }
     static void destroy(wl_client*, wl_resource* resource) { wl_resource_destroy(resource); }
     static void bindCompositor(wl_client* client, void* data, std::uint32_t, std::uint32_t id) {
       auto* resource = wl_resource_create(client, &wl_compositor_interface, 1, id);
@@ -45,7 +47,12 @@ namespace {
             surface.commit = [](wl_client*, wl_resource*) {};
             return surface;
           }();
-          wl_resource_set_implementation(peer.m_surfaceResource, &surfaceImplementation, &peer, nullptr);
+          wl_resource_set_implementation(
+              peer.m_surfaceResource,
+              &surfaceImplementation,
+              &peer,
+              nullptr
+          );
         };
         return result;
       }();
@@ -55,7 +62,10 @@ namespace {
       auto* resource = wl_resource_create(client, &zwp_text_input_manager_v3_interface, 1, id);
       static const struct zwp_text_input_manager_v3_interface implementation{
           .destroy = destroy,
-          .get_text_input = [](wl_client* client, wl_resource* manager, std::uint32_t id, wl_resource*) {
+          .get_text_input = [](wl_client* client,
+                               wl_resource* manager,
+                               std::uint32_t id,
+                               wl_resource*) {
             auto& peer = owner(manager);
             peer.m_textInput = wl_resource_create(client, &zwp_text_input_v3_interface, 1, id);
             static const auto inputImplementation = [] {
@@ -63,10 +73,16 @@ namespace {
               input.destroy = destroy;
               input.enable = [](wl_client*, wl_resource* resource) { ++owner(resource).enables; };
               input.disable = [](wl_client*, wl_resource* resource) { ++owner(resource).disables; };
-              input.set_surrounding_text = [](wl_client*, wl_resource*, const char*, std::int32_t, std::int32_t) {};
+              input.set_surrounding_text =
+                  [](wl_client*, wl_resource*, const char*, std::int32_t, std::int32_t) {};
               input.set_text_change_cause = [](wl_client*, wl_resource*, std::uint32_t) {};
-              input.set_content_type = [](wl_client*, wl_resource*, std::uint32_t, std::uint32_t) {};
-              input.set_cursor_rectangle = [](wl_client*, wl_resource*, std::int32_t, std::int32_t, std::int32_t,
+              input.set_content_type = [](wl_client*, wl_resource*, std::uint32_t, std::uint32_t) {
+              };
+              input.set_cursor_rectangle = [](wl_client*,
+                                              wl_resource*,
+                                              std::int32_t,
+                                              std::int32_t,
+                                              std::int32_t,
                                               std::int32_t) {};
               input.commit = [](wl_client*, wl_resource* resource) { ++owner(resource).commits; };
               return input;
@@ -85,7 +101,11 @@ namespace {
       wl_global_create(m_server, &wl_compositor_interface, 1, this, bindCompositor);
       wl_global_create(m_server, &zwp_text_input_manager_v3_interface, 1, this, bindManager);
       wl_global_create(
-          m_server, &wl_seat_interface, 1, nullptr, [](wl_client* client, void*, std::uint32_t, std::uint32_t id) {
+          m_server,
+          &wl_seat_interface,
+          1,
+          nullptr,
+          [](wl_client* client, void*, std::uint32_t, std::uint32_t id) {
             auto* resource = wl_resource_create(client, &wl_seat_interface, 1, id);
             wl_resource_set_implementation(resource, nullptr, nullptr, nullptr);
             wl_seat_send_capabilities(resource, 0);
@@ -99,13 +119,19 @@ namespace {
       m_registry = wl_display_get_registry(m_client);
       static const wl_registry_listener registry{
           .global =
-              [](void* data, wl_registry* registry, std::uint32_t id, const char* type, std::uint32_t) {
+              [](void* data,
+                 wl_registry* registry,
+                 std::uint32_t id,
+                 const char* type,
+                 std::uint32_t) {
                 auto& peer = *static_cast<Peer*>(data);
                 if (std::string_view(type) == wl_compositor_interface.name) {
-                  peer.m_compositor =
-                      static_cast<wl_compositor*>(wl_registry_bind(registry, id, &wl_compositor_interface, 1));
+                  peer.m_compositor = static_cast<wl_compositor*>(
+                      wl_registry_bind(registry, id, &wl_compositor_interface, 1)
+                  );
                 } else if (std::string_view(type) == wl_seat_interface.name) {
-                  peer.m_seat = static_cast<wl_seat*>(wl_registry_bind(registry, id, &wl_seat_interface, 1));
+                  peer.m_seat =
+                      static_cast<wl_seat*>(wl_registry_bind(registry, id, &wl_seat_interface, 1));
                 } else if (std::string_view(type) == zwp_text_input_manager_v3_interface.name) {
                   peer.m_manager = static_cast<zwp_text_input_manager_v3*>(
                       wl_registry_bind(registry, id, &zwp_text_input_manager_v3_interface, 1)

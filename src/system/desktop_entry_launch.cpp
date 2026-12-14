@@ -30,7 +30,11 @@ namespace {
         if (next == '\\' || next == 's' || next == 'n' || next == 't' || next == 'r') {
           // https://specifications.freedesktop.org/desktop-entry/latest/value-types.html
           // https://specifications.freedesktop.org/desktop-entry-spec/latest/exec-variables.html
-          result += (next == 's') ? ' ' : (next == 'n') ? '\n' : (next == 't') ? '\t' : (next == 'r') ? '\r' : '\\';
+          result += (next == 's') ? ' '
+              : (next == 'n')     ? '\n'
+              : (next == 't')     ? '\t'
+              : (next == 'r')     ? '\r'
+                                  : '\\';
           ++i;
           continue;
         }
@@ -148,10 +152,14 @@ namespace {
 
   bool isEnvAssignment(std::string_view arg) {
     const auto eq = arg.find('=');
-    if (eq == std::string_view::npos || eq == 0 || std::isdigit(static_cast<unsigned char>(arg.front())) != 0) {
+    if (eq == std::string_view::npos
+        || eq == 0
+        || std::isdigit(static_cast<unsigned char>(arg.front())) != 0) {
       return false;
     }
-    return std::ranges::all_of(arg.substr(0, eq), [](unsigned char c) { return std::isalnum(c) != 0 || c == '_'; });
+    return std::ranges::all_of(arg.substr(0, eq), [](unsigned char c) {
+      return std::isalnum(c) != 0 || c == '_';
+    });
   }
 
   std::string expandExecutablePath(std::string_view binary) {
@@ -174,7 +182,8 @@ namespace {
       kLog.warn("Custom command does not contain '$CMD': '{}'", customCommand);
     }
     std::string command = customCommand;
-    for (std::size_t pos = 0; (pos = command.find(kPlaceholder, pos)) != std::string::npos; pos += exec.length()) {
+    for (std::size_t pos = 0; (pos = command.find(kPlaceholder, pos)) != std::string::npos;
+         pos += exec.length()) {
       command.replace(pos, kPlaceholder.size(), exec);
     }
     return command;
@@ -193,7 +202,8 @@ namespace {
     static std::once_flag warnOnce;
     std::call_once(warnOnce, [] {
       kLog.warn(
-          "launch_apps_as_systemd_services is enabled but Nythera is not running under the systemd user "
+          "launch_apps_as_systemd_services is enabled but Nythera is not running under the systemd "
+          "user "
           "manager (no uwsm or systemd user service); launching apps directly"
       );
     });
@@ -232,7 +242,9 @@ namespace {
       constexpr auto kIface = "org.freedesktop.Application";
 
       auto dbus = sdbus::createProxy(
-          *connection, sdbus::ServiceName{"org.freedesktop.DBus"}, sdbus::ObjectPath{"/org/freedesktop/DBus"}
+          *connection,
+          sdbus::ServiceName{"org.freedesktop.DBus"},
+          sdbus::ObjectPath{"/org/freedesktop/DBus"}
       );
       bool hasOwner = false;
       dbus->callMethod("NameHasOwner")
@@ -245,13 +257,17 @@ namespace {
       }
 
       auto proxy = sdbus::createProxy(
-          *connection, sdbus::ServiceName{options.dbusAppId},
+          *connection,
+          sdbus::ServiceName{options.dbusAppId},
           sdbus::ObjectPath{dbusObjectPathForAppId(options.dbusAppId)}
       );
       auto platformData = dbusPlatformData(options.activationToken);
 
       if (options.desktopActionId.empty()) {
-        proxy->callMethod("Activate").onInterface(kIface).withTimeout(kActivateTimeout).withArguments(platformData);
+        proxy->callMethod("Activate")
+            .onInterface(kIface)
+            .withTimeout(kActivateTimeout)
+            .withArguments(platformData);
       } else {
         proxy->callMethod("ActivateAction")
             .onInterface(kIface)
@@ -261,23 +277,35 @@ namespace {
       return true;
     } catch (const sdbus::Error& error) {
       kLog.debug(
-          "dbus activation failed for '{}' (action='{}'): {}; falling back to Exec", options.dbusAppId,
-          options.desktopActionId, error.what()
+          "dbus activation failed for '{}' (action='{}'): {}; falling back to Exec",
+          options.dbusAppId,
+          options.desktopActionId,
+          error.what()
       );
       return false;
     } catch (const std::exception& error) {
-      kLog.debug("dbus activation failed for '{}': {}; falling back to Exec", options.dbusAppId, error.what());
+      kLog.debug(
+          "dbus activation failed for '{}': {}; falling back to Exec",
+          options.dbusAppId,
+          error.what()
+      );
       return false;
     }
   }
 
   bool launchPrepared(
-      const std::vector<std::string>& args, std::string_view appName, std::string_view workingDir,
-      const desktop_entry_launch::LaunchOptions& options, bool runAsSystemdService
+      const std::vector<std::string>& args,
+      std::string_view appName,
+      std::string_view workingDir,
+      const desktop_entry_launch::LaunchOptions& options,
+      bool runAsSystemdService
   ) {
     if (runAsSystemdService) {
       return process::runAsyncAsSystemdService(
-          args, appNameOrDefault(appName), options.activationToken, std::string(workingDir)
+          args,
+          appNameOrDefault(appName),
+          options.activationToken,
+          std::string(workingDir)
       );
     }
     return process::runAsync(args, options.activationToken, std::string(workingDir));
@@ -287,7 +315,8 @@ namespace {
 
 namespace desktop_entry_launch {
 
-  std::optional<PreparedCommand> prepareCommand(std::string_view exec, bool terminal, const PrepareOptions& options) {
+  std::optional<PreparedCommand>
+  prepareCommand(std::string_view exec, bool terminal, const PrepareOptions& options) {
     const std::string decodedExec = decodeDesktopStringValue(exec);
     const std::string cleanExec = stripFieldCodes(decodedExec);
     std::vector<std::string> args;
@@ -332,7 +361,11 @@ namespace desktop_entry_launch {
     const bool launched = g_app_info_launch(appInfo, nullptr, nullptr, &error) == TRUE;
     if (!launched) {
       if (error != nullptr) {
-        kLog.warn("failed to launch default application for MIME type '{}': {}", mimeType, error->message);
+        kLog.warn(
+            "failed to launch default application for MIME type '{}': {}",
+            mimeType,
+            error->message
+        );
       } else {
         kLog.warn("failed to launch default application for MIME type '{}'", mimeType);
       }
@@ -361,7 +394,8 @@ namespace desktop_entry_launch {
     const bool runAsSystemdService = effectiveRunAsSystemdService(resolved);
     if (runAsSystemdService && !resolved.customCommand.empty()) {
       kLog.warn(
-          "launch_apps_as_systemd_services and launch_apps_custom_command are mutually exclusive; ignoring custom "
+          "launch_apps_as_systemd_services and launch_apps_custom_command are mutually exclusive; "
+          "ignoring custom "
           "command"
       );
     }
@@ -370,7 +404,10 @@ namespace desktop_entry_launch {
     auto prepared = prepareCommand(command, entry.terminal);
 
     if (!prepared.has_value()) {
-      kLog.warn("Failed to prepare launch command for desktop entry '{}'", entry.id.empty() ? entry.name : entry.id);
+      kLog.warn(
+          "Failed to prepare launch command for desktop entry '{}'",
+          entry.id.empty() ? entry.name : entry.id
+      );
       return false;
     }
 
@@ -379,7 +416,10 @@ namespace desktop_entry_launch {
   }
 
   bool launchAction(
-      const DesktopAction& action, std::string_view appName, std::string_view workingDir, bool terminal,
+      const DesktopAction& action,
+      std::string_view appName,
+      std::string_view workingDir,
+      bool terminal,
       const LaunchOptions& options
   ) {
     LaunchOptions resolved = options;
@@ -395,7 +435,8 @@ namespace desktop_entry_launch {
     const bool runAsSystemdService = effectiveRunAsSystemdService(resolved);
     if (runAsSystemdService && !resolved.customCommand.empty()) {
       kLog.warn(
-          "launch_apps_as_systemd_services and launch_apps_custom_command are mutually exclusive; ignoring custom "
+          "launch_apps_as_systemd_services and launch_apps_custom_command are mutually exclusive; "
+          "ignoring custom "
           "command"
       );
     }
@@ -404,7 +445,8 @@ namespace desktop_entry_launch {
     auto prepared = prepareCommand(command, terminal);
     if (!prepared.has_value()) {
       kLog.warn(
-          "Failed to prepare launch command for desktop action '{}'", action.id.empty() ? action.name : action.id
+          "Failed to prepare launch command for desktop action '{}'",
+          action.id.empty() ? action.name : action.id
       );
       return false;
     }

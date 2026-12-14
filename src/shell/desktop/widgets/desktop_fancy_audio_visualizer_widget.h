@@ -31,8 +31,10 @@ public:
 
   void create() override;
   bool applySetting(
-      const std::string& key, const WidgetSettingValue& value,
-      const std::unordered_map<std::string, WidgetSettingValue>& allSettings, Renderer& renderer
+      const std::string& key,
+      const WidgetSettingValue& value,
+      const std::unordered_map<std::string, WidgetSettingValue>& allSettings,
+      Renderer& renderer
   ) override;
   void setEditorPreview(bool enabled) noexcept override;
   bool needsFrameTick() const override;

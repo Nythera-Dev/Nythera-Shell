@@ -304,7 +304,9 @@ namespace {
       if (schema == SnapshotSchema::TypedSpecialOverlayClosed) {
         return std::string(kTypedSpecialOverlayClosedMonitorsJson);
       }
-      return std::string(schema == SnapshotSchema::NormalIdentity ? kNormalMonitorsJson : kRejectedMonitorsJson);
+      return std::string(
+          schema == SnapshotSchema::NormalIdentity ? kNormalMonitorsJson : kRejectedMonitorsJson
+      );
     }
     if (command.contains("j/clients")) {
       if (schema == SnapshotSchema::Legacy) {
@@ -332,7 +334,8 @@ namespace {
 
   // Stands in for hyprctl's request socket: read the command until the peer half-closes,
   // answer with JSON, close.
-  void serve(int listener, const std::atomic_bool& stop, const std::atomic<SnapshotSchema>& schema) {
+  void
+  serve(int listener, const std::atomic_bool& stop, const std::atomic<SnapshotSchema>& schema) {
     while (!stop.load()) {
       const int client = ::accept(listener, nullptr, nullptr);
       if (client < 0) {
@@ -380,8 +383,11 @@ namespace {
     return out;
   }
 
-  void
-  checkIds(std::string_view what, const std::vector<Workspace>& workspaces, const std::vector<std::string>& expected) {
+  void checkIds(
+      std::string_view what,
+      const std::vector<Workspace>& workspaces,
+      const std::vector<std::string>& expected
+  ) {
     std::vector<std::string> actual;
     actual.reserve(workspaces.size());
     for (const auto& workspace : workspaces) {
@@ -407,7 +413,8 @@ namespace {
     return nullptr;
   }
 
-  const WorkspaceWindow* findWindow(const std::vector<WorkspaceWindow>& windows, std::string_view id) {
+  const WorkspaceWindow*
+  findWindow(const std::vector<WorkspaceWindow>& windows, std::string_view id) {
     for (const auto& window : windows) {
       if (window.windowId == id) {
         return &window;
@@ -445,14 +452,22 @@ namespace {
     TEST_CHECK(numbered != nullptr && numbered->occupied && numbered->active);
 
     const auto appIds = backend.appIdsByWorkspace(nullptr);
-    TEST_CHECK(appIds.contains("0") && appIds.at("0") == std::vector<std::string>{"org.example.Named"});
-    TEST_CHECK(appIds.contains("8") && appIds.at("8") == std::vector<std::string>{"org.example.Numbered"});
+    TEST_CHECK(
+        appIds.contains("0") && appIds.at("0") == std::vector<std::string>{"org.example.Named"}
+    );
+    TEST_CHECK(
+        appIds.contains("8") && appIds.at("8") == std::vector<std::string>{"org.example.Numbered"}
+    );
 
     const auto windows = backend.workspaceWindows(reinterpret_cast<wl_output*>(0x1));
     const auto* namedWindow = findWindow(windows, "100");
     const auto* numberedWindow = findWindow(windows, "101");
     TEST_CHECK(windows.size() == 2);
-    TEST_CHECK(namedWindow != nullptr && namedWindow->workspaceKey == "0" && namedWindow->appId == "org.example.Named");
+    TEST_CHECK(
+        namedWindow != nullptr
+        && namedWindow->workspaceKey == "0"
+        && namedWindow->appId == "org.example.Named"
+    );
     TEST_CHECK(
         numberedWindow != nullptr
         && numberedWindow->workspaceKey == "8"
@@ -460,7 +475,8 @@ namespace {
     );
   }
 
-  void checkAddressIdentitySnapshot(HyprlandWorkspaceBackend& backend, std::string_view schemaName) {
+  void
+  checkAddressIdentitySnapshot(HyprlandWorkspaceBackend& backend, std::string_view schemaName) {
     const auto message = [schemaName](std::string_view detail) {
       return std::string(schemaName) + ": " + std::string(detail);
     };
@@ -468,7 +484,9 @@ namespace {
     const auto all = backend.all();
     checkIds(message("all()"), all, {"name:alpha", "name:8", "2", "8", "10"});
     checkIds(
-        message("forOutput()"), backend.forOutput(reinterpret_cast<wl_output*>(0x1)), {"name:alpha", "name:8", "2", "8"}
+        message("forOutput()"),
+        backend.forOutput(reinterpret_cast<wl_output*>(0x1)),
+        {"name:alpha", "name:8", "2", "8"}
     );
 
     const auto* namedEight = findWorkspace(all, "name:8");
@@ -484,11 +502,19 @@ namespace {
 
     const auto appIds = backend.appIdsByWorkspace(nullptr);
     TEST_CHECK(appIds.size() == 4);
-    TEST_CHECK(appIds.contains("name:8") && appIds.at("name:8") == std::vector<std::string>{"org.example.Named"});
-    TEST_CHECK(appIds.contains("8") && appIds.at("8") == std::vector<std::string>{"org.example.Numbered"});
-    TEST_CHECK(appIds.contains("10") && appIds.at("10") == std::vector<std::string>{"org.example.Remote"});
     TEST_CHECK(
-        appIds.contains("name:alpha") && appIds.at("name:alpha") == std::vector<std::string>{"org.example.Alpha"}
+        appIds.contains("name:8")
+        && appIds.at("name:8") == std::vector<std::string>{"org.example.Named"}
+    );
+    TEST_CHECK(
+        appIds.contains("8") && appIds.at("8") == std::vector<std::string>{"org.example.Numbered"}
+    );
+    TEST_CHECK(
+        appIds.contains("10") && appIds.at("10") == std::vector<std::string>{"org.example.Remote"}
+    );
+    TEST_CHECK(
+        appIds.contains("name:alpha")
+        && appIds.at("name:alpha") == std::vector<std::string>{"org.example.Alpha"}
     );
 
     const auto windows = backend.workspaceWindows(reinterpret_cast<wl_output*>(0x1));
@@ -497,7 +523,9 @@ namespace {
     const auto* alphaWindow = findWindow(windows, "103");
     TEST_CHECK(windows.size() == 3);
     TEST_CHECK(
-        namedWindow != nullptr && namedWindow->workspaceKey == "name:8" && namedWindow->appId == "org.example.Named"
+        namedWindow != nullptr
+        && namedWindow->workspaceKey == "name:8"
+        && namedWindow->appId == "org.example.Named"
     );
     TEST_CHECK(
         numberedWindow != nullptr
@@ -505,7 +533,9 @@ namespace {
         && numberedWindow->appId == "org.example.Numbered"
     );
     TEST_CHECK(
-        alphaWindow != nullptr && alphaWindow->workspaceKey == "name:alpha" && alphaWindow->title == "Alpha window"
+        alphaWindow != nullptr
+        && alphaWindow->workspaceKey == "name:alpha"
+        && alphaWindow->title == "Alpha window"
     );
 
     auto& eventHandler = static_cast<compositors::hyprland::HyprlandEventHandler&>(backend);
@@ -525,13 +555,19 @@ namespace {
     TEST_CHECK(numbered != nullptr && numbered->active);
 
     // The overlay key must use the same spelling as the window assignments of its windows.
-    TEST_CHECK(backend.openOverlayWorkspaceKeys(output) == std::vector<std::string>{"special:special"});
-    TEST_CHECK(backend.openOverlayWorkspaceKeys(nullptr) == std::vector<std::string>{"special:special"});
+    TEST_CHECK(
+        backend.openOverlayWorkspaceKeys(output) == std::vector<std::string>{"special:special"}
+    );
+    TEST_CHECK(
+        backend.openOverlayWorkspaceKeys(nullptr) == std::vector<std::string>{"special:special"}
+    );
 
     const auto windows = backend.workspaceWindows(output);
     const auto* scratch = findWindow(windows, "102");
     TEST_CHECK(
-        scratch != nullptr && scratch->workspaceKey == "special:special" && scratch->appId == "org.example.Scratch"
+        scratch != nullptr
+        && scratch->workspaceKey == "special:special"
+        && scratch->appId == "org.example.Scratch"
     );
     TEST_CHECK(windows.size() == 2);
   }
@@ -546,7 +582,9 @@ namespace {
 
     TEST_CHECK(backend.openOverlayWorkspaceKeys(left) == std::vector<std::string>{"special:magic"});
     TEST_CHECK(backend.openOverlayWorkspaceKeys(right).empty());
-    TEST_CHECK(backend.openOverlayWorkspaceKeys(nullptr) == std::vector<std::string>{"special:magic"});
+    TEST_CHECK(
+        backend.openOverlayWorkspaceKeys(nullptr) == std::vector<std::string>{"special:magic"}
+    );
 
     const auto leftWindows = backend.workspaceWindows(left);
     const auto* scratchWindow = findWindow(leftWindows, "102");
@@ -559,7 +597,10 @@ namespace {
 
   // Toggling an already-populated special workspace changes no window, so the switcher only
   // learns about it when activespecialv2 refreshes the monitor snapshot.
-  void checkSpecialWorkspaceToggle(HyprlandWorkspaceBackend& backend, std::atomic<SnapshotSchema>& schema) {
+  void checkSpecialWorkspaceToggle(
+      HyprlandWorkspaceBackend& backend,
+      std::atomic<SnapshotSchema>& schema
+  ) {
     auto* left = reinterpret_cast<wl_output*>(0x1);
     auto& eventHandler = static_cast<compositors::hyprland::HyprlandEventHandler&>(backend);
 
@@ -649,7 +690,8 @@ int main() {
     compositors::hyprland::HyprlandRuntime runtime;
     HyprlandWorkspaceBackend backend(
         [](wl_output* output) {
-          return output == reinterpret_cast<wl_output*>(0x2) ? std::string("WAYLAND-2") : std::string("WAYLAND-1");
+          return output == reinterpret_cast<wl_output*>(0x2) ? std::string("WAYLAND-2")
+                                                             : std::string("WAYLAND-1");
         },
         runtime
     );

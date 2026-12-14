@@ -62,12 +62,19 @@ start = [ "clock", "weather" ]
   {
     ConfigService config;
     std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>> edits;
-    edits.emplace_back(std::vector<std::string>{"bar", "default", "start"}, std::vector<std::string>{"group:g1"});
     edits.emplace_back(
-        std::vector<std::string>{"bar", "default", "capsule_group"}, std::vector<BarCapsuleGroupStyle>{group}
+        std::vector<std::string>{"bar", "default", "start"},
+        std::vector<std::string>{"group:g1"}
+    );
+    edits.emplace_back(
+        std::vector<std::string>{"bar", "default", "capsule_group"},
+        std::vector<BarCapsuleGroupStyle>{group}
     );
     expect(config.setOverrides(edits), "group override writes");
-    expect(!std::filesystem::exists(env.state() / "nythera" / "settings.toml"), "must not create settings.toml");
+    expect(
+        !std::filesystem::exists(env.state() / "nythera" / "settings.toml"),
+        "must not create settings.toml"
+    );
   }
 
   {

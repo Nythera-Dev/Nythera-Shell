@@ -14,10 +14,13 @@ struct AccessPointInfo {
   // How the AP wants to be authenticated, derived from its RSN flags. Drives both
   // the credential form the UI shows and the NM key-mgmt value we write. A single
   // enum rather than parallel bools so contradictory states cannot be built.
-  network_manager_security::KeyManagement keyManagement = network_manager_security::KeyManagement::Psk;
+  network_manager_security::KeyManagement keyManagement =
+      network_manager_security::KeyManagement::Psk;
   bool active = false;
 
-  bool isEnterprise() const noexcept { return network_manager_security::isEnterprise(keyManagement); }
+  bool isEnterprise() const noexcept {
+    return network_manager_security::isEnterprise(keyManagement);
+  }
 
   // True when the UI should collect credentials before connecting. OWE stays
   // secured (lock icon) but has no password to ask for.
@@ -50,13 +53,14 @@ struct NetworkState {
   bool resolving = false; // active connection is activating, not yet connected
   bool wirelessEnabled = false;
   bool scanning = false;
-  bool vpnActive = false;          // a VPN connection is active or activating
-  bool vpnConnected = false;       // a VPN tunnel is fully activated (routes applied)
-  bool cellularActive = false;     // a cellular (gsm) connection is active or activating, primary or not
-  bool hotspotActive = false;      // a Wi-Fi device is running as an access point
-  std::string ssid;                // Wi-Fi only
-  std::string ipv4;                // dotted-quad of first address; empty if none
-  std::string interfaceName;       // e.g. "wlan0", "eth0"
+  bool vpnActive = false;    // a VPN connection is active or activating
+  bool vpnConnected = false; // a VPN tunnel is fully activated (routes applied)
+  bool cellularActive =
+      false;                  // a cellular (gsm) connection is active or activating, primary or not
+  bool hotspotActive = false; // a Wi-Fi device is running as an access point
+  std::string ssid;           // Wi-Fi only
+  std::string ipv4;           // dotted-quad of first address; empty if none
+  std::string interfaceName;  // e.g. "wlan0", "eth0"
   std::uint8_t signalStrength = 0; // 0..100, Wi-Fi only
   // Operating frequency of the associated BSS. Wi-Fi only; 0 when the backend
   // does not report one.

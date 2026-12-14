@@ -46,8 +46,10 @@ namespace {
     std::filesystem::path path;
 
     explicit TempHistory(const std::string& suffix)
-        : dir(std::filesystem::temp_directory_path()
-              / ("nythera-test-" + std::to_string(static_cast<long long>(getpid())) + "-" + suffix)),
+        : dir(
+              std::filesystem::temp_directory_path()
+              / ("nythera-test-" + std::to_string(static_cast<long long>(getpid())) + "-" + suffix)
+          ),
           path(dir / "history.enc") {
       std::filesystem::remove_all(dir);
       std::filesystem::create_directories(dir);

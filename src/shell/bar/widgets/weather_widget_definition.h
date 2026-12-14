@@ -3,4 +3,5 @@
 #include "shell/bar/widget_definition.h"
 #include "shell/bar/widgets/weather_widget.h"
 
-[[nodiscard]] const nythera::bar::WidgetDefinition<WeatherWidget::Options>& weatherWidgetDefinition();
+[[nodiscard]] const nythera::bar::WidgetDefinition<WeatherWidget::Options>&
+weatherWidgetDefinition();

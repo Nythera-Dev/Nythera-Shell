@@ -38,7 +38,11 @@ public:
 
   // C-callback bridges for the layer-surface and wl_surface listeners.
   static void handleConfigure(
-      void* data, zwlr_layer_surface_v1* layerSurface, std::uint32_t serial, std::uint32_t width, std::uint32_t height
+      void* data,
+      zwlr_layer_surface_v1* layerSurface,
+      std::uint32_t serial,
+      std::uint32_t width,
+      std::uint32_t height
   );
   static void handleClosed(void* data, zwlr_layer_surface_v1* layerSurface);
   static void handleEnter(void* data, wl_surface* surface, wl_output* output);

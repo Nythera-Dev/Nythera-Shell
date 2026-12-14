@@ -9,7 +9,11 @@
 
 namespace {
 
-  void listToplevel(void* data, ext_foreign_toplevel_list_v1* /*list*/, ext_foreign_toplevel_handle_v1* handle) {
+  void listToplevel(
+      void* data,
+      ext_foreign_toplevel_list_v1* /*list*/,
+      ext_foreign_toplevel_handle_v1* handle
+  ) {
     static_cast<WaylandExtForeignToplevels*>(data)->onToplevelCreated(handle);
   }
 
@@ -38,7 +42,8 @@ namespace {
     static_cast<WaylandExtForeignToplevels*>(data)->onHandleAppId(handle, appId);
   }
 
-  void handleIdentifier(void* data, ext_foreign_toplevel_handle_v1* handle, const char* identifier) {
+  void
+  handleIdentifier(void* data, ext_foreign_toplevel_handle_v1* handle, const char* identifier) {
     static_cast<WaylandExtForeignToplevels*>(data)->onHandleIdentifier(handle, identifier);
   }
 
@@ -50,7 +55,9 @@ namespace {
       .identifier = handleIdentifier,
   };
 
-  std::string effectiveAppId(const std::string& appId, const std::string& /*title*/) { return appId; }
+  std::string effectiveAppId(const std::string& appId, const std::string& /*title*/) {
+    return appId;
+  }
 
 } // namespace
 
@@ -61,7 +68,9 @@ void WaylandExtForeignToplevels::bind(ext_foreign_toplevel_list_v1* list, wl_dis
   requestInitialSync();
 }
 
-void WaylandExtForeignToplevels::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void WaylandExtForeignToplevels::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void WaylandExtForeignToplevels::cleanup() {
   for (auto& [handle, _] : m_handles) {
@@ -112,8 +121,10 @@ std::vector<std::string> WaylandExtForeignToplevels::allAppIds() const {
   return ids;
 }
 
-std::vector<ToplevelInfo>
-WaylandExtForeignToplevels::windowsForApp(const std::string& idLower, const std::string& wmClassLower) const {
+std::vector<ToplevelInfo> WaylandExtForeignToplevels::windowsForApp(
+    const std::string& idLower,
+    const std::string& wmClassLower
+) const {
   struct MatchedWindow {
     std::uint64_t order = 0;
     ToplevelInfo info;
@@ -198,7 +209,8 @@ std::vector<ToplevelInfo> WaylandExtForeignToplevels::windowsWithoutAppId() cons
   return out;
 }
 
-ext_foreign_toplevel_handle_v1* WaylandExtForeignToplevels::extHandleForIdentifier(std::string_view identifier) const {
+ext_foreign_toplevel_handle_v1*
+WaylandExtForeignToplevels::extHandleForIdentifier(std::string_view identifier) const {
   if (identifier.empty()) {
     return nullptr;
   }
@@ -266,7 +278,10 @@ void WaylandExtForeignToplevels::onHandleDone(ext_foreign_toplevel_handle_v1* ha
   }
 }
 
-void WaylandExtForeignToplevels::onHandleTitle(ext_foreign_toplevel_handle_v1* handle, const char* title) {
+void WaylandExtForeignToplevels::onHandleTitle(
+    ext_foreign_toplevel_handle_v1* handle,
+    const char* title
+) {
   const auto it = m_handles.find(handle);
   if (it == m_handles.end()) {
     return;
@@ -274,7 +289,10 @@ void WaylandExtForeignToplevels::onHandleTitle(ext_foreign_toplevel_handle_v1* h
   it->second.pending.title = StringUtils::windowTitleSingleLine(title != nullptr ? title : "");
 }
 
-void WaylandExtForeignToplevels::onHandleAppId(ext_foreign_toplevel_handle_v1* handle, const char* appId) {
+void WaylandExtForeignToplevels::onHandleAppId(
+    ext_foreign_toplevel_handle_v1* handle,
+    const char* appId
+) {
   const auto it = m_handles.find(handle);
   if (it == m_handles.end()) {
     return;
@@ -282,7 +300,10 @@ void WaylandExtForeignToplevels::onHandleAppId(ext_foreign_toplevel_handle_v1* h
   it->second.pending.appId = appId != nullptr ? appId : "";
 }
 
-void WaylandExtForeignToplevels::onHandleIdentifier(ext_foreign_toplevel_handle_v1* handle, const char* identifier) {
+void WaylandExtForeignToplevels::onHandleIdentifier(
+    ext_foreign_toplevel_handle_v1* handle,
+    const char* identifier
+) {
   const auto it = m_handles.find(handle);
   if (it == m_handles.end()) {
     return;

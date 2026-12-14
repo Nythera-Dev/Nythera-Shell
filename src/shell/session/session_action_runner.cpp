@@ -31,13 +31,19 @@ namespace {
     Detached,
   };
 
-  const char* valueOrUnset(const char* value) { return value != nullptr && value[0] != '\0' ? value : "<unset>"; }
+  const char* valueOrUnset(const char* value) {
+    return value != nullptr && value[0] != '\0' ? value : "<unset>";
+  }
 
   void logActionContext(std::string_view action) {
     const compositors::CompositorKind compositor = compositors::detect();
     kLog.info(
-        "{} requested: compositor={} env_hint=\"{}\" xdg_session_id={} user={}", action, compositors::name(compositor),
-        compositors::envHint(), valueOrUnset(std::getenv("XDG_SESSION_ID")), valueOrUnset(std::getenv("USER"))
+        "{} requested: compositor={} env_hint=\"{}\" xdg_session_id={} user={}",
+        action,
+        compositors::name(compositor),
+        compositors::envHint(),
+        valueOrUnset(std::getenv("XDG_SESSION_ID")),
+        valueOrUnset(std::getenv("USER"))
     );
   }
 
@@ -55,14 +61,29 @@ namespace {
     return label.empty() ? "<empty>" : label;
   }
 
-  void
-  logSessionCommandFailure(std::string_view action, std::string_view commandLabel, const process::RunResult& result) {
+  void logSessionCommandFailure(
+      std::string_view action,
+      std::string_view commandLabel,
+      const process::RunResult& result
+  ) {
     if (result.timedOut) {
       kLog.warn("{}: {} timed out after {}ms", action, commandLabel, kPowerCommandTimeout.count());
     } else if (!result.err.empty()) {
-      kLog.warn("{}: {} failed with code {}: {}", action, commandLabel, result.exitCode, result.err);
+      kLog.warn(
+          "{}: {} failed with code {}: {}",
+          action,
+          commandLabel,
+          result.exitCode,
+          result.err
+      );
     } else if (!result.out.empty()) {
-      kLog.warn("{}: {} failed with code {}: {}", action, commandLabel, result.exitCode, result.out);
+      kLog.warn(
+          "{}: {} failed with code {}: {}",
+          action,
+          commandLabel,
+          result.exitCode,
+          result.out
+      );
     } else {
       kLog.warn("{}: {} failed with code {}", action, commandLabel, result.exitCode);
     }
@@ -87,8 +108,14 @@ namespace {
 
   const std::vector<std::vector<std::string>>& rebootCommandVariants() {
     static const std::vector<std::vector<std::string>> variants = {
-        {"systemctl", "reboot"}, {"loginctl", "reboot"}, {"reboot"},         {"/sbin/reboot"},
-        {"/usr/sbin/reboot"},    {"pkexec", "reboot"},   {"run0", "reboot"}, {"sudo", "-n", "reboot"},
+        {"systemctl", "reboot"},
+        {"loginctl", "reboot"},
+        {"reboot"},
+        {"/sbin/reboot"},
+        {"/usr/sbin/reboot"},
+        {"pkexec", "reboot"},
+        {"run0", "reboot"},
+        {"sudo", "-n", "reboot"},
     };
     return variants;
   }
@@ -102,15 +129,23 @@ namespace {
 
   const std::vector<std::vector<std::string>>& shutdownCommandVariants() {
     static const std::vector<std::vector<std::string>> variants = {
-        {"systemctl", "poweroff"}, {"loginctl", "poweroff"}, {"poweroff"},         {"/sbin/poweroff"},
-        {"/usr/sbin/poweroff"},    {"pkexec", "poweroff"},   {"run0", "poweroff"}, {"sudo", "-n", "poweroff"},
+        {"systemctl", "poweroff"},
+        {"loginctl", "poweroff"},
+        {"poweroff"},
+        {"/sbin/poweroff"},
+        {"/usr/sbin/poweroff"},
+        {"pkexec", "poweroff"},
+        {"run0", "poweroff"},
+        {"sudo", "-n", "poweroff"},
     };
     return variants;
   }
 
   [[nodiscard]] bool runResolvedPowerCommand(
-      std::string_view action, const std::vector<std::vector<std::string>>& commands,
-      std::optional<std::size_t>& cacheIdx, PowerLaunchMode mode
+      std::string_view action,
+      const std::vector<std::vector<std::string>>& commands,
+      std::optional<std::size_t>& cacheIdx,
+      PowerLaunchMode mode
   ) {
     if (commands.empty()) {
       kLog.warn("{}: no supported command found", action);
@@ -163,7 +198,8 @@ namespace {
     return false;
   }
 
-  [[nodiscard]] bool runPowerOverride(std::string_view action, const std::string& command, PowerLaunchMode mode) {
+  [[nodiscard]] bool
+  runPowerOverride(std::string_view action, const std::string& command, PowerLaunchMode mode) {
     if (mode == PowerLaunchMode::Detached) {
       if (process::runAsync(command)) {
         kLog.info("{}: custom override launched", action);
@@ -183,8 +219,11 @@ namespace {
   }
 
   [[nodiscard]] bool runPowerActionResolved(
-      std::string_view action, const std::optional<std::string>& commandOverride,
-      const std::vector<std::vector<std::string>>& variants, std::optional<std::size_t>& cacheIdx, PowerLaunchMode mode
+      std::string_view action,
+      const std::optional<std::string>& commandOverride,
+      const std::vector<std::vector<std::string>>& variants,
+      std::optional<std::size_t>& cacheIdx,
+      PowerLaunchMode mode
   ) {
     if (commandOverride.has_value()) {
       return runPowerOverride(action, *commandOverride, mode);
@@ -195,7 +234,8 @@ namespace {
   // `systemctl reboot --firmware-setup` needs systemd and a UEFI boot.
   bool rebootUefiSupported() {
     std::error_code ec;
-    return std::filesystem::is_directory("/sys/firmware/efi", ec) && process::commandExists("systemctl");
+    return std::filesystem::is_directory("/sys/firmware/efi", ec)
+        && process::commandExists("systemctl");
   }
 
   [[nodiscard]] bool requestLock(LockScreen& lockScreen) {
@@ -208,8 +248,14 @@ namespace {
     return true;
   }
 
-  void runPowerAction(std::function<bool()> hook, std::function<bool()> action, std::string_view actionName) {
-    std::thread([hook = std::move(hook), action = std::move(action), actionName = std::string(actionName)] mutable {
+  void runPowerAction(
+      std::function<bool()> hook,
+      std::function<bool()> action,
+      std::string_view actionName
+  ) {
+    std::thread([hook = std::move(hook),
+                 action = std::move(action),
+                 actionName = std::string(actionName)] mutable {
       // A failing hook (e.g. killing an app that isn't running) must not block the action.
       if (hook && !hook()) {
         kLog.warn("{}: a configured hook failed, continuing", actionName);
@@ -220,8 +266,11 @@ namespace {
     }).detach();
   }
 
-  void runShellCommand(std::function<bool()> hook, std::string command, std::string_view actionName) {
-    std::thread([hook = std::move(hook), command = std::move(command), actionName = std::string(actionName)] mutable {
+  void
+  runShellCommand(std::function<bool()> hook, std::string command, std::string_view actionName) {
+    std::thread([hook = std::move(hook),
+                 command = std::move(command),
+                 actionName = std::string(actionName)] mutable {
       if (hook && !hook()) {
         kLog.warn("{}: a configured hook failed, continuing", actionName);
       }
@@ -233,7 +282,11 @@ namespace {
 
 } // namespace
 
-SessionActionRunner::SessionActionRunner(CompositorPlatform& platform, LockScreen& lockScreen, SessionActionHooks hooks)
+SessionActionRunner::SessionActionRunner(
+    CompositorPlatform& platform,
+    LockScreen& lockScreen,
+    SessionActionHooks hooks
+)
     : m_platform(platform), m_lockScreen(lockScreen), m_hooks(std::move(hooks)) {}
 
 void SessionActionRunner::setHooks(SessionActionHooks hooks) { m_hooks = std::move(hooks); }
@@ -261,7 +314,11 @@ void SessionActionRunner::invoke(const SessionPanelActionConfig& cfg) const {
   }
 
   if (cfg.action == "logout") {
-    runPowerAction(m_hooks.onLogout, [platform = &m_platform] { return platform->requestSessionExit(); }, "logout");
+    runPowerAction(
+        m_hooks.onLogout,
+        [platform = &m_platform] { return platform->requestSessionExit(); },
+        "logout"
+    );
     return;
   }
   if (cfg.action == "suspend") {
@@ -270,7 +327,11 @@ void SessionActionRunner::invoke(const SessionPanelActionConfig& cfg) const {
   }
   if (cfg.action == "lock_and_suspend") {
     if (!lockThenSuspendDetached()) {
-      notify::error("Nythera", i18n::tr("session.errors.lock-title"), i18n::tr("session.errors.lock-body"));
+      notify::error(
+          "Nythera",
+          i18n::tr("session.errors.lock-title"),
+          i18n::tr("session.errors.lock-body")
+      );
     }
     return;
   }
@@ -293,7 +354,11 @@ void SessionActionRunner::invoke(const SessionPanelActionConfig& cfg) const {
   }
   if (cfg.action == "lock") {
     if (!lock()) {
-      notify::error("Nythera", i18n::tr("session.errors.lock-title"), i18n::tr("session.errors.lock-body"));
+      notify::error(
+          "Nythera",
+          i18n::tr("session.errors.lock-title"),
+          i18n::tr("session.errors.lock-body")
+      );
     }
     return;
   }
@@ -321,7 +386,10 @@ bool SessionActionRunner::requestSuspendDetached() const {
   }
   std::scoped_lock lock(m_powerMutex);
   const bool started = runPowerActionResolved(
-      "suspend", m_suspendCommandOverride, suspendCommandVariants(), m_cachedSuspendAutoStartIdx,
+      "suspend",
+      m_suspendCommandOverride,
+      suspendCommandVariants(),
+      m_cachedSuspendAutoStartIdx,
       PowerLaunchMode::Detached
   );
   if (!started && m_hooks.onPlainSuspendAborted) {
@@ -334,7 +402,11 @@ bool SessionActionRunner::requestRebootDetached() const {
   logActionContext("reboot");
   std::scoped_lock lock(m_powerMutex);
   return runPowerActionResolved(
-      "reboot", m_rebootCommandOverride, rebootCommandVariants(), m_cachedRebootAutoStartIdx, PowerLaunchMode::Detached
+      "reboot",
+      m_rebootCommandOverride,
+      rebootCommandVariants(),
+      m_cachedRebootAutoStartIdx,
+      PowerLaunchMode::Detached
   );
 }
 
@@ -342,7 +414,10 @@ bool SessionActionRunner::requestRebootUefiDetached() const {
   logActionContext("reboot_uefi");
   std::scoped_lock lock(m_powerMutex);
   return runPowerActionResolved(
-      "reboot_uefi", std::nullopt, rebootUefiCommandVariants(), m_cachedRebootUefiAutoStartIdx,
+      "reboot_uefi",
+      std::nullopt,
+      rebootUefiCommandVariants(),
+      m_cachedRebootUefiAutoStartIdx,
       PowerLaunchMode::Detached
   );
 }
@@ -351,7 +426,10 @@ bool SessionActionRunner::requestShutdownDetached() const {
   logActionContext("shutdown");
   std::scoped_lock lock(m_powerMutex);
   return runPowerActionResolved(
-      "shutdown", m_shutdownCommandOverride, shutdownCommandVariants(), m_cachedShutdownAutoStartIdx,
+      "shutdown",
+      m_shutdownCommandOverride,
+      shutdownCommandVariants(),
+      m_cachedShutdownAutoStartIdx,
       PowerLaunchMode::Detached
   );
 }

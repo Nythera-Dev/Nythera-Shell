@@ -46,7 +46,8 @@ void WeatherEffectSnowSimulation::reset() {
 void WeatherEffectSnowSimulation::update(float deltaSeconds) {
   m_windPhase += deltaSeconds;
   // Slow wind gust from two mismatched sines, so the snowfall leans one way and calms again.
-  const float windGust = std::sin(m_windPhase * 0.15F) * 0.035F + std::sin(m_windPhase * 0.067F + 1.7F) * 0.025F;
+  const float windGust =
+      std::sin(m_windPhase * 0.15F) * 0.035F + std::sin(m_windPhase * 0.067F + 1.7F) * 0.025F;
 
   for (int i = 0; i < kMaxSnowFlakes; ++i) {
     SimFlake& flake = m_sim[static_cast<std::size_t>(i)];
@@ -57,7 +58,8 @@ void WeatherEffectSnowSimulation::update(float deltaSeconds) {
     flake.swayPhase += flake.swaySpeed * deltaSeconds;
     // Wind pushes bigger, closer flakes further.
     const float windWeight = flake.radius / kMaxRadius;
-    flake.x += (std::sin(flake.swayPhase) * flake.swayAmount + windGust * windWeight) * deltaSeconds;
+    flake.x +=
+        (std::sin(flake.swayPhase) * flake.swayAmount + windGust * windWeight) * deltaSeconds;
     flake.y += flake.fallSpeed * deltaSeconds;
 
     if (flake.x < 0.0F) {

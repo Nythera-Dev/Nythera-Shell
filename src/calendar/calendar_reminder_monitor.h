@@ -17,21 +17,22 @@ class ConfigService;
 class NotificationManager;
 
 // Most reminders that have fired but whose event has not started yet. Overflow only happens with
-// hundreds of events simultaneously inside their reminder window; the degraded behavior is a possible
-// repeat after a restart, which beats silently dropping reminders.
+// hundreds of events simultaneously inside their reminder window; the degraded behavior is a
+// possible repeat after a restart, which beats silently dropping reminders.
 inline constexpr std::size_t kMaxPersistedFiredKeys = 256;
 
 // Emits notifications for upcoming calendar events. Level-triggered like BatteryWarningMonitor
 // (evaluate() is safe to call on every tick, on snapshot change, and on config reload), but it also
-// advertises its own poll deadline, because reminders are time-triggered rather than state-triggered.
+// advertises its own poll deadline, because reminders are time-triggered rather than
+// state-triggered.
 //
 // Reminders for events carrying a meeting link get a freedesktop "default" action, so clicking the
 // toast body opens the link. Snooze is still out of scope; NotificationRequest::actions and
 // actionHandler are the hook.
 //
-// A reminder never expires on its own, so its body would otherwise still claim "Starts in 10 min" an
-// hour later. Outstanding reminders are therefore rewritten as their event approaches and settle on
-// "Starts now", which is also what bounds how long the monitor keeps waking up for one.
+// A reminder never expires on its own, so its body would otherwise still claim "Starts in 10 min"
+// an hour later. Outstanding reminders are therefore rewritten as their event approaches and settle
+// on "Starts now", which is also what bounds how long the monitor keeps waking up for one.
 class CalendarReminderMonitor {
 public:
   CalendarReminderMonitor(ConfigService& configService, NotificationManager& notifications);
@@ -50,7 +51,8 @@ private:
   void fireReminder(const calendar::DueReminder& due, std::chrono::system_clock::time_point now);
   // Rewrites the bodies of reminders still counting down, dropping the ones that have settled on
   // "starts now" or been dismissed. Returns the instant the next label changes, if any.
-  std::optional<std::chrono::system_clock::time_point> refreshCountdowns(std::chrono::system_clock::time_point now);
+  std::optional<std::chrono::system_clock::time_point>
+  refreshCountdowns(std::chrono::system_clock::time_point now);
   void fireCatchUpSummary(std::size_t remaining);
   void fireDigest(std::span<const CalendarEvent* const> events);
   void loadPersistedState();
@@ -65,8 +67,8 @@ private:
   std::unordered_set<std::string> m_fired;
   std::optional<std::string> m_lastDigestDate;
   std::optional<std::chrono::system_clock::time_point> m_nextWake;
-  // A reminder whose body is still counting down. The text is kept by value rather than as a pointer
-  // into the snapshot, which CalendarService replaces wholesale on every sync.
+  // A reminder whose body is still counting down. The text is kept by value rather than as a
+  // pointer into the snapshot, which CalendarService replaces wholesale on every sync.
   struct LiveCountdown {
     std::uint32_t id = 0;
     std::chrono::system_clock::time_point start;

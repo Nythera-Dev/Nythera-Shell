@@ -4,7 +4,11 @@
 
 #include <filesystem>
 
-void applyPathDialogStartValue(FileDialogOptions& options, std::string_view currentValue, PathBrowseKind kind) {
+void applyPathDialogStartValue(
+    FileDialogOptions& options,
+    std::string_view currentValue,
+    PathBrowseKind kind
+) {
   if (currentValue.empty()) {
     return;
   }

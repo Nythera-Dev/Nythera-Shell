@@ -87,7 +87,8 @@ const std::vector<float>& PipeWireSpectrum::values(ListenerId id) const noexcept
   return it->second.values;
 }
 
-PipeWireSpectrum::ListenerId PipeWireSpectrum::addChangeListener(int bandCount, ChangeCallback callback) {
+PipeWireSpectrum::ListenerId
+PipeWireSpectrum::addChangeListener(int bandCount, ChangeCallback callback) {
   if (!callback) {
     return 0;
   }
@@ -139,7 +140,8 @@ private:
 
   static void onProcess(void* data);
   static void onParamChanged(void* data, std::uint32_t id, const spa_pod* param);
-  static void onStateChanged(void* data, pw_stream_state oldState, pw_stream_state state, const char* error);
+  static void
+  onStateChanged(void* data, pw_stream_state oldState, pw_stream_state state, const char* error);
   static void onDestroy(void* data);
 
   void handleProcess();
@@ -170,13 +172,29 @@ bool PipeWireSpectrum::Stream::start() {
     return false;
   }
 
-  const char* const passiveMode = m_spectrum.m_service.serverSupportsPassiveFollow() ? "in-follow" : "true";
+  const char* const passiveMode =
+      m_spectrum.m_service.serverSupportsPassiveFollow() ? "in-follow" : "true";
 
   auto* props = pw_properties_new(
-      PW_KEY_MEDIA_TYPE, "Audio", PW_KEY_MEDIA_CATEGORY, "Capture", PW_KEY_MEDIA_NAME, "Nythera Spectrum",
-      PW_KEY_APP_NAME, "Nythera Spectrum", PW_KEY_STREAM_MONITOR, "true", PW_KEY_STREAM_CAPTURE_SINK, "true",
-      // No media.role: WirePlumber restore-stream keys on media.role first, sharing volume across Music-role captures.
-      PW_KEY_TARGET_OBJECT, m_targetObject.c_str(), PW_KEY_NODE_PASSIVE, passiveMode, nullptr
+      PW_KEY_MEDIA_TYPE,
+      "Audio",
+      PW_KEY_MEDIA_CATEGORY,
+      "Capture",
+      PW_KEY_MEDIA_NAME,
+      "Nythera Spectrum",
+      PW_KEY_APP_NAME,
+      "Nythera Spectrum",
+      PW_KEY_STREAM_MONITOR,
+      "true",
+      PW_KEY_STREAM_CAPTURE_SINK,
+      "true",
+      // No media.role: WirePlumber restore-stream keys on media.role first, sharing volume across
+      // Music-role captures.
+      PW_KEY_TARGET_OBJECT,
+      m_targetObject.c_str(),
+      PW_KEY_NODE_PASSIVE,
+      passiveMode,
+      nullptr
   );
   if (props == nullptr) {
     kLog.warn("failed to create spectrum stream properties");
@@ -199,8 +217,16 @@ bool PipeWireSpectrum::Stream::start() {
   spa_audio_info_raw raw{.format = SPA_AUDIO_FORMAT_F32};
   params[0] = spa_format_audio_raw_build(&builder, SPA_PARAM_EnumFormat, &raw);
 
-  const auto flags = static_cast<pw_stream_flags>(PW_STREAM_FLAG_AUTOCONNECT | PW_STREAM_FLAG_MAP_BUFFERS);
-  const int rc = pw_stream_connect(m_stream, PW_DIRECTION_INPUT, PW_ID_ANY, flags, params.data(), params.size());
+  const auto flags =
+      static_cast<pw_stream_flags>(PW_STREAM_FLAG_AUTOCONNECT | PW_STREAM_FLAG_MAP_BUFFERS);
+  const int rc = pw_stream_connect(
+      m_stream,
+      PW_DIRECTION_INPUT,
+      PW_ID_ANY,
+      flags,
+      params.data(),
+      params.size()
+  );
   if (rc < 0) {
     kLog.warn("failed to connect spectrum stream: {}", rc);
     destroy();
@@ -220,20 +246,29 @@ void PipeWireSpectrum::Stream::destroy() {
   m_formatReady = false;
 }
 
-void PipeWireSpectrum::Stream::onProcess(void* data) { static_cast<Stream*>(data)->handleProcess(); }
+void PipeWireSpectrum::Stream::onProcess(void* data) {
+  static_cast<Stream*>(data)->handleProcess();
+}
 
 void PipeWireSpectrum::Stream::onParamChanged(void* data, std::uint32_t id, const spa_pod* param) {
   static_cast<Stream*>(data)->handleParamChanged(id, param);
 }
 
 void PipeWireSpectrum::Stream::onStateChanged(
-    void* /*data*/, pw_stream_state oldState, pw_stream_state state, const char* error
+    void* /*data*/,
+    pw_stream_state oldState,
+    pw_stream_state state,
+    const char* error
 ) {
   if (state == PW_STREAM_STATE_ERROR) {
     kLog.warn("spectrum stream error: {}", error != nullptr ? error : "unknown");
     return;
   }
-  kLog.debug("spectrum stream state {} -> {}", pw_stream_state_as_string(oldState), pw_stream_state_as_string(state));
+  kLog.debug(
+      "spectrum stream state {} -> {}",
+      pw_stream_state_as_string(oldState),
+      pw_stream_state_as_string(state)
+  );
 }
 
 void PipeWireSpectrum::Stream::onDestroy(void* data) {
@@ -378,7 +413,9 @@ int PipeWireSpectrum::pollTimeoutMs() const {
   if (m_nextFrameAt <= now) {
     return 0;
   }
-  return static_cast<int>(std::chrono::ceil<std::chrono::milliseconds>(m_nextFrameAt - now).count());
+  return static_cast<int>(
+      std::chrono::ceil<std::chrono::milliseconds>(m_nextFrameAt - now).count()
+  );
 }
 
 void PipeWireSpectrum::tick() {
@@ -484,7 +521,8 @@ void PipeWireSpectrum::clearValues(bool notify) {
   std::vector<ListenerId> changedListeners;
   changedListeners.reserve(m_listeners.size());
   for (auto& [id, state] : m_listeners) {
-    const bool hadNonZero = std::ranges::any_of(state.values, [](float value) { return value > 0.0F; });
+    const bool hadNonZero =
+        std::ranges::any_of(state.values, [](float value) { return value > 0.0F; });
     const bool hadValues = !state.values.empty();
     resetListenerState(state, true);
     if (notify && (hadNonZero || hadValues)) {
@@ -523,7 +561,12 @@ void PipeWireSpectrum::initProcessing() {
   for (std::size_t i = 0; i < m_window.size(); ++i) {
     m_window[i] = 0.5F
         * (1.0F
-           - std::cos(2.0F * std::numbers::pi_v<float> * static_cast<float>(i) / static_cast<float>(kFftSize - 1)));
+           - std::cos(
+               2.0F
+               * std::numbers::pi_v<float>
+               * static_cast<float>(i)
+               / static_cast<float>(kFftSize - 1)
+           ));
   }
 
   reconfigureAnalysisLayout();
@@ -566,7 +609,9 @@ void PipeWireSpectrum::configureListenerState(ListenerState& state, bool resetSt
   for (std::size_t i = 0; i < bandCountSize; ++i) {
     const std::int64_t low = (static_cast<std::int64_t>(i) * analysisBandCount) / listenerBandCount;
     const std::int64_t high =
-        ((static_cast<std::int64_t>(i + 1) * analysisBandCount) + listenerBandCount - 1) / listenerBandCount - 1;
+        ((static_cast<std::int64_t>(i + 1) * analysisBandCount) + listenerBandCount - 1)
+            / listenerBandCount
+        - 1;
     state.analysisBandLow[i] = std::clamp<int>(static_cast<int>(low), 0, m_analysisBandCount - 1);
     state.analysisBandHigh[i] =
         std::clamp<int>(static_cast<int>(high), state.analysisBandLow[i], m_analysisBandCount - 1);
@@ -604,12 +649,19 @@ void PipeWireSpectrum::computeAnalysisBandBins() {
   for (std::size_t i = 0; i < analysisBandCountSize; ++i) {
     const float t = static_cast<float>(i) / denominator;
     const float freq = fLow * std::pow(ratio, t);
-    m_analysisBandBins[i] =
-        std::clamp(freq * static_cast<float>(kFftSize) / sampleRate, 1.0F, static_cast<float>(fftBins));
+    m_analysisBandBins[i] = std::clamp(
+        freq * static_cast<float>(kFftSize) / sampleRate,
+        1.0F,
+        static_cast<float>(fftBins)
+    );
   }
 }
 
-bool PipeWireSpectrum::processListenerView(ListenerState& state, float nrFactor, double gravityMod) {
+bool PipeWireSpectrum::processListenerView(
+    ListenerState& state,
+    float nrFactor,
+    double gravityMod
+) {
   auto& bands = state.workBands;
   const auto bandCountSize = static_cast<std::size_t>(state.bandCount);
   for (std::size_t i = 0; i < bandCountSize; ++i) {
@@ -624,7 +676,8 @@ bool PipeWireSpectrum::processListenerView(ListenerState& state, float nrFactor,
     if (bands[i] < state.prevBands[i] && m_noiseReduction > 0.1F) {
       bands[i] = static_cast<float>(
           static_cast<double>(state.peak[i])
-          * (1.0 - static_cast<double>(state.fall[i]) * static_cast<double>(state.fall[i]) * gravityMod)
+          * (1.0
+             - static_cast<double>(state.fall[i]) * static_cast<double>(state.fall[i]) * gravityMod)
       );
       bands[i] = std::max(bands[i], 0.0F);
       state.fall[i] += 0.04F;
@@ -634,7 +687,8 @@ bool PipeWireSpectrum::processListenerView(ListenerState& state, float nrFactor,
     }
     state.prevBands[i] = bands[i];
 
-    bands[i] = std::clamp(state.mem[i] * nrFactor + bands[i] * (1.0F - nrFactor), 0.0F, kMaxBandLevel);
+    bands[i] =
+        std::clamp(state.mem[i] * nrFactor + bands[i] * (1.0F - nrFactor), 0.0F, kMaxBandLevel);
     state.mem[i] = bands[i];
   }
 
@@ -695,8 +749,12 @@ void PipeWireSpectrum::noteProcessDiag(int frameCount, int channelCount, float p
   }
   m_diagLastProcessLog = now;
   kLog.debug(
-      "capture: batches={} frames={} channels={} peak={:.5F} rate={}", m_diagBatches, m_diagFrames, channelCount,
-      m_diagPeak, m_sampleRate
+      "capture: batches={} frames={} channels={} peak={:.5F} rate={}",
+      m_diagBatches,
+      m_diagFrames,
+      channelCount,
+      m_diagPeak,
+      m_sampleRate
   );
   m_diagPeak = 0.0F;
   m_diagBatches = 0;
@@ -795,8 +853,13 @@ void PipeWireSpectrum::processFrame() {
         maxBand = std::max(maxBand, band);
       }
       kLog.debug(
-          "frame: maxBand={:.4F} sensitivity={:.4F} silence={} idleFrames={} idle={} hadSamples={}", maxBand,
-          m_sensitivity, silence, m_idleFrames, m_idle, hadSamples
+          "frame: maxBand={:.4F} sensitivity={:.4F} silence={} idleFrames={} idle={} hadSamples={}",
+          maxBand,
+          m_sensitivity,
+          silence,
+          m_idleFrames,
+          m_idle,
+          hadSamples
       );
     }
   }

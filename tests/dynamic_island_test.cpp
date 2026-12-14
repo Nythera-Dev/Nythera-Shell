@@ -111,7 +111,9 @@ int main() {
   call.category = "callReceived";
   assert(isIslandCall(call));
   assert(islandNotificationTransition(true, true, false) == IslandNotificationTransition::ToCall);
-  assert(islandNotificationTransition(false, false, true) == IslandNotificationTransition::ToNotice);
+  assert(
+      islandNotificationTransition(false, false, true) == IslandNotificationTransition::ToNotice
+  );
   assert(islandNotificationTransition(true, false, true) == IslandNotificationTransition::None);
   assert(islandNotificationTransition(false, false, false) == IslandNotificationTransition::None);
 
@@ -154,25 +156,46 @@ int main() {
   Diagnostics diagnostics;
   readInto(
       toml::parse(
-          "surface_mode='dynamic'\ndynamic_visualizer=true\ndynamic_devices=false\ndynamic_media=false\ndynamic_width="
+          "surface_mode='dynamic'\ndynamic_visualizer=true\ndynamic_devices=false\ndynamic_media="
+          "false\ndynamic_width="
           "900\ndynamic_dwell_ms=50"
       ),
-      bar, barFieldsSchema(), "bar.default", diagnostics
+      bar,
+      barFieldsSchema(),
+      "bar.default",
+      diagnostics
   );
-  assert(bar.surfaceMode == "dynamic" && !bar.dynamicMedia && bar.dynamicVisualizer && !bar.dynamicDevices);
+  assert(
+      bar.surfaceMode == "dynamic"
+      && !bar.dynamicMedia
+      && bar.dynamicVisualizer
+      && !bar.dynamicDevices
+  );
   assert(bar.dynamicWidth == 600 && bar.dynamicDwellMs == 500);
   BarMonitorOverride monitor;
   readInto(
       toml::parse(
-          "surface_mode='dynamic'\ndynamic_privacy=false\ndynamic_activity_indicators=false\ndynamic_visualizer="
+          "surface_mode='dynamic'\ndynamic_privacy=false\ndynamic_activity_indicators="
+          "false\ndynamic_visualizer="
           "false\ndynamic_volume=false\ndynamic_width=300"
       ),
-      monitor, barMonitorOverrideSchema(), "bar.default.monitor.DP-1", diagnostics
+      monitor,
+      barMonitorOverrideSchema(),
+      "bar.default.monitor.DP-1",
+      diagnostics
   );
-  assert(monitor.surfaceMode == "dynamic" && monitor.dynamicVolume == false && monitor.dynamicWidth == 300);
+  assert(
+      monitor.surfaceMode == "dynamic"
+      && monitor.dynamicVolume == false
+      && monitor.dynamicWidth == 300
+  );
   BarMonitorOverride restored;
   readInto(
-      writeTable(monitor, barMonitorOverrideSchema()), restored, barMonitorOverrideSchema(), "monitor", diagnostics
+      writeTable(monitor, barMonitorOverrideSchema()),
+      restored,
+      barMonitorOverrideSchema(),
+      "monitor",
+      diagnostics
   );
   assert(restored == monitor);
   assert(
@@ -187,22 +210,40 @@ int main() {
   bar.monitorOverrides = {monitor};
   config.bars = {bar};
   for (bool perMonitor : {false, true}) {
-    const auto entries = settings::buildSettingsRegistry(config, &bar, perMonitor ? &monitor : nullptr);
+    const auto entries =
+        settings::buildSettingsRegistry(config, &bar, perMonitor ? &monitor : nullptr);
     for (const auto* key :
-         {"dynamic_notifications", "dynamic_timers", "dynamic_alarms", "dynamic_calls", "dynamic_timer_seconds",
-          "dynamic_alarm_time", "dynamic_snooze_seconds", "dynamic_media", "dynamic_volume", "dynamic_brightness",
-          "dynamic_hover_expand", "dynamic_dwell_ms", "dynamic_clock_format", "dynamic_activity_indicators",
-          "dynamic_privacy", "dynamic_devices", "dynamic_visualizer"}) {
-      const auto path = perMonitor ? std::vector<std::string>{"bar", "default", "monitor", "DP-1", key}
-                                   : std::vector<std::string>{"bar", "default", key};
+         {"dynamic_notifications",
+          "dynamic_timers",
+          "dynamic_alarms",
+          "dynamic_calls",
+          "dynamic_timer_seconds",
+          "dynamic_alarm_time",
+          "dynamic_snooze_seconds",
+          "dynamic_media",
+          "dynamic_volume",
+          "dynamic_brightness",
+          "dynamic_hover_expand",
+          "dynamic_dwell_ms",
+          "dynamic_clock_format",
+          "dynamic_activity_indicators",
+          "dynamic_privacy",
+          "dynamic_devices",
+          "dynamic_visualizer"}) {
+      const auto path = perMonitor
+          ? std::vector<std::string>{"bar", "default", "monitor", "DP-1", key}
+          : std::vector<std::string>{"bar", "default", key};
       assert(std::ranges::find(entries, path, &settings::SettingEntry::path) != entries.end());
     }
-    const auto path = perMonitor ? std::vector<std::string>{"bar", "default", "monitor", "DP-1", "surface_mode"}
-                                 : std::vector<std::string>{"bar", "default", "surface_mode"};
+    const auto path = perMonitor
+        ? std::vector<std::string>{"bar", "default", "monitor", "DP-1", "surface_mode"}
+        : std::vector<std::string>{"bar", "default", "surface_mode"};
     const auto entry = std::ranges::find(entries, path, &settings::SettingEntry::path);
     assert(entry != entries.end());
     const auto& options = std::get<settings::SelectSetting>(entry->control).options;
-    assert(std::ranges::any_of(options, [](const auto& option) { return option.value == "dynamic"; }));
+    assert(std::ranges::any_of(options, [](const auto& option) {
+      return option.value == "dynamic";
+    }));
   }
   for (const auto* edge : {"top", "bottom", "left", "right"}) {
     bar.position = edge;
@@ -235,8 +276,9 @@ int main() {
     assert(emptyHintsGlyph.glyph == "bell");
     assert(emptyHintsGlyph.colorRole == ColorRole::Primary);
 
-    const auto adminGlyph =
-        islandNotificationGlyph(NotificationPresentationHints{.titleGlyph = "shield", .titleGlyphTone = "error"});
+    const auto adminGlyph = islandNotificationGlyph(
+        NotificationPresentationHints{.titleGlyph = "shield", .titleGlyphTone = "error"}
+    );
     assert(adminGlyph.glyph == "shield");
     assert(adminGlyph.colorRole == ColorRole::Error);
   }

@@ -31,7 +31,8 @@ public:
 
   bool hasPendingFocusCheck() const noexcept { return m_focusCheckPending; }
 
-  [[nodiscard]] bool noteRelease(std::uint32_t releasedModifier, std::uint32_t currentModifiers) noexcept {
+  [[nodiscard]] bool
+  noteRelease(std::uint32_t releasedModifier, std::uint32_t currentModifiers) noexcept {
     capture(currentModifiers);
     capture(releasedModifier);
     const std::uint32_t matchingRelease = releasedModifier & m_shortcutModifiers;
@@ -43,7 +44,9 @@ public:
     return true;
   }
 
-  void updateModifiers(std::uint32_t modifiers) noexcept { m_currentModifiers = modifiers & kModifierMask; }
+  void updateModifiers(std::uint32_t modifiers) noexcept {
+    m_currentModifiers = modifiers & kModifierMask;
+  }
 
   bool hasPendingRelease() const noexcept { return m_pendingReleaseModifiers != 0; }
 

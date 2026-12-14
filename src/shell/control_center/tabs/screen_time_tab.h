@@ -114,5 +114,10 @@ private:
   std::array<Flex*, kMostUsedRows> m_appGridRows{};
   Signal<>::ScopedConnection m_paletteConn;
 
-  void updateIconForRow(Renderer& renderer, AppRowWidgets& widgets, const std::string& appKey, float scale);
+  void updateIconForRow(
+      Renderer& renderer,
+      AppRowWidgets& widgets,
+      const std::string& appKey,
+      float scale
+  );
 };

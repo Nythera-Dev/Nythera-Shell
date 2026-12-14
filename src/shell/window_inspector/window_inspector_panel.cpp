@@ -22,7 +22,8 @@ WindowInspectorPanel::WindowInspectorPanel(CompositorPlatform& platform)
 void WindowInspectorPanel::create() {
   m_buttons.clear();
   m_identityKeys.clear();
-  auto column = ui::column({.out = &m_layout, .align = FlexAlign::Stretch, .gap = scaled(Style::spaceMd)});
+  auto column =
+      ui::column({.out = &m_layout, .align = FlexAlign::Stretch, .gap = scaled(Style::spaceMd)});
   auto header = ui::row(
       {.out = &m_header,
        .align = FlexAlign::Center,
@@ -38,21 +39,22 @@ void WindowInspectorPanel::create() {
            .color = colorSpecFromRole(ColorRole::Primary)}
       )
   );
-  const auto button = [&](Button*& out, std::string text, ButtonVariant variant, std::function<void()> callback) {
-    auto result = ui::button(
-        {.out = &out,
-         .text = std::move(text),
-         .fontSize = scaled(Style::fontSizeCaption),
-         .variant = variant,
-         .surfaceOpacity = panelCardOpacity(),
-         .minHeight = scaled(Style::controlHeightSm),
-         .padding = scaled(Style::spaceSm),
-         .radius = Style::scaledRadiusMd(contentScale()),
-         .onClick = std::move(callback)}
-    );
-    m_buttons.push_back(out);
-    return result;
-  };
+  const auto button =
+      [&](Button*& out, std::string text, ButtonVariant variant, std::function<void()> callback) {
+        auto result = ui::button(
+            {.out = &out,
+             .text = std::move(text),
+             .fontSize = scaled(Style::fontSizeCaption),
+             .variant = variant,
+             .surfaceOpacity = panelCardOpacity(),
+             .minHeight = scaled(Style::controlHeightSm),
+             .padding = scaled(Style::spaceSm),
+             .radius = Style::scaledRadiusMd(contentScale()),
+             .onClick = std::move(callback)}
+        );
+        m_buttons.push_back(out);
+        return result;
+      };
   auto headerActions = ui::row({.align = FlexAlign::Center, .gap = scaled(Style::spaceSm)});
   if (Style::closeButtonsEnabled()) {
     Button* dismiss = nullptr;
@@ -92,15 +94,21 @@ void WindowInspectorPanel::create() {
   m_content->setAlign(FlexAlign::Stretch);
   m_content->setGap(scaled(Style::spaceMd));
   auto main = ui::row({.out = &m_main, .align = FlexAlign::Start, .gap = scaled(Style::spaceMd)});
-  auto visual = ui::column({.out = &m_previewColumn, .align = FlexAlign::Stretch, .gap = scaled(Style::spaceSm)});
+  auto visual = ui::column(
+      {.out = &m_previewColumn, .align = FlexAlign::Stretch, .gap = scaled(Style::spaceSm)}
+  );
   // The image owns its rounded alpha clip; the stage only centres it within
   // the preview column and contributes its intrinsic fitted height.
-  auto stage = ui::row({.out = &m_previewStage, .align = FlexAlign::Center, .justify = FlexJustify::Center});
-  stage->addChild(ui::image({.out = &m_preview, .fit = ImageFit::Contain, .configure = [this](Image& image) {
-                               image.setRadius(Style::scaledRadiusSm(contentScale()));
-                             }}));
+  auto stage =
+      ui::row({.out = &m_previewStage, .align = FlexAlign::Center, .justify = FlexJustify::Center});
+  stage->addChild(
+      ui::image({.out = &m_preview, .fit = ImageFit::Contain, .configure = [this](Image& image) {
+                   image.setRadius(Style::scaledRadiusSm(contentScale()));
+                 }})
+  );
   visual->addChild(std::move(stage));
-  auto previewControls = ui::row({.align = FlexAlign::Center, .wrap = true, .gap = scaled(Style::spaceSm)});
+  auto previewControls =
+      ui::row({.align = FlexAlign::Center, .wrap = true, .gap = scaled(Style::spaceSm)});
   previewControls->addChild(
       ui::label(
           {.out = &m_previewStatus,
@@ -110,9 +118,11 @@ void WindowInspectorPanel::create() {
            .flexGrow = 1.0F}
       )
   );
-  previewControls->addChild(button(m_refresh, i18n::tr("window-inspector.pause-short"), ButtonVariant::Default, [this] {
-    toggleLive();
-  }));
+  previewControls->addChild(
+      button(m_refresh, i18n::tr("window-inspector.pause-short"), ButtonVariant::Default, [this] {
+        toggleLive();
+      })
+  );
   previewControls->addChild(
       ui::button(
           {.out = &m_snapshotRefresh,
@@ -130,7 +140,8 @@ void WindowInspectorPanel::create() {
   visual->addChild(std::move(previewControls));
   main->addChild(std::move(visual));
 
-  auto console = ui::column({.out = &m_console, .align = FlexAlign::Stretch, .gap = scaled(Style::spaceSm)});
+  auto console =
+      ui::column({.out = &m_console, .align = FlexAlign::Stretch, .gap = scaled(Style::spaceSm)});
   console->addChild(
       ui::label(
           {.out = &m_application,
@@ -186,33 +197,57 @@ void WindowInspectorPanel::create() {
            .maxLines = 0}
       )
   );
-  auto actions =
-      ui::row({.out = &m_primaryActions, .align = FlexAlign::Center, .wrap = true, .gap = scaled(Style::spaceSm)});
-  actions->addChild(button(m_focus, i18n::tr("window-inspector.focus"), ButtonVariant::Primary, [this] {
-    act(false, false);
-  }));
+  auto actions = ui::row(
+      {.out = &m_primaryActions,
+       .align = FlexAlign::Center,
+       .wrap = true,
+       .gap = scaled(Style::spaceSm)}
+  );
+  actions->addChild(
+      button(m_focus, i18n::tr("window-inspector.focus"), ButtonVariant::Primary, [this] {
+        act(false, false);
+      })
+  );
   actions->addChild(button(m_minimize, i18n::tr("common.minimize"), ButtonVariant::Default, [this] {
     act(true, false);
   }));
-  actions->addChild(button(m_close, i18n::tr("window-inspector.close"), ButtonVariant::Destructive, [this] {
-    act(false, true);
-  }));
-  auto states =
-      ui::row({.out = &m_stateActions, .align = FlexAlign::Center, .wrap = true, .gap = scaled(Style::spaceSm)});
-  states->addChild(button(m_float, i18n::tr("window-inspector.floating"), ButtonVariant::Default, [this] {
-    runAction(InspectorWindowAction::Floating);
-  }));
-  states->addChild(button(m_pin, i18n::tr("window-inspector.pinned"), ButtonVariant::Default, [this] {
-    runAction(InspectorWindowAction::Pinned);
-  }));
-  states->addChild(button(m_fullscreen, i18n::tr("window-inspector.fullscreen"), ButtonVariant::Default, [this] {
-    runAction(InspectorWindowAction::Fullscreen);
-  }));
-  states->addChild(button(m_maximize, i18n::tr("window-inspector.maximized"), ButtonVariant::Default, [this] {
-    runAction(InspectorWindowAction::Maximized);
-  }));
-  auto workspace =
-      ui::row({.out = &m_workspaceRow, .align = FlexAlign::Center, .wrap = true, .gap = scaled(Style::spaceSm)});
+  actions->addChild(
+      button(m_close, i18n::tr("window-inspector.close"), ButtonVariant::Destructive, [this] {
+        act(false, true);
+      })
+  );
+  auto states = ui::row(
+      {.out = &m_stateActions,
+       .align = FlexAlign::Center,
+       .wrap = true,
+       .gap = scaled(Style::spaceSm)}
+  );
+  states->addChild(
+      button(m_float, i18n::tr("window-inspector.floating"), ButtonVariant::Default, [this] {
+        runAction(InspectorWindowAction::Floating);
+      })
+  );
+  states->addChild(
+      button(m_pin, i18n::tr("window-inspector.pinned"), ButtonVariant::Default, [this] {
+        runAction(InspectorWindowAction::Pinned);
+      })
+  );
+  states->addChild(
+      button(m_fullscreen, i18n::tr("window-inspector.fullscreen"), ButtonVariant::Default, [this] {
+        runAction(InspectorWindowAction::Fullscreen);
+      })
+  );
+  states->addChild(
+      button(m_maximize, i18n::tr("window-inspector.maximized"), ButtonVariant::Default, [this] {
+        runAction(InspectorWindowAction::Maximized);
+      })
+  );
+  auto workspace = ui::row(
+      {.out = &m_workspaceRow,
+       .align = FlexAlign::Center,
+       .wrap = true,
+       .gap = scaled(Style::spaceSm)}
+  );
   workspace->addChild(
       ui::select(
           {.out = &m_workspaceSelect,
@@ -229,9 +264,11 @@ void WindowInspectorPanel::create() {
            }}
       )
   );
-  workspace->addChild(button(m_move, i18n::tr("window-inspector.move"), ButtonVariant::Default, [this] {
-    runAction(InspectorWindowAction::MoveToWorkspace);
-  }));
+  workspace->addChild(
+      button(m_move, i18n::tr("window-inspector.move"), ButtonVariant::Default, [this] {
+        runAction(InspectorWindowAction::MoveToWorkspace);
+      })
+  );
   console->addChild(std::move(workspace));
   console->addChild(
       ui::label(
@@ -244,10 +281,12 @@ void WindowInspectorPanel::create() {
       )
   );
   auto danger = ui::row({.align = FlexAlign::Center, .gap = scaled(Style::spaceSm)});
-  danger->addChild(button(m_kill, i18n::tr("window-inspector.force-quit"), ButtonVariant::Outline, [this] {
-    m_killArmed = true;
-    PanelManager::instance().requestUpdateOnly();
-  }));
+  danger->addChild(
+      button(m_kill, i18n::tr("window-inspector.force-quit"), ButtonVariant::Outline, [this] {
+        m_killArmed = true;
+        PanelManager::instance().requestUpdateOnly();
+      })
+  );
   m_kill->setGlyph("alert-triangle");
   m_kill->setTooltip(i18n::tr("window-inspector.kill-warning"));
   console->addChild(std::move(danger));
@@ -270,15 +309,18 @@ void WindowInspectorPanel::create() {
   );
   auto confirmActions = ui::row({.wrap = true, .gap = scaled(Style::spaceSm)});
   Button* cancel = nullptr;
-  confirmActions->addChild(button(cancel, i18n::tr("window-inspector.cancel"), ButtonVariant::Default, [this] {
-    m_killArmed = false;
-    PanelManager::instance().requestUpdateOnly();
-  }));
   confirmActions->addChild(
-      button(m_confirmKill, i18n::tr("window-inspector.force-quit"), ButtonVariant::Destructive, [this] {
-        runAction(InspectorWindowAction::Kill);
+      button(cancel, i18n::tr("window-inspector.cancel"), ButtonVariant::Default, [this] {
+        m_killArmed = false;
+        PanelManager::instance().requestUpdateOnly();
       })
   );
+  confirmActions->addChild(button(
+      m_confirmKill,
+      i18n::tr("window-inspector.force-quit"),
+      ButtonVariant::Destructive,
+      [this] { runAction(InspectorWindowAction::Kill); }
+  ));
   confirmation->addChild(std::move(confirmActions));
   console->addChild(std::move(confirmation));
   main->addChild(std::move(console));
@@ -326,18 +368,23 @@ void WindowInspectorPanel::onOpen(std::string_view context) {
     const auto appId = selection.value("appId", std::string{});
     const auto id = selection.value("windowId", std::string{});
     const auto handle = selection.value("handle", std::uintptr_t{0});
-    const auto windows = appId.empty() ? m_platform.enrichedWindowsWithoutAppId()
-                                       : m_platform.enrichedWindowsForApp(StringUtils::toLower(appId), "");
+    const auto windows = appId.empty()
+        ? m_platform.enrichedWindowsWithoutAppId()
+        : m_platform.enrichedWindowsForApp(StringUtils::toLower(appId), "");
     for (const auto& window : windows) {
       if ((!id.empty() && window.exactIdentity && window.identifier == id)
-          || (id.empty() && handle != 0 && reinterpret_cast<std::uintptr_t>(window.handle) == handle)) {
+          || (id.empty()
+              && handle != 0
+              && reinterpret_cast<std::uintptr_t>(window.handle) == handle)) {
         m_target = window;
         break;
       }
     }
   }
   refreshSnapshot();
-  m_refreshTimer.startRepeating(std::chrono::milliseconds(500), [] { PanelManager::instance().requestUpdateOnly(); });
+  m_refreshTimer.startRepeating(std::chrono::milliseconds(500), [] {
+    PanelManager::instance().requestUpdateOnly();
+  });
 }
 
 std::optional<ToplevelInfo> WindowInspectorPanel::resolveTarget() const {
@@ -402,7 +449,9 @@ void WindowInspectorPanel::toggleLive() {
   PanelManager::instance().requestLayout();
 }
 
-void WindowInspectorPanel::syncWorkspaceChoices(const std::optional<InspectorWindowDetails>& details) {
+void WindowInspectorPanel::syncWorkspaceChoices(
+    const std::optional<InspectorWindowDetails>& details
+) {
   auto workspaces = m_platform.inspectorWorkspaces();
   if (workspaces == m_workspaces && !m_workspaces.empty()) {
     return;
@@ -420,7 +469,9 @@ void WindowInspectorPanel::syncWorkspaceChoices(const std::optional<InspectorWin
   }
   if (choice != m_workspaces.end()) {
     m_destinationId = choice->id;
-    m_workspaceSelect->setSelectedIndexSilently(static_cast<std::size_t>(choice - m_workspaces.begin()));
+    m_workspaceSelect->setSelectedIndexSilently(
+        static_cast<std::size_t>(choice - m_workspaces.begin())
+    );
   } else {
     m_destinationId.clear();
     m_workspaceSelect->clearSelection();
@@ -461,14 +512,21 @@ void WindowInspectorPanel::doUpdate(Renderer& renderer) {
   }
   if (m_imageDirty) {
     if (m_pendingImage && window) {
-      if (m_previewSourceWidth != m_pendingImage->width || m_previewSourceHeight != m_pendingImage->height) {
+      if (m_previewSourceWidth != m_pendingImage->width
+          || m_previewSourceHeight != m_pendingImage->height) {
         m_previewSourceWidth = m_pendingImage->width;
         m_previewSourceHeight = m_pendingImage->height;
         layoutChanged = true;
       }
       m_hasPreview = m_preview->setSourceRaw(
-          renderer, m_pendingImage->rgba.data(), m_pendingImage->rgba.size(), m_pendingImage->width,
-          m_pendingImage->height, m_pendingImage->width * 4, PixmapFormat::RGBA, false
+          renderer,
+          m_pendingImage->rgba.data(),
+          m_pendingImage->rgba.size(),
+          m_pendingImage->width,
+          m_pendingImage->height,
+          m_pendingImage->width * 4,
+          PixmapFormat::RGBA,
+          false
       );
     } else if (!window) {
       m_preview->clear(renderer);
@@ -503,19 +561,27 @@ void WindowInspectorPanel::doUpdate(Renderer& renderer) {
   const auto title = window ? StringUtils::windowTitleSingleLine(window->title) : std::string{};
   setLabel(
       m_application,
-      window ? (m_applicationName.empty() ? i18n::tr("window-inspector.unavailable") : m_applicationName)
+      window ? (m_applicationName.empty() ? i18n::tr("window-inspector.unavailable")
+                                          : m_applicationName)
              : i18n::tr("window-inspector.window-gone")
   );
   setLabel(m_title, title);
   m_application->setTooltip(m_applicationName);
   m_title->setTooltip(title);
-  visibility(m_title, !title.empty() && StringUtils::toLower(title) != StringUtils::toLower(m_applicationName));
-  const auto details =
-      window && window->exactIdentity ? m_platform.inspectorWindowDetails(window->identifier) : std::nullopt;
+  visibility(
+      m_title,
+      !title.empty() && StringUtils::toLower(title) != StringUtils::toLower(m_applicationName)
+  );
+  const auto details = window && window->exactIdentity
+      ? m_platform.inspectorWindowDetails(window->identifier)
+      : std::nullopt;
   const auto unknown = i18n::tr("window-inspector.unavailable");
-  const auto value = [&](const auto& optional) { return optional ? std::to_string(*optional) : unknown; };
+  const auto value = [&](const auto& optional) {
+    return optional ? std::to_string(*optional) : unknown;
+  };
   const auto flag = [&](std::optional<bool> optional) {
-    return optional ? i18n::tr(*optional ? "window-inspector.yes" : "window-inspector.no") : unknown;
+    return optional ? i18n::tr(*optional ? "window-inspector.yes" : "window-inspector.no")
+                    : unknown;
   };
   std::string text;
   const auto line = [&](const std::string& label, const std::string& content) {
@@ -527,7 +593,10 @@ void WindowInspectorPanel::doUpdate(Renderer& renderer) {
     text += content.empty() ? unknown : content;
   };
   line(i18n::tr("window-inspector.application-id"), window ? window->appId : unknown);
-  line(i18n::tr("window-inspector.identity"), window && window->exactIdentity ? window->identifier : unknown);
+  line(
+      i18n::tr("window-inspector.identity"),
+      window && window->exactIdentity ? window->identifier : unknown
+  );
   std::string workspace = unknown;
   std::string output = unknown;
   std::string size = unknown;
@@ -556,7 +625,10 @@ void WindowInspectorPanel::doUpdate(Renderer& renderer) {
       line(i18n::tr("window-inspector.region"), details->region);
     }
     if (details->column && *details->column >= 0) {
-      line(i18n::tr("window-inspector.column-row"), value(details->column) + ", " + value(details->row));
+      line(
+          i18n::tr("window-inspector.column-row"),
+          value(details->column) + ", " + value(details->row)
+      );
     }
     if (details->tabbed.value_or(false)) {
       line(i18n::tr("window-inspector.tab"), value(details->tabIndex));
@@ -566,7 +638,10 @@ void WindowInspectorPanel::doUpdate(Renderer& renderer) {
     for (const auto& assignment : m_platform.workspaceWindowAssignments()) {
       if (window && assignment.windowId == window->identifier) {
         workspace = assignment.workspaceKey;
-        line(i18n::tr("window-inspector.position"), std::to_string(assignment.x) + ", " + std::to_string(assignment.y));
+        line(
+            i18n::tr("window-inspector.position"),
+            std::to_string(assignment.x) + ", " + std::to_string(assignment.y)
+        );
         break;
       }
     }
@@ -578,8 +653,9 @@ void WindowInspectorPanel::doUpdate(Renderer& renderer) {
   m_outputValue->setTooltip(output);
   m_sizeValue->setTooltip(size);
   setLabel(m_details, text);
-  const auto capabilities = window && window->exactIdentity ? m_platform.inspectorWindowCapabilities(window->identifier)
-                                                            : InspectorWindowCapabilities{};
+  const auto capabilities = window && window->exactIdentity
+      ? m_platform.inspectorWindowCapabilities(window->identifier)
+      : InspectorWindowCapabilities{};
   const auto control = [&](Button* button, bool enabled, std::optional<bool> selected) {
     button->setEnabled(enabled);
     button->setSelected(selected.value_or(false));
@@ -602,18 +678,27 @@ void WindowInspectorPanel::doUpdate(Renderer& renderer) {
   const bool canPreview = window
       && m_capture.available()
       && (window->extHandle != nullptr
-          || (window->exactIdentity && m_platform.extHandleForCompositorWindowId(window->identifier) != nullptr));
+          || (window->exactIdentity
+              && m_platform.extHandleForCompositorWindowId(window->identifier) != nullptr));
   m_refresh->setEnabled(canPreview && !(state && state->minimized));
-  m_refresh->setText(i18n::tr(m_live ? "window-inspector.pause-short" : "window-inspector.resume-short"));
-  m_snapshotRefresh->setEnabled(canPreview && !m_live && !m_capture.busy() && !(state && state->minimized));
+  m_refresh->setText(
+      i18n::tr(m_live ? "window-inspector.pause-short" : "window-inspector.resume-short")
+  );
+  m_snapshotRefresh->setEnabled(
+      canPreview && !m_live && !m_capture.busy() && !(state && state->minimized)
+  );
   syncWorkspaceChoices(details);
   m_workspaceSelect->setEnabled(capabilities.moveToWorkspace);
   m_move->setEnabled(
-      capabilities.moveToWorkspace && !m_destinationId.empty() && (!details || m_destinationId != details->workspaceId)
+      capabilities.moveToWorkspace
+      && !m_destinationId.empty()
+      && (!details || m_destinationId != details->workspaceId)
   );
   m_kill->setEnabled(capabilities.kill);
   m_confirmKill->setEnabled(capabilities.kill && m_killArmed);
-  m_move->setTooltip(capabilities.moveToWorkspace ? std::string{} : i18n::tr("window-inspector.focus-hint"));
+  m_move->setTooltip(
+      capabilities.moveToWorkspace ? std::string{} : i18n::tr("window-inspector.focus-hint")
+  );
   setLabel(m_actionStatus, m_actionMessage);
   visibility(m_actionStatus, !m_actionMessage.empty());
   visibility(m_killConfirmation, m_killArmed);
@@ -624,12 +709,16 @@ void WindowInspectorPanel::doUpdate(Renderer& renderer) {
 
 void WindowInspectorPanel::runAction(InspectorWindowAction action) {
   const auto window = resolveTarget();
-  if (!window || !window->exactIdentity || (action == InspectorWindowAction::Kill && !m_killArmed)) {
+  if (!window
+      || !window->exactIdentity
+      || (action == InspectorWindowAction::Kill && !m_killArmed)) {
     return;
   }
-  const bool success = m_platform.runInspectorWindowAction(window->identifier, action, m_destinationId);
+  const bool success =
+      m_platform.runInspectorWindowAction(window->identifier, action, m_destinationId);
   m_killArmed = false;
-  m_actionMessage = i18n::tr(success ? "window-inspector.action-sent" : "window-inspector.action-failed");
+  m_actionMessage =
+      i18n::tr(success ? "window-inspector.action-sent" : "window-inspector.action-failed");
   if (success && action == InspectorWindowAction::Kill) {
     PanelManager::instance().closePanel();
     return;
@@ -682,19 +771,26 @@ void WindowInspectorPanel::prepareContentLayout(Renderer& renderer, float width)
   }
   const float moveWidth = m_move->measure(renderer, {}).width;
   const auto destination = m_workspaceSelect->selectedText();
-  const auto destinationLabel = destination.empty() ? i18n::tr("window-inspector.workspace") : std::string(destination);
+  const auto destinationLabel =
+      destination.empty() ? i18n::tr("window-inspector.workspace") : std::string(destination);
   const float destinationWidth =
       renderer.measureText(destinationLabel, scaled(Style::fontSizeCaption)).width + scaled(48.0F);
-  const float availableDestinationWidth = std::max(scaled(64.0F), consoleWidth - moveWidth - scaled(Style::spaceSm));
+  const float availableDestinationWidth =
+      std::max(scaled(64.0F), consoleWidth - moveWidth - scaled(Style::spaceSm));
   m_workspaceSelect->setSize(
-      std::min(availableDestinationWidth, std::clamp(destinationWidth, scaled(112.0F), scaled(220.0F))),
+      std::min(
+          availableDestinationWidth,
+          std::clamp(destinationWidth, scaled(112.0F), scaled(220.0F))
+      ),
       scaled(Style::controlHeightSm)
   );
   // Fit both axes without distorting the capture. Only the maximum is bounded;
   // a shallow capture contributes a shallow preview, not a fixed-height stage.
   const float maxPreviewHeight = scaled(sideBySide ? 320.0F : 240.0F);
   const auto preview = fitImageWithin(
-      m_previewSourceWidth, m_previewSourceHeight, std::max(1, static_cast<int>(std::floor(visualWidth))),
+      m_previewSourceWidth,
+      m_previewSourceHeight,
+      std::max(1, static_cast<int>(std::floor(visualWidth))),
       std::max(1, static_cast<int>(std::floor(maxPreviewHeight)))
   );
   m_previewStage->setSize(visualWidth, static_cast<float>(preview.height));

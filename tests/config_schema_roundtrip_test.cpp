@@ -46,7 +46,8 @@ namespace {
   std::string formatToml(const toml::table& table) {
     std::ostringstream out;
     out << toml::toml_formatter{
-        table, toml::toml_formatter::default_flags & ~toml::format_flags::allow_literal_strings
+        table,
+        toml::toml_formatter::default_flags & ~toml::format_flags::allow_literal_strings
     };
     return out.str();
   }
@@ -60,7 +61,8 @@ namespace {
       TEST_CHECK(isValidPluginSourceName(name));
     }
 
-    const std::string invalid[] = {"", ".", "..", "../repo", "repo/name", "repo name", "-repo", "_repo"};
+    const std::string invalid[] =
+        {"", ".", "..", "../repo", "repo/name", "repo name", "-repo", "_repo"};
     for (const auto& name : invalid) {
       if (isValidPluginSourceName(name)) {
         std::println(stderr, "accepted invalid source name {}", name);
@@ -126,7 +128,8 @@ location = "https://example.invalid/bad"
     };
     const ResolvedIdleBehavior resolvedCustom = resolveIdleBehaviorActions(custom);
     TEST_CHECK(
-        resolvedCustom.idleAction.kind == IdleActionKind::Command && resolvedCustom.idleAction.command == custom.command
+        resolvedCustom.idleAction.kind == IdleActionKind::Command
+        && resolvedCustom.idleAction.command == custom.command
     );
     TEST_CHECK(resolvedCustom.resumeAction.kind == IdleActionKind::None);
     TEST_CHECK(resolvedCustom.resumeCommand == custom.resumeCommand);
@@ -142,8 +145,17 @@ location = "https://example.invalid/bad"
       TEST_CHECK(scripting::pluginSubdirFromId(id).has_value());
     }
 
-    const std::string invalid[] = {"",           "hello",  "me/",       "/hello", "me/foo/bar", "me/../hello",
-                                   "me/foo bar", "../foo", "me/.hidden"};
+    const std::string invalid[] = {
+        "",
+        "hello",
+        "me/",
+        "/hello",
+        "me/foo/bar",
+        "me/../hello",
+        "me/foo bar",
+        "../foo",
+        "me/.hidden"
+    };
     for (const auto& id : invalid) {
       if (scripting::isValidPluginId(id) || scripting::pluginSubdirFromId(id).has_value()) {
         std::println(stderr, "invalid plugin id {}", id);
@@ -155,9 +167,8 @@ location = "https://example.invalid/bad"
     // Canonical entry ids gate host construction and state-store scoping, so the
     // shapes that must not slip through are the near-misses: no colon, extra colons,
     // and an empty or malformed entry segment.
-    const std::string validEntries[] = {
-        "nythera/screen_recorder:widget", "me/hello:a", "Team/repo_2:entry-1", "a/b.c-d:e.f"
-    };
+    const std::string validEntries[] =
+        {"nythera/screen_recorder:widget", "me/hello:a", "Team/repo_2:entry-1", "a/b.c-d:e.f"};
     for (const auto& id : validEntries) {
       if (!scripting::isValidPluginEntryId(id)) {
         std::println(stderr, "rejected valid entry id {}", id);
@@ -166,8 +177,16 @@ location = "https://example.invalid/bad"
     }
 
     const std::string invalidEntries[] = {
-        "",          "me/hello",   "me/hello:",   ":widget",          "me/hello:a:b",
-        "mehello:a", "me/hello:.", "me/hello:..", "me/hello:wid get", "me/foo/bar:a",
+        "",
+        "me/hello",
+        "me/hello:",
+        ":widget",
+        "me/hello:a:b",
+        "mehello:a",
+        "me/hello:.",
+        "me/hello:..",
+        "me/hello:wid get",
+        "me/foo/bar:a",
     };
     for (const auto& id : invalidEntries) {
       if (scripting::isValidPluginEntryId(id)) {
@@ -542,7 +561,12 @@ location = "https://example.invalid/bad"
     c.wallpaper.automation.intervalSeconds = 30;
     c.wallpaper.automation.order = WallpaperAutomationConfig::Order::Alphabetical;
     c.wallpaper.monitorOverrides = {
-        {"DP-1", true, colorSpecFromConfigString("#00ff00"), std::string("/srv/wp1"), std::nullopt, std::nullopt},
+        {"DP-1",
+         true,
+         colorSpecFromConfigString("#00ff00"),
+         std::string("/srv/wp1"),
+         std::nullopt,
+         std::nullopt},
     };
     c.accessibility.uiScale = 1.25F;
     c.shell.buttonBorders = false;
@@ -565,7 +589,8 @@ location = "https://example.invalid/bad"
     c.shell.panel.snapshotBlur = false;
     c.shell.panel.hazeMode = PanelHazeMode::Static;
     c.shell.panel.hazeEnabled = false;
-    c.shell.panel.hazeSurfaces = {{"launcher", false}, {"notifications", true}, {"author/plugin:panel", false}};
+    c.shell.panel.hazeSurfaces =
+        {{"launcher", false}, {"notifications", true}, {"author/plugin:panel", false}};
     c.shell.panel.snapshotBlurStrength = 7.0F;
     c.shell.panel.floatingLayer = "top";
     c.shell.panel.launcherPlacement = PanelPlacement::Floating;
@@ -596,7 +621,8 @@ location = "https://example.invalid/bad"
     c.shell.launcher.dmenu.entries = {notifyDmenu};
     c.shell.launcher.providerPrefix = ".";
     c.shell.launcher.providers = {
-        LauncherProviderConfig{"session", "s", true}, LauncherProviderConfig{"wallpaper", "w"}
+        LauncherProviderConfig{"session", "s", true},
+        LauncherProviderConfig{"wallpaper", "w"}
     };
     c.shell.keyboardLayout.customLabels = {{"English (US)", "US"}, {"German", "DE"}};
     c.shell.windowSwitcher.style = ShellConfig::WindowSwitcherStyle::Compact;
@@ -610,7 +636,8 @@ location = "https://example.invalid/bad"
     c.shell.screenshot.directory = "/shots";
     c.shell.screenshot.pipeToCommand = true;
     c.shell.screenshot.skipAnnotateOnCopySave = true;
-    c.shell.screenshot.appendModeSuffix = false; // non-default (default is true) so the round-trip exercises it
+    c.shell.screenshot.appendModeSuffix =
+        false; // non-default (default is true) so the round-trip exercises it
     c.shell.screenshot.regionModifier = ScreenshotRegionModifier::Space;
     c.shell.screenshot.regionBorderWidth = 4.0F;
     c.shell.screenshot.regionDimOpacity = 0.8F;
@@ -629,7 +656,12 @@ location = "https://example.invalid/bad"
             parseKeyChordSpec("Ctrl+l"),
         },
         SessionPanelActionConfig{
-            "shutdown", false, std::nullopt, std::nullopt, std::nullopt, SessionActionButtonVariant::Destructive,
+            "shutdown",
+            false,
+            std::nullopt,
+            std::nullopt,
+            std::nullopt,
+            SessionActionButtonVariant::Destructive,
             std::nullopt
         },
     };
@@ -643,7 +675,8 @@ location = "https://example.invalid/bad"
     c.theme.templates.enableBuiltinTemplates = false;
     c.theme.templates.builtinIds = {"a", "b"};
     c.theme.templates.customColors = {
-        {"accent", "#112233", "#112233", "#332211", true}, {"bg", "#000000", "#000000", "#000000", false}
+        {"accent", "#112233", "#112233", "#332211", true},
+        {"bg", "#000000", "#000000", "#000000", false}
     };
     c.theme.templates.userTemplates = {
         ThemeConfig::UserTemplateConfig{
@@ -677,7 +710,8 @@ location = "https://example.invalid/bad"
          .location = "https://github.com/noctalia-dev/official-plugins"},
     };
     c.plugins.enabled = {"nythera/notes"};
-    c.plugins.autoUpdate = PluginAutoUpdateMode::None; // non-default (default is All) so the round-trip exercises it
+    c.plugins.autoUpdate =
+        PluginAutoUpdateMode::None; // non-default (default is All) so the round-trip exercises it
 
     c.bars = {makeProbeBar()};
     return c;
@@ -754,7 +788,8 @@ location = "https://example.invalid/bad"
       readInto(t, lockscreen, lockscreenSchema(), "lockscreen", d);
       TEST_CHECK(lockscreen.transitions == std::vector{LockscreenTransition::Fade});
       const auto warnings = std::ranges::count_if(d.entries, [](const Diagnostics::Entry& entry) {
-        return entry.severity == Diagnostics::Severity::Warning && entry.path.starts_with("lockscreen.transition[");
+        return entry.severity == Diagnostics::Severity::Warning
+            && entry.path.starts_with("lockscreen.transition[");
       });
       // Invalid and incorrectly-cased entries are each reported.
       TEST_CHECK(warnings == 3);
@@ -842,7 +877,8 @@ location = "https://example.invalid/bad"
   void checkPluginAutoUpdateMode() {
     const auto erroredOnAutoUpdate = [](const Diagnostics& diag) {
       return std::ranges::any_of(diag.entries, [](const auto& entry) {
-        return entry.severity == Diagnostics::Severity::Error && entry.path == "plugins.auto_update";
+        return entry.severity == Diagnostics::Severity::Error
+            && entry.path == "plugins.auto_update";
       });
     };
 
@@ -862,7 +898,10 @@ location = "https://example.invalid/bad"
     // Unknown strings, unsupported types, and the legacy boolean form error
     // and leave the default in place.
     for (const auto* const text :
-         {"auto_update = \"sometimes\"", "auto_update = 1.5", "auto_update = true", "auto_update = false"}) {
+         {"auto_update = \"sometimes\"",
+          "auto_update = 1.5",
+          "auto_update = true",
+          "auto_update = false"}) {
       const auto [plugins, diag] = parsePlugins(text);
       if (plugins.autoUpdate != PluginAutoUpdateMode::All || !erroredOnAutoUpdate(diag)) {
         std::println(stderr, "plugins.auto_update: '{}'", text);
@@ -885,8 +924,10 @@ location = "https://example.invalid/bad"
          .enabled = false},
         {.kind = PluginSourceKind::Path, .name = "local", .location = "/tmp/plugins"},
     };
-    const auto expectLocations = [](std::string_view fixtureName, const std::vector<PluginSourceConfig>& fixture,
-                                    PluginAutoUpdateMode mode, std::vector<std::string_view> locations) {
+    const auto expectLocations = [](std::string_view fixtureName,
+                                    const std::vector<PluginSourceConfig>& fixture,
+                                    PluginAutoUpdateMode mode,
+                                    std::vector<std::string_view> locations) {
       std::vector<std::string_view> selected;
       for (const auto& source : fixture) {
         if (sourceInAutoUpdateScope(source, mode)) {
@@ -895,7 +936,9 @@ location = "https://example.invalid/bad"
       }
       if (!std::ranges::equal(selected, locations)) {
         std::println(
-            stderr, "auto-update scope ({}): unexpected sources selected for {}", fixtureName,
+            stderr,
+            "auto-update scope ({}): unexpected sources selected for {}",
+            fixtureName,
             enumToKey(kPluginAutoUpdateModes, mode)
         );
       }
@@ -903,25 +946,35 @@ location = "https://example.invalid/bad"
     };
     expectLocations("defaults", sources, PluginAutoUpdateMode::None, {});
     expectLocations(
-        "defaults", sources, PluginAutoUpdateMode::Official, {"https://github.com/noctalia-dev/official-plugins"}
+        "defaults",
+        sources,
+        PluginAutoUpdateMode::Official,
+        {"https://github.com/noctalia-dev/official-plugins"}
     );
     // Every enabled git source; disabled and path sources stay out.
     expectLocations(
-        "defaults", sources, PluginAutoUpdateMode::All,
-        {"https://github.com/noctalia-dev/official-plugins", "https://github.com/noctalia-dev/community-plugins"}
+        "defaults",
+        sources,
+        PluginAutoUpdateMode::All,
+        {"https://github.com/noctalia-dev/official-plugins",
+         "https://github.com/noctalia-dev/community-plugins"}
     );
     // A single source reusing the "official" name with an untrusted location is
     // legal config (names must be unique, locations need not), but the location
     // check must keep it out of the official scope.
     const std::vector<PluginSourceConfig> untrustedOfficial = {
-        {.kind = PluginSourceKind::Git, .name = "official", .location = "https://example.invalid/untrusted"},
+        {.kind = PluginSourceKind::Git,
+         .name = "official",
+         .location = "https://example.invalid/untrusted"},
         {.kind = PluginSourceKind::Git,
          .name = "community",
          .location = "https://github.com/noctalia-dev/community-plugins"},
     };
     expectLocations("untrustedOfficial", untrustedOfficial, PluginAutoUpdateMode::Official, {});
     expectLocations(
-        "untrustedOfficial", untrustedOfficial, PluginAutoUpdateMode::All,
+        "untrustedOfficial",
+        untrustedOfficial,
+        PluginAutoUpdateMode::All,
         {"https://example.invalid/untrusted", "https://github.com/noctalia-dev/community-plugins"}
     );
   }
@@ -1018,7 +1071,8 @@ credential_source = "automatic"
     TEST_CHECK(invalidShell.panel.floatingLayer == "overlay");
     bool sawWarning = false;
     for (const auto& entry : invalid.entries) {
-      if (entry.severity == Diagnostics::Severity::Warning && entry.path == "shell.panel.floating_layer") {
+      if (entry.severity == Diagnostics::Severity::Warning
+          && entry.path == "shell.panel.floating_layer") {
         sawWarning = true;
       }
     }
@@ -1092,14 +1146,26 @@ both = { color_dark = "#444444", color_light = "#555555" }
     };
 
     const auto* onlydark = find("onlydark");
-    TEST_CHECK(onlydark != nullptr && onlydark->color == "#111111" && onlydark->color_dark == "#111111");
+    TEST_CHECK(
+        onlydark != nullptr && onlydark->color == "#111111" && onlydark->color_dark == "#111111"
+    );
     const auto* onlylight = find("onlylight");
-    TEST_CHECK(onlylight != nullptr && onlylight->color == "#222222" && onlylight->color_light == "#222222");
+    TEST_CHECK(
+        onlylight != nullptr && onlylight->color == "#222222" && onlylight->color_light == "#222222"
+    );
     const auto* bare = find("bare");
-    TEST_CHECK(bare != nullptr && bare->color == "#333333" && bare->color_dark.empty() && bare->color_light.empty());
+    TEST_CHECK(
+        bare != nullptr
+        && bare->color == "#333333"
+        && bare->color_dark.empty()
+        && bare->color_light.empty()
+    );
     const auto* both = find("both");
     TEST_CHECK(
-        both != nullptr && both->color == "#444444" && both->color_dark == "#444444" && both->color_light == "#555555"
+        both != nullptr
+        && both->color == "#444444"
+        && both->color_dark == "#444444"
+        && both->color_light == "#555555"
     );
   }
 
@@ -1123,8 +1189,11 @@ blend = false
     const toml::table exported = config_export::serialize(config);
     const auto* theme = exported["theme"].as_table();
     const auto* templates = theme != nullptr ? (*theme)["templates"].as_table() : nullptr;
-    const auto* customColors = templates != nullptr ? (*templates)["custom_colors"].as_table() : nullptr;
-    TEST_CHECK(customColors != nullptr && customColors->contains("red") && customColors->contains("blue"));
+    const auto* customColors =
+        templates != nullptr ? (*templates)["custom_colors"].as_table() : nullptr;
+    TEST_CHECK(
+        customColors != nullptr && customColors->contains("red") && customColors->contains("blue")
+    );
   }
 
 } // namespace
@@ -1373,14 +1442,18 @@ widget_spacing = 8
 
   const Config probe = makeProbe();
   const toml::table serialized = config_export::serialize(probe);
-  TEST_CHECK(serialized["shell"]["panel"]["screen_recorder_placement"].value<std::string_view>() == "attached");
+  TEST_CHECK(
+      serialized["shell"]["panel"]["screen_recorder_placement"].value<std::string_view>()
+      == "attached"
+  );
 
   {
     Config pluginMapProbe;
     pluginMapProbe.plugins.pluginSettings["me/display-output"]["output_glyphs"] =
         WidgetSettingStringMap{{"eDP-1", "laptop"}, {"DP-1", "monitor"}};
     const toml::table pluginMapSerialized = config_export::serialize(pluginMapProbe);
-    const auto* outputGlyphs = pluginMapSerialized["plugin_settings"]["me/display-output"]["output_glyphs"].as_table();
+    const auto* outputGlyphs =
+        pluginMapSerialized["plugin_settings"]["me/display-output"]["output_glyphs"].as_table();
     TEST_CHECK(
         outputGlyphs != nullptr
         && (*outputGlyphs)["eDP-1"].value<std::string>() == std::optional<std::string>{"laptop"}
@@ -1433,7 +1506,11 @@ widget_spacing = 8
     for (const SectionSpec& spec : sections()) {
       const std::string name(spec.name);
       if (spec.sectionEqual(probe, defaults)) {
-        std::println(stderr, "{}: makeProbe leaves this section at its defaults; populate it", name);
+        std::println(
+            stderr,
+            "{}: makeProbe leaves this section at its defaults; populate it",
+            name
+        );
       }
       TEST_CHECK(!spec.sectionEqual(probe, defaults));
       const auto* sectionTbl = serialized[spec.name].as_table();
@@ -1477,7 +1554,9 @@ widget_spacing = 8
     WaylandOutput output;
     output.connectorName = "DP-1";
     for (const auto mode :
-         {BarTransparencyMode::Custom, BarTransparencyMode::Solid, BarTransparencyMode::Soft,
+         {BarTransparencyMode::Custom,
+          BarTransparencyMode::Solid,
+          BarTransparencyMode::Soft,
           BarTransparencyMode::Glass}) {
       bar.transparencyMode = mode;
       const auto resolved = ConfigService::resolveForOutput(bar, output);
@@ -1500,11 +1579,17 @@ widget_spacing = 8
       fail("monitor Custom did not override inherited Glass");
     }
     nythera::config::schema::Diagnostics diag;
-    const auto table =
-        nythera::config::schema::writeTable(monitor, nythera::config::schema::barMonitorOverrideSchema());
+    const auto table = nythera::config::schema::writeTable(
+        monitor,
+        nythera::config::schema::barMonitorOverrideSchema()
+    );
     BarMonitorOverride restored;
     nythera::config::schema::readInto(
-        table, restored, nythera::config::schema::barMonitorOverrideSchema(), "bar.default.monitor.DP-1", diag
+        table,
+        restored,
+        nythera::config::schema::barMonitorOverrideSchema(),
+        "bar.default.monitor.DP-1",
+        diag
     );
     if (restored.transparencyMode != BarTransparencyMode::Custom) {
       fail("monitor transparency round-trip lost explicit Custom");
@@ -1536,7 +1621,13 @@ widget_spacing = 8
     }
     ShellConfig shell;
     Diagnostics diagnostics;
-    readInto(toml::parse("[panel]\nhaze_mode = 'fast'\n"), shell, shellSchema(), "shell", diagnostics);
+    readInto(
+        toml::parse("[panel]\nhaze_mode = 'fast'\n"),
+        shell,
+        shellSchema(),
+        "shell",
+        diagnostics
+    );
     if (shell.panel.hazeMode != defaults.panel.hazeMode || diagnostics.entries.size() != 1) {
       fail("invalid panel haze values must warn and retain safe defaults");
     }

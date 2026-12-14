@@ -229,7 +229,11 @@ syncWindows();
     std::error_code ec;
     std::filesystem::create_directories(path.parent_path(), ec);
     if (ec) {
-      kLog.warn("failed to create kwin script directory {}: {}", path.parent_path().string(), ec.message());
+      kLog.warn(
+          "failed to create kwin script directory {}: {}",
+          path.parent_path().string(),
+          ec.message()
+      );
       return false;
     }
 
@@ -300,14 +304,16 @@ namespace compositors::kde {
           ->addVTable(
               sdbus::registerMethod("notifyActiveWindow")
                   .withInputParamNames("caption", "resourceClass", "uuid")
-                  .implementedAs(
-                      [this](const std::string& caption, const std::string& resourceClass, const std::string& uuid) {
-                        onNotifyActiveWindow(caption, resourceClass, uuid);
-                      }
-                  ),
+                  .implementedAs([this](
+                                     const std::string& caption,
+                                     const std::string& resourceClass,
+                                     const std::string& uuid
+                                 ) { onNotifyActiveWindow(caption, resourceClass, uuid); }),
               sdbus::registerMethod("notifyWindowList")
                   .withInputParamNames("payload")
-                  .implementedAs([this](const std::string& payload) { onNotifyWindowList(payload); })
+                  .implementedAs([this](const std::string& payload) {
+                    onNotifyWindowList(payload);
+                  })
           )
           .forInterface(kInterface);
     } catch (const sdbus::Error& e) {
@@ -339,7 +345,9 @@ namespace compositors::kde {
     m_started = false;
   }
 
-  void KwinActiveWindow::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+  void KwinActiveWindow::setChangeCallback(ChangeCallback callback) {
+    m_changeCallback = std::move(callback);
+  }
 
   std::optional<ActiveToplevel> KwinActiveWindow::current() const { return m_current; }
 
@@ -358,8 +366,10 @@ namespace compositors::kde {
     return ids;
   }
 
-  std::vector<ToplevelInfo>
-  KwinActiveWindow::windowsForApp(const std::string& idLower, const std::string& wmClassLower) const {
+  std::vector<ToplevelInfo> KwinActiveWindow::windowsForApp(
+      const std::string& idLower,
+      const std::string& wmClassLower
+  ) const {
     std::vector<ToplevelInfo> matched;
     matched.reserve(m_trackedWindows.size());
     std::uint64_t order = 0;
@@ -469,7 +479,10 @@ namespace compositors::kde {
   }
 
   void KwinActiveWindow::activateWindow(
-      const std::string& title, const std::string& appId, const std::string& uuid, bool warpPointer
+      const std::string& title,
+      const std::string& appId,
+      const std::string& uuid,
+      bool warpPointer
   ) {
     if (!m_scriptInstalled) {
       return;
@@ -511,7 +524,10 @@ for (const window of workspace.windowList()) {{
   }}
 }}
 )js",
-        jsStringLiteral(uuid), jsStringLiteral(appId), jsStringLiteral(title), warpPointer ? "true" : "false"
+        jsStringLiteral(uuid),
+        jsStringLiteral(appId),
+        jsStringLiteral(title),
+        warpPointer ? "true" : "false"
     );
 
     const std::string label = std::format("nythera-activate-{}", ++m_transientScriptSerial);
@@ -520,7 +536,11 @@ for (const window of workspace.windowList()) {{
     }
   }
 
-  void KwinActiveWindow::closeWindow(const std::string& title, const std::string& appId, const std::string& uuid) {
+  void KwinActiveWindow::closeWindow(
+      const std::string& title,
+      const std::string& appId,
+      const std::string& uuid
+  ) {
     if (!m_scriptInstalled) {
       return;
     }
@@ -548,7 +568,9 @@ for (const window of workspace.windowList()) {{
   break;
 }}
 )js",
-        jsStringLiteral(uuid), jsStringLiteral(appId), jsStringLiteral(title)
+        jsStringLiteral(uuid),
+        jsStringLiteral(appId),
+        jsStringLiteral(title)
     );
 
     const std::string label = std::format("nythera-close-{}", ++m_transientScriptSerial);
@@ -557,7 +579,8 @@ for (const window of workspace.windowList()) {{
     }
   }
 
-  std::optional<WindowMinimizeState> KwinActiveWindow::windowMinimizeState(std::string_view uuid) const {
+  std::optional<WindowMinimizeState>
+  KwinActiveWindow::windowMinimizeState(std::string_view uuid) const {
     if (!m_scriptInstalled) {
       return std::nullopt;
     }
@@ -604,7 +627,9 @@ for (const window of workspace.windowList()) {{
   }
 
   bool KwinActiveWindow::installScript(const std::string& scriptPath) {
-    auto scriptingProxy = [&] { return sdbus::createProxy(m_bus.connection(), kKwinBusName, kKwinScriptingPath); };
+    auto scriptingProxy = [&] {
+      return sdbus::createProxy(m_bus.connection(), kKwinBusName, kKwinScriptingPath);
+    };
 
     try {
       scriptingProxy()
@@ -662,7 +687,9 @@ for (const window of workspace.windowList()) {{
   void KwinActiveWindow::uninstallScript() {
     try {
       auto proxy = sdbus::createProxy(m_bus.connection(), kKwinBusName, kKwinScriptingPath);
-      proxy->callMethod("unloadScript").onInterface(kKwinScriptingInterface).withArguments(std::string(kScriptLabel));
+      proxy->callMethod("unloadScript")
+          .onInterface(kKwinScriptingInterface)
+          .withArguments(std::string(kScriptLabel));
     } catch (const sdbus::Error& e) {
       kLog.debug("kwin unloadScript on stop ignored: {}", e.getMessage());
     }
@@ -674,7 +701,8 @@ for (const window of workspace.windowList()) {{
       return false;
     }
 
-    const std::filesystem::path path = std::filesystem::path(stateDir) / std::format("kwin-transient-{}.js", label);
+    const std::filesystem::path path =
+        std::filesystem::path(stateDir) / std::format("kwin-transient-{}.js", label);
     if (!writeScriptFile(path, source)) {
       return false;
     }
@@ -683,7 +711,9 @@ for (const window of workspace.windowList()) {{
     const std::string labelString(label);
 
     try {
-      scriptingProxy->callMethod("unloadScript").onInterface(kKwinScriptingInterface).withArguments(labelString);
+      scriptingProxy->callMethod("unloadScript")
+          .onInterface(kKwinScriptingInterface)
+          .withArguments(labelString);
     } catch (const sdbus::Error&) {
     }
 
@@ -703,7 +733,8 @@ for (const window of workspace.windowList()) {{
 
     const std::string scriptPath = std::format("/Scripting/Script{}", scriptId);
     try {
-      auto scriptProxy = sdbus::createProxy(m_bus.connection(), kKwinBusName, sdbus::ObjectPath{scriptPath});
+      auto scriptProxy =
+          sdbus::createProxy(m_bus.connection(), kKwinBusName, sdbus::ObjectPath{scriptPath});
       scriptProxy->callMethod("run").onInterface("org.kde.kwin.Script");
     } catch (const sdbus::Error& e) {
       kLog.debug("kwin transient script run failed: {}", e.getMessage());
@@ -711,7 +742,9 @@ for (const window of workspace.windowList()) {{
     }
 
     try {
-      scriptingProxy->callMethod("unloadScript").onInterface(kKwinScriptingInterface).withArguments(labelString);
+      scriptingProxy->callMethod("unloadScript")
+          .onInterface(kKwinScriptingInterface)
+          .withArguments(labelString);
     } catch (const sdbus::Error&) {
     }
 
@@ -721,7 +754,9 @@ for (const window of workspace.windowList()) {{
   }
 
   void KwinActiveWindow::onNotifyActiveWindow(
-      const std::string& caption, const std::string& resourceClass, const std::string& uuid
+      const std::string& caption,
+      const std::string& resourceClass,
+      const std::string& uuid
   ) {
     const auto before = m_current;
 
@@ -785,7 +820,8 @@ for (const window of workspace.windowList()) {{
       if (!fields[3].empty() && fields[3] != "*") {
         window.desktopIds = splitString(fields[3], ',');
       }
-      if ((fields[5] == "true" || fields[5] == "false") && (fields[6] == "true" || fields[6] == "false")) {
+      if ((fields[5] == "true" || fields[5] == "false")
+          && (fields[6] == "true" || fields[6] == "false")) {
         window.minimizeState = WindowMinimizeState{
             .minimized = fields[5] == "true",
             .minimizable = fields[6] == "true",

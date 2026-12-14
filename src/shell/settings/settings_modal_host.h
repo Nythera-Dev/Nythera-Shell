@@ -48,10 +48,13 @@ namespace settings {
     SettingsModalHost& operator=(const SettingsModalHost&) = delete;
 
     void initialize(
-        InputDispatcher& inputDispatcher, std::function<void()> requestLayout, std::function<void()> requestUpdateOnly
+        InputDispatcher& inputDispatcher,
+        std::function<void()> requestLayout,
+        std::function<void()> requestUpdateOnly
     );
     void setOnModalClosed(std::function<void()> onModalClosed);
-    void attach(Node& sceneRoot, Node* settingsContent, Renderer& renderer, float width, float height);
+    void
+    attach(Node& sceneRoot, Node* settingsContent, Renderer& renderer, float width, float height);
     void detach();
     void resize(float width, float height);
 

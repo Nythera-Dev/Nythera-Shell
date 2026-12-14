@@ -65,17 +65,25 @@ int main() {
       out << plaintext;
     }
     fs::permissions(
-        cacheDir, P::owner_all | P::group_read | P::group_exec | P::others_read | P::others_exec,
+        cacheDir,
+        P::owner_all | P::group_read | P::group_exec | P::others_read | P::others_exec,
         fs::perm_options::replace
     );
-    fs::permissions(legacyPath, privateFileMode() | P::group_read | P::others_read, fs::perm_options::replace);
+    fs::permissions(
+        legacyPath,
+        privateFileMode() | P::group_read | P::others_read,
+        fs::perm_options::replace
+    );
 
     TEST_CHECK(calendar::cache::secureExisting(legacyPath));
     TEST_CHECK(mode(cacheDir) == privateDirectoryMode());
     TEST_CHECK(mode(legacyPath) == privateFileMode());
     const auto legacy = calendar::cache::readLegacy(legacyPath, 1024);
     TEST_CHECK(legacy.status == calendar::cache::LegacyReadStatus::Success);
-    const std::string legacyText(reinterpret_cast<const char*>(legacy.contents.data()), legacy.contents.size());
+    const std::string legacyText(
+        reinterpret_cast<const char*>(legacy.contents.data()),
+        legacy.contents.size()
+    );
     TEST_CHECK(legacyText == plaintext);
     TEST_CHECK(
         calendar::cache::readLegacy(cacheDir / "missing.json", 1024).status
@@ -83,7 +91,8 @@ int main() {
     );
 
     fs::permissions(
-        cacheDir, P::owner_all | P::group_read | P::group_exec | P::others_read | P::others_exec,
+        cacheDir,
+        P::owner_all | P::group_read | P::group_exec | P::others_read | P::others_exec,
         fs::perm_options::replace
     );
     TEST_CHECK(calendar::cache::writeEncrypted(encryptedPath, plaintext, *key));
@@ -92,12 +101,16 @@ int main() {
 
     {
       std::ifstream input(encryptedPath, std::ios::binary);
-      const std::string envelope{std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>()};
+      const std::string envelope{
+          std::istreambuf_iterator<char>(input),
+          std::istreambuf_iterator<char>()
+      };
       TEST_CHECK(!envelope.contains("private appointment"));
     }
     const auto decrypted = calendar::cache::readEncrypted(encryptedPath, *key, 1024);
     const std::string decryptedText(
-        reinterpret_cast<const char*>(decrypted.plaintext.data()), decrypted.plaintext.size()
+        reinterpret_cast<const char*>(decrypted.plaintext.data()),
+        decrypted.plaintext.size()
     );
     TEST_CHECK(decrypted.succeeded() && decryptedText == plaintext);
     TEST_CHECK(

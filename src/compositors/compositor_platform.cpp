@@ -75,7 +75,8 @@ namespace {
 
   constexpr Logger kLog("compositor_platform");
 
-  std::unordered_set<std::string> windowIdsFromAssignments(const std::vector<WorkspaceWindowAssignment>& assignments) {
+  std::unordered_set<std::string>
+  windowIdsFromAssignments(const std::vector<WorkspaceWindowAssignment>& assignments) {
     std::unordered_set<std::string> windowIds;
     windowIds.reserve(assignments.size());
     for (const auto& assignment : assignments) {
@@ -86,24 +87,34 @@ namespace {
     return windowIds;
   }
 
-  void
-  retainToplevelsWithWindowIds(std::vector<ToplevelInfo>& windows, const std::unordered_set<std::string>& windowIds) {
-    std::erase_if(windows, [&](const ToplevelInfo& window) { return !windowIds.contains(window.identifier); });
+  void retainToplevelsWithWindowIds(
+      std::vector<ToplevelInfo>& windows,
+      const std::unordered_set<std::string>& windowIds
+  ) {
+    std::erase_if(windows, [&](const ToplevelInfo& window) {
+      return !windowIds.contains(window.identifier);
+    });
   }
 
-  // Whether wlr-foreign-toplevel handles give the minimized state and take set_minimized and activation by wlr
-  // identity: on labwc and on compositors Noctalia doesn't recognize.
+  // Whether wlr-foreign-toplevel handles give the minimized state and take set_minimized and
+  // activation by wlr identity: on labwc and on compositors Noctalia doesn't recognize.
   bool usesWlrToplevelState() {
     const auto kind = compositors::detect();
-    return kind == compositors::CompositorKind::Labwc || kind == compositors::CompositorKind::Unknown;
+    return kind == compositors::CompositorKind::Labwc
+        || kind == compositors::CompositorKind::Unknown;
   }
 
-  const char* valueOrUnset(const char* value) { return value != nullptr && value[0] != '\0' ? value : "<unset>"; }
+  const char* valueOrUnset(const char* value) {
+    return value != nullptr && value[0] != '\0' ? value : "<unset>";
+  }
 
   void logSessionExitContext(compositors::CompositorKind compositor) {
     kLog.info(
-        "logout requested: compositor={} env_hint=\"{}\" xdg_session_id={} user={}", compositors::name(compositor),
-        compositors::envHint(), valueOrUnset(std::getenv("XDG_SESSION_ID")), valueOrUnset(std::getenv("USER"))
+        "logout requested: compositor={} env_hint=\"{}\" xdg_session_id={} user={}",
+        compositors::name(compositor),
+        compositors::envHint(),
+        valueOrUnset(std::getenv("XDG_SESSION_ID")),
+        valueOrUnset(std::getenv("USER"))
     );
   }
 
@@ -166,18 +177,22 @@ namespace {
       return true;
     }
 
-    if (process::launchFirstAvailable({{"systemctl", "--user", "stop", "graphical-session.target"}})) {
+    if (process::launchFirstAvailable(
+            {{"systemctl", "--user", "stop", "graphical-session.target"}}
+        )) {
       return true;
     }
-    if (const char* user = std::getenv("USER");
-        user != nullptr && user[0] != '\0' && process::launchFirstAvailable({{"loginctl", "terminate-user", user}})) {
+    if (const char* user = std::getenv("USER"); user != nullptr
+        && user[0] != '\0'
+        && process::launchFirstAvailable({{"loginctl", "terminate-user", user}})) {
       return true;
     }
 
     return false;
   }
 
-  std::unordered_set<std::string> outputScopedWindowIds(const WaylandWorkspaces* workspaces, wl_output* output) {
+  std::unordered_set<std::string>
+  outputScopedWindowIds(const WaylandWorkspaces* workspaces, wl_output* output) {
     std::unordered_set<std::string> ids;
     if (output == nullptr || workspaces == nullptr) {
       return ids;
@@ -194,7 +209,8 @@ namespace {
   // Toplevels whose output the compositor never announced stay in every output-scoped wlr list, so
   // the IPC window list is what actually places them: drop the ones owned by another output.
   void dropWindowsOnOtherOutputs(
-      std::vector<ToplevelInfo>& windows, const compositors::hyprland::HyprlandToplevelMapping& mapping,
+      std::vector<ToplevelInfo>& windows,
+      const compositors::hyprland::HyprlandToplevelMapping& mapping,
       const std::unordered_set<std::string>& outputWindowIds
   ) {
     if (outputWindowIds.empty()) {
@@ -214,7 +230,8 @@ namespace {
   }
 
   void mergeHyprlandExtWindows(
-      std::vector<ToplevelInfo>& windows, const std::vector<ToplevelInfo>& extWindows,
+      std::vector<ToplevelInfo>& windows,
+      const std::vector<ToplevelInfo>& extWindows,
       const compositors::hyprland::HyprlandToplevelMapping& mapping,
       const std::unordered_set<std::string>* outputWindowIds
   ) {
@@ -246,8 +263,10 @@ namespace {
           windows[wlr->second].extHandle = extWindow.extHandle;
           continue;
         }
-        // ext_foreign_toplevel_list has no per-output metadata; scope to this bar's monitor via IPC.
-        if (outputWindowIds != nullptr && (normalized.empty() || !outputWindowIds->contains(normalized))) {
+        // ext_foreign_toplevel_list has no per-output metadata; scope to this bar's monitor via
+        // IPC.
+        if (outputWindowIds != nullptr
+            && (normalized.empty() || !outputWindowIds->contains(normalized))) {
           continue;
         }
       } else if (outputWindowIds != nullptr) {
@@ -257,14 +276,17 @@ namespace {
     }
   }
 
-  template <typename BackendT> class FocusedOutputAdapter final : public compositors::FocusedOutputBackend {
+  template <typename BackendT>
+  class FocusedOutputAdapter final : public compositors::FocusedOutputBackend {
   public:
     FocusedOutputAdapter() = default;
 
     template <typename... Args>
     explicit FocusedOutputAdapter(Args&&... args) : m_backend(std::forward<Args>(args)...) {}
 
-    std::optional<std::string> focusedOutputName() const override { return m_backend.focusedOutputName(); }
+    std::optional<std::string> focusedOutputName() const override {
+      return m_backend.focusedOutputName();
+    }
 
     std::unordered_map<std::string, bool> outputPowerStates() const override {
       if constexpr (requires { m_backend.outputPowerStates(); }) {
@@ -283,17 +305,23 @@ namespace {
     BackendT m_backend;
   };
 
-  template <typename BackendT> class KeyboardLayoutBackendAdapter final : public KeyboardLayoutBackend {
+  template <typename BackendT>
+  class KeyboardLayoutBackendAdapter final : public KeyboardLayoutBackend {
   public:
     KeyboardLayoutBackendAdapter() = default;
 
     template <typename... Args>
-    explicit KeyboardLayoutBackendAdapter(Args&&... args) : m_backend(std::forward<Args>(args)...) {}
+    explicit KeyboardLayoutBackendAdapter(Args&&... args)
+        : m_backend(std::forward<Args>(args)...) {}
 
     bool isAvailable() const noexcept override { return m_backend.isAvailable(); }
     bool cycleLayout() const override { return m_backend.cycleLayout(); }
-    std::optional<KeyboardLayoutState> layoutState() const override { return m_backend.layoutState(); }
-    std::optional<std::string> currentLayoutName() const override { return m_backend.currentLayoutName(); }
+    std::optional<KeyboardLayoutState> layoutState() const override {
+      return m_backend.layoutState();
+    }
+    std::optional<std::string> currentLayoutName() const override {
+      return m_backend.currentLayoutName();
+    }
 
     bool connectSocket() override {
       if constexpr (requires { m_backend.connectSocket(); }) {
@@ -337,7 +365,9 @@ namespace {
     bool setOutputPower(WaylandConnection& wayland, bool on) const override {
       return m_callback && m_callback(wayland, on);
     }
-    bool isPerOutputTargeted(WaylandConnection& /*wayland*/) const override { return m_perOutputTargeted; }
+    bool isPerOutputTargeted(WaylandConnection& /*wayland*/) const override {
+      return m_perOutputTargeted;
+    }
 
   private:
     Callback m_callback;
@@ -354,7 +384,8 @@ namespace {
       return compositors::ext_workspace::setOutputPower(on);
     }
 
-    // Only the protocol reaches a monitor connected while the others are off; wlr-randr isn't run again on hotplug.
+    // Only the protocol reaches a monitor connected while the others are off; wlr-randr isn't run
+    // again on hotplug.
     bool isPerOutputTargeted(WaylandConnection& wayland) const override {
       return wayland.extension<OutputPowerGlobals>().available();
     }
@@ -370,9 +401,11 @@ namespace {
           }
       );
     case compositors::CompositorKind::Niri:
-      return std::make_unique<LambdaOutputPowerBackend>([&runtime = runtimeRegistry.niri()](
-                                                            WaylandConnection& /*wayland*/, bool on
-                                                        ) { return compositors::niri::setOutputPower(runtime, on); });
+      return std::make_unique<LambdaOutputPowerBackend>(
+          [&runtime = runtimeRegistry.niri()](WaylandConnection& /*wayland*/, bool on) {
+            return compositors::niri::setOutputPower(runtime, on);
+          }
+      );
     case compositors::CompositorKind::Sway:
       return std::make_unique<LambdaOutputPowerBackend>(
           [&runtime = runtimeRegistry.sway()](WaylandConnection& wayland, bool on) {
@@ -406,13 +439,17 @@ namespace {
   createFocusedOutputBackend(compositors::CompositorRuntimeRegistry& runtimeRegistry) {
     switch (compositors::detect()) {
     case compositors::CompositorKind::Hyprland:
-      return std::make_unique<FocusedOutputAdapter<HyprlandOutputBackend>>(runtimeRegistry.hyprland());
+      return std::make_unique<FocusedOutputAdapter<HyprlandOutputBackend>>(
+          runtimeRegistry.hyprland()
+      );
     case compositors::CompositorKind::Niri:
       return std::make_unique<FocusedOutputAdapter<NiriOutputBackend>>(runtimeRegistry.niri());
     case compositors::CompositorKind::Sway:
       return std::make_unique<FocusedOutputAdapter<SwayOutputBackend>>(runtimeRegistry.sway());
     case compositors::CompositorKind::Umbriel:
-      return std::make_unique<FocusedOutputAdapter<UmbrielOutputBackend>>(runtimeRegistry.umbriel());
+      return std::make_unique<FocusedOutputAdapter<UmbrielOutputBackend>>(
+          runtimeRegistry.umbriel()
+      );
     case compositors::CompositorKind::Dwl:
     case compositors::CompositorKind::Labwc:
     case compositors::CompositorKind::Kde:
@@ -447,15 +484,25 @@ namespace {
   createKeyboardLayoutBackend(compositors::CompositorRuntimeRegistry& runtimeRegistry) {
     switch (compositors::detect()) {
     case compositors::CompositorKind::Niri:
-      return std::make_unique<KeyboardLayoutBackendAdapter<NiriKeyboardBackend>>(runtimeRegistry.niri());
+      return std::make_unique<KeyboardLayoutBackendAdapter<NiriKeyboardBackend>>(
+          runtimeRegistry.niri()
+      );
     case compositors::CompositorKind::Hyprland:
-      return std::make_unique<KeyboardLayoutBackendAdapter<HyprlandKeyboardBackend>>(runtimeRegistry.hyprland());
+      return std::make_unique<KeyboardLayoutBackendAdapter<HyprlandKeyboardBackend>>(
+          runtimeRegistry.hyprland()
+      );
     case compositors::CompositorKind::Mango:
-      return std::make_unique<KeyboardLayoutBackendAdapter<MangoKeyboardBackend>>(runtimeRegistry.mango());
+      return std::make_unique<KeyboardLayoutBackendAdapter<MangoKeyboardBackend>>(
+          runtimeRegistry.mango()
+      );
     case compositors::CompositorKind::Sway:
-      return std::make_unique<KeyboardLayoutBackendAdapter<SwayKeyboardBackend>>(runtimeRegistry.sway());
+      return std::make_unique<KeyboardLayoutBackendAdapter<SwayKeyboardBackend>>(
+          runtimeRegistry.sway()
+      );
     case compositors::CompositorKind::Umbriel:
-      return std::make_unique<KeyboardLayoutBackendAdapter<UmbrielKeyboardBackend>>(runtimeRegistry.umbriel());
+      return std::make_unique<KeyboardLayoutBackendAdapter<UmbrielKeyboardBackend>>(
+          runtimeRegistry.umbriel()
+      );
     case compositors::CompositorKind::Dwl:
     case compositors::CompositorKind::Labwc:
     case compositors::CompositorKind::Kde:
@@ -465,7 +512,8 @@ namespace {
     return nullptr;
   }
 
-  std::string resolveKdeWorkspaceKey(const std::string& rawKey, const std::vector<Workspace>& workspaces) {
+  std::string
+  resolveKdeWorkspaceKey(const std::string& rawKey, const std::vector<Workspace>& workspaces) {
     if (rawKey.empty()) {
       return {};
     }
@@ -479,8 +527,8 @@ namespace {
         return workspace.id;
       }
     }
-    const bool numeric =
-        !rawKey.empty() && std::ranges::all_of(rawKey, [](unsigned char ch) { return std::isdigit(ch) != 0; });
+    const bool numeric = !rawKey.empty()
+        && std::ranges::all_of(rawKey, [](unsigned char ch) { return std::isdigit(ch) != 0; });
     if (numeric) {
       const auto value = std::stoul(rawKey);
       for (const auto& workspace : workspaces) {
@@ -516,7 +564,8 @@ namespace {
   }
 
   std::vector<WorkspaceWindowAssignment> kdeWorkspaceAssignmentsFromTracked(
-      const std::vector<WorkspaceWindow>& tracked, const std::vector<Workspace>& workspaces
+      const std::vector<WorkspaceWindow>& tracked,
+      const std::vector<Workspace>& workspaces
   ) {
     const auto allDesktopIds = kdeWorkspaceDisplayIds(workspaces);
 
@@ -569,8 +618,10 @@ namespace {
     return assignments;
   }
 
-  std::vector<WorkspaceWindow>
-  kdeTrackedWindowsForOutput(const std::vector<WorkspaceWindow>& tracked, std::string_view outputName) {
+  std::vector<WorkspaceWindow> kdeTrackedWindowsForOutput(
+      const std::vector<WorkspaceWindow>& tracked,
+      std::string_view outputName
+  ) {
     if (outputName.empty()) {
       return tracked;
     }
@@ -588,7 +639,9 @@ namespace {
   }
 
   void applyKdeWorkspaceOccupancy(
-      std::vector<Workspace>& workspaces, const std::vector<WorkspaceWindow>& tracked, std::string_view outputName
+      std::vector<Workspace>& workspaces,
+      const std::vector<WorkspaceWindow>& tracked,
+      std::string_view outputName
   ) {
     const auto filtered = kdeTrackedWindowsForOutput(tracked, outputName);
     if (workspaces.empty() || filtered.empty()) {
@@ -617,11 +670,16 @@ namespace {
 } // namespace
 
 CompositorPlatform::CompositorPlatform(WaylandConnection& wayland)
-    : m_wayland(wayland), m_shellGlobals(wayland.extension<ShellGlobals>()),
-      m_focusGrab(wayland.extension<FocusGrabService>()), m_toplevels(wayland.extension<ForeignToplevels>()),
-      m_compositorGlobals(wayland.extension<CompositorGlobals>()), m_layerShell(wayland.extension<LayerShell>()),
+    : m_wayland(wayland),
+      m_shellGlobals(wayland.extension<ShellGlobals>()),
+      m_focusGrab(wayland.extension<FocusGrabService>()),
+      m_toplevels(wayland.extension<ForeignToplevels>()),
+      m_compositorGlobals(wayland.extension<CompositorGlobals>()),
+      m_layerShell(wayland.extension<LayerShell>()),
       m_runtimeRegistry(std::make_unique<compositors::CompositorRuntimeRegistry>()),
-      m_eventSubscriptions(std::make_unique<compositors::CompositorEventSubscriptions>(*m_runtimeRegistry)),
+      m_eventSubscriptions(
+          std::make_unique<compositors::CompositorEventSubscriptions>(*m_runtimeRegistry)
+      ),
       m_workspaces(std::make_unique<WaylandWorkspaces>(*m_runtimeRegistry)) {
   m_workspaceMetadataBackend = createWorkspaceMetadataBackend(*m_runtimeRegistry);
   if (m_workspaceMetadataBackend != nullptr) {
@@ -636,30 +694,40 @@ CompositorPlatform::CompositorPlatform(WaylandConnection& wayland)
         [this] -> std::vector<Workspace> {
           return m_workspaces != nullptr ? m_workspaces->all() : std::vector<Workspace>{};
         },
-        [this](const std::function<void(const WlrToplevelSnapshot&)>& visit) { m_toplevels.visitWlrToplevels(visit); }
+        [this](const std::function<void(const WlrToplevelSnapshot&)>& visit) {
+          m_toplevels.visitWlrToplevels(visit);
+        }
     );
   }
-  if (auto focusedOutputBackend = createFocusedOutputBackend(*m_runtimeRegistry); focusedOutputBackend != nullptr) {
+  if (auto focusedOutputBackend = createFocusedOutputBackend(*m_runtimeRegistry);
+      focusedOutputBackend != nullptr) {
     m_focusedOutputBackends.push_back(std::move(focusedOutputBackend));
   }
   m_outputPowerBackend = createOutputPowerBackend(*m_runtimeRegistry);
   m_keyboardLayoutBackend = createKeyboardLayoutBackend(*m_runtimeRegistry);
 
-  m_workspaces->setOutputNameResolver([this](wl_output* output) { return connectorNameForOutput(output); });
+  m_workspaces->setOutputNameResolver([this](wl_output* output) {
+    return connectorNameForOutput(output);
+  });
 
   m_compositorGlobals.setWorkspaceManagerCallbacks(
       [this](ext_workspace_manager_v1* manager) { bindExtWorkspace(manager); },
       [this](zdwl_ipc_manager_v2* manager) { bindDwlIpcWorkspace(manager); }
   );
   m_compositorGlobals.setKdeVirtualDesktopManagerCallback(
-      [this](org_kde_plasma_virtual_desktop_management* management) { bindKdeVirtualDesktop(management); }
+      [this](org_kde_plasma_virtual_desktop_management* management) {
+        bindKdeVirtualDesktop(management);
+      }
   );
-  m_compositorGlobals.setHyprlandToplevelMappingManagerCallback([this](hyprland_toplevel_mapping_manager_v1* manager) {
-    bindHyprlandToplevelMappingManager(manager);
-  });
+  m_compositorGlobals.setHyprlandToplevelMappingManagerCallback(
+      [this](hyprland_toplevel_mapping_manager_v1* manager) {
+        bindHyprlandToplevelMappingManager(manager);
+      }
+  );
   m_toplevels.setChangeCallback([this] { notifyToplevelsChanged(); });
   m_wayland.setOutputLifecycleCallbacks(
-      [this](wl_output* output) { onOutputAdded(output); }, [this](wl_output* output) { onOutputRemoved(output); }
+      [this](wl_output* output) { onOutputAdded(output); },
+      [this](wl_output* output) { onOutputRemoved(output); }
   );
 }
 
@@ -724,7 +792,9 @@ void CompositorPlatform::cleanup() {
 
 wl_display* CompositorPlatform::display() const noexcept { return m_wayland.display(); }
 
-compositors::niri::NiriRuntime& CompositorPlatform::niriRuntime() noexcept { return m_runtimeRegistry->niri(); }
+compositors::niri::NiriRuntime& CompositorPlatform::niriRuntime() noexcept {
+  return m_runtimeRegistry->niri();
+}
 
 const compositors::niri::NiriRuntime& CompositorPlatform::niriRuntime() const noexcept {
   return m_runtimeRegistry->niri();
@@ -746,9 +816,13 @@ std::string CompositorPlatform::requestActivationToken(wl_surface* surface) cons
   return m_wayland.requestActivationToken(surface);
 }
 
-bool CompositorPlatform::hasGammaControl() const noexcept { return m_shellGlobals.gammaControlManager() != nullptr; }
+bool CompositorPlatform::hasGammaControl() const noexcept {
+  return m_shellGlobals.gammaControlManager() != nullptr;
+}
 
-const std::vector<WaylandOutput>& CompositorPlatform::outputs() const noexcept { return m_wayland.outputs(); }
+const std::vector<WaylandOutput>& CompositorPlatform::outputs() const noexcept {
+  return m_wayland.outputs();
+}
 
 const WaylandOutput* CompositorPlatform::findOutputByWl(wl_output* output) const {
   return m_wayland.findOutputByWl(output);
@@ -758,17 +832,25 @@ wl_output* CompositorPlatform::outputForSurface(wl_surface* surface) const noexc
   return m_wayland.outputForSurface(surface);
 }
 
-bool CompositorPlatform::hasPointerPosition() const noexcept { return m_wayland.hasPointerPosition(); }
+bool CompositorPlatform::hasPointerPosition() const noexcept {
+  return m_wayland.hasPointerPosition();
+}
 
-wl_surface* CompositorPlatform::lastPointerSurface() const noexcept { return m_wayland.lastPointerSurface(); }
+wl_surface* CompositorPlatform::lastPointerSurface() const noexcept {
+  return m_wayland.lastPointerSurface();
+}
 
-wl_surface* CompositorPlatform::lastKeyboardSurface() const noexcept { return m_wayland.lastKeyboardSurface(); }
+wl_surface* CompositorPlatform::lastKeyboardSurface() const noexcept {
+  return m_wayland.lastKeyboardSurface();
+}
 
 double CompositorPlatform::lastPointerX() const noexcept { return m_wayland.lastPointerX(); }
 
 double CompositorPlatform::lastPointerY() const noexcept { return m_wayland.lastPointerY(); }
 
-std::uint32_t CompositorPlatform::lastInputSerial() const noexcept { return m_wayland.lastInputSerial(); }
+std::uint32_t CompositorPlatform::lastInputSerial() const noexcept {
+  return m_wayland.lastInputSerial();
+}
 
 zwlr_layer_surface_v1* CompositorPlatform::layerSurfaceFor(wl_surface* surface) const noexcept {
   return m_layerShell.layerSurfaceFor(surface);
@@ -780,14 +862,16 @@ void CompositorPlatform::setCursorShape(std::uint32_t serial, std::uint32_t shap
   m_wayland.setCursorShape(serial, shape);
 }
 
-wl_output* CompositorPlatform::focusedInteractiveOutput(std::chrono::milliseconds pointerMaxAge) const {
+wl_output*
+CompositorPlatform::focusedInteractiveOutput(std::chrono::milliseconds pointerMaxAge) const {
   const auto outputReady = [this](wl_output* output) {
     const auto* info = m_wayland.findOutputByWl(output);
     return info != nullptr && info->done && info->output != nullptr && info->hasUsableGeometry();
   };
 
   if (compositors::detect() == compositors::CompositorKind::Mango && m_workspaces != nullptr) {
-    if (wl_output* ipc = m_workspaces->mangoIpcSelectedOutput(); ipc != nullptr && outputReady(ipc)) {
+    if (wl_output* ipc = m_workspaces->mangoIpcSelectedOutput();
+        ipc != nullptr && outputReady(ipc)) {
       return ipc;
     }
   }
@@ -799,7 +883,8 @@ wl_output* CompositorPlatform::focusedInteractiveOutput(std::chrono::millisecond
 
   if (compositors::isKde() && m_kwinActiveWindow != nullptr) {
     if (const auto focusedName = m_kwinActiveWindow->focusedOutputName(); focusedName.has_value()) {
-      if (wl_output* output = resolveOutputName(*focusedName); output != nullptr && outputReady(output)) {
+      if (wl_output* output = resolveOutputName(*focusedName);
+          output != nullptr && outputReady(output)) {
         return output;
       }
     }
@@ -810,18 +895,21 @@ wl_output* CompositorPlatform::focusedInteractiveOutput(std::chrono::millisecond
       continue;
     }
     if (const auto focusedName = backend->focusedOutputName(); focusedName.has_value()) {
-      if (wl_output* output = resolveOutputName(*focusedName); output != nullptr && outputReady(output)) {
+      if (wl_output* output = resolveOutputName(*focusedName);
+          output != nullptr && outputReady(output)) {
         return output;
       }
     }
   }
 
-  if (wl_output* output = m_toplevels.activeToplevelOutput(); output != nullptr && outputReady(output)) {
+  if (wl_output* output = m_toplevels.activeToplevelOutput();
+      output != nullptr && outputReady(output)) {
     return output;
   }
 
   if (wl_surface* keyboardSurface = m_wayland.lastKeyboardSurface(); keyboardSurface != nullptr) {
-    if (wl_output* output = m_wayland.outputForSurface(keyboardSurface); output != nullptr && outputReady(output)) {
+    if (wl_output* output = m_wayland.outputForSurface(keyboardSurface);
+        output != nullptr && outputReady(output)) {
       return output;
     }
   }
@@ -835,7 +923,8 @@ wl_output* CompositorPlatform::focusedInteractiveOutput(std::chrono::millisecond
   return nullptr;
 }
 
-wl_output* CompositorPlatform::preferredInteractiveOutput(std::chrono::milliseconds pointerMaxAge) const {
+wl_output*
+CompositorPlatform::preferredInteractiveOutput(std::chrono::milliseconds pointerMaxAge) const {
   if (wl_output* focused = focusedInteractiveOutput(pointerMaxAge); focused != nullptr) {
     return focused;
   }
@@ -850,7 +939,8 @@ wl_output* CompositorPlatform::preferredInteractiveOutput(std::chrono::milliseco
 bool CompositorPlatform::prefersOutputProbe() const noexcept { return compositors::isLabwc(); }
 
 void CompositorPlatform::probeFocusedOutput(
-    std::function<void(wl_output*)> callback, std::chrono::milliseconds timeout
+    std::function<void(wl_output*)> callback,
+    std::chrono::milliseconds timeout
 ) {
   // Replace any in-flight probe; only the latest request matters. A finished
   // probe goes inert (surface torn down, timer stopped) and lingers here until
@@ -871,7 +961,8 @@ std::optional<ActiveToplevel> CompositorPlatform::activeToplevel() const {
         if (title.empty() && appId.empty()) {
           return std::nullopt;
         }
-        if (auto matched = m_toplevels.matchToplevelByTitleAndAppId(title, appId, selected); matched.has_value()) {
+        if (auto matched = m_toplevels.matchToplevelByTitleAndAppId(title, appId, selected);
+            matched.has_value()) {
           return matched;
         }
         return ActiveToplevel{
@@ -892,7 +983,8 @@ std::optional<ActiveToplevel> CompositorPlatform::activeToplevel() const {
         if (title.empty() && appId.empty()) {
           return std::nullopt;
         }
-        if (auto matched = m_toplevels.matchToplevelByTitleAndAppId(title, appId, selected); matched.has_value()) {
+        if (auto matched = m_toplevels.matchToplevelByTitleAndAppId(title, appId, selected);
+            matched.has_value()) {
           return matched;
         }
         return ActiveToplevel{
@@ -931,7 +1023,8 @@ wl_output* CompositorPlatform::activeToplevelOutput() const {
 std::vector<std::string> CompositorPlatform::runningAppIds(wl_output* outputFilter) const {
   if (compositors::isUmbriel() && hasExactWindowIdentity()) {
     std::vector<std::string> ids;
-    for (const auto& window : m_workspaceMetadataBackend->workspaceWindows(connectorNameForOutput(outputFilter))) {
+    for (const auto& window :
+         m_workspaceMetadataBackend->workspaceWindows(connectorNameForOutput(outputFilter))) {
       if (!window.appId.empty() && m_toplevels.extHandleForIdentifier(window.windowId) != nullptr) {
         ids.push_back(window.appId);
       }
@@ -949,7 +1042,9 @@ std::vector<std::string> CompositorPlatform::runningAppIds(wl_output* outputFilt
 }
 
 std::vector<ToplevelInfo> CompositorPlatform::windowsForApp(
-    const std::string& idLower, const std::string& wmClassLower, wl_output* outputFilter
+    const std::string& idLower,
+    const std::string& wmClassLower,
+    wl_output* outputFilter
 ) const {
   if (compositors::isUmbriel() && hasExactWindowIdentity()) {
     return enrichedWindowsForApp(idLower, wmClassLower, outputFilter);
@@ -966,7 +1061,9 @@ std::vector<ToplevelInfo> CompositorPlatform::windowsForApp(
   for (auto& window : windows) {
     window.minimizeState = windowMinimizeState(window);
   }
-  if (!compositors::isHyprland() || m_hyprlandToplevelMapping == nullptr || !m_hyprlandToplevelMapping->available()) {
+  if (!compositors::isHyprland()
+      || m_hyprlandToplevelMapping == nullptr
+      || !m_hyprlandToplevelMapping->available()) {
     return windows;
   }
 
@@ -977,7 +1074,9 @@ std::vector<ToplevelInfo> CompositorPlatform::windowsForApp(
     return windows;
   }
   mergeHyprlandExtWindows(
-      windows, m_toplevels.extWindowsForApp(idLower, wmClassLower), *m_hyprlandToplevelMapping,
+      windows,
+      m_toplevels.extWindowsForApp(idLower, wmClassLower),
+      *m_hyprlandToplevelMapping,
       outputFilter != nullptr ? &outputWindowIds : nullptr
   );
   return windows;
@@ -991,7 +1090,9 @@ std::vector<ToplevelInfo> CompositorPlatform::windowsWithoutAppId(wl_output* out
   for (auto& window : windows) {
     window.minimizeState = windowMinimizeState(window);
   }
-  if (!compositors::isHyprland() || m_hyprlandToplevelMapping == nullptr || !m_hyprlandToplevelMapping->available()) {
+  if (!compositors::isHyprland()
+      || m_hyprlandToplevelMapping == nullptr
+      || !m_hyprlandToplevelMapping->available()) {
     return windows;
   }
   const auto outputWindowIds = outputScopedWindowIds(m_workspaces.get(), outputFilter);
@@ -1001,14 +1102,18 @@ std::vector<ToplevelInfo> CompositorPlatform::windowsWithoutAppId(wl_output* out
     return windows;
   }
   mergeHyprlandExtWindows(
-      windows, m_toplevels.extWindowsWithoutAppId(), *m_hyprlandToplevelMapping,
+      windows,
+      m_toplevels.extWindowsWithoutAppId(),
+      *m_hyprlandToplevelMapping,
       outputFilter != nullptr ? &outputWindowIds : nullptr
   );
   return windows;
 }
 
 std::vector<ToplevelInfo> CompositorPlatform::enrichedWindowsForApp(
-    const std::string& idLower, const std::string& wmClassLower, wl_output* outputFilter
+    const std::string& idLower,
+    const std::string& wmClassLower,
+    wl_output* outputFilter
 ) const {
   if (m_workspaceMetadataBackend != nullptr
       && m_workspaceMetadataBackend->hasExactWindowIdentity()
@@ -1019,7 +1124,10 @@ std::vector<ToplevelInfo> CompositorPlatform::enrichedWindowsForApp(
       w.minimizeState = windowMinimizeState(w);
     }
     if (!windows.empty()) {
-      retainToplevelsWithWindowIds(windows, windowIdsFromAssignments(workspaceWindowAssignments(outputFilter)));
+      retainToplevelsWithWindowIds(
+          windows,
+          windowIdsFromAssignments(workspaceWindowAssignments(outputFilter))
+      );
     }
     // Do not fall back to title/app-id matching while one side of the exact
     // identity join is still pending. The ext `done` or IPC update will retry.
@@ -1028,7 +1136,8 @@ std::vector<ToplevelInfo> CompositorPlatform::enrichedWindowsForApp(
   return windowsForApp(idLower, wmClassLower, outputFilter);
 }
 
-std::vector<ToplevelInfo> CompositorPlatform::enrichedWindowsWithoutAppId(wl_output* outputFilter) const {
+std::vector<ToplevelInfo>
+CompositorPlatform::enrichedWindowsWithoutAppId(wl_output* outputFilter) const {
   if (m_workspaceMetadataBackend != nullptr
       && m_workspaceMetadataBackend->hasExactWindowIdentity()
       && m_toplevels.hasExtList()) {
@@ -1038,7 +1147,10 @@ std::vector<ToplevelInfo> CompositorPlatform::enrichedWindowsWithoutAppId(wl_out
       w.minimizeState = windowMinimizeState(w);
     }
     if (!windows.empty()) {
-      retainToplevelsWithWindowIds(windows, windowIdsFromAssignments(workspaceWindowAssignments(outputFilter)));
+      retainToplevelsWithWindowIds(
+          windows,
+          windowIdsFromAssignments(workspaceWindowAssignments(outputFilter))
+      );
     }
     return windows;
   }
@@ -1085,7 +1197,8 @@ void CompositorPlatform::activateToplevelInfo(const ToplevelInfo& window) {
   }
 }
 
-std::optional<WindowMinimizeState> CompositorPlatform::windowMinimizeState(const ToplevelInfo& window) const {
+std::optional<WindowMinimizeState>
+CompositorPlatform::windowMinimizeState(const ToplevelInfo& window) const {
   if (compositors::isUmbriel()
       && m_workspaceMetadataBackend != nullptr
       && window.exactIdentity
@@ -1096,7 +1209,8 @@ std::optional<WindowMinimizeState> CompositorPlatform::windowMinimizeState(const
     return m_kwinActiveWindow->windowMinimizeState(window.identifier);
   }
   if (usesWlrToplevelState()) {
-    if (const auto minimized = m_toplevels.toplevelMinimized(window.handle); minimized.has_value()) {
+    if (const auto minimized = m_toplevels.toplevelMinimized(window.handle);
+        minimized.has_value()) {
       return WindowMinimizeState{.minimized = *minimized, .minimizable = true};
     }
   }
@@ -1120,7 +1234,8 @@ bool CompositorPlatform::minimizeToplevelInfo(const ToplevelInfo& window) {
 void CompositorPlatform::activateOrMinimizeToplevelInfo(const ToplevelInfo& window) {
   const auto state = windowMinimizeState(window);
   const auto active = activeToplevel();
-  const bool focused = window.handle != nullptr ? active.has_value() && active->handle == window.handle
+  const bool focused = window.handle != nullptr
+      ? active.has_value() && active->handle == window.handle
       : window.exactIdentity
       ? focusedCompositorWindowId() == std::optional(window.identifier)
       : active.has_value() && !window.identifier.empty() && active->identifier == window.identifier;
@@ -1157,7 +1272,9 @@ std::optional<bool> CompositorPlatform::hasUnminimizedToplevels(wl_output* outpu
   return sawWindow && !unknown ? std::optional(false) : std::nullopt;
 }
 
-void CompositorPlatform::closeToplevel(zwlr_foreign_toplevel_handle_v1* handle) { m_toplevels.closeToplevel(handle); }
+void CompositorPlatform::closeToplevel(zwlr_foreign_toplevel_handle_v1* handle) {
+  m_toplevels.closeToplevel(handle);
+}
 
 void CompositorPlatform::closeToplevelInfo(const ToplevelInfo& window) {
   if (window.handle != nullptr) {
@@ -1181,7 +1298,9 @@ void CompositorPlatform::setToplevelChangeCallback(ChangeCallback callback) {
   m_toplevelChangeCallback = std::move(callback);
 }
 
-void CompositorPlatform::bindHyprlandToplevelMappingManager(hyprland_toplevel_mapping_manager_v1* manager) {
+void CompositorPlatform::bindHyprlandToplevelMappingManager(
+    hyprland_toplevel_mapping_manager_v1* manager
+) {
   if (manager == nullptr) {
     if (m_hyprlandToplevelMapping != nullptr) {
       m_hyprlandToplevelMapping->cleanup();
@@ -1202,12 +1321,16 @@ void CompositorPlatform::syncHyprlandToplevelMappings() {
     return;
   }
   std::vector<zwlr_foreign_toplevel_handle_v1*> wlrHandles;
-  m_toplevels.visitWlrToplevelHandles([&](zwlr_foreign_toplevel_handle_v1* handle) { wlrHandles.push_back(handle); });
+  m_toplevels.visitWlrToplevelHandles([&](zwlr_foreign_toplevel_handle_v1* handle) {
+    wlrHandles.push_back(handle);
+  });
   m_hyprlandToplevelMapping->syncWlrHandles(wlrHandles);
 
   if (compositors::isHyprland() && m_toplevels.hasExtList()) {
     std::vector<ext_foreign_toplevel_handle_v1*> extHandles;
-    m_toplevels.visitExtToplevelHandles([&](ext_foreign_toplevel_handle_v1* handle) { extHandles.push_back(handle); });
+    m_toplevels.visitExtToplevelHandles([&](ext_foreign_toplevel_handle_v1* handle) {
+      extHandles.push_back(handle);
+    });
     m_hyprlandToplevelMapping->syncExtHandles(extHandles);
   }
 }
@@ -1262,14 +1385,17 @@ CompositorPlatform::compositorWindowIdForExtToplevel(ext_foreign_toplevel_handle
   return m_hyprlandToplevelMapping->windowIdForExtHandle(handle);
 }
 
-std::optional<std::string> CompositorPlatform::compositorWindowIdForToplevelInfo(const ToplevelInfo& info) const {
+std::optional<std::string>
+CompositorPlatform::compositorWindowIdForToplevelInfo(const ToplevelInfo& info) const {
   if (info.handle != nullptr) {
-    if (const auto id = compositorWindowIdForToplevel(info.handle); id.has_value() && !id->empty()) {
+    if (const auto id = compositorWindowIdForToplevel(info.handle);
+        id.has_value() && !id->empty()) {
       return id;
     }
   }
   if (info.extHandle != nullptr) {
-    if (const auto id = compositorWindowIdForExtToplevel(info.extHandle); id.has_value() && !id->empty()) {
+    if (const auto id = compositorWindowIdForExtToplevel(info.extHandle);
+        id.has_value() && !id->empty()) {
       return id;
     }
   }
@@ -1357,14 +1483,19 @@ bool CompositorPlatform::extToplevelIsLive(const ext_foreign_toplevel_handle_v1*
 }
 
 std::optional<std::string> CompositorPlatform::focusedExtToplevelIdentifier() const {
-  const auto id = m_workspaces != nullptr ? m_workspaces->focusedExtToplevelIdentifier() : std::nullopt;
+  const auto id =
+      m_workspaces != nullptr ? m_workspaces->focusedExtToplevelIdentifier() : std::nullopt;
   return id && !id->empty() ? id : std::nullopt;
 }
 
 bool CompositorPlatform::hasExactExtToplevelIdentity() const noexcept {
   return hasExactWindowIdentity()
-      || (m_hyprlandToplevelMapping != nullptr && m_hyprlandToplevelMapping->available() && m_toplevels.hasExtList())
-      || (m_workspaces != nullptr && m_toplevels.hasExtList() && m_workspaces->publishesExtToplevelIdentity());
+      || (m_hyprlandToplevelMapping != nullptr
+          && m_hyprlandToplevelMapping->available()
+          && m_toplevels.hasExtList())
+      || (m_workspaces != nullptr
+          && m_toplevels.hasExtList()
+          && m_workspaces->publishesExtToplevelIdentity());
 }
 
 void CompositorPlatform::setWorkspaceChangeCallback(ChangeCallback callback) {
@@ -1421,11 +1552,15 @@ void CompositorPlatform::activateWorkspace(wl_output* output, const Workspace& w
 std::size_t CompositorPlatform::addWorkspacePollFds(std::vector<pollfd>& fds) const {
   const auto start = fds.size();
   if (m_workspaces != nullptr && m_workspaces->pollFd() >= 0) {
-    fds.push_back({.fd = m_workspaces->pollFd(), .events = m_workspaces->pollEvents(), .revents = 0});
+    fds.push_back(
+        {.fd = m_workspaces->pollFd(), .events = m_workspaces->pollEvents(), .revents = 0}
+    );
   }
   if (m_workspaceMetadataBackend != nullptr && m_workspaceMetadataBackend->pollFd() >= 0) {
     fds.push_back(
-        {.fd = m_workspaceMetadataBackend->pollFd(), .events = m_workspaceMetadataBackend->pollEvents(), .revents = 0}
+        {.fd = m_workspaceMetadataBackend->pollFd(),
+         .events = m_workspaceMetadataBackend->pollEvents(),
+         .revents = 0}
     );
   }
   return start;
@@ -1442,11 +1577,16 @@ int CompositorPlatform::workspacePollTimeoutMs() const noexcept {
   return timeout;
 }
 
-void CompositorPlatform::dispatchWorkspacePoll(const std::vector<pollfd>& fds, std::size_t startIdx) {
+void CompositorPlatform::dispatchWorkspacePoll(
+    const std::vector<pollfd>& fds,
+    std::size_t startIdx
+) {
   std::size_t index = startIdx;
   if (m_workspaces != nullptr) {
     short revents = 0;
-    if (m_workspaces->pollFd() >= 0 && index < fds.size() && fds[index].fd == m_workspaces->pollFd()) {
+    if (m_workspaces->pollFd() >= 0
+        && index < fds.size()
+        && fds[index].fd == m_workspaces->pollFd()) {
       revents = fds[index].revents;
       ++index;
     }
@@ -1481,12 +1621,17 @@ std::vector<Workspace> CompositorPlatform::workspaces() const {
 
 std::vector<Workspace> CompositorPlatform::workspaces(wl_output* output) const {
   syncLabwcMetadata();
-  auto current = m_workspaces != nullptr ? m_workspaces->forOutput(output) : std::vector<Workspace>{};
+  auto current =
+      m_workspaces != nullptr ? m_workspaces->forOutput(output) : std::vector<Workspace>{};
   if (m_workspaceMetadataBackend != nullptr) {
     m_workspaceMetadataBackend->apply(current, connectorNameForOutput(output));
   }
   if (compositors::isKde() && m_kwinActiveWindow != nullptr && m_kwinActiveWindow->isAvailable()) {
-    applyKdeWorkspaceOccupancy(current, m_kwinActiveWindow->trackedWorkspaceWindows(), connectorNameForOutput(output));
+    applyKdeWorkspaceOccupancy(
+        current,
+        m_kwinActiveWindow->trackedWorkspaceWindows(),
+        connectorNameForOutput(output)
+    );
   }
   if (m_workspaceAlertService != nullptr) {
     m_workspaceAlertService->applyOverlay(current);
@@ -1511,7 +1656,8 @@ bool CompositorPlatform::isKnownWorkspaceAlertKey(std::string_view workspaceId) 
   });
 }
 
-std::optional<std::string> CompositorPlatform::workspaceAlertKeyForWindow(std::string_view windowId) const {
+std::optional<std::string>
+CompositorPlatform::workspaceAlertKeyForWindow(std::string_view windowId) const {
   if (windowId.empty()) {
     return std::nullopt;
   }
@@ -1519,8 +1665,12 @@ std::optional<std::string> CompositorPlatform::workspaceAlertKeyForWindow(std::s
   // matches it against a workspace's id/name/index, so store it directly once
   // it resolves to a current workspace.
   const auto resolveForOutput = [this, windowId](wl_output* output) -> std::optional<std::string> {
-    auto token = WorkspaceAlertService::workspaceTokenForWindow(windowId, workspaceWindowAssignments(output));
-    if (token.has_value() && WorkspaceAlertService::isKnownWorkspaceToken(*token, workspaces(output))) {
+    auto token = WorkspaceAlertService::workspaceTokenForWindow(
+        windowId,
+        workspaceWindowAssignments(output)
+    );
+    if (token.has_value()
+        && WorkspaceAlertService::isKnownWorkspaceToken(*token, workspaces(output))) {
       return token;
     }
     return std::nullopt;
@@ -1563,8 +1713,10 @@ std::size_t CompositorPlatform::clearActiveWorkspaceAlerts() {
 std::unordered_map<std::string, std::vector<std::string>>
 CompositorPlatform::appIdsByWorkspace(wl_output* outputFilter) const {
   if (compositors::isKde() && m_kwinActiveWindow != nullptr && m_kwinActiveWindow->isAvailable()) {
-    const auto tracked =
-        kdeTrackedWindowsForOutput(m_kwinActiveWindow->trackedWorkspaceWindows(), connectorNameForOutput(outputFilter));
+    const auto tracked = kdeTrackedWindowsForOutput(
+        m_kwinActiveWindow->trackedWorkspaceWindows(),
+        connectorNameForOutput(outputFilter)
+    );
     if (!tracked.empty()) {
       const auto knownWorkspaces = this->workspaces(outputFilter);
       const auto assignments = kdeWorkspaceAssignmentsFromTracked(tracked, knownWorkspaces);
@@ -1581,7 +1733,8 @@ CompositorPlatform::appIdsByWorkspace(wl_output* outputFilter) const {
     }
   }
   if (m_workspaceMetadataBackend != nullptr) {
-    const auto fromMetadata = m_workspaceMetadataBackend->appIdsByWorkspace(connectorNameForOutput(outputFilter));
+    const auto fromMetadata =
+        m_workspaceMetadataBackend->appIdsByWorkspace(connectorNameForOutput(outputFilter));
     if (!fromMetadata.empty()) {
       return fromMetadata;
     }
@@ -1597,11 +1750,14 @@ std::vector<std::string> CompositorPlatform::workspaceDisplayKeys(wl_output* out
   return {};
 }
 
-std::vector<WorkspaceWindowAssignment> CompositorPlatform::workspaceWindowAssignments(wl_output* outputFilter) const {
+std::vector<WorkspaceWindowAssignment>
+CompositorPlatform::workspaceWindowAssignments(wl_output* outputFilter) const {
   syncLabwcMetadata();
   if (compositors::isKde() && m_kwinActiveWindow != nullptr && m_kwinActiveWindow->isAvailable()) {
-    const auto tracked =
-        kdeTrackedWindowsForOutput(m_kwinActiveWindow->trackedWorkspaceWindows(), connectorNameForOutput(outputFilter));
+    const auto tracked = kdeTrackedWindowsForOutput(
+        m_kwinActiveWindow->trackedWorkspaceWindows(),
+        connectorNameForOutput(outputFilter)
+    );
     if (!tracked.empty()) {
       return kdeWorkspaceAssignmentsFromTracked(tracked, this->workspaces(outputFilter));
     }
@@ -1632,18 +1788,26 @@ std::vector<WorkspaceWindowAssignment> CompositorPlatform::workspaceWindowAssign
   return result;
 }
 
-bool CompositorPlatform::hasVisibleLeftUnderlap(wl_output* output, int reservedLeft, int reservedRight) const {
+bool CompositorPlatform::hasVisibleLeftUnderlap(
+    wl_output* output,
+    int reservedLeft,
+    int reservedRight
+) const {
   const auto* info = findOutputByWl(output);
   return info
       && m_workspaceMetadataBackend
       && m_workspaceMetadataBackend->hasVisibleLeftUnderlap(
-          connectorNameForOutput(output), info->logicalX + reservedLeft,
-          info->effectiveLogicalWidth() - reservedLeft - reservedRight, info->logicalX
+          connectorNameForOutput(output),
+          info->logicalX + reservedLeft,
+          info->effectiveLogicalWidth() - reservedLeft - reservedRight,
+          info->logicalX
       );
 }
 
-std::vector<std::string> CompositorPlatform::openOverlayWorkspaceKeys(wl_output* outputFilter) const {
-  return m_workspaces != nullptr ? m_workspaces->openOverlayWorkspaceKeys(outputFilter) : std::vector<std::string>{};
+std::vector<std::string>
+CompositorPlatform::openOverlayWorkspaceKeys(wl_output* outputFilter) const {
+  return m_workspaces != nullptr ? m_workspaces->openOverlayWorkspaceKeys(outputFilter)
+                                 : std::vector<std::string>{};
 }
 
 bool CompositorPlatform::hasOnScreenOverlay(wl_output* outputFilter) const {
@@ -1652,7 +1816,8 @@ bool CompositorPlatform::hasOnScreenOverlay(wl_output* outputFilter) const {
 }
 
 TaskbarAssignmentMode CompositorPlatform::taskbarAssignmentMode() const noexcept {
-  return m_workspaces != nullptr ? m_workspaces->taskbarAssignmentMode() : TaskbarAssignmentMode::Generic;
+  return m_workspaces != nullptr ? m_workspaces->taskbarAssignmentMode()
+                                 : TaskbarAssignmentMode::Generic;
 }
 
 bool CompositorPlatform::supportsTaskbarWorkspaceGrouping() const noexcept {
@@ -1669,20 +1834,25 @@ bool CompositorPlatform::supportsTaskbarWorkspaceGrouping() const noexcept {
   if (m_workspaces != nullptr && std::string_view(m_workspaces->backendName()) != "none") {
     return true;
   }
-  if (m_workspaceMetadataBackend != nullptr && !m_workspaceMetadataBackend->workspaceKeys({}).empty()) {
+  if (m_workspaceMetadataBackend != nullptr
+      && !m_workspaceMetadataBackend->workspaceKeys({}).empty()) {
     return true;
   }
   return false;
 }
 
 std::unordered_map<std::uintptr_t, WorkspaceWindow> CompositorPlatform::assignTaskbarWindows(
-    const std::vector<TaskbarWindowCandidate>& windows, wl_output* outputFilter
+    const std::vector<TaskbarWindowCandidate>& windows,
+    wl_output* outputFilter
 ) const {
   return m_workspaces != nullptr ? m_workspaces->assignTaskbarWindows(windows, outputFilter)
                                  : std::unordered_map<std::uintptr_t, WorkspaceWindow>{};
 }
 
-void CompositorPlatform::focusCompositorWindow(const std::string& windowId, bool warpPointer) const {
+void CompositorPlatform::focusCompositorWindow(
+    const std::string& windowId,
+    bool warpPointer
+) const {
   if (usesWlrToplevelState() && toplevel_identity::isWlr(windowId)) {
     m_toplevels.visitWlrToplevels([&](const WlrToplevelSnapshot& window) {
       if (toplevel_identity::wlr(reinterpret_cast<std::uintptr_t>(window.handle)) == windowId) {
@@ -1691,11 +1861,15 @@ void CompositorPlatform::focusCompositorWindow(const std::string& windowId, bool
     });
     return;
   }
-  if (compositors::isKde() && m_kwinActiveWindow != nullptr && m_kwinActiveWindow->isAvailable() && !windowId.empty()) {
+  if (compositors::isKde()
+      && m_kwinActiveWindow != nullptr
+      && m_kwinActiveWindow->isAvailable()
+      && !windowId.empty()) {
     m_kwinActiveWindow->activateWindow({}, {}, windowId, warpPointer);
     return;
   }
-  if (m_workspaceMetadataBackend != nullptr && m_workspaceMetadataBackend->focusWindowById(windowId, warpPointer)) {
+  if (m_workspaceMetadataBackend != nullptr
+      && m_workspaceMetadataBackend->focusWindowById(windowId, warpPointer)) {
     return;
   }
   if (m_workspaces != nullptr) {
@@ -1733,11 +1907,14 @@ void CompositorPlatform::moveToplevelToOutput(const ToplevelInfo& window, wl_out
     return;
   }
   const std::string selector = "address:0x" + normalized;
-  (void)compositors::hyprland::moveWindowToOutput(m_runtimeRegistry->hyprland(), selector, connector);
+  (void)
+      compositors::hyprland::moveWindowToOutput(m_runtimeRegistry->hyprland(), selector, connector);
 }
 
 void CompositorPlatform::activateKdeWindow(
-    const std::string& title, const std::string& appId, const std::string& uuid
+    const std::string& title,
+    const std::string& appId,
+    const std::string& uuid
 ) {
   if (m_kwinActiveWindow != nullptr && m_kwinActiveWindow->isAvailable()) {
     m_kwinActiveWindow->activateWindow(title, appId, uuid);
@@ -1771,7 +1948,8 @@ std::string CompositorPlatform::currentKeyboardLayoutName() const {
 
 std::vector<std::string> CompositorPlatform::keyboardLayoutNames() const {
   if (m_keyboardLayoutBackend != nullptr) {
-    if (const auto state = m_keyboardLayoutBackend->layoutState(); state.has_value() && !state->names.empty()) {
+    if (const auto state = m_keyboardLayoutBackend->layoutState();
+        state.has_value() && !state->names.empty()) {
       if (state->names.size() > 1) {
         return state->names;
       }
@@ -1788,7 +1966,8 @@ void CompositorPlatform::setKeyboardLayoutChangeCallback(ChangeCallback callback
     m_keyboardLayoutBackend->setChangeCallback(m_keyboardLayoutChangeCallback);
     m_keyboardLayoutBackend->connectSocket();
   } else {
-    // No compositor IPC: the seat's xkb group is the only layout source, so it drives change events.
+    // No compositor IPC: the seat's xkb group is the only layout source, so it drives change
+    // events.
     m_wayland.setKeyboardLayoutChangeCallback(m_keyboardLayoutChangeCallback);
   }
 }
@@ -1796,13 +1975,20 @@ void CompositorPlatform::setKeyboardLayoutChangeCallback(ChangeCallback callback
 void CompositorPlatform::addKeyboardLayoutPollFds(std::vector<pollfd>& fds) const {
   if (m_keyboardLayoutBackend != nullptr && m_keyboardLayoutBackend->pollFd() >= 0) {
     fds.push_back(
-        {.fd = m_keyboardLayoutBackend->pollFd(), .events = m_keyboardLayoutBackend->pollEvents(), .revents = 0}
+        {.fd = m_keyboardLayoutBackend->pollFd(),
+         .events = m_keyboardLayoutBackend->pollEvents(),
+         .revents = 0}
     );
   }
 }
 
-void CompositorPlatform::dispatchKeyboardLayoutPoll(const std::vector<pollfd>& fds, std::size_t startIdx) {
-  if (m_keyboardLayoutBackend != nullptr && m_keyboardLayoutBackend->pollFd() >= 0 && startIdx < fds.size()) {
+void CompositorPlatform::dispatchKeyboardLayoutPoll(
+    const std::vector<pollfd>& fds,
+    std::size_t startIdx
+) {
+  if (m_keyboardLayoutBackend != nullptr
+      && m_keyboardLayoutBackend->pollFd() >= 0
+      && startIdx < fds.size()) {
     m_keyboardLayoutBackend->dispatchPoll(fds[startIdx].revents);
   }
 }
@@ -1813,7 +1999,11 @@ bool CompositorPlatform::requestSessionExit() const {
 
   constexpr std::chrono::milliseconds kUwsmProbeTimeout{2000};
   if (process::commandExists("uwsm")
-      && process::runSyncWithTimeout({"uwsm", "check", "is-active", "compositor-only"}, kUwsmProbeTimeout).exitCode
+      && process::runSyncWithTimeout(
+             {"uwsm", "check", "is-active", "compositor-only"},
+             kUwsmProbeTimeout
+         )
+              .exitCode
           == 0) {
     return process::runAsync({"uwsm", "stop"});
   }
@@ -1832,7 +2022,8 @@ bool CompositorPlatform::requestSessionExit() const {
   }
   case compositors::CompositorKind::Niri:
     return m_runtimeRegistry->niri().requestAction(
-        nlohmann::json{{"Quit", nlohmann::json{{"skip_confirmation", true}}}}, true
+        nlohmann::json{{"Quit", nlohmann::json{{"skip_confirmation", true}}}},
+        true
     );
   case compositors::CompositorKind::Mango:
     return process::launchFirstAvailable({{"mmsg", "dispatch", "quit"}});
@@ -1907,7 +2098,8 @@ void CompositorPlatform::setOutputPowerChangeCallback(const ChangeCallback& call
 }
 
 bool CompositorPlatform::tracksOverviewState() const noexcept {
-  return m_workspaceMetadataBackend != nullptr && m_workspaceMetadataBackend->canTrackOverviewState();
+  return m_workspaceMetadataBackend != nullptr
+      && m_workspaceMetadataBackend->canTrackOverviewState();
 }
 
 bool CompositorPlatform::hasOverviewState() const noexcept {
@@ -1929,7 +2121,9 @@ bool CompositorPlatform::closeOverview() const {
     return umbrielRuntime().requestAction("overview-toggle");
   }
   if (compositors::isNiri()) {
-    return niriRuntime().requestAction(nlohmann::json{{"ToggleOverview", nlohmann::json::object()}});
+    return niriRuntime().requestAction(
+        nlohmann::json{{"ToggleOverview", nlohmann::json::object()}}
+    );
   }
   return false;
 }
@@ -1940,7 +2134,9 @@ void CompositorPlatform::bindExtWorkspace(ext_workspace_manager_v1* manager) {
   }
 }
 
-void CompositorPlatform::bindKdeVirtualDesktop(org_kde_plasma_virtual_desktop_management* management) {
+void CompositorPlatform::bindKdeVirtualDesktop(
+    org_kde_plasma_virtual_desktop_management* management
+) {
   if (m_workspaces != nullptr) {
     m_workspaces->bindKdeVirtualDesktop(management);
   }
@@ -1996,7 +2192,8 @@ std::string CompositorPlatform::connectorNameForOutput(wl_output* output) const 
   return {};
 }
 
-std::vector<CompositorPlatform::WorkspaceModelSnapshot> CompositorPlatform::workspaceModelSnapshot() const {
+std::vector<CompositorPlatform::WorkspaceModelSnapshot>
+CompositorPlatform::workspaceModelSnapshot() const {
   auto sortedAssignments = [](std::vector<WorkspaceWindowAssignment> assignments) {
     std::ranges::sort(assignments, [](const auto& lhs, const auto& rhs) {
       if (lhs.windowId != rhs.windowId) {
@@ -2034,7 +2231,8 @@ std::vector<CompositorPlatform::WorkspaceModelSnapshot> CompositorPlatform::work
 }
 
 bool CompositorPlatform::sameWorkspaceModelSnapshot(
-    const std::vector<WorkspaceModelSnapshot>& lhs, const std::vector<WorkspaceModelSnapshot>& rhs
+    const std::vector<WorkspaceModelSnapshot>& lhs,
+    const std::vector<WorkspaceModelSnapshot>& rhs
 ) {
   auto sameWorkspace = [](const Workspace& a, const Workspace& b) {
     return a.id == b.id
@@ -2084,19 +2282,25 @@ std::optional<OutputWorkArea> CompositorPlatform::outputWorkArea(wl_output* outp
   return compositors::umbriel::outputWorkArea(umbrielRuntime(), info->connectorName);
 }
 
-std::optional<InspectorWindowDetails> CompositorPlatform::inspectorWindowDetails(std::string_view id) const {
-  return m_workspaceMetadataBackend ? m_workspaceMetadataBackend->inspectorWindowDetails(id) : std::nullopt;
+std::optional<InspectorWindowDetails>
+CompositorPlatform::inspectorWindowDetails(std::string_view id) const {
+  return m_workspaceMetadataBackend ? m_workspaceMetadataBackend->inspectorWindowDetails(id)
+                                    : std::nullopt;
 }
 std::vector<InspectorWorkspace> CompositorPlatform::inspectorWorkspaces() const {
   return m_workspaceMetadataBackend ? m_workspaceMetadataBackend->inspectorWorkspaces()
                                     : std::vector<InspectorWorkspace>{};
 }
-InspectorWindowCapabilities CompositorPlatform::inspectorWindowCapabilities(std::string_view id) const {
+InspectorWindowCapabilities
+CompositorPlatform::inspectorWindowCapabilities(std::string_view id) const {
   return m_workspaceMetadataBackend ? m_workspaceMetadataBackend->inspectorWindowCapabilities(id)
                                     : InspectorWindowCapabilities{};
 }
 bool CompositorPlatform::runInspectorWindowAction(
-    std::string_view id, InspectorWindowAction action, std::string_view destination
+    std::string_view id,
+    InspectorWindowAction action,
+    std::string_view destination
 ) {
-  return m_workspaceMetadataBackend && m_workspaceMetadataBackend->runInspectorWindowAction(id, action, destination);
+  return m_workspaceMetadataBackend
+      && m_workspaceMetadataBackend->runInspectorWindowAction(id, action, destination);
 }

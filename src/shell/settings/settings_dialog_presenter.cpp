@@ -33,9 +33,14 @@ namespace settings {
   }
 
   void SettingsDialogPresenter::initialize(
-      SettingsModalHost& host, AnimationManager& animations, ThumbnailService& thumbnails,
-      ColorPickerDialogPresenter& colorFallback, GlyphPickerDialogPresenter& glyphFallback,
-      FileDialogPresenter& fileFallback, std::function<bool()> shouldUseModal, std::function<float()> uiScale,
+      SettingsModalHost& host,
+      AnimationManager& animations,
+      ThumbnailService& thumbnails,
+      ColorPickerDialogPresenter& colorFallback,
+      GlyphPickerDialogPresenter& glyphFallback,
+      FileDialogPresenter& fileFallback,
+      std::function<bool()> shouldUseModal,
+      std::function<float()> uiScale,
       std::function<void()> dismissSelectDropdown
   ) {
     m_host = &host;
@@ -51,7 +56,9 @@ namespace settings {
 
   bool SettingsDialogPresenter::useModal() const { return m_shouldUseModal && m_shouldUseModal(); }
 
-  float SettingsDialogPresenter::scale() const { return std::max(0.1F, m_uiScale ? m_uiScale() : 1.0F); }
+  float SettingsDialogPresenter::scale() const {
+    return std::max(0.1F, m_uiScale ? m_uiScale() : 1.0F);
+  }
 
   bool SettingsDialogPresenter::openColorPicker() {
     discardColorPresentation();
@@ -113,7 +120,8 @@ namespace settings {
               }
               auto sheet = std::make_unique<ColorPickerSheet>(dialogScale);
               sheet->setTitle(ColorPickerDialog::currentOptions().title);
-              if (const auto& initial = ColorPickerDialog::currentOptions().initialColor; initial.has_value()) {
+              if (const auto& initial = ColorPickerDialog::currentOptions().initialColor;
+                  initial.has_value()) {
                 sheet->colorPicker()->setColor(*initial);
               } else {
                 sheet->colorPicker()->setColor(colorForRole(ColorRole::Primary));
@@ -136,9 +144,11 @@ namespace settings {
               return sheet;
             },
             .measure =
-                [dialogScale, padding](Renderer& /*renderer*/, const SettingsModalLayoutSpace& space) {
+                [dialogScale,
+                 padding](Renderer& /*renderer*/, const SettingsModalLayoutSpace& space) {
                   const float panelWidth = std::min(
-                      ColorPickerSheet::preferredDialogWidth(dialogScale), space.maxContentWidth + 2.0F * padding
+                      ColorPickerSheet::preferredDialogWidth(dialogScale),
+                      space.maxContentWidth + 2.0F * padding
                   );
                   const float panelHeight = std::min(
                       ColorPickerSheet::preferredDialogHeight(panelWidth, dialogScale),
@@ -156,9 +166,15 @@ namespace settings {
                   }
                   const float sheetPadding = Style::spaceSm * dialogScale;
                   m_colorSheet->setPickerColumnWidth(std::max(160.0F, width - 2.0F * sheetPadding));
-                  m_colorSheet->arrange(renderer, LayoutRect{.x = 0.0F, .y = 0.0F, .width = width, .height = height});
+                  m_colorSheet->arrange(
+                      renderer,
+                      LayoutRect{.x = 0.0F, .y = 0.0F, .width = width, .height = height}
+                  );
                 },
-            .initialFocusArea = [this] { return m_colorSheet != nullptr ? m_colorSheet->initialFocusArea() : nullptr; },
+            .initialFocusArea =
+                [this] {
+                  return m_colorSheet != nullptr ? m_colorSheet->initialFocusArea() : nullptr;
+                },
             .requestClose =
                 [this, aliveGuard] {
                   if (!aliveGuard.expired()) {
@@ -222,11 +238,15 @@ namespace settings {
               return sheet;
             },
             .measure =
-                [dialogScale, padding](Renderer& /*renderer*/, const SettingsModalLayoutSpace& space) {
-                  const float panelWidth =
-                      std::min(GlyphPicker::preferredDialogWidth(dialogScale), space.maxContentWidth + 2.0F * padding);
+                [dialogScale,
+                 padding](Renderer& /*renderer*/, const SettingsModalLayoutSpace& space) {
+                  const float panelWidth = std::min(
+                      GlyphPicker::preferredDialogWidth(dialogScale),
+                      space.maxContentWidth + 2.0F * padding
+                  );
                   const float panelHeight = std::min(
-                      GlyphPicker::preferredDialogHeight(dialogScale), space.maxContentHeight + 2.0F * padding
+                      GlyphPicker::preferredDialogHeight(dialogScale),
+                      space.maxContentHeight + 2.0F * padding
                   );
                   return LayoutSize{
                       .width = std::max(1.0F, panelWidth - 2.0F * padding),
@@ -236,10 +256,16 @@ namespace settings {
             .arrange =
                 [this](Renderer& renderer, float width, float height) {
                   if (m_glyphSheet != nullptr) {
-                    m_glyphSheet->arrange(renderer, LayoutRect{.x = 0.0F, .y = 0.0F, .width = width, .height = height});
+                    m_glyphSheet->arrange(
+                        renderer,
+                        LayoutRect{.x = 0.0F, .y = 0.0F, .width = width, .height = height}
+                    );
                   }
                 },
-            .initialFocusArea = [this] { return m_glyphSheet != nullptr ? m_glyphSheet->initialFocusArea() : nullptr; },
+            .initialFocusArea =
+                [this] {
+                  return m_glyphSheet != nullptr ? m_glyphSheet->initialFocusArea() : nullptr;
+                },
             .requestClose =
                 [this, aliveGuard] {
                   if (!aliveGuard.expired()) {
@@ -295,10 +321,14 @@ namespace settings {
             },
             .measure =
                 [this, padding](Renderer& /*renderer*/, const SettingsModalLayoutSpace& space) {
-                  const float panelWidth =
-                      std::min(m_fileDialog->preferredWidth(), space.maxContentWidth + 2.0F * padding);
-                  const float panelHeight =
-                      std::min(m_fileDialog->preferredHeight(), space.maxContentHeight + 2.0F * padding);
+                  const float panelWidth = std::min(
+                      m_fileDialog->preferredWidth(),
+                      space.maxContentWidth + 2.0F * padding
+                  );
+                  const float panelHeight = std::min(
+                      m_fileDialog->preferredHeight(),
+                      space.maxContentHeight + 2.0F * padding
+                  );
                   return LayoutSize{
                       .width = std::max(1.0F, panelWidth - 2.0F * padding),
                       .height = std::max(1.0F, panelHeight - 2.0F * padding),
@@ -316,12 +346,19 @@ namespace settings {
                     m_fileDialog->update(renderer);
                   }
                 },
-            .initialFocusArea = [this] { return m_fileDialog != nullptr ? m_fileDialog->initialFocusArea() : nullptr; },
+            .initialFocusArea =
+                [this] {
+                  return m_fileDialog != nullptr ? m_fileDialog->initialFocusArea() : nullptr;
+                },
             .preDispatchKeyboard =
                 [this](const KeyboardEvent& event) {
                   return m_fileDialog != nullptr
                       && m_fileDialog->handleGlobalKey(
-                          event.sym, event.modifiers, event.pressed, event.preedit, event.repeat
+                          event.sym,
+                          event.modifiers,
+                          event.pressed,
+                          event.preedit,
+                          event.repeat
                       );
                 },
             .requestClose =

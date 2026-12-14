@@ -37,18 +37,22 @@ namespace {
     }
 
     FileUtils::walkDirectoryTree(
-        directory, [](const std::filesystem::directory_entry&) { return true; },
+        directory,
+        [](const std::filesystem::directory_entry&) { return true; },
         [&candidates](const std::filesystem::directory_entry& entry) {
           std::error_code typeEc;
-          if (!entry.is_regular_file(typeEc) || typeEc || !DirectoryScanner::isImagePath(entry.path())) {
+          if (!entry.is_regular_file(typeEc)
+              || typeEc
+              || !DirectoryScanner::isImagePath(entry.path())) {
             return;
           }
 
           WallpaperCandidate candidate;
           candidate.name = entry.path().filename().string();
           candidate.path = entry.path().string();
-          candidate.searchable =
-              StringUtils::toLower(candidate.name + " " + entry.path().parent_path().filename().string());
+          candidate.searchable = StringUtils::toLower(
+              candidate.name + " " + entry.path().parent_path().filename().string()
+          );
           candidates.push_back(std::move(candidate));
         }
     );
@@ -62,11 +66,15 @@ namespace {
 } // namespace
 
 WallpaperProvider::WallpaperProvider(
-    ConfigService* config, WaylandConnection* wayland, nythera::theme::ThemeService* themeService
+    ConfigService* config,
+    WaylandConnection* wayland,
+    nythera::theme::ThemeService* themeService
 )
     : m_config(config), m_wayland(wayland), m_themeService(themeService) {}
 
-std::string WallpaperProvider::displayName() const { return i18n::tr("launcher.providers.wallpaper.title"); }
+std::string WallpaperProvider::displayName() const {
+  return i18n::tr("launcher.providers.wallpaper.title");
+}
 
 std::vector<LauncherResult> WallpaperProvider::query(std::string_view text) const {
   if (m_config == nullptr) {
@@ -75,10 +83,12 @@ std::vector<LauncherResult> WallpaperProvider::query(std::string_view text) cons
 
   const std::string query = StringUtils::toLower(StringUtils::trim(text));
   const ThemeMode configured = shellThemeMode(m_config->config().theme);
-  const bool isLight = m_themeService != nullptr ? m_themeService->isLightMode() : configured == ThemeMode::Light;
+  const bool isLight =
+      m_themeService != nullptr ? m_themeService->isLightMode() : configured == ThemeMode::Light;
   auto candidates = collectWallpapers(
       wallpaper::resolveGlobalWallpaperDirectory(
-          m_config->config().wallpaper, wallpaper::effectiveThemeMode(configured, isLight)
+          m_config->config().wallpaper,
+          wallpaper::effectiveThemeMode(configured, isLight)
       )
   );
   if (candidates.empty()) {
@@ -96,7 +106,9 @@ std::vector<LauncherResult> WallpaperProvider::query(std::string_view text) cons
 
   const auto limit = std::min(scored.size(), kMaxResults);
   std::partial_sort(
-      scored.begin(), scored.begin() + static_cast<std::ptrdiff_t>(limit), scored.end(),
+      scored.begin(),
+      scored.begin() + static_cast<std::ptrdiff_t>(limit),
+      scored.end(),
       [](const auto& a, const auto& b) { return a.first > b.first; }
   );
 

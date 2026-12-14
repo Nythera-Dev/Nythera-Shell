@@ -33,14 +33,19 @@ public:
   };
 
   KeyboardLayoutWidget(
-      CompositorPlatform& platform, const TrayService* tray, Options options,
+      CompositorPlatform& platform,
+      const TrayService* tray,
+      Options options,
       std::unordered_map<std::string, std::string> customLabels
   );
 
   void create() override;
 
 private:
-  void onGestureDispatch(nythera::bar::Gesture gesture, const nythera::bar::WidgetAction& action) override;
+  void onGestureDispatch(
+      nythera::bar::Gesture gesture,
+      const nythera::bar::WidgetAction& action
+  ) override;
   void doLayout(Renderer& renderer, float containerWidth, float containerHeight) override;
   void doUpdate(Renderer& renderer) override;
   void sync(Renderer& renderer);

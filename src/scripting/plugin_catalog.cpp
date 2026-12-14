@@ -26,7 +26,8 @@ namespace scripting {
   namespace {
     const Logger kLog{"plugins"};
 
-    std::string tableString(const toml::table& tbl, std::string_view key, std::string fallback = {}) {
+    std::string
+    tableString(const toml::table& tbl, std::string_view key, std::string fallback = {}) {
       return tbl[key].value<std::string>().value_or(std::move(fallback));
     }
 
@@ -56,8 +57,9 @@ namespace scripting {
     }
 
     bool isCommitSha(std::string_view rev) {
-      return rev.size() == 40
-          && std::ranges::all_of(rev, [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
+      return rev.size() == 40 && std::ranges::all_of(rev, [](char c) {
+               return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
+             });
     }
 
     // Read `plugin_api` as a positive value that fits the field, or nullopt.
@@ -74,7 +76,8 @@ namespace scripting {
     // `[[plugin.release]]` rows: older revisions of the same plugin. Sorted by descending
     // API level, which is also newest-first because each row is the newest revision at or
     // below its level.
-    std::vector<CatalogRelease> parseReleases(const toml::table& tbl, std::string_view id, std::uint32_t tipVersion) {
+    std::vector<CatalogRelease>
+    parseReleases(const toml::table& tbl, std::string_view id, std::uint32_t tipVersion) {
       std::vector<CatalogRelease> out;
       const auto* rows = tbl["release"].as_array();
       if (rows == nullptr) {
@@ -87,13 +90,18 @@ namespace scripting {
         }
         const auto pluginApiVersion = tablePluginApiVersion(*row);
         if (!pluginApiVersion.has_value()) {
-          kLog.warn("catalog row '{}' release has invalid 'plugin_api'; expected a positive integer", id);
+          kLog.warn(
+              "catalog row '{}' release has invalid 'plugin_api'; expected a positive integer",
+              id
+          );
           continue;
         }
         if (*pluginApiVersion >= tipVersion) {
           kLog.warn(
-              "catalog row '{}' release targets plugin API {}, at or above the tip's {}; ignoring", id,
-              *pluginApiVersion, tipVersion
+              "catalog row '{}' release targets plugin API {}, at or above the tip's {}; ignoring",
+              id,
+              *pluginApiVersion,
+              tipVersion
           );
           continue;
         }
@@ -104,14 +112,18 @@ namespace scripting {
         };
         if (!isValidPluginVersion(release.version)) {
           kLog.warn(
-              "catalog row '{}' release for plugin API {} has invalid 'version'; expected MAJOR.MINOR.PATCH", id,
+              "catalog row '{}' release for plugin API {} has invalid 'version'; expected "
+              "MAJOR.MINOR.PATCH",
+              id,
               release.pluginApiVersion
           );
           continue;
         }
         if (!isCommitSha(release.revision)) {
           kLog.warn(
-              "catalog row '{}' release for plugin API {} has invalid 'rev'; expected a full commit sha", id,
+              "catalog row '{}' release for plugin API {} has invalid 'rev'; expected a full "
+              "commit sha",
+              id,
               release.pluginApiVersion
           );
           continue;
@@ -189,7 +201,8 @@ namespace scripting {
     }
   } // namespace
 
-  std::vector<CatalogEntry> parseCatalogToml(const std::string& body, std::string_view headRevision) {
+  std::vector<CatalogEntry>
+  parseCatalogToml(const std::string& body, std::string_view headRevision) {
     std::vector<CatalogEntry> out;
     toml::table root;
     try {
@@ -241,12 +254,18 @@ namespace scripting {
         continue;
       }
       if (!isValidPluginVersion(e.version)) {
-        kLog.warn("catalog row '{}' has invalid mandatory key 'version'; expected MAJOR.MINOR.PATCH", e.id);
+        kLog.warn(
+            "catalog row '{}' has invalid mandatory key 'version'; expected MAJOR.MINOR.PATCH",
+            e.id
+        );
         continue;
       }
       const auto pluginApiVersion = tablePluginApiVersion(*tbl);
       if (!pluginApiVersion.has_value()) {
-        kLog.warn("catalog row '{}' has invalid mandatory key 'plugin_api'; expected a positive integer", e.id);
+        kLog.warn(
+            "catalog row '{}' has invalid mandatory key 'plugin_api'; expected a positive integer",
+            e.id
+        );
         continue;
       }
       e.pluginApiVersion = *pluginApiVersion;
@@ -259,14 +278,22 @@ namespace scripting {
 
   CatalogResult discoverCatalog(const PluginSourceConfig& source, CatalogAccess access) {
     if (!isValidPluginSourceName(source.name)) {
-      return {.ok = false, .error = "invalid plugin source name: " + source.name, .entries = {}, .revision = {}};
+      return {
+          .ok = false,
+          .error = "invalid plugin source name: " + source.name,
+          .entries = {},
+          .revision = {}
+      };
     }
     if (source.kind == PluginSourceKind::Path) {
       std::error_code ec;
       const std::filesystem::path dir = FileUtils::expandUserPath(source.location);
       if (!std::filesystem::is_directory(dir, ec)) {
         return {
-            .ok = false, .error = "path source directory not found: " + dir.string(), .entries = {}, .revision = {}
+            .ok = false,
+            .error = "path source directory not found: " + dir.string(),
+            .entries = {},
+            .revision = {}
         };
       }
       const auto catalogPath = dir / "catalog.toml";
@@ -296,7 +323,12 @@ namespace scripting {
       // Local-only reads never touch the remote, so they need a checkout, not a
       // prepared one.
       if (!std::filesystem::exists(dest / ".git", ec)) {
-        return {.ok = false, .error = "source '" + source.name + "' is not cloned yet", .entries = {}, .revision = {}};
+        return {
+            .ok = false,
+            .error = "source '" + source.name + "' is not cloned yet",
+            .entries = {},
+            .revision = {}
+        };
       }
     } else if (const auto prepared = plugin_git::ensureRepo(dest, source.location); !prepared) {
       return {
@@ -313,7 +345,10 @@ namespace scripting {
     const auto head = plugin_git::headRevision(dest);
     if (!head || head.out.empty()) {
       return {
-          .ok = false, .error = "cannot resolve HEAD for source '" + source.name + "'", .entries = {}, .revision = {}
+          .ok = false,
+          .error = "cannot resolve HEAD for source '" + source.name + "'",
+          .entries = {},
+          .revision = {}
       };
     }
     std::string rev = head.out;
@@ -329,9 +364,19 @@ namespace scripting {
       shown = plugin_git::showFile(dest, "catalog.toml", rev, localOnly);
     }
     if (!shown) {
-      return {.ok = false, .error = "no catalog.toml in source '" + source.name + "'", .entries = {}, .revision = {}};
+      return {
+          .ok = false,
+          .error = "no catalog.toml in source '" + source.name + "'",
+          .entries = {},
+          .revision = {}
+      };
     }
-    return {.ok = true, .error = {}, .entries = parseCatalogToml(shown.out, rev), .revision = std::move(rev)};
+    return {
+        .ok = true,
+        .error = {},
+        .entries = parseCatalogToml(shown.out, rev),
+        .revision = std::move(rev)
+    };
   }
 
 } // namespace scripting

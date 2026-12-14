@@ -5,7 +5,8 @@
 #include <algorithm>
 #include <cstdint>
 
-WallpaperSpanParams computeWallpaperSpanParams(const std::vector<WaylandOutput>& outputs, std::uint32_t outputName) {
+WallpaperSpanParams
+computeWallpaperSpanParams(const std::vector<WaylandOutput>& outputs, std::uint32_t outputName) {
   WallpaperSpanParams span;
   bool haveBounds = false;
   std::int32_t minX = 0;
@@ -53,7 +54,9 @@ WallpaperSpanParams computeWallpaperSpanParams(const std::vector<WaylandOutput>&
 }
 
 TextureCoverage wallpaperTextureCoverage(
-    const std::vector<WaylandOutput>& outputs, std::uint32_t outputName, WallpaperFillMode fillMode
+    const std::vector<WaylandOutput>& outputs,
+    std::uint32_t outputName,
+    WallpaperFillMode fillMode
 ) {
   const auto output = std::ranges::find(outputs, outputName, &WaylandOutput::name);
   if (output == outputs.end() || !output->hasUsableGeometry()) {

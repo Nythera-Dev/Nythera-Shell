@@ -11,7 +11,8 @@
 namespace {
 
   std::filesystem::path makeTempDir() {
-    std::string pattern = (std::filesystem::temp_directory_path() / "nythera-cpu-temp-XXXXXX").string();
+    std::string pattern =
+        (std::filesystem::temp_directory_path() / "nythera-cpu-temp-XXXXXX").string();
     std::vector<char> writable(pattern.begin(), pattern.end());
     writable.push_back('\0');
     char* result = ::mkdtemp(writable.data());
@@ -31,7 +32,9 @@ namespace {
   };
 
   std::filesystem::path addHwmon(
-      const std::filesystem::path& hwmonRoot, std::string_view dirName, std::string_view name,
+      const std::filesystem::path& hwmonRoot,
+      std::string_view dirName,
+      std::string_view name,
       const std::vector<SensorSpec>& sensors
   ) {
     const std::filesystem::path hwmon = hwmonRoot / dirName;
@@ -46,8 +49,12 @@ namespace {
     return hwmon;
   }
 
-  void
-  addThermalZone(const std::filesystem::path& thermalRoot, std::string_view dirName, std::string_view type, int raw) {
+  void addThermalZone(
+      const std::filesystem::path& thermalRoot,
+      std::string_view dirName,
+      std::string_view type,
+      int raw
+  ) {
     const std::filesystem::path zone = thermalRoot / dirName;
     writeText(zone / "type", type);
     writeText(zone / "temp", std::to_string(raw));
@@ -60,7 +67,12 @@ namespace {
 
   void checkAmdPrefersTctl() {
     const auto root = makeTempDir();
-    addHwmon(root / "hwmon", "hwmon3", "k10temp", {{1, "Tctl", 58000}, {3, "Tccd1", 48000}, {4, "Tccd2", 46000}});
+    addHwmon(
+        root / "hwmon",
+        "hwmon3",
+        "k10temp",
+        {{1, "Tctl", 58000}, {3, "Tccd1", 48000}, {4, "Tccd2", 46000}}
+    );
 
     const auto result = readFixture(root);
     std::error_code ec;
@@ -85,7 +97,12 @@ namespace {
 
   void checkIntelPackageWins() {
     const auto root = makeTempDir();
-    addHwmon(root / "hwmon", "hwmon1", "coretemp", {{1, "Package id 0", 66000}, {2, "Core 0", 55000}});
+    addHwmon(
+        root / "hwmon",
+        "hwmon1",
+        "coretemp",
+        {{1, "Package id 0", 66000}, {2, "Core 0", 55000}}
+    );
 
     const auto result = readFixture(root);
     std::error_code ec;

@@ -65,10 +65,11 @@ struct WirePlumberMixer::Impl {
 
     context = g_main_context_new();
 
-    // Run all WirePlumber setup with our private context pushed as the thread-default. The GTasks that
-    // wp_core_load_component / wp_object_activate create capture whatever context is thread-default at
-    // call time; without this they capture the global default context, which the poll bridge never
-    // pumps, so their completion callbacks never fire and the mixer silently never activates.
+    // Run all WirePlumber setup with our private context pushed as the thread-default. The GTasks
+    // that wp_core_load_component / wp_object_activate create capture whatever context is
+    // thread-default at call time; without this they capture the global default context, which the
+    // poll bridge never pumps, so their completion callbacks never fire and the mixer silently
+    // never activates.
     g_main_context_push_thread_default(context);
     if (!startSession()) {
       kLog.warn("could not connect to PipeWire; retrying device volume control in the background");
@@ -104,14 +105,20 @@ struct WirePlumberMixer::Impl {
     disconnectPending = false;
     cancellable = g_cancellable_new();
     core = wp_core_new(
-        context, nullptr,
-        wp_properties_new(nythera::pipewire::kContextRtModuleKey, nythera::pipewire::kContextRtModuleDisabled, nullptr)
+        context,
+        nullptr,
+        wp_properties_new(
+            nythera::pipewire::kContextRtModuleKey,
+            nythera::pipewire::kContextRtModuleDisabled,
+            nullptr
+        )
     );
     if (core == nullptr) {
       return false;
     }
 
-    coreDisconnectedHandler = g_signal_connect(core, "disconnected", G_CALLBACK(&Impl::onCoreDisconnected), this);
+    coreDisconnectedHandler =
+        g_signal_connect(core, "disconnected", G_CALLBACK(&Impl::onCoreDisconnected), this);
     if (wp_core_connect(core) == FALSE) {
       return false;
     }
@@ -120,16 +127,33 @@ struct WirePlumberMixer::Impl {
     // own view (as wpctl does), rather than a possibly-divergent copy.
     nodesOm = wp_object_manager_new();
     wp_object_manager_add_interest(nodesOm, WP_TYPE_NODE, nullptr);
-    wp_object_manager_request_object_features(nodesOm, WP_TYPE_NODE, WP_PIPEWIRE_OBJECT_FEATURES_MINIMAL);
+    wp_object_manager_request_object_features(
+        nodesOm,
+        WP_TYPE_NODE,
+        WP_PIPEWIRE_OBJECT_FEATURES_MINIMAL
+    );
     wp_core_install_object_manager(core, nodesOm);
 
     kLog.info("connected; loading mixer-api / default-nodes-api modules");
     wp_core_load_component(
-        core, "libwireplumber-module-mixer-api", "module", nullptr, nullptr, cancellable, &Impl::onMixerLoaded, this
+        core,
+        "libwireplumber-module-mixer-api",
+        "module",
+        nullptr,
+        nullptr,
+        cancellable,
+        &Impl::onMixerLoaded,
+        this
     );
     wp_core_load_component(
-        core, "libwireplumber-module-default-nodes-api", "module", nullptr, nullptr, cancellable,
-        &Impl::onDefaultNodesLoaded, this
+        core,
+        "libwireplumber-module-default-nodes-api",
+        "module",
+        nullptr,
+        nullptr,
+        cancellable,
+        &Impl::onDefaultNodesLoaded,
+        this
     );
 
     readyWatchdog = g_timeout_source_new_seconds(5);
@@ -234,9 +258,11 @@ struct WirePlumberMixer::Impl {
     }
     if (!self->ready || !self->defaultNodesReady) {
       kLog.warn(
-          "device volume control unavailable after 5s (mixer-api {}, default-nodes-api {}); volume/mute "
+          "device volume control unavailable after 5s (mixer-api {}, default-nodes-api {}); "
+          "volume/mute "
           "changes are being ignored; WirePlumber modules did not load or activate",
-          self->ready ? "ready" : "not ready", self->defaultNodesReady ? "ready" : "not ready"
+          self->ready ? "ready" : "not ready",
+          self->defaultNodesReady ? "ready" : "not ready"
       );
     }
     return G_SOURCE_REMOVE;
@@ -264,7 +290,11 @@ struct WirePlumberMixer::Impl {
     }
 
     wp_object_activate(
-        WP_OBJECT(self->mixer), WP_PLUGIN_FEATURE_ENABLED, self->cancellable, &Impl::onMixerActivated, self
+        WP_OBJECT(self->mixer),
+        WP_PLUGIN_FEATURE_ENABLED,
+        self->cancellable,
+        &Impl::onMixerActivated,
+        self
     );
   }
 
@@ -286,7 +316,8 @@ struct WirePlumberMixer::Impl {
     self->ready = true;
     kLog.info("mixer-api ready");
 
-    self->mixerChangedHandler = g_signal_connect(self->mixer, "changed", G_CALLBACK(&Impl::onMixerChanged), self);
+    self->mixerChangedHandler =
+        g_signal_connect(self->mixer, "changed", G_CALLBACK(&Impl::onMixerChanged), self);
 
     for (const auto& [id, write] : self->pendingBeforeReady) {
       if (write.volume.has_value()) {
@@ -356,7 +387,8 @@ struct WirePlumberMixer::Impl {
       if (obj != nullptr) {
         const gchar* mediaClass = wp_pipewire_object_get_property(obj, PW_KEY_MEDIA_CLASS);
         if (mediaClass != nullptr
-            && (g_str_has_prefix(mediaClass, "Audio/Sink") || g_str_has_prefix(mediaClass, "Audio/Source"))) {
+            && (g_str_has_prefix(mediaClass, "Audio/Sink")
+                || g_str_has_prefix(mediaClass, "Audio/Source"))) {
           pushVolume(wp_proxy_get_bound_id(WP_PROXY(obj)));
         }
       }
@@ -386,7 +418,10 @@ struct WirePlumberMixer::Impl {
     }
 
     wp_object_activate(
-        WP_OBJECT(self->defaultNodes), WP_PLUGIN_FEATURE_ENABLED, self->cancellable, &Impl::onDefaultNodesActivated,
+        WP_OBJECT(self->defaultNodes),
+        WP_PLUGIN_FEATURE_ENABLED,
+        self->cancellable,
+        &Impl::onDefaultNodesActivated,
         self
     );
   }
@@ -400,7 +435,10 @@ struct WirePlumberMixer::Impl {
       return;
     }
     if (activated == FALSE) {
-      kLog.warn("default-nodes-api activation failed: {}", err != nullptr ? err->message : "unknown");
+      kLog.warn(
+          "default-nodes-api activation failed: {}",
+          err != nullptr ? err->message : "unknown"
+      );
       g_clear_error(&err);
       return;
     }
@@ -430,8 +468,12 @@ struct WirePlumberMixer::Impl {
     }
   }
 
-  void applyVolume(std::uint32_t id, float volume) { emit(id, "volume", g_variant_new_double(volume)); }
-  void applyMute(std::uint32_t id, bool muted) { emit(id, "mute", g_variant_new_boolean(muted ? TRUE : FALSE)); }
+  void applyVolume(std::uint32_t id, float volume) {
+    emit(id, "volume", g_variant_new_double(volume));
+  }
+  void applyMute(std::uint32_t id, bool muted) {
+    emit(id, "mute", g_variant_new_boolean(muted ? TRUE : FALSE));
+  }
 
   void requestDefault(std::uint32_t id) {
     if (defaultNodesReady) {
@@ -441,8 +483,8 @@ struct WirePlumberMixer::Impl {
     }
   }
 
-  // Mirrors wpctl set-default: resolve the node in our own WpCore, read its media.class + node.name,
-  // and drive default-nodes-api, then sync so the write reaches the daemon.
+  // Mirrors wpctl set-default: resolve the node in our own WpCore, read its media.class +
+  // node.name, and drive default-nodes-api, then sync so the write reaches the daemon.
   void applyDefault(std::uint32_t id) {
     if (defaultNodes == nullptr || nodesOm == nullptr) {
       kLog.warn("set-default: WirePlumber not ready");
@@ -450,7 +492,12 @@ struct WirePlumberMixer::Impl {
     }
 
     auto* node = static_cast<WpPipewireObject*>(wp_object_manager_lookup(
-        nodesOm, WP_TYPE_NODE, WP_CONSTRAINT_TYPE_PW_GLOBAL_PROPERTY, "object.id", "=u", static_cast<guint32>(id),
+        nodesOm,
+        WP_TYPE_NODE,
+        WP_CONSTRAINT_TYPE_PW_GLOBAL_PROPERTY,
+        "object.id",
+        "=u",
+        static_cast<guint32>(id),
         nullptr
     ));
     if (node == nullptr) {
@@ -537,11 +584,15 @@ struct WirePlumberMixer::Impl {
     g_main_context_push_thread_default(context);
     for (std::size_t i = 0; i < glibPollFds.size(); ++i) {
       const std::size_t pollIndex = startIdx + i;
-      glibPollFds[i].revents =
-          pollIndex < fds.size() ? static_cast<gushort>(fds[pollIndex].revents) : static_cast<gushort>(0);
+      glibPollFds[i].revents = pollIndex < fds.size() ? static_cast<gushort>(fds[pollIndex].revents)
+                                                      : static_cast<gushort>(0);
     }
-    const gboolean ready_ =
-        g_main_context_check(context, glibMaxPriority, glibPollFds.data(), static_cast<gint>(glibPollFds.size()));
+    const gboolean ready_ = g_main_context_check(
+        context,
+        glibMaxPriority,
+        glibPollFds.data(),
+        static_cast<gint>(glibPollFds.size())
+    );
     if (ready_ != FALSE) {
       g_main_context_dispatch(context);
     }
@@ -558,13 +609,17 @@ WirePlumberMixer::~WirePlumberMixer() = default;
 
 bool WirePlumberMixer::ready() const noexcept { return m_impl->ready; }
 
-void WirePlumberMixer::setVolume(std::uint32_t id, float volume) { m_impl->requestVolume(id, volume); }
+void WirePlumberMixer::setVolume(std::uint32_t id, float volume) {
+  m_impl->requestVolume(id, volume);
+}
 
 void WirePlumberMixer::setMuted(std::uint32_t id, bool muted) { m_impl->requestMute(id, muted); }
 
 void WirePlumberMixer::setDefaultNode(std::uint32_t id) { m_impl->requestDefault(id); }
 
-void WirePlumberMixer::setChangeCallback(ChangeCallback callback) { m_impl->changeCb = std::move(callback); }
+void WirePlumberMixer::setChangeCallback(ChangeCallback callback) {
+  m_impl->changeCb = std::move(callback);
+}
 
 int WirePlumberMixer::pollTimeoutMs() const {
   // WpCore's async connect/load/activate makes GLib vote 0 ("dispatch now") in a burst, which

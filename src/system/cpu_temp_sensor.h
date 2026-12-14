@@ -17,7 +17,8 @@ namespace nythera::system::cpu_temp {
   };
 
   ProbeResult read(
-      const std::filesystem::path& hwmonRoot, const std::filesystem::path& thermalRoot,
+      const std::filesystem::path& hwmonRoot,
+      const std::filesystem::path& thermalRoot,
       const std::string& configuredSensorPath
   );
 

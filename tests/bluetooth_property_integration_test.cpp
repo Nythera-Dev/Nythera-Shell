@@ -34,15 +34,25 @@ int main() {
   };
   adapter
       ->addVTable(
-          sdbus::registerProperty("Powered").withGetter([] { return true; }).withSetter(delayedSetter),
-          sdbus::registerProperty("Discoverable").withGetter([] { return false; }).withSetter(delayedSetter),
-          sdbus::registerProperty("Pairable").withGetter([] { return true; }).withSetter(delayedSetter)
+          sdbus::registerProperty("Powered").withGetter(
+                                                [] { return true; }
+          ).withSetter(delayedSetter),
+          sdbus::registerProperty("Discoverable")
+              .withGetter([] { return false; })
+              .withSetter(delayedSetter),
+          sdbus::registerProperty("Pairable")
+              .withGetter([] { return true; })
+              .withSetter(delayedSetter)
       )
       .forInterface("org.bluez.Adapter1");
   device
       ->addVTable(
-          sdbus::registerProperty("Address").withGetter([] { return std::string{"00:11:22:33:44:55"}; }),
-          sdbus::registerProperty("Trusted").withGetter([] { return false; }).withSetter(delayedSetter)
+          sdbus::registerProperty("Address").withGetter([] {
+            return std::string{"00:11:22:33:44:55"};
+          }),
+          sdbus::registerProperty("Trusted").withGetter(
+                                                [] { return false; }
+          ).withSetter(delayedSetter)
       )
       .forInterface("org.bluez.Device1");
   connection->enterEventLoopAsync();
@@ -79,7 +89,9 @@ int main() {
     adapter->emitSignal("PropertiesChanged")
         .onInterface("org.freedesktop.DBus.Properties")
         .withArguments(
-            std::string{"org.bluez.Adapter1"}, Props{{"Powered", sdbus::Variant{powered}}}, std::vector<std::string>{}
+            std::string{"org.bluez.Adapter1"},
+            Props{{"Powered", sdbus::Variant{powered}}},
+            std::vector<std::string>{}
         );
     wait([&] { return service.state().powered == powered; });
   };

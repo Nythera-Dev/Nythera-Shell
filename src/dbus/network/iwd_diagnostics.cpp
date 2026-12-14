@@ -61,7 +61,10 @@ namespace iwd_diagnostics {
     return static_cast<std::uint8_t>(2 * (dBm + 100));
   }
 
-  void applyStationDiagnostics(NetworkState& next, const std::map<std::string, sdbus::Variant>& diagnostics) {
+  void applyStationDiagnostics(
+      NetworkState& next,
+      const std::map<std::string, sdbus::Variant>& diagnostics
+  ) {
     if (const auto freq = frequencyMhzProp(diagnostics); freq.has_value()) {
       next.frequencyMhz = *freq;
     }

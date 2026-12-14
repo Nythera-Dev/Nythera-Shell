@@ -28,11 +28,15 @@ namespace {
   constexpr float kForecastDayWidth = 34.0F;
   constexpr float kForecastGlyphSlotWidth = 24.0F;
 
-  float temperatureFontSize(float contentScale) { return Style::fontSizeBody * 2.25F * contentScale; }
+  float temperatureFontSize(float contentScale) {
+    return Style::fontSizeBody * 2.25F * contentScale;
+  }
   float conditionFontSize(float contentScale) { return Style::fontSizeBody * contentScale; }
   float glyphFontSize(float contentScale) { return Style::fontSizeBody * 3.0F * contentScale; }
   float forecastFontSize(float contentScale) { return Style::fontSizeCaption * contentScale; }
-  float forecastGlyphFontSize(float contentScale) { return Style::fontSizeBody * 1.25F * contentScale; }
+  float forecastGlyphFontSize(float contentScale) {
+    return Style::fontSizeBody * 1.25F * contentScale;
+  }
 
   std::string todayIso(std::int32_t utcOffsetSeconds) {
     const auto now = std::chrono::system_clock::now() + std::chrono::seconds{utcOffsetSeconds};
@@ -69,7 +73,10 @@ namespace {
 } // namespace
 
 DesktopWeatherWidget::DesktopWeatherWidget(const WeatherService* weather, Options options)
-    : m_weather(weather), m_color(options.color), m_shadow(options.shadow), m_showForecast(options.showForecast),
+    : m_weather(weather),
+      m_color(options.color),
+      m_shadow(options.shadow),
+      m_showForecast(options.showForecast),
       m_forecastDays(std::clamp(options.forecastDays, 1, static_cast<int>(kMaxForecastRows))) {}
 
 void DesktopWeatherWidget::create() {
@@ -158,8 +165,10 @@ void DesktopWeatherWidget::create() {
 }
 
 bool DesktopWeatherWidget::applySetting(
-    const std::string& key, const WidgetSettingValue& value,
-    const std::unordered_map<std::string, WidgetSettingValue>& allSettings, Renderer& renderer
+    const std::string& key,
+    const WidgetSettingValue& value,
+    const std::unordered_map<std::string, WidgetSettingValue>& allSettings,
+    Renderer& renderer
 ) {
   if (key == "color") {
     if (const auto* v = std::get_if<std::string>(&value)) {
@@ -251,14 +260,18 @@ void DesktopWeatherWidget::onFontFamilyChanged(const std::string& family, Render
 }
 
 void DesktopWeatherWidget::doLayout(Renderer& renderer) {
-  if (root() == nullptr || m_glyph == nullptr || m_temperature == nullptr || m_condition == nullptr) {
+  if (root() == nullptr
+      || m_glyph == nullptr
+      || m_temperature == nullptr
+      || m_condition == nullptr) {
     return;
   }
 
   const float scale = contentScale();
   const float maxWidth = kMaxWidth * scale;
   const float currentHeight = kBaseHeight * scale;
-  const int forecastRowCount = m_showForecast ? std::clamp(m_forecastDays, 1, static_cast<int>(kMaxForecastRows)) : 0;
+  const int forecastRowCount =
+      m_showForecast ? std::clamp(m_forecastDays, 1, static_cast<int>(kMaxForecastRows)) : 0;
   const float forecastHeight = forecastRowCount > 0
       ? (kForecastSectionGap + static_cast<float>(forecastRowCount) * kForecastRowHeight) * scale
       : 0.0F;
@@ -376,7 +389,10 @@ void DesktopWeatherWidget::doLayout(Renderer& renderer) {
         forecastX + tempsX + minColWidth - row.minTemps->width(),
         std::round(rowY + (rowHeight - row.minTemps->height()) * 0.5F)
     );
-    row.sep->setPosition(forecastX + sepX, std::round(rowY + (rowHeight - row.sep->height()) * 0.5F));
+    row.sep->setPosition(
+        forecastX + sepX,
+        std::round(rowY + (rowHeight - row.sep->height()) * 0.5F)
+    );
     row.maxTemps->setPosition(
         forecastX + maxTempsX + maxColWidth - row.maxTemps->width(),
         std::round(rowY + (rowHeight - row.maxTemps->height()) * 0.5F)
@@ -458,7 +474,8 @@ bool DesktopWeatherWidget::sync() {
   } else if (m_weather->hasData()) {
     const auto& snapshot = m_weather->snapshot();
     glyphName = WeatherService::glyphForCode(snapshot.current.weatherCode, snapshot.current.isDay);
-    const int temp = static_cast<int>(std::lround(m_weather->displayTemperature(snapshot.current.temperatureC)));
+    const int temp =
+        static_cast<int>(std::lround(m_weather->displayTemperature(snapshot.current.temperatureC)));
     temperatureText = std::format("{}{}", temp, m_weather->displayTemperatureUnit());
     conditionText = WeatherService::shortDescriptionForCode(snapshot.current.weatherCode);
   } else if (m_weather->loading()) {
@@ -491,7 +508,8 @@ bool DesktopWeatherWidget::sync() {
 }
 
 bool DesktopWeatherWidget::syncForecast(Renderer& renderer) {
-  const int rowCount = m_showForecast ? std::clamp(m_forecastDays, 1, static_cast<int>(kMaxForecastRows)) : 0;
+  const int rowCount =
+      m_showForecast ? std::clamp(m_forecastDays, 1, static_cast<int>(kMaxForecastRows)) : 0;
   const bool hasWeatherData = m_weather != nullptr && m_weather->hasData();
   bool changed = false;
 
@@ -519,8 +537,8 @@ bool DesktopWeatherWidget::syncForecast(Renderer& renderer) {
     }
 
     const auto& snapshot = m_weather->snapshot();
-    const bool firstForecastIsToday =
-        !snapshot.forecastDays.empty() && snapshot.forecastDays.front().dateIso == todayIso(snapshot.utcOffsetSeconds);
+    const bool firstForecastIsToday = !snapshot.forecastDays.empty()
+        && snapshot.forecastDays.front().dateIso == todayIso(snapshot.utcOffsetSeconds);
     const std::size_t forecastStart = firstForecastIsToday ? 1 : 0;
     const std::size_t dayIndex = forecastStart + i;
     if (dayIndex >= snapshot.forecastDays.size()) {
@@ -536,8 +554,10 @@ bool DesktopWeatherWidget::syncForecast(Renderer& renderer) {
     const auto& day = snapshot.forecastDays[dayIndex];
     const std::string dayText = weekdayAbbrev(day.dateIso);
     const std::string_view glyphName = WeatherService::glyphForCode(day.weatherCode, true);
-    const int minTemp = static_cast<int>(std::lround(m_weather->displayTemperature(day.temperatureMinC)));
-    const int maxTemp = static_cast<int>(std::lround(m_weather->displayTemperature(day.temperatureMaxC)));
+    const int minTemp =
+        static_cast<int>(std::lround(m_weather->displayTemperature(day.temperatureMinC)));
+    const int maxTemp =
+        static_cast<int>(std::lround(m_weather->displayTemperature(day.temperatureMaxC)));
     const std::string minText = std::format("{}", minTemp);
     const std::string maxText = std::format("{}{}", maxTemp, m_weather->displayTemperatureUnit());
 

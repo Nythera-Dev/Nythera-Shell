@@ -53,7 +53,8 @@ namespace {
       "error: invalid volume step (use percent like 5 or 5%, or normalized like 0.05)\n";
   constexpr auto kMediaVolumeValueError =
       "error: invalid volume value (use percent like 65 or 65%, or normalized like 0.65)\n";
-  constexpr auto kMediaVolumeUnsupportedOrNoActive = "error: no active player or volume unsupported\n";
+  constexpr auto kMediaVolumeUnsupportedOrNoActive =
+      "error: no active player or volume unsupported\n";
   constexpr auto kMetadataStabilizeWindow = std::chrono::milliseconds{900};
   const sdbus::ServiceName kDbusName{"org.freedesktop.DBus"};
   const sdbus::ObjectPath kDbusPath{"/org/freedesktop/DBus"};
@@ -61,13 +62,18 @@ namespace {
   const sdbus::ServiceName kNytheraMprisBusName{"dev.nythera.Mpris"};
   const sdbus::ObjectPath kNytheraMprisObjectPath{"/dev/nythera/Mpris"};
 
-  bool is_mpris_bus_name(std::string_view name) { return name.starts_with("org.mpris.MediaPlayer2."); }
+  bool is_mpris_bus_name(std::string_view name) {
+    return name.starts_with("org.mpris.MediaPlayer2.");
+  }
 
   bool is_valid_loop_status(std::string_view loop_status) {
     return loop_status == "None" || loop_status == "Track" || loop_status == "Playlist";
   }
 
-  std::string get_string_from_variant(const std::map<std::string, sdbus::Variant>& values, std::string_view key) {
+  std::string get_string_from_variant(
+      const std::map<std::string, sdbus::Variant>& values,
+      std::string_view key
+  ) {
     const auto it = values.find(std::string{key});
     if (it == values.end()) {
       return {};
@@ -80,7 +86,10 @@ namespace {
     }
   }
 
-  std::string get_object_path_from_variant(const std::map<std::string, sdbus::Variant>& values, std::string_view key) {
+  std::string get_object_path_from_variant(
+      const std::map<std::string, sdbus::Variant>& values,
+      std::string_view key
+  ) {
     const auto it = values.find(std::string{key});
     if (it == values.end()) {
       return {};
@@ -97,8 +106,10 @@ namespace {
     }
   }
 
-  std::vector<std::string>
-  get_string_array_from_variant(const std::map<std::string, sdbus::Variant>& values, std::string_view key) {
+  std::vector<std::string> get_string_array_from_variant(
+      const std::map<std::string, sdbus::Variant>& values,
+      std::string_view key
+  ) {
     const auto it = values.find(std::string{key});
     if (it == values.end()) {
       return {};
@@ -111,7 +122,10 @@ namespace {
     }
   }
 
-  int64_t get_int64_from_variant(const std::map<std::string, sdbus::Variant>& values, std::string_view key) {
+  int64_t get_int64_from_variant(
+      const std::map<std::string, sdbus::Variant>& values,
+      std::string_view key
+  ) {
     const auto it = values.find(std::string{key});
     if (it == values.end()) {
       return 0;
@@ -122,8 +136,9 @@ namespace {
     } catch (const sdbus::Error&) {
       try {
         const auto value = it->second.get<uint64_t>();
-        return value > static_cast<uint64_t>(std::numeric_limits<int64_t>::max()) ? std::numeric_limits<int64_t>::max()
-                                                                                  : static_cast<int64_t>(value);
+        return value > static_cast<uint64_t>(std::numeric_limits<int64_t>::max())
+            ? std::numeric_limits<int64_t>::max()
+            : static_cast<int64_t>(value);
       } catch (const sdbus::Error&) {
         try {
           return static_cast<int64_t>(it->second.get<int32_t>());
@@ -138,7 +153,8 @@ namespace {
     }
   }
 
-  std::string get_string_from_props(const std::map<std::string, sdbus::Variant>& props, const char* key) {
+  std::string
+  get_string_from_props(const std::map<std::string, sdbus::Variant>& props, const char* key) {
     auto it = props.find(key);
     if (it == props.end()) {
       return {};
@@ -150,8 +166,11 @@ namespace {
     }
   }
 
-  std::string
-  get_string_from_props_or(const std::map<std::string, sdbus::Variant>& props, const char* key, const char* fallback) {
+  std::string get_string_from_props_or(
+      const std::map<std::string, sdbus::Variant>& props,
+      const char* key,
+      const char* fallback
+  ) {
     auto it = props.find(key);
     if (it == props.end()) {
       return fallback;
@@ -175,7 +194,11 @@ namespace {
     }
   }
 
-  double get_double_from_props(const std::map<std::string, sdbus::Variant>& props, const char* key, double fallback) {
+  double get_double_from_props(
+      const std::map<std::string, sdbus::Variant>& props,
+      const char* key,
+      double fallback
+  ) {
     auto it = props.find(key);
     if (it == props.end()) {
       return fallback;
@@ -228,7 +251,9 @@ namespace {
   }
 
   std::vector<std::string> normalizeArtists(std::vector<std::string> artists) {
-    std::erase_if(artists, [](const std::string& artist) { return StringUtils::trim(artist).empty(); });
+    std::erase_if(artists, [](const std::string& artist) {
+      return StringUtils::trim(artist).empty();
+    });
     return artists;
   }
 
@@ -261,11 +286,13 @@ namespace {
     std::size_t start = 0;
     while (start <= query.size()) {
       const auto end = query.find('&', start);
-      const std::string_view param = end == std::string::npos ? std::string_view(query).substr(start)
-                                                              : std::string_view(query).substr(start, end - start);
+      const std::string_view param = end == std::string::npos
+          ? std::string_view(query).substr(start)
+          : std::string_view(query).substr(start, end - start);
       if (!param.empty()) {
         const auto equalsPos = param.find('=');
-        const std::string_view key = equalsPos == std::string::npos ? param : param.substr(0, equalsPos);
+        const std::string_view key =
+            equalsPos == std::string::npos ? param : param.substr(0, equalsPos);
         if (key != "t" && key != "start" && key != "time_continue") {
           keptParams.emplace_back(param);
         }
@@ -370,7 +397,9 @@ namespace {
     return lengthUs <= 0 || positionUs <= lengthUs + kTrackLengthPositionSlackUs;
   }
 
-  std::string normalizeFilterToken(std::string_view value) { return StringUtils::toLower(StringUtils::trim(value)); }
+  std::string normalizeFilterToken(std::string_view value) {
+    return StringUtils::toLower(StringUtils::trim(value));
+  }
 
 } // namespace
 
@@ -379,7 +408,13 @@ std::string logicalTrackSignature(const MprisPlayerInfo& info) {
   if (!canonicalSourceUrl.empty()) {
     return std::format("{}\n{}", info.trackId, canonicalSourceUrl);
   }
-  return std::format("{}\n{}\n{}\n{}", info.trackId, info.title, joinedArtists(info.artists), info.album);
+  return std::format(
+      "{}\n{}\n{}\n{}",
+      info.trackId,
+      info.title,
+      joinedArtists(info.artists),
+      info.album
+  );
 }
 
 MprisService::MprisService(SessionBus& bus)
@@ -390,7 +425,9 @@ MprisService::MprisService(SessionBus& bus)
   scheduleStartupRediscovery();
 }
 
-const std::unordered_map<std::string, MprisPlayerInfo>& MprisService::players() const noexcept { return m_players; }
+const std::unordered_map<std::string, MprisPlayerInfo>& MprisService::players() const noexcept {
+  return m_players;
+}
 
 std::vector<MprisPlayerInfo> MprisService::listPlayers() const {
   std::vector<MprisPlayerInfo> result;
@@ -430,8 +467,10 @@ void MprisService::refreshPlayerPosition(const std::string& busName, bool notify
     proxyIt->second->callMethodAsync("Get")
         .onInterface(kPropertiesInterface)
         .withArguments(std::string{kMprisPlayerInterface}, std::string{"Position"})
-        .uponReplyInvoke([this, aliveGuard, busName,
-                          notifyChange](std::optional<sdbus::Error> err, const sdbus::Variant& value) {
+        .uponReplyInvoke([this, aliveGuard, busName, notifyChange](
+                             std::optional<sdbus::Error> err,
+                             const sdbus::Variant& value
+                         ) {
           if (aliveGuard.expired()) {
             return;
           }
@@ -454,11 +493,14 @@ void MprisService::refreshPlayerPosition(const std::string& busName, bool notify
 
 bool MprisService::shouldRetryPropertiesRefresh(const std::string& busName) const {
   const auto failureIt = m_playerPropertiesFailures.find(busName);
-  return failureIt == m_playerPropertiesFailures.end() || failureIt->second < kPlayerPropertiesFailureThreshold;
+  return failureIt == m_playerPropertiesFailures.end()
+      || failureIt->second < kPlayerPropertiesFailureThreshold;
 }
 
 std::chrono::milliseconds MprisService::propertiesRefreshRetryInterval(
-    const std::string& busName, std::chrono::milliseconds fallback, bool usePropertiesBackoff
+    const std::string& busName,
+    std::chrono::milliseconds fallback,
+    bool usePropertiesBackoff
 ) const {
   if (!usePropertiesBackoff) {
     return fallback;
@@ -471,20 +513,28 @@ std::chrono::milliseconds MprisService::propertiesRefreshRetryInterval(
 }
 
 void MprisService::schedulePositionRefreshRetry(
-    const std::string& busName, std::chrono::milliseconds fallback, bool usePropertiesBackoff
+    const std::string& busName,
+    std::chrono::milliseconds fallback,
+    bool usePropertiesBackoff
 ) {
   auto& timerId = m_positionResyncTimers[busName];
   const std::weak_ptr<void> timerAliveGuard = m_aliveGuard;
-  const auto retryInterval = propertiesRefreshRetryInterval(busName, fallback, usePropertiesBackoff);
-  timerId = TimerManager::instance().start(timerId, retryInterval, [this, timerAliveGuard, busName] {
-    if (timerAliveGuard.expired()) {
-      return;
-    }
-    refreshPlayerPosition(busName, true);
-  });
+  const auto retryInterval =
+      propertiesRefreshRetryInterval(busName, fallback, usePropertiesBackoff);
+  timerId =
+      TimerManager::instance().start(timerId, retryInterval, [this, timerAliveGuard, busName] {
+        if (timerAliveGuard.expired()) {
+          return;
+        }
+        refreshPlayerPosition(busName, true);
+      });
 }
 
-void MprisService::applyPositionSample(const std::string& busName, int64_t rawPositionUs, bool notifyChange) {
+void MprisService::applyPositionSample(
+    const std::string& busName,
+    int64_t rawPositionUs,
+    bool notifyChange
+) {
   const auto playerIt = m_players.find(busName);
   if (playerIt == m_players.end()) {
     return;
@@ -492,16 +542,16 @@ void MprisService::applyPositionSample(const std::string& busName, int64_t rawPo
 
   const auto now = std::chrono::steady_clock::now();
   const auto seekCommandIt = m_lastSeekCommandAt.find(busName);
-  const bool recentLocalSeek =
-      seekCommandIt != m_lastSeekCommandAt.end() && now - seekCommandIt->second <= kSeekPauseGraceWindow;
+  const bool recentLocalSeek = seekCommandIt != m_lastSeekCommandAt.end()
+      && now - seekCommandIt->second <= kSeekPauseGraceWindow;
   auto offsetIt = m_positionOffsetsUs.find(busName);
   std::int64_t offsetUs = offsetIt != m_positionOffsetsUs.end() ? offsetIt->second : 0;
   std::int64_t normalizedUs = std::max<std::int64_t>(0, rawPositionUs - offsetUs);
-  const bool hadAuthoritativeSample =
-      m_hasAuthoritativePositionSample.contains(busName) && m_hasAuthoritativePositionSample.at(busName);
+  const bool hadAuthoritativeSample = m_hasAuthoritativePositionSample.contains(busName)
+      && m_hasAuthoritativePositionSample.at(busName);
   const auto trackChangeIt = m_lastLogicalTrackChangeAt.find(busName);
-  const bool guardingRecentTrackChange =
-      trackChangeIt != m_lastLogicalTrackChangeAt.end() && now - trackChangeIt->second < kRecentTrackChangeGuardWindow;
+  const bool guardingRecentTrackChange = trackChangeIt != m_lastLogicalTrackChangeAt.end()
+      && now - trackChangeIt->second < kRecentTrackChangeGuardWindow;
   const std::int64_t elapsedSinceTrackChangeUs = trackChangeIt != m_lastLogicalTrackChangeAt.end()
       ? std::chrono::duration_cast<std::chrono::microseconds>(now - trackChangeIt->second).count()
       : 0;
@@ -513,9 +563,12 @@ void MprisService::applyPositionSample(const std::string& busName, int64_t rawPo
   const auto previousTrackRawIt = m_previousTrackRawPositionUs.find(busName);
   const bool hasPreviousTrackContext = previousTrackRawIt != m_previousTrackRawPositionUs.end();
   const bool looksLikePreviousTrackContinuation = hasPreviousTrackContext
-      && std::llabs(rawPositionUs - previousTrackRawIt->second) <= kPreviousTrackContinuationSlackUs;
+      && std::llabs(rawPositionUs - previousTrackRawIt->second)
+          <= kPreviousTrackContinuationSlackUs;
 
-  if (offsetUs > 0 && !hasPreviousTrackContext && rawPositionUs + kStaleRebaseClearSlackUs < offsetUs) {
+  if (offsetUs > 0
+      && !hasPreviousTrackContext
+      && rawPositionUs + kStaleRebaseClearSlackUs < offsetUs) {
     offsetIt->second = 0;
     offsetUs = 0;
     normalizedUs = rawPositionUs;
@@ -579,8 +632,8 @@ void MprisService::applyPositionSample(const std::string& busName, int64_t rawPo
 
   if (hadAuthoritativeSample && playerIt->second.playbackStatus == "Paused" && normalizedUs > 0) {
     const auto pauseIt = m_recentNoSignalPauseAt.find(busName);
-    const bool recoveringRecentPause =
-        pauseIt != m_recentNoSignalPauseAt.end() && now - pauseIt->second <= kNoSignalPauseRecoveryWindow;
+    const bool recoveringRecentPause = pauseIt != m_recentNoSignalPauseAt.end()
+        && now - pauseIt->second <= kNoSignalPauseRecoveryWindow;
     const std::int64_t pausedJumpUs = std::llabs(normalizedUs - playerIt->second.positionUs);
     if (recoveringRecentPause) {
       if (recentLocalSeek) {
@@ -611,23 +664,27 @@ void MprisService::applyPositionSample(const std::string& busName, int64_t rawPo
 
     if (candidateMatches && playerIt->second.playbackStatus == "Playing") {
       const auto elapsedSinceCandidateUs =
-          std::chrono::duration_cast<std::chrono::microseconds>(now - candidateAtIt->second).count();
-      const std::int64_t directionalProgressUs =
-          (currentRate >= 0.0) ? (normalizedUs - candidateIt->second) : (candidateIt->second - normalizedUs);
+          std::chrono::duration_cast<std::chrono::microseconds>(now - candidateAtIt->second)
+              .count();
+      const std::int64_t directionalProgressUs = (currentRate >= 0.0)
+          ? (normalizedUs - candidateIt->second)
+          : (candidateIt->second - normalizedUs);
       const auto maxExpectedProgressUs = scaleDurationUs(elapsedSinceCandidateUs, expandedRate)
           + std::chrono::duration_cast<std::chrono::microseconds>(kRecentTrackChangeSlack).count();
-      const auto minExpectedProgressUs = scaleDurationUs(kPositionCandidateMinProgressUs, std::min(1.0, absRate));
+      const auto minExpectedProgressUs =
+          scaleDurationUs(kPositionCandidateMinProgressUs, std::min(1.0, absRate));
 
       if (directionalProgressUs >= 0 && directionalProgressUs < minExpectedProgressUs) {
-        // Media is progressing in the expected direction, but hasn't accumulated enough delta yet (e.g. slow playback).
+        // Media is progressing in the expected direction, but hasn't accumulated enough delta yet
+        // (e.g. slow playback).
         if (shouldRetryPropertiesRefresh(busName)) {
           schedulePositionRefreshRetry(busName, kPositionCandidateRetryInterval, false);
         }
         return;
       }
 
-      candidateMatches =
-          directionalProgressUs >= minExpectedProgressUs && directionalProgressUs <= maxExpectedProgressUs;
+      candidateMatches = directionalProgressUs >= minExpectedProgressUs
+          && directionalProgressUs <= maxExpectedProgressUs;
     }
 
     if (!candidateMatches) {
@@ -657,8 +714,8 @@ void MprisService::applyPositionSample(const std::string& busName, int64_t rawPo
   }
 
   if (!authoritativeSample) {
-    const bool hasAuthoritativeSample =
-        m_hasAuthoritativePositionSample.contains(busName) && m_hasAuthoritativePositionSample.at(busName);
+    const bool hasAuthoritativeSample = m_hasAuthoritativePositionSample.contains(busName)
+        && m_hasAuthoritativePositionSample.at(busName);
     if (playerIt->second.playbackStatus == "Playing"
         && !hasAuthoritativeSample
         && shouldRetryPropertiesRefresh(busName)) {
@@ -695,18 +752,20 @@ std::int64_t MprisService::projectedPositionUs(const MprisPlayerInfo& player) co
     return 0;
   }
 
-  const bool hasAuthoritativeSample =
-      m_hasAuthoritativePositionSample.contains(player.busName) && m_hasAuthoritativePositionSample.at(player.busName);
+  const bool hasAuthoritativeSample = m_hasAuthoritativePositionSample.contains(player.busName)
+      && m_hasAuthoritativePositionSample.at(player.busName);
   std::int64_t projectedUs = std::max<std::int64_t>(0, player.positionUs);
   if (!hasAuthoritativeSample && player.playbackStatus == "Playing") {
     projectedUs = 0;
   }
 
   if (player.playbackStatus == "Playing" && hasAuthoritativeSample) {
-    if (const auto it = m_lastPositionSampleAt.find(player.busName); it != m_lastPositionSampleAt.end()) {
+    if (const auto it = m_lastPositionSampleAt.find(player.busName);
+        it != m_lastPositionSampleAt.end()) {
       const auto trackChangeIt = m_lastLogicalTrackChangeAt.find(player.busName);
       const bool inInitialTrackWindow = trackChangeIt != m_lastLogicalTrackChangeAt.end()
-          && std::chrono::steady_clock::now() - trackChangeIt->second <= kRecentTrackChangeGuardWindow;
+          && std::chrono::steady_clock::now() - trackChangeIt->second
+              <= kRecentTrackChangeGuardWindow;
       const bool suppressInitialProjection = inInitialTrackWindow
           && projectedUs <= kInitialPositionProjectionGraceCeilingUs
           && std::chrono::steady_clock::now() - it->second <= kInitialPositionProjectionGraceWindow;
@@ -717,8 +776,10 @@ std::int64_t MprisService::projectedPositionUs(const MprisPlayerInfo& player) co
         return projectedUs;
       }
 
-      const auto elapsedUs =
-          std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - it->second).count();
+      const auto elapsedUs = std::chrono::duration_cast<std::chrono::microseconds>(
+                                 std::chrono::steady_clock::now() - it->second
+      )
+                                 .count();
       if (elapsedUs > 0) {
         projectedUs += scaleDurationUs(elapsedUs, player.rate);
       }
@@ -743,7 +804,8 @@ void MprisService::registerIpc(IpcService& ipc) {
     const auto parts = nythera::ipc::splitWords(args);
     if (parts.empty() || parts.size() > 2) {
       return "error: media requires an action "
-             "<next|previous|toggle|play|pause|stop|next-player|previous-player|volume-up|volume-down|volume-set>\n";
+             "<next|previous|toggle|play|pause|stop|next-player|previous-player|volume-up|volume-"
+             "down|volume-set>\n";
     }
 
     const std::string& action = parts[0];
@@ -774,14 +836,19 @@ void MprisService::registerIpc(IpcService& ipc) {
       }
       const float direction = action == "volume-up" ? 1.0F : -1.0F;
       const double newVolume = relativeAdjustTarget(
-          *active, static_cast<int>(direction), *step, direction, static_cast<float>(*current),
+          *active,
+          static_cast<int>(direction),
+          *step,
+          direction,
+          static_cast<float>(*current),
           std::max(1.0F, static_cast<float>(*current))
       );
       return setVolume(*active, newVolume) ? "ok\n" : kMediaVolumeUnsupportedOrNoActive;
     }
     if (parts.size() != 1) {
       return "error: media requires exactly one action "
-             "<next|previous|toggle|play|pause|stop|next-player|previous-player|volume-up|volume-down|volume-set>\n";
+             "<next|previous|toggle|play|pause|stop|next-player|previous-player|volume-up|volume-"
+             "down|volume-set>\n";
     }
     if (action == "next") {
       return nextActive() ? "ok\n" : "error: no active player or Next unsupported\n";
@@ -808,7 +875,8 @@ void MprisService::registerIpc(IpcService& ipc) {
       return cycleActivePlayer(-1) ? "ok\n" : "error: no media players available\n";
     }
 
-    return "error: invalid media action (use next, previous, toggle, play, pause, stop, next-player, "
+    return "error: invalid media action (use next, previous, toggle, play, pause, stop, "
+           "next-player, "
            "previous-player, volume-up, volume-down, volume-set)\n";
   });
 }
@@ -816,7 +884,9 @@ void MprisService::registerIpc(IpcService& ipc) {
 std::function<void(std::optional<sdbus::Error>)>
 MprisService::makeAsyncReplyHandler(std::string op, std::string busName) {
   const std::weak_ptr<void> aliveGuard = m_aliveGuard;
-  return [this, aliveGuard, op = std::move(op), busName = std::move(busName)](std::optional<sdbus::Error> err) {
+  return [this, aliveGuard, op = std::move(op), busName = std::move(busName)](
+             std::optional<sdbus::Error> err
+         ) {
     if (aliveGuard.expired()) {
       return;
     }
@@ -837,7 +907,10 @@ MprisService::makeAsyncReplyHandler(std::string op, std::string busName) {
 std::function<void(std::optional<sdbus::Error>)>
 MprisService::makeAsyncReplyHandler(std::string op, std::string busName, std::string_view method) {
   const std::weak_ptr<void> aliveGuard = m_aliveGuard;
-  return [this, aliveGuard, op = std::move(op), busName = std::move(busName),
+  return [this,
+          aliveGuard,
+          op = std::move(op),
+          busName = std::move(busName),
           method = std::string(method)](std::optional<sdbus::Error> err) {
     if (aliveGuard.expired()) {
       return;
@@ -1065,7 +1138,11 @@ bool MprisService::setPosition(const std::string& busName, int64_t positionUs) {
     m_lastSeekCommandAt[busName] = std::chrono::steady_clock::now();
     return true;
   } catch (const sdbus::Error& e) {
-    kLog.warn("set-position dispatch failed name={} err={}, falling back to Seek", busName, e.what());
+    kLog.warn(
+        "set-position dispatch failed name={} err={}, falling back to Seek",
+        busName,
+        e.what()
+    );
     return fallback_seek();
   }
 }
@@ -1096,7 +1173,11 @@ bool MprisService::setVolume(const std::string& busName, double volume) {
   try {
     proxyIt->second->callMethodAsync("Set")
         .onInterface(kPropertiesInterface)
-        .withArguments(std::string{kMprisPlayerInterface}, std::string{"Volume"}, sdbus::Variant{volume})
+        .withArguments(
+            std::string{kMprisPlayerInterface},
+            std::string{"Volume"},
+            sdbus::Variant{volume}
+        )
         .uponReplyInvoke(makeAsyncReplyHandler("set-volume", busName));
     const double previousVolume = it->second.volume;
     it->second.volume = volume;
@@ -1140,7 +1221,11 @@ bool MprisService::setShuffle(const std::string& busName, bool shuffle) {
   try {
     proxyIt->second->callMethodAsync("Set")
         .onInterface(kPropertiesInterface)
-        .withArguments(std::string{kMprisPlayerInterface}, std::string{"Shuffle"}, sdbus::Variant{shuffle})
+        .withArguments(
+            std::string{kMprisPlayerInterface},
+            std::string{"Shuffle"},
+            sdbus::Variant{shuffle}
+        )
         .uponReplyInvoke(makeAsyncReplyHandler("set-shuffle", busName));
     return true;
   } catch (const sdbus::Error& e) {
@@ -1175,7 +1260,11 @@ bool MprisService::setLoopStatus(const std::string& busName, const std::string& 
   try {
     proxyIt->second->callMethodAsync("Set")
         .onInterface(kPropertiesInterface)
-        .withArguments(std::string{kMprisPlayerInterface}, std::string{"LoopStatus"}, sdbus::Variant{loopStatus})
+        .withArguments(
+            std::string{kMprisPlayerInterface},
+            std::string{"LoopStatus"},
+            sdbus::Variant{loopStatus}
+        )
         .uponReplyInvoke(makeAsyncReplyHandler("set-loop-status", busName));
     return true;
   } catch (const sdbus::Error& e) {
@@ -1351,7 +1440,9 @@ void MprisService::setPositionSampleCallback(std::function<void()> callback) {
   m_positionSampleCallback = std::move(callback);
 }
 
-std::optional<std::string> MprisService::pinnedPlayerPreference() const { return m_pinnedPlayerPreference; }
+std::optional<std::string> MprisService::pinnedPlayerPreference() const {
+  return m_pinnedPlayerPreference;
+}
 
 const std::vector<std::string>& MprisService::blacklist() const noexcept { return m_blacklist; }
 
@@ -1368,7 +1459,10 @@ void MprisService::registerControlApi() {
               .withParameters<bool, std::map<std::string, sdbus::Variant>>("found", "player"),
 
           sdbus::registerSignal("TrackChanged")
-              .withParameters<std::string, std::map<std::string, sdbus::Variant>>("player_bus_name", "player"),
+              .withParameters<std::string, std::map<std::string, sdbus::Variant>>(
+                  "player_bus_name",
+                  "player"
+              ),
 
           sdbus::registerMethod("GetPlayers").withOutputParamNames("players").implementedAs([this] {
             std::vector<std::map<std::string, sdbus::Variant>> players;
@@ -1378,22 +1472,26 @@ void MprisService::registerControlApi() {
             return players;
           }),
 
-          sdbus::registerMethod("GetActivePlayer").withOutputParamNames("found", "player").implementedAs([this] {
-            const auto active = activePlayer();
-            if (!active.has_value()) {
-              return std::make_tuple(false, std::map<std::string, sdbus::Variant>{});
-            }
-            return std::make_tuple(true, to_dbus_player(*active));
-          }),
+          sdbus::registerMethod("GetActivePlayer")
+              .withOutputParamNames("found", "player")
+              .implementedAs([this] {
+                const auto active = activePlayer();
+                if (!active.has_value()) {
+                  return std::make_tuple(false, std::map<std::string, sdbus::Variant>{});
+                }
+                return std::make_tuple(true, to_dbus_player(*active));
+              }),
 
           sdbus::registerMethod("SetActivePlayerPreference")
               .withInputParamNames("player_bus_name")
               .withOutputParamNames("success")
-              .implementedAs([this](const std::string& busName) { return onSetActivePlayerPreference(busName); }),
+              .implementedAs([this](const std::string& busName) {
+                return onSetActivePlayerPreference(busName);
+              }),
 
-          sdbus::registerMethod("ClearActivePlayerPreference").withOutputParamNames("success").implementedAs([this] {
-            return onClearActivePlayerPreference();
-          }),
+          sdbus::registerMethod("ClearActivePlayerPreference")
+              .withOutputParamNames("success")
+              .implementedAs([this] { return onClearActivePlayerPreference(); }),
 
           sdbus::registerMethod("SetPreferredPlayers")
               .withInputParamNames("preferred_bus_names")
@@ -1409,20 +1507,24 @@ void MprisService::registerControlApi() {
           sdbus::registerMethod("GetPositionPlayer")
               .withInputParamNames("player_bus_name")
               .withOutputParamNames("position_us")
-              .implementedAs([this](const std::string& busName) { return onGetPositionPlayer(busName); }),
+              .implementedAs([this](const std::string& busName) {
+                return onGetPositionPlayer(busName);
+              }),
 
-          sdbus::registerMethod("GetPositionActive").withOutputParamNames("position_us").implementedAs([this] {
-            return onGetPositionActive();
-          }),
+          sdbus::registerMethod("GetPositionActive")
+              .withOutputParamNames("position_us")
+              .implementedAs([this] { return onGetPositionActive(); }),
 
           sdbus::registerMethod("GetVolumePlayer")
               .withInputParamNames("player_bus_name")
               .withOutputParamNames("volume")
-              .implementedAs([this](const std::string& busName) { return onGetVolumePlayer(busName); }),
+              .implementedAs([this](const std::string& busName) {
+                return onGetVolumePlayer(busName);
+              }),
 
-          sdbus::registerMethod("GetVolumeActive").withOutputParamNames("volume").implementedAs([this] {
-            return onGetVolumeActive();
-          }),
+          sdbus::registerMethod("GetVolumeActive")
+              .withOutputParamNames("volume")
+              .implementedAs([this] { return onGetVolumeActive(); }),
 
           sdbus::registerMethod("SetVolumePlayer")
               .withInputParamNames("player_bus_name", "volume")
@@ -1439,11 +1541,13 @@ void MprisService::registerControlApi() {
           sdbus::registerMethod("GetShufflePlayer")
               .withInputParamNames("player_bus_name")
               .withOutputParamNames("shuffle")
-              .implementedAs([this](const std::string& busName) { return onGetShufflePlayer(busName); }),
+              .implementedAs([this](const std::string& busName) {
+                return onGetShufflePlayer(busName);
+              }),
 
-          sdbus::registerMethod("GetShuffleActive").withOutputParamNames("shuffle").implementedAs([this] {
-            return onGetShuffleActive();
-          }),
+          sdbus::registerMethod("GetShuffleActive")
+              .withOutputParamNames("shuffle")
+              .implementedAs([this] { return onGetShuffleActive(); }),
 
           sdbus::registerMethod("SetShufflePlayer")
               .withInputParamNames("player_bus_name", "shuffle")
@@ -1460,11 +1564,13 @@ void MprisService::registerControlApi() {
           sdbus::registerMethod("GetLoopStatusPlayer")
               .withInputParamNames("player_bus_name")
               .withOutputParamNames("loop_status")
-              .implementedAs([this](const std::string& busName) { return onGetLoopStatusPlayer(busName); }),
+              .implementedAs([this](const std::string& busName) {
+                return onGetLoopStatusPlayer(busName);
+              }),
 
-          sdbus::registerMethod("GetLoopStatusActive").withOutputParamNames("loop_status").implementedAs([this] {
-            return onGetLoopStatusActive();
-          }),
+          sdbus::registerMethod("GetLoopStatusActive")
+              .withOutputParamNames("loop_status")
+              .implementedAs([this] { return onGetLoopStatusActive(); }),
 
           sdbus::registerMethod("SetLoopStatusPlayer")
               .withInputParamNames("player_bus_name", "loop_status")
@@ -1476,7 +1582,9 @@ void MprisService::registerControlApi() {
           sdbus::registerMethod("SetLoopStatusActive")
               .withInputParamNames("loop_status")
               .withOutputParamNames("success")
-              .implementedAs([this](const std::string& loopStatus) { return onSetLoopStatusActive(loopStatus); }),
+              .implementedAs([this](const std::string& loopStatus) {
+                return onSetLoopStatusActive(loopStatus);
+              }),
 
           sdbus::registerMethod("SeekPlayer")
               .withInputParamNames("player_bus_name", "offset_us")
@@ -1500,12 +1608,16 @@ void MprisService::registerControlApi() {
           sdbus::registerMethod("SetPositionActive")
               .withInputParamNames("position_us")
               .withOutputParamNames("success")
-              .implementedAs([this](int64_t positionUs) { return onSetPositionActive(positionUs); }),
+              .implementedAs([this](int64_t positionUs) {
+                return onSetPositionActive(positionUs);
+              }),
 
           sdbus::registerMethod("PlayPausePlayer")
               .withInputParamNames("player_bus_name")
               .withOutputParamNames("success")
-              .implementedAs([this](const std::string& busName) { return onPlayPausePlayer(busName); }),
+              .implementedAs([this](const std::string& busName) {
+                return onPlayPausePlayer(busName);
+              }),
 
           sdbus::registerMethod("PlayPlayer")
               .withInputParamNames("player_bus_name")
@@ -1530,19 +1642,21 @@ void MprisService::registerControlApi() {
           sdbus::registerMethod("PreviousPlayer")
               .withInputParamNames("player_bus_name")
               .withOutputParamNames("success")
-              .implementedAs([this](const std::string& busName) { return onPreviousPlayer(busName); }),
+              .implementedAs([this](const std::string& busName) {
+                return onPreviousPlayer(busName);
+              }),
 
-          sdbus::registerMethod("PlayPauseActive").withOutputParamNames("success").implementedAs([this] {
-            return onPlayPauseActive();
-          }),
+          sdbus::registerMethod("PlayPauseActive")
+              .withOutputParamNames("success")
+              .implementedAs([this] { return onPlayPauseActive(); }),
 
           sdbus::registerMethod("PlayActive").withOutputParamNames("success").implementedAs([this] {
             return onPlayActive();
           }),
 
-          sdbus::registerMethod("PauseActive").withOutputParamNames("success").implementedAs([this] {
-            return onPauseActive();
-          }),
+          sdbus::registerMethod("PauseActive")
+              .withOutputParamNames("success")
+              .implementedAs([this] { return onPauseActive(); }),
 
           sdbus::registerMethod("StopActive").withOutputParamNames("success").implementedAs([this] {
             return onStopActive();
@@ -1552,9 +1666,9 @@ void MprisService::registerControlApi() {
             return onNextActive();
           }),
 
-          sdbus::registerMethod("PreviousActive").withOutputParamNames("success").implementedAs([this] {
-            return onPreviousActive();
-          })
+          sdbus::registerMethod("PreviousActive")
+              .withOutputParamNames("success")
+              .implementedAs([this] { return onPreviousActive(); })
       )
       .forInterface(kNytheraMprisInterface);
 }
@@ -1565,7 +1679,9 @@ void MprisService::emitPlayersChanged() {
     players.push_back(to_dbus_player(player));
   }
 
-  m_controlObject->emitSignal("PlayersChanged").onInterface(kNytheraMprisInterface).withArguments(players);
+  m_controlObject->emitSignal("PlayersChanged")
+      .onInterface(kNytheraMprisInterface)
+      .withArguments(players);
 }
 
 void MprisService::emitActivePlayerChanged() {
@@ -1590,7 +1706,8 @@ void MprisService::emitTrackChanged(const MprisPlayerInfo& player) {
 
 void MprisService::syncSignals(const std::optional<MprisPlayerInfo>& previousActive) {
   const auto current_active = activePlayer();
-  const std::string current_active_name = current_active.has_value() ? current_active->busName : std::string{};
+  const std::string current_active_name =
+      current_active.has_value() ? current_active->busName : std::string{};
 
   if (current_active_name != m_lastEmittedActivePlayer) {
     emitActivePlayerChanged();
@@ -1608,12 +1725,21 @@ void MprisService::syncSignals(const std::optional<MprisPlayerInfo>& previousAct
 void MprisService::registerBusSignals() {
   m_dbusProxy->uponSignal("NameOwnerChanged")
       .onInterface(kDbusInterface)
-      .call([this](const std::string& name, const std::string& old_owner, const std::string& new_owner) {
+      .call([this](
+                const std::string& name,
+                const std::string& old_owner,
+                const std::string& new_owner
+            ) {
         if (!is_mpris_bus_name(name)) {
           return;
         }
 
-        kLog.debug(R"(name owner changed name={} old_owner="{}" new_owner="{}")", name, old_owner, new_owner);
+        kLog.debug(
+            R"(name owner changed name={} old_owner="{}" new_owner="{}")",
+            name,
+            old_owner,
+            new_owner
+        );
 
         if (new_owner.empty()) {
           removePlayer(name);
@@ -1634,24 +1760,27 @@ void MprisService::discoverPlayers() {
     const std::weak_ptr<void> aliveGuard = m_aliveGuard;
     m_dbusProxy->callMethodAsync("ListNames")
         .onInterface(kDbusInterface)
-        .uponReplyInvoke([this, aliveGuard](std::optional<sdbus::Error> err, const std::vector<std::string>& names) {
-          if (aliveGuard.expired()) {
-            return;
-          }
-          if (err.has_value()) {
-            kLog.warn("discover players failed err={}", err->what());
-            scheduleRecoveryDiscovery();
-            return;
-          }
+        .uponReplyInvoke(
+            [this,
+             aliveGuard](std::optional<sdbus::Error> err, const std::vector<std::string>& names) {
+              if (aliveGuard.expired()) {
+                return;
+              }
+              if (err.has_value()) {
+                kLog.warn("discover players failed err={}", err->what());
+                scheduleRecoveryDiscovery();
+                return;
+              }
 
-          m_pendingDiscoveryBusNames.clear();
-          for (const auto& name : names) {
-            if (is_mpris_bus_name(name)) {
-              m_pendingDiscoveryBusNames.push_back(name);
+              m_pendingDiscoveryBusNames.clear();
+              for (const auto& name : names) {
+                if (is_mpris_bus_name(name)) {
+                  m_pendingDiscoveryBusNames.push_back(name);
+                }
+              }
+              scheduleDiscoveryDrain();
             }
-          }
-          scheduleDiscoveryDrain();
-        });
+        );
   } catch (const sdbus::Error& e) {
     kLog.warn("discover players failed err={}", e.what());
     scheduleRecoveryDiscovery();
@@ -1719,49 +1848,56 @@ void MprisService::scheduleRecoveryDiscovery() {
 }
 
 void MprisService::addOrRefreshPlayer(const std::string& busName) {
-  auto [proxyIt, inserted] =
-      m_playerProxies.emplace(busName, sdbus::createProxy(m_bus.connection(), sdbus::ServiceName{busName}, kMprisPath));
+  auto [proxyIt, inserted] = m_playerProxies.emplace(
+      busName,
+      sdbus::createProxy(m_bus.connection(), sdbus::ServiceName{busName}, kMprisPath)
+  );
 
   if (inserted) {
     proxyIt->second->uponSignal("PropertiesChanged")
         .onInterface(kPropertiesInterface)
         .call([this, busName](
-                  const std::string& interface_name, const std::map<std::string, sdbus::Variant>& changed_properties,
+                  const std::string& interface_name,
+                  const std::map<std::string, sdbus::Variant>& changed_properties,
                   const std::vector<std::string>& invalidated_properties
               ) {
           if (interface_name == kMprisRootInterface || interface_name == kMprisPlayerInterface) {
-            const bool metadataChanged =
-                changed_properties.contains("Metadata") || std::ranges::contains(invalidated_properties, "Metadata");
-            const bool positionChanged =
-                changed_properties.contains("Position") || std::ranges::contains(invalidated_properties, "Position");
+            const bool metadataChanged = changed_properties.contains("Metadata")
+                || std::ranges::contains(invalidated_properties, "Metadata");
+            const bool positionChanged = changed_properties.contains("Position")
+                || std::ranges::contains(invalidated_properties, "Position");
             if (positionChanged) {
               m_pendingPositionSignalRefresh[busName] = true;
             }
             const auto now = std::chrono::steady_clock::now();
             if (metadataChanged) {
-              // Metadata updates often arrive in short bursts (first partial, then full artwork/title payload).
-              // Never debounce these or we can get stuck on stale app/logo art after rapid stream switches.
+              // Metadata updates often arrive in short bursts (first partial, then full
+              // artwork/title payload). Never debounce these or we can get stuck on stale app/logo
+              // art after rapid stream switches.
               m_lastPropertiesUpdate[busName] = now;
               addOrRefreshPlayer(busName);
               return;
             }
 
             const auto last_it = m_lastPropertiesUpdate.find(busName);
-            if (last_it != m_lastPropertiesUpdate.end() && now - last_it->second < kPropertiesDebounceWindow) {
+            if (last_it != m_lastPropertiesUpdate.end()
+                && now - last_it->second < kPropertiesDebounceWindow) {
               // Debounce bursts to one trailing refresh at the window end.
               auto& timerId = m_propertiesRefreshTimers[busName];
               if (!TimerManager::instance().active(timerId)) {
                 const std::weak_ptr<void> aliveGuard = m_aliveGuard;
-                const auto remaining =
-                    std::chrono::ceil<std::chrono::milliseconds>(kPropertiesDebounceWindow - (now - last_it->second));
-                timerId = TimerManager::instance().start(timerId, remaining, [this, aliveGuard, busName] {
-                  if (aliveGuard.expired()) {
-                    return;
-                  }
-                  m_propertiesRefreshTimers.erase(busName);
-                  m_lastPropertiesUpdate[busName] = std::chrono::steady_clock::now();
-                  addOrRefreshPlayer(busName);
-                });
+                const auto remaining = std::chrono::ceil<std::chrono::milliseconds>(
+                    kPropertiesDebounceWindow - (now - last_it->second)
+                );
+                timerId =
+                    TimerManager::instance().start(timerId, remaining, [this, aliveGuard, busName] {
+                      if (aliveGuard.expired()) {
+                        return;
+                      }
+                      m_propertiesRefreshTimers.erase(busName);
+                      m_lastPropertiesUpdate[busName] = std::chrono::steady_clock::now();
+                      addOrRefreshPlayer(busName);
+                    });
               }
               return;
             }
@@ -1770,59 +1906,65 @@ void MprisService::addOrRefreshPlayer(const std::string& busName) {
           }
         });
 
-    proxyIt->second->uponSignal("Seeked").onInterface(kMprisPlayerInterface).call([this, busName](int64_t posUs) {
-      auto playerIt = m_players.find(busName);
-      if (playerIt == m_players.end()) {
-        return;
-      }
+    proxyIt->second->uponSignal("Seeked")
+        .onInterface(kMprisPlayerInterface)
+        .call([this, busName](int64_t posUs) {
+          auto playerIt = m_players.find(busName);
+          if (playerIt == m_players.end()) {
+            return;
+          }
 
-      const auto now = std::chrono::steady_clock::now();
-      auto offsetIt = m_positionOffsetsUs.find(busName);
-      std::int64_t offsetUs = offsetIt != m_positionOffsetsUs.end() ? offsetIt->second : 0;
-      std::int64_t normalizedUs = std::max<std::int64_t>(0, posUs - offsetUs);
-      const std::int64_t previousPosUs = playerIt->second.positionUs;
-      const auto previousTrackRawIt = m_previousTrackRawPositionUs.find(busName);
-      const bool looksLikePreviousTrackContinuation = previousTrackRawIt != m_previousTrackRawPositionUs.end()
-          && std::llabs(posUs - previousTrackRawIt->second) <= kPreviousTrackContinuationSlackUs;
+          const auto now = std::chrono::steady_clock::now();
+          auto offsetIt = m_positionOffsetsUs.find(busName);
+          std::int64_t offsetUs = offsetIt != m_positionOffsetsUs.end() ? offsetIt->second : 0;
+          std::int64_t normalizedUs = std::max<std::int64_t>(0, posUs - offsetUs);
+          const std::int64_t previousPosUs = playerIt->second.positionUs;
+          const auto previousTrackRawIt = m_previousTrackRawPositionUs.find(busName);
+          const bool looksLikePreviousTrackContinuation =
+              previousTrackRawIt != m_previousTrackRawPositionUs.end()
+              && std::llabs(posUs - previousTrackRawIt->second)
+                  <= kPreviousTrackContinuationSlackUs;
 
-      if (looksLikePreviousTrackContinuation) {
-        return;
-      }
+          if (looksLikePreviousTrackContinuation) {
+            return;
+          }
 
-      if (offsetUs > 0) {
-        offsetIt->second = 0;
-        offsetUs = 0;
-        normalizedUs = std::max<std::int64_t>(0, posUs);
-      }
+          if (offsetUs > 0) {
+            offsetIt->second = 0;
+            offsetUs = 0;
+            normalizedUs = std::max<std::int64_t>(0, posUs);
+          }
 
-      if (!isPlausibleTrackPosition(normalizedUs, playerIt->second.lengthUs)) {
-        return;
-      }
+          if (!isPlausibleTrackPosition(normalizedUs, playerIt->second.lengthUs)) {
+            return;
+          }
 
-      if (playerIt->second.playbackStatus == "Paused" && normalizedUs > 0) {
-        const auto pauseIt = m_recentNoSignalPauseAt.find(busName);
-        const bool recoveringRecentPause =
-            pauseIt != m_recentNoSignalPauseAt.end() && now - pauseIt->second <= kNoSignalPauseRecoveryWindow;
-        const auto seekCommandIt = m_lastSeekCommandAt.find(busName);
-        const bool recentLocalSeek =
-            seekCommandIt != m_lastSeekCommandAt.end() && now - seekCommandIt->second <= kSeekPauseGraceWindow;
-        const std::int64_t pausedJumpUs = std::llabs(normalizedUs - previousPosUs);
-        if (recoveringRecentPause && !recentLocalSeek && pausedJumpUs >= kPauseRecoveryMinJumpUs) {
-          m_recentNoSignalPauseAt.erase(pauseIt);
-        }
-      }
+          if (playerIt->second.playbackStatus == "Paused" && normalizedUs > 0) {
+            const auto pauseIt = m_recentNoSignalPauseAt.find(busName);
+            const bool recoveringRecentPause = pauseIt != m_recentNoSignalPauseAt.end()
+                && now - pauseIt->second <= kNoSignalPauseRecoveryWindow;
+            const auto seekCommandIt = m_lastSeekCommandAt.find(busName);
+            const bool recentLocalSeek = seekCommandIt != m_lastSeekCommandAt.end()
+                && now - seekCommandIt->second <= kSeekPauseGraceWindow;
+            const std::int64_t pausedJumpUs = std::llabs(normalizedUs - previousPosUs);
+            if (recoveringRecentPause
+                && !recentLocalSeek
+                && pausedJumpUs >= kPauseRecoveryMinJumpUs) {
+              m_recentNoSignalPauseAt.erase(pauseIt);
+            }
+          }
 
-      playerIt->second.positionUs = normalizedUs;
-      m_hasAuthoritativePositionSample[busName] = true;
-      m_lastPositionSampleAt[busName] = now;
-      m_previousTrackRawPositionUs.erase(busName);
-      m_pendingPositionCandidateUs.erase(busName);
-      m_pendingPositionCandidateMatches.erase(busName);
-      m_pendingPositionCandidateAt.erase(busName);
-      if (m_changeCallback) {
-        m_changeCallback();
-      }
-    });
+          playerIt->second.positionUs = normalizedUs;
+          m_hasAuthoritativePositionSample[busName] = true;
+          m_lastPositionSampleAt[busName] = now;
+          m_previousTrackRawPositionUs.erase(busName);
+          m_pendingPositionCandidateUs.erase(busName);
+          m_pendingPositionCandidateMatches.erase(busName);
+          m_pendingPositionCandidateAt.erase(busName);
+          if (m_changeCallback) {
+            m_changeCallback();
+          }
+        });
   }
 
   const bool hadPositionSignal = m_pendingPositionSignalRefresh[busName];
@@ -1834,7 +1976,8 @@ void MprisService::addOrRefreshPlayer(const std::string& busName) {
         .onInterface(kPropertiesInterface)
         .withArguments(std::string{kMprisRootInterface})
         .uponReplyInvoke([this, aliveGuard, busName, hadPositionSignal](
-                             const std::optional<sdbus::Error>& rootErr, std::map<std::string, sdbus::Variant> rootProps
+                             const std::optional<sdbus::Error>& rootErr,
+                             std::map<std::string, sdbus::Variant> rootProps
                          ) {
           if (aliveGuard.expired()) {
             return;
@@ -1849,7 +1992,11 @@ void MprisService::addOrRefreshPlayer(const std::string& busName) {
             proxyLookup->second->callMethodAsync("GetAll")
                 .onInterface(kPropertiesInterface)
                 .withArguments(std::string{kMprisPlayerInterface})
-                .uponReplyInvoke([this, aliveGuard, busName, hadPositionSignal, rootErr,
+                .uponReplyInvoke([this,
+                                  aliveGuard,
+                                  busName,
+                                  hadPositionSignal,
+                                  rootErr,
                                   rootProps = std::move(rootProps)](
                                      const std::optional<sdbus::Error>& playerErr,
 
@@ -1869,9 +2016,14 @@ void MprisService::addOrRefreshPlayer(const std::string& busName) {
                     ++failureCount;
 
                     if (failureCount == kPlayerPropertiesFailureThreshold) {
-                      kLog.warn("player properties refresh disabled after {} failures name={}", failureCount, busName);
+                      kLog.warn(
+                          "player properties refresh disabled after {} failures name={}",
+                          failureCount,
+                          busName
+                      );
                       // Cancel the timer to stop polling this player
-                      if (auto it = m_positionResyncTimers.find(busName); it != m_positionResyncTimers.end()) {
+                      if (auto it = m_positionResyncTimers.find(busName);
+                          it != m_positionResyncTimers.end()) {
                         TimerManager::instance().cancel(it->second);
                         m_positionResyncTimers.erase(it);
                       }
@@ -1892,8 +2044,10 @@ void MprisService::addOrRefreshPlayer(const std::string& busName) {
                         backoff = std::min(backoff * 2, kPositionRetryMaxBackoff);
                       }
                       kLog.debug(
-                          "player properties refresh backoff failures={} interval={}ms name={}", failureCount,
-                          backoff.count(), busName
+                          "player properties refresh backoff failures={} interval={}ms name={}",
+                          failureCount,
+                          backoff.count(),
+                          busName
                       );
                     }
                   }
@@ -1921,8 +2075,11 @@ void MprisService::addOrRefreshPlayer(const std::string& busName) {
                     effectivePlayerProps = std::move(playerProps);
                   }
 
-                  const MprisPlayerInfo info =
-                      readPlayerInfoFromProperties(busName, effectiveRootProps, effectivePlayerProps);
+                  const MprisPlayerInfo info = readPlayerInfoFromProperties(
+                      busName,
+                      effectiveRootProps,
+                      effectivePlayerProps
+                  );
                   if (!hasStrongNowPlayingMetadata(info)) {
                     removePlayerCacheEntry(busName);
                     return;
@@ -1941,7 +2098,10 @@ void MprisService::addOrRefreshPlayer(const std::string& busName) {
 }
 
 void MprisService::applyPlayerSnapshot(
-    const std::string& busName, const MprisPlayerInfo& info, bool hadPositionSignal, bool hadFullRefreshFailure
+    const std::string& busName,
+    const MprisPlayerInfo& info,
+    bool hadPositionSignal,
+    bool hadFullRefreshFailure
 ) {
   m_recoveryBackoffMs = std::chrono::milliseconds{500};
   if (!hadFullRefreshFailure) {
@@ -1952,20 +2112,25 @@ void MprisService::applyPlayerSnapshot(
   const auto now = std::chrono::steady_clock::now();
   bool clearedPinnedPlayerPreference = false;
   const auto existing = m_players.find(busName);
-  const bool becamePlaying =
-      info.playbackStatus == "Playing" && (existing == m_players.end() || existing->second.playbackStatus != "Playing");
-  const bool transitionedFromPlaying =
-      info.playbackStatus != "Playing" && existing != m_players.end() && existing->second.playbackStatus == "Playing";
+  const bool becamePlaying = info.playbackStatus == "Playing"
+      && (existing == m_players.end() || existing->second.playbackStatus != "Playing");
+  const bool transitionedFromPlaying = info.playbackStatus != "Playing"
+      && existing != m_players.end()
+      && existing->second.playbackStatus == "Playing";
   const auto hasOtherPlayingPlayer = [this, &busName] {
     return std::ranges::any_of(m_players, [&](const auto& entry) {
       const auto& [otherBusName, player] = entry;
-      return otherBusName != busName && !isBlacklisted(player) && player.playbackStatus == "Playing";
+      return otherBusName != busName
+          && !isBlacklisted(player)
+          && player.playbackStatus == "Playing";
     });
   };
 
   if (info.playbackStatus == "Playing") {
     m_stoppedPlayers.erase(busName);
-    if (becamePlaying && m_pinnedPlayerPreference.has_value() && *m_pinnedPlayerPreference != busName) {
+    if (becamePlaying
+        && m_pinnedPlayerPreference.has_value()
+        && *m_pinnedPlayerPreference != busName) {
       const auto pinnedIt = m_players.find(*m_pinnedPlayerPreference);
       if (pinnedIt != m_players.end() && pinnedIt->second.playbackStatus != "Playing") {
         m_pinnedPlayerPreference.reset();
@@ -1978,7 +2143,9 @@ void MprisService::applyPlayerSnapshot(
     }
   } else if (transitionedFromPlaying) {
     m_lastActivePlayer = busName;
-    if (m_pinnedPlayerPreference.has_value() && *m_pinnedPlayerPreference == busName && hasOtherPlayingPlayer()) {
+    if (m_pinnedPlayerPreference.has_value()
+        && *m_pinnedPlayerPreference == busName
+        && hasOtherPlayingPlayer()) {
       m_pinnedPlayerPreference.reset();
       clearedPinnedPlayerPreference = true;
     }
@@ -2028,7 +2195,8 @@ void MprisService::applyPlayerSnapshot(
 
     MprisPlayerInfo merged = info;
     // Keep the previous art only while the same logical track refreshes its metadata.
-    const bool sameLogicalTrack = logicalTrackSignature(info) == logicalTrackSignature(previous_info);
+    const bool sameLogicalTrack =
+        logicalTrackSignature(info) == logicalTrackSignature(previous_info);
     if (sameLogicalTrack && merged.artUrl.empty() && !previous_info.artUrl.empty()) {
       merged.artUrl = previous_info.artUrl;
     }
@@ -2045,14 +2213,15 @@ void MprisService::applyPlayerSnapshot(
       merged = previous_info;
     }
 
-    const bool previousStrong = hasStrongNowPlayingMetadata(previous_info) || !previous_info.artUrl.empty();
+    const bool previousStrong =
+        hasStrongNowPlayingMetadata(previous_info) || !previous_info.artUrl.empty();
     const bool incomingWeak = !hasStrongNowPlayingMetadata(info);
     const auto strongIt = m_lastStrongMetadataUpdate.find(busName);
-    const bool withinStabilizeWindow =
-        strongIt != m_lastStrongMetadataUpdate.end() && now - strongIt->second < kMetadataStabilizeWindow;
+    const bool withinStabilizeWindow = strongIt != m_lastStrongMetadataUpdate.end()
+        && now - strongIt->second < kMetadataStabilizeWindow;
     const auto seekCommandIt = m_lastSeekCommandAt.find(busName);
-    const bool recentLocalSeek =
-        seekCommandIt != m_lastSeekCommandAt.end() && now - seekCommandIt->second <= kSeekPauseGraceWindow;
+    const bool recentLocalSeek = seekCommandIt != m_lastSeekCommandAt.end()
+        && now - seekCommandIt->second <= kSeekPauseGraceWindow;
 
     if (merged.playbackStatus == "Playing"
         && previousStrong
@@ -2077,16 +2246,17 @@ void MprisService::applyPlayerSnapshot(
 
     const std::string newSignature = logicalTrackSignature(merged);
     const auto signatureIt = m_logicalTrackSignatures.find(busName);
-    const std::string previousSignature =
-        signatureIt != m_logicalTrackSignatures.end() ? signatureIt->second : logicalTrackSignature(previous_info);
+    const std::string previousSignature = signatureIt != m_logicalTrackSignatures.end()
+        ? signatureIt->second
+        : logicalTrackSignature(previous_info);
 
     auto offsetIt = m_positionOffsetsUs.find(busName);
     if (offsetIt == m_positionOffsetsUs.end()) {
       offsetIt = m_positionOffsetsUs.emplace(busName, 0).first;
     }
 
-    const bool previousPositionAuthoritative =
-        m_hasAuthoritativePositionSample.contains(busName) && m_hasAuthoritativePositionSample.at(busName);
+    const bool previousPositionAuthoritative = m_hasAuthoritativePositionSample.contains(busName)
+        && m_hasAuthoritativePositionSample.at(busName);
 
     const bool logicalTrackChanged = !newSignature.empty() && previousSignature != newSignature;
     const bool playbackStatusChanged = previous_info.playbackStatus != merged.playbackStatus;
@@ -2125,12 +2295,14 @@ void MprisService::applyPlayerSnapshot(
         const double expandedRate = std::max(1.0, std::abs(previous_info.rate));
         const auto scaledElapsedUs = scaleDurationUs(elapsedSinceSampleUs, expandedRate);
         const std::int64_t rawDeltaUs = std::llabs(merged.positionUs - previous_info.positionUs);
-        const std::int64_t maxReasonableDeltaUs = std::max<std::int64_t>(5'000'000, scaledElapsedUs + 2'000'000);
+        const std::int64_t maxReasonableDeltaUs =
+            std::max<std::int64_t>(5'000'000, scaledElapsedUs + 2'000'000);
         preservePreviousPosition = rawDeltaUs > maxReasonableDeltaUs;
         if (!preservePreviousPosition
             && previous_info.playbackStatus == "Paused"
             && merged.playbackStatus == "Paused") {
-          preservePreviousPosition = !recentLocalSeek && rawDeltaUs < kPausedSameTrackPositionJumpToleranceUs;
+          preservePreviousPosition =
+              !recentLocalSeek && rawDeltaUs < kPausedSameTrackPositionJumpToleranceUs;
         }
       }
 
@@ -2160,13 +2332,16 @@ void MprisService::applyPlayerSnapshot(
     }
     if (logicalTrackChanged) {
       const std::int64_t previousOffset = offsetIt->second;
-      const std::int64_t previousNormalized = std::max<std::int64_t>(0, previous_info.positionUs - previousOffset);
-      const std::int64_t previousRawPositionUs = std::max<std::int64_t>(0, previous_info.positionUs + previousOffset);
+      const std::int64_t previousNormalized =
+          std::max<std::int64_t>(0, previous_info.positionUs - previousOffset);
+      const std::int64_t previousRawPositionUs =
+          std::max<std::int64_t>(0, previous_info.positionUs + previousOffset);
       m_previousTrackRawPositionUs[busName] = previousRawPositionUs;
       offsetIt->second = 0;
       const bool looksLikePreviousTrackContinuation = merged.positionUs > 5'000'000
           && previousNormalized > 5'000'000
-          && std::llabs(merged.positionUs - previousRawPositionUs) <= kPreviousTrackContinuationSlackUs;
+          && std::llabs(merged.positionUs - previousRawPositionUs)
+              <= kPreviousTrackContinuationSlackUs;
       if (looksLikePreviousTrackContinuation) {
         offsetIt->second = merged.positionUs;
       }
@@ -2198,7 +2373,9 @@ void MprisService::applyPlayerSnapshot(
     // until the player echoes that value.
     if (const auto adjust = m_relativeAdjust.find(busName); adjust != m_relativeAdjust.end()) {
       const bool recent = now - adjust->second.lastAt <= kVolumeWriteGuard;
-      if (recent && std::abs(merged.volume - static_cast<double>(adjust->second.target)) > kVolumeWriteGuardEpsilon) {
+      if (recent
+          && std::abs(merged.volume - static_cast<double>(adjust->second.target))
+              > kVolumeWriteGuardEpsilon) {
         merged.volume = adjust->second.target;
       }
     }
@@ -2323,11 +2500,15 @@ void MprisService::removePlayer(const std::string& busName) {
 }
 
 std::optional<std::string> MprisService::chooseActivePlayer() const {
-  const auto isDismissed = [this](const std::string& busName) { return m_stoppedPlayers.contains(busName); };
+  const auto isDismissed = [this](const std::string& busName) {
+    return m_stoppedPlayers.contains(busName);
+  };
 
   if (m_pinnedPlayerPreference.has_value()) {
     const auto it = m_players.find(*m_pinnedPlayerPreference);
-    if (it != m_players.end() && !isBlacklisted(it->second) && !isDismissed(*m_pinnedPlayerPreference)) {
+    if (it != m_players.end()
+        && !isBlacklisted(it->second)
+        && !isDismissed(*m_pinnedPlayerPreference)) {
       // kLog.debug("choose active player source=pinned name={}", *m_pinnedPlayerPreference);
       return m_pinnedPlayerPreference;
     }
@@ -2340,8 +2521,9 @@ std::optional<std::string> MprisService::chooseActivePlayer() const {
       continue;
     }
     const auto playingIt = m_lastPlayingUpdate.find(busName);
-    const auto seenAt =
-        playingIt != m_lastPlayingUpdate.end() ? playingIt->second : std::chrono::steady_clock::time_point{};
+    const auto seenAt = playingIt != m_lastPlayingUpdate.end()
+        ? playingIt->second
+        : std::chrono::steady_clock::time_point{};
     if (!mostRecentPlaying.has_value() || seenAt > mostRecentPlayingAt) {
       mostRecentPlaying = busName;
       mostRecentPlayingAt = seenAt;
@@ -2403,7 +2585,8 @@ bool MprisService::cycleActivePlayer(int direction) {
       if (players[i].busName != *active) {
         continue;
       }
-      targetIndex = direction >= 0 ? (i + 1) % players.size() : (i + players.size() - 1) % players.size();
+      targetIndex =
+          direction >= 0 ? (i + 1) % players.size() : (i + players.size() - 1) % players.size();
       break;
     }
   }
@@ -2492,92 +2675,146 @@ void MprisService::dismissPlayer(const std::string& busName) {
 
 bool MprisService::onPlayPausePlayer(const std::string& busName) {
   if (busName.empty()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"}, "player_bus_name must not be empty");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"},
+        "player_bus_name must not be empty"
+    );
   }
 
   if (!m_players.contains(busName)) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "player was not found");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "player was not found"
+    );
   }
 
   const bool ok = playPause(busName);
   if (!ok) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"}, "player does not support PlayPause");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"},
+        "player does not support PlayPause"
+    );
   }
   return true;
 }
 
 bool MprisService::onPlayPlayer(const std::string& busName) {
   if (busName.empty()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"}, "player_bus_name must not be empty");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"},
+        "player_bus_name must not be empty"
+    );
   }
   if (!m_players.contains(busName)) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "player was not found");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "player was not found"
+    );
   }
   const bool ok = play(busName);
   if (!ok) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"}, "player does not support Play");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"},
+        "player does not support Play"
+    );
   }
   return true;
 }
 
 bool MprisService::onPausePlayer(const std::string& busName) {
   if (busName.empty()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"}, "player_bus_name must not be empty");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"},
+        "player_bus_name must not be empty"
+    );
   }
   if (!m_players.contains(busName)) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "player was not found");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "player was not found"
+    );
   }
   const bool ok = pause(busName);
   if (!ok) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"}, "player does not support Pause");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"},
+        "player does not support Pause"
+    );
   }
   return true;
 }
 
 bool MprisService::onStopPlayer(const std::string& busName) {
   if (busName.empty()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"}, "player_bus_name must not be empty");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"},
+        "player_bus_name must not be empty"
+    );
   }
 
   if (!m_players.contains(busName)) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "player was not found");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "player was not found"
+    );
   }
 
   const bool ok = stop(busName);
   if (!ok) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"}, "player does not support Stop");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"},
+        "player does not support Stop"
+    );
   }
   return true;
 }
 
 bool MprisService::onNextPlayer(const std::string& busName) {
   if (busName.empty()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"}, "player_bus_name must not be empty");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"},
+        "player_bus_name must not be empty"
+    );
   }
 
   if (!m_players.contains(busName)) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "player was not found");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "player was not found"
+    );
   }
 
   const bool ok = next(busName);
   if (!ok) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"}, "player does not support Next");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"},
+        "player does not support Next"
+    );
   }
   return true;
 }
 
 bool MprisService::onPreviousPlayer(const std::string& busName) {
   if (busName.empty()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"}, "player_bus_name must not be empty");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"},
+        "player_bus_name must not be empty"
+    );
   }
 
   if (!m_players.contains(busName)) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "player was not found");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "player was not found"
+    );
   }
 
   const bool ok = previous(busName);
   if (!ok) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"}, "player does not support Previous");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"},
+        "player does not support Previous"
+    );
   }
   return true;
 }
@@ -2585,7 +2822,10 @@ bool MprisService::onPreviousPlayer(const std::string& busName) {
 bool MprisService::onPlayPauseActive() {
   const auto active = chooseActivePlayer();
   if (!active.has_value()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "no active player available");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "no active player available"
+    );
   }
   return onPlayPausePlayer(*active);
 }
@@ -2593,7 +2833,10 @@ bool MprisService::onPlayPauseActive() {
 bool MprisService::onPlayActive() {
   const auto active = chooseActivePlayer();
   if (!active.has_value()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "no active player available");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "no active player available"
+    );
   }
   return onPlayPlayer(*active);
 }
@@ -2601,7 +2844,10 @@ bool MprisService::onPlayActive() {
 bool MprisService::onPauseActive() {
   const auto active = chooseActivePlayer();
   if (!active.has_value()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "no active player available");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "no active player available"
+    );
   }
   return onPausePlayer(*active);
 }
@@ -2609,7 +2855,10 @@ bool MprisService::onPauseActive() {
 bool MprisService::onStopActive() {
   const auto active = chooseActivePlayer();
   if (!active.has_value()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "no active player available");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "no active player available"
+    );
   }
   return onStopPlayer(*active);
 }
@@ -2617,7 +2866,10 @@ bool MprisService::onStopActive() {
 bool MprisService::onNextActive() {
   const auto active = chooseActivePlayer();
   if (!active.has_value()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "no active player available");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "no active player available"
+    );
   }
   return onNextPlayer(*active);
 }
@@ -2625,22 +2877,34 @@ bool MprisService::onNextActive() {
 bool MprisService::onPreviousActive() {
   const auto active = chooseActivePlayer();
   if (!active.has_value()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "no active player available");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "no active player available"
+    );
   }
   return onPreviousPlayer(*active);
 }
 
 bool MprisService::onSeekPlayer(const std::string& busName, int64_t offsetUs) {
   if (busName.empty()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"}, "player_bus_name must not be empty");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"},
+        "player_bus_name must not be empty"
+    );
   }
 
   if (!m_players.contains(busName)) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "player was not found");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "player was not found"
+    );
   }
 
   if (!seek(busName, offsetUs)) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"}, "player does not support Seek");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"},
+        "player does not support Seek"
+    );
   }
   return true;
 }
@@ -2648,23 +2912,33 @@ bool MprisService::onSeekPlayer(const std::string& busName, int64_t offsetUs) {
 bool MprisService::onSeekActive(int64_t offsetUs) {
   const auto active = chooseActivePlayer();
   if (!active.has_value()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "no active player available");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "no active player available"
+    );
   }
   return onSeekPlayer(*active, offsetUs);
 }
 
 bool MprisService::onSetPositionPlayer(const std::string& busName, int64_t positionUs) {
   if (busName.empty()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"}, "player_bus_name must not be empty");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"},
+        "player_bus_name must not be empty"
+    );
   }
 
   if (!m_players.contains(busName)) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "player was not found");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "player was not found"
+    );
   }
 
   if (!setPosition(busName, positionUs)) {
     throw sdbus::Error(
-        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"}, "player does not support SetPosition"
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"},
+        "player does not support SetPosition"
     );
   }
   return true;
@@ -2673,19 +2947,28 @@ bool MprisService::onSetPositionPlayer(const std::string& busName, int64_t posit
 bool MprisService::onSetPositionActive(int64_t positionUs) {
   const auto active = chooseActivePlayer();
   if (!active.has_value()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "no active player available");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "no active player available"
+    );
   }
   return onSetPositionPlayer(*active, positionUs);
 }
 
 int64_t MprisService::onGetPositionPlayer(const std::string& busName) const {
   if (busName.empty()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"}, "player_bus_name must not be empty");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"},
+        "player_bus_name must not be empty"
+    );
   }
 
   const auto pos = position(busName);
   if (!pos.has_value()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "player was not found");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "player was not found"
+    );
   }
   return *pos;
 }
@@ -2693,19 +2976,28 @@ int64_t MprisService::onGetPositionPlayer(const std::string& busName) const {
 int64_t MprisService::onGetPositionActive() const {
   const auto pos = positionActive();
   if (!pos.has_value()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "no active player available");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "no active player available"
+    );
   }
   return *pos;
 }
 
 double MprisService::onGetVolumePlayer(const std::string& busName) const {
   if (busName.empty()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"}, "player_bus_name must not be empty");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"},
+        "player_bus_name must not be empty"
+    );
   }
 
   const auto currentVolume = volume(busName);
   if (!currentVolume.has_value()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "player was not found");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "player was not found"
+    );
   }
   return *currentVolume;
 }
@@ -2713,29 +3005,40 @@ double MprisService::onGetVolumePlayer(const std::string& busName) const {
 double MprisService::onGetVolumeActive() const {
   const auto currentVolume = volumeActive();
   if (!currentVolume.has_value()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "no active player available");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "no active player available"
+    );
   }
   return *currentVolume;
 }
 
 bool MprisService::onSetVolumePlayer(const std::string& busName, double volume) {
   if (busName.empty()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"}, "player_bus_name must not be empty");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"},
+        "player_bus_name must not be empty"
+    );
   }
 
   if (!std::isfinite(volume) || volume < 0.0) {
     throw sdbus::Error(
-        sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"}, "volume must be a finite non-negative number"
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"},
+        "volume must be a finite non-negative number"
     );
   }
 
   if (!m_players.contains(busName)) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "player was not found");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "player was not found"
+    );
   }
 
   if (!setVolume(busName, volume)) {
     throw sdbus::Error(
-        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"}, "player does not support Volume updates"
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"},
+        "player does not support Volume updates"
     );
   }
   return true;
@@ -2744,19 +3047,28 @@ bool MprisService::onSetVolumePlayer(const std::string& busName, double volume) 
 bool MprisService::onSetVolumeActive(double volume) {
   const auto active = chooseActivePlayer();
   if (!active.has_value()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "no active player available");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "no active player available"
+    );
   }
   return onSetVolumePlayer(*active, volume);
 }
 
 bool MprisService::onGetShufflePlayer(const std::string& busName) const {
   if (busName.empty()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"}, "player_bus_name must not be empty");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"},
+        "player_bus_name must not be empty"
+    );
   }
 
   const auto currentShuffle = shuffle(busName);
   if (!currentShuffle.has_value()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "player was not found");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "player was not found"
+    );
   }
   return *currentShuffle;
 }
@@ -2764,23 +3076,33 @@ bool MprisService::onGetShufflePlayer(const std::string& busName) const {
 bool MprisService::onGetShuffleActive() const {
   const auto currentShuffle = shuffleActive();
   if (!currentShuffle.has_value()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "no active player available");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "no active player available"
+    );
   }
   return *currentShuffle;
 }
 
 bool MprisService::onSetShufflePlayer(const std::string& busName, bool shuffle) {
   if (busName.empty()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"}, "player_bus_name must not be empty");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"},
+        "player_bus_name must not be empty"
+    );
   }
 
   if (!m_players.contains(busName)) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "player was not found");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "player was not found"
+    );
   }
 
   if (!setShuffle(busName, shuffle)) {
     throw sdbus::Error(
-        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"}, "player does not support Shuffle updates"
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"},
+        "player does not support Shuffle updates"
     );
   }
   return true;
@@ -2789,19 +3111,28 @@ bool MprisService::onSetShufflePlayer(const std::string& busName, bool shuffle) 
 bool MprisService::onSetShuffleActive(bool shuffle) {
   const auto active = chooseActivePlayer();
   if (!active.has_value()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "no active player available");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "no active player available"
+    );
   }
   return onSetShufflePlayer(*active, shuffle);
 }
 
 std::string MprisService::onGetLoopStatusPlayer(const std::string& busName) const {
   if (busName.empty()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"}, "player_bus_name must not be empty");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"},
+        "player_bus_name must not be empty"
+    );
   }
 
   const auto currentLoopStatus = loopStatus(busName);
   if (!currentLoopStatus.has_value()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "player was not found");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "player was not found"
+    );
   }
   return *currentLoopStatus;
 }
@@ -2809,29 +3140,43 @@ std::string MprisService::onGetLoopStatusPlayer(const std::string& busName) cons
 std::string MprisService::onGetLoopStatusActive() const {
   const auto currentLoopStatus = loopStatusActive();
   if (!currentLoopStatus.has_value()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "no active player available");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "no active player available"
+    );
   }
   return *currentLoopStatus;
 }
 
-bool MprisService::onSetLoopStatusPlayer(const std::string& busName, const std::string& loopStatus) {
+bool MprisService::onSetLoopStatusPlayer(
+    const std::string& busName,
+    const std::string& loopStatus
+) {
   if (busName.empty()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"}, "player_bus_name must not be empty");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"},
+        "player_bus_name must not be empty"
+    );
   }
 
   if (!is_valid_loop_status(loopStatus)) {
     throw sdbus::Error(
-        sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"}, "loop_status must be one of: None, Track, Playlist"
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"},
+        "loop_status must be one of: None, Track, Playlist"
     );
   }
 
   if (!m_players.contains(busName)) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "player was not found");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "player was not found"
+    );
   }
 
   if (!setLoopStatus(busName, loopStatus)) {
     throw sdbus::Error(
-        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"}, "player does not support LoopStatus updates"
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotSupported"},
+        "player does not support LoopStatus updates"
     );
   }
   return true;
@@ -2840,18 +3185,27 @@ bool MprisService::onSetLoopStatusPlayer(const std::string& busName, const std::
 bool MprisService::onSetLoopStatusActive(const std::string& loopStatus) {
   const auto active = chooseActivePlayer();
   if (!active.has_value()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "no active player available");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "no active player available"
+    );
   }
   return onSetLoopStatusPlayer(*active, loopStatus);
 }
 
 bool MprisService::onSetActivePlayerPreference(const std::string& busName) {
   if (busName.empty()) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"}, "player_bus_name must not be empty");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.InvalidArgs"},
+        "player_bus_name must not be empty"
+    );
   }
 
   if (!setPinnedPlayerPreference(busName)) {
-    throw sdbus::Error(sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"}, "player was not found");
+    throw sdbus::Error(
+        sdbus::Error::Name{"dev.nythera.Mpris.Error.NotFound"},
+        "player was not found"
+    );
   }
   return true;
 }
@@ -2866,7 +3220,8 @@ bool MprisService::onSetPreferredPlayers(const std::vector<std::string>& preferr
   return true;
 }
 
-std::tuple<bool, std::string, std::vector<std::string>> MprisService::onGetPlayerPreferences() const {
+std::tuple<bool, std::string, std::vector<std::string>>
+MprisService::onGetPlayerPreferences() const {
   if (!m_pinnedPlayerPreference.has_value()) {
     return {false, "", m_preferredPlayers};
   }
@@ -2874,12 +3229,14 @@ std::tuple<bool, std::string, std::vector<std::string>> MprisService::onGetPlaye
 }
 
 MprisPlayerInfo MprisService::readPlayerInfoFromProperties(
-    const std::string& busName, const std::map<std::string, sdbus::Variant>& rootProps,
+    const std::string& busName,
+    const std::map<std::string, sdbus::Variant>& rootProps,
     const std::map<std::string, sdbus::Variant>& playerProps
 ) const {
   auto metadata = get_variant_map_from_props(playerProps, "Metadata");
   std::string trackId = normalizeTrackId(get_object_path_from_variant(metadata, "mpris:trackid"));
-  std::vector<std::string> artists = normalizeArtists(get_string_array_from_variant(metadata, "xesam:artist"));
+  std::vector<std::string> artists =
+      normalizeArtists(get_string_array_from_variant(metadata, "xesam:artist"));
 
   return MprisPlayerInfo{
       .busName = busName,
@@ -2908,11 +3265,17 @@ MprisPlayerInfo MprisService::readPlayerInfoFromProperties(
 }
 
 float MprisService::relativeAdjustTarget(
-    const std::string& busName, int gesture, float baseStep, float direction, float current, float maxVolume
+    const std::string& busName,
+    int gesture,
+    float baseStep,
+    float direction,
+    float current,
+    float maxVolume
 ) {
   const auto now = std::chrono::steady_clock::now();
   auto& relativeAdjust = m_relativeAdjust[busName];
-  const bool held = relativeAdjust.gesture == gesture && (now - relativeAdjust.lastAt) <= kVolumeHoldWindow;
+  const bool held =
+      relativeAdjust.gesture == gesture && (now - relativeAdjust.lastAt) <= kVolumeHoldWindow;
 
   if (held && (now - relativeAdjust.lastAt) < kVolumeHoldMinIpcInterval) {
     return relativeAdjust.target;

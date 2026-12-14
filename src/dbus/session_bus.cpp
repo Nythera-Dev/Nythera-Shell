@@ -12,7 +12,8 @@ namespace {
   constexpr double kSlowEventWarnMs = 1000.0;
 
   double elapsedMs(std::chrono::steady_clock::time_point start) {
-    return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+    return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start)
+        .count();
   }
 
   void logSlowEvent(double ms) {
@@ -26,7 +27,9 @@ namespace {
 
 SessionBus::SessionBus() : m_connection(sdbus::createSessionBusConnection()) {}
 
-sdbus::IConnection::PollData SessionBus::getPollData() const { return m_connection->getEventLoopPollData(); }
+sdbus::IConnection::PollData SessionBus::getPollData() const {
+  return m_connection->getEventLoopPollData();
+}
 
 void SessionBus::processPendingEvents() {
   m_hasPendingEvents = false;
@@ -41,7 +44,8 @@ void SessionBus::processPendingEvents() {
 
     logSlowEvent(elapsedMs(eventStart));
 
-    if (processed + 1 >= kMaxEventsPerDispatch || std::chrono::steady_clock::now() - batchStart >= kMaxDispatchBudget) {
+    if (processed + 1 >= kMaxEventsPerDispatch
+        || std::chrono::steady_clock::now() - batchStart >= kMaxDispatchBudget) {
       m_hasPendingEvents = true;
       return;
     }

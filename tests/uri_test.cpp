@@ -25,7 +25,8 @@ namespace {
     std::filesystem::path path;
 
     TempDirectory() {
-      std::string pattern = (std::filesystem::temp_directory_path() / "nythera-uri-consumers-XXXXXX").string();
+      std::string pattern =
+          (std::filesystem::temp_directory_path() / "nythera-uri-consumers-XXXXXX").string();
       const char* created = mkdtemp(pattern.data());
       TEST_CHECK(created != nullptr);
       path = created;
@@ -97,12 +98,18 @@ int main() {
 
     for (const char* key : {"image-path", "image_path"}) {
       const std::map<std::string, sdbus::Variant> hints{{key, sdbus::Variant(test.input)}};
-      const auto id = notification_dbus::ingestNotify(manager, "uri-test", 0, "", test.input, "", {}, hints, 0);
+      const auto id =
+          notification_dbus::ingestNotify(manager, "uri-test", 0, "", test.input, "", {}, hints, 0);
       expectedSnapshots.emplace(id, test.expected);
       const auto& notification = manager.all().back();
       TEST_CHECK(notification.id == id);
       const auto& snapshot = notification.imageData;
-      TEST_CHECK(snapshot && snapshot->width == 1 && snapshot->height == 1 && snapshot->data == test.expected);
+      TEST_CHECK(
+          snapshot
+          && snapshot->width == 1
+          && snapshot->height == 1
+          && snapshot->data == test.expected
+      );
       TEST_CHECK(manager.close(id, CloseReason::Expired));
     }
   }
@@ -112,7 +119,13 @@ int main() {
   std::filesystem::remove(space);
   const auto historyFile = temp.path / "history.enc";
   const auto key = notificationHistoryTestKey();
-  TEST_CHECK(saveNotificationHistoryToFile(historyFile, manager.history(), 100, manager.changeSerial(), key));
+  TEST_CHECK(saveNotificationHistoryToFile(
+      historyFile,
+      manager.history(),
+      100,
+      manager.changeSerial(),
+      key
+  ));
   std::deque<NotificationHistoryEntry> restored;
   std::uint32_t nextId = 0;
   std::uint64_t serial = 0;
@@ -121,13 +134,17 @@ int main() {
   for (const auto& entry : restored) {
     const auto& snapshot = entry.notification.imageData;
     const auto& expected = expectedSnapshots.at(entry.notification.id);
-    bool matches =
-        snapshot && snapshot->width == 1 && snapshot->height == 1 && snapshot->data.size() == expected.size();
+    bool matches = snapshot
+        && snapshot->width == 1
+        && snapshot->height == 1
+        && snapshot->data.size() == expected.size();
     if (matches) {
       // History uses lossy WebP; allow small color changes while distinguishing
       // the red and green source files unambiguously.
       for (std::size_t i = 0; i < expected.size(); ++i) {
-        matches = std::abs(static_cast<int>(snapshot->data[i]) - static_cast<int>(expected[i])) <= 16 && matches;
+        matches =
+            std::abs(static_cast<int>(snapshot->data[i]) - static_cast<int>(expected[i])) <= 16
+            && matches;
       }
     }
     TEST_CHECK(matches);

@@ -30,7 +30,10 @@ namespace scripting {
   class PluginServiceHost {
   public:
     PluginServiceHost(
-        ScriptApiContext& scriptApi, HttpClient* httpClient, ClipboardService* clipboard, FileWatcher* fileWatcher
+        ScriptApiContext& scriptApi,
+        HttpClient* httpClient,
+        ClipboardService* clipboard,
+        FileWatcher* fileWatcher
     );
     ~PluginServiceHost();
 
@@ -54,7 +57,8 @@ namespace scripting {
     // list is read via nythera.outputs() inside the callback.
     void onOutputChange();
 
-    // Calls onSuspend() (sleeping) or onResume() on services declaring kSleepCallbacksPluginApiVersion.
+    // Calls onSuspend() (sleeping) or onResume() on services declaring
+    // kSleepCallbacksPluginApiVersion.
     void onSleepChanged(bool sleeping);
 
   private:
@@ -75,8 +79,11 @@ namespace scripting {
       std::string_view ipcEntryId() const override { return entryId; }
       std::string_view ipcOutputName() const override { return {}; }
       std::string_view ipcBarName() const override { return {}; }
-      DispatchResult
-      dispatchIpc(std::string_view event, std::string_view payload, const ScriptSnapshot& snapshot) override;
+      DispatchResult dispatchIpc(
+          std::string_view event,
+          std::string_view payload,
+          const ScriptSnapshot& snapshot
+      ) override;
     };
 
     void armTimer(Service& service);
@@ -89,7 +96,9 @@ namespace scripting {
     // Build, register, and start a service runtime for an entry. Returns null on an
     // empty/unreadable source.
     [[nodiscard]] std::unique_ptr<Service> makeService(
-        const std::string& entryId, const std::filesystem::path& source, const std::filesystem::path& pluginDir,
+        const std::string& entryId,
+        const std::filesystem::path& source,
+        const std::filesystem::path& pluginDir,
         ScriptSettings seeded
     );
     // Full teardown for removal/shutdown: unregister IPC, stop timer + runtime, and
@@ -97,7 +106,8 @@ namespace scripting {
     void stopService(Service& service, ScriptExitReason exitReason = ScriptExitReason::Reload);
     // Build the effective seeded settings for an entry (manifest defaults + plugin
     // overrides). Returns nullopt if the entry no longer resolves.
-    std::optional<ScriptSettings> seedFor(const std::string& entryId, const PluginSettingsMap& pluginSettings) const;
+    std::optional<ScriptSettings>
+    seedFor(const std::string& entryId, const PluginSettingsMap& pluginSettings) const;
 
     ScriptApiContext& m_scriptApi;
     HttpClient* m_httpClient = nullptr;

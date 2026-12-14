@@ -107,7 +107,9 @@ namespace {
 
 WindowProvider::WindowProvider(CompositorPlatform* platform) : m_platform(platform) {}
 
-std::string WindowProvider::displayName() const { return i18n::tr("launcher.providers.window.title"); }
+std::string WindowProvider::displayName() const {
+  return i18n::tr("launcher.providers.window.title");
+}
 
 std::vector<LauncherResult> WindowProvider::query(std::string_view text) const {
   auto candidates = collectWindows(m_platform);
@@ -154,7 +156,9 @@ std::vector<LauncherResult> WindowProvider::query(std::string_view text) const {
 
   const auto limit = std::min(scored.size(), kMaxResults);
   std::partial_sort(
-      scored.begin(), scored.begin() + static_cast<std::ptrdiff_t>(limit), scored.end(),
+      scored.begin(),
+      scored.begin() + static_cast<std::ptrdiff_t>(limit),
+      scored.end(),
       [](const auto& a, const auto& b) { return a.first > b.first; }
   );
 

@@ -36,7 +36,11 @@ void DebugIndicatorWidget::create() {
   setRoot(std::move(container));
 }
 
-void DebugIndicatorWidget::doLayout(Renderer& renderer, float containerWidth, float containerHeight) {
+void DebugIndicatorWidget::doLayout(
+    Renderer& renderer,
+    float containerWidth,
+    float containerHeight
+) {
   if (m_container == nullptr || m_glyph == nullptr || m_label == nullptr) {
     return;
   }

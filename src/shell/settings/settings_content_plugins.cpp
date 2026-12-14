@@ -32,8 +32,12 @@
 namespace settings {
 
   namespace {
-    std::unique_ptr<Label>
-    makeLabel(std::string_view text, float fontSize, ColorRole role, FontWeight weight = FontWeight::Normal) {
+    std::unique_ptr<Label> makeLabel(
+        std::string_view text,
+        float fontSize,
+        ColorRole role,
+        FontWeight weight = FontWeight::Normal
+    ) {
       return ui::label({
           .text = std::string(text),
           .fontSize = fontSize,
@@ -43,7 +47,11 @@ namespace settings {
     }
 
     std::unique_ptr<Button> makeConfirmButton(
-        std::string text, ButtonVariant variant, float scale, std::function<void()> onClick, std::string glyph = {}
+        std::string text,
+        ButtonVariant variant,
+        float scale,
+        std::function<void()> onClick,
+        std::string glyph = {}
     ) {
       ui::ButtonProps props;
       props.text = std::move(text);
@@ -62,8 +70,11 @@ namespace settings {
       return ui::button(std::move(props));
     }
 
-    std::unique_ptr<Flex>
-    pluginDeleteConfirmPanel(const scripting::PluginStatus& plugin, const SettingsPluginsContext& ctx, float scale) {
+    std::unique_ptr<Flex> pluginDeleteConfirmPanel(
+        const scripting::PluginStatus& plugin,
+        const SettingsPluginsContext& ctx,
+        float scale
+    ) {
       auto panel = ui::column({
           .align = FlexAlign::Stretch,
           .gap = Style::spaceXs * scale,
@@ -75,18 +86,24 @@ namespace settings {
           },
       });
       panel->addChild(makeLabel(
-          i18n::tr("settings.plugins.plugins.delete-confirm-title", "name", plugin.name), Style::fontSizeBody * scale,
-          ColorRole::OnErrorContainer, FontWeight::Bold
+          i18n::tr("settings.plugins.plugins.delete-confirm-title", "name", plugin.name),
+          Style::fontSizeBody * scale,
+          ColorRole::OnErrorContainer,
+          FontWeight::Bold
       ));
       panel->addChild(makeLabel(
-          i18n::tr("settings.plugins.plugins.delete-confirm-desc"), Style::fontSizeCaption * scale,
+          i18n::tr("settings.plugins.plugins.delete-confirm-desc"),
+          Style::fontSizeCaption * scale,
           ColorRole::OnErrorContainer
       ));
       panel->addChild(
           ui::row(
-              {.align = FlexAlign::Center, .gap = Style::spaceSm * scale}, ui::spacer(),
+              {.align = FlexAlign::Center, .gap = Style::spaceSm * scale},
+              ui::spacer(),
               makeConfirmButton(
-                  i18n::tr("common.actions.cancel"), ButtonVariant::Ghost, scale,
+                  i18n::tr("common.actions.cancel"),
+                  ButtonVariant::Ghost,
+                  scale,
                   [cb = ctx.cancelDelete] {
                     if (cb) {
                       cb();
@@ -94,7 +111,9 @@ namespace settings {
                   }
               ),
               makeConfirmButton(
-                  i18n::tr("settings.plugins.plugins.delete"), ButtonVariant::Destructive, scale,
+                  i18n::tr("settings.plugins.plugins.delete"),
+                  ButtonVariant::Destructive,
+                  scale,
                   [cb = ctx.onRemove, id = plugin.id] {
                     if (cb) {
                       cb(id);
@@ -114,7 +133,9 @@ namespace settings {
       return std::ranges::contains(ctx.config->plugins.enabled, plugin.id);
     }
 
-    std::string_view pluginDisplayName(const scripting::PluginStatus& plugin) { return plugin.name; }
+    std::string_view pluginDisplayName(const scripting::PluginStatus& plugin) {
+      return plugin.name;
+    }
 
     std::string pluginSourceDisplayName(std::string_view source) {
       if (source == "official") {
@@ -145,20 +166,27 @@ namespace settings {
       return a < b;
     }
 
-    std::unique_ptr<Flex> sourceRow(const PluginSourceConfig& source, const SettingsPluginsContext& ctx, float scale) {
-      auto row = ui::row({.align = FlexAlign::Center, .gap = Style::spaceSm * scale, .fillWidth = true});
+    std::unique_ptr<Flex>
+    sourceRow(const PluginSourceConfig& source, const SettingsPluginsContext& ctx, float scale) {
+      auto row =
+          ui::row({.align = FlexAlign::Center, .gap = Style::spaceSm * scale, .fillWidth = true});
       Flex* r = row.get();
 
       auto info = ui::column({.align = FlexAlign::Start, .gap = 2.0F * scale, .flexGrow = 1.0F});
       info->addChild(makeLabel(
-          pluginSourceDisplayName(source.name), Style::fontSizeBody * scale,
-          source.enabled ? ColorRole::OnSurface : ColorRole::OnSurfaceVariant, FontWeight::Medium
+          pluginSourceDisplayName(source.name),
+          Style::fontSizeBody * scale,
+          source.enabled ? ColorRole::OnSurface : ColorRole::OnSurfaceVariant,
+          FontWeight::Medium
       ));
-      const std::string kind = source.kind == PluginSourceKind::Git ? i18n::tr("settings.plugins.sources.kind.git")
-                                                                    : i18n::tr("settings.plugins.sources.kind.path");
-      info->addChild(
-          makeLabel(kind + " · " + source.location, Style::fontSizeCaption * scale, ColorRole::OnSurfaceVariant)
-      );
+      const std::string kind = source.kind == PluginSourceKind::Git
+          ? i18n::tr("settings.plugins.sources.kind.git")
+          : i18n::tr("settings.plugins.sources.kind.path");
+      info->addChild(makeLabel(
+          kind + " · " + source.location,
+          Style::fontSizeCaption * scale,
+          ColorRole::OnSurfaceVariant
+      ));
       r->addChild(std::move(info));
 
       if (source.enabled && source.kind == PluginSourceKind::Git) {
@@ -207,7 +235,8 @@ namespace settings {
       return row;
     }
 
-    std::unique_ptr<Flex> makeRoleBadge(std::string_view label, ColorRole role, float scale, float fillAlpha = 0.15F) {
+    std::unique_ptr<Flex>
+    makeRoleBadge(std::string_view label, ColorRole role, float scale, float fillAlpha = 0.15F) {
       return ui::row(
           {.align = FlexAlign::Center,
            .paddingH = Style::spaceXs * scale,
@@ -223,9 +252,13 @@ namespace settings {
       );
     }
 
-    std::unique_ptr<Flex>
-    pluginRow(const scripting::PluginStatus& plugin, const SettingsPluginsContext& ctx, float scale) {
-      auto row = ui::row({.align = FlexAlign::Center, .gap = Style::spaceSm * scale, .fillWidth = true});
+    std::unique_ptr<Flex> pluginRow(
+        const scripting::PluginStatus& plugin,
+        const SettingsPluginsContext& ctx,
+        float scale
+    ) {
+      auto row =
+          ui::row({.align = FlexAlign::Center, .gap = Style::spaceSm * scale, .fillWidth = true});
       Flex* r = row.get();
       const bool enabled = pluginEnabled(plugin, ctx);
 
@@ -242,29 +275,48 @@ namespace settings {
       auto info = ui::column({.align = FlexAlign::Start, .gap = 2.0F * scale, .flexGrow = 1.0F});
       auto title = ui::row({.align = FlexAlign::Center, .gap = Style::spaceXs * scale});
       const std::string version = plugin.version.empty() ? std::string("?") : plugin.version;
-      title->addChild(
-          makeLabel(pluginDisplayName(plugin), Style::fontSizeBody * scale, ColorRole::OnSurface, FontWeight::Medium)
-      );
+      title->addChild(makeLabel(
+          pluginDisplayName(plugin),
+          Style::fontSizeBody * scale,
+          ColorRole::OnSurface,
+          FontWeight::Medium
+      ));
       if (plugin.source == "official") {
-        title->addChild(makeRoleBadge(i18n::tr("settings.badges.official"), ColorRole::Primary, scale));
+        title->addChild(
+            makeRoleBadge(i18n::tr("settings.badges.official"), ColorRole::Primary, scale)
+        );
       } else if (plugin.source == "community") {
-        title->addChild(makeRoleBadge(i18n::tr("settings.badges.community"), ColorRole::Secondary, scale));
+        title->addChild(
+            makeRoleBadge(i18n::tr("settings.badges.community"), ColorRole::Secondary, scale)
+        );
       } else if (!plugin.source.empty()) {
-        title->addChild(makeRoleBadge(pluginSourceDisplayName(plugin.source), ColorRole::Tertiary, scale));
+        title->addChild(
+            makeRoleBadge(pluginSourceDisplayName(plugin.source), ColorRole::Tertiary, scale)
+        );
       }
-      title->addChild(makeLabel("v" + version, Style::fontSizeCaption * scale, ColorRole::OnSurfaceVariant));
+      title->addChild(
+          makeLabel("v" + version, Style::fontSizeCaption * scale, ColorRole::OnSurfaceVariant)
+      );
       if (!plugin.compatible) {
         title->addChild(makeLabel(
-            i18n::tr("settings.plugins.plugins.incompatible-plugin-api"), Style::fontSizeMini * scale, ColorRole::Error,
+            i18n::tr("settings.plugins.plugins.incompatible-plugin-api"),
+            Style::fontSizeMini * scale,
+            ColorRole::Error,
             FontWeight::Bold
         ));
       }
       if (plugin.heldBack) {
-        title->addChild(makeRoleBadge(i18n::tr("settings.plugins.plugins.held-back"), ColorRole::Tertiary, scale));
+        title->addChild(makeRoleBadge(
+            i18n::tr("settings.plugins.plugins.held-back"),
+            ColorRole::Tertiary,
+            scale
+        ));
       }
       if (plugin.deprecated) {
         title->addChild(makeLabel(
-            i18n::tr("settings.plugins.plugins.deprecated"), Style::fontSizeMini * scale, ColorRole::Secondary,
+            i18n::tr("settings.plugins.plugins.deprecated"),
+            Style::fontSizeMini * scale,
+            ColorRole::Secondary,
             FontWeight::Bold
         ));
       }
@@ -278,19 +330,34 @@ namespace settings {
       if (plugin.heldBack) {
         info->addChild(makeLabel(
             i18n::tr(
-                "settings.plugins.plugins.held-back-hint", "version", plugin.latestVersion, "required",
-                plugin.latestPluginApiVersion, "current", scripting::kCurrentPluginApiVersion
+                "settings.plugins.plugins.held-back-hint",
+                "version",
+                plugin.latestVersion,
+                "required",
+                plugin.latestPluginApiVersion,
+                "current",
+                scripting::kCurrentPluginApiVersion
             ),
-            Style::fontSizeMini * scale, ColorRole::Tertiary
+            Style::fontSizeMini * scale,
+            ColorRole::Tertiary
         ));
       }
       if (!plugin.description.empty()) {
-        info->addChild(makeLabel(plugin.description, Style::fontSizeCaption * scale, ColorRole::OnSurfaceVariant));
+        info->addChild(makeLabel(
+            plugin.description,
+            Style::fontSizeCaption * scale,
+            ColorRole::OnSurfaceVariant
+        ));
       }
       if (!plugin.dependencies.empty()) {
         info->addChild(makeLabel(
-            i18n::tr("settings.plugins.plugins.requires", "dependencies", StringUtils::join(plugin.dependencies, ", ")),
-            Style::fontSizeCaption * scale, ColorRole::Secondary
+            i18n::tr(
+                "settings.plugins.plugins.requires",
+                "dependencies",
+                StringUtils::join(plugin.dependencies, ", ")
+            ),
+            Style::fontSizeCaption * scale,
+            ColorRole::Secondary
         ));
       }
       r->addChild(std::move(info));
@@ -443,8 +510,11 @@ namespace settings {
     }
 
     // Current value for a plugin setting: the override if present, else the manifest default.
-    WidgetSettingValue
-    pluginSettingValue(const Config& cfg, const std::string& pluginId, const WidgetSettingSpec& spec) {
+    WidgetSettingValue pluginSettingValue(
+        const Config& cfg,
+        const std::string& pluginId,
+        const WidgetSettingSpec& spec
+    ) {
       const auto pluginIt = cfg.plugins.pluginSettings.find(pluginId);
       if (pluginIt != cfg.plugins.pluginSettings.end()) {
         const auto keyIt = pluginIt->second.find(spec.schema.key);
@@ -456,15 +526,18 @@ namespace settings {
     }
 
     bool pluginSettingVisible(
-        const Config& cfg, const std::string& pluginId, const WidgetSettingSpec& spec,
+        const Config& cfg,
+        const std::string& pluginId,
+        const WidgetSettingSpec& spec,
         const std::vector<WidgetSettingSpec>& allSpecs
     ) {
       if (!spec.visibleWhen.has_value()) {
         return true;
       }
       const auto currentString = [&](const std::string& key) -> std::string {
-        const auto depIt =
-            std::ranges::find_if(allSpecs, [&](const WidgetSettingSpec& s) { return s.schema.key == key; });
+        const auto depIt = std::ranges::find_if(allSpecs, [&](const WidgetSettingSpec& s) {
+          return s.schema.key == key;
+        });
         if (depIt == allSpecs.end()) {
           return {};
         }
@@ -472,8 +545,9 @@ namespace settings {
       };
       const auto matches = [&](const WidgetSettingVisibilityCondition& cond) {
         if (cond.nonEmpty) {
-          const auto depIt =
-              std::ranges::find_if(allSpecs, [&](const WidgetSettingSpec& s) { return s.schema.key == cond.key; });
+          const auto depIt = std::ranges::find_if(allSpecs, [&](const WidgetSettingSpec& s) {
+            return s.schema.key == cond.key;
+          });
           if (depIt == allSpecs.end()) {
             return false;
           }
@@ -489,7 +563,8 @@ namespace settings {
         const std::string value = currentString(cond.key);
         return std::ranges::contains(cond.values, value);
       };
-      // Visible when any `any` alternative matches (or none declared) AND every `all` condition matches.
+      // Visible when any `any` alternative matches (or none declared) AND every `all` condition
+      // matches.
       const auto& vis = *spec.visibleWhen;
       const bool anyOk = vis.any.empty() || std::ranges::any_of(vis.any, matches);
       const bool allOk = std::ranges::all_of(vis.all, matches);
@@ -497,7 +572,9 @@ namespace settings {
     }
 
     std::unique_ptr<Node> pluginSettingControl(
-        SettingsControlFactory& factory, const WidgetSettingSpec& spec, const WidgetSettingValue& value,
+        SettingsControlFactory& factory,
+        const WidgetSettingSpec& spec,
+        const WidgetSettingValue& value,
         const std::vector<std::string>& path
     ) {
       switch (spec.control) {
@@ -512,7 +589,11 @@ namespace settings {
         const double minValue = spec.schema.minValue.value_or(0.0);
         const double maxValue = spec.schema.maxValue.value_or(100.0);
         return factory.makeSlider(
-            static_cast<double>(valueAsInt(value)), minValue, maxValue, spec.schema.step.value_or(1.0), path,
+            static_cast<double>(valueAsInt(value)),
+            minValue,
+            maxValue,
+            spec.schema.step.value_or(1.0),
+            path,
             /*integerValue=*/true
         );
       }
@@ -520,7 +601,12 @@ namespace settings {
         const double minValue = spec.schema.minValue.value_or(0.0);
         const double maxValue = spec.schema.maxValue.value_or(1.0);
         return factory.makeSlider(
-            valueAsDouble(value), minValue, maxValue, spec.schema.step.value_or(1.0), path, false
+            valueAsDouble(value),
+            minValue,
+            maxValue,
+            spec.schema.step.value_or(1.0),
+            path,
+            false
         );
       }
       case WidgetControlKind::Select: {
@@ -528,7 +614,10 @@ namespace settings {
         options.reserve(spec.options.size());
         for (const auto& option : spec.options) {
           options.push_back(
-              SelectOption{option.value, spec.literalLabels ? option.labelKey : i18n::tr(option.labelKey)}
+              SelectOption{
+                  option.value,
+                  spec.literalLabels ? option.labelKey : i18n::tr(option.labelKey)
+              }
           );
         }
         SelectSetting selectSetting{std::move(options), valueAsString(value)};
@@ -558,8 +647,9 @@ namespace settings {
                 .value = valueAsString(value),
                 .placeholder = {},
                 .width = 190.0F,
-                .browseMode = spec.control == WidgetControlKind::Folder ? TextSettingBrowseMode::SelectFolder
-                                                                        : TextSettingBrowseMode::OpenFile,
+                .browseMode = spec.control == WidgetControlKind::Folder
+                    ? TextSettingBrowseMode::SelectFolder
+                    : TextSettingBrowseMode::OpenFile,
                 .browseFileExtensions = spec.extensions,
                 .browseFallbackDirectory = {},
             },
@@ -591,7 +681,8 @@ namespace settings {
                         options.initialGlyph = currentValue;
                       }
                       (void)GlyphPickerDialog::open(
-                          std::move(options), [setOverride, path](std::optional<GlyphPickerResult> result) {
+                          std::move(options),
+                          [setOverride, path](std::optional<GlyphPickerResult> result) {
                             if (result.has_value()) {
                               setOverride(path, result->name);
                             }
@@ -620,14 +711,20 @@ namespace settings {
   }
 
   void buildPluginSettingsEditor(
-      Flex& body, const Config& cfg, SettingsControlFactory& factory, const std::string& pluginId,
-      const scripting::PluginManifest& manifest, bool showAdvanced, float scale
+      Flex& body,
+      const Config& cfg,
+      SettingsControlFactory& factory,
+      const std::string& pluginId,
+      const scripting::PluginManifest& manifest,
+      bool showAdvanced,
+      float scale
   ) {
     scripting::PluginTranslationCatalog translations;
     if (const auto pluginDir = scripting::PluginRegistry::instance().findPluginDir(pluginId)) {
       translations.load(*pluginDir);
     }
-    std::vector<WidgetSettingSpec> specs = settings::manifestSettingSpecs(manifest.settings, &translations);
+    std::vector<WidgetSettingSpec> specs =
+        settings::manifestSettingSpecs(manifest.settings, &translations);
     for (const auto& entry : manifest.entries) {
       if (entry.kind != scripting::PluginEntryKind::Panel) {
         continue;
@@ -676,7 +773,8 @@ namespace settings {
         factory.makeListBlock(body, entry, ListSetting{.items = valueAsStringList(value)});
       } else if (spec.control == WidgetControlKind::StringMap) {
         factory.makeStringMapBlock(
-            body, entry,
+            body,
+            entry,
             StringMapSetting{
                 .entries = valueAsStringMap(value),
                 .keyPlaceholder = i18n::tr("settings.widgets.map-placeholders.key"),
@@ -690,7 +788,9 @@ namespace settings {
     }
     if (!rendered) {
       body.addChild(makeLabel(
-          i18n::tr("settings.plugins.settings.empty"), Style::fontSizeCaption * scale, ColorRole::OnSurfaceVariant
+          i18n::tr("settings.plugins.settings.empty"),
+          Style::fontSizeCaption * scale,
+          ColorRole::OnSurfaceVariant
       ));
     }
   }
@@ -719,7 +819,9 @@ namespace settings {
             .color = colorSpecFromRole(ColorRole::Primary),
         }),
         makeLabel(
-            i18n::tr("settings.navigation.sections.plugins"), Style::fontSizeHeader * scale, ColorRole::Primary,
+            i18n::tr("settings.navigation.sections.plugins"),
+            Style::fontSizeHeader * scale,
+            ColorRole::Primary,
             FontWeight::Bold
         )
     );
@@ -748,7 +850,8 @@ namespace settings {
               .out = &sourcesPill,
               .text = sourcesTitle,
               .fontSize = Style::fontSizeCaption * scale,
-              .variant = expandedGroups.contains("sources") ? ButtonVariant::Primary : ButtonVariant::Default,
+              .variant = expandedGroups.contains("sources") ? ButtonVariant::Primary
+                                                            : ButtonVariant::Default,
               .styleRadius = Style::radiusMd,
               .styleRadiusScale = scale,
           })
@@ -758,7 +861,8 @@ namespace settings {
               .out = &pluginsPill,
               .text = pluginsTitle,
               .fontSize = Style::fontSizeCaption * scale,
-              .variant = expandedGroups.contains("plugins") ? ButtonVariant::Primary : ButtonVariant::Default,
+              .variant = expandedGroups.contains("plugins") ? ButtonVariant::Primary
+                                                            : ButtonVariant::Default,
               .styleRadius = Style::radiusMd,
               .styleRadiusScale = scale,
           })
@@ -766,7 +870,9 @@ namespace settings {
     }
 
     if (ctx.config != nullptr && ctx.config->shell.offlineMode) {
-      section->addChild(makeOfflineModeNotice(scale, i18n::tr("settings.window.offline-mode-notice.plugins")));
+      section->addChild(
+          makeOfflineModeNotice(scale, i18n::tr("settings.window.offline-mode-notice.plugins"))
+      );
     }
 
     Flex* sourcesBody = addSettingsGroupCard(
@@ -807,11 +913,14 @@ namespace settings {
     sourcesBody->addChild(std::move(sourcesHeaderNode));
     if (ctx.sources.empty()) {
       sourcesBody->addChild(makeLabel(
-          i18n::tr("settings.plugins.sources.empty"), Style::fontSizeCaption * scale, ColorRole::OnSurfaceVariant
+          i18n::tr("settings.plugins.sources.empty"),
+          Style::fontSizeCaption * scale,
+          ColorRole::OnSurfaceVariant
       ));
     } else if (ctx.sources.size() > 1) {
       sourcesBody->addChild(makeLabel(
-          i18n::tr("settings.plugins.sources.precedence-hint"), Style::fontSizeCaption * scale,
+          i18n::tr("settings.plugins.sources.precedence-hint"),
+          Style::fontSizeCaption * scale,
           ColorRole::OnSurfaceVariant
       ));
     }
@@ -826,14 +935,19 @@ namespace settings {
       return s.kind == PluginSourceKind::Git && s.enabled;
     });
     if (hasGitSource && ctx.setAutoUpdate) {
-      auto autoRow = ui::row({.align = FlexAlign::Center, .gap = Style::spaceSm * scale, .fillWidth = true});
-      auto autoInfo = ui::column({.align = FlexAlign::Start, .gap = 2.0F * scale, .flexGrow = 1.0F});
+      auto autoRow =
+          ui::row({.align = FlexAlign::Center, .gap = Style::spaceSm * scale, .fillWidth = true});
+      auto autoInfo =
+          ui::column({.align = FlexAlign::Start, .gap = 2.0F * scale, .flexGrow = 1.0F});
       autoInfo->addChild(makeLabel(
-          i18n::tr("settings.plugins.sources.auto-update"), Style::fontSizeBody * scale, ColorRole::OnSurface,
+          i18n::tr("settings.plugins.sources.auto-update"),
+          Style::fontSizeBody * scale,
+          ColorRole::OnSurface,
           FontWeight::Medium
       ));
       autoInfo->addChild(makeLabel(
-          i18n::tr("settings.plugins.sources.auto-update-desc"), Style::fontSizeCaption * scale,
+          i18n::tr("settings.plugins.sources.auto-update-desc"),
+          Style::fontSizeCaption * scale,
           ColorRole::OnSurfaceVariant
       ));
       std::vector<ui::SegmentedOption> modeOptions;
@@ -937,7 +1051,11 @@ namespace settings {
     if (updatesAvailable > 0 && ctx.updateAll) {
       pluginsHeader->addChild(
           ui::button({
-              .text = i18n::tr("settings.plugins.plugins.update-all", "count", std::to_string(updatesAvailable)),
+              .text = i18n::tr(
+                  "settings.plugins.plugins.update-all",
+                  "count",
+                  std::to_string(updatesAvailable)
+              ),
               .glyph = "download",
               .fontSize = Style::fontSizeCaption * scale,
               .glyphSize = Style::fontSizeBody * scale,
@@ -978,7 +1096,9 @@ namespace settings {
     pluginsBody->addChild(std::move(pluginsHeaderNode));
     if (!ctx.pluginsLoading && ctx.plugins.empty()) {
       pluginsBody->addChild(makeLabel(
-          i18n::tr("settings.plugins.plugins.empty"), Style::fontSizeCaption * scale, ColorRole::OnSurfaceVariant
+          i18n::tr("settings.plugins.plugins.empty"),
+          Style::fontSizeCaption * scale,
+          ColorRole::OnSurfaceVariant
       ));
     }
     std::ranges::sort(plugins, [&](const auto& a, const auto& b) {
@@ -986,7 +1106,8 @@ namespace settings {
       const std::string_view bName = pluginDisplayName(b);
       if (!StringUtils::equalsInsensitive(aName, bName)) {
         return std::ranges::lexicographical_compare(aName, bName, [](char x, char y) {
-          return std::tolower(static_cast<unsigned char>(x)) < std::tolower(static_cast<unsigned char>(y));
+          return std::tolower(static_cast<unsigned char>(x))
+              < std::tolower(static_cast<unsigned char>(y));
         });
       }
       if (a.source != b.source) {
@@ -1002,7 +1123,8 @@ namespace settings {
     }
     if (!ctx.pluginsLoading && hasInstalledPlugins && plugins.empty() && !ctx.searchQuery.empty()) {
       section->addChild(makeLabel(
-          i18n::tr("settings.plugins.plugins.search-empty", "query", ctx.searchQuery), Style::fontSizeCaption * scale,
+          i18n::tr("settings.plugins.plugins.search-empty", "query", ctx.searchQuery),
+          Style::fontSizeCaption * scale,
           ColorRole::OnSurfaceVariant
       ));
     }

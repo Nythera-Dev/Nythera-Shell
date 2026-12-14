@@ -17,7 +17,8 @@ namespace {
 
   std::string changeCase(std::string_view text, bool upper) {
     const auto length = static_cast<gssize>(text.size());
-    gchar* changed = upper ? g_utf8_strup(text.data(), length) : g_utf8_strdown(text.data(), length);
+    gchar* changed =
+        upper ? g_utf8_strup(text.data(), length) : g_utf8_strdown(text.data(), length);
     std::string out(changed);
     g_free(changed);
     return out;
@@ -47,12 +48,23 @@ int main(int argc, char* argv[]) {
       for (const bool upper : {false, true}) {
         const std::string query = changeCase(entry.title, upper);
         if (!settings::matchesSettingQuery(entry, query) && ++failures <= 3) {
-          std::println(stderr, "settings_search_test: {}: '{}' not found by '{}'", language.code, entry.title, query);
+          std::println(
+              stderr,
+              "settings_search_test: {}: '{}' not found by '{}'",
+              language.code,
+              entry.title,
+              query
+          );
         }
       }
     }
     if (failures > 3) {
-      std::println(stderr, "settings_search_test: {}: {} failures in total", language.code, failures);
+      std::println(
+          stderr,
+          "settings_search_test: {}: {} failures in total",
+          language.code,
+          failures
+      );
     }
     totalFailures += failures;
   }

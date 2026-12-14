@@ -34,9 +34,15 @@ namespace scripting {
   } // namespace
 
   PluginServiceHost::PluginServiceHost(
-      ScriptApiContext& scriptApi, HttpClient* httpClient, ClipboardService* clipboard, FileWatcher* fileWatcher
+      ScriptApiContext& scriptApi,
+      HttpClient* httpClient,
+      ClipboardService* clipboard,
+      FileWatcher* fileWatcher
   )
-      : m_scriptApi(scriptApi), m_httpClient(httpClient), m_clipboard(clipboard), m_fileWatcher(fileWatcher) {}
+      : m_scriptApi(scriptApi),
+        m_httpClient(httpClient),
+        m_clipboard(clipboard),
+        m_fileWatcher(fileWatcher) {}
 
   PluginServiceHost::~PluginServiceHost() {
     for (auto& service : m_services) {
@@ -45,7 +51,9 @@ namespace scripting {
   }
 
   PluginServiceHost::Service::DispatchResult PluginServiceHost::Service::dispatchIpc(
-      std::string_view event, std::string_view payload, const ScriptSnapshot& snapshot
+      std::string_view event,
+      std::string_view payload,
+      const ScriptSnapshot& snapshot
   ) {
     if (runtime == nullptr) {
       return DispatchResult::MissingHost;
@@ -56,8 +64,10 @@ namespace scripting {
     return DispatchResult::Handled;
   }
 
-  std::optional<ScriptSettings>
-  PluginServiceHost::seedFor(const std::string& entryId, const PluginSettingsMap& pluginSettings) const {
+  std::optional<ScriptSettings> PluginServiceHost::seedFor(
+      const std::string& entryId,
+      const PluginSettingsMap& pluginSettings
+  ) const {
     auto entry = PluginRegistry::instance().resolve(entryId);
     if (!entry.has_value()) {
       return std::nullopt;
@@ -72,27 +82,30 @@ namespace scripting {
   void PluginServiceHost::subscribeAndArm(Service& service) {
     Service* svc = &service;
     std::weak_ptr<bool> alive = service.alive;
-    service.subscription = service.runtime->subscribe([this, svc, alive](const ScriptResult& result) {
-      auto token = alive.lock();
-      if (token == nullptr || !*token) {
-        return;
-      }
-      if (result.modulePathsKnown) {
-        svc->scriptWatcher.setModulePaths(result.modulePaths);
-      }
-      if (result.patch.updateIntervalMs.has_value()) {
-        const int next = std::max(16, *result.patch.updateIntervalMs);
-        if (next != svc->updateIntervalMs) {
-          svc->updateIntervalMs = next;
-          armTimer(*svc);
-        }
-      }
-    });
+    service.subscription =
+        service.runtime->subscribe([this, svc, alive](const ScriptResult& result) {
+          auto token = alive.lock();
+          if (token == nullptr || !*token) {
+            return;
+          }
+          if (result.modulePathsKnown) {
+            svc->scriptWatcher.setModulePaths(result.modulePaths);
+          }
+          if (result.patch.updateIntervalMs.has_value()) {
+            const int next = std::max(16, *result.patch.updateIntervalMs);
+            if (next != svc->updateIntervalMs) {
+              svc->updateIntervalMs = next;
+              armTimer(*svc);
+            }
+          }
+        });
     armTimer(service);
   }
 
   std::unique_ptr<PluginServiceHost::Service> PluginServiceHost::makeService(
-      const std::string& entryId, const std::filesystem::path& source, const std::filesystem::path& pluginDir,
+      const std::string& entryId,
+      const std::filesystem::path& source,
+      const std::filesystem::path& pluginDir,
       ScriptSettings seeded
   ) {
     std::string code = readFile(source);
@@ -106,7 +119,12 @@ namespace scripting {
     service->pluginDir = pluginDir;
     service->lastSeededSettings = std::move(seeded);
     service->runtime = std::make_shared<ScriptRuntime>(
-        entryId, service->lastSeededSettings, m_scriptApi, service->pluginDir, m_httpClient, m_clipboard
+        entryId,
+        service->lastSeededSettings,
+        m_scriptApi,
+        service->pluginDir,
+        m_httpClient,
+        m_clipboard
     );
     subscribeAndArm(*service);
     service->runtime->start(source.string(), std::move(code), {});
@@ -135,8 +153,12 @@ namespace scripting {
     PluginRegistry::instance().ensureScanned();
     for (const auto& entry : PluginRegistry::instance().entriesOfKind(PluginEntryKind::Service)) {
       auto seeded = seedFor(entry.fullId(), pluginSettings);
-      if (auto service =
-              makeService(entry.fullId(), entry.sourcePath, entry.pluginDir, seeded.value_or(ScriptSettings{}))) {
+      if (auto service = makeService(
+              entry.fullId(),
+              entry.sourcePath,
+              entry.pluginDir,
+              seeded.value_or(ScriptSettings{})
+          )) {
         kLog.info("started service '{}'", entry.fullId());
         m_services.push_back(std::move(service));
       }
@@ -171,7 +193,8 @@ namespace scripting {
       if (!seeded.has_value()) {
         continue;
       }
-      const auto existing = std::ranges::find_if(m_services, [&](const auto& s) { return s->entryId == id; });
+      const auto existing =
+          std::ranges::find_if(m_services, [&](const auto& s) { return s->entryId == id; });
       if (existing == m_services.end()) {
         if (auto service = makeService(id, entry.sourcePath, entry.pluginDir, *seeded)) {
           kLog.info("started service '{}'", id);
@@ -181,7 +204,8 @@ namespace scripting {
       }
 
       Service& service = **existing;
-      const bool sourceChanged = service.sourcePath != entry.sourcePath || service.pluginDir != entry.pluginDir;
+      const bool sourceChanged =
+          service.sourcePath != entry.sourcePath || service.pluginDir != entry.pluginDir;
       const bool settingsChanged = !settingsEqual(*seeded, service.lastSeededSettings);
       if (!sourceChanged && !settingsChanged) {
         continue;
@@ -196,7 +220,11 @@ namespace scripting {
       }
       std::string code = readFile(entry.sourcePath);
       if (code.empty()) {
-        kLog.warn("service '{}': empty or unreadable source on refresh {}", id, entry.sourcePath.string());
+        kLog.warn(
+            "service '{}': empty or unreadable source on refresh {}",
+            id,
+            entry.sourcePath.string()
+        );
         continue;
       }
       if (sourceChanged) {
@@ -212,14 +240,23 @@ namespace scripting {
       service.runtime->stop();
       service.lastSeededSettings = *seeded;
       service.runtime = std::make_shared<ScriptRuntime>(
-          id, service.lastSeededSettings, m_scriptApi, service.pluginDir, m_httpClient, m_clipboard
+          id,
+          service.lastSeededSettings,
+          m_scriptApi,
+          service.pluginDir,
+          m_httpClient,
+          m_clipboard
       );
       subscribeAndArm(service);
       service.runtime->start(service.sourcePath.string(), std::move(code), {});
       if (sourceChanged) {
         setupScriptWatch(service);
       }
-      kLog.info("restarted service '{}' after {} change", id, sourceChanged ? "source" : "settings");
+      kLog.info(
+          "restarted service '{}' after {} change",
+          id,
+          sourceChanged ? "source" : "settings"
+      );
     }
   }
 
@@ -266,7 +303,9 @@ namespace scripting {
 
   void PluginServiceHost::setupScriptWatch(Service& service) {
     Service* svc = &service;
-    service.scriptWatcher.start(m_fileWatcher, service.sourcePath, [this, svc] { reloadService(*svc); });
+    service.scriptWatcher.start(m_fileWatcher, service.sourcePath, [this, svc] {
+      reloadService(*svc);
+    });
   }
 
   void PluginServiceHost::teardownScriptWatch(Service& service) { service.scriptWatcher.stop(); }
@@ -275,7 +314,11 @@ namespace scripting {
     std::string code = readFile(service.sourcePath);
     auto name = service.sourcePath.filename().string();
     if (code.empty()) {
-      kLog.warn("service '{}': failed to reload '{}'", service.entryId, service.sourcePath.string());
+      kLog.warn(
+          "service '{}': failed to reload '{}'",
+          service.entryId,
+          service.sourcePath.string()
+      );
       notify::error("Nythera", i18n::tr("bar.widgets.scripted.reload-failed"), name);
       return;
     }
@@ -297,12 +340,15 @@ namespace scripting {
     service.updateTimer.stop();
     Service* svc = &service;
     std::weak_ptr<bool> alive = service.alive;
-    service.updateTimer.startRepeating(std::chrono::milliseconds(service.updateIntervalMs), [svc, alive] {
-      auto token = alive.lock();
-      if (token != nullptr && *token && svc->runtime != nullptr) {
-        (void)svc->runtime->enqueueUpdate({});
-      }
-    });
+    service.updateTimer.startRepeating(
+        std::chrono::milliseconds(service.updateIntervalMs),
+        [svc, alive] {
+          auto token = alive.lock();
+          if (token != nullptr && *token && svc->runtime != nullptr) {
+            (void)svc->runtime->enqueueUpdate({});
+          }
+        }
+    );
   }
 
 } // namespace scripting

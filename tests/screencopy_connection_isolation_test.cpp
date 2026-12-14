@@ -52,7 +52,9 @@ namespace {
       try {
         setEnvironment("XDG_RUNTIME_DIR", m_runtimeDir);
         if (unsetenv("WAYLAND_SOCKET") != 0) {
-          throw std::runtime_error(std::string("unsetenv failed for WAYLAND_SOCKET: ") + std::strerror(errno));
+          throw std::runtime_error(
+              std::string("unsetenv failed for WAYLAND_SOCKET: ") + std::strerror(errno)
+          );
         }
 
         m_display = wl_display_create();
@@ -90,11 +92,14 @@ namespace {
 
     static void setEnvironment(const char* name, const std::string& value) {
       if (setenv(name, value.c_str(), 1) != 0) {
-        throw std::runtime_error(std::string("setenv failed for ") + name + ": " + std::strerror(errno));
+        throw std::runtime_error(
+            std::string("setenv failed for ") + name + ": " + std::strerror(errno)
+        );
       }
     }
 
-    static void restoreEnvironment(const char* name, const std::optional<std::string>& value) noexcept {
+    static void
+    restoreEnvironment(const char* name, const std::optional<std::string>& value) noexcept {
       if (value.has_value()) {
         static_cast<void>(setenv(name, value->c_str(), 1));
       } else {
@@ -108,8 +113,12 @@ namespace {
       }
     }
 
-    static wl_resource*
-    createResource(wl_client* client, const wl_interface* interface, std::uint32_t version, std::uint32_t id) {
+    static wl_resource* createResource(
+        wl_client* client,
+        const wl_interface* interface,
+        std::uint32_t version,
+        std::uint32_t id
+    ) {
       auto* resource = wl_resource_create(client, interface, static_cast<int>(version), id);
       if (resource == nullptr) {
         wl_client_post_no_memory(client);
@@ -117,7 +126,9 @@ namespace {
       return resource;
     }
 
-    static void destroyResource(wl_client* /*client*/, wl_resource* resource) { wl_resource_destroy(resource); }
+    static void destroyResource(wl_client* /*client*/, wl_resource* resource) {
+      wl_resource_destroy(resource);
+    }
 
     static void createSurface(wl_client* client, wl_resource* /*resource*/, std::uint32_t /*id*/) {
       wl_client_post_no_memory(client);
@@ -127,7 +138,8 @@ namespace {
       wl_client_post_no_memory(client);
     }
 
-    static void bindCompositor(wl_client* client, void* data, std::uint32_t version, std::uint32_t id) {
+    static void
+    bindCompositor(wl_client* client, void* data, std::uint32_t version, std::uint32_t id) {
       auto* self = static_cast<MockWaylandServer*>(data);
       auto* resource = createResource(client, &wl_compositor_interface, std::min(version, 4U), id);
       if (resource == nullptr) {
@@ -143,13 +155,18 @@ namespace {
     }
 
     static void createShmPool(
-        wl_client* client, wl_resource* /*resource*/, std::uint32_t /*id*/, std::int32_t fd, std::int32_t /*size*/
+        wl_client* client,
+        wl_resource* /*resource*/,
+        std::uint32_t /*id*/,
+        std::int32_t fd,
+        std::int32_t /*size*/
     ) {
       close(fd);
       wl_client_post_no_memory(client);
     }
 
-    static void bindShm(wl_client* client, void* /*data*/, std::uint32_t version, std::uint32_t id) {
+    static void
+    bindShm(wl_client* client, void* /*data*/, std::uint32_t version, std::uint32_t id) {
       auto* resource = createResource(client, &wl_shm_interface, std::min(version, 1U), id);
       if (resource == nullptr) {
         return;
@@ -186,9 +203,23 @@ namespace {
       }
 
       wl_output_send_geometry(
-          resource, 0, 0, 600, 340, WL_OUTPUT_SUBPIXEL_UNKNOWN, "Nythera", "Mock output", WL_OUTPUT_TRANSFORM_NORMAL
+          resource,
+          0,
+          0,
+          600,
+          340,
+          WL_OUTPUT_SUBPIXEL_UNKNOWN,
+          "Nythera",
+          "Mock output",
+          WL_OUTPUT_TRANSFORM_NORMAL
       );
-      wl_output_send_mode(resource, WL_OUTPUT_MODE_CURRENT | WL_OUTPUT_MODE_PREFERRED, 1920, 1080, 60000);
+      wl_output_send_mode(
+          resource,
+          WL_OUTPUT_MODE_CURRENT | WL_OUTPUT_MODE_PREFERRED,
+          1920,
+          1080,
+          60000
+      );
       if (resourceVersion >= WL_OUTPUT_SCALE_SINCE_VERSION) {
         wl_output_send_scale(resource, 1);
       }
@@ -205,31 +236,51 @@ namespace {
       auto* self = static_cast<MockWaylandServer*>(wl_resource_get_user_data(managerResource));
       if (self != nullptr && self->m_primaryOutputResource != nullptr) {
         wl_output_send_mode(
-            self->m_primaryOutputResource, WL_OUTPUT_MODE_CURRENT | WL_OUTPUT_MODE_PREFERRED, 1600, 900, 60000
+            self->m_primaryOutputResource,
+            WL_OUTPUT_MODE_CURRENT | WL_OUTPUT_MODE_PREFERRED,
+            1600,
+            900,
+            60000
         );
         wl_output_send_done(self->m_primaryOutputResource);
         wl_client_flush(wl_resource_get_client(self->m_primaryOutputResource));
       }
-      wl_resource_post_error(managerResource, std::numeric_limits<std::uint32_t>::max(), "Failed to capture output");
+      wl_resource_post_error(
+          managerResource,
+          std::numeric_limits<std::uint32_t>::max(),
+          "Failed to capture output"
+      );
     }
 
     static void captureOutput(
-        wl_client* /*client*/, wl_resource* resource, std::uint32_t /*frame*/, std::int32_t /*overlayCursor*/,
+        wl_client* /*client*/,
+        wl_resource* resource,
+        std::uint32_t /*frame*/,
+        std::int32_t /*overlayCursor*/,
         wl_resource* /*output*/
     ) {
       postHyprlandCaptureError(resource);
     }
 
     static void captureOutputRegion(
-        wl_client* /*client*/, wl_resource* resource, std::uint32_t /*frame*/, std::int32_t /*overlayCursor*/,
-        wl_resource* /*output*/, std::int32_t /*x*/, std::int32_t /*y*/, std::int32_t /*width*/, std::int32_t /*height*/
+        wl_client* /*client*/,
+        wl_resource* resource,
+        std::uint32_t /*frame*/,
+        std::int32_t /*overlayCursor*/,
+        wl_resource* /*output*/,
+        std::int32_t /*x*/,
+        std::int32_t /*y*/,
+        std::int32_t /*width*/,
+        std::int32_t /*height*/
     ) {
       postHyprlandCaptureError(resource);
     }
 
-    static void bindScreencopyManager(wl_client* client, void* data, std::uint32_t version, std::uint32_t id) {
+    static void
+    bindScreencopyManager(wl_client* client, void* data, std::uint32_t version, std::uint32_t id) {
       auto* self = static_cast<MockWaylandServer*>(data);
-      auto* resource = createResource(client, &zwlr_screencopy_manager_v1_interface, std::min(version, 3U), id);
+      auto* resource =
+          createResource(client, &zwlr_screencopy_manager_v1_interface, std::min(version, 3U), id);
       if (resource == nullptr) {
         return;
       }
@@ -314,10 +365,16 @@ int main() {
       const auto& screencopyGlobals = captureConnection.extension<ScreencopyGlobals>();
       std::string setupError;
       captureConnected = captureConnection.connectUntil(
-          std::chrono::steady_clock::now() + screencopy::kBlockingCaptureTimeout, &primary, setupError
+          std::chrono::steady_clock::now() + screencopy::kBlockingCaptureTimeout,
+          &primary,
+          setupError
       );
       if (!captureConnected) {
-        std::println(stderr, "screencopy_connection_isolation_test: capture setup error: {}", setupError);
+        std::println(
+            stderr,
+            "screencopy_connection_isolation_test: capture setup error: {}",
+            setupError
+        );
       }
       siblingSkippedCompositor = captureConnection.compositor() == nullptr;
       onlyPrimaryBoundCompositor = server.compositorBindCount() == 1;
@@ -330,7 +387,13 @@ int main() {
         ScreencopyImage image;
         std::string error;
         const screencopy::CaptureOutputStatus captureStatus = screencopy::captureOutputBlocking(
-            capture, captureConnection, captureConnection.outputs().front().output, image, error, false, &primary
+            capture,
+            captureConnection,
+            captureConnection.outputs().front().output,
+            image,
+            error,
+            false,
+            &primary
         );
 
         // Hyprland-style fatal screencopy error should fail the isolated event loop.

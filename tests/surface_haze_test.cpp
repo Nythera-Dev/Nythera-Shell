@@ -17,7 +17,8 @@ int main() {
   int first = 0, second = 0, firstTicks = 0, secondTicks = 0, changes = 0;
   service.configure(true, true, {{"polkit", false}});
   service.attach(
-      &first, "launcher",
+      &first,
+      "launcher",
       [&](float dt) {
         TEST_CHECK(dt > 0 && dt <= 0.05F);
         ++firstTicks;

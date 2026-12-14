@@ -152,7 +152,9 @@ namespace calendar {
       return {};
     }
 
-    std::string firstChildText(xmlNode* node, std::string_view name) { return nodeText(firstChildElement(node, name)); }
+    std::string firstChildText(xmlNode* node, std::string_view name) {
+      return nodeText(firstChildElement(node, name));
+    }
 
     xmlNode* firstProperty(xmlNode* response, std::string_view name) {
       for (xmlNode* propstat : childElements(response, "propstat")) {
@@ -164,7 +166,8 @@ namespace calendar {
       return nullptr;
     }
 
-    bool propertyHasChild(xmlNode* response, std::string_view propertyName, std::string_view childName) {
+    bool
+    propertyHasChild(xmlNode* response, std::string_view propertyName, std::string_view childName) {
       if (xmlNode* prop = firstProperty(response, propertyName)) {
         return firstChildElement(prop, childName) != nullptr;
       }
@@ -190,7 +193,10 @@ namespace calendar {
     std::unique_ptr<xmlDoc, decltype(&xmlFreeDoc)> parseXml(const std::string& body) {
       return {
           xmlReadMemory(
-              body.data(), static_cast<int>(body.size()), "caldav-discovery.xml", nullptr,
+              body.data(),
+              static_cast<int>(body.size()),
+              "caldav-discovery.xml",
+              nullptr,
               XML_PARSE_NONET | XML_PARSE_NOERROR | XML_PARSE_NOWARNING | XML_PARSE_RECOVER
           ),
           xmlFreeDoc
@@ -214,7 +220,8 @@ namespace calendar {
       return {};
     }
 
-    std::vector<CalDavCollection> parseCollections(const std::string& body, std::string_view homeUrl) {
+    std::vector<CalDavCollection>
+    parseCollections(const std::string& body, std::string_view homeUrl) {
       std::vector<CalDavCollection> out;
       auto doc = parseXml(body);
       if (!doc) {
@@ -251,9 +258,13 @@ namespace calendar {
     }
 
     HttpRequest propfindRequest(
-        const std::string& url, const std::string& username,
-        const std::shared_ptr<const security::SecureBuffer>& password, bool allowRedirectAuth,
-        const std::shared_ptr<const HttpTlsClientCert>& tls, std::string_view body, int depth
+        const std::string& url,
+        const std::string& username,
+        const std::shared_ptr<const security::SecureBuffer>& password,
+        bool allowRedirectAuth,
+        const std::shared_ptr<const HttpTlsClientCert>& tls,
+        std::string_view body,
+        int depth
     ) {
       HttpRequest req;
       req.method = "PROPFIND";
@@ -276,7 +287,8 @@ namespace calendar {
 
     std::string_view currentUserPrincipalBody() {
       return "<?xml version=\"1.0\" encoding=\"utf-8\" ?>"
-             "<D:propfind xmlns:D=\"DAV:\"><D:prop><D:current-user-principal/></D:prop></D:propfind>";
+             "<D:propfind "
+             "xmlns:D=\"DAV:\"><D:prop><D:current-user-principal/></D:prop></D:propfind>";
     }
 
     std::string_view calendarHomeSetBody() {
@@ -296,7 +308,8 @@ namespace calendar {
     }
 
     void finish(
-        const std::shared_ptr<DiscoveryContext>& ctx, SyncFailure failure,
+        const std::shared_ptr<DiscoveryContext>& ctx,
+        SyncFailure failure,
         std::vector<CalDavCollection> collections = {}
     ) {
       if (ctx->callback) {
@@ -304,14 +317,23 @@ namespace calendar {
       }
     }
 
-    void discoverCalendarHome(const std::shared_ptr<DiscoveryContext>& ctx, const std::string& principalUrl);
-    void discoverCollections(const std::shared_ptr<DiscoveryContext>& ctx, const std::string& homeUrl);
+    void discoverCalendarHome(
+        const std::shared_ptr<DiscoveryContext>& ctx,
+        const std::string& principalUrl
+    );
+    void
+    discoverCollections(const std::shared_ptr<DiscoveryContext>& ctx, const std::string& homeUrl);
 
     void discoverPrincipal(const std::shared_ptr<DiscoveryContext>& ctx) {
       ctx->http.request(
           propfindRequest(
-              ctx->serverUrl, ctx->username, ctx->password, ctx->allowRedirectAuth, ctx->tls,
-              currentUserPrincipalBody(), 0
+              ctx->serverUrl,
+              ctx->username,
+              ctx->password,
+              ctx->allowRedirectAuth,
+              ctx->tls,
+              currentUserPrincipalBody(),
+              0
           ),
           [ctx](HttpResponse resp) {
             if (!resp.transportOk || (resp.status != 207 && resp.status != 200)) {
@@ -320,7 +342,8 @@ namespace calendar {
               return;
             }
             const std::string href = firstResponsePropertyHref(resp.body, "current-user-principal");
-            const std::string principalUrl = resolveHref(requestBaseUrl(ctx->serverUrl, resp.effectiveUrl), href);
+            const std::string principalUrl =
+                resolveHref(requestBaseUrl(ctx->serverUrl, resp.effectiveUrl), href);
             if (principalUrl.empty()) {
               kLog.warn("principal discovery did not return current-user-principal");
               finish(ctx, SyncFailure::NotFound);
@@ -331,10 +354,19 @@ namespace calendar {
       );
     }
 
-    void discoverCalendarHome(const std::shared_ptr<DiscoveryContext>& ctx, const std::string& principalUrl) {
+    void discoverCalendarHome(
+        const std::shared_ptr<DiscoveryContext>& ctx,
+        const std::string& principalUrl
+    ) {
       ctx->http.request(
           propfindRequest(
-              principalUrl, ctx->username, ctx->password, ctx->allowRedirectAuth, ctx->tls, calendarHomeSetBody(), 0
+              principalUrl,
+              ctx->username,
+              ctx->password,
+              ctx->allowRedirectAuth,
+              ctx->tls,
+              calendarHomeSetBody(),
+              0
           ),
           [ctx, principalUrl](HttpResponse resp) {
             if (!resp.transportOk || (resp.status != 207 && resp.status != 200)) {
@@ -343,7 +375,8 @@ namespace calendar {
               return;
             }
             const std::string href = firstResponsePropertyHref(resp.body, "calendar-home-set");
-            const std::string homeUrl = resolveHref(requestBaseUrl(principalUrl, resp.effectiveUrl), href);
+            const std::string homeUrl =
+                resolveHref(requestBaseUrl(principalUrl, resp.effectiveUrl), href);
             if (homeUrl.empty()) {
               kLog.warn("calendar-home-set discovery returned no href");
               finish(ctx, SyncFailure::NotFound);
@@ -354,9 +387,18 @@ namespace calendar {
       );
     }
 
-    void discoverCollections(const std::shared_ptr<DiscoveryContext>& ctx, const std::string& homeUrl) {
+    void
+    discoverCollections(const std::shared_ptr<DiscoveryContext>& ctx, const std::string& homeUrl) {
       ctx->http.request(
-          propfindRequest(homeUrl, ctx->username, ctx->password, ctx->allowRedirectAuth, ctx->tls, calendarsBody(), 1),
+          propfindRequest(
+              homeUrl,
+              ctx->username,
+              ctx->password,
+              ctx->allowRedirectAuth,
+              ctx->tls,
+              calendarsBody(),
+              1
+          ),
           [ctx, homeUrl](HttpResponse resp) {
             if (!resp.transportOk || (resp.status != 207 && resp.status != 200)) {
               kLog.warn("calendar collection discovery failed http={}", resp.status);
@@ -376,15 +418,27 @@ namespace calendar {
   } // namespace
 
   void discoverCalDavCollections(
-      HttpClient& http, const std::string& serverUrl, const std::string& username,
-      std::shared_ptr<const security::SecureBuffer> password, bool allowRedirectAuth,
+      HttpClient& http,
+      const std::string& serverUrl,
+      const std::string& username,
+      std::shared_ptr<const security::SecureBuffer> password,
+      bool allowRedirectAuth,
       std::shared_ptr<const HttpTlsClientCert> tls,
       std::function<void(SyncFailure failure, std::vector<CalDavCollection>)> cb
   ) {
     auto ctx = std::make_shared<DiscoveryContext>(DiscoveryContext{
-        http, normalizeBase(serverUrl), username, std::move(password), allowRedirectAuth, std::move(tls), std::move(cb)
+        http,
+        normalizeBase(serverUrl),
+        username,
+        std::move(password),
+        allowRedirectAuth,
+        std::move(tls),
+        std::move(cb)
     });
-    if (ctx->serverUrl.empty() || ctx->username.empty() || ctx->password == nullptr || ctx->password->empty()) {
+    if (ctx->serverUrl.empty()
+        || ctx->username.empty()
+        || ctx->password == nullptr
+        || ctx->password->empty()) {
       kLog.warn("missing server_url/username/password");
       finish(ctx, SyncFailure::Configuration);
       return;

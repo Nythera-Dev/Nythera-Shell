@@ -20,11 +20,22 @@ namespace {
   };
 
   Rect badgeFor(const Rect& sel, float surfaceW = kSurfaceW, float surfaceH = kSurfaceH) {
-    const auto pos = capture::placeRegionBadge(surfaceW, surfaceH, sel.x0, sel.y0, sel.x1, sel.y1, kBadgeW, kBadgeH);
+    const auto pos = capture::placeRegionBadge(
+        surfaceW,
+        surfaceH,
+        sel.x0,
+        sel.y0,
+        sel.x1,
+        sel.y1,
+        kBadgeW,
+        kBadgeH
+    );
     return {.x0 = pos.x, .y0 = pos.y, .x1 = pos.x + kBadgeW, .y1 = pos.y + kBadgeH};
   }
 
-  bool overlaps(const Rect& a, const Rect& b) { return a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1; }
+  bool overlaps(const Rect& a, const Rect& b) {
+    return a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+  }
 
   bool onSurface(const Rect& r, float surfaceW = kSurfaceW, float surfaceH = kSurfaceH) {
     return r.x0 >= 0.0F && r.y0 >= 0.0F && r.x1 <= surfaceW && r.y1 <= surfaceH;

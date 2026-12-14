@@ -25,7 +25,8 @@ namespace desktop_widgets {
     return std::to_string(output.name);
   }
 
-  inline const WaylandOutput* findOutputByKey(const WaylandConnection& wayland, const std::string& key) {
+  inline const WaylandOutput*
+  findOutputByKey(const WaylandConnection& wayland, const std::string& key) {
     if (key.empty()) {
       return nullptr;
     }
@@ -45,7 +46,8 @@ namespace desktop_widgets {
     bool ambiguous = false;
   };
 
-  inline OutputSelection selectOutput(std::span<const WaylandOutput> outputs, const std::string& selector) {
+  inline OutputSelection
+  selectOutput(std::span<const WaylandOutput> outputs, const std::string& selector) {
     for (const auto& output : outputs) {
       if (output.done
           && output.output != nullptr
@@ -75,7 +77,8 @@ namespace desktop_widgets {
     return selectOutput(wayland.outputs(), requestedOutput).output;
   }
 
-  inline const WaylandOutput* resolveStateOutput(const WaylandConnection& wayland, const DesktopWidgetState& state) {
+  inline const WaylandOutput*
+  resolveStateOutput(const WaylandConnection& wayland, const DesktopWidgetState& state) {
     return resolveEffectiveOutput(wayland, state.outputName);
   }
 
@@ -89,7 +92,10 @@ namespace desktop_widgets {
 
   class PlacementMapper {
   public:
-    bool remapForOutputChange(std::span<const WaylandOutput> outputs, std::vector<DesktopWidgetState>& widgets) const {
+    bool remapForOutputChange(
+        std::span<const WaylandOutput> outputs,
+        std::vector<DesktopWidgetState>& widgets
+    ) const {
       bool changed = false;
       for (auto& widget : widgets) {
         const WaylandOutput* output = selectOutput(outputs, widget.outputName).output;
@@ -119,8 +125,10 @@ namespace desktop_widgets {
       return changed;
     }
 
-    void
-    rebaseForCurrentOutputs(std::span<const WaylandOutput> outputs, std::vector<DesktopWidgetState>& widgets) const {
+    void rebaseForCurrentOutputs(
+        std::span<const WaylandOutput> outputs,
+        std::vector<DesktopWidgetState>& widgets
+    ) const {
       for (auto& widget : widgets) {
         const WaylandOutput* output = selectOutput(outputs, widget.outputName).output;
         if (output == nullptr) {
@@ -139,15 +147,25 @@ namespace desktop_widgets {
   // passes the widget's current box size as intrinsicWidth/intrinsicHeight, so no extra scale
   // multiplier is applied here.
   inline const WaylandOutput* clampStateToOutput(
-      std::span<const WaylandOutput> outputs, DesktopWidgetState& state, float intrinsicWidth, float intrinsicHeight
+      std::span<const WaylandOutput> outputs,
+      DesktopWidgetState& state,
+      float intrinsicWidth,
+      float intrinsicHeight
   ) {
     const WaylandOutput* output = selectOutput(outputs, state.outputName).output;
     if (output == nullptr) {
       return nullptr;
     }
     const WidgetTransformClampResult clamped = clampWidgetCenterToOutput(
-        state.cx, state.cy, intrinsicWidth, intrinsicHeight, 1.0F, state.rotationRad, outputLogicalWidth(*output),
-        outputLogicalHeight(*output), kDesktopWidgetMinVisibleFraction
+        state.cx,
+        state.cy,
+        intrinsicWidth,
+        intrinsicHeight,
+        1.0F,
+        state.rotationRad,
+        outputLogicalWidth(*output),
+        outputLogicalHeight(*output),
+        kDesktopWidgetMinVisibleFraction
     );
     state.cx = clamped.cx;
     state.cy = clamped.cy;
@@ -155,7 +173,10 @@ namespace desktop_widgets {
   }
 
   inline const WaylandOutput* clampStateToOutput(
-      const WaylandConnection& wayland, DesktopWidgetState& state, float intrinsicWidth, float intrinsicHeight
+      const WaylandConnection& wayland,
+      DesktopWidgetState& state,
+      float intrinsicWidth,
+      float intrinsicHeight
   ) {
     return clampStateToOutput(wayland.outputs(), state, intrinsicWidth, intrinsicHeight);
   }

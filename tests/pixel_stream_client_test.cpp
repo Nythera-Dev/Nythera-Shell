@@ -38,7 +38,9 @@ namespace {
       std::memcpy(address.sun_path, path.c_str(), path.size() + 1);
       m_listener = ::socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0);
       TEST_CHECK(m_listener >= 0);
-      TEST_CHECK(::bind(m_listener, reinterpret_cast<const sockaddr*>(&address), sizeof(address)) == 0);
+      TEST_CHECK(
+          ::bind(m_listener, reinterpret_cast<const sockaddr*>(&address), sizeof(address)) == 0
+      );
       TEST_CHECK(::listen(m_listener, 4) == 0);
     }
     ~Companion() {
@@ -130,7 +132,8 @@ namespace {
   }
 
   // Attaches a sealed buffer and asserts the connection survived.
-  void attach(Companion& companion, PixelStreamClient& client, std::uint32_t id, std::uint8_t value) {
+  void
+  attach(Companion& companion, PixelStreamClient& client, std::uint32_t id, std::uint8_t value) {
     const int fd = makeBuffer(2, 1, value);
     companion.send({kBuffer, id, 2, 1}, fd);
     ::close(fd);
@@ -226,8 +229,10 @@ int main() {
     companion.send({kBuffer, PixelStreamClient::kMaxBuffers, 2, 1}, fd); // id out of range
     ::close(fd);
   });
-  expectRejected(companion, client, [&] { companion.send({kBuffer, 0, 2, 1}); }); // BUFFER without its fd
-  expectRejected(companion, client, [&] { companion.send({9, 0}); });             // unknown message
+  expectRejected(companion, client, [&] {
+    companion.send({kBuffer, 0, 2, 1});
+  });                                                                 // BUFFER without its fd
+  expectRejected(companion, client, [&] { companion.send({9, 0}); }); // unknown message
 
   // An empty path stops streaming and never retries.
   companion.accept(client);

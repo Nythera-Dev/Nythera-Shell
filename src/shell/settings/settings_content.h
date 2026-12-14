@@ -80,15 +80,21 @@ namespace settings {
     std::function<void(const std::vector<std::string>&)> openBarWidgetAddPopup;
     std::function<void(SearchPickerOpenRequest request)> openSearchPickerPopup;
     std::function<void(std::vector<std::string>, ConfigOverrideValue)> setOverride;
-    std::function<void(std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>)> setOverrides;
+    std::function<void(std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>)>
+        setOverrides;
     std::function<void(std::vector<std::string>)> clearOverride;
     std::function<void(std::vector<std::vector<std::string>>)> clearOverrides;
     std::function<void(std::vector<std::string>)> resetBarLane;
     std::function<bool(const std::vector<std::vector<std::string>>&)> isResetConfirmationPending;
     std::function<void(std::vector<std::vector<std::string>>)> requestResetConfirmation;
-    std::function<void(std::string, std::string, std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>)>
+    std::function<void(
+        std::string,
+        std::string,
+        std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>
+    )>
         renameWidgetInstance;
-    std::function<void(std::string, std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>)>
+    std::function<
+        void(std::string, std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>)>
         deleteWidgetInstance;
 
     std::function<void(std::size_t)> openSessionActionEntryEditor;
@@ -96,12 +102,15 @@ namespace settings {
     std::function<void()> openIdleBehaviorCreateEditor;
     std::function<void(std::size_t)> openNotificationFilterEntryEditor;
     std::function<void()> openNotificationFilterCreateEditor;
-    std::function<void(std::vector<std::string> laneListPath, std::string widgetName)> openWidgetInspectorEditor;
-    std::function<void(std::vector<std::string> laneListPath, std::string groupId)> openCapsuleGroupEditor;
+    std::function<void(std::vector<std::string> laneListPath, std::string widgetName)>
+        openWidgetInspectorEditor;
+    std::function<void(std::vector<std::string> laneListPath, std::string groupId)>
+        openCapsuleGroupEditor;
 
     std::function<void(Label*)> registerIdleLiveStatusLabel;
     std::function<void(std::size_t, Label*)> registerSessionActionSummaryLabel;
-    std::function<void(std::shared_ptr<std::vector<SessionPanelActionConfig>>)> bindSessionActionsEditState;
+    std::function<void(std::shared_ptr<std::vector<SessionPanelActionConfig>>)>
+        bindSessionActionsEditState;
 
     // When set (session action entry popup), called after commits instead of requestRebuild.
     std::function<void()> afterSessionActionsCommit;
@@ -111,17 +120,29 @@ namespace settings {
     bool supportsTaskbarWorkspaceGrouping = true;
   };
 
-  std::size_t
-  addSettingsContentSections(Flex& content, const std::vector<SettingEntry>& registry, SettingsContentContext ctx);
+  std::size_t addSettingsContentSections(
+      Flex& content,
+      const std::vector<SettingEntry>& registry,
+      SettingsContentContext ctx
+  );
 
   void buildSessionActionEntryDetailContent(
-      Flex& parent, SettingsContentContext& ctx, SessionPanelActionConfig& row, const std::function<void()>& persist
+      Flex& parent,
+      SettingsContentContext& ctx,
+      SessionPanelActionConfig& row,
+      const std::function<void()>& persist
   );
   void buildIdleBehaviorEntryDetailContent(
-      Flex& parent, SettingsContentContext& ctx, IdleBehaviorConfig& row, const std::function<void()>& persist
+      Flex& parent,
+      SettingsContentContext& ctx,
+      IdleBehaviorConfig& row,
+      const std::function<void()>& persist
   );
   void buildNotificationFilterEntryDetailContent(
-      Flex& parent, SettingsContentContext& ctx, NotificationFilterConfig& row, const std::function<void()>& persist
+      Flex& parent,
+      SettingsContentContext& ctx,
+      NotificationFilterConfig& row,
+      const std::function<void()>& persist
   );
 
 } // namespace settings

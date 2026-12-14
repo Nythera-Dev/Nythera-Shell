@@ -34,9 +34,12 @@ public:
   void applyOverlay(std::vector<Workspace>& workspaces) const;
   std::size_t clearActive(const std::vector<Workspace>& workspaces);
 
-  static bool isKnownWorkspaceToken(std::string_view token, const std::vector<Workspace>& workspaces);
-  static std::optional<std::string>
-  workspaceTokenForWindow(std::string_view windowId, const std::vector<WorkspaceWindowAssignment>& assignments);
+  static bool
+  isKnownWorkspaceToken(std::string_view token, const std::vector<Workspace>& workspaces);
+  static std::optional<std::string> workspaceTokenForWindow(
+      std::string_view windowId,
+      const std::vector<WorkspaceWindowAssignment>& assignments
+  );
 
 private:
   bool isAlerted(const Workspace& workspace) const;

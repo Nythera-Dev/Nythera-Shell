@@ -10,13 +10,19 @@ struct zwlr_output_head_v1;
 struct zwlr_output_manager_v1;
 struct zwlr_output_mode_v1;
 
-// Read-only wlr-output-management client. Publishes each head's make, model, serial, scale and transform as output
-// metadata on the connection, applied to the wl_output with the same connector name.
+// Read-only wlr-output-management client. Publishes each head's make, model, serial, scale and
+// transform as output metadata on the connection, applied to the wl_output with the same connector
+// name.
 class OutputManagementGlobals final : public WaylandExtension {
 public:
   explicit OutputManagementGlobals(WaylandConnection& connection);
 
-  void onGlobal(wl_registry* registry, std::uint32_t name, std::string_view interface, std::uint32_t version) override;
+  void onGlobal(
+      wl_registry* registry,
+      std::uint32_t name,
+      std::string_view interface,
+      std::uint32_t version
+  ) override;
   void releaseGlobals() override;
 
   bool available() const noexcept { return m_manager != nullptr; }

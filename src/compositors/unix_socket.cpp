@@ -10,7 +10,11 @@
 
 namespace compositors {
 
-  int connectUnixSocket(const std::string& path, int socketFlags, std::chrono::milliseconds ioTimeout) {
+  int connectUnixSocket(
+      const std::string& path,
+      int socketFlags,
+      std::chrono::milliseconds ioTimeout
+  ) {
     sockaddr_un addr{};
     addr.sun_family = AF_UNIX;
     if (path.empty() || path.size() >= sizeof(addr.sun_path)) {
@@ -29,12 +33,14 @@ namespace compositors {
       const auto seconds = std::chrono::duration_cast<std::chrono::seconds>(ioTimeout);
       const timeval tv{
           .tv_sec = static_cast<time_t>(seconds.count()),
-          .tv_usec = static_cast<suseconds_t>(std::chrono::microseconds(ioTimeout - seconds).count()),
+          .tv_usec =
+              static_cast<suseconds_t>(std::chrono::microseconds(ioTimeout - seconds).count()),
       };
       ok = ::setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv)) == 0
           && ::setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv)) == 0;
     }
-    // Linux AF_UNIX connect completes immediately or fails (EAGAIN when nonblocking and the backlog is full).
+    // Linux AF_UNIX connect completes immediately or fails (EAGAIN when nonblocking and the backlog
+    // is full).
     if (!ok || ::connect(fd, reinterpret_cast<const sockaddr*>(&addr), sizeof(addr)) < 0) {
       const int savedErrno = errno;
       ::close(fd);
@@ -61,7 +67,8 @@ namespace compositors {
 
   bool waitForSocket(int fd, short events, std::chrono::steady_clock::time_point deadline) {
     while (true) {
-      const auto remaining = std::chrono::ceil<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now());
+      const auto remaining =
+          std::chrono::ceil<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now());
       if (remaining.count() <= 0) {
         return false;
       }
@@ -71,7 +78,8 @@ namespace compositors {
         if ((socket.revents & (POLLERR | POLLNVAL)) != 0) {
           return false;
         }
-        return (socket.revents & events) != 0 || (events == POLLIN && (socket.revents & POLLHUP) != 0);
+        return (socket.revents & events) != 0
+            || (events == POLLIN && (socket.revents & POLLHUP) != 0);
       }
       if (result == 0 || errno != EINTR) {
         return false;

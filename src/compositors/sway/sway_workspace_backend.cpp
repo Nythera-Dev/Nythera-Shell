@@ -25,7 +25,8 @@ namespace {
   }
 
   void tallyWorkspaceWindows(
-      const nlohmann::json& node, const std::string& currentWorkspace,
+      const nlohmann::json& node,
+      const std::string& currentWorkspace,
       std::unordered_map<std::string, std::size_t>& counts
   ) {
     if (!node.is_object()) {
@@ -50,7 +51,9 @@ namespace {
     bool hasWindow = false;
     if (const auto windowIt = node.find("window"); windowIt != node.end() && !windowIt->is_null()) {
       hasWindow = true;
-    } else if (const auto appIdIt = node.find("app_id"); appIdIt != node.end() && appIdIt->is_string()) {
+    } else if (
+        const auto appIdIt = node.find("app_id"); appIdIt != node.end() && appIdIt->is_string()
+    ) {
       hasWindow = !appIdIt->get<std::string>().empty();
     }
 
@@ -71,7 +74,8 @@ namespace {
   }
 
   void collectWorkspaceApps(
-      const nlohmann::json& node, const std::string& currentWorkspace,
+      const nlohmann::json& node,
+      const std::string& currentWorkspace,
       std::unordered_map<std::string, std::vector<std::string>>& appIdsByWorkspace,
       std::unordered_map<std::string, std::unordered_set<std::string>>& seenPerWorkspace
   ) {
@@ -92,7 +96,8 @@ namespace {
       appId = appIdIt->get<std::string>();
     }
     if (appId.empty()) {
-      if (const auto propsIt = node.find("window_properties"); propsIt != node.end() && propsIt->is_object()) {
+      if (const auto propsIt = node.find("window_properties");
+          propsIt != node.end() && propsIt->is_object()) {
         const auto classIt = propsIt->find("class");
         if (classIt != propsIt->end() && classIt->is_string()) {
           appId = classIt->get<std::string>();
@@ -121,8 +126,11 @@ namespace {
   }
 
   void collectWorkspaceWindows(
-      const nlohmann::json& node, const std::string& currentWorkspace, const std::string& currentWorkspaceKey,
-      std::vector<WorkspaceWindow>& windows, std::string& focusedExtToplevelIdentifier,
+      const nlohmann::json& node,
+      const std::string& currentWorkspace,
+      const std::string& currentWorkspaceKey,
+      std::vector<WorkspaceWindow>& windows,
+      std::string& focusedExtToplevelIdentifier,
       bool& publishesExtToplevelIdentity
   ) {
     if (!node.is_object()) {
@@ -149,7 +157,8 @@ namespace {
       appId = appIdIt->get<std::string>();
     }
     if (appId.empty()) {
-      if (const auto propsIt = node.find("window_properties"); propsIt != node.end() && propsIt->is_object()) {
+      if (const auto propsIt = node.find("window_properties");
+          propsIt != node.end() && propsIt->is_object()) {
         const auto classIt = propsIt->find("class");
         if (classIt != propsIt->end() && classIt->is_string()) {
           appId = classIt->get<std::string>();
@@ -199,20 +208,34 @@ namespace {
     if (hasNodes) {
       for (const auto& child : *nodesIt) {
         collectWorkspaceWindows(
-            child, workspaceName, workspaceKey, windows, focusedExtToplevelIdentifier, publishesExtToplevelIdentity
+            child,
+            workspaceName,
+            workspaceKey,
+            windows,
+            focusedExtToplevelIdentifier,
+            publishesExtToplevelIdentity
         );
       }
     }
     if (hasFloating) {
       for (const auto& child : *floatingIt) {
         collectWorkspaceWindows(
-            child, workspaceName, workspaceKey, windows, focusedExtToplevelIdentifier, publishesExtToplevelIdentity
+            child,
+            workspaceName,
+            workspaceKey,
+            windows,
+            focusedExtToplevelIdentifier,
+            publishesExtToplevelIdentity
         );
       }
     }
   }
 
-  std::string assignmentLookupKey(std::string_view workspaceKey, std::string_view appId, std::string_view title) {
+  std::string assignmentLookupKey(
+      std::string_view workspaceKey,
+      std::string_view appId,
+      std::string_view title
+  ) {
     std::string key;
     key.reserve(workspaceKey.size() + appId.size() + title.size() + 2);
     key.append(workspaceKey);
@@ -226,9 +249,11 @@ namespace {
 } // namespace
 
 SwayWorkspaceBackend::SwayWorkspaceBackend(
-    OutputNameResolver outputNameResolver, compositors::sway::SwayRuntime& runtime
+    OutputNameResolver outputNameResolver,
+    compositors::sway::SwayRuntime& runtime
 )
-    : compositors::sway::SwayEventHandler(runtime), m_outputNameResolver(std::move(outputNameResolver)) {}
+    : compositors::sway::SwayEventHandler(runtime),
+      m_outputNameResolver(std::move(outputNameResolver)) {}
 
 void SwayWorkspaceBackend::setOutputNameResolver(OutputNameResolver outputNameResolver) {
   m_outputNameResolver = std::move(outputNameResolver);
@@ -244,7 +269,9 @@ bool SwayWorkspaceBackend::connectSocket() {
 
 bool SwayWorkspaceBackend::isAvailable() const noexcept { return m_runtime.connected(); }
 
-void SwayWorkspaceBackend::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void SwayWorkspaceBackend::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void SwayWorkspaceBackend::activate(const std::string& id) {
   if (!m_runtime.connected() || id.empty()) {
@@ -254,7 +281,9 @@ void SwayWorkspaceBackend::activate(const std::string& id) {
   m_runtime.sendMessage(ipc::kRunCommand, "workspace " + StringUtils::quoteDouble(id));
 }
 
-void SwayWorkspaceBackend::activateForOutput(wl_output* /*output*/, const std::string& id) { activate(id); }
+void SwayWorkspaceBackend::activateForOutput(wl_output* /*output*/, const std::string& id) {
+  activate(id);
+}
 
 void SwayWorkspaceBackend::activateForOutput(wl_output* /*output*/, const Workspace& workspace) {
   activate(workspace.id.empty() ? workspace.name : workspace.id);
@@ -270,7 +299,8 @@ std::vector<Workspace> SwayWorkspaceBackend::all() const {
 }
 
 std::vector<Workspace> SwayWorkspaceBackend::forOutput(wl_output* output) const {
-  const std::string outputName = m_outputNameResolver != nullptr ? m_outputNameResolver(output) : std::string{};
+  const std::string outputName =
+      m_outputNameResolver != nullptr ? m_outputNameResolver(output) : std::string{};
   if (outputName.empty()) {
     return {};
   }
@@ -286,7 +316,8 @@ std::vector<Workspace> SwayWorkspaceBackend::forOutput(wl_output* output) const 
 
 std::unordered_map<std::string, std::vector<std::string>>
 SwayWorkspaceBackend::appIdsByWorkspace(wl_output* output) const {
-  const std::string outputName = m_outputNameResolver != nullptr ? m_outputNameResolver(output) : std::string{};
+  const std::string outputName =
+      m_outputNameResolver != nullptr ? m_outputNameResolver(output) : std::string{};
   if (output != nullptr && outputName.empty()) {
     return {};
   }
@@ -311,9 +342,11 @@ SwayWorkspaceBackend::appIdsByWorkspace(wl_output* output) const {
 }
 
 std::unordered_map<std::uintptr_t, WorkspaceWindow> SwayWorkspaceBackend::assignTaskbarWindows(
-    const std::vector<TaskbarWindowCandidate>& windows, wl_output* output
+    const std::vector<TaskbarWindowCandidate>& windows,
+    wl_output* output
 ) const {
-  const std::string outputName = m_outputNameResolver != nullptr ? m_outputNameResolver(output) : std::string{};
+  const std::string outputName =
+      m_outputNameResolver != nullptr ? m_outputNameResolver(output) : std::string{};
   if (output != nullptr && outputName.empty()) {
     return {};
   }
@@ -332,7 +365,8 @@ std::unordered_map<std::uintptr_t, WorkspaceWindow> SwayWorkspaceBackend::assign
   windowsByLookupKey.reserve(outputWindows.size());
   for (const auto& window : outputWindows) {
     const std::string appIdLower = StringUtils::toLower(window.appId);
-    windowsByLookupKey[assignmentLookupKey(window.workspaceKey, appIdLower, window.title)].push_back(&window);
+    windowsByLookupKey[assignmentLookupKey(window.workspaceKey, appIdLower, window.title)]
+        .push_back(&window);
   }
 
   std::unordered_map<std::string, std::size_t> usageCounts;
@@ -349,7 +383,8 @@ std::unordered_map<std::uintptr_t, WorkspaceWindow> SwayWorkspaceBackend::assign
       if (workspace == nullptr) {
         continue;
       }
-      const std::string workspaceKey = workspace->num > 0 ? std::to_string(workspace->num) : workspace->name;
+      const std::string workspaceKey =
+          workspace->num > 0 ? std::to_string(workspace->num) : workspace->name;
       if (workspaceKey.empty()) {
         continue;
       }
@@ -381,7 +416,8 @@ std::unordered_map<std::uintptr_t, WorkspaceWindow> SwayWorkspaceBackend::assign
 }
 
 std::vector<WorkspaceWindow> SwayWorkspaceBackend::workspaceWindows(wl_output* output) const {
-  const std::string outputName = m_outputNameResolver != nullptr ? m_outputNameResolver(output) : std::string{};
+  const std::string outputName =
+      m_outputNameResolver != nullptr ? m_outputNameResolver(output) : std::string{};
   if (output != nullptr && outputName.empty()) {
     return {};
   }
@@ -526,7 +562,11 @@ void SwayWorkspaceBackend::parseTree(std::string_view payload) {
     std::vector<WorkspaceWindow> workspaceWindows;
     std::string focusedExtToplevelIdentifier;
     collectWorkspaceWindows(
-        json, std::string{}, std::string{}, workspaceWindows, focusedExtToplevelIdentifier,
+        json,
+        std::string{},
+        std::string{},
+        workspaceWindows,
+        focusedExtToplevelIdentifier,
         m_publishesExtToplevelIdentity
     );
     m_workspaceWindows = std::move(workspaceWindows);

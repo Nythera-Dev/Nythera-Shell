@@ -189,14 +189,17 @@ namespace scripting {
   // its manifest default, then overlaid by the instance's configured values.
   // Only declared keys are emitted, so a `getConfig` of an undeclared key stays a
   // loud miss rather than silently resolving from a stray override.
-  std::unordered_map<std::string, WidgetSettingValue>
-  seedEntrySettings(const PluginEntry& entry, const std::unordered_map<std::string, WidgetSettingValue>& overrides);
+  std::unordered_map<std::string, WidgetSettingValue> seedEntrySettings(
+      const PluginEntry& entry,
+      const std::unordered_map<std::string, WidgetSettingValue>& overrides
+  );
 
   // Overlay the plugin-level settings (manifest defaults, then `pluginOverrides`)
   // onto an already-seeded entry settings map. A key already present (an entry-level
   // setting) is left untouched: entry-level wins over plugin-level.
   void mergePluginSettings(
-      const PluginManifest& manifest, const std::unordered_map<std::string, WidgetSettingValue>& pluginOverrides,
+      const PluginManifest& manifest,
+      const std::unordered_map<std::string, WidgetSettingValue>& pluginOverrides,
       std::unordered_map<std::string, WidgetSettingValue>& seeded
   );
 
@@ -212,7 +215,9 @@ namespace scripting {
   // With `problems` (`noctalia plugins lint`), also collects the mistakes the runtime tolerates
   // silently: unknown keys, wrongly typed values it ignores, skipped entries and settings.
   std::optional<PluginManifest> parsePluginManifest(
-      const std::filesystem::path& manifestPath, std::string* error, std::vector<std::string>* problems = nullptr
+      const std::filesystem::path& manifestPath,
+      std::string* error,
+      std::vector<std::string>* problems = nullptr
   );
 
 } // namespace scripting

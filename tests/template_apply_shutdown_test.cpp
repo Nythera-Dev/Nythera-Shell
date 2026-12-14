@@ -27,7 +27,8 @@ namespace {
   using nythera::theme::GeneratedPalette;
   using nythera::theme::TemplateApplyService;
 
-  // Hooks ignore SIGTERM, so any grace exercises the SIGKILL path; keep it short so the test is fast.
+  // Hooks ignore SIGTERM, so any grace exercises the SIGKILL path; keep it short so the test is
+  // fast.
   constexpr std::chrono::milliseconds kGrace{250};
 
   void writeFile(const std::filesystem::path& path, const std::string& text) {
@@ -64,8 +65,10 @@ namespace {
   // Applies `templates` (the body of [theme.templates.user.*] tables), waits until every
   // pid file is written, then destroys the service and returns how long that took.
   double applyThenDestroy(
-      const std::filesystem::path& root, const std::string& templates,
-      const std::vector<std::filesystem::path>& pidFiles, std::vector<pid_t>& pids
+      const std::filesystem::path& root,
+      const std::string& templates,
+      const std::vector<std::filesystem::path>& pidFiles,
+      std::vector<pid_t>& pids
   ) {
     writeFile(root / "config" / "nythera" / "shell" / "config.toml", templates);
 
@@ -162,7 +165,8 @@ namespace {
         "[templates.stuck]\nundo_hook = \"" + hangCommand(pidFile) + "\"\n"
     );
     writeFile(
-        root / "state" / "nythera" / "shell" / "state.toml", "[theme_templates]\napplied_builtin_ids = \"stuck\"\n"
+        root / "state" / "nythera" / "shell" / "state.toml",
+        "[theme_templates]\napplied_builtin_ids = \"stuck\"\n"
     );
 
     std::vector<pid_t> pids;
@@ -179,9 +183,13 @@ namespace {
     const auto pidFile = root / "community-undo.pid";
     const auto templateDir = root / "state" / "nythera" / "shell" / "community-templates" / "stuck";
     std::filesystem::create_directories(templateDir);
-    writeFile(templateDir / "template.toml", "[templates.stuck]\nundo_hook = \"" + hangCommand(pidFile) + "\"\n");
     writeFile(
-        root / "state" / "nythera" / "shell" / "state.toml", "[theme_templates]\napplied_community_ids = \"stuck\"\n"
+        templateDir / "template.toml",
+        "[templates.stuck]\nundo_hook = \"" + hangCommand(pidFile) + "\"\n"
+    );
+    writeFile(
+        root / "state" / "nythera" / "shell" / "state.toml",
+        "[theme_templates]\napplied_community_ids = \"stuck\"\n"
     );
 
     std::vector<pid_t> pids;

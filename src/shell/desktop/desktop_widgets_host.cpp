@@ -80,15 +80,21 @@ void DesktopWidgetsHost::setWallpaperMasks(const OutputWallpaperMaskMap& masks) 
               .descriptor = descriptor,
               .mask = m_textureCache->acquire(
                   SharedTextureRequest{
-                      .path = descriptor.path, .kind = SharedTextureKind::AlphaMask, .coverage = coverage
+                      .path = descriptor.path,
+                      .kind = SharedTextureKind::AlphaMask,
+                      .coverage = coverage
                   },
-                  backend, onChange
+                  backend,
+                  onChange
               ),
               .wallpaper = m_textureCache->acquire(
                   SharedTextureRequest{
-                      .path = descriptor.wallpaperPath, .kind = SharedTextureKind::Color, .coverage = coverage
+                      .path = descriptor.wallpaperPath,
+                      .kind = SharedTextureKind::Color,
+                      .coverage = coverage
                   },
-                  backend, onChange
+                  backend,
+                  onChange
               ),
           }
       );
@@ -108,7 +114,11 @@ TextureCoverage DesktopWidgetsHost::wallpaperMaskCoverage(const std::string& out
   if (output == nullptr) {
     return {};
   }
-  return wallpaperTextureCoverage(m_wayland->outputs(), output->name, m_config->config().wallpaper.fillMode);
+  return wallpaperTextureCoverage(
+      m_wayland->outputs(),
+      output->name,
+      m_config->config().wallpaper.fillMode
+  );
 }
 
 void DesktopWidgetsHost::refreshWallpaperMasks() {
@@ -129,7 +139,10 @@ void DesktopWidgetsHost::validateWallpaperMask(const std::string& outputName) {
   }
 
   LoadedWallpaperMask& loaded = it->second;
-  if (!loaded.mask.empty() && !loaded.wallpaper.empty() && !loaded.mask.failed() && !loaded.wallpaper.failed()) {
+  if (!loaded.mask.empty()
+      && !loaded.wallpaper.empty()
+      && !loaded.mask.failed()
+      && !loaded.wallpaper.failed()) {
     const TextureHandle maskTexture = loaded.mask.texture();
     const TextureHandle wallpaperTexture = loaded.wallpaper.texture();
     if (!maskTexture.valid() || !wallpaperTexture.valid()) {
@@ -279,7 +292,9 @@ void DesktopWidgetsHost::syncInstances() {
     const WaylandOutput* output = desktop_widgets::resolveStateOutput(*m_wayland, state);
     if (output == nullptr) {
       // Explicitly bound widgets are hidden while their target output is unavailable.
-      std::erase_if(m_instances, [&state](const auto& instance) { return instance->state.id == state.id; });
+      std::erase_if(m_instances, [&state](const auto& instance) {
+        return instance->state.id == state.id;
+      });
       continue;
     }
 
@@ -295,7 +310,9 @@ void DesktopWidgetsHost::syncInstances() {
         || existing->effectiveOutputName != effectiveOutputName;
 
     if (widgetDefinitionChanged) {
-      std::erase_if(m_instances, [&state](const auto& instance) { return instance->state.id == state.id; });
+      std::erase_if(m_instances, [&state](const auto& instance) {
+        return instance->state.id == state.id;
+      });
       createInstance(state, *output);
       continue;
     }
@@ -309,13 +326,20 @@ void DesktopWidgetsHost::syncInstances() {
   }
 }
 
-void DesktopWidgetsHost::createInstance(const DesktopWidgetState& state, const WaylandOutput& output) {
+void DesktopWidgetsHost::createInstance(
+    const DesktopWidgetState& state,
+    const WaylandOutput& output
+) {
   if (m_factory == nullptr || m_renderContext == nullptr) {
     return;
   }
 
   const float baseUiScale = m_config != nullptr ? m_config->config().accessibility.uiScale : 1.0F;
-  auto widget = m_factory->create(state.type, state.settings, desktop_widgets::widgetContentScale(baseUiScale));
+  auto widget = m_factory->create(
+      state.type,
+      state.settings,
+      desktop_widgets::widgetContentScale(baseUiScale)
+  );
   if (widget == nullptr) {
     return;
   }
@@ -337,7 +361,14 @@ void DesktopWidgetsHost::createInstance(const DesktopWidgetState& state, const W
   const float outW = desktop_widgets::outputLogicalWidth(output);
   const float outH = desktop_widgets::outputLogicalHeight(output);
   const WidgetTransformClippedGeometry geometry = computeClippedWidgetSurfaceGeometry(
-      clampedState.cx, clampedState.cy, intrinsicWidth, intrinsicHeight, 1.0F, clampedState.rotationRad, outW, outH
+      clampedState.cx,
+      clampedState.cy,
+      intrinsicWidth,
+      intrinsicHeight,
+      1.0F,
+      clampedState.rotationRad,
+      outW,
+      outH
   );
 
   auto surfaceConfig = LayerSurfaceConfig{
@@ -390,14 +421,19 @@ void DesktopWidgetsHost::createInstance(const DesktopWidgetState& state, const W
     }
   });
 
-  instance->surface->setConfigureCallback([rawInstance](std::uint32_t /*width*/, std::uint32_t /*height*/) {
-    rawInstance->surface->requestLayout();
-  });
-  instance->surface->setPrepareFrameCallback([this, rawInstance](bool needsUpdate, bool needsLayout) {
+  instance->surface->setConfigureCallback(
+      [rawInstance](std::uint32_t /*width*/, std::uint32_t /*height*/) {
+        rawInstance->surface->requestLayout();
+      }
+  );
+  instance->surface->setPrepareFrameCallback([this,
+                                              rawInstance](bool needsUpdate, bool needsLayout) {
     prepareFrame(*rawInstance, needsUpdate, needsLayout);
   });
   instance->surface->setFrameTickCallback([this, rawInstance](float deltaMs) {
-    if (rawInstance->widget == nullptr || rawInstance->surface == nullptr || m_renderContext == nullptr) {
+    if (rawInstance->widget == nullptr
+        || rawInstance->surface == nullptr
+        || m_renderContext == nullptr) {
       return;
     }
     if (!rawInstance->widget->needsFrameTick()) {
@@ -409,7 +445,11 @@ void DesktopWidgetsHost::createInstance(const DesktopWidgetState& state, const W
   });
 
   if (!instance->surface->initialize(output.output)) {
-    kLog.warn("desktop widgets host: failed to initialize widget {} on {}", state.id, instance->effectiveOutputName);
+    kLog.warn(
+        "desktop widgets host: failed to initialize widget {} on {}",
+        state.id,
+        instance->effectiveOutputName
+    );
     return;
   }
 
@@ -436,9 +476,11 @@ void DesktopWidgetsHost::buildScene(DesktopWidgetInstance& instance) {
 
     instance.inputDispatcher.setSceneRoot(instance.sceneRoot.get());
     if (m_wayland != nullptr) {
-      instance.inputDispatcher.setCursorShapeCallback([this](std::uint32_t serial, std::uint32_t shape) {
-        m_wayland->setCursorShape(serial, shape);
-      });
+      instance.inputDispatcher.setCursorShapeCallback(
+          [this](std::uint32_t serial, std::uint32_t shape) {
+            m_wayland->setCursorShape(serial, shape);
+          }
+      );
     }
 
     if (instance.surface != nullptr) {
@@ -448,22 +490,29 @@ void DesktopWidgetsHost::buildScene(DesktopWidgetInstance& instance) {
 }
 
 void DesktopWidgetsHost::updateWallpaperMask(DesktopWidgetInstance& instance) {
-  if (instance.surface == nullptr || m_wayland == nullptr || m_config == nullptr || m_textureCache == nullptr) {
+  if (instance.surface == nullptr
+      || m_wayland == nullptr
+      || m_config == nullptr
+      || m_textureCache == nullptr) {
     return;
   }
 
   const auto maskIt = m_wallpaperMasks.find(instance.effectiveOutputName);
-  const WaylandOutput* output = desktop_widgets::findOutputByKey(*m_wayland, instance.effectiveOutputName);
+  const WaylandOutput* output =
+      desktop_widgets::findOutputByKey(*m_wayland, instance.effectiveOutputName);
   if (maskIt == m_wallpaperMasks.end()
       || !maskIt->second.validated
       || output == nullptr
-      || m_config->getWallpaperPath(instance.effectiveOutputName) != maskIt->second.descriptor.wallpaperPath) {
+      || m_config->getWallpaperPath(instance.effectiveOutputName)
+          != maskIt->second.descriptor.wallpaperPath) {
     applyWallpaperMask(instance, std::nullopt);
     return;
   }
 
   const auto fillMode = m_config->config().wallpaper.fillMode;
-  maskIt->second.mask.setCoverage(wallpaperTextureCoverage(m_wayland->outputs(), output->name, fillMode));
+  maskIt->second.mask.setCoverage(
+      wallpaperTextureCoverage(m_wayland->outputs(), output->name, fillMode)
+  );
   const TextureHandle texture = maskIt->second.mask.texture();
   if (!texture.valid() || texture.width <= 0 || texture.height <= 0) {
     applyWallpaperMask(instance, std::nullopt);
@@ -492,7 +541,8 @@ void DesktopWidgetsHost::updateWallpaperMask(DesktopWidgetInstance& instance) {
 }
 
 void DesktopWidgetsHost::applyWallpaperMask(
-    DesktopWidgetInstance& instance, const std::optional<WallpaperMaskDrawParams>& params
+    DesktopWidgetInstance& instance,
+    const std::optional<WallpaperMaskDrawParams>& params
 ) {
   const bool changed = instance.wallpaperMask.setParams(params);
   instance.surface->setOverlayNode(params.has_value() ? &instance.wallpaperMask : nullptr);
@@ -501,7 +551,11 @@ void DesktopWidgetsHost::applyWallpaperMask(
   }
 }
 
-void DesktopWidgetsHost::prepareFrame(DesktopWidgetInstance& instance, bool needsUpdate, bool needsLayout) {
+void DesktopWidgetsHost::prepareFrame(
+    DesktopWidgetInstance& instance,
+    bool needsUpdate,
+    bool needsLayout
+) {
   if (instance.widget == nullptr || instance.surface == nullptr || m_renderContext == nullptr) {
     return;
   }
@@ -525,13 +579,19 @@ void DesktopWidgetsHost::prepareFrame(DesktopWidgetInstance& instance, bool need
   }
 
   if (m_wayland != nullptr) {
-    desktop_widgets::clampStateToOutput(*m_wayland, instance.state, instance.intrinsicWidth, instance.intrinsicHeight);
+    desktop_widgets::clampStateToOutput(
+        *m_wayland,
+        instance.state,
+        instance.intrinsicWidth,
+        instance.intrinsicHeight
+    );
   }
 
   float outputW = 1920.0F;
   float outputH = 1080.0F;
   if (m_wayland != nullptr) {
-    if (const WaylandOutput* output = desktop_widgets::resolveStateOutput(*m_wayland, instance.state);
+    if (const WaylandOutput* output =
+            desktop_widgets::resolveStateOutput(*m_wayland, instance.state);
         output != nullptr) {
       outputW = desktop_widgets::outputLogicalWidth(*output);
       outputH = desktop_widgets::outputLogicalHeight(*output);
@@ -539,11 +599,18 @@ void DesktopWidgetsHost::prepareFrame(DesktopWidgetInstance& instance, bool need
   }
 
   const WidgetTransformClippedGeometry geometry = computeClippedWidgetSurfaceGeometry(
-      instance.state.cx, instance.state.cy, instance.intrinsicWidth, instance.intrinsicHeight, 1.0F,
-      instance.state.rotationRad, outputW, outputH
+      instance.state.cx,
+      instance.state.cy,
+      instance.intrinsicWidth,
+      instance.intrinsicHeight,
+      1.0F,
+      instance.state.rotationRad,
+      outputW,
+      outputH
   );
 
-  if (instance.surface->width() != geometry.surfaceWidth || instance.surface->height() != geometry.surfaceHeight) {
+  if (instance.surface->width() != geometry.surfaceWidth
+      || instance.surface->height() != geometry.surfaceHeight) {
     instance.surface->requestSize(geometry.surfaceWidth, geometry.surfaceHeight);
   }
   instance.surface->setMargins(geometry.marginTop, 0, 0, geometry.marginLeft);
@@ -551,7 +618,8 @@ void DesktopWidgetsHost::prepareFrame(DesktopWidgetInstance& instance, bool need
 
   if (instance.sceneRoot != nullptr) {
     instance.sceneRoot->setFrameSize(
-        static_cast<float>(instance.surface->width()), static_cast<float>(instance.surface->height())
+        static_cast<float>(instance.surface->width()),
+        static_cast<float>(instance.surface->height())
     );
   }
   if (instance.transformNode != nullptr) {
@@ -574,7 +642,11 @@ void DesktopWidgetsHost::prepareFrame(DesktopWidgetInstance& instance, bool need
   if (instance.widget->hasVisibleBackground()) {
     const float radius = instance.widget->backgroundRadius();
     auto blurStrips = Surface::tessellateRotatedRoundedRect(
-        geometry.contentOffsetX, geometry.contentOffsetY, instance.intrinsicWidth, instance.intrinsicHeight, radius,
+        geometry.contentOffsetX,
+        geometry.contentOffsetY,
+        instance.intrinsicWidth,
+        instance.intrinsicHeight,
+        radius,
         instance.state.rotationRad
     );
     instance.surface->setBlurRegion(blurStrips);
@@ -606,29 +678,43 @@ bool DesktopWidgetsHost::onPointerEvent(const PointerEvent& event) {
 
   switch (event.type) {
   case PointerEvent::Type::Enter:
-    target->inputDispatcher.pointerEnter(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
+    target->inputDispatcher
+        .pointerEnter(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
     break;
   case PointerEvent::Type::Leave:
     target->inputDispatcher.pointerLeave();
     break;
   case PointerEvent::Type::Motion:
-    target->inputDispatcher.pointerMotion(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
+    target->inputDispatcher
+        .pointerMotion(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
     break;
   case PointerEvent::Type::Button:
     target->inputDispatcher.pointerButton(
-        static_cast<float>(event.sx), static_cast<float>(event.sy), event.button, event.pressed, event.serial,
-        event.time, event.touch
+        static_cast<float>(event.sx),
+        static_cast<float>(event.sy),
+        event.button,
+        event.pressed,
+        event.serial,
+        event.time,
+        event.touch
     );
     break;
   case PointerEvent::Type::Axis:
     target->inputDispatcher.pointerAxis(
-        static_cast<float>(event.sx), static_cast<float>(event.sy), event.axis, event.axisSource, event.axisValue,
-        event.axisDiscrete, event.axisValue120, event.axisLines
+        static_cast<float>(event.sx),
+        static_cast<float>(event.sy),
+        event.axis,
+        event.axisSource,
+        event.axisValue,
+        event.axisDiscrete,
+        event.axisValue120,
+        event.axisLines
     );
     break;
   }
 
-  if (target->sceneRoot != nullptr && (target->sceneRoot->layoutDirty() || target->sceneRoot->paintDirty())) {
+  if (target->sceneRoot != nullptr
+      && (target->sceneRoot->layoutDirty() || target->sceneRoot->paintDirty())) {
     if (target->sceneRoot->layoutDirty()) {
       target->surface->requestLayout();
     } else {

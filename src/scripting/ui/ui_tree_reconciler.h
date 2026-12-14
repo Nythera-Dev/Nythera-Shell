@@ -51,10 +51,16 @@ namespace ui {
       };
 
       explicit ControlCallback(
-          std::string fnName, std::string firstArg = {}, std::string secondArg = {}, bool coalesceStream = false,
+          std::string fnName,
+          std::string firstArg = {},
+          std::string secondArg = {},
+          bool coalesceStream = false,
           std::string coalesceStreamKey = {}
       )
-          : fn(std::move(fnName)), arg1(std::move(firstArg)), arg2(std::move(secondArg)), coalesce(coalesceStream),
+          : fn(std::move(fnName)),
+            arg1(std::move(firstArg)),
+            arg2(std::move(secondArg)),
+            coalesce(coalesceStream),
             coalesceKey(std::move(coalesceStreamKey)) {}
 
       std::string fn;
@@ -120,8 +126,12 @@ namespace ui {
   private:
     struct Slot;
 
-    bool
-    syncChildren(Node& parent, std::vector<Slot>& slots, const std::vector<UiTreeNode>& desired, Renderer& renderer);
+    bool syncChildren(
+        Node& parent,
+        std::vector<Slot>& slots,
+        const std::vector<UiTreeNode>& desired,
+        Renderer& renderer
+    );
     void applyProps(Slot& slot, const UiTreeNode& desired, Renderer& renderer);
     // Text props shared by ui.label and ui.fillLabel (everything but maxLines).
     void applyLabelProps(Label& label, const UiTreeNode& desired);

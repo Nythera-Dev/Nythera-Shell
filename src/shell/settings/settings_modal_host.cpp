@@ -59,8 +59,12 @@ namespace settings {
 
       std::function<void()> closeCallback() const { return m_request.requestClose; }
       std::function<void()> closedCallback() const { return m_request.onClosed; }
-      std::function<bool(const KeyboardEvent&)> preDispatchCallback() const { return m_request.preDispatchKeyboard; }
-      std::function<InputArea*()> initialFocusCallback() const { return m_request.initialFocusArea; }
+      std::function<bool(const KeyboardEvent&)> preDispatchCallback() const {
+        return m_request.preDispatchKeyboard;
+      }
+      std::function<InputArea*()> initialFocusCallback() const {
+        return m_request.initialFocusArea;
+      }
 
       void rebuildContent() {
         if (!m_request.build || m_contentHost == nullptr) {
@@ -112,7 +116,13 @@ namespace settings {
             m_request.arrange(renderer, contentSize.width, contentSize.height);
           } else {
             m_content->arrange(
-                renderer, LayoutRect{.x = 0.0F, .y = 0.0F, .width = contentSize.width, .height = contentSize.height}
+                renderer,
+                LayoutRect{
+                    .x = 0.0F,
+                    .y = 0.0F,
+                    .width = contentSize.width,
+                    .height = contentSize.height
+                }
             );
           }
         }
@@ -149,7 +159,10 @@ namespace settings {
     protected:
       void doLayout(Renderer& renderer) override {
         for (const auto& child : children()) {
-          child->arrange(renderer, LayoutRect{.x = 0.0F, .y = 0.0F, .width = width(), .height = height()});
+          child->arrange(
+              renderer,
+              LayoutRect{.x = 0.0F, .y = 0.0F, .width = width(), .height = height()}
+          );
         }
       }
 
@@ -212,7 +225,9 @@ namespace settings {
   SettingsModalHost::~SettingsModalHost() = default;
 
   void SettingsModalHost::initialize(
-      InputDispatcher& inputDispatcher, std::function<void()> requestLayout, std::function<void()> requestUpdateOnly
+      InputDispatcher& inputDispatcher,
+      std::function<void()> requestLayout,
+      std::function<void()> requestUpdateOnly
   ) {
     m_impl->input = &inputDispatcher;
     m_impl->requestLayout = std::move(requestLayout);
@@ -224,8 +239,13 @@ namespace settings {
     m_impl->onModalClosed = std::move(onModalClosed);
   }
 
-  void
-  SettingsModalHost::attach(Node& sceneRoot, Node* settingsContent, Renderer& renderer, float width, float height) {
+  void SettingsModalHost::attach(
+      Node& sceneRoot,
+      Node* settingsContent,
+      Renderer& renderer,
+      float width,
+      float height
+  ) {
     m_impl->ensureStack();
     if (m_impl->stackRoot->parent() != nullptr) {
       detach();
@@ -248,7 +268,9 @@ namespace settings {
   }
 
   void SettingsModalHost::detach() {
-    if (m_impl->sceneRoot != nullptr && m_impl->stackRoot != nullptr && m_impl->stackRoot->parent() != nullptr) {
+    if (m_impl->sceneRoot != nullptr
+        && m_impl->stackRoot != nullptr
+        && m_impl->stackRoot->parent() != nullptr) {
       m_impl->detachedStack = m_impl->sceneRoot->removeChild(m_impl->stackRoot);
     }
     m_impl->sceneRoot = nullptr;
@@ -276,7 +298,9 @@ namespace settings {
     }
     const ModalId id = m_impl->nextId++;
     m_impl->stackRoot->addChild(std::move(entry));
-    m_impl->entries.push_back(Impl::Entry{.id = id, .node = raw, .previousFocus = std::move(previousFocus)});
+    m_impl->entries.push_back(
+        Impl::Entry{.id = id, .node = raw, .previousFocus = std::move(previousFocus)}
+    );
     m_impl->refreshFocusExclusion();
     if (m_impl->input != nullptr) {
       auto initialFocus = raw->initialFocusCallback();
@@ -404,13 +428,16 @@ namespace settings {
     }
     const InputArea* const focused = m_impl->input->focusedArea();
     if (focused != nullptr && focused->capturesAllKeys()) {
-      m_impl->input->keyEvent(event.sym, event.utf32, event.modifiers, event.pressed, event.preedit);
+      m_impl->input
+          ->keyEvent(event.sym, event.utf32, event.modifiers, event.pressed, event.preedit);
       if (m_impl->requestLayout) {
         m_impl->requestLayout();
       }
       return true;
     }
-    if (event.pressed && !event.preedit && KeybindMatcher::matches(KeybindAction::Cancel, event.sym, event.modifiers)) {
+    if (event.pressed
+        && !event.preedit
+        && KeybindMatcher::matches(KeybindAction::Cancel, event.sym, event.modifiers)) {
       requestCloseTop();
       return true;
     }

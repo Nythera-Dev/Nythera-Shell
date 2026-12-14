@@ -1,6 +1,7 @@
 #include "shell/bar/widgets/audio_visualizer_widget_definition.h"
 
-const nythera::bar::WidgetDefinition<AudioVisualizerWidget::Options>& audioVisualizerWidgetDefinition() {
+const nythera::bar::WidgetDefinition<AudioVisualizerWidget::Options>&
+audioVisualizerWidgetDefinition() {
   using nythera::bar::field;
   using Options = AudioVisualizerWidget::Options;
 

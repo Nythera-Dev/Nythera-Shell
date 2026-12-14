@@ -11,7 +11,8 @@ struct ext_idle_notification_v1;
 
 // Idle notifications requested by plugin scripts through nythera.idle.watch(). Each watch owns one
 // ext_idle_notification_v1 and reports idled/resumed transitions through its delivery callback.
-// Main thread only: watches arrive as script side effects and are released when their Luau host dies.
+// Main thread only: watches arrive as script side effects and are released when their Luau host
+// dies.
 class PluginIdleWatches {
 public:
   using Delivery = std::function<void(bool idle)>;
@@ -28,7 +29,13 @@ public:
   // D-Bus screensaver inhibits. While inhibited, watches that honor inhibitors do not report idle.
   void setScreenSaverInhibited(bool inhibited);
 
-  void watch(std::uint64_t hostId, int watchId, std::uint32_t timeoutMs, bool ignoreInhibitors, Delivery delivery);
+  void watch(
+      std::uint64_t hostId,
+      int watchId,
+      std::uint32_t timeoutMs,
+      bool ignoreInhibitors,
+      Delivery delivery
+  );
   void unwatch(std::uint64_t hostId, int watchId);
   void release(std::uint64_t hostId);
 

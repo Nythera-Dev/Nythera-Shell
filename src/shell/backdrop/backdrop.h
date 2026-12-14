@@ -20,7 +20,10 @@ public:
   ~Backdrop();
 
   bool initialize(
-      WaylandConnection& wayland, ConfigService* config, SharedTextureCache* textureCache, GlSharedContext* sharedGl
+      WaylandConnection& wayland,
+      ConfigService* config,
+      SharedTextureCache* textureCache,
+      GlSharedContext* sharedGl
   );
   void onOutputChange();
   void onFontChanged();

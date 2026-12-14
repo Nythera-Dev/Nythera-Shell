@@ -91,7 +91,10 @@ int main() {
   auto windows = backend.workspaceWindows();
   const auto window41 = std::ranges::find(windows, "41", &WorkspaceWindow::windowId);
   TEST_CHECK(
-      window41 != windows.end() && window41->workspaceKey == "development" && window41->x == 2 && window41->y == 1
+      window41 != windows.end()
+      && window41->workspaceKey == "development"
+      && window41->x == 2
+      && window41->y == 1
   );
 
   std::string request;

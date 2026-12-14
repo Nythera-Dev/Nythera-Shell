@@ -26,8 +26,11 @@ namespace scripting {
     virtual std::string_view ipcEntryId() const = 0;    // "author/plugin:entry"
     virtual std::string_view ipcOutputName() const = 0; // connector, or empty
     virtual std::string_view ipcBarName() const = 0;    // bar name, or empty for non-bar surfaces
-    virtual DispatchResult
-    dispatchIpc(std::string_view event, std::string_view payload, const ScriptSnapshot& snapshot) = 0;
+    virtual DispatchResult dispatchIpc(
+        std::string_view event,
+        std::string_view payload,
+        const ScriptSnapshot& snapshot
+    ) = 0;
   };
 
   // Routes `nythera msg plugin <author/plugin:entry> <target> <event> [payload]`

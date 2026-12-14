@@ -38,8 +38,9 @@ void KeyboardBacklightOsd::onBrightnessChanged(const KeyboardBacklightService& s
   const int brightness = service.brightness();
   const int maxBrightness = service.maxBrightness();
   if (m_overlay != nullptr) {
-    const float normalized =
-        maxBrightness > 0 ? static_cast<float>(brightness) / static_cast<float>(maxBrightness) : 0.0F;
+    const float normalized = maxBrightness > 0
+        ? static_cast<float>(brightness) / static_cast<float>(maxBrightness)
+        : 0.0F;
     m_overlay->show(makeKbdBacklightContent(normalized));
   }
 }

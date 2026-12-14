@@ -12,7 +12,9 @@ namespace nythera::theme {
 class WallpaperProvider : public LauncherProvider {
 public:
   WallpaperProvider(
-      ConfigService* config, WaylandConnection* wayland, nythera::theme::ThemeService* themeService = nullptr
+      ConfigService* config,
+      WaylandConnection* wayland,
+      nythera::theme::ThemeService* themeService = nullptr
   );
 
   std::string_view defaultPrefix() const override { return "wall"; }

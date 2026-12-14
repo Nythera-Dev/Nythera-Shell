@@ -196,7 +196,8 @@ bool PixelStreamClient::readMessage() {
   }
 
   ReceivedFds fds;
-  for (cmsghdr* header = CMSG_FIRSTHDR(&message); header != nullptr; header = CMSG_NXTHDR(&message, header)) {
+  for (cmsghdr* header = CMSG_FIRSTHDR(&message); header != nullptr;
+       header = CMSG_NXTHDR(&message, header)) {
     if (header->cmsg_level != SOL_SOCKET || header->cmsg_type != SCM_RIGHTS) {
       continue;
     }
@@ -220,7 +221,12 @@ bool PixelStreamClient::readMessage() {
   const auto size = static_cast<std::size_t>(count);
   const std::uint32_t type = size >= 4 ? readLe32(payload.data()) : 0;
   if (type == BufferMessage && size == kBufferMessageSize && fds.count == 1) {
-    attachBuffer(readLe32(payload.data() + 4), readLe32(payload.data() + 8), readLe32(payload.data() + 12), fds.fds[0]);
+    attachBuffer(
+        readLe32(payload.data() + 4),
+        readLe32(payload.data() + 8),
+        readLe32(payload.data() + 12),
+        fds.fds[0]
+    );
     return connected();
   }
   if (type == FrameMessage && size == kFrameMessageSize && fds.count == 0) {
@@ -242,7 +248,12 @@ bool PixelStreamClient::readMessage() {
   return false;
 }
 
-void PixelStreamClient::attachBuffer(std::uint32_t id, std::uint32_t width, std::uint32_t height, int fd) {
+void PixelStreamClient::attachBuffer(
+    std::uint32_t id,
+    std::uint32_t width,
+    std::uint32_t height,
+    int fd
+) {
   if (id >= kMaxBuffers) {
     fail("BUFFER id out of range");
     return;
@@ -261,7 +272,9 @@ void PixelStreamClient::attachBuffer(std::uint32_t id, std::uint32_t width, std:
   }
   const std::size_t bytes = std::size_t{width} * height * 4;
   struct stat info{};
-  if (::fstat(fd, &info) != 0 || !S_ISREG(info.st_mode) || static_cast<std::size_t>(info.st_size) < bytes) {
+  if (::fstat(fd, &info) != 0
+      || !S_ISREG(info.st_mode)
+      || static_cast<std::size_t>(info.st_size) < bytes) {
     fail("BUFFER file is smaller than its pixels");
     return;
   }
@@ -278,7 +291,12 @@ void PixelStreamClient::attachBuffer(std::uint32_t id, std::uint32_t width, std:
   }
   Buffer& buffer = m_buffers[id];
   unmap(buffer);
-  buffer = Buffer{.data = data, .size = bytes, .width = static_cast<int>(width), .height = static_cast<int>(height)};
+  buffer = Buffer{
+      .data = data,
+      .size = bytes,
+      .width = static_cast<int>(width),
+      .height = static_cast<int>(height)
+  };
 }
 
 void PixelStreamClient::unmap(Buffer& buffer) {
@@ -293,7 +311,11 @@ std::optional<PixelStreamClient::Frame> PixelStreamClient::frame() const {
     return std::nullopt;
   }
   const Buffer& buffer = m_buffers[*m_frameBuffer];
-  return Frame{.pixels = static_cast<const std::uint8_t*>(buffer.data), .width = buffer.width, .height = buffer.height};
+  return Frame{
+      .pixels = static_cast<const std::uint8_t*>(buffer.data),
+      .width = buffer.width,
+      .height = buffer.height
+  };
 }
 
 void PixelStreamClient::releaseFrame() {

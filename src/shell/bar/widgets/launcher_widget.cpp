@@ -11,7 +11,9 @@
 
 LauncherWidget::LauncherWidget(wl_output* /*output*/, Options options)
     : m_barGlyphId(std::move(options.glyph)),
-      m_customImage(widget_custom_image::fromConfig(options.customImage, options.customImageColorize)) {}
+      m_customImage(
+          widget_custom_image::fromConfig(options.customImage, options.customImageColorize)
+      ) {}
 
 void LauncherWidget::create() {
   auto area = ui::inputArea({});
@@ -32,7 +34,8 @@ void LauncherWidget::create() {
   setRoot(std::move(area));
 }
 
-void LauncherWidget::doLayout(Renderer& renderer, float /*containerWidth*/, float /*containerHeight*/) {
+void LauncherWidget::
+    doLayout(Renderer& renderer, float /*containerWidth*/, float /*containerHeight*/) {
   auto* node = root();
   if (node == nullptr) {
     return;
@@ -40,7 +43,11 @@ void LauncherWidget::doLayout(Renderer& renderer, float /*containerWidth*/, floa
 
   if (m_image != nullptr) {
     widget_custom_image::sync(
-        *m_image, renderer, m_customImage, m_contentScale, widgetIconColorOr(colorSpecFromRole(ColorRole::OnSurface))
+        *m_image,
+        renderer,
+        m_customImage,
+        m_contentScale,
+        widgetIconColorOr(colorSpecFromRole(ColorRole::OnSurface))
     );
     node->setSize(m_image->width(), m_image->height());
   } else if (m_glyph != nullptr) {

@@ -25,7 +25,8 @@ namespace nythera::theme::firefox_theme::css {
     }
 
     std::filesystem::path xdgConfigHome() {
-      if (const char* config = std::getenv("XDG_CONFIG_HOME"); config != nullptr && config[0] != '\0') {
+      if (const char* config = std::getenv("XDG_CONFIG_HOME");
+          config != nullptr && config[0] != '\0') {
         return config;
       }
       const auto home = homeDir();
@@ -33,7 +34,8 @@ namespace nythera::theme::firefox_theme::css {
     }
 
     std::optional<std::filesystem::path> profilesRoot() {
-      if (const auto overridePath = settings::get("profile_path"); overridePath && !overridePath->empty()) {
+      if (const auto overridePath = settings::get("profile_path");
+          overridePath && !overridePath->empty()) {
         return std::filesystem::path(*overridePath);
       }
 
@@ -49,7 +51,8 @@ namespace nythera::theme::firefox_theme::css {
     }
 
     // Minimal profiles.ini reader: prefer [Install*] Default=, else Profile0 Path=.
-    std::optional<std::filesystem::path> defaultProfilePath(const std::filesystem::path& profilesDir) {
+    std::optional<std::filesystem::path>
+    defaultProfilePath(const std::filesystem::path& profilesDir) {
       const auto iniPath = profilesDir / "profiles.ini";
       std::ifstream in(iniPath);
       if (!in) {
@@ -142,7 +145,8 @@ namespace nythera::theme::firefox_theme::css {
     return chrome;
   }
 
-  bool enable(const std::filesystem::path& chromePath, std::string_view name, std::string* message) {
+  bool
+  enable(const std::filesystem::path& chromePath, std::string_view name, std::string* message) {
     const std::string filename = withCssExtension(name);
     const auto assets = paths::assetPath("firefox_theme/css");
     std::error_code ec;
@@ -168,7 +172,8 @@ namespace nythera::theme::firefox_theme::css {
     return true;
   }
 
-  bool disable(const std::filesystem::path& chromePath, std::string_view name, std::string* message) {
+  bool
+  disable(const std::filesystem::path& chromePath, std::string_view name, std::string* message) {
     const std::string filename = withCssExtension(name);
     const auto dst = chromePath / filename;
     std::error_code ec;
@@ -185,7 +190,12 @@ namespace nythera::theme::firefox_theme::css {
     return true;
   }
 
-  bool setFontSize(const std::filesystem::path& chromePath, std::string_view name, int size, std::string* message) {
+  bool setFontSize(
+      const std::filesystem::path& chromePath,
+      std::string_view name,
+      int size,
+      std::string* message
+  ) {
     const std::string filename = withCssExtension(name);
     const auto path = chromePath / filename;
     std::ifstream in(path);

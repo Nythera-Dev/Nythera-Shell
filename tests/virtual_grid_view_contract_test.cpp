@@ -28,14 +28,26 @@ namespace {
   public:
     ViewportRenderer() {
       m_text.initialize(nullptr, nullptr);
-      m_glyph.initialize(paths::libraryAssetPath("fonts/noctalia-tabler.ttf").string(), nullptr, nullptr);
+      m_glyph.initialize(
+          paths::libraryAssetPath("fonts/noctalia-tabler.ttf").string(),
+          nullptr,
+          nullptr
+      );
     }
 
     TextMetrics measureText(
-        std::string_view text, float fontSize, const TextFont& font, float maxWidth, int maxLines, TextAlign align,
-        TextEllipsize ellipsize, bool useMarkup
+        std::string_view text,
+        float fontSize,
+        const TextFont& font,
+        float maxWidth,
+        int maxLines,
+        TextAlign align,
+        TextEllipsize ellipsize,
+        bool useMarkup
     ) override {
-      const auto m = m_text.measure(1.0F, text, fontSize, font, maxWidth, maxLines, align, ellipsize, useMarkup);
+      const auto m =
+          m_text
+              .measure(1.0F, text, fontSize, font, maxWidth, maxLines, align, ellipsize, useMarkup);
       return TextMetrics{
           .width = m.width,
           .left = m.left,
@@ -53,22 +65,32 @@ namespace {
     }
 
     void measureTextCursorStops(
-        std::string_view text, float fontSize, const std::vector<std::size_t>& byteOffsets,
-        std::vector<float>& outStops, const TextFont& font
+        std::string_view text,
+        float fontSize,
+        const std::vector<std::size_t>& byteOffsets,
+        std::vector<float>& outStops,
+        const TextFont& font
     ) override {
       m_text.measureCursorStops(1.0F, text, fontSize, byteOffsets, outStops, font);
     }
 
     void measureTextCursorStopsWrapped(
-        std::string_view text, float fontSize, const std::vector<std::size_t>& byteOffsets, float maxWidth,
-        std::vector<TextCursorStop>& outStops, const TextFont& font
+        std::string_view text,
+        float fontSize,
+        const std::vector<std::size_t>& byteOffsets,
+        float maxWidth,
+        std::vector<TextCursorStop>& outStops,
+        const TextFont& font
     ) override {
       m_text.measureCursorStopsWrapped(1.0F, text, fontSize, byteOffsets, maxWidth, outStops, font);
     }
 
     void measureTextCharSpans(
-        std::string_view text, float fontSize, const std::vector<std::size_t>& byteOffsets,
-        std::vector<TextCharSpan>& outSpans, const TextFont& font
+        std::string_view text,
+        float fontSize,
+        const std::vector<std::size_t>& byteOffsets,
+        std::vector<TextCharSpan>& outSpans,
+        const TextFont& font
     ) override {
       m_text.measureCharSpans(1.0F, text, fontSize, byteOffsets, outSpans, font);
     }
@@ -119,7 +141,9 @@ namespace {
       ++decorationCount;
       return std::make_unique<Node>();
     }
-    void bindDecoration(Node&, const VirtualGridDecorationLayout& layout) override { decoration = layout; }
+    void bindDecoration(Node&, const VirtualGridDecorationLayout& layout) override {
+      decoration = layout;
+    }
     bool itemHitTest(std::size_t, float x, float, float width, float) const override {
       return !narrowHit || x < width * 0.5F;
     }
@@ -173,21 +197,26 @@ namespace {
     grid.scrollToIndex(90, true, 7);
     layout(grid, renderer);
     TEST_CHECK(
-        adapter.decoration.firstIndex <= 90 && adapter.decoration.firstIndex + adapter.decoration.itemCount > 90
+        adapter.decoration.firstIndex <= 90
+        && adapter.decoration.firstIndex + adapter.decoration.itemCount > 90
     );
     for (bool rtl : {false, true}) {
       Style::setRtl(rtl);
       layout(grid, renderer);
       const auto rect = grid.itemRect(94);
       TEST_CHECK(rect.has_value());
-      TEST_CHECK(grid.itemAtScene(rect->x + rect->width * 0.5F, rect->y + rect->height * 0.5F) == 94);
+      TEST_CHECK(
+          grid.itemAtScene(rect->x + rect->width * 0.5F, rect->y + rect->height * 0.5F) == 94
+      );
       const auto viewport = grid.scrollView().contentViewportRect();
       TEST_CHECK(!grid.itemAtScene(viewport.x + viewport.width + 1, viewport.y + 20));
       TEST_CHECK(!grid.itemRect(0));
       grid.setHorizontalOverflow(700, 150);
       layout(grid, renderer);
       const auto wide = grid.itemRect(94);
-      TEST_CHECK(wide && grid.itemAtScene(wide->x + wide->width / 2, wide->y + wide->height / 2) == 94);
+      TEST_CHECK(
+          wide && grid.itemAtScene(wide->x + wide->width / 2, wide->y + wide->height / 2) == 94
+      );
       grid.setHorizontalOverflow(0, 0);
       layout(grid, renderer);
     }

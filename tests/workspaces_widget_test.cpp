@@ -7,7 +7,11 @@
 class WorkspacesWidgetTestAccess {
 public:
   static std::string tooltip(std::string name, const std::string& label, bool showLabel) {
-    return WorkspacesWidget::workspaceTooltipText(Workspace{.name = std::move(name)}, label, showLabel);
+    return WorkspacesWidget::workspaceTooltipText(
+        Workspace{.name = std::move(name)},
+        label,
+        showLabel
+    );
   }
   static bool iconMatches(wl_output* focused, wl_output* workspace) {
     return WorkspacesWidget::activeWindowMatchesOutput(focused, workspace);

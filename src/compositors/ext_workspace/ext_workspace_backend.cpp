@@ -9,7 +9,8 @@ namespace {
 
   constexpr Logger kLog("workspace_ext");
 
-  void groupCapabilities(void* /*data*/, ext_workspace_group_handle_v1* /*group*/, uint32_t /*caps*/) {}
+  void
+  groupCapabilities(void* /*data*/, ext_workspace_group_handle_v1* /*group*/, uint32_t /*caps*/) {}
 
   void groupOutputEnter(void* data, ext_workspace_group_handle_v1* group, wl_output* output) {
     static_cast<ExtWorkspaceBackend*>(data)->onGroupOutputEnter(group, output);
@@ -19,11 +20,19 @@ namespace {
     static_cast<ExtWorkspaceBackend*>(data)->onGroupOutputLeave(group, output);
   }
 
-  void groupWorkspaceEnter(void* data, ext_workspace_group_handle_v1* group, ext_workspace_handle_v1* workspace) {
+  void groupWorkspaceEnter(
+      void* data,
+      ext_workspace_group_handle_v1* group,
+      ext_workspace_handle_v1* workspace
+  ) {
     static_cast<ExtWorkspaceBackend*>(data)->onGroupWorkspaceEnter(group, workspace);
   }
 
-  void groupWorkspaceLeave(void* data, ext_workspace_group_handle_v1* group, ext_workspace_handle_v1* workspace) {
+  void groupWorkspaceLeave(
+      void* data,
+      ext_workspace_group_handle_v1* group,
+      ext_workspace_handle_v1* workspace
+  ) {
     static_cast<ExtWorkspaceBackend*>(data)->onGroupWorkspaceLeave(group, workspace);
   }
 
@@ -56,7 +65,9 @@ namespace {
     static_cast<ExtWorkspaceBackend*>(data)->onWorkspaceStateChanged(workspace, state);
   }
 
-  void workspaceCapabilities(void* /*data*/, ext_workspace_handle_v1* /*workspace*/, uint32_t /*caps*/) {}
+  void
+  workspaceCapabilities(void* /*data*/, ext_workspace_handle_v1* /*workspace*/, uint32_t /*caps*/) {
+  }
 
   void workspaceRemoved(void* data, ext_workspace_handle_v1* workspace) {
     static_cast<ExtWorkspaceBackend*>(data)->onWorkspaceRemoved(workspace);
@@ -71,11 +82,19 @@ namespace {
       .removed = workspaceRemoved,
   };
 
-  void managerWorkspaceGroup(void* data, ext_workspace_manager_v1* /*manager*/, ext_workspace_group_handle_v1* group) {
+  void managerWorkspaceGroup(
+      void* data,
+      ext_workspace_manager_v1* /*manager*/,
+      ext_workspace_group_handle_v1* group
+  ) {
     static_cast<ExtWorkspaceBackend*>(data)->onGroupCreated(group);
   }
 
-  void managerWorkspace(void* data, ext_workspace_manager_v1* /*manager*/, ext_workspace_handle_v1* workspace) {
+  void managerWorkspace(
+      void* data,
+      ext_workspace_manager_v1* /*manager*/,
+      ext_workspace_handle_v1* workspace
+  ) {
     static_cast<ExtWorkspaceBackend*>(data)->onWorkspaceCreated(workspace);
   }
 
@@ -109,7 +128,9 @@ void ExtWorkspaceBackend::bindExtWorkspace(ext_workspace_manager_v1* manager) {
   ext_workspace_manager_v1_add_listener(m_manager, &kManagerListener, this);
 }
 
-void ExtWorkspaceBackend::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void ExtWorkspaceBackend::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void ExtWorkspaceBackend::activate(const std::string& id) {
   if (m_manager == nullptr) {
@@ -162,9 +183,12 @@ void ExtWorkspaceBackend::activateForOutput(wl_output* output, const Workspace& 
   auto matchesExact = [&](const Workspace& candidate) {
     return candidate.id == workspace.id
         && candidate.name == workspace.name
-        && normalizeCoordinates(candidate.coordinates) == normalizeCoordinates(workspace.coordinates);
+        && normalizeCoordinates(candidate.coordinates)
+        == normalizeCoordinates(workspace.coordinates);
   };
-  auto matchesId = [&](const Workspace& candidate) { return !workspace.id.empty() && candidate.id == workspace.id; };
+  auto matchesId = [&](const Workspace& candidate) {
+    return !workspace.id.empty() && candidate.id == workspace.id;
+  };
   auto matchesCoordinatesPrimary = [&](const Workspace& candidate) {
     const auto wanted = normalizeCoordinates(workspace.coordinates);
     const auto have = normalizeCoordinates(candidate.coordinates);
@@ -305,7 +329,10 @@ void ExtWorkspaceBackend::onGroupRemoved(ext_workspace_group_handle_v1* group) {
   }
 }
 
-void ExtWorkspaceBackend::onGroupOutputEnter(ext_workspace_group_handle_v1* group, wl_output* output) {
+void ExtWorkspaceBackend::onGroupOutputEnter(
+    ext_workspace_group_handle_v1* group,
+    wl_output* output
+) {
   for (auto& g : m_groups) {
     if (g.handle == group) {
       g.outputs.push_back(output);
@@ -314,7 +341,10 @@ void ExtWorkspaceBackend::onGroupOutputEnter(ext_workspace_group_handle_v1* grou
   }
 }
 
-void ExtWorkspaceBackend::onGroupOutputLeave(ext_workspace_group_handle_v1* group, wl_output* output) {
+void ExtWorkspaceBackend::onGroupOutputLeave(
+    ext_workspace_group_handle_v1* group,
+    wl_output* output
+) {
   for (auto& g : m_groups) {
     if (g.handle == group) {
       std::erase(g.outputs, output);
@@ -324,7 +354,8 @@ void ExtWorkspaceBackend::onGroupOutputLeave(ext_workspace_group_handle_v1* grou
 }
 
 void ExtWorkspaceBackend::onGroupWorkspaceEnter(
-    ext_workspace_group_handle_v1* group, ext_workspace_handle_v1* workspace
+    ext_workspace_group_handle_v1* group,
+    ext_workspace_handle_v1* workspace
 ) {
   for (auto& g : m_groups) {
     if (g.handle == group) {
@@ -335,7 +366,8 @@ void ExtWorkspaceBackend::onGroupWorkspaceEnter(
 }
 
 void ExtWorkspaceBackend::onGroupWorkspaceLeave(
-    ext_workspace_group_handle_v1* group, ext_workspace_handle_v1* workspace
+    ext_workspace_group_handle_v1* group,
+    ext_workspace_handle_v1* workspace
 ) {
   for (auto& g : m_groups) {
     if (g.handle == group) {
@@ -360,14 +392,20 @@ void ExtWorkspaceBackend::onWorkspaceIdChanged(ext_workspace_handle_v1* workspac
   }
 }
 
-void ExtWorkspaceBackend::onWorkspaceNameChanged(ext_workspace_handle_v1* workspace, const char* name) {
+void ExtWorkspaceBackend::onWorkspaceNameChanged(
+    ext_workspace_handle_v1* workspace,
+    const char* name
+) {
   const auto it = m_workspaces.find(workspace);
   if (it != m_workspaces.end()) {
     it->second.name = name != nullptr ? name : "";
   }
 }
 
-void ExtWorkspaceBackend::onWorkspaceCoordinatesChanged(ext_workspace_handle_v1* workspace, wl_array* coordinates) {
+void ExtWorkspaceBackend::onWorkspaceCoordinatesChanged(
+    ext_workspace_handle_v1* workspace,
+    wl_array* coordinates
+) {
   const auto it = m_workspaces.find(workspace);
   if (it == m_workspaces.end()) {
     return;
@@ -381,7 +419,10 @@ void ExtWorkspaceBackend::onWorkspaceCoordinatesChanged(ext_workspace_handle_v1*
   }
 }
 
-void ExtWorkspaceBackend::onWorkspaceStateChanged(ext_workspace_handle_v1* workspace, std::uint32_t state) {
+void ExtWorkspaceBackend::onWorkspaceStateChanged(
+    ext_workspace_handle_v1* workspace,
+    std::uint32_t state
+) {
   const auto it = m_workspaces.find(workspace);
   if (it == m_workspaces.end()) {
     return;

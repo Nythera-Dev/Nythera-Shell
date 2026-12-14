@@ -7,7 +7,8 @@
 namespace lockscreen {
 
   std::vector<SessionPanelActionConfig> resolveSessionActions(
-      const std::vector<SessionPanelActionConfig>& configured, const std::vector<SessionPanelActionConfig>& defaults
+      const std::vector<SessionPanelActionConfig>& configured,
+      const std::vector<SessionPanelActionConfig>& defaults
   );
 
 } // namespace lockscreen

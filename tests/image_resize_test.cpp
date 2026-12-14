@@ -8,7 +8,8 @@
 #include <vector>
 
 namespace {
-  void checkBytesNear(std::span<const std::uint8_t> actual, std::span<const std::uint8_t> expected) {
+  void
+  checkBytesNear(std::span<const std::uint8_t> actual, std::span<const std::uint8_t> expected) {
     TEST_CHECK(actual.size() == expected.size());
     for (std::size_t i = 0; i < actual.size(); ++i) {
       TEST_NEAR(static_cast<int>(actual[i]), static_cast<int>(expected[i]), 1);
@@ -31,12 +32,29 @@ namespace {
       rgba[i * 4 + 3] = 255;
     }
     constexpr std::array targets{
-        ImageExtent{5, 3}, ImageExtent{2, 1}, ImageExtent{1, 3}, ImageExtent{5, 1}, ImageExtent{9, 7}
+        ImageExtent{5, 3},
+        ImageExtent{2, 1},
+        ImageExtent{1, 3},
+        ImageExtent{5, 1},
+        ImageExtent{9, 7}
     };
     for (const auto target : targets) {
-      const auto actual = resizeToRgba(rgb.data(), width, height, ResizeSourceLayout::Rgb, target.width, target.height);
-      const auto reference =
-          resizeToRgba(rgba.data(), width, height, ResizeSourceLayout::Rgba, target.width, target.height);
+      const auto actual = resizeToRgba(
+          rgb.data(),
+          width,
+          height,
+          ResizeSourceLayout::Rgb,
+          target.width,
+          target.height
+      );
+      const auto reference = resizeToRgba(
+          rgba.data(),
+          width,
+          height,
+          ResizeSourceLayout::Rgba,
+          target.width,
+          target.height
+      );
       checkBytesNear(actual, reference);
       for (std::size_t i = 3; i < actual.size(); i += 4) {
         TEST_CHECK(actual[i] == 255);
@@ -60,7 +78,8 @@ namespace {
 
   void preserveAlphaAndChannelLayouts() {
     const std::array<std::uint8_t, 8> transparentRedBlue{255, 0, 0, 0, 0, 0, 255, 255};
-    const auto resized = resizeToRgba(transparentRedBlue.data(), 2, 1, ResizeSourceLayout::Rgba, 1, 1);
+    const auto resized =
+        resizeToRgba(transparentRedBlue.data(), 2, 1, ResizeSourceLayout::Rgba, 1, 1);
     // Straight-alpha filtering must not introduce a transparent-edge halo.
     TEST_CHECK(
         resized.size() == 4
@@ -70,17 +89,32 @@ namespace {
         && resized[3] >= 125
         && resized[3] <= 130
     );
-    checkBytesNear(resizeToRgba(transparentRedBlue.data(), 2, 1, ResizeSourceLayout::Rgba, 2, 1), transparentRedBlue);
+    checkBytesNear(
+        resizeToRgba(transparentRedBlue.data(), 2, 1, ResizeSourceLayout::Rgba, 2, 1),
+        transparentRedBlue
+    );
 
     const std::array<std::uint8_t, 8> rgbaPm{0, 0, 0, 0, 0, 0, 255, 255};
     const std::array<std::uint8_t, 8> bgraPm{0, 0, 0, 0, 255, 0, 0, 255};
-    checkBytesNear(resizeToRgba(rgbaPm.data(), 2, 1, ResizeSourceLayout::RgbaPremultiplied, 1, 1), resized);
-    checkBytesNear(resizeToRgba(bgraPm.data(), 2, 1, ResizeSourceLayout::BgraPremultiplied, 1, 1), resized);
+    checkBytesNear(
+        resizeToRgba(rgbaPm.data(), 2, 1, ResizeSourceLayout::RgbaPremultiplied, 1, 1),
+        resized
+    );
+    checkBytesNear(
+        resizeToRgba(bgraPm.data(), 2, 1, ResizeSourceLayout::BgraPremultiplied, 1, 1),
+        resized
+    );
     const std::array<std::uint8_t, 4> translucent{32, 64, 96, 128};
     const std::array<std::uint8_t, 4> translucentBgra{96, 64, 32, 128};
     const std::array<std::uint8_t, 4> straight{64, 128, 191, 128};
-    checkBytesNear(resizeToRgba(translucent.data(), 1, 1, ResizeSourceLayout::RgbaPremultiplied, 1, 1), straight);
-    checkBytesNear(resizeToRgba(translucentBgra.data(), 1, 1, ResizeSourceLayout::BgraPremultiplied, 1, 1), straight);
+    checkBytesNear(
+        resizeToRgba(translucent.data(), 1, 1, ResizeSourceLayout::RgbaPremultiplied, 1, 1),
+        straight
+    );
+    checkBytesNear(
+        resizeToRgba(translucentBgra.data(), 1, 1, ResizeSourceLayout::BgraPremultiplied, 1, 1),
+        straight
+    );
 
     const std::array<std::uint8_t, 6> rgb{17, 91, 231, 209, 43, 8};
     const std::array<std::uint8_t, 8> rgbx{17, 91, 231, 0, 209, 43, 8, 73};
@@ -96,12 +130,21 @@ namespace {
     const std::array<std::uint8_t, 3> pixel{1, 2, 3};
     TEST_CHECK(resizeToRgba(nullptr, 1, 1, ResizeSourceLayout::Rgb, 1, 1).empty());
     constexpr std::array invalid{
-        std::array{0, 1, 1, 1}, std::array{1, -1, 1, 1}, std::array{1, 1, 0, 1}, std::array{1, 1, 1, -1}
+        std::array{0, 1, 1, 1},
+        std::array{1, -1, 1, 1},
+        std::array{1, 1, 0, 1},
+        std::array{1, 1, 1, -1}
     };
     for (const auto extent : invalid) {
-      TEST_CHECK(
-          resizeToRgba(pixel.data(), extent[0], extent[1], ResizeSourceLayout::Rgb, extent[2], extent[3]).empty()
-      );
+      TEST_CHECK(resizeToRgba(
+                     pixel.data(),
+                     extent[0],
+                     extent[1],
+                     ResizeSourceLayout::Rgb,
+                     extent[2],
+                     extent[3]
+      )
+                     .empty());
     }
   }
 } // namespace

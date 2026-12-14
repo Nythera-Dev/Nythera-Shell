@@ -23,12 +23,22 @@
 #include <numbers>
 #include <string_view>
 
-ActiveWindowWidget::ActiveWindowWidget(ConfigService& config, CompositorPlatform& platform, const Options& options)
-    : m_config(config), m_platform(platform), m_maxWidth(static_cast<float>(options.maxWidth)),
-      m_minWidth(static_cast<float>(options.minWidth)), m_iconSize(static_cast<float>(options.iconSize)),
-      m_titleScrollMode(options.titleScrollMode), m_displayMode(options.displayMode),
-      m_showEmptyLabel(options.showEmptyLabel), m_emptyLabel(StringUtils::trim(options.emptyLabel)),
-      m_colorizeIcons(options.colorizeIcons), m_verticalTitle(options.verticalTitle) {
+ActiveWindowWidget::ActiveWindowWidget(
+    ConfigService& config,
+    CompositorPlatform& platform,
+    const Options& options
+)
+    : m_config(config),
+      m_platform(platform),
+      m_maxWidth(static_cast<float>(options.maxWidth)),
+      m_minWidth(static_cast<float>(options.minWidth)),
+      m_iconSize(static_cast<float>(options.iconSize)),
+      m_titleScrollMode(options.titleScrollMode),
+      m_displayMode(options.displayMode),
+      m_showEmptyLabel(options.showEmptyLabel),
+      m_emptyLabel(StringUtils::trim(options.emptyLabel)),
+      m_colorizeIcons(options.colorizeIcons),
+      m_verticalTitle(options.verticalTitle) {
   buildDesktopIconIndex();
 }
 
@@ -44,7 +54,8 @@ void ActiveWindowWidget::create() {
   rootNode->setOnClick([this](const InputArea::PointerData& data) {
     // The inspector may hold keyboard focus, leaving no active application to
     // resolve. Closing it must work before looking up a fresh window context.
-    if (const auto* panels = PanelManager::current(); panels && panels->isOpenPanel("window-inspector")) {
+    if (const auto* panels = PanelManager::current();
+        panels && panels->isOpenPanel("window-inspector")) {
       requestPanelToggle("window-inspector", {}, data.sceneX, data.sceneY);
       return;
     }
@@ -141,9 +152,11 @@ void ActiveWindowWidget::doLayout(Renderer& renderer, float containerWidth, floa
   }
   if (isVertical) {
     const bool showTitle = showingEmptyPlaceholder
-        || (m_verticalTitle && m_displayMode != ActiveWindowDisplayMode::IconOnly && !m_lastTitle.empty());
-    const bool showIcon =
-        !showingEmptyPlaceholder && (m_displayMode != ActiveWindowDisplayMode::TextOnly || !showTitle);
+        || (m_verticalTitle
+            && m_displayMode != ActiveWindowDisplayMode::IconOnly
+            && !m_lastTitle.empty());
+    const bool showIcon = !showingEmptyPlaceholder
+        && (m_displayMode != ActiveWindowDisplayMode::TextOnly || !showTitle);
     const float iconMain = showIcon ? iconSize : 0.0F;
     const float spacing = showIcon && showTitle ? Style::spaceXs : 0.0F;
     const float labelMax = std::max(0.0F, maxLength - iconMain - spacing);
@@ -156,9 +169,12 @@ void ActiveWindowWidget::doLayout(Renderer& renderer, float containerWidth, floa
       label->setRotation(-std::numbers::pi_v<float> * 0.5F);
     }
     applyTitleScrollMode(showTitle);
-    const float target = showTitle ? std::clamp(iconMain + spacing + m_title->width(), minLength, maxLength) : iconMain;
+    const float target = showTitle
+        ? std::clamp(iconMain + spacing + m_title->width(), minLength, maxLength)
+        : iconMain;
     animateLength(target);
-    const float cross = std::min(containerWidth, std::max(iconMain, showTitle ? m_title->height() : 0.0F));
+    const float cross =
+        std::min(containerWidth, std::max(iconMain, showTitle ? m_title->height() : 0.0F));
     m_icon->setVisible(showIcon);
     // Anticlockwise text reads from bottom to top: its leading icon belongs below it.
     m_icon->setPosition((cross - iconSize) * 0.5F, std::max(0.0F, m_titleLength - iconMain));
@@ -177,9 +193,10 @@ void ActiveWindowWidget::doLayout(Renderer& renderer, float containerWidth, floa
     m_previousTitle->setRotation(0.0F);
     m_title->setOpacity(m_titleBlend);
     m_previousTitle->setOpacity(1.0F - m_titleBlend);
-    const bool showIcon = !showingEmptyPlaceholder && m_displayMode != ActiveWindowDisplayMode::TextOnly;
-    const bool showTitle =
-        showingEmptyPlaceholder || (m_displayMode != ActiveWindowDisplayMode::IconOnly && !m_lastTitle.empty());
+    const bool showIcon =
+        !showingEmptyPlaceholder && m_displayMode != ActiveWindowDisplayMode::TextOnly;
+    const bool showTitle = showingEmptyPlaceholder
+        || (m_displayMode != ActiveWindowDisplayMode::IconOnly && !m_lastTitle.empty());
     m_icon->setVisible(showIcon);
     m_title->setVisible(showTitle);
     m_previousTitle->setVisible(showTitle);
@@ -201,7 +218,10 @@ void ActiveWindowWidget::doLayout(Renderer& renderer, float containerWidth, floa
 
     m_icon->setPosition(0.0F, iconY);
     m_title->setPosition(showIcon ? m_icon->width() + spacing : 0.0F, labelY);
-    m_previousTitle->setPosition(m_title->x(), std::round((contentHeight - m_previousTitle->height()) * 0.5F));
+    m_previousTitle->setPosition(
+        m_title->x(),
+        std::round((contentHeight - m_previousTitle->height()) * 0.5F)
+    );
 
     const float contentWidth = showTitle ? m_title->x() + m_title->width() : iconWidth;
     animateLength(std::clamp(contentWidth, minLength, maxLength));
@@ -218,12 +238,16 @@ void ActiveWindowWidget::animateLength(float target) {
     m_titleTargetLength = target;
     m_animations->cancelForOwner(this);
     m_animations->animate(
-        m_titleLength, target, Style::animNormal * 1.5F, Easing::EaseInOutCubic,
+        m_titleLength,
+        target,
+        Style::animNormal * 1.5F,
+        Easing::EaseInOutCubic,
         [this](float value) {
           m_titleLength = value;
           requestUpdate();
         },
-        {}, this
+        {},
+        this
     );
     requestFrameTick();
   }
@@ -253,7 +277,9 @@ void ActiveWindowWidget::applyTitleScrollMode(bool titleVisible) {
 
   const bool shouldScroll = titleVisible
       && (m_titleScrollMode == ActiveWindowTitleScrollMode::Always
-          || (m_titleScrollMode == ActiveWindowTitleScrollMode::OnHover && m_area != nullptr && m_area->hovered()));
+          || (m_titleScrollMode == ActiveWindowTitleScrollMode::OnHover
+              && m_area != nullptr
+              && m_area->hovered()));
   m_title->setAutoScroll(shouldScroll);
   m_title->setAutoScrollOnlyWhenHovered(false);
 }
@@ -279,7 +305,8 @@ void ActiveWindowWidget::syncState(Renderer& renderer) {
   if (!current.has_value()) {
     identifier = {};
     if (m_showEmptyLabel) {
-      title = m_emptyLabel.empty() ? i18n::tr("bar.widgets.active-window.no-active-window") : m_emptyLabel;
+      title = m_emptyLabel.empty() ? i18n::tr("bar.widgets.active-window.no-active-window")
+                                   : m_emptyLabel;
     }
     appId = {};
     emptyState = true;
@@ -369,12 +396,16 @@ void ActiveWindowWidget::syncState(Renderer& renderer) {
     m_animations->cancelForOwner(m_title);
     m_titleBlend = 0.0F;
     m_animations->animate(
-        0.0F, 1.0F, Style::animNormal * 1.5F, Easing::EaseInOutCubic,
+        0.0F,
+        1.0F,
+        Style::animNormal * 1.5F,
+        Easing::EaseInOutCubic,
         [this](float value) {
           m_titleBlend = value;
           requestUpdate();
         },
-        {}, m_title
+        {},
+        m_title
     );
     requestFrameTick();
   }
@@ -384,7 +415,9 @@ void ActiveWindowWidget::syncState(Renderer& renderer) {
   applyTitleScrollMode(m_title->visible());
   m_title->measure(renderer);
 
-  m_icon->setAppIconColorization(effectiveShellAppIconColorizationTint(m_config.config().shell, m_colorizeIcons));
+  m_icon->setAppIconColorization(
+      effectiveShellAppIconColorizationTint(m_config.config().shell, m_colorizeIcons)
+  );
   if (iconPath != m_lastIconPath) {
     m_lastIconPath = iconPath;
     if (!m_lastIconPath.empty()) {
@@ -410,9 +443,14 @@ std::string ActiveWindowWidget::resolveIconPath(const std::string& appId, float 
     return internal->iconPath;
   }
 
-  // Theme bitmaps are never upscaled on load, so look up at the physical size Image will rasterize to.
-  const int iconLookupSize =
-      std::max(1, static_cast<int>(std::round(static_cast<float>(iconTargetSize()) * std::max(1.0F, renderScale))));
+  // Theme bitmaps are never upscaled on load, so look up at the physical size Image will rasterize
+  // to.
+  const int iconLookupSize = std::max(
+      1,
+      static_cast<int>(
+          std::round(static_cast<float>(iconTargetSize()) * std::max(1.0F, renderScale))
+      )
+  );
 
   if (const auto entry = app_identity::findDesktopEntry(appId, desktopEntries());
       entry.has_value() && !entry->icon.empty()) {
@@ -444,7 +482,8 @@ std::string ActiveWindowWidget::resolveIconPath(const std::string& appId, float 
     }
   }
 
-  if (const auto slash = appId.find_last_of('/'); slash != std::string::npos && slash + 1 < appId.size()) {
+  if (const auto slash = appId.find_last_of('/');
+      slash != std::string::npos && slash + 1 < appId.size()) {
     const std::string tail = appId.substr(slash + 1);
     if (auto it = m_appIcons.find(tail); it != m_appIcons.end()) {
       const auto path = resolveByName(it->second);
@@ -474,11 +513,13 @@ void ActiveWindowWidget::buildDesktopIconIndex() {
     }
 
     addIndexKey(entry.id, entry.icon);
-    if (const auto dot = entry.id.rfind('.'); dot != std::string::npos && dot + 1 < entry.id.size()) {
+    if (const auto dot = entry.id.rfind('.');
+        dot != std::string::npos && dot + 1 < entry.id.size()) {
       addIndexKey(entry.id.substr(dot + 1), entry.icon);
     }
     // Common packaging suffixes in desktop IDs (e.g. vesktop-bin.desktop).
-    if (const auto dash = entry.id.rfind('-'); dash != std::string::npos && dash + 1 < entry.id.size()) {
+    if (const auto dash = entry.id.rfind('-');
+        dash != std::string::npos && dash + 1 < entry.id.size()) {
       const std::string suffix = entry.id.substr(dash + 1);
       if (suffix == "bin" || suffix == "desktop") {
         addIndexKey(entry.id.substr(0, dash), entry.icon);

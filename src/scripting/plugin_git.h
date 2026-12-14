@@ -38,14 +38,18 @@ namespace scripting {
     // `localOnly` fails immediately on a blob missing from the local object store
     // instead of lazy-fetching it, making the call safe on the main thread.
     GitResult showFile(
-        const std::filesystem::path& dest, std::string_view repoPath, std::string_view rev = "HEAD",
+        const std::filesystem::path& dest,
+        std::string_view repoPath,
+        std::string_view rev = "HEAD",
         bool localOnly = false
     );
 
     // Export `subdir` at `rev` into `workTree/subdir` without checking files out
     // inside the source repo. The caller owns temp/final directory replacement.
     GitResult exportSubdir(
-        const std::filesystem::path& dest, std::string_view rev, std::string_view subdir,
+        const std::filesystem::path& dest,
+        std::string_view rev,
+        std::string_view subdir,
         const std::filesystem::path& workTree
     );
 
@@ -75,7 +79,11 @@ namespace scripting {
     // `git -C dest cat-file -e <rev>:<repoPath>` — true if the path exists at `rev`
     // (tree metadata only, no blob fetch). Used to confirm a source actually ships a
     // plugin before materializing it. `rev` defaults to HEAD.
-    bool hasPath(const std::filesystem::path& dest, std::string_view repoPath, std::string_view rev = "HEAD");
+    bool hasPath(
+        const std::filesystem::path& dest,
+        std::string_view repoPath,
+        std::string_view rev = "HEAD"
+    );
 
   } // namespace plugin_git
 

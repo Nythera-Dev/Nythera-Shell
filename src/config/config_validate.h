@@ -12,7 +12,8 @@ namespace nythera::config {
 
   // Validates an already merged and normalized effective config table. This is the
   // shared, side-effect-free semantic validation pass used by live reload and the CLI.
-  schema::Diagnostics validateMergedConfig(const toml::table& merged, const ConfigOriginIndex& origins);
+  schema::Diagnostics
+  validateMergedConfig(const toml::table& merged, const ConfigOriginIndex& origins);
 
   // Loads and merges the config sources the same way ConfigService::loadAll does
   // (sorted *.toml in each system config dir, then configDir, then the optional
@@ -22,7 +23,9 @@ namespace nythera::config {
   // type/enum/range/color problems. Errors mean the config is invalid; warnings
   // are advisory (e.g. clamped ranges). Does not construct a ConfigService.
   [[nodiscard]] schema::Diagnostics validateConfigSources(
-      std::string_view configDir, std::string_view settingsTomlPath, std::string_view sharedThemePath = {}
+      std::string_view configDir,
+      std::string_view settingsTomlPath,
+      std::string_view sharedThemePath = {}
   );
 
   // Validates exactly one TOML file. No config directory is scanned and no

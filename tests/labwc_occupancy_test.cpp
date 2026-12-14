@@ -72,7 +72,8 @@ int main() {
   };
 
   // 1. Window A visible on ws1: only ws1 occupied.
-  currentWorkspaces = {makeWorkspace("1", true), makeWorkspace("2", false), makeWorkspace("3", false)};
+  currentWorkspaces =
+      {makeWorkspace("1", true), makeWorkspace("2", false), makeWorkspace("3", false)};
   currentToplevels = {visible(fakeA, "app-a", "A")};
   TEST_CHECK(backend.sync());
   {
@@ -85,7 +86,8 @@ int main() {
   TEST_CHECK(!backend.sync());
 
   // 2. Switch to ws2: A is hidden (output == nullptr) but ws1 stays occupied.
-  currentWorkspaces = {makeWorkspace("1", false), makeWorkspace("2", true), makeWorkspace("3", false)};
+  currentWorkspaces =
+      {makeWorkspace("1", false), makeWorkspace("2", true), makeWorkspace("3", false)};
   currentToplevels = {hidden(fakeA, "app-a", "A")};
   backend.sync();
   {
@@ -111,7 +113,8 @@ int main() {
   }
 
   // 4. Switch to ws3: both hidden, both remembered.
-  currentWorkspaces = {makeWorkspace("1", false), makeWorkspace("2", false), makeWorkspace("3", true)};
+  currentWorkspaces =
+      {makeWorkspace("1", false), makeWorkspace("2", false), makeWorkspace("3", true)};
   currentToplevels = {hidden(fakeA, "app-a", "A"), hidden(fakeB, "app-b", "B")};
   backend.sync();
   {
@@ -143,7 +146,8 @@ int main() {
   }
 
   // 7. Back on ws2 with B visible: no spurious change, occupancy intact.
-  currentWorkspaces = {makeWorkspace("1", false), makeWorkspace("2", true), makeWorkspace("3", false)};
+  currentWorkspaces =
+      {makeWorkspace("1", false), makeWorkspace("2", true), makeWorkspace("3", false)};
   currentToplevels = {visible(fakeB, "app-b", "B")};
   backend.sync();
   {
@@ -178,7 +182,8 @@ int main() {
   // 9. Transient empty workspace list must not wipe tracking.
   currentWorkspaces = {};
   TEST_CHECK(!backend.sync());
-  currentWorkspaces = {makeWorkspace("1", false), makeWorkspace("2", true), makeWorkspace("3", false)};
+  currentWorkspaces =
+      {makeWorkspace("1", false), makeWorkspace("2", true), makeWorkspace("3", false)};
   backend.sync();
   {
     auto workspaces = currentWorkspaces;
@@ -193,7 +198,8 @@ int main() {
 
   // 11. Focusing B while ws3 is active rebinds it there, even though labwc
   // keeps every output set on hidden desktops.
-  currentWorkspaces = {makeWorkspace("1", false), makeWorkspace("2", false), makeWorkspace("3", true)};
+  currentWorkspaces =
+      {makeWorkspace("1", false), makeWorkspace("2", false), makeWorkspace("3", true)};
   currentToplevels = {
       WlrToplevelSnapshot{
           .handle = fakeB,
@@ -220,7 +226,8 @@ int main() {
   // of unseen windows, no spurious change.
   static int handleD = 0;
   auto* fakeD = reinterpret_cast<zwlr_foreign_toplevel_handle_v1*>(&handleD);
-  currentWorkspaces = {makeWorkspace("1", false), makeWorkspace("2", true), makeWorkspace("3", true)};
+  currentWorkspaces =
+      {makeWorkspace("1", false), makeWorkspace("2", true), makeWorkspace("3", true)};
   currentToplevels = {
       WlrToplevelSnapshot{
           .handle = fakeB,
@@ -238,7 +245,8 @@ int main() {
 
   // 13. Back to single-active: the unseen window is assumed newly opened on
   // the active desktop, the focused one stays bound.
-  currentWorkspaces = {makeWorkspace("1", false), makeWorkspace("2", false), makeWorkspace("3", true)};
+  currentWorkspaces =
+      {makeWorkspace("1", false), makeWorkspace("2", false), makeWorkspace("3", true)};
   TEST_CHECK(backend.sync());
   {
     auto workspaces = currentWorkspaces;

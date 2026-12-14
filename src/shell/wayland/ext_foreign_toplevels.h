@@ -14,7 +14,8 @@ struct ext_foreign_toplevel_handle_v1;
 struct ext_foreign_toplevel_list_v1;
 struct wl_display;
 
-// ext-foreign-toplevel-list enumerates all mapped toplevels on bind (unlike wlr foreign-toplevel on Hyprland).
+// ext-foreign-toplevel-list enumerates all mapped toplevels on bind (unlike wlr foreign-toplevel on
+// Hyprland).
 class WaylandExtForeignToplevels {
 public:
   using ChangeCallback = std::function<void()>;
@@ -25,9 +26,11 @@ public:
 
   bool isBound() const noexcept { return m_list != nullptr; }
   std::vector<std::string> allAppIds() const;
-  std::vector<ToplevelInfo> windowsForApp(const std::string& idLower, const std::string& wmClassLower) const;
+  std::vector<ToplevelInfo>
+  windowsForApp(const std::string& idLower, const std::string& wmClassLower) const;
   std::vector<ToplevelInfo> windowsWithoutAppId() const;
-  // Ready handle whose committed identifier matches; exact-identity backends (Niri, Umbriel) use their IPC window id.
+  // Ready handle whose committed identifier matches; exact-identity backends (Niri, Umbriel) use
+  // their IPC window id.
   ext_foreign_toplevel_handle_v1* extHandleForIdentifier(std::string_view identifier) const;
 
   template <typename Fn> void visitExtHandles(Fn&& fn) const {
@@ -81,4 +84,5 @@ struct ExtToplevelTitleMatch {
   std::size_t matchCount = 0;
 };
 
-ExtToplevelTitleMatch uniqueExtHandleForTitle(std::span<const ToplevelInfo> windows, std::string_view title);
+ExtToplevelTitleMatch
+uniqueExtHandleForTitle(std::span<const ToplevelInfo> windows, std::string_view title);

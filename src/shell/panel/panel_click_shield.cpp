@@ -92,7 +92,9 @@ bool PanelClickShield::ensureSharedBuffer() {
 }
 
 void PanelClickShield::activate(
-    const std::vector<wl_output*>& outputs, LayerShellLayer layer, const ExcludeProvider& excludeProvider
+    const std::vector<wl_output*>& outputs,
+    LayerShellLayer layer,
+    const ExcludeProvider& excludeProvider
 ) {
   if (m_wayland == nullptr) {
     return;
@@ -106,7 +108,8 @@ void PanelClickShield::activate(
     kLog.warn("disabled: shared shm buffer unavailable");
     return;
   }
-  if (m_wayland->extension<LayerShell>().manager() == nullptr || m_wayland->compositor() == nullptr) {
+  if (m_wayland->extension<LayerShell>().manager() == nullptr
+      || m_wayland->compositor() == nullptr) {
     return;
   }
   if (m_wayland->viewporter() == nullptr) {
@@ -146,8 +149,11 @@ void PanelClickShield::setPanelInputRect(wl_output* output, InputRect rect) {
   }
 }
 
-std::unique_ptr<PanelClickShield::Shield>
-PanelClickShield::createShield(wl_output* output, LayerShellLayer layer, std::vector<InputRect> excludeRects) {
+std::unique_ptr<PanelClickShield::Shield> PanelClickShield::createShield(
+    wl_output* output,
+    LayerShellLayer layer,
+    std::vector<InputRect> excludeRects
+) {
   auto shield = std::make_unique<Shield>();
   shield->owner = this;
   shield->output = output;
@@ -161,7 +167,10 @@ PanelClickShield::createShield(wl_output* output, LayerShellLayer layer, std::ve
   shield->viewport = wp_viewporter_get_viewport(m_wayland->viewporter(), shield->surface);
 
   shield->layerSurface = zwlr_layer_shell_v1_get_layer_surface(
-      m_wayland->extension<LayerShell>().manager(), shield->surface, output, static_cast<std::uint32_t>(layer),
+      m_wayland->extension<LayerShell>().manager(),
+      shield->surface,
+      output,
+      static_cast<std::uint32_t>(layer),
       "nythera-panel-click-shield"
   );
   if (shield->layerSurface == nullptr) {
@@ -176,18 +185,23 @@ PanelClickShield::createShield(wl_output* output, LayerShellLayer layer, std::ve
 
   zwlr_layer_surface_v1_set_anchor(
       shield->layerSurface,
-      LayerShellAnchor::Top | LayerShellAnchor::Bottom | LayerShellAnchor::Left | LayerShellAnchor::Right
+      LayerShellAnchor::Top
+          | LayerShellAnchor::Bottom
+          | LayerShellAnchor::Left
+          | LayerShellAnchor::Right
   );
   zwlr_layer_surface_v1_set_size(shield->layerSurface, 0, 0);
   zwlr_layer_surface_v1_set_exclusive_zone(shield->layerSurface, -1);
   zwlr_layer_surface_v1_set_keyboard_interactivity(
-      shield->layerSurface, static_cast<std::uint32_t>(shieldKeyboardMode())
+      shield->layerSurface,
+      static_cast<std::uint32_t>(shieldKeyboardMode())
   );
 
   // Empty input region until we receive a configure with the actual surface
   // size. Until then any click would land on the 1×1 buffer at (0,0) before
   // the viewport applies, which we don't want.
-  if (wl_region* emptyRegion = wl_compositor_create_region(m_wayland->compositor()); emptyRegion != nullptr) {
+  if (wl_region* emptyRegion = wl_compositor_create_region(m_wayland->compositor());
+      emptyRegion != nullptr) {
     wl_surface_set_input_region(shield->surface, emptyRegion);
     wl_region_destroy(emptyRegion);
   }
@@ -246,7 +260,11 @@ bool PanelClickShield::ownsSurface(wl_surface* surface) const noexcept {
 }
 
 void PanelClickShield::handleConfigure(
-    void* data, zwlr_layer_surface_v1* layerSurface, std::uint32_t serial, std::uint32_t width, std::uint32_t height
+    void* data,
+    zwlr_layer_surface_v1* layerSurface,
+    std::uint32_t serial,
+    std::uint32_t width,
+    std::uint32_t height
 ) {
   zwlr_layer_surface_v1_ack_configure(layerSurface, serial);
   auto* shield = static_cast<Shield*>(data);
@@ -288,7 +306,11 @@ void PanelClickShield::applyConfigured(Shield& shield, std::uint32_t width, std:
   }
 
   if (shield.viewport != nullptr && width > 0 && height > 0) {
-    wp_viewport_set_destination(shield.viewport, static_cast<std::int32_t>(width), static_cast<std::int32_t>(height));
+    wp_viewport_set_destination(
+        shield.viewport,
+        static_cast<std::int32_t>(width),
+        static_cast<std::int32_t>(height)
+    );
   }
 
   shield.configured = true;

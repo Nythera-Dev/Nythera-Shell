@@ -17,7 +17,12 @@ class LayerShell final : public WaylandExtension {
 public:
   explicit LayerShell(WaylandConnection& connection);
 
-  void onGlobal(wl_registry* registry, std::uint32_t name, std::string_view interface, std::uint32_t version) override;
+  void onGlobal(
+      wl_registry* registry,
+      std::uint32_t name,
+      std::string_view interface,
+      std::uint32_t version
+  ) override;
   void releaseGlobals() override;
 
   zwlr_layer_shell_v1* manager() const noexcept { return m_layerShell; }

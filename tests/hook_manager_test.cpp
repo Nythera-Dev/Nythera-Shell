@@ -23,13 +23,17 @@ int main() {
 
   std::vector<std::string> commands;
   std::vector<process::EnvOverride> envSeen;
-  hooks.setCommandRunner([&](const std::string& command, const std::vector<process::EnvOverride>& env) {
+  hooks.setCommandRunner([&](const std::string& command,
+                             const std::vector<process::EnvOverride>& env) {
     commands.push_back(command);
     envSeen = env;
     return true;
   });
 
-  hooks.fire(HookKind::WallpaperChanged, {{kPathName, "/tmp/nythera test/wallpaper.png"}, {kConnectorName, "DP-1"}});
+  hooks.fire(
+      HookKind::WallpaperChanged,
+      {{kPathName, "/tmp/nythera test/wallpaper.png"}, {kConnectorName, "DP-1"}}
+  );
 
   TEST_CHECK(commands.size() == 1);
   TEST_CHECK(commands[0] == "record-wallpaper-hook");

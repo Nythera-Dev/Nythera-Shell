@@ -25,7 +25,8 @@ namespace desktop_settings {
         {.type = "button", .labelKey = "desktop-widgets.editor.types.button"},
         {.type = "calendar", .labelKey = "desktop-widgets.editor.types.calendar"},
         {.type = "clock", .labelKey = "desktop-widgets.editor.types.clock"},
-        {.type = "fancy_audio_visualizer", .labelKey = "desktop-widgets.editor.types.fancy-audio-visualizer"},
+        {.type = "fancy_audio_visualizer",
+         .labelKey = "desktop-widgets.editor.types.fancy-audio-visualizer"},
         {.type = "label", .labelKey = "desktop-widgets.editor.types.label"},
         {.type = "media_player", .labelKey = "desktop-widgets.editor.types.media-player"},
         {.type = "sticker", .labelKey = "desktop-widgets.editor.types.sticker"},
@@ -34,7 +35,8 @@ namespace desktop_settings {
         {.type = "weather", .labelKey = "desktop-widgets.editor.types.weather"},
     };
 
-    WidgetSettingSpec baseSpec(std::string_view key, WidgetControlKind control, WidgetSettingValue defaultValue) {
+    WidgetSettingSpec
+    baseSpec(std::string_view key, WidgetControlKind control, WidgetSettingValue defaultValue) {
       WidgetSettingSpec spec;
       spec.schema.key = std::string(key);
       spec.schema.type = settings::schemaTypeForControl(control);
@@ -48,8 +50,13 @@ namespace desktop_settings {
       return baseSpec(key, WidgetControlKind::Bool, defaultValue);
     }
 
-    WidgetSettingSpec
-    intSpec(std::string_view key, std::int64_t defaultValue, double minValue, double maxValue, double step = 1.0) {
+    WidgetSettingSpec intSpec(
+        std::string_view key,
+        std::int64_t defaultValue,
+        double minValue,
+        double maxValue,
+        double step = 1.0
+    ) {
       auto spec = baseSpec(key, WidgetControlKind::Int, defaultValue);
       spec.schema.minValue = minValue;
       spec.schema.maxValue = maxValue;
@@ -58,15 +65,24 @@ namespace desktop_settings {
     }
 
     WidgetSettingSpec stepperIntSpec(
-        std::string_view key, std::int64_t defaultValue, double minValue, double maxValue, double step = 1.0
+        std::string_view key,
+        std::int64_t defaultValue,
+        double minValue,
+        double maxValue,
+        double step = 1.0
     ) {
       auto spec = intSpec(key, defaultValue, minValue, maxValue, step);
       spec.stepper = true;
       return spec;
     }
 
-    WidgetSettingSpec
-    doubleSpec(std::string_view key, double defaultValue, double minValue, double maxValue, double step = 1.0) {
+    WidgetSettingSpec doubleSpec(
+        std::string_view key,
+        double defaultValue,
+        double minValue,
+        double maxValue,
+        double step = 1.0
+    ) {
       auto spec = baseSpec(key, WidgetControlKind::Double, defaultValue);
       spec.schema.minValue = minValue;
       spec.schema.maxValue = maxValue;
@@ -86,8 +102,11 @@ namespace desktop_settings {
       return baseSpec(key, WidgetControlKind::ColorSpec, std::move(defaultValue));
     }
 
-    WidgetSettingSpec
-    selectSpec(std::string_view key, std::string defaultValue, std::vector<WidgetSettingSelectOption> options) {
+    WidgetSettingSpec selectSpec(
+        std::string_view key,
+        std::string defaultValue,
+        std::vector<WidgetSettingSelectOption> options
+    ) {
       auto spec = baseSpec(key, WidgetControlKind::Select, std::move(defaultValue));
       for (const auto& option : options) {
         spec.schema.enumValues.push_back(option.value);
@@ -96,8 +115,11 @@ namespace desktop_settings {
       return spec;
     }
 
-    WidgetSettingSpec
-    segmentedSpec(std::string_view key, std::string defaultValue, std::vector<WidgetSettingSelectOption> options) {
+    WidgetSettingSpec segmentedSpec(
+        std::string_view key,
+        std::string defaultValue,
+        std::vector<WidgetSettingSelectOption> options
+    ) {
       auto spec = selectSpec(key, std::move(defaultValue), std::move(options));
       spec.segmented = true;
       return spec;
@@ -115,12 +137,15 @@ namespace desktop_settings {
     }
 
     // Resolve "author/plugin:entry" to its [[desktop_widget]] entry, or nullopt.
-    std::optional<scripting::ResolvedPluginEntry>
-    resolvePluginDesktopWidget(std::string_view type, scripting::PluginRegistry* pluginRegistry = nullptr) {
+    std::optional<scripting::ResolvedPluginEntry> resolvePluginDesktopWidget(
+        std::string_view type,
+        scripting::PluginRegistry* pluginRegistry = nullptr
+    ) {
       if (!type.contains('/')) {
         return std::nullopt;
       }
-      auto& registry = pluginRegistry != nullptr ? *pluginRegistry : scripting::PluginRegistry::instance();
+      auto& registry =
+          pluginRegistry != nullptr ? *pluginRegistry : scripting::PluginRegistry::instance();
       registry.ensureScanned();
       auto entry = registry.resolve(type);
       if (entry.has_value() && entry->entry->kind == scripting::PluginEntryKind::DesktopWidget) {
@@ -131,18 +156,23 @@ namespace desktop_settings {
 
   } // namespace
 
-  const std::vector<DesktopWidgetTypeSpec>& desktopWidgetTypeSpecs() { return kDesktopWidgetTypeSpecs; }
+  const std::vector<DesktopWidgetTypeSpec>& desktopWidgetTypeSpecs() {
+    return kDesktopWidgetTypeSpecs;
+  }
 
   std::vector<DesktopWidgetTypeOption> desktopWidgetTypeOptions() {
     std::vector<DesktopWidgetTypeOption> options;
     options.reserve(kDesktopWidgetTypeSpecs.size());
     for (const auto& spec : kDesktopWidgetTypeSpecs) {
-      options.push_back(DesktopWidgetTypeOption{.value = std::string(spec.type), .label = i18n::tr(spec.labelKey)});
+      options.push_back(
+          DesktopWidgetTypeOption{.value = std::string(spec.type), .label = i18n::tr(spec.labelKey)}
+      );
     }
 
     scripting::PluginRegistry::instance().ensureScanned();
-    for (const auto& entry :
-         scripting::PluginRegistry::instance().entriesOfKind(scripting::PluginEntryKind::DesktopWidget)) {
+    for (const auto& entry : scripting::PluginRegistry::instance().entriesOfKind(
+             scripting::PluginEntryKind::DesktopWidget
+         )) {
       const std::string entryId = entry.fullId();
       std::string label = entry.manifest->name.empty() ? entryId : entry.manifest->name;
       options.push_back(DesktopWidgetTypeOption{.value = entryId, .label = std::move(label)});
@@ -161,7 +191,8 @@ namespace desktop_settings {
     if (type == "login_box") {
       return i18n::tr("desktop-widgets.editor.types.login-box");
     }
-    if (auto entry = resolvePluginDesktopWidget(type); entry.has_value() && !entry->manifest->name.empty()) {
+    if (auto entry = resolvePluginDesktopWidget(type);
+        entry.has_value() && !entry->manifest->name.empty()) {
       return entry->manifest->name;
     }
 
@@ -252,7 +283,8 @@ namespace desktop_settings {
       const WidgetSettingVisibility digitalOnly{{"clock_style", {"digital"}}};
       const WidgetSettingVisibility analogOnly{{"clock_style", {"analog"}}};
       add(segmentedSpec(
-          "clock_style", "digital",
+          "clock_style",
+          "digital",
           {{"digital", "desktop-widgets.editor.settings.clock-style-digital"},
            {"analog", "desktop-widgets.editor.settings.clock-style-analog"}}
       ));
@@ -292,12 +324,22 @@ namespace desktop_settings {
       add(colorSpec("color_1", "primary"));
       add(colorSpec("color_2", "primary"));
     } else if (type == "fancy_audio_visualizer") {
-      const WidgetSettingVisibility barsVisible{"visualization_mode", {"bars", "bars_rings", "all"}};
-      const WidgetSettingVisibility waveVisible{"visualization_mode", {"wave", "wave_rings", "all"}};
-      const WidgetSettingVisibility ringsVisible{"visualization_mode", {"rings", "bars_rings", "wave_rings", "all"}};
+      const WidgetSettingVisibility barsVisible{
+          "visualization_mode",
+          {"bars", "bars_rings", "all"}
+      };
+      const WidgetSettingVisibility waveVisible{
+          "visualization_mode",
+          {"wave", "wave_rings", "all"}
+      };
+      const WidgetSettingVisibility ringsVisible{
+          "visualization_mode",
+          {"rings", "bars_rings", "wave_rings", "all"}
+      };
 
       add(selectSpec(
-          "visualization_mode", "bars_rings",
+          "visualization_mode",
+          "bars_rings",
           {{"bars", "desktop-widgets.editor.settings.visualization-mode-bars"},
            {"wave", "desktop-widgets.editor.settings.visualization-mode-wave"},
            {"rings", "desktop-widgets.editor.settings.visualization-mode-rings"},
@@ -334,7 +376,8 @@ namespace desktop_settings {
       add(std::move(forecastDays));
     } else if (type == "media_player") {
       add(segmentedSpec(
-          "layout", "horizontal",
+          "layout",
+          "horizontal",
           {{"horizontal", "desktop-widgets.editor.settings.horizontal"},
            {"vertical", "desktop-widgets.editor.settings.vertical"}}
       ));
@@ -360,7 +403,8 @@ namespace desktop_settings {
       add(stringSpec("label"));
       add(stringSpec("command"));
       add(selectSpec(
-          "variant", "default",
+          "variant",
+          "default",
           {{"default", "desktop-widgets.editor.settings.variant-default"},
            {"primary", "desktop-widgets.editor.settings.variant-primary"},
            {"secondary", "desktop-widgets.editor.settings.variant-secondary"},
@@ -378,7 +422,9 @@ namespace desktop_settings {
       };
       const WidgetSettingVisibility graphOnly{"display", {"graph"}};
       const WidgetSettingVisibility gaugeOnly{"display", {"gauge"}};
-      WidgetSettingVisibility compactNetworkStat{{{"stat", {"net_rx", "net_tx"}}, {"stat2", {"net_rx", "net_tx"}}}};
+      WidgetSettingVisibility compactNetworkStat{
+          {{"stat", {"net_rx", "net_tx"}}, {"stat2", {"net_rx", "net_tx"}}}
+      };
       compactNetworkStat.all = {{"network_speed_compact", {"true"}}};
 
       add(selectSpec("stat", "cpu_usage", sysmonStats));
@@ -389,25 +435,32 @@ namespace desktop_settings {
       }
       {
         auto interface = stringSpec("interface");
-        interface.visibleWhen =
-            WidgetSettingVisibility{{{"stat", {"net_rx", "net_tx"}}, {"stat2", {"net_rx", "net_tx"}}}};
+        interface.visibleWhen = WidgetSettingVisibility{
+            {{"stat", {"net_rx", "net_tx"}}, {"stat2", {"net_rx", "net_tx"}}}
+        };
         add(std::move(interface));
       }
       {
         auto unit = selectSpec("network_speed_unit", "auto", networkSpeedUnits);
-        unit.visibleWhen = WidgetSettingVisibility{{{"stat", {"net_rx", "net_tx"}}, {"stat2", {"net_rx", "net_tx"}}}};
+        unit.visibleWhen = WidgetSettingVisibility{
+            {{"stat", {"net_rx", "net_tx"}}, {"stat2", {"net_rx", "net_tx"}}}
+        };
         add(std::move(unit));
       }
       {
         auto compact = boolSpec("network_speed_compact", false);
-        compact.visibleWhen =
-            WidgetSettingVisibility{{{"stat", {"net_rx", "net_tx"}}, {"stat2", {"net_rx", "net_tx"}}}};
+        compact.visibleWhen = WidgetSettingVisibility{
+            {{"stat", {"net_rx", "net_tx"}}, {"stat2", {"net_rx", "net_tx"}}}
+        };
         add(std::move(compact));
       }
       {
         auto decimalPlaces = intSpec(
-            "network_speed_decimal_places", 1, FormatUnits::kMinCompactByteRateDecimalPlaces,
-            FormatUnits::kMaxCompactByteRateDecimalPlaces, 1.0
+            "network_speed_decimal_places",
+            1,
+            FormatUnits::kMinCompactByteRateDecimalPlaces,
+            FormatUnits::kMaxCompactByteRateDecimalPlaces,
+            1.0
         );
         decimalPlaces.visibleWhen = compactNetworkStat;
         add(std::move(decimalPlaces));
@@ -415,7 +468,8 @@ namespace desktop_settings {
       add(segmentedSpec("display", "graph", sysmonDisplay));
       {
         auto gaugeLayout = segmentedSpec(
-            "gauge_layout", "horizontal",
+            "gauge_layout",
+            "horizontal",
             {
                 {"horizontal", "desktop-widgets.editor.settings.horizontal"},
                 {"vertical", "desktop-widgets.editor.settings.vertical"},
@@ -450,8 +504,10 @@ namespace desktop_settings {
       add(boolSpec("shadow", true));
     } else if (type == "volume") {
       add(segmentedSpec(
-          "device", "output",
-          {{"output", "settings.widgets.options.output"}, {"input", "settings.widgets.options.input"}}
+          "device",
+          "output",
+          {{"output", "settings.widgets.options.output"},
+           {"input", "settings.widgets.options.input"}}
       ));
       add(glyphSpec("glyph", ""));
       add(colorSpec("fill_color", "primary"));
@@ -462,8 +518,10 @@ namespace desktop_settings {
       add(boolSpec("shadow", true));
     } else if (type == "login_box") {
       add(segmentedSpec(
-          "layout", "regular",
-          {{"compact", "settings.widgets.options.compact"}, {"regular", "settings.widgets.options.regular"}}
+          "layout",
+          "regular",
+          {{"compact", "settings.widgets.options.compact"},
+           {"regular", "settings.widgets.options.regular"}}
       ));
       const WidgetSettingVisibility regularOnly{"layout", {"regular"}};
       auto showSessionButtons = boolSpec("show_session_buttons", true);
@@ -515,7 +573,8 @@ namespace desktop_settings {
   }
 
   void applyDesktopWidgetDefaultSettings(
-      std::unordered_map<std::string, WidgetSettingValue>& settings, std::string_view type,
+      std::unordered_map<std::string, WidgetSettingValue>& settings,
+      std::string_view type,
       DesktopWidgetSettingsScope scope
   ) {
     const std::vector<WidgetSettingSpec> specs = scope == DesktopWidgetSettingsScope::Widget
@@ -527,7 +586,8 @@ namespace desktop_settings {
   }
 
   void applyAllDesktopWidgetDefaultSettings(
-      std::unordered_map<std::string, WidgetSettingValue>& settings, std::string_view type
+      std::unordered_map<std::string, WidgetSettingValue>& settings,
+      std::string_view type
   ) {
     applyDesktopWidgetDefaultSettings(settings, type, DesktopWidgetSettingsScope::Widget);
     applyDesktopWidgetDefaultSettings(settings, type, DesktopWidgetSettingsScope::Background);

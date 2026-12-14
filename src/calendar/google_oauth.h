@@ -37,7 +37,10 @@ namespace calendar {
 
     // Exchange a refresh token for a fresh access token. invalidGrant=true means the refresh token
     // is revoked/expired and the account must reconnect.
-    void refresh(const std::string& refreshToken, std::function<void(bool ok, bool invalidGrant, OAuthTokens)> cb);
+    void refresh(
+        const std::string& refreshToken,
+        std::function<void(bool ok, bool invalidGrant, OAuthTokens)> cb
+    );
 
   private:
     HttpClient& m_http;

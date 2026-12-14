@@ -44,7 +44,14 @@ namespace capture {
 
     // Liang-Barsky segment/rect overlap.
     bool segmentIntersectsRect(
-        double x0, double y0, double x1, double y1, double left, double top, double right, double bottom
+        double x0,
+        double y0,
+        double x1,
+        double y1,
+        double left,
+        double top,
+        double right,
+        double bottom
     ) {
       if ((x0 >= left && x0 <= right && y0 >= top && y0 <= bottom)
           || (x1 >= left && x1 <= right && y1 >= top && y1 <= bottom)) {
@@ -201,7 +208,8 @@ namespace capture {
     ++m_generation;
   }
 
-  std::size_t AnnotationDocument::eraseAlong(AnnotationPoint from, AnnotationPoint to, double radius) {
+  std::size_t
+  AnnotationDocument::eraseAlong(AnnotationPoint from, AnnotationPoint to, double radius) {
     std::size_t removed = 0;
     for (std::size_t i = m_annotations.size(); i > 0; --i) {
       if (annotationIntersectsSegment(m_annotations[i - 1], from, to, radius)) {
@@ -216,7 +224,8 @@ namespace capture {
     return removed;
   }
 
-  std::optional<std::size_t> AnnotationDocument::hitTest(AnnotationPoint point, double tolerance) const {
+  std::optional<std::size_t>
+  AnnotationDocument::hitTest(AnnotationPoint point, double tolerance) const {
     for (std::size_t i = m_annotations.size(); i > 0; --i) {
       if (annotationIntersectsSegment(m_annotations[i - 1], point, point, tolerance)) {
         return i - 1;
@@ -338,7 +347,12 @@ namespace capture {
     };
   }
 
-  bool annotationIntersectsSegment(const Annotation& annotation, AnnotationPoint a, AnnotationPoint b, double radius) {
+  bool annotationIntersectsSegment(
+      const Annotation& annotation,
+      AnnotationPoint a,
+      AnnotationPoint b,
+      double radius
+  ) {
     if (annotation.points.empty()) {
       return false;
     }
@@ -351,7 +365,14 @@ namespace capture {
       }
       const AnnotationRect box = measureText(annotation);
       return segmentIntersectsRect(
-          a.x, a.y, b.x, b.y, box.x - radius, box.y - radius, box.x + box.width + radius, box.y + box.height + radius
+          a.x,
+          a.y,
+          b.x,
+          b.y,
+          box.x - radius,
+          box.y - radius,
+          box.x + box.width + radius,
+          box.y + box.height + radius
       );
     }
 
@@ -437,7 +458,12 @@ namespace capture {
     };
   }
 
-  bool canSimplifyPoint(AnnotationPoint anchor, AnnotationPoint candidate, AnnotationPoint next, double tolerance) {
+  bool canSimplifyPoint(
+      AnnotationPoint anchor,
+      AnnotationPoint candidate,
+      AnnotationPoint next,
+      double tolerance
+  ) {
     const double segmentX = next.x - anchor.x;
     const double segmentY = next.y - anchor.y;
     const double segmentLength = std::hypot(segmentX, segmentY);
@@ -451,7 +477,8 @@ namespace capture {
     }
 
     const double deviation =
-        std::abs((segmentX * (anchor.y - candidate.y)) - ((anchor.x - candidate.x) * segmentY)) / segmentLength;
+        std::abs((segmentX * (anchor.y - candidate.y)) - ((anchor.x - candidate.x) * segmentY))
+        / segmentLength;
     return deviation <= tolerance;
   }
 

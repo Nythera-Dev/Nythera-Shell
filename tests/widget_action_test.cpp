@@ -155,7 +155,12 @@ namespace {
     // Layers 1 and 2 alone.
     {
       WidgetActionBindings bindings;
-      bindings.resolve(WidgetActionBindings::Inputs{.builtinDefaults = kBuiltin, .widgetDefaults = kWidgetDefaults});
+      bindings.resolve(
+          WidgetActionBindings::Inputs{
+              .builtinDefaults = kBuiltin,
+              .widgetDefaults = kWidgetDefaults
+          }
+      );
       TEST_CHECK(bindings.find(Gesture::Middle)->verb == "settings-open-widget");
       TEST_CHECK(bindings.find(Gesture::Left)->verb == "panel-toggle");
       TEST_CHECK(bindings.find(Gesture::Right)->args == "toggle");
@@ -171,7 +176,9 @@ namespace {
     {
       constexpr std::array kFreesMiddle{GestureBinding{Gesture::Middle, "none"}};
       WidgetActionBindings bindings;
-      bindings.resolve(WidgetActionBindings::Inputs{.builtinDefaults = kBuiltin, .widgetDefaults = kFreesMiddle});
+      bindings.resolve(
+          WidgetActionBindings::Inputs{.builtinDefaults = kBuiltin, .widgetDefaults = kFreesMiddle}
+      );
       TEST_CHECK(bindings.find(Gesture::Middle) == nullptr);
       TEST_CHECK(!bindings.boundGestures().contains(Gesture::Middle));
       TEST_CHECK(bindings.empty());
@@ -252,7 +259,8 @@ namespace {
 
     // Unknown gesture keys are dropped without disturbing valid siblings.
     {
-      const WidgetConfig widget = makeConfig({{"ctrl+left", "media toggle"}, {"forward", "media next"}});
+      const WidgetConfig widget =
+          makeConfig({{"ctrl+left", "media toggle"}, {"forward", "media next"}});
       WidgetActionBindings bindings;
       bindings.resolve(
           WidgetActionBindings::Inputs{
@@ -308,7 +316,8 @@ namespace {
                 .argsSpec = "[step]",
             }},
             .setOverride =
-                [&storedAction, &storedPath](std::vector<std::string> path, ConfigOverrideValue value) {
+                [&storedAction,
+                 &storedPath](std::vector<std::string> path, ConfigOverrideValue value) {
                   storedPath = std::move(path);
                   storedAction = std::get<std::string>(std::move(value));
                 },
@@ -321,7 +330,8 @@ namespace {
             .gestureKey = "scroll_up",
             .defaultAction = "volume-up",
         },
-        "Scroll up", {"widget", "volume", "actions", "scroll_up"}
+        "Scroll up",
+        {"widget", "volume", "actions", "scroll_up"}
     );
     auto* inheritedStep = findInput(*inherited);
     TEST_CHECK(inheritedStep != nullptr);
@@ -329,7 +339,9 @@ namespace {
     inheritedStep->setValue("12%");
     inheritedStep->inputArea()->dispatchFocusLoss();
     TEST_CHECK(storedAction == "volume-up 12%");
-    TEST_CHECK(storedPath == std::vector<std::string>({"widget", "volume", "actions", "scroll_up"}));
+    TEST_CHECK(
+        storedPath == std::vector<std::string>({"widget", "volume", "actions", "scroll_up"})
+    );
 
     auto configured = factory.makeGestureActionRow(
         settings::GestureActionSetting{
@@ -337,7 +349,8 @@ namespace {
             .configured = "volume-up 12%",
             .defaultAction = "volume-up",
         },
-        "Scroll up", {"widget", "volume", "actions", "scroll_up"}
+        "Scroll up",
+        {"widget", "volume", "actions", "scroll_up"}
     );
     const auto* configuredStep = findInput(*configured);
     TEST_CHECK(configuredStep != nullptr);

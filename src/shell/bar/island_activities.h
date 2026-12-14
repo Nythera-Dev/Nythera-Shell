@@ -9,7 +9,8 @@
 #include <sstream>
 #include <string>
 
-// Shared across output surfaces and config reloads. These are session activities, not a wake-up service.
+// Shared across output surfaces and config reloads. These are session activities, not a wake-up
+// service.
 class IslandActivities {
 public:
   Signal<> changed;
@@ -22,7 +23,9 @@ public:
   unsigned timerRevision = 0, alarmRevision = 0;
 
   static std::int64_t now() {
-    return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch())
+    return std::chrono::duration_cast<std::chrono::seconds>(
+               std::chrono::system_clock::now().time_since_epoch()
+    )
         .count();
   }
   // Includes suspend time while remaining independent of wall-clock adjustments.

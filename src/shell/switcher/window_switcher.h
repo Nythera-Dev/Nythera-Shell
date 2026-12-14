@@ -21,7 +21,8 @@ class WaylandConnection;
 struct wl_callback;
 struct wl_output;
 
-// Session-scoped override of the [shell.window_switcher] window filters, set per invocation by the IPC command.
+// Session-scoped override of the [shell.window_switcher] window filters, set per invocation by the
+// IPC command.
 enum class WindowSwitcherScope : std::uint8_t {
   None,
   All,
@@ -37,7 +38,10 @@ public:
   ~WindowSwitcher();
 
   void initialize(
-      WaylandConnection& wayland, RenderContext* renderContext, CompositorPlatform& platform, ConfigService* config
+      WaylandConnection& wayland,
+      RenderContext* renderContext,
+      CompositorPlatform& platform,
+      ConfigService* config
   );
   void registerIpc(IpcService& ipc);
   void onConfigReload();
@@ -84,7 +88,8 @@ private:
   void scheduleShortcutModifierReleaseCheck();
   void completeShortcutModifierReleaseCheck();
   void cancelShortcutModifierReleaseCheck();
-  static void handleShortcutModifierReleaseSync(void* data, wl_callback* callback, std::uint32_t callbackData);
+  static void
+  handleShortcutModifierReleaseSync(void* data, wl_callback* callback, std::uint32_t callbackData);
 
   WaylandConnection* m_wayland = nullptr;
   RenderContext* m_renderContext = nullptr;

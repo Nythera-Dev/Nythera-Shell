@@ -24,7 +24,9 @@ namespace {
 
   class UnavailableSecretBackend final : public security::SecretStoreBackend {
   public:
-    security::SecretStoreBackendResult probe(security::SecretStoreCancellation&) override { return unavailable(); }
+    security::SecretStoreBackendResult probe(security::SecretStoreCancellation&) override {
+      return unavailable();
+    }
 
     security::SecretStoreBackendResult
     lookup(const security::SecretStoreAttributes&, security::SecretStoreCancellation&) override {
@@ -32,7 +34,9 @@ namespace {
     }
 
     security::SecretStoreBackendResult store(
-        const security::SecretStoreAttributes&, std::span<const std::uint8_t>, const std::string&,
+        const security::SecretStoreAttributes&,
+        std::span<const std::uint8_t>,
+        const std::string&,
         security::SecretStoreCancellation&
     ) override {
       return unavailable();
@@ -81,7 +85,9 @@ namespace {
 
   void fakeDestroySource(void*) {}
   int fakeAddSourceListener(void*, const void*, void*) { return 0; }
-  void fakeSourceOffer(void*, const char* mimeType) { gFake->offeredMimeTypes.emplace_back(mimeType); }
+  void fakeSourceOffer(void*, const char* mimeType) {
+    gFake->offeredMimeTypes.emplace_back(mimeType);
+  }
   void fakeDeviceSetSelection(void*, void*) { ++gFake->claims; }
   void fakeDestroyOffer(void*) {}
   int fakeAddOfferListener(void*, const void*, void*) { return 0; }
@@ -95,7 +101,11 @@ namespace {
       return;
     }
     while (fake.written < fake.payload.size()) {
-      const ssize_t n = ::write(fake.writeFd, fake.payload.data() + fake.written, fake.payload.size() - fake.written);
+      const ssize_t n = ::write(
+          fake.writeFd,
+          fake.payload.data() + fake.written,
+          fake.payload.size() - fake.written
+      );
       if (n > 0) {
         fake.written += static_cast<std::size_t>(n);
         continue;
@@ -141,12 +151,16 @@ namespace {
 
   // filler distinguishes payloads: identical bytes are deduplicated against the
   // most recent entry, so same-content images would never reach the budget.
-  std::vector<std::uint8_t> pngPayloadOfSize(std::size_t bytes, bool complete, std::uint8_t filler = 0x40) {
+  std::vector<std::uint8_t>
+  pngPayloadOfSize(std::size_t bytes, bool complete, std::uint8_t filler = 0x40) {
     std::vector<std::uint8_t> data(bytes, filler);
-    std::ranges::copy(std::to_array<std::uint8_t>({0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A}), data.begin());
+    std::ranges::copy(
+        std::to_array<std::uint8_t>({0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A}),
+        data.begin()
+    );
     if (complete) {
-      const std::vector<std::uint8_t> trailer = {0x00, 0x00, 0x00, 0x00, 0x49, 0x45,
-                                                 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82};
+      const std::vector<std::uint8_t> trailer =
+          {0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82};
       data.insert(data.end(), trailer.begin(), trailer.end());
     }
     return data;
@@ -182,7 +196,12 @@ namespace {
 
   // Plays out one copy: a client offers a type, becomes the selection owner and
   // serves its bytes.
-  void simulateCopy(ClipboardService& clipboard, void* offer, const char* mimeType, std::vector<std::uint8_t> payload) {
+  void simulateCopy(
+      ClipboardService& clipboard,
+      void* offer,
+      const char* mimeType,
+      std::vector<std::uint8_t> payload
+  ) {
     gFake->payload = std::move(payload);
     gFake->written = 0;
     clipboard.handleDataOffer(offer);
@@ -228,7 +247,9 @@ int main() {
     harness.clipboard.handleSelection(nullptr);
     flushDeferredAdopt(harness.clipboard);
     TEST_CHECK(fake.claims == 1);
-    TEST_CHECK(std::ranges::find(fake.offeredMimeTypes, "text/plain") != fake.offeredMimeTypes.end());
+    TEST_CHECK(
+        std::ranges::find(fake.offeredMimeTypes, "text/plain") != fake.offeredMimeTypes.end()
+    );
   }
 
   {
@@ -276,7 +297,12 @@ int main() {
     constexpr std::size_t kTwelveMiB = 12U * 1024U * 1024U;
     Harness harness;
     fake.claims = 0;
-    simulateCopy(harness.clipboard, &offerIds[6], "image/png", pngPayloadOfSize(kTwelveMiB, /*complete=*/true));
+    simulateCopy(
+        harness.clipboard,
+        &offerIds[6],
+        "image/png",
+        pngPayloadOfSize(kTwelveMiB, /*complete=*/true)
+    );
 
     const auto& history = harness.clipboard.history();
     TEST_CHECK(!history.empty());
@@ -293,7 +319,12 @@ int main() {
     constexpr std::size_t kFiveMiB = 5U * 1024U * 1024U;
     Harness harness;
     fake.claims = 0;
-    simulateCopy(harness.clipboard, &offerIds[7], "text/plain;charset=utf-8", std::vector<std::uint8_t>(kFiveMiB, 'x'));
+    simulateCopy(
+        harness.clipboard,
+        &offerIds[7],
+        "text/plain;charset=utf-8",
+        std::vector<std::uint8_t>(kFiveMiB, 'x')
+    );
     TEST_CHECK(harness.clipboard.history().empty());
 
     harness.clipboard.handleSelection(nullptr);
@@ -347,7 +378,9 @@ int main() {
     simulateCopy(harness.clipboard, &offerIds[0], "text/plain;charset=utf-8", bytesOf("keep me"));
     for (int i = 0; i < 3; ++i) {
       simulateCopy(
-          harness.clipboard, &offerIds[1 + i], "image/png",
+          harness.clipboard,
+          &offerIds[1 + i],
+          "image/png",
           pngPayloadOfSize(kImageBytes, true, static_cast<std::uint8_t>(0x10 + i))
       );
     }
@@ -356,7 +389,8 @@ int main() {
     const bool textSurvived = std::ranges::any_of(history, [](const ClipboardEntry& entry) {
       return !entry.isImage() && std::string(entry.data.begin(), entry.data.end()) == "keep me";
     });
-    const auto images = std::ranges::count_if(history, [](const ClipboardEntry& entry) { return entry.isImage(); });
+    const auto images =
+        std::ranges::count_if(history, [](const ClipboardEntry& entry) { return entry.isImage(); });
 
     TEST_CHECK(textSurvived);
     TEST_CHECK(images == 1);
@@ -370,7 +404,9 @@ int main() {
 
     for (int i = 0; i < 3; ++i) {
       simulateCopy(
-          harness.clipboard, &offerIds[i], "text/plain;charset=utf-8",
+          harness.clipboard,
+          &offerIds[i],
+          "text/plain;charset=utf-8",
           bytesOf(std::string("0123456789abcdefghi") + static_cast<char>('a' + i))
       );
     }
@@ -385,7 +421,9 @@ int main() {
 
     for (int i = 0; i < 3; ++i) {
       simulateCopy(
-          harness.clipboard, &offerIds[i], "text/plain;charset=utf-8",
+          harness.clipboard,
+          &offerIds[i],
+          "text/plain;charset=utf-8",
           bytesOf(std::string("entry ") + static_cast<char>('a' + i))
       );
     }
@@ -396,7 +434,9 @@ int main() {
 
     for (int i = 0; i < 3; ++i) {
       simulateCopy(
-          harness.clipboard, &offerIds[3 + i], "text/plain;charset=utf-8",
+          harness.clipboard,
+          &offerIds[3 + i],
+          "text/plain;charset=utf-8",
           bytesOf(std::string("entry ") + static_cast<char>('x' + i))
       );
     }
@@ -408,7 +448,9 @@ int main() {
     TEST_CHECK(survivors.size() == 1);
     TEST_CHECK(!survivors.empty());
     TEST_CHECK(survivors.front().pinned);
-    TEST_CHECK(std::string(survivors.front().data.begin(), survivors.front().data.end()) == "entry x");
+    TEST_CHECK(
+        std::string(survivors.front().data.begin(), survivors.front().data.end()) == "entry x"
+    );
   }
 
   {
@@ -452,7 +494,9 @@ int main() {
     // Scripts copy with an explicit type; text still gets the aliases GTK apps paste from.
     Harness harness;
     TEST_CHECK(harness.clipboard.copyText("100.64.0.1", "text/plain"));
-    TEST_CHECK(fake.offeredMimeTypes == std::vector<std::string>{"text/plain", "text/plain;charset=utf-8"});
+    TEST_CHECK(
+        fake.offeredMimeTypes == std::vector<std::string>{"text/plain", "text/plain;charset=utf-8"}
+    );
 
     TEST_CHECK(harness.clipboard.copyText("<b>hi</b>", "text/html"));
     TEST_CHECK(fake.offeredMimeTypes == std::vector<std::string>{"text/html"});

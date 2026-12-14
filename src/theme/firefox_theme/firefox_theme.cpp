@@ -100,16 +100,19 @@ namespace nythera::theme {
 
     std::filesystem::path unixSocketPath() {
       // Must match the historical Pywalfox host socket name.
-      return std::filesystem::temp_directory_path() / ("pywalfox_socket_" + std::to_string(::getuid()));
+      return std::filesystem::temp_directory_path()
+          / ("pywalfox_socket_" + std::to_string(::getuid()));
     }
 
     // Per-uid fan-out channel: every running host watches this file so theme pushes
     // reach all Firefox profiles, not only the process that owns the Unix socket.
     std::filesystem::path commandNotifyDir() {
-      if (const char* runtime = std::getenv("XDG_RUNTIME_DIR"); runtime != nullptr && runtime[0] != '\0') {
+      if (const char* runtime = std::getenv("XDG_RUNTIME_DIR");
+          runtime != nullptr && runtime[0] != '\0') {
         return std::filesystem::path(runtime) / "nythera" / "firefox-theme";
       }
-      return std::filesystem::temp_directory_path() / ("nythera-firefox-theme-" + std::to_string(::getuid()));
+      return std::filesystem::temp_directory_path()
+          / ("nythera-firefox-theme-" + std::to_string(::getuid()));
     }
 
     std::filesystem::path commandNotifyPath() { return commandNotifyDir() / "command"; }
@@ -295,7 +298,8 @@ namespace nythera::theme {
         return true;
       }
       if (warning != nullptr && warning->empty()) {
-        *warning = "Firefox theme host is not running; colors will apply when the extension connects";
+        *warning =
+            "Firefox theme host is not running; colors will apply when the extension connects";
       }
       return false;
     }
@@ -304,7 +308,10 @@ namespace nythera::theme {
       if (notifyRunningHosts(command, nullptr)) {
         return 0;
       }
-      std::println(stderr, "failed to notify Firefox theme hosts (no command file write and no socket)");
+      std::println(
+          stderr,
+          "failed to notify Firefox theme hosts (no command file write and no socket)"
+      );
       return 1;
     }
 
@@ -369,7 +376,11 @@ namespace nythera::theme {
     void sendMessage(const nlohmann::json& message) { native_messaging::writeMessage(message); }
 
     void sendVersion() {
-      sendMessage({{"action", std::string(kActionVersion)}, {"success", true}, {"data", std::string(kHostVersion)}});
+      sendMessage(
+          {{"action", std::string(kActionVersion)},
+           {"success", true},
+           {"data", std::string(kHostVersion)}}
+      );
     }
 
     void sendColorsFromPath(const std::filesystem::path& path) {
@@ -385,10 +396,16 @@ namespace nythera::theme {
 
     void sendColors() { sendColorsFromPath(defaultColorsJsonPath()); }
 
-    void sendInvalid() { sendMessage({{"action", std::string(kActionInvalid)}, {"success", false}}); }
+    void sendInvalid() {
+      sendMessage({{"action", std::string(kActionInvalid)}, {"success", false}});
+    }
 
     void sendThemeMode(std::string_view mode) {
-      sendMessage({{"action", std::string(kActionThemeMode)}, {"success", true}, {"data", std::string(mode)}});
+      sendMessage(
+          {{"action", std::string(kActionThemeMode)},
+           {"success", true},
+           {"data", std::string(mode)}}
+      );
     }
 
     void handleExtensionMessage(const nlohmann::json& message, bool& persistedStateSent) {
@@ -411,7 +428,9 @@ namespace nythera::theme {
         }
         return;
       }
-      if (action == kActionCssEnable || action == kActionCssDisable || action == kActionCssFontSize) {
+      if (action == kActionCssEnable
+          || action == kActionCssDisable
+          || action == kActionCssFontSize) {
         if (!message.contains("target")
             || !message["target"].is_string()
             || message["target"].get<std::string>().empty()) {
@@ -551,7 +570,8 @@ namespace nythera::theme {
 
   } // namespace
 
-  FirefoxThemeApplyResult applyFirefoxTheme(const std::filesystem::path& colorsJsonPath, std::string_view mode) {
+  FirefoxThemeApplyResult
+  applyFirefoxTheme(const std::filesystem::path& colorsJsonPath, std::string_view mode) {
     FirefoxThemeApplyResult result;
     if (colorsJsonPath.empty()) {
       result.error = "colors.json path is empty";
@@ -599,7 +619,9 @@ namespace nythera::theme {
       return true;
     }
     // Firefox may pass an absolute chrome/extension path as argv[1] and the id as argv[2].
-    if (argc >= 3 && argv[2] != nullptr && std::string_view(argv[2]) == firefox_theme::manifest::kExtensionId) {
+    if (argc >= 3
+        && argv[2] != nullptr
+        && std::string_view(argv[2]) == firefox_theme::manifest::kExtensionId) {
       return true;
     }
     return false;
@@ -653,7 +675,8 @@ namespace nythera::theme {
           continue;
         }
         if (fds[i].fd == STDIN_FILENO) {
-          if ((fds[i].revents & (POLLERR | POLLHUP | POLLNVAL)) != 0 && (fds[i].revents & POLLIN) == 0) {
+          if ((fds[i].revents & (POLLERR | POLLHUP | POLLNVAL)) != 0
+              && (fds[i].revents & POLLIN) == 0) {
             goto shutdown;
           }
           while (true) {
@@ -705,7 +728,8 @@ namespace nythera::theme {
 
   int runFirefoxThemeCli(int argc, char* argv[]) {
     auto parsed = cli::parseOrReport(
-        cli::kFirefoxThemeCmd, "nythera firefox-theme",
+        cli::kFirefoxThemeCmd,
+        "nythera firefox-theme",
         std::span<char* const>{argv + 2, static_cast<std::size_t>(argc - 2)}
     );
     if (!parsed) {

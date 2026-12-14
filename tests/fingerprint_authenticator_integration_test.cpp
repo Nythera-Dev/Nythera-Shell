@@ -22,8 +22,9 @@ namespace {
   constexpr auto kManagerInterface = "net.reactivated.Fprint.Manager";
   constexpr auto kDeviceInterface = "net.reactivated.Fprint.Device";
 
-  // Mirrors fprintd's claim rules (_fprint_device_check_claimed in fprintd's device.c): one session per
-  // device, Claim fails while any session exists, and only the claiming sender may use or release it.
+  // Mirrors fprintd's claim rules (_fprint_device_check_claimed in fprintd's device.c): one session
+  // per device, Claim fails while any session exists, and only the claiming sender may use or
+  // release it.
   class FakeFprintd {
   public:
     struct Call {
@@ -35,21 +36,32 @@ namespace {
     FakeFprintd()
         : m_connection(sdbus::createSessionBusConnection(kFprintBusName)),
           m_manager(sdbus::createObject(*m_connection, kManagerPath)) {
-      m_manager->addVTable(
-                   sdbus::registerMethod("GetDefaultDevice").implementedAs([] { return kDevicePath; })
-      ).forInterface(kManagerInterface);
+      m_manager
+          ->addVTable(sdbus::registerMethod("GetDefaultDevice").implementedAs([] {
+            return kDevicePath;
+          }))
+          .forInterface(kManagerInterface);
       m_device = sdbus::createObject(*m_connection, kDevicePath);
       m_device
           ->addVTable(
               sdbus::registerMethod("Claim")
                   .withInputParamNames("username")
-                  .implementedAs([this](const std::string& /*username*/) { claim(currentSender()); }),
-              sdbus::registerMethod("Release").implementedAs([this] { requireOwner("Release", true); }),
+                  .implementedAs([this](const std::string& /*username*/) {
+                    claim(currentSender());
+                  }),
+              sdbus::registerMethod("Release").implementedAs([this] {
+                requireOwner("Release", true);
+              }),
               sdbus::registerMethod("VerifyStart")
                   .withInputParamNames("finger_name")
-                  .implementedAs([this](const std::string& /*fingerName*/) { requireOwner("VerifyStart", false); }),
-              sdbus::registerMethod("VerifyStop").implementedAs([this] { requireOwner("VerifyStop", false); }),
-              sdbus::registerSignal("VerifyStatus").withParameters<std::string, bool>("result", "done")
+                  .implementedAs([this](const std::string& /*fingerName*/) {
+                    requireOwner("VerifyStart", false);
+                  }),
+              sdbus::registerMethod("VerifyStop").implementedAs([this] {
+                requireOwner("VerifyStop", false);
+              }),
+              sdbus::registerSignal("VerifyStatus")
+                  .withParameters<std::string, bool>("result", "done")
           )
           .forInterface(kDeviceInterface);
       m_connection->enterEventLoopAsync();
@@ -61,7 +73,9 @@ namespace {
     FakeFprintd& operator=(const FakeFprintd&) = delete;
 
     void emitVerifyStatus(const std::string& result, bool done) {
-      m_device->emitSignal("VerifyStatus").onInterface(kDeviceInterface).withArguments(result, done);
+      m_device->emitSignal("VerifyStatus")
+          .onInterface(kDeviceInterface)
+          .withArguments(result, done);
     }
 
     // fprintd unexports the device object when the reader is unplugged.
@@ -77,7 +91,9 @@ namespace {
 
     long calls(const std::string& method, const std::string& sender) const {
       std::scoped_lock lock(m_mutex);
-      return std::ranges::count_if(m_log, [&](const Call& c) { return c.method == method && c.sender == sender; });
+      return std::ranges::count_if(m_log, [&](const Call& c) {
+        return c.method == method && c.sender == sender;
+      });
     }
 
     long accepted(const std::string& method, const std::string& sender) const {
@@ -99,7 +115,9 @@ namespace {
     }
 
   private:
-    std::string currentSender() const { return m_device->getCurrentlyProcessedMessage().getSender(); }
+    std::string currentSender() const {
+      return m_device->getCurrentlyProcessedMessage().getSender();
+    }
 
     void claim(const std::string& sender) {
       {
@@ -111,7 +129,10 @@ namespace {
           return;
         }
       }
-      throw sdbus::Error(sdbus::Error::Name{"net.reactivated.Fprint.Error.AlreadyInUse"}, "Device was already claimed");
+      throw sdbus::Error(
+          sdbus::Error::Name{"net.reactivated.Fprint.Error.AlreadyInUse"},
+          "Device was already claimed"
+      );
     }
 
     void requireOwner(const std::string& method, bool release) {
@@ -170,7 +191,12 @@ namespace {
     }
   }
 
-  void armAndWaitForVerify(FingerprintAuthenticator& auth, SystemBus& bus, FakeFprintd& fake, const std::string& self) {
+  void armAndWaitForVerify(
+      FingerprintAuthenticator& auth,
+      SystemBus& bus,
+      FakeFprintd& fake,
+      const std::string& self
+  ) {
     const long before = fake.accepted("VerifyStart", self);
     auth.start();
     drainUntil(bus, [&] { return fake.accepted("VerifyStart", self) == before + 1; });
@@ -185,12 +211,15 @@ namespace {
 
     armAndWaitForVerify(auth, bus, fake, self);
 
-    // libfprint reports TOO_HOT (and PROTO/REMOVED) as verify-disconnected; fprintd keeps the claim.
+    // libfprint reports TOO_HOT (and PROTO/REMOVED) as verify-disconnected; fprintd keeps the
+    // claim.
     fake.emitVerifyStatus("verify-disconnected", true);
     drainUntil(bus, [&] { return fake.calls("VerifyStop", self) == 1; });
     settle(bus);
-    TEST_CHECK(fake.calls("VerifyStart", self) == 1); // a disconnect still does not re-arm verification
-    TEST_CHECK(fake.owner() == self);                 // the claim is held until cleanup, as before
+    TEST_CHECK(
+        fake.calls("VerifyStart", self) == 1
+    );                                // a disconnect still does not re-arm verification
+    TEST_CHECK(fake.owner() == self); // the claim is held until cleanup, as before
 
     auth.stop();
     TEST_CHECK(fake.accepted("Release", self) == 1);

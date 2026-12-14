@@ -46,10 +46,12 @@ int main() {
   // Pointer-anchored zoom keeps the canvas point under the anchor fixed.
   const double anchorX = 500.0;
   const double anchorY = 400.0;
-  const capture::AnnotationPoint before = capture::surfaceToCanvas(view, kFitted, {.x = anchorX, .y = anchorY});
+  const capture::AnnotationPoint before =
+      capture::surfaceToCanvas(view, kFitted, {.x = anchorX, .y = anchorY});
   const capture::ViewTransform zoomed = capture::zoomViewAt(view, kFitted, anchorX, anchorY, 2.0);
   TEST_CHECK(near(zoomed.zoom, 2.0));
-  const capture::AnnotationPoint after = capture::surfaceToCanvas(zoomed, kFitted, {.x = anchorX, .y = anchorY});
+  const capture::AnnotationPoint after =
+      capture::surfaceToCanvas(zoomed, kFitted, {.x = anchorX, .y = anchorY});
   TEST_CHECK(near(after.x, before.x));
   TEST_CHECK(near(after.y, before.y));
 
@@ -58,14 +60,16 @@ int main() {
   TEST_CHECK(near(huge.zoom, capture::kMaxViewZoom));
   const capture::ViewTransform tiny = capture::zoomViewAt(view, kFitted, anchorX, anchorY, 0.001);
   TEST_CHECK(near(tiny.zoom, capture::kMinViewZoom));
-  const capture::AnnotationPoint afterClamp = capture::surfaceToCanvas(huge, kFitted, {.x = anchorX, .y = anchorY});
+  const capture::AnnotationPoint afterClamp =
+      capture::surfaceToCanvas(huge, kFitted, {.x = anchorX, .y = anchorY});
   TEST_CHECK(near(afterClamp.x, before.x));
   TEST_CHECK(near(afterClamp.y, before.y));
 
   // Pan clamp keeps at least kViewPanMinVisible of the canvas inside the viewport.
   const double viewportW = 1920.0;
   const double viewportH = 1080.0;
-  const capture::ViewTransform unclamped = capture::clampViewPan(view, kFitted, viewportW, viewportH);
+  const capture::ViewTransform unclamped =
+      capture::clampViewPan(view, kFitted, viewportW, viewportH);
   TEST_CHECK(unclamped.zoom == 1.0);
   TEST_CHECK(unclamped.panX == 0.0);
   TEST_CHECK(unclamped.panY == 0.0);
@@ -80,7 +84,8 @@ int main() {
 
   // Zoomed-in pans clamp on the same rule: an oversized canvas keeps a visible slice.
   const capture::ViewTransform zoomedWild{.zoom = 8.0, .panX = 5000.0, .panY = -5000.0};
-  const capture::ViewTransform zoomedClamped = capture::clampViewPan(zoomedWild, kFitted, 1280.0, 720.0);
+  const capture::ViewTransform zoomedClamped =
+      capture::clampViewPan(zoomedWild, kFitted, 1280.0, 720.0);
   const capture::AnnotationRect zoomedRect = capture::viewRect(zoomedClamped, kFitted);
   TEST_CHECK(zoomedRect.x <= 1280.0 - capture::kViewPanMinVisible);
   TEST_CHECK(zoomedRect.x + zoomedRect.width >= capture::kViewPanMinVisible);

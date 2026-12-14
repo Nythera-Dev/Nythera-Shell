@@ -124,17 +124,17 @@ int main() {
         client1ActionId = id;
       });
 
-  proxy1->uponSignal("NotificationClosed").onInterface(kNotificationsInterface).call([&](uint32_t id, uint32_t) {
-    client1ClosedId = id;
-  });
+  proxy1->uponSignal("NotificationClosed")
+      .onInterface(kNotificationsInterface)
+      .call([&](uint32_t id, uint32_t) { client1ClosedId = id; });
 
-  proxy2->uponSignal("ActionInvoked").onInterface(kNotificationsInterface).call([&](uint32_t id, const std::string&) {
-    client2ActionId = id;
-  });
+  proxy2->uponSignal("ActionInvoked")
+      .onInterface(kNotificationsInterface)
+      .call([&](uint32_t id, const std::string&) { client2ActionId = id; });
 
-  proxy2->uponSignal("NotificationClosed").onInterface(kNotificationsInterface).call([&](uint32_t id, uint32_t) {
-    client2ClosedId = id;
-  });
+  proxy2->uponSignal("NotificationClosed")
+      .onInterface(kNotificationsInterface)
+      .call([&](uint32_t id, uint32_t) { client2ClosedId = id; });
 
   // 2. Client 1 sends a notification with an inline-reply action
   std::atomic<bool> notifyDone{false};
@@ -143,9 +143,14 @@ int main() {
   proxy1->callMethodAsync("Notify")
       .onInterface(kNotificationsInterface)
       .withArguments(
-          std::string{"originating-client"}, uint32_t{0}, std::string{""}, std::string{"Test Notification"},
-          std::string{"Please reply"}, std::vector<std::string>{"inline-reply", "Reply"},
-          std::map<std::string, sdbus::Variant>{}, int32_t{0}
+          std::string{"originating-client"},
+          uint32_t{0},
+          std::string{""},
+          std::string{"Test Notification"},
+          std::string{"Please reply"},
+          std::vector<std::string>{"inline-reply", "Reply"},
+          std::map<std::string, sdbus::Variant>{},
+          int32_t{0}
       )
       // NOLINTNEXTLINE(performance-unnecessary-value-param)
       .uponReplyInvoke([&](std::optional<sdbus::Error> error, uint32_t id) {
@@ -157,7 +162,8 @@ int main() {
   TEST_CHECK(drainUntil(bus, [&] { return notifyDone.load(); }));
   TEST_CHECK(notifId != 0);
 
-  // Submit inline reply with activation token from NotificationManager (keep active for replacement test)
+  // Submit inline reply with activation token from NotificationManager (keep active for replacement
+  // test)
   const std::string replyText = "Confidential reply text";
   const std::string token = "token-secret-42";
   TEST_CHECK(manager.invokeInlineReply(notifId, replyText, token, false));
@@ -186,9 +192,14 @@ int main() {
   proxy1->callMethodAsync("Notify")
       .onInterface(kNotificationsInterface)
       .withArguments(
-          std::string{"originating-client"}, notifId, std::string{""}, std::string{"Updated Notification"},
-          std::string{"New message"}, std::vector<std::string>{"inline-reply", "Reply"},
-          std::map<std::string, sdbus::Variant>{}, int32_t{0}
+          std::string{"originating-client"},
+          notifId,
+          std::string{""},
+          std::string{"Updated Notification"},
+          std::string{"New message"},
+          std::vector<std::string>{"inline-reply", "Reply"},
+          std::map<std::string, sdbus::Variant>{},
+          int32_t{0}
       )
       // NOLINTNEXTLINE(performance-unnecessary-value-param)
       .uponReplyInvoke([&](std::optional<sdbus::Error> error, uint32_t id) {
@@ -226,9 +237,14 @@ int main() {
   proxy2->callMethodAsync("Notify")
       .onInterface(kNotificationsInterface)
       .withArguments(
-          std::string{"client-two"}, uint32_t{0}, std::string{""}, std::string{"Client 2 Notification"},
-          std::string{"Ping"}, std::vector<std::string>{"inline-reply", "Reply"},
-          std::map<std::string, sdbus::Variant>{}, int32_t{0}
+          std::string{"client-two"},
+          uint32_t{0},
+          std::string{""},
+          std::string{"Client 2 Notification"},
+          std::string{"Ping"},
+          std::vector<std::string>{"inline-reply", "Reply"},
+          std::map<std::string, sdbus::Variant>{},
+          int32_t{0}
       )
       // NOLINTNEXTLINE(performance-unnecessary-value-param)
       .uponReplyInvoke([&](std::optional<sdbus::Error> error, uint32_t id) {
@@ -245,7 +261,9 @@ int main() {
   client2Replied = false;
   client2TokenReceived = false;
 
-  TEST_CHECK(manager.invokeInlineReply(client2NotifId, "Reply for client 2 only", "token-c2", true));
+  TEST_CHECK(
+      manager.invokeInlineReply(client2NotifId, "Reply for client 2 only", "token-c2", true)
+  );
 
   TEST_CHECK(drainUntil(bus, [&] { return client2Replied.load() && client2TokenReceived.load(); }));
   TEST_CHECK(client2ReplyId == client2NotifId);
@@ -263,9 +281,14 @@ int main() {
   proxy1->callMethodAsync("Notify")
       .onInterface(kNotificationsInterface)
       .withArguments(
-          std::string{"shared-client"}, uint32_t{0}, std::string{""}, std::string{"Identical Summary"},
-          std::string{"Identical Body"}, std::vector<std::string>{"inline-reply", "Reply"},
-          std::map<std::string, sdbus::Variant>{}, int32_t{0}
+          std::string{"shared-client"},
+          uint32_t{0},
+          std::string{""},
+          std::string{"Identical Summary"},
+          std::string{"Identical Body"},
+          std::vector<std::string>{"inline-reply", "Reply"},
+          std::map<std::string, sdbus::Variant>{},
+          int32_t{0}
       )
       // NOLINTNEXTLINE(performance-unnecessary-value-param)
       .uponReplyInvoke([&](std::optional<sdbus::Error> error, uint32_t id) {
@@ -277,9 +300,14 @@ int main() {
   proxy2->callMethodAsync("Notify")
       .onInterface(kNotificationsInterface)
       .withArguments(
-          std::string{"shared-client"}, uint32_t{0}, std::string{""}, std::string{"Identical Summary"},
-          std::string{"Identical Body"}, std::vector<std::string>{"inline-reply", "Reply"},
-          std::map<std::string, sdbus::Variant>{}, int32_t{0}
+          std::string{"shared-client"},
+          uint32_t{0},
+          std::string{""},
+          std::string{"Identical Summary"},
+          std::string{"Identical Body"},
+          std::vector<std::string>{"inline-reply", "Reply"},
+          std::map<std::string, sdbus::Variant>{},
+          int32_t{0}
       )
       // NOLINTNEXTLINE(performance-unnecessary-value-param)
       .uponReplyInvoke([&](std::optional<sdbus::Error> error, uint32_t id) {
@@ -331,7 +359,8 @@ int main() {
   TEST_CHECK(!client1Replied);
   TEST_CHECK(!client1TokenReceived);
 
-  // 6. Clicking a notification sends ActionInvoked, its ActivationToken and NotificationClosed only to
+  // 6. Clicking a notification sends ActionInvoked, its ActivationToken and NotificationClosed only
+  // to
   //    the owner; a client that doesn't check ids must not see clicks on other apps' notifications.
   std::atomic<bool> actionNotifyDone{false};
   uint32_t actionNotifId{0};
@@ -339,8 +368,13 @@ int main() {
   proxy1->callMethodAsync("Notify")
       .onInterface(kNotificationsInterface)
       .withArguments(
-          std::string{"originating-client"}, uint32_t{0}, std::string{""}, std::string{"Clickable"},
-          std::string{"Click me"}, std::vector<std::string>{"default", "Open"}, std::map<std::string, sdbus::Variant>{},
+          std::string{"originating-client"},
+          uint32_t{0},
+          std::string{""},
+          std::string{"Clickable"},
+          std::string{"Click me"},
+          std::vector<std::string>{"default", "Open"},
+          std::map<std::string, sdbus::Variant>{},
           int32_t{0}
       )
       // NOLINTNEXTLINE(performance-unnecessary-value-param)

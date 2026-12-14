@@ -75,7 +75,9 @@ namespace {
   }
 
   std::string settingValueAsString(
-      const Settings& s, const std::string& key, const std::vector<settings::WidgetSettingSpec>& allSpecs
+      const Settings& s,
+      const std::string& key,
+      const std::vector<settings::WidgetSettingSpec>& allSpecs
   ) {
     const auto it = s.find(key);
     if (it != s.end()) {
@@ -101,7 +103,8 @@ namespace {
   }
 
   bool isSpecVisible(
-      const settings::WidgetSettingSpec& spec, const Settings& s,
+      const settings::WidgetSettingSpec& spec,
+      const Settings& s,
       const std::vector<settings::WidgetSettingSpec>& allSpecs
   ) {
     if (!spec.visibleWhen.has_value()) {
@@ -119,11 +122,15 @@ namespace {
     if (spec.visibleWhen->any.empty()) {
       return true;
     }
-    return std::ranges::any_of(spec.visibleWhen->any, [&](const auto& cond) { return matches(cond.key, cond.values); });
+    return std::ranges::any_of(spec.visibleWhen->any, [&](const auto& cond) {
+      return matches(cond.key, cond.values);
+    });
   }
 
   bool hasVisibleSpecs(const std::vector<settings::WidgetSettingSpec>& specs, const Settings& s) {
-    return std::ranges::any_of(specs, [&](const auto& spec) { return isSpecVisible(spec, s, specs); });
+    return std::ranges::any_of(specs, [&](const auto& spec) {
+      return isSpecVisible(spec, s, specs);
+    });
   }
 
   bool settingChangeAffectsInspectorVisibility(std::string_view type, std::string_view changedKey) {
@@ -182,7 +189,12 @@ namespace {
   }
 
   std::unique_ptr<Flex> makeSliderControl(
-      double value, double minVal, double maxVal, double step, bool integerValue, DesktopWidgetsEditor* editor,
+      double value,
+      double minVal,
+      double maxVal,
+      double step,
+      bool integerValue,
+      DesktopWidgetsEditor* editor,
       const std::string& key
   ) {
     Input* valueInputPtr = nullptr;
@@ -219,27 +231,33 @@ namespace {
         },
     });
 
-    const auto commitInputText = [sliderPtr, valueInputPtr, minVal, maxVal, integerValue, editor,
-                                  key](const std::string& text) {
-      const auto parsed = settings::parseDoubleInput(text);
-      if (!parsed.has_value() || *parsed < minVal || *parsed > maxVal) {
-        valueInputPtr->setInvalid(true);
-        return;
-      }
-      const double v = *parsed;
-      valueInputPtr->setInvalid(false);
-      sliderPtr->setValue(v);
-      valueInputPtr->setValue(settings::formatSliderValue(sliderPtr->value(), integerValue));
-      if (integerValue) {
-        editor->applySettingChange(key, static_cast<std::int64_t>(std::llround(v)));
-      } else {
-        editor->applySettingChange(key, v);
-      }
-    };
+    const auto commitInputText =
+        [sliderPtr, valueInputPtr, minVal, maxVal, integerValue, editor, key](
+            const std::string& text
+        ) {
+          const auto parsed = settings::parseDoubleInput(text);
+          if (!parsed.has_value() || *parsed < minVal || *parsed > maxVal) {
+            valueInputPtr->setInvalid(true);
+            return;
+          }
+          const double v = *parsed;
+          valueInputPtr->setInvalid(false);
+          sliderPtr->setValue(v);
+          valueInputPtr->setValue(settings::formatSliderValue(sliderPtr->value(), integerValue));
+          if (integerValue) {
+            editor->applySettingChange(key, static_cast<std::int64_t>(std::llround(v)));
+          } else {
+            editor->applySettingChange(key, v);
+          }
+        };
 
-    valueInput->setOnChange([valueInputPtr](const std::string& /*text*/) { valueInputPtr->setInvalid(false); });
+    valueInput->setOnChange([valueInputPtr](const std::string& /*text*/) {
+      valueInputPtr->setInvalid(false);
+    });
     valueInput->setOnSubmit([commitInputText](const std::string& text) { commitInputText(text); });
-    valueInput->setOnFocusLoss([commitInputText, valueInputPtr] { commitInputText(valueInputPtr->value()); });
+    valueInput->setOnFocusLoss([commitInputText, valueInputPtr] {
+      commitInputText(valueInputPtr->value());
+    });
 
     return ui::row(
         {
@@ -248,12 +266,17 @@ namespace {
             .fillWidth = true,
             .flexGrow = 1.0F,
         },
-        std::move(slider), std::move(valueInput)
+        std::move(slider),
+        std::move(valueInput)
     );
   }
 
   std::unique_ptr<Flex> makeToggleRow(
-      std::string_view labelText, const std::string& key, bool fallback, const Settings& s, DesktopWidgetsEditor* editor
+      std::string_view labelText,
+      const std::string& key,
+      bool fallback,
+      const Settings& s,
+      DesktopWidgetsEditor* editor
   ) {
     return makeRow(
         labelText,
@@ -265,35 +288,68 @@ namespace {
   }
 
   std::unique_ptr<Flex> makeSliderRow(
-      std::string_view labelText, const std::string& key, double fallback, double minVal, double maxVal, double step,
-      const Settings& s, DesktopWidgetsEditor* editor
+      std::string_view labelText,
+      const std::string& key,
+      double fallback,
+      double minVal,
+      double maxVal,
+      double step,
+      const Settings& s,
+      DesktopWidgetsEditor* editor
   ) {
-    return makeRow(labelText, makeSliderControl(getDouble(s, key, fallback), minVal, maxVal, step, false, editor, key));
+    return makeRow(
+        labelText,
+        makeSliderControl(getDouble(s, key, fallback), minVal, maxVal, step, false, editor, key)
+    );
   }
 
   // Integer-valued slider: commits std::int64_t so the stored value matches the
   // schema's Int type (plugin manifest int settings).
   std::unique_ptr<Flex> makeIntSliderRow(
-      std::string_view labelText, const std::string& key, double fallback, double minVal, double maxVal, double step,
-      const Settings& s, DesktopWidgetsEditor* editor
+      std::string_view labelText,
+      const std::string& key,
+      double fallback,
+      double minVal,
+      double maxVal,
+      double step,
+      const Settings& s,
+      DesktopWidgetsEditor* editor
   ) {
     return makeRow(
         labelText,
-        makeSliderControl(getDouble(s, key, fallback), minVal, maxVal, std::max(1.0, step), true, editor, key)
+        makeSliderControl(
+            getDouble(s, key, fallback),
+            minVal,
+            maxVal,
+            std::max(1.0, step),
+            true,
+            editor,
+            key
+        )
     );
   }
 
   std::unique_ptr<Flex> makeStepperRow(
-      std::string_view labelText, const std::string& key, int fallback, int minVal, int maxVal, int step,
-      const std::optional<std::string>& valueSuffix, const Settings& s, DesktopWidgetsEditor* editor
+      std::string_view labelText,
+      const std::string& key,
+      int fallback,
+      int minVal,
+      int maxVal,
+      int step,
+      const std::optional<std::string>& valueSuffix,
+      const Settings& s,
+      DesktopWidgetsEditor* editor
   ) {
     // A plugin manifest may declare minValue > maxValue; order the range so both
     // the clamp and the stepper below get a valid [min, max].
     if (maxVal < minVal) {
       std::swap(minVal, maxVal);
     }
-    const int currentValue =
-        std::clamp(static_cast<int>(std::llround(getDouble(s, key, static_cast<double>(fallback)))), minVal, maxVal);
+    const int currentValue = std::clamp(
+        static_cast<int>(std::llround(getDouble(s, key, static_cast<double>(fallback)))),
+        minVal,
+        maxVal
+    );
     return makeRow(
         labelText,
         ui::stepper({
@@ -311,7 +367,10 @@ namespace {
   }
 
   std::unique_ptr<Flex> makeColorSpecRow(
-      std::string_view labelText, const std::string& key, const std::string& fallbackValue, const Settings& s,
+      std::string_view labelText,
+      const std::string& key,
+      const std::string& fallbackValue,
+      const Settings& s,
       DesktopWidgetsEditor* editor
   ) {
     settings::ColorSpecSelectOptions options{
@@ -325,14 +384,18 @@ namespace {
         .flexGrow = true,
     };
     auto select = settings::makeColorSpecSelect(
-        std::move(options), [editor, key](std::string value) { editor->applySettingChange(key, std::move(value)); },
+        std::move(options),
+        [editor, key](std::string value) { editor->applySettingChange(key, std::move(value)); },
         [] {}
     );
     return makeRow(labelText, std::move(select));
   }
 
   std::unique_ptr<Flex> makeGlyphRow(
-      std::string_view labelText, const std::string& key, const std::string& value, DesktopWidgetsEditor* editor
+      std::string_view labelText,
+      const std::string& key,
+      const std::string& value,
+      DesktopWidgetsEditor* editor
   ) {
     auto input = ui::input({
         .value = value,
@@ -354,12 +417,15 @@ namespace {
               if (!currentValue.empty()) {
                 options.initialGlyph = currentValue;
               }
-              (void)GlyphPickerDialog::open(std::move(options), [editor, key](std::optional<GlyphPickerResult> result) {
-                if (!result.has_value()) {
-                  return;
-                }
-                editor->applySettingChange(key, result->name);
-              });
+              (void)GlyphPickerDialog::open(
+                  std::move(options),
+                  [editor, key](std::optional<GlyphPickerResult> result) {
+                    if (!result.has_value()) {
+                      return;
+                    }
+                    editor->applySettingChange(key, result->name);
+                  }
+              );
             },
         .configure = &Button::useForegroundHover,
     });
@@ -375,7 +441,10 @@ namespace {
   }
 
   std::unique_ptr<Flex> makeInputRow(
-      std::string_view labelText, const std::string& key, const std::string& value, const std::string& placeholder,
+      std::string_view labelText,
+      const std::string& key,
+      const std::string& value,
+      const std::string& placeholder,
       DesktopWidgetsEditor* editor
   ) {
     return makeRow(
@@ -385,13 +454,18 @@ namespace {
             .placeholder = placeholder,
             .controlHeight = Style::controlHeightSm,
             .flexGrow = 1.0F,
-            .onChange = [editor, key](const std::string& val) { editor->applySettingChange(key, val); },
+            .onChange = [editor, key](const std::string& val) {
+              editor->applySettingChange(key, val);
+            },
         })
     );
   }
 
   std::unique_ptr<Flex> makeStringListRow(
-      std::string_view labelText, const std::string& key, std::vector<std::string> items, DesktopWidgetsEditor* editor
+      std::string_view labelText,
+      const std::string& key,
+      std::vector<std::string> items,
+      DesktopWidgetsEditor* editor
   ) {
 
     auto row = ui::column({.align = FlexAlign::Stretch, .gap = Style::spaceXs, .fillWidth = true});
@@ -407,15 +481,22 @@ namespace {
     listEditor->setAddPlaceholder(i18n::tr("settings.controls.list.add-entry-placeholder"));
     listEditor->setAddLabel(i18n::tr("settings.controls.list.add-entry"));
     listEditor->setDragTooltip(i18n::tr("settings.controls.list.drag"));
-    wireListEditor(*listEditor, std::move(items), [editor, key](const std::vector<std::string>& values) {
-      editor->applySettingChange(key, values);
-    });
+    wireListEditor(
+        *listEditor,
+        std::move(items),
+        [editor, key](const std::vector<std::string>& values) {
+          editor->applySettingChange(key, values);
+        }
+    );
     row->addChild(std::move(listEditor));
     return row;
   }
 
   std::unique_ptr<Flex> makeStringMapRow(
-      std::string_view labelText, const std::string& key, WidgetSettingStringMap entries, DesktopWidgetsEditor* editor
+      std::string_view labelText,
+      const std::string& key,
+      WidgetSettingStringMap entries,
+      DesktopWidgetsEditor* editor
   ) {
     auto rows = ui::column({.gap = Style::spaceSm, .fillWidth = true, .flexGrow = 1.0F});
     std::vector<std::string> keys;
@@ -435,7 +516,9 @@ namespace {
               .controlHeight = Style::controlHeightSm,
               .flexGrow = 1.0F,
               .onSubmit =
-                  [editor, key, entries, oldKey = entryKey, entryValue](const std::string& newKey) mutable {
+                  [editor, key, entries, oldKey = entryKey, entryValue](
+                      const std::string& newKey
+                  ) mutable {
                     if (newKey.empty() || newKey == oldKey) {
                       return;
                     }
@@ -541,8 +624,12 @@ namespace {
   }
 
   std::unique_ptr<Flex> makePathPickerRow(
-      std::string_view labelText, const std::string& key, const std::string& value, PathBrowseKind kind,
-      std::vector<std::string> extensions, DesktopWidgetsEditor* editor
+      std::string_view labelText,
+      const std::string& key,
+      const std::string& value,
+      PathBrowseKind kind,
+      std::vector<std::string> extensions,
+      DesktopWidgetsEditor* editor
   ) {
     Input* inputPtr = nullptr;
     auto input = ui::input({
@@ -550,7 +637,9 @@ namespace {
         .value = value,
         .controlHeight = Style::controlHeightSm,
         .flexGrow = 1.0F,
-        .onChange = [editor, key](const std::string& path) { editor->applySettingChange(key, path); },
+        .onChange = [editor, key](const std::string& path) {
+          editor->applySettingChange(key, path);
+        },
     });
     const bool selectFolder = kind == PathBrowseKind::Folder;
     auto browse = ui::button({
@@ -573,7 +662,8 @@ namespace {
               }
               applyPathDialogStartValue(options, inputPtr->value(), kind);
               (void)FileDialog::open(
-                  std::move(options), [editor, key, inputPtr](std::optional<std::filesystem::path> result) {
+                  std::move(options),
+                  [editor, key, inputPtr](std::optional<std::filesystem::path> result) {
                     if (!result.has_value()) {
                       return;
                     }
@@ -595,8 +685,11 @@ namespace {
     return makeRow(labelText, std::move(control));
   }
 
-  std::unique_ptr<Flex>
-  makeFilePickerRow(std::string_view labelText, const std::string& key, DesktopWidgetsEditor* editor) {
+  std::unique_ptr<Flex> makeFilePickerRow(
+      std::string_view labelText,
+      const std::string& key,
+      DesktopWidgetsEditor* editor
+  ) {
     return makeRow(
         labelText,
         ui::button({
@@ -608,20 +701,26 @@ namespace {
               options.mode = FileDialogMode::Open;
               options.title = i18n::tr("desktop-widgets.editor.dialogs.select-sticker-image");
               options.extensions = DirectoryScanner::imageExtensionFilter(true);
-              (void)FileDialog::open(std::move(options), [editor, key](std::optional<std::filesystem::path> result) {
-                if (result) {
-                  editor->applySettingChange(key, result->string());
-                }
-              });
+              (void)FileDialog::open(
+                  std::move(options),
+                  [editor, key](std::optional<std::filesystem::path> result) {
+                    if (result) {
+                      editor->applySettingChange(key, result->string());
+                    }
+                  }
+              );
             },
         })
     );
   }
 
   std::unique_ptr<Flex> makeSelectRow(
-      std::string_view labelText, const std::string& key,
-      const std::vector<settings::WidgetSettingSelectOption>& options, const std::string& currentValue,
-      bool literalLabels, DesktopWidgetsEditor* editor
+      std::string_view labelText,
+      const std::string& key,
+      const std::vector<settings::WidgetSettingSelectOption>& options,
+      const std::string& currentValue,
+      bool literalLabels,
+      DesktopWidgetsEditor* editor
   ) {
     std::vector<std::string> labels;
     std::vector<std::string> values;
@@ -644,18 +743,21 @@ namespace {
             .selectedIndex = selectedIndex,
             .controlHeight = Style::controlHeightSm,
             .flexGrow = 1.0F,
-            .onSelectionChanged = [editor, key, values = std::move(values)](std::size_t index, std::string_view) {
-              if (index < values.size()) {
-                editor->applySettingChange(key, values[index]);
-              }
-            },
+            .onSelectionChanged =
+                [editor, key, values = std::move(values)](std::size_t index, std::string_view) {
+                  if (index < values.size()) {
+                    editor->applySettingChange(key, values[index]);
+                  }
+                },
         })
     );
   }
 
   std::unique_ptr<Flex> makeSegmentedRow(
-      std::string_view labelText, const std::string& key,
-      const std::vector<settings::WidgetSettingSelectOption>& options, const std::string& currentValue,
+      std::string_view labelText,
+      const std::string& key,
+      const std::vector<settings::WidgetSettingSelectOption>& options,
+      const std::string& currentValue,
       DesktopWidgetsEditor* editor
   ) {
     std::vector<std::string> values;
@@ -688,7 +790,9 @@ namespace {
   }
 
   void addSpecSettings(
-      Flex& content, const std::vector<settings::WidgetSettingSpec>& specs, const Settings& s,
+      Flex& content,
+      const std::vector<settings::WidgetSettingSpec>& specs,
+      const Settings& s,
       DesktopWidgetsEditor* editor
   ) {
     for (const auto& spec : specs) {
@@ -701,7 +805,9 @@ namespace {
       switch (spec.control) {
       case settings::WidgetControlKind::Bool: {
         const auto* defVal = std::get_if<bool>(&spec.schema.defaultValue);
-        content.addChild(makeToggleRow(label, spec.schema.key, defVal != nullptr ? *defVal : false, s, editor));
+        content.addChild(
+            makeToggleRow(label, spec.schema.key, defVal != nullptr ? *defVal : false, s, editor)
+        );
         break;
       }
 
@@ -709,16 +815,35 @@ namespace {
         const auto* defVal = std::get_if<std::int64_t>(&spec.schema.defaultValue);
         const int fallback = static_cast<int>(defVal != nullptr ? *defVal : 0);
         const int minVal = static_cast<int>(std::lround(spec.schema.minValue.value_or(0.0)));
-        const int maxVal = static_cast<int>(std::lround(spec.schema.maxValue.value_or(std::max(fallback, 100))));
+        const int maxVal =
+            static_cast<int>(std::lround(spec.schema.maxValue.value_or(std::max(fallback, 100))));
         const int step = static_cast<int>(std::max(1.0, spec.schema.step.value_or(1.0)));
         if (spec.stepper) {
-          const std::optional<std::string> suffix =
-              spec.valueSuffix.empty() ? std::nullopt : std::optional<std::string>{spec.valueSuffix};
-          content.addChild(makeStepperRow(label, spec.schema.key, fallback, minVal, maxVal, step, suffix, s, editor));
+          const std::optional<std::string> suffix = spec.valueSuffix.empty()
+              ? std::nullopt
+              : std::optional<std::string>{spec.valueSuffix};
+          content.addChild(makeStepperRow(
+              label,
+              spec.schema.key,
+              fallback,
+              minVal,
+              maxVal,
+              step,
+              suffix,
+              s,
+              editor
+          ));
         } else {
-          content.addChild(
-              makeIntSliderRow(label, spec.schema.key, static_cast<double>(fallback), minVal, maxVal, step, s, editor)
-          );
+          content.addChild(makeIntSliderRow(
+              label,
+              spec.schema.key,
+              static_cast<double>(fallback),
+              minVal,
+              maxVal,
+              step,
+              s,
+              editor
+          ));
         }
         break;
       }
@@ -728,15 +853,23 @@ namespace {
         const double fallback = defVal != nullptr ? *defVal : 0.0;
         const double minVal = spec.schema.minValue.value_or(0.0);
         const double maxVal = spec.schema.maxValue.value_or(1.0);
-        content.addChild(
-            makeSliderRow(label, spec.schema.key, fallback, minVal, maxVal, spec.schema.step.value_or(1.0), s, editor)
-        );
+        content.addChild(makeSliderRow(
+            label,
+            spec.schema.key,
+            fallback,
+            minVal,
+            maxVal,
+            spec.schema.step.value_or(1.0),
+            s,
+            editor
+        ));
         break;
       }
 
       case settings::WidgetControlKind::StringList: {
         const auto* defaultValue = std::get_if<std::vector<std::string>>(&spec.schema.defaultValue);
-        std::vector<std::string> value = defaultValue != nullptr ? *defaultValue : std::vector<std::string>{};
+        std::vector<std::string> value =
+            defaultValue != nullptr ? *defaultValue : std::vector<std::string>{};
         if (const auto it = s.find(spec.schema.key); it != s.end()) {
           if (const auto* configured = std::get_if<std::vector<std::string>>(&it->second)) {
             value = *configured;
@@ -748,7 +881,8 @@ namespace {
 
       case settings::WidgetControlKind::StringMap: {
         const auto* defaultValue = std::get_if<WidgetSettingStringMap>(&spec.schema.defaultValue);
-        WidgetSettingStringMap value = defaultValue != nullptr ? *defaultValue : WidgetSettingStringMap{};
+        WidgetSettingStringMap value =
+            defaultValue != nullptr ? *defaultValue : WidgetSettingStringMap{};
         if (const auto it = s.find(spec.schema.key); it != s.end()) {
           if (const auto* configured = std::get_if<WidgetSettingStringMap>(&it->second)) {
             value = *configured;
@@ -764,9 +898,13 @@ namespace {
         if (spec.schema.key == "image_path") {
           content.addChild(makeFilePickerRow(label, spec.schema.key, editor));
         } else {
-          content.addChild(
-              makeInputRow(label, spec.schema.key, getStr(s, spec.schema.key, fallback), fallback, editor)
-          );
+          content.addChild(makeInputRow(
+              label,
+              spec.schema.key,
+              getStr(s, spec.schema.key, fallback),
+              fallback,
+              editor
+          ));
         }
         break;
       }
@@ -775,10 +913,16 @@ namespace {
       case settings::WidgetControlKind::Folder: {
         const auto* defVal = std::get_if<std::string>(&spec.schema.defaultValue);
         const std::string fallback = defVal != nullptr ? *defVal : std::string{};
-        const PathBrowseKind kind =
-            spec.control == settings::WidgetControlKind::Folder ? PathBrowseKind::Folder : PathBrowseKind::File;
+        const PathBrowseKind kind = spec.control == settings::WidgetControlKind::Folder
+            ? PathBrowseKind::Folder
+            : PathBrowseKind::File;
         content.addChild(makePathPickerRow(
-            label, spec.schema.key, getStr(s, spec.schema.key, fallback), kind, spec.extensions, editor
+            label,
+            spec.schema.key,
+            getStr(s, spec.schema.key, fallback),
+            kind,
+            spec.extensions,
+            editor
         ));
         break;
       }
@@ -786,7 +930,9 @@ namespace {
       case settings::WidgetControlKind::Glyph: {
         const auto* defVal = std::get_if<std::string>(&spec.schema.defaultValue);
         const std::string fallback = defVal != nullptr ? *defVal : std::string{};
-        content.addChild(makeGlyphRow(label, spec.schema.key, getStr(s, spec.schema.key, fallback), editor));
+        content.addChild(
+            makeGlyphRow(label, spec.schema.key, getStr(s, spec.schema.key, fallback), editor)
+        );
         break;
       }
 
@@ -795,20 +941,31 @@ namespace {
         const std::string fallback = defVal != nullptr ? *defVal : std::string{};
         const std::string currentValue = getStr(s, spec.schema.key, fallback);
         if (spec.segmented) {
-          content.addChild(makeSegmentedRow(label, spec.schema.key, spec.options, currentValue, editor));
-        } else {
           content.addChild(
-              makeSelectRow(label, spec.schema.key, spec.options, currentValue, spec.literalLabels, editor)
+              makeSegmentedRow(label, spec.schema.key, spec.options, currentValue, editor)
           );
+        } else {
+          content.addChild(makeSelectRow(
+              label,
+              spec.schema.key,
+              spec.options,
+              currentValue,
+              spec.literalLabels,
+              editor
+          ));
         }
         break;
       }
 
       case settings::WidgetControlKind::ColorSpec: {
         const auto* defVal = std::get_if<std::string>(&spec.schema.defaultValue);
-        content.addChild(
-            makeColorSpecRow(label, spec.schema.key, defVal != nullptr ? *defVal : std::string{}, s, editor)
-        );
+        content.addChild(makeColorSpecRow(
+            label,
+            spec.schema.key,
+            defVal != nullptr ? *defVal : std::string{},
+            s,
+            editor
+        ));
         break;
       }
 
@@ -837,7 +994,8 @@ namespace {
     );
   }
 
-  std::unique_ptr<Flex> makeResetDefaultsRow(DesktopWidgetsEditor* editor, std::function<void()> onReset) {
+  std::unique_ptr<Flex>
+  makeResetDefaultsRow(DesktopWidgetsEditor* editor, std::function<void()> onReset) {
     return ui::row(
         {
             .justify = FlexJustify::End,
@@ -859,8 +1017,12 @@ namespace {
   }
 
   void addSettingsSection(
-      Flex& content, const std::vector<settings::WidgetSettingSpec>& specs, const Settings& s,
-      DesktopWidgetsEditor* editor, std::string_view labelKey, bool separator
+      Flex& content,
+      const std::vector<settings::WidgetSettingSpec>& specs,
+      const Settings& s,
+      DesktopWidgetsEditor* editor,
+      std::string_view labelKey,
+      bool separator
   ) {
     if (!hasVisibleSpecs(specs, s)) {
       return;
@@ -870,9 +1032,21 @@ namespace {
     addSpecSettings(content, specs, s, editor);
   }
 
-  void addBackgroundSection(Flex& content, const Settings& s, DesktopWidgetsEditor* editor, std::string_view type) {
+  void addBackgroundSection(
+      Flex& content,
+      const Settings& s,
+      DesktopWidgetsEditor* editor,
+      std::string_view type
+  ) {
     const auto specs = desktop_settings::commonDesktopWidgetSettingSpecs(type);
-    addSettingsSection(content, specs, s, editor, "desktop-widgets.editor.settings.background-section", true);
+    addSettingsSection(
+        content,
+        specs,
+        s,
+        editor,
+        "desktop-widgets.editor.settings.background-section",
+        true
+    );
   }
 
 } // namespace
@@ -886,8 +1060,9 @@ void DesktopWidgetsEditor::applySettingChange(const std::string& key, WidgetSett
 
     const bool collectionValue = std::holds_alternative<std::vector<std::string>>(value)
         || std::holds_alternative<WidgetSettingStringMap>(value);
-    const bool rebuildInspector =
-        settingChangeAffectsInspectorVisibility(state->type, key) || key == "background" || collectionValue;
+    const bool rebuildInspector = settingChangeAffectsInspectorVisibility(state->type, key)
+        || key == "background"
+        || collectionValue;
     state->settings[key] = value;
 
     if (lockscreen_login_box::isLoginBoxWidget(*state)
@@ -900,16 +1075,31 @@ void DesktopWidgetsEditor::applySettingChange(const std::string& key, WidgetSett
           layoutSurface != nullptr && layoutSurface->surface != nullptr) {
         screenWidth = static_cast<float>(layoutSurface->surface->width());
       }
-      const lockscreen_login_box::LoginBoxStyle style = lockscreen_login_box::resolveStyle(state->settings);
+      const lockscreen_login_box::LoginBoxStyle style =
+          lockscreen_login_box::resolveStyle(state->settings);
       const bool showInfo = lockscreen_login_box::styleShowsInfoExtras(style);
       if (key == lockscreen_login_box::kLayoutKey) {
         lockscreen_login_box::defaultPanelSize(
-            screenWidth, state->boxWidth, state->boxHeight, style.layout, style.showSessionButtons, showInfo
+            screenWidth,
+            state->boxWidth,
+            state->boxHeight,
+            style.layout,
+            style.showSessionButtons,
+            showInfo
         );
       } else {
-        state->boxHeight = lockscreen_login_box::defaultPanelHeight(style.layout, style.showSessionButtons, showInfo);
+        state->boxHeight = lockscreen_login_box::defaultPanelHeight(
+            style.layout,
+            style.showSessionButtons,
+            showInfo
+        );
         lockscreen_login_box::clampPanelSize(
-            screenWidth, state->boxWidth, state->boxHeight, style.layout, style.showSessionButtons, showInfo
+            screenWidth,
+            state->boxWidth,
+            state->boxHeight,
+            style.layout,
+            style.showSessionButtons,
+            showInfo
         );
       }
     }
@@ -933,7 +1123,8 @@ void DesktopWidgetsEditor::applySettingChange(const std::string& key, WidgetSett
     m_renderContext->makeCurrent(surface->surface->renderTarget());
     Renderer& renderer = surface->surface->renderTarget().renderer();
 
-    if (view.widget != nullptr && view.widget->applySetting(key, value, state->settings, renderer)) {
+    if (view.widget != nullptr
+        && view.widget->applySetting(key, value, state->settings, renderer)) {
       applyViewState(view, *state, true);
       updateSelectionVisuals(*surface);
       if (rebuildInspector) {
@@ -959,7 +1150,9 @@ void DesktopWidgetsEditor::applySettingChange(const std::string& key, WidgetSett
     }
 
     newWidget->create();
-    if (state->type == "audio_visualizer" || state->type == "fancy_audio_visualizer" || state->type == "button") {
+    if (state->type == "audio_visualizer"
+        || state->type == "fancy_audio_visualizer"
+        || state->type == "button") {
       newWidget->setEditorPreview(true);
     }
     newWidget->setAnimationManager(&surface->animations);
@@ -997,7 +1190,8 @@ void DesktopWidgetsEditor::applySettingChange(const std::string& key, WidgetSett
     view.widget = std::move(newWidget);
 
     applyViewState(view, *state, false);
-    if ((state->type == "audio_visualizer" || state->type == "fancy_audio_visualizer") && surface->surface != nullptr) {
+    if ((state->type == "audio_visualizer" || state->type == "fancy_audio_visualizer")
+        && surface->surface != nullptr) {
       surface->surface->requestFrameTick();
     }
     updateSelectionVisuals(*surface);
@@ -1024,9 +1218,14 @@ void DesktopWidgetsEditor::resetSelectedWidgetSettings() {
           surface != nullptr && surface->surface != nullptr) {
         screenWidth = static_cast<float>(surface->surface->width());
       }
-      const lockscreen_login_box::LoginBoxStyle style = lockscreen_login_box::resolveStyle(state->settings);
+      const lockscreen_login_box::LoginBoxStyle style =
+          lockscreen_login_box::resolveStyle(state->settings);
       lockscreen_login_box::defaultPanelSize(
-          screenWidth, state->boxWidth, state->boxHeight, style.layout, style.showSessionButtons,
+          screenWidth,
+          state->boxWidth,
+          state->boxHeight,
+          style.layout,
+          style.showSessionButtons,
           lockscreen_login_box::styleShowsInfoExtras(style)
       );
     }
@@ -1035,14 +1234,17 @@ void DesktopWidgetsEditor::resetSelectedWidgetSettings() {
 }
 
 void DesktopWidgetsEditor::buildInspector(
-    OverlaySurface& surface, Node& root, const DesktopWidgetState& selectedState
+    OverlaySurface& surface,
+    Node& root,
+    const DesktopWidgetState& selectedState
 ) {
   Renderer& renderer = surface.surface->renderTarget().renderer();
   auto handleArea = ui::inputArea({});
   handleArea->setParticipatesInLayout(false);
   handleArea->setZIndex(1);
   handleArea->setCursorShape(WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_MOVE);
-  handleArea->setOnPress([this, outputName = surface.outputName](const InputArea::PointerData& data) {
+  handleArea->setOnPress([this,
+                          outputName = surface.outputName](const InputArea::PointerData& data) {
     if (data.button != BTN_LEFT) {
       return;
     }
@@ -1070,12 +1272,19 @@ void DesktopWidgetsEditor::buildInspector(
   content->setPadding(Style::spaceSm, Style::spaceMd);
 
   const auto typeSpecs = desktop_settings::desktopWidgetSettingSpecs(selectedState.type);
-  const auto backgroundSpecs = desktop_settings::commonDesktopWidgetSettingSpecs(selectedState.type);
+  const auto backgroundSpecs =
+      desktop_settings::commonDesktopWidgetSettingSpecs(selectedState.type);
   addSettingsSection(
-      *content, typeSpecs, selectedState.settings, this, "desktop-widgets.editor.settings.widget-section", false
+      *content,
+      typeSpecs,
+      selectedState.settings,
+      this,
+      "desktop-widgets.editor.settings.widget-section",
+      false
   );
   addBackgroundSection(*content, selectedState.settings, this, selectedState.type);
-  if (hasVisibleSpecs(typeSpecs, selectedState.settings) || hasVisibleSpecs(backgroundSpecs, selectedState.settings)) {
+  if (hasVisibleSpecs(typeSpecs, selectedState.settings)
+      || hasVisibleSpecs(backgroundSpecs, selectedState.settings)) {
     content->addChild(makeResetDefaultsRow(this, [this] { resetSelectedWidgetSettings(); }));
   }
 
@@ -1107,13 +1316,16 @@ void DesktopWidgetsEditor::buildInspector(
               .paddingH = Style::spaceMd,
               .fill = colorSpecFromRole(
                   ColorRole::SurfaceContainer,
-                  0.85F /* palette-alpha-exception: The inspector header uses the same layered chrome as the editor
-                           toolbar. No opaque role matches it. */
+                  0.85F /* palette-alpha-exception: The inspector header uses the same layered
+                           chrome as the editor toolbar. No opaque role matches it. */
               ),
               .minHeight = Style::controlHeightSm,
               .fillWidth = true,
               .width = kInspectorWidth,
-              .configure = [](Flex& flex) { flex.setStyleRadii(Radii(Style::radiusXl, Style::radiusXl, 0.0F, 0.0F)); },
+              .configure =
+                  [](Flex& flex) {
+                    flex.setStyleRadii(Radii(Style::radiusXl, Style::radiusXl, 0.0F, 0.0F));
+                  },
           },
           ui::row(
               {

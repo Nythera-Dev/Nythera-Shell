@@ -26,12 +26,14 @@ namespace capture {
     std::uint8_t b = 0;
 
     [[nodiscard]] constexpr Color color() const noexcept {
-      return rgbHex((static_cast<std::uint32_t>(r) << 16U) | (static_cast<std::uint32_t>(g) << 8U) | b);
+      return rgbHex(
+          (static_cast<std::uint32_t>(r) << 16U) | (static_cast<std::uint32_t>(g) << 8U) | b
+      );
     }
   };
 
-  // Frozen-screen color picker: the pointer is replaced by a loupe that magnifies the device pixels around
-  // the sampled one. Pointer motion aims, arrow keys nudge by device pixels.
+  // Frozen-screen color picker: the pointer is replaced by a loupe that magnifies the device pixels
+  // around the sampled one. Pointer motion aims, arrow keys nudge by device pixels.
   class ColorPickerOverlay {
   public:
     // nullopt = cancelled (cancel keybind or output change).
@@ -51,8 +53,9 @@ namespace capture {
       std::string cancel; // [keybinds].cancel
     };
     void setKeybindLabels(KeybindLabels labels);
-    // Takes the frozen frames. The loupe stays hidden until the pointer enters; if an arrow key comes first,
-    // it starts at the center pixel of initialOutput (or of the first frame's output when that has no frame).
+    // Takes the frozen frames. The loupe stays hidden until the pointer enters; if an arrow key
+    // comes first, it starts at the center pixel of initialOutput (or of the first frame's output
+    // when that has no frame).
     void begin(std::vector<FrozenScreenshot> screenshots, wl_output* initialOutput);
     // Immediate teardown without a callback, for when another capture mode takes over.
     void cancel();
@@ -73,7 +76,8 @@ namespace capture {
     void abortWithError(const std::string& message);
     void setSampleFromPointer(wl_output* output, float localX, float localY);
     void nudgeSample(int dx, int dy);
-    // Clamps to the output's frame, records the arrow-key offset from the pointer, and refreshes the loupe.
+    // Clamps to the output's frame, records the arrow-key offset from the pointer, and refreshes
+    // the loupe.
     void moveSample(wl_output* output, int x, int y);
     void refreshLoupes();
     void refreshLoupe(Instance& instance);
@@ -82,7 +86,8 @@ namespace capture {
     void layoutLoupe(Instance& instance);
     // Steps the zoom level; negative zooms in (fewer, larger pixels).
     void changeZoom(int direction);
-    // Puts the usage hint at the bottom or top edge, whichever the loupe and its readout are clear of.
+    // Puts the usage hint at the bottom or top edge, whichever the loupe and its readout are clear
+    // of.
     void placeHint(Instance& instance);
     void finishLater(std::optional<PickedColor> result);
     [[nodiscard]] const ScreencopyImage* frozenImage(wl_output* output) const;
@@ -99,8 +104,9 @@ namespace capture {
     wl_output* m_sampleOutput = nullptr;
     int m_sampleX = 0;
     int m_sampleY = 0;
-    // Device pixel under the hidden pointer, and the arrow-key offset of the sample from it. Pointer motion keeps
-    // the offset, so the loupe moves on from a nudged pixel instead of snapping back.
+    // Device pixel under the hidden pointer, and the arrow-key offset of the sample from it.
+    // Pointer motion keeps the offset, so the loupe moves on from a nudged pixel instead of
+    // snapping back.
     wl_output* m_pointerOutput = nullptr;
     int m_pointerX = 0;
     int m_pointerY = 0;

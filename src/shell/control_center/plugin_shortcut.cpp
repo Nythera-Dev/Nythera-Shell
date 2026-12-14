@@ -28,10 +28,15 @@ namespace {
 } // namespace
 
 PluginShortcut::PluginShortcut(scripting::PluginRuntimeContext context)
-    : m_entryId(std::move(context.entryId)), m_sourcePath(std::move(context.sourcePath)),
-      m_pluginDir(std::move(context.pluginDir)), m_settings(std::move(context.settings)),
-      m_scriptApi(context.scriptApi), m_fileWatcher(context.fileWatcher), m_httpClient(context.httpClient),
-      m_clipboard(context.clipboard), m_platform(context.platform) {
+    : m_entryId(std::move(context.entryId)),
+      m_sourcePath(std::move(context.sourcePath)),
+      m_pluginDir(std::move(context.pluginDir)),
+      m_settings(std::move(context.settings)),
+      m_scriptApi(context.scriptApi),
+      m_fileWatcher(context.fileWatcher),
+      m_httpClient(context.httpClient),
+      m_clipboard(context.clipboard),
+      m_platform(context.platform) {
   start();
 }
 
@@ -55,7 +60,12 @@ void PluginShortcut::start() {
     return;
   }
   m_runtime = std::make_shared<scripting::ScriptRuntime>(
-      m_entryId, m_settings, m_scriptApi, m_pluginDir, m_httpClient, m_clipboard
+      m_entryId,
+      m_settings,
+      m_scriptApi,
+      m_pluginDir,
+      m_httpClient,
+      m_clipboard
   );
 
   auto alive = std::weak_ptr<bool>(m_alive);

@@ -40,10 +40,13 @@ namespace scripting {
     std::vector<std::string>* problems() const noexcept { return m_problems; }
 
     // Records "<context>: <message>". A no-op outside lint.
-    template <typename... Args> void problem(std::format_string<Args...> fmt, Args&&... args) const {
+    template <typename... Args>
+    void problem(std::format_string<Args...> fmt, Args&&... args) const {
       if (m_problems != nullptr) {
         std::string message = std::format(fmt, std::forward<Args>(args)...);
-        m_problems->push_back(m_context.empty() ? std::move(message) : std::format("{}: {}", m_context, message));
+        m_problems->push_back(
+            m_context.empty() ? std::move(message) : std::format("{}: {}", m_context, message)
+        );
       }
     }
 

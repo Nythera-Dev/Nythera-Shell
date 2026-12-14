@@ -45,8 +45,8 @@ namespace {
   constexpr auto kWindowBefore = std::chrono::hours{24 * 365};
   constexpr auto kWindowAfter = std::chrono::hours{24 * 365};
   constexpr std::size_t kMaxCacheBytes = 32U * 1024U * 1024U;
-  // Ceiling on the events one vdir account may contribute. A vdir tree is arbitrary user data with no
-  // server-side bound, so the read stops here rather than growing the snapshot without limit.
+  // Ceiling on the events one vdir account may contribute. A vdir tree is arbitrary user data with
+  // no server-side bound, so the read stops here rather than growing the snapshot without limit.
   constexpr std::size_t kMaxVdirEventsPerAccount = 100'000;
 
   std::int64_t toUnix(std::chrono::system_clock::time_point tp) {
@@ -63,7 +63,8 @@ namespace {
     return {};
   }
 
-  std::vector<CalendarSource> sourcesFromCollections(const std::vector<calendar::CalDavCollection>& collections) {
+  std::vector<CalendarSource>
+  sourcesFromCollections(const std::vector<calendar::CalDavCollection>& collections) {
     std::vector<CalendarSource> sources;
     sources.reserve(collections.size());
     for (const calendar::CalDavCollection& collection : collections) {
@@ -79,7 +80,9 @@ namespace {
   }
 
   security::SecureBuffer secureBuffer(std::string_view value) {
-    return security::SecureBuffer(std::span(reinterpret_cast<const std::uint8_t*>(value.data()), value.size()));
+    return security::SecureBuffer(
+        std::span(reinterpret_cast<const std::uint8_t*>(value.data()), value.size())
+    );
   }
 
   std::string secretString(const calendar::CalendarCredentialStore::Secret& value) {
@@ -91,13 +94,15 @@ namespace {
   }
 
   // The failure of a password or token lookup that didn't return one.
-  calendar::SyncFailure credentialFailure(security::SecretStoreStatus status, CalendarCredentialSource source) {
+  calendar::SyncFailure
+  credentialFailure(security::SecretStoreStatus status, CalendarCredentialSource source) {
     switch (status) {
     case security::SecretStoreStatus::Cancelled:
       return calendar::SyncFailure::Cancelled;
     case security::SecretStoreStatus::Unavailable:
     case security::SecretStoreStatus::DeniedOrLocked:
-      // A locked keyring is fixed by unlocking it (Retry); an unreadable password file in the account's settings.
+      // A locked keyring is fixed by unlocking it (Retry); an unreadable password file in the
+      // account's settings.
       return source == CalendarCredentialSource::File ? calendar::SyncFailure::Credentials
                                                       : calendar::SyncFailure::CredentialsLocked;
     case security::SecretStoreStatus::Success: // found, but empty
@@ -108,8 +113,11 @@ namespace {
     return calendar::SyncFailure::Credentials;
   }
 
-  // Whether this process can read the file at path, as libcurl must to load a client certificate or key.
-  bool isReadableFile(const std::string& path) { return !path.empty() && ::access(path.c_str(), R_OK) == 0; }
+  // Whether this process can read the file at path, as libcurl must to load a client certificate or
+  // key.
+  bool isReadableFile(const std::string& path) {
+    return !path.empty() && ::access(path.c_str(), R_OK) == 0;
+  }
 
   void wipeString(std::string& value) {
     if (!value.empty()) {
@@ -129,13 +137,16 @@ struct CalendarService::VdirWorker : std::enable_shared_from_this<CalendarServic
     std::chrono::system_clock::time_point windowStart;
     std::chrono::system_clock::time_point windowEnd;
     std::function<void(
-        calendar::SyncFailure failure, std::vector<CalendarSource> sources,
-        std::vector<std::filesystem::path> watchedPaths, std::vector<CalendarEvent> events
+        calendar::SyncFailure failure,
+        std::vector<CalendarSource> sources,
+        std::vector<std::filesystem::path> watchedPaths,
+        std::vector<CalendarEvent> events
     )>
         callback;
   };
 
-  VdirWorker() : m_worker([this](std::stop_token stopToken) { workerLoop(std::move(stopToken)); }) {}
+  VdirWorker()
+      : m_worker([this](std::stop_token stopToken) { workerLoop(std::move(stopToken)); }) {}
   ~VdirWorker() { stop(); }
 
   bool enqueue(Request request) {
@@ -151,12 +162,19 @@ struct CalendarService::VdirWorker : std::enable_shared_from_this<CalendarServic
   }
 
   void deliver(
-      Request request, calendar::SyncFailure failure, std::vector<CalendarSource> sources,
-      std::vector<std::filesystem::path> watchedPaths, std::vector<CalendarEvent> events
+      Request request,
+      calendar::SyncFailure failure,
+      std::vector<CalendarSource> sources,
+      std::vector<std::filesystem::path> watchedPaths,
+      std::vector<CalendarEvent> events
   ) {
     const std::weak_ptr<VdirWorker> weak = weak_from_this();
-    DeferredCall::callLater([weak, cb = std::move(request.callback), failure, sources = std::move(sources),
-                             watchedPaths = std::move(watchedPaths), events = std::move(events)] mutable {
+    DeferredCall::callLater([weak,
+                             cb = std::move(request.callback),
+                             failure,
+                             sources = std::move(sources),
+                             watchedPaths = std::move(watchedPaths),
+                             events = std::move(events)] mutable {
       const auto state = weak.lock();
       if (!state || !state->accepting()) {
         return;
@@ -189,7 +207,9 @@ private:
       Request request;
       {
         std::unique_lock lock(m_mutex);
-        m_cv.wait(lock, [this, &stopToken] { return m_stopping || stopToken.stop_requested() || !m_requests.empty(); });
+        m_cv.wait(lock, [this, &stopToken] {
+          return m_stopping || stopToken.stop_requested() || !m_requests.empty();
+        });
         if (m_stopping || stopToken.stop_requested()) {
           return;
         }
@@ -198,9 +218,11 @@ private:
       }
 
       std::error_code ec;
-      if (!std::filesystem::exists(request.rootPath, ec) || !std::filesystem::is_directory(request.rootPath, ec)) {
+      if (!std::filesystem::exists(request.rootPath, ec)
+          || !std::filesystem::is_directory(request.rootPath, ec)) {
         kLog.warn(
-            "vdir account {} path does not exist or is not a directory: {}", request.accountId,
+            "vdir account {} path does not exist or is not a directory: {}",
+            request.accountId,
             request.rootPath.string()
         );
         deliver(std::move(request), calendar::SyncFailure::NotFound, {}, {}, {});
@@ -209,7 +231,11 @@ private:
 
       auto collections = calendar::discoverVdirCollections(request.rootPath);
       if (collections.empty()) {
-        kLog.warn("vdir account {} found no calendar collections in {}", request.accountId, request.rootPath.string());
+        kLog.warn(
+            "vdir account {} found no calendar collections in {}",
+            request.accountId,
+            request.rootPath.string()
+        );
         const auto rootPath = request.rootPath;
         deliver(std::move(request), calendar::SyncFailure::NoCalendars, {}, {rootPath}, {});
         continue;
@@ -247,10 +273,17 @@ private:
         if (!request.color.empty()) {
           col.colorHex = request.color;
         }
-        auto events =
-            calendar::loadVdirCollectionEvents(col, request.windowStart, request.windowEnd, remainingEvents, stopToken);
+        auto events = calendar::loadVdirCollectionEvents(
+            col,
+            request.windowStart,
+            request.windowEnd,
+            remainingEvents,
+            stopToken
+        );
         allEvents.insert(
-            allEvents.end(), std::make_move_iterator(events.begin()), std::make_move_iterator(events.end())
+            allEvents.end(),
+            std::make_move_iterator(events.begin()),
+            std::make_move_iterator(events.end())
         );
       }
 
@@ -259,7 +292,10 @@ private:
       }
 
       deliver(
-          std::move(request), calendar::SyncFailure::None, std::move(sources), std::move(watchedPaths),
+          std::move(request),
+          calendar::SyncFailure::None,
+          std::move(sources),
+          std::move(watchedPaths),
           std::move(allEvents)
       );
     }
@@ -273,11 +309,20 @@ private:
 };
 
 CalendarService::CalendarService(
-    ConfigService& configService, HttpClient& httpClient, security::SecretStore& secretStore,
-    security::StorageKeyProvider& storageKeyProvider, NotificationManager* notifications
+    ConfigService& configService,
+    HttpClient& httpClient,
+    security::SecretStore& secretStore,
+    security::StorageKeyProvider& storageKeyProvider,
+    NotificationManager* notifications
 )
-    : m_configService(configService), m_httpClient(httpClient), m_notifications(notifications), m_oauth(httpClient),
-      m_google(httpClient), m_credentials(secretStore), m_storageKeyProvider(storageKeyProvider), m_caldav(httpClient),
+    : m_configService(configService),
+      m_httpClient(httpClient),
+      m_notifications(notifications),
+      m_oauth(httpClient),
+      m_google(httpClient),
+      m_credentials(secretStore),
+      m_storageKeyProvider(storageKeyProvider),
+      m_caldav(httpClient),
       m_vdirWorker(std::make_shared<VdirWorker>()) {}
 
 CalendarService::~CalendarService() = default;
@@ -370,22 +415,26 @@ bool CalendarService::hasEncryptedCache() const {
 
 calendar::CredentialMigration CalendarService::credentialMigration() {
   calendar::CredentialMigration migration;
-  migration.complete = m_configService.stateBool(kSecurityMigrationOwner, kCalendarCredentialMigration).value_or(false);
+  migration.complete =
+      m_configService.stateBool(kSecurityMigrationOwner, kCalendarCredentialMigration)
+          .value_or(false);
   if (migration.complete) {
     return migration;
   }
 
   for (const CalendarConfig::Account& account : m_activeConfig.accounts) {
-    const auto append = [this, &migration, &account](std::string_view legacyName, calendar::CredentialKind kind) {
-      const auto value = m_configService.stateString(kCredentialOwner, account.id + std::string(legacyName));
-      if (value.has_value() && !value->empty()) {
-        migration.credentials.push_back({
-            .accountId = account.id,
-            .kind = kind,
-            .value = secureBuffer(*value),
-        });
-      }
-    };
+    const auto append =
+        [this, &migration, &account](std::string_view legacyName, calendar::CredentialKind kind) {
+          const auto value =
+              m_configService.stateString(kCredentialOwner, account.id + std::string(legacyName));
+          if (value.has_value() && !value->empty()) {
+            migration.credentials.push_back({
+                .accountId = account.id,
+                .kind = kind,
+                .value = secureBuffer(*value),
+            });
+          }
+        };
     if (account.credentialSource == CalendarCredentialSource::SecretService) {
       append("_password", calendar::CredentialKind::Password);
     }
@@ -396,7 +445,8 @@ calendar::CredentialMigration CalendarService::credentialMigration() {
     if (!m_configService.clearStateOwner(kCredentialOwner)) {
       return false;
     }
-    return m_configService.setStateBool(kSecurityMigrationOwner, kCalendarCredentialMigration, true);
+    return m_configService
+        .setStateBool(kSecurityMigrationOwner, kCalendarCredentialMigration, true);
   };
   return migration;
 }
@@ -455,8 +505,11 @@ void CalendarService::notifyGoogleConnectFailure(const std::string& body) const 
   }
   m_notifications->addInternal(
       i18n::tr("notifications.internal.calendar"),
-      i18n::tr("notifications.internal.calendar-google-connect-failed-title"), body, Urgency::Critical,
-      kDefaultNotificationTimeout * 2, std::string("nythera-glyph:calendar-x")
+      i18n::tr("notifications.internal.calendar-google-connect-failed-title"),
+      body,
+      Urgency::Critical,
+      kDefaultNotificationTimeout * 2,
+      std::string("nythera-glyph:calendar-x")
   );
 }
 
@@ -466,9 +519,12 @@ void CalendarService::notifyGoogleCredentialLocked() const {
     return;
   }
   m_notifications->addInternal(
-      i18n::tr("notifications.internal.calendar"), i18n::tr("notifications.internal.calendar-credential-locked-title"),
-      i18n::tr("notifications.internal.calendar-credential-locked-body"), Urgency::Normal,
-      kDefaultNotificationTimeout * 2, std::string("nythera-glyph:key")
+      i18n::tr("notifications.internal.calendar"),
+      i18n::tr("notifications.internal.calendar-credential-locked-title"),
+      i18n::tr("notifications.internal.calendar-credential-locked-body"),
+      Urgency::Normal,
+      kDefaultNotificationTimeout * 2,
+      std::string("nythera-glyph:key")
   );
 }
 
@@ -541,10 +597,14 @@ void CalendarService::tick() {
     requestRefresh();
   }
 
-  if (m_connect.state == ConnectState::Pending && !m_connect.inFlight && now >= m_connect.nextPollAt) {
+  if (m_connect.state == ConnectState::Pending
+      && !m_connect.inFlight
+      && now >= m_connect.nextPollAt) {
     if (now >= m_connect.deadline) {
       kLog.warn("google connect timed out for account {}", m_connect.accountId);
-      notifyGoogleConnectFailure(i18n::tr("notifications.internal.calendar-google-connect-timeout"));
+      notifyGoogleConnectFailure(
+          i18n::tr("notifications.internal.calendar-google-connect-timeout")
+      );
       m_connect.state = ConnectState::Failed;
       notifyChanged();
     } else {
@@ -552,7 +612,10 @@ void CalendarService::tick() {
     }
   }
 
-  if (m_credentialsInitialized && m_activeConfig.enabled && !m_refreshing && now >= m_nextRefreshAt) {
+  if (m_credentialsInitialized
+      && m_activeConfig.enabled
+      && !m_refreshing
+      && now >= m_nextRefreshAt) {
     startRefresh();
   }
 }
@@ -586,7 +649,8 @@ void CalendarService::dispatchPoll(const std::vector<pollfd>& fds, std::size_t s
 void CalendarService::scheduleNextRefresh() {
   const int minutes = std::max<std::int32_t>(1, m_activeConfig.refreshMinutes);
   // Never postpone a refresh requested while the last one was running.
-  m_nextRefreshAt = std::min(m_nextRefreshAt, std::chrono::steady_clock::now() + std::chrono::minutes{minutes});
+  m_nextRefreshAt =
+      std::min(m_nextRefreshAt, std::chrono::steady_clock::now() + std::chrono::minutes{minutes});
 }
 
 void CalendarService::requestRefresh() {
@@ -607,10 +671,12 @@ void CalendarService::startRefresh() {
   m_refreshing = true;
   m_runningRefreshGeneration = m_refreshGeneration;
   m_pendingAccounts = m_activeConfig.accounts.size();
-  // CalDAV finds its calendars and Google authorizes before downloading; the others download at once.
+  // CalDAV finds its calendars and Google authorizes before downloading; the others download at
+  // once.
   for (const CalendarConfig::Account& account : m_activeConfig.accounts) {
-    m_syncPhases[account.id] = account.type == "caldav" || account.type == "google" ? AccountStatus::Phase::Connecting
-                                                                                    : AccountStatus::Phase::Downloading;
+    m_syncPhases[account.id] = account.type == "caldav" || account.type == "google"
+        ? AccountStatus::Phase::Connecting
+        : AccountStatus::Phase::Downloading;
   }
   ++m_syncStatusRevision;
   notifyChanged();
@@ -631,12 +697,17 @@ void CalendarService::startRefresh() {
 }
 
 void CalendarService::accountDone(
-    const std::string& accountId, calendar::SyncFailure failure, std::vector<CalendarEvent> events,
+    const std::string& accountId,
+    calendar::SyncFailure failure,
+    std::vector<CalendarEvent> events,
     const std::vector<std::string>& retainedSources
 ) {
   const bool outdated = m_runningRefreshGeneration != m_refreshGeneration;
   if (outdated) {
-    kLog.debug("calendar account {} refreshed with an outdated config; dropping the result", accountId);
+    kLog.debug(
+        "calendar account {} refreshed with an outdated config; dropping the result",
+        accountId
+    );
   } else if (failure == calendar::SyncFailure::None) {
     kLog.debug("calendar account {} refreshed: {} event(s)", accountId, events.size());
     std::vector<CalendarEvent>& stored = m_eventsByAccount[accountId];
@@ -651,7 +722,9 @@ void CalendarService::accountDone(
     const auto it = m_eventsByAccount.find(accountId);
     const auto* status = failure == calendar::SyncFailure::Cancelled ? "was cancelled" : "failed";
     kLog.warn(
-        "calendar account {} refresh {}; keeping {} previously loaded event(s)", accountId, status,
+        "calendar account {} refresh {}; keeping {} previously loaded event(s)",
+        accountId,
+        status,
         it == m_eventsByAccount.end() ? 0 : it->second.size()
     );
   }
@@ -673,7 +746,10 @@ void CalendarService::accountDone(
   notifyChanged();
 }
 
-void CalendarService::recordSyncResult(const std::string& accountId, calendar::SyncFailure failure) {
+void CalendarService::recordSyncResult(
+    const std::string& accountId,
+    calendar::SyncFailure failure
+) {
   if (failure == calendar::SyncFailure::Cancelled) {
     return;
   }
@@ -684,10 +760,12 @@ void CalendarService::recordSyncResult(const std::string& accountId, calendar::S
   m_lastFailures.erase(accountId);
   const auto now = std::chrono::system_clock::now();
   m_lastSynced[accountId] = now;
-  m_configService.setStateString(kCalendarSyncOwner, accountId + "_last_synced", std::to_string(toUnix(now)));
+  m_configService
+      .setStateString(kCalendarSyncOwner, accountId + "_last_synced", std::to_string(toUnix(now)));
 }
 
-CalendarService::AccountStatus CalendarService::accountStatus(const CalendarConfig::Account& account) const {
+CalendarService::AccountStatus
+CalendarService::accountStatus(const CalendarConfig::Account& account) const {
   AccountStatus status;
   if (const auto it = m_lastSynced.find(account.id); it != m_lastSynced.end()) {
     status.lastSynced = it->second;
@@ -720,12 +798,14 @@ std::string CalendarService::accountStatusText(const CalendarConfig::Account& ac
   const AccountStatus status = accountStatus(account);
   if (status.phase.has_value()) {
     return i18n::tr(
-        status.phase == AccountStatus::Phase::Connecting ? "calendar.sync.connecting" : "calendar.sync.downloading"
+        status.phase == AccountStatus::Phase::Connecting ? "calendar.sync.connecting"
+                                                         : "calendar.sync.downloading"
     );
   }
   if (status.failure.has_value()) {
     return i18n::tr(
-        "calendar.sync.failed", "reason",
+        "calendar.sync.failed",
+        "reason",
         i18n::tr(calendar::syncFailureMessageKey(*status.failure, account.type == "google"))
     );
   }
@@ -744,12 +824,14 @@ void CalendarService::setSyncPhase(const std::string& accountId, AccountStatus::
 void CalendarService::loadLastSynced() {
   m_lastSynced.clear();
   for (const CalendarConfig::Account& account : m_activeConfig.accounts) {
-    const auto stored = m_configService.stateString(kCalendarSyncOwner, account.id + "_last_synced");
+    const auto stored =
+        m_configService.stateString(kCalendarSyncOwner, account.id + "_last_synced");
     if (!stored.has_value()) {
       continue;
     }
     try {
-      m_lastSynced[account.id] = std::chrono::system_clock::time_point{std::chrono::seconds{std::stoll(*stored)}};
+      m_lastSynced[account.id] =
+          std::chrono::system_clock::time_point{std::chrono::seconds{std::stoll(*stored)}};
     } catch (const std::exception&) {
       kLog.debug("ignoring invalid last sync time for calendar account {}", account.id);
     }
@@ -759,9 +841,14 @@ void CalendarService::loadLastSynced() {
 void CalendarService::rebuildSnapshot() {
   // Drop the sync status of accounts no longer configured.
   const auto unconfigured = [&](const auto& entry) {
-    return !std::ranges::contains(m_activeConfig.accounts, entry.first, &CalendarConfig::Account::id);
+    return !std::ranges::contains(
+        m_activeConfig.accounts,
+        entry.first,
+        &CalendarConfig::Account::id
+    );
   };
-  const auto removed = std::erase_if(m_lastFailures, unconfigured) + std::erase_if(m_lastSynced, unconfigured);
+  const auto removed =
+      std::erase_if(m_lastFailures, unconfigured) + std::erase_if(m_lastSynced, unconfigured);
   if (removed > 0) {
     ++m_syncStatusRevision;
   }
@@ -771,7 +858,8 @@ void CalendarService::rebuildSnapshot() {
         std::ranges::contains(m_activeConfig.accounts, it->first, &CalendarConfig::Account::id);
     it = stillConfigured ? std::next(it) : m_eventsByAccount.erase(it);
   }
-  // Drop cached events of CalDAV calendars no longer selected. An empty selection means all calendars.
+  // Drop cached events of CalDAV calendars no longer selected. An empty selection means all
+  // calendars.
   for (const CalendarConfig::Account& account : m_activeConfig.accounts) {
     const auto it = m_eventsByAccount.find(account.id);
     if (account.type != "caldav" || account.calendars.empty() || it == m_eventsByAccount.end()) {
@@ -781,14 +869,17 @@ void CalendarService::rebuildSnapshot() {
       return !event.sourceId.empty() && !std::ranges::contains(account.calendars, event.sourceId);
     });
   }
-  for (auto it = m_discoveredVdirPathsByAccount.begin(); it != m_discoveredVdirPathsByAccount.end();) {
+  for (auto it = m_discoveredVdirPathsByAccount.begin();
+       it != m_discoveredVdirPathsByAccount.end();) {
     const bool stillConfigured =
         std::ranges::contains(m_activeConfig.accounts, it->first, &CalendarConfig::Account::id);
     it = stillConfigured ? std::next(it) : m_discoveredVdirPathsByAccount.erase(it);
   }
 
   m_snapshot.events = calendar::mergeCalendarEvents(
-      m_eventsByAccount, m_activeConfig.dedupeEvents, m_activeConfig.dedupeIgnorePatterns
+      m_eventsByAccount,
+      m_activeConfig.dedupeEvents,
+      m_activeConfig.dedupeIgnorePatterns
   );
   m_snapshot.valid = true;
 }
@@ -806,7 +897,10 @@ void CalendarService::fetchCalDav(const CalendarConfig::Account& account) {
   if (!account.clientCertFile.empty() || !account.clientKeyFile.empty()) {
     // libcurl would only report an unreadable file as a failed connection.
     if (!isReadableFile(account.clientCertFile) || !isReadableFile(account.clientKeyFile)) {
-      kLog.warn("caldav account {} client_cert_file or client_key_file is not readable", account.id);
+      kLog.warn(
+          "caldav account {} client_cert_file or client_key_file is not readable",
+          account.id
+      );
       accountDone(account.id, calendar::SyncFailure::ClientCertificate, {});
       return;
     }
@@ -818,8 +912,10 @@ void CalendarService::fetchCalDav(const CalendarConfig::Account& account) {
 
   lookupCalDavPassword(
       account,
-      [this, account, serverUrl, username,
-       tls](security::SecretStoreStatus status, const calendar::CalendarCredentialStore::Secret& password) mutable {
+      [this, account, serverUrl, username, tls](
+          security::SecretStoreStatus status,
+          const calendar::CalendarCredentialStore::Secret& password
+      ) mutable {
         if (status != security::SecretStoreStatus::Success || !password || password->empty()) {
           if (status == security::SecretStoreStatus::NotFound) {
             kLog.warn("caldav account {} has no stored password", account.id);
@@ -835,18 +931,35 @@ void CalendarService::fetchCalDav(const CalendarConfig::Account& account) {
         const bool allowRedirectAuth = account.provider == "icloud";
 
         calendar::discoverCalDavCollections(
-            m_httpClient, serverUrl, username, password, allowRedirectAuth, tls,
-            [this, accountId, username, password, accountColor, selectedCalendars, allowRedirectAuth, tls,
-             now](calendar::SyncFailure discoveryFailure, std::vector<calendar::CalDavCollection> collections) {
+            m_httpClient,
+            serverUrl,
+            username,
+            password,
+            allowRedirectAuth,
+            tls,
+            [this,
+             accountId,
+             username,
+             password,
+             accountColor,
+             selectedCalendars,
+             allowRedirectAuth,
+             tls,
+             now](
+                calendar::SyncFailure discoveryFailure,
+                std::vector<calendar::CalDavCollection> collections
+            ) {
               if (discoveryFailure != calendar::SyncFailure::None) {
                 accountDone(accountId, discoveryFailure, {});
                 return;
               }
               setSyncPhase(accountId, AccountStatus::Phase::Downloading);
 
-              const std::vector<CalendarSource> discoveredSources = sourcesFromCollections(collections);
+              const std::vector<CalendarSource> discoveredSources =
+                  sourcesFromCollections(collections);
               m_configService.setStateString(
-                  kCalendarDiscoveryOwner, accountId + "_calendars",
+                  kCalendarDiscoveryOwner,
+                  accountId + "_calendars",
                   calendar::serializeCalendarSources(discoveredSources)
               );
 
@@ -886,20 +999,30 @@ void CalendarService::fetchCalDav(const CalendarConfig::Account& account) {
                 caldav.tls = tls;
 
                 m_caldav.fetchEvents(
-                    caldav, now - kWindowBefore, now + kWindowAfter, allowRedirectAuth,
-                    [ctx, calendarName = collection.name,
-                     sourceId = collection.id](calendar::SyncFailure failure, std::vector<CalendarEvent> events) {
+                    caldav,
+                    now - kWindowBefore,
+                    now + kWindowAfter,
+                    allowRedirectAuth,
+                    [ctx, calendarName = collection.name, sourceId = collection.id](
+                        calendar::SyncFailure failure,
+                        std::vector<CalendarEvent> events
+                    ) {
                       if (failure == calendar::SyncFailure::None) {
                         ctx->anyOk = true;
                         for (CalendarEvent& event : events) {
                           event.sourceId = sourceId;
                         }
                         ctx->events.insert(
-                            ctx->events.end(), std::make_move_iterator(events.begin()),
+                            ctx->events.end(),
+                            std::make_move_iterator(events.begin()),
                             std::make_move_iterator(events.end())
                         );
                       } else {
-                        kLog.warn("caldav account {}: calendar '{}' failed to load", ctx->accountId, calendarName);
+                        kLog.warn(
+                            "caldav account {}: calendar '{}' failed to load",
+                            ctx->accountId,
+                            calendarName
+                        );
                         ctx->failedSources.push_back(sourceId);
                         if (ctx->firstFailure == calendar::SyncFailure::None) {
                           ctx->firstFailure = failure;
@@ -909,10 +1032,13 @@ void CalendarService::fetchCalDav(const CalendarConfig::Account& account) {
                         --ctx->pending;
                       }
                       if (ctx->pending == 0) {
-                        // Calendars that synced are updated; those that failed keep their previous events.
+                        // Calendars that synced are updated; those that failed keep their previous
+                        // events.
                         ctx->service->accountDone(
-                            ctx->accountId, ctx->anyOk ? calendar::SyncFailure::None : ctx->firstFailure,
-                            std::move(ctx->events), ctx->failedSources
+                            ctx->accountId,
+                            ctx->anyOk ? calendar::SyncFailure::None : ctx->firstFailure,
+                            std::move(ctx->events),
+                            ctx->failedSources
                         );
                       }
                     }
@@ -925,7 +1051,8 @@ void CalendarService::fetchCalDav(const CalendarConfig::Account& account) {
 }
 
 void CalendarService::lookupCalDavPassword(
-    const CalendarConfig::Account& account, calendar::CalendarCredentialStore::LookupCallback callback
+    const CalendarConfig::Account& account,
+    calendar::CalendarCredentialStore::LookupCallback callback
 ) {
   if (account.credentialSource == CalendarCredentialSource::SecretService) {
     m_credentials.lookupPassword(account.id, std::move(callback));
@@ -934,7 +1061,10 @@ void CalendarService::lookupCalDavPassword(
 
   calendar::CredentialFileResult result = calendar::readCredentialFile(account.passwordFile);
   if (result.status == calendar::CredentialFileStatus::Success) {
-    callback(security::SecretStoreStatus::Success, std::make_shared<security::SecureBuffer>(std::move(result.value)));
+    callback(
+        security::SecretStoreStatus::Success,
+        std::make_shared<security::SecureBuffer>(std::move(result.value))
+    );
     return;
   }
 
@@ -1005,7 +1135,8 @@ void CalendarService::fetchIcs(const CalendarConfig::Account& account) {
 
     calendar::ICalParseControl control{};
     const auto now = std::chrono::system_clock::now();
-    auto result = calendar::parseICalEvents(resp.body, now - kWindowBefore, now + kWindowAfter, control);
+    auto result =
+        calendar::parseICalEvents(resp.body, now - kWindowBefore, now + kWindowAfter, control);
     for (auto& event : result.events) {
       event.calendarName = displayName;
       if (event.colorHex.empty() && !colorHex.empty()) {
@@ -1051,7 +1182,8 @@ void CalendarService::updateVdirWatches() {
       }
 
       desired.insert(rootPath.lexically_normal().string());
-      if (auto it = m_discoveredVdirPathsByAccount.find(account.id); it != m_discoveredVdirPathsByAccount.end()) {
+      if (auto it = m_discoveredVdirPathsByAccount.find(account.id);
+          it != m_discoveredVdirPathsByAccount.end()) {
         for (const auto& p : it->second) {
           if (std::filesystem::is_directory(p, ec)) {
             desired.insert(p.lexically_normal().string());
@@ -1073,8 +1205,14 @@ void CalendarService::updateVdirWatches() {
   }
 
   // Add newly desired watches
-  constexpr std::uint32_t mask =
-      IN_CREATE | IN_DELETE | IN_MODIFY | IN_MOVED_TO | IN_MOVED_FROM | IN_CLOSE_WRITE | IN_DELETE_SELF | IN_MOVE_SELF;
+  constexpr std::uint32_t mask = IN_CREATE
+      | IN_DELETE
+      | IN_MODIFY
+      | IN_MOVED_TO
+      | IN_MOVED_FROM
+      | IN_CLOSE_WRITE
+      | IN_DELETE_SELF
+      | IN_MOVE_SELF;
   for (const auto& pathStr : desired) {
     const std::filesystem::path path(pathStr);
     if (m_watchedVdirPaths.contains(path)) {
@@ -1108,12 +1246,16 @@ void CalendarService::fetchVdir(const CalendarConfig::Account& account) {
       .windowStart = windowStart,
       .windowEnd = windowEnd,
       .callback = [this, accountId](
-                      calendar::SyncFailure failure, const std::vector<CalendarSource>& sources,
-                      std::vector<std::filesystem::path> watchedPaths, std::vector<CalendarEvent> events
+                      calendar::SyncFailure failure,
+                      const std::vector<CalendarSource>& sources,
+                      std::vector<std::filesystem::path> watchedPaths,
+                      std::vector<CalendarEvent> events
                   ) {
         if (failure == calendar::SyncFailure::None) {
           m_configService.setStateString(
-              kCalendarDiscoveryOwner, accountId + "_calendars", calendar::serializeCalendarSources(sources)
+              kCalendarDiscoveryOwner,
+              accountId + "_calendars",
+              calendar::serializeCalendarSources(sources)
           );
         }
         m_discoveredVdirPathsByAccount[accountId] = std::move(watchedPaths);
@@ -1128,12 +1270,14 @@ void CalendarService::fetchVdir(const CalendarConfig::Account& account) {
 }
 
 void CalendarService::refreshGoogleToken(
-    const std::string& accountId, std::function<void(calendar::SyncFailure, std::string)> cb
+    const std::string& accountId,
+    std::function<void(calendar::SyncFailure, std::string)> cb
 ) {
   m_credentials.lookupRefreshToken(
       accountId,
       [this, accountId, cb = std::move(cb)](
-          security::SecretStoreStatus status, const calendar::CalendarCredentialStore::Secret& storedRefreshToken
+          security::SecretStoreStatus status,
+          const calendar::CalendarCredentialStore::Secret& storedRefreshToken
       ) mutable {
         if (status == security::SecretStoreStatus::DeniedOrLocked) {
           if (!m_googleCredentialLockedNotificationShown) {
@@ -1146,11 +1290,16 @@ void CalendarService::refreshGoogleToken(
         if (status != security::SecretStoreStatus::Success) {
           switch (status) {
           case security::SecretStoreStatus::NotFound:
-            kLog.warn("google account {} has no stored refresh token; reconnect required", accountId);
+            kLog.warn(
+                "google account {} has no stored refresh token; reconnect required",
+                accountId
+            );
             break;
           case security::SecretStoreStatus::Unavailable:
             kLog.warn(
-                "google account {} refresh token is unavailable because Secret Service is unavailable", accountId
+                "google account {} refresh token is unavailable because Secret Service is "
+                "unavailable",
+                accountId
             );
             break;
           case security::SecretStoreStatus::Cancelled:
@@ -1177,23 +1326,35 @@ void CalendarService::refreshGoogleToken(
         std::string refreshToken = secretString(storedRefreshToken);
         m_oauth.refresh(
             refreshToken,
-            [this, accountId, cb = std::move(cb)](bool ok, bool invalidGrant, calendar::OAuthTokens tokens) mutable {
+            [this,
+             accountId,
+             cb = std::move(cb)](bool ok, bool invalidGrant, calendar::OAuthTokens tokens) mutable {
               if (!ok) {
                 if (invalidGrant) {
-                  kLog.warn("google account {} refresh token rejected; reconnect required", accountId);
+                  kLog.warn(
+                      "google account {} refresh token rejected; reconnect required",
+                      accountId
+                  );
                   clearGoogleSession(accountId);
                   m_credentials.eraseRefreshToken(accountId, [](security::SecretStoreStatus) {});
                 }
-                // Without a rejected grant, the token broker couldn't be reached or answered with an error.
-                cb(invalidGrant ? calendar::SyncFailure::Authentication : calendar::SyncFailure::Network, {});
+                // Without a rejected grant, the token broker couldn't be reached or answered with
+                // an error.
+                cb(invalidGrant ? calendar::SyncFailure::Authentication
+                                : calendar::SyncFailure::Network,
+                   {});
                 return;
               }
               storeGoogleTokens(
-                  accountId, std::move(tokens),
-                  [this, accountId, cb = std::move(cb)](security::SecretStoreStatus storeStatus) mutable {
+                  accountId,
+                  std::move(tokens),
+                  [this,
+                   accountId,
+                   cb = std::move(cb)](security::SecretStoreStatus storeStatus) mutable {
                     if (storeStatus != security::SecretStoreStatus::Success) {
                       clearGoogleSession(accountId);
-                      cb(credentialFailure(storeStatus, CalendarCredentialSource::SecretService), {});
+                      cb(credentialFailure(storeStatus, CalendarCredentialSource::SecretService),
+                         {});
                       return;
                     }
                     cb(calendar::SyncFailure::None, m_googleSessions[accountId].accessToken);
@@ -1207,20 +1368,30 @@ void CalendarService::refreshGoogleToken(
 }
 
 void CalendarService::googleFetchWithToken(
-    const std::string& accountId, const std::vector<std::string>& selectedCalendars, const std::string& accessToken,
+    const std::string& accountId,
+    const std::vector<std::string>& selectedCalendars,
+    const std::string& accessToken,
     bool allowRefreshRetry
 ) {
   setSyncPhase(accountId, AccountStatus::Phase::Downloading);
   const auto now = std::chrono::system_clock::now();
   m_google.fetchEvents(
-      accessToken, selectedCalendars, now - kWindowBefore, now + kWindowAfter,
+      accessToken,
+      selectedCalendars,
+      now - kWindowBefore,
+      now + kWindowAfter,
       [this, accountId, selectedCalendars, allowRefreshRetry](
-          calendar::SyncFailure failure, const std::vector<CalendarSource>& sources, std::vector<CalendarEvent> events
+          calendar::SyncFailure failure,
+          const std::vector<CalendarSource>& sources,
+          std::vector<CalendarEvent> events
       ) {
         if (failure == calendar::SyncFailure::Authentication && allowRefreshRetry) {
           refreshGoogleToken(
               accountId,
-              [this, accountId, selectedCalendars](calendar::SyncFailure refreshFailure, const std::string& newToken) {
+              [this, accountId, selectedCalendars](
+                  calendar::SyncFailure refreshFailure,
+                  const std::string& newToken
+              ) {
                 if (refreshFailure != calendar::SyncFailure::None) {
                   accountDone(accountId, refreshFailure, {});
                 } else {
@@ -1232,7 +1403,9 @@ void CalendarService::googleFetchWithToken(
         }
         if (failure == calendar::SyncFailure::None) {
           (void)m_configService.setStateString(
-              kCalendarDiscoveryOwner, accountId + "_calendars", calendar::serializeCalendarSources(sources)
+              kCalendarDiscoveryOwner,
+              accountId + "_calendars",
+              calendar::serializeCalendarSources(sources)
           );
         }
         accountDone(accountId, failure, std::move(events));
@@ -1250,24 +1423,35 @@ void CalendarService::fetchGoogle(const CalendarConfig::Account& account) {
   if (valid) {
     googleFetchWithToken(id, selectedCalendars, session->second.accessToken, true);
   } else {
-    refreshGoogleToken(id, [this, id, selectedCalendars](calendar::SyncFailure failure, const std::string& token) {
-      if (failure != calendar::SyncFailure::None) {
-        accountDone(id, failure, {});
-      } else {
-        googleFetchWithToken(id, selectedCalendars, token, false);
-      }
-    });
+    refreshGoogleToken(
+        id,
+        [this, id, selectedCalendars](calendar::SyncFailure failure, const std::string& token) {
+          if (failure != calendar::SyncFailure::None) {
+            accountDone(id, failure, {});
+          } else {
+            googleFetchWithToken(id, selectedCalendars, token, false);
+          }
+        }
+    );
   }
 }
 
-void CalendarService::connectGoogleAccount(const std::string& accountId, const std::string& activationToken) {
-  const auto it = std::ranges::find_if(m_activeConfig.accounts, [&](const CalendarConfig::Account& a) {
-    return a.id == accountId && a.type == "google";
-  });
+void CalendarService::connectGoogleAccount(
+    const std::string& accountId,
+    const std::string& activationToken
+) {
+  const auto it =
+      std::ranges::find_if(m_activeConfig.accounts, [&](const CalendarConfig::Account& a) {
+        return a.id == accountId && a.type == "google";
+      });
   if (it == m_activeConfig.accounts.end()) {
     kLog.warn("connectGoogleAccount: no google account with id {}", accountId);
     notifyGoogleConnectFailure(
-        i18n::tr("notifications.internal.calendar-google-connect-missing-account", "account", accountId)
+        i18n::tr(
+            "notifications.internal.calendar-google-connect-missing-account",
+            "account",
+            accountId
+        )
     );
     return;
   }
@@ -1279,7 +1463,9 @@ void CalendarService::connectGoogleAccount(const std::string& accountId, const s
   m_connect.pollToken.clear();
   notifyChanged();
 
-  m_oauth.start([this, accountId, activationToken,
+  m_oauth.start([this,
+                 accountId,
+                 activationToken,
                  generation](bool ok, calendar::GoogleOAuthBroker::StartResult result) {
     if (m_connect.generation != generation) {
       return;
@@ -1288,13 +1474,21 @@ void CalendarService::connectGoogleAccount(const std::string& accountId, const s
     if (!ok) {
       kLog.warn("google oauth start failed for account {}", accountId);
       if (result.httpStatus == 429) {
-        notifyGoogleConnectFailure(i18n::tr("notifications.internal.calendar-google-connect-rate-limited"));
+        notifyGoogleConnectFailure(
+            i18n::tr("notifications.internal.calendar-google-connect-rate-limited")
+        );
       } else if (result.httpStatus > 0) {
         notifyGoogleConnectFailure(
-            i18n::tr("notifications.internal.calendar-google-connect-start-http", "status", result.httpStatus)
+            i18n::tr(
+                "notifications.internal.calendar-google-connect-start-http",
+                "status",
+                result.httpStatus
+            )
         );
       } else {
-        notifyGoogleConnectFailure(i18n::tr("notifications.internal.calendar-google-connect-start-failed"));
+        notifyGoogleConnectFailure(
+            i18n::tr("notifications.internal.calendar-google-connect-start-failed")
+        );
       }
       m_connect.state = ConnectState::Failed;
       notifyChanged();
@@ -1307,15 +1501,21 @@ void CalendarService::connectGoogleAccount(const std::string& accountId, const s
     if (!net::openInBrowser(result.authUrl, activationToken)) {
       kLog.warn("failed to open browser for google consent; url logged at debug");
       kLog.debug("google consent url: {}", result.authUrl);
-      notifyGoogleConnectFailure(i18n::tr("notifications.internal.calendar-google-connect-browser-failed"));
+      notifyGoogleConnectFailure(
+          i18n::tr("notifications.internal.calendar-google-connect-browser-failed")
+      );
     }
     notifyChanged();
   });
 }
 
 void CalendarService::saveCalDavAccount(
-    const std::string& accountId, CalendarCredentialSource credentialSource, const std::string& passwordFile,
-    std::string password, ConfigMutation persistConfig, CredentialOperationCallback callback
+    const std::string& accountId,
+    CalendarCredentialSource credentialSource,
+    const std::string& passwordFile,
+    std::string password,
+    ConfigMutation persistConfig,
+    CredentialOperationCallback callback
 ) {
   if (!persistConfig || !callback) {
     return;
@@ -1325,11 +1525,15 @@ void CalendarService::saveCalDavAccount(
     wipeString(password);
     if (passwordFile.empty()
         || !std::filesystem::path(passwordFile).is_absolute()
-        || calendar::readCredentialFile(passwordFile).status != calendar::CredentialFileStatus::Success) {
+        || calendar::readCredentialFile(passwordFile).status
+            != calendar::CredentialFileStatus::Success) {
       callback(CredentialOperationResult::FileError);
       return;
     }
-    callback(persistConfig() ? CredentialOperationResult::Success : CredentialOperationResult::ConfigError);
+    callback(
+        persistConfig() ? CredentialOperationResult::Success
+                        : CredentialOperationResult::ConfigError
+    );
     return;
   }
 
@@ -1337,16 +1541,23 @@ void CalendarService::saveCalDavAccount(
     m_credentials.lookupPassword(
         accountId,
         [persistConfig = std::move(persistConfig), callback = std::move(callback)](
-            security::SecretStoreStatus status, const calendar::CalendarCredentialStore::Secret& passwordValue
+            security::SecretStoreStatus status,
+            const calendar::CalendarCredentialStore::Secret& passwordValue
         ) mutable {
-          if (status != security::SecretStoreStatus::Success || !passwordValue || passwordValue->empty()) {
+          if (status != security::SecretStoreStatus::Success
+              || !passwordValue
+              || passwordValue->empty()) {
             callback(
-                status == security::SecretStoreStatus::Success ? CredentialOperationResult::MissingCredential
-                                                               : operationResult(status)
+                status == security::SecretStoreStatus::Success
+                    ? CredentialOperationResult::MissingCredential
+                    : operationResult(status)
             );
             return;
           }
-          callback(persistConfig() ? CredentialOperationResult::Success : CredentialOperationResult::ConfigError);
+          callback(
+              persistConfig() ? CredentialOperationResult::Success
+                              : CredentialOperationResult::ConfigError
+          );
         }
     );
     return;
@@ -1356,9 +1567,13 @@ void CalendarService::saveCalDavAccount(
   wipeString(password);
   m_credentials.lookupPassword(
       accountId,
-      [this, accountId, newPassword = std::move(newPassword), persistConfig = std::move(persistConfig),
+      [this,
+       accountId,
+       newPassword = std::move(newPassword),
+       persistConfig = std::move(persistConfig),
        callback = std::move(callback)](
-          security::SecretStoreStatus lookupStatus, calendar::CalendarCredentialStore::Secret oldPassword
+          security::SecretStoreStatus lookupStatus,
+          calendar::CalendarCredentialStore::Secret oldPassword
       ) mutable {
         if (lookupStatus != security::SecretStoreStatus::Success
             && lookupStatus != security::SecretStoreStatus::NotFound) {
@@ -1366,8 +1581,12 @@ void CalendarService::saveCalDavAccount(
           return;
         }
         m_credentials.storePassword(
-            accountId, std::move(*newPassword),
-            [this, accountId, oldPassword = std::move(oldPassword), persistConfig = std::move(persistConfig),
+            accountId,
+            std::move(*newPassword),
+            [this,
+             accountId,
+             oldPassword = std::move(oldPassword),
+             persistConfig = std::move(persistConfig),
              callback = std::move(callback)](security::SecretStoreStatus storeStatus) mutable {
               if (storeStatus != security::SecretStoreStatus::Success) {
                 callback(operationResult(storeStatus));
@@ -1378,14 +1597,20 @@ void CalendarService::saveCalDavAccount(
                 return;
               }
 
-              const auto cleanupDone = [callback = std::move(callback)](security::SecretStoreStatus cleanupStatus) {
-                const bool cleaned = cleanupStatus == security::SecretStoreStatus::Success
-                    || cleanupStatus == security::SecretStoreStatus::NotFound;
-                callback(cleaned ? CredentialOperationResult::ConfigError : CredentialOperationResult::CleanupError);
-              };
+              const auto cleanupDone =
+                  [callback = std::move(callback)](security::SecretStoreStatus cleanupStatus) {
+                    const bool cleaned = cleanupStatus == security::SecretStoreStatus::Success
+                        || cleanupStatus == security::SecretStoreStatus::NotFound;
+                    callback(
+                        cleaned ? CredentialOperationResult::ConfigError
+                                : CredentialOperationResult::CleanupError
+                    );
+                  };
               if (oldPassword) {
                 m_credentials.storePassword(
-                    accountId, security::SecureBuffer(oldPassword->bytes()), std::move(cleanupDone)
+                    accountId,
+                    security::SecureBuffer(oldPassword->bytes()),
+                    std::move(cleanupDone)
                 );
               } else {
                 m_credentials.erasePassword(accountId, std::move(cleanupDone));
@@ -1397,31 +1622,41 @@ void CalendarService::saveCalDavAccount(
 }
 
 void CalendarService::deleteAccount(
-    const std::string& accountId, ConfigMutation removeConfig, CredentialOperationCallback callback
+    const std::string& accountId,
+    ConfigMutation removeConfig,
+    CredentialOperationCallback callback
 ) {
   if (!removeConfig || !callback) {
     return;
   }
-  const auto account = std::ranges::find(m_activeConfig.accounts, accountId, &CalendarConfig::Account::id);
+  const auto account =
+      std::ranges::find(m_activeConfig.accounts, accountId, &CalendarConfig::Account::id);
   if (account == m_activeConfig.accounts.end()) {
     callback(CredentialOperationResult::ConfigError);
     return;
   }
   if (account->type == "caldav" && account->credentialSource == CalendarCredentialSource::File) {
     clearGoogleSession(accountId);
-    callback(removeConfig() ? CredentialOperationResult::Success : CredentialOperationResult::ConfigError);
+    callback(
+        removeConfig() ? CredentialOperationResult::Success : CredentialOperationResult::ConfigError
+    );
     return;
   }
   m_credentials.eraseAccount(
       accountId,
-      [this, accountId, removeConfig = std::move(removeConfig),
-       callback = std::move(callback)](security::SecretStoreStatus status) mutable {
-        if (status != security::SecretStoreStatus::Success && status != security::SecretStoreStatus::NotFound) {
+      [this, accountId, removeConfig = std::move(removeConfig), callback = std::move(callback)](
+          security::SecretStoreStatus status
+      ) mutable {
+        if (status != security::SecretStoreStatus::Success
+            && status != security::SecretStoreStatus::NotFound) {
           callback(operationResult(status));
           return;
         }
         clearGoogleSession(accountId);
-        callback(removeConfig() ? CredentialOperationResult::Success : CredentialOperationResult::ConfigError);
+        callback(
+            removeConfig() ? CredentialOperationResult::Success
+                           : CredentialOperationResult::ConfigError
+        );
       }
   );
 }
@@ -1432,7 +1667,9 @@ void CalendarService::pollConnect() {
   const std::uint64_t generation = m_connect.generation;
   m_oauth.poll(
       m_connect.pollToken,
-      [this, accountId, generation](calendar::GoogleOAuthBroker::PollStatus status, calendar::OAuthTokens tokens) {
+      [this,
+       accountId,
+       generation](calendar::GoogleOAuthBroker::PollStatus status, calendar::OAuthTokens tokens) {
         if (m_connect.generation != generation) {
           return;
         }
@@ -1447,14 +1684,18 @@ void CalendarService::pollConnect() {
           break;
         case PollStatus::Complete:
           if (tokens.refreshToken.empty()) {
-            notifyGoogleConnectFailure(i18n::tr("notifications.internal.calendar-google-connect-result-failed"));
+            notifyGoogleConnectFailure(
+                i18n::tr("notifications.internal.calendar-google-connect-result-failed")
+            );
             m_connect.state = ConnectState::Failed;
             notifyChanged();
             break;
           }
           m_connect.inFlight = true;
           storeGoogleTokens(
-              accountId, std::move(tokens), [this, accountId, generation](security::SecretStoreStatus storeStatus) {
+              accountId,
+              std::move(tokens),
+              [this, accountId, generation](security::SecretStoreStatus storeStatus) {
                 if (m_connect.generation != generation) {
                   return;
                 }
@@ -1465,7 +1706,9 @@ void CalendarService::pollConnect() {
                 if (storeStatus != security::SecretStoreStatus::Success) {
                   clearGoogleSession(accountId);
                   notifyGoogleConnectFailure(
-                      i18n::tr("notifications.internal.calendar-google-connect-credential-store-failed")
+                      i18n::tr(
+                          "notifications.internal.calendar-google-connect-credential-store-failed"
+                      )
                   );
                   m_connect.state = ConnectState::Failed;
                   notifyChanged();
@@ -1478,12 +1721,16 @@ void CalendarService::pollConnect() {
           );
           break;
         case PollStatus::Expired:
-          notifyGoogleConnectFailure(i18n::tr("notifications.internal.calendar-google-connect-expired"));
+          notifyGoogleConnectFailure(
+              i18n::tr("notifications.internal.calendar-google-connect-expired")
+          );
           m_connect.state = ConnectState::Failed;
           notifyChanged();
           break;
         case PollStatus::Error:
-          notifyGoogleConnectFailure(i18n::tr("notifications.internal.calendar-google-connect-result-failed"));
+          notifyGoogleConnectFailure(
+              i18n::tr("notifications.internal.calendar-google-connect-result-failed")
+          );
           m_connect.state = ConnectState::Failed;
           notifyChanged();
           break;
@@ -1493,7 +1740,8 @@ void CalendarService::pollConnect() {
 }
 
 void CalendarService::storeGoogleTokens(
-    const std::string& accountId, calendar::OAuthTokens tokens,
+    const std::string& accountId,
+    calendar::OAuthTokens tokens,
     std::function<void(security::SecretStoreStatus)> callback
 ) {
   const bool hasRefreshToken = !tokens.refreshToken.empty();
@@ -1502,18 +1750,21 @@ void CalendarService::storeGoogleTokens(
     refreshToken = secureBuffer(tokens.refreshToken);
     wipeString(tokens.refreshToken);
   }
-  auto retainAccessToken = [this, accountId, tokens = std::move(tokens),
-                            callback = std::move(callback)](security::SecretStoreStatus status) mutable {
-    if (status == security::SecretStoreStatus::Success) {
-      clearGoogleSession(accountId);
-      m_googleSessions.insert_or_assign(
-          accountId, GoogleSession{.accessToken = std::move(tokens.accessToken), .expiry = tokens.expiry}
-      );
-    }
-    if (callback) {
-      callback(status);
-    }
-  };
+  auto retainAccessToken =
+      [this, accountId, tokens = std::move(tokens), callback = std::move(callback)](
+          security::SecretStoreStatus status
+      ) mutable {
+        if (status == security::SecretStoreStatus::Success) {
+          clearGoogleSession(accountId);
+          m_googleSessions.insert_or_assign(
+              accountId,
+              GoogleSession{.accessToken = std::move(tokens.accessToken), .expiry = tokens.expiry}
+          );
+        }
+        if (callback) {
+          callback(status);
+        }
+      };
 
   if (!hasRefreshToken) {
     retainAccessToken(security::SecretStoreStatus::Success);
@@ -1531,7 +1782,8 @@ void CalendarService::clearGoogleSession(const std::string& accountId) {
   m_googleSessions.erase(it);
 }
 
-CalendarService::CredentialOperationResult CalendarService::operationResult(security::SecretStoreStatus status) {
+CalendarService::CredentialOperationResult
+CalendarService::operationResult(security::SecretStoreStatus status) {
   switch (status) {
   case security::SecretStoreStatus::Success:
     return CredentialOperationResult::Success;
@@ -1569,7 +1821,8 @@ bool CalendarService::loadCache() {
     kLog.warn("failed to secure encrypted calendar cache");
     return false;
   }
-  const auto encrypted = calendar::cache::readEncrypted(cacheFilePath(), *m_cacheKey, kMaxCacheBytes);
+  const auto encrypted =
+      calendar::cache::readEncrypted(cacheFilePath(), *m_cacheKey, kMaxCacheBytes);
   if (encrypted.status == security::EncryptedReadStatus::Success) {
     if (!parseCache(encrypted.plaintext)) {
       setCachePersistenceState(CachePersistenceState::RecoveryRequired, m_cacheMigrationPending);
@@ -1615,7 +1868,10 @@ bool CalendarService::loadCache() {
     return false;
   }
 
-  const std::string_view contents(reinterpret_cast<const char*>(legacy.contents.data()), legacy.contents.size());
+  const std::string_view contents(
+      reinterpret_cast<const char*>(legacy.contents.data()),
+      legacy.contents.size()
+  );
   if (!calendar::cache::writeEncrypted(cacheFilePath(), contents, *m_cacheKey)) {
     kLog.warn("failed to encrypt plaintext calendar cache");
     return false;
@@ -1634,8 +1890,9 @@ bool CalendarService::loadCache() {
 
 bool CalendarService::parseCache(std::span<const std::uint8_t> contents) {
   try {
-    m_eventsByAccount =
-        calendar::cache::parseEvents(std::string_view(reinterpret_cast<const char*>(contents.data()), contents.size()));
+    m_eventsByAccount = calendar::cache::parseEvents(
+        std::string_view(reinterpret_cast<const char*>(contents.data()), contents.size())
+    );
     if (!m_eventsByAccount.empty()) {
       rebuildSnapshot();
     }
@@ -1647,7 +1904,9 @@ bool CalendarService::parseCache(std::span<const std::uint8_t> contents) {
 }
 
 void CalendarService::saveCache() {
-  if (!m_cacheWritable || !m_cacheKey.has_value() || m_cachePersistenceState != CachePersistenceState::Ready) {
+  if (!m_cacheWritable
+      || !m_cacheKey.has_value()
+      || m_cachePersistenceState != CachePersistenceState::Ready) {
     return;
   }
 

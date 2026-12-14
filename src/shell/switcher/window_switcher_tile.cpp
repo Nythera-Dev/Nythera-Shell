@@ -137,7 +137,8 @@ WindowSwitcherTile::WindowSwitcherTile(float contentScale) : m_contentScale(cont
   auto captionBadge = ui::box({
       .out = &m_captionBadge,
       .fill = colorSpecFromRole(ColorRole::Surface),
-      .border = scaleAlpha(colorSpecFromRole(ColorRole::OutlineVariant), Style::disabledOutlineAlpha),
+      .border =
+          scaleAlpha(colorSpecFromRole(ColorRole::OutlineVariant), Style::disabledOutlineAlpha),
       .borderWidth = Style::borderWidth,
       .styleRadius = Style::radiusXl,
       .styleRadiusScale = m_contentScale,
@@ -192,7 +193,8 @@ WindowSwitcherTile::WindowSwitcherTile(float contentScale) : m_contentScale(cont
 }
 
 void WindowSwitcherTile::applyPreviewRadius() {
-  const float radius = std::max(0.0F, Style::scaledRadiusXl(m_contentScale) - Style::spaceXs * m_contentScale);
+  const float radius =
+      std::max(0.0F, Style::scaledRadiusXl(m_contentScale) - Style::spaceXs * m_contentScale);
   if (m_previewHost != nullptr) {
     m_previewHost->setRadius(radius);
   }
@@ -239,8 +241,9 @@ void WindowSwitcherTile::setIntegratedCaption(bool integrated) {
   m_integratedCaption = integrated;
   m_captionBadge->setFill(integrated ? clearColorSpec() : colorSpecFromRole(ColorRole::Surface));
   m_captionBadge->setBorder(
-      integrated ? clearColorSpec()
-                 : scaleAlpha(colorSpecFromRole(ColorRole::OutlineVariant), Style::disabledOutlineAlpha),
+      integrated
+          ? clearColorSpec()
+          : scaleAlpha(colorSpecFromRole(ColorRole::OutlineVariant), Style::disabledOutlineAlpha),
       integrated ? 0.0F : Style::borderWidth
   );
   markLayoutDirty();
@@ -256,8 +259,13 @@ void WindowSwitcherTile::setShowPreview(bool show) {
 }
 
 void WindowSwitcherTile::bind(
-    Renderer& renderer, const WindowSwitcherEntry& entry, bool thumbnailPending, WindowSwitcherTileDepth depth,
-    bool showCaption, bool wideCaption, WindowSwitcherHorizontalPlacement iconPlacement,
+    Renderer& renderer,
+    const WindowSwitcherEntry& entry,
+    bool thumbnailPending,
+    WindowSwitcherTileDepth depth,
+    bool showCaption,
+    bool wideCaption,
+    WindowSwitcherHorizontalPlacement iconPlacement,
     WindowSwitcherHorizontalPlacement closePlacement
 ) {
   m_hasEntry = true;
@@ -275,7 +283,8 @@ void WindowSwitcherTile::bind(
   if (minimized) {
     const auto appLabel = entry.appLabel.empty() ? entry.appId : entry.appLabel;
     m_subtitle->setText(
-        appLabel.empty() ? i18n::tr("common.minimized") : appLabel + " · " + i18n::tr("common.minimized")
+        appLabel.empty() ? i18n::tr("common.minimized")
+                         : appLabel + " · " + i18n::tr("common.minimized")
     );
   }
 
@@ -293,8 +302,14 @@ void WindowSwitcherTile::bind(
         && m_thumbnailImage->height > 0
         && !m_thumbnailImage->rgba.empty()) {
       loaded = m_thumbnail->setSourceRaw(
-          renderer, m_thumbnailImage->rgba.data(), m_thumbnailImage->rgba.size(), m_thumbnailImage->width,
-          m_thumbnailImage->height, m_thumbnailImage->width * 4, PixmapFormat::RGBA, true
+          renderer,
+          m_thumbnailImage->rgba.data(),
+          m_thumbnailImage->rgba.size(),
+          m_thumbnailImage->width,
+          m_thumbnailImage->height,
+          m_thumbnailImage->width * 4,
+          PixmapFormat::RGBA,
+          true
       );
     }
     m_thumbnail->setVisible(loaded);
@@ -327,7 +342,8 @@ bool WindowSwitcherTile::refreshIcon(Renderer& renderer) {
     return false;
   }
   m_icon->setAppIconColorization(m_appIconColorizeTint);
-  const bool ready = m_icon->setSourceFile(renderer, m_iconPath, {.targetSize = m_iconTargetSize, .mipmap = true});
+  const bool ready =
+      m_icon->setSourceFile(renderer, m_iconPath, {.targetSize = m_iconTargetSize, .mipmap = true});
   m_icon->setVisible(ready);
   m_fallbackGlyph->setVisible(!ready);
   return ready;
@@ -345,7 +361,8 @@ void WindowSwitcherTile::applyVisualState() {
   } else {
     m_frame->setFill(colorSpecFromRole(ColorRole::Surface));
     m_frame->setBorder(
-        scaleAlpha(colorSpecFromRole(ColorRole::OutlineVariant), Style::disabledOutlineAlpha), Style::borderWidth
+        scaleAlpha(colorSpecFromRole(ColorRole::OutlineVariant), Style::disabledOutlineAlpha),
+        Style::borderWidth
     );
     m_previewHost->setFill(colorSpecFromRole(ColorRole::SurfaceContainer));
   }
@@ -367,13 +384,15 @@ void WindowSwitcherTile::applyVisualState() {
 }
 
 void WindowSwitcherTile::layoutContent(Renderer& renderer) {
-  const float contentScale = m_showPreview ? m_contentScale : m_cardWidth / Style::windowSwitcherIconCardSize;
+  const float contentScale =
+      m_showPreview ? m_contentScale : m_cardWidth / Style::windowSwitcherIconCardSize;
   const float outerPad = Style::spaceXs * contentScale;
   const float innerW = std::max(0.0F, m_cardWidth - outerPad * 2.0F);
   const float captionH = m_captionVisible && m_showCaption
       ? std::min(Style::windowSwitcherCaptionHeight * contentScale, m_cardHeight)
       : 0.0F;
-  const float captionGap = captionH > 0.0F && !m_integratedCaption ? Style::spaceMd * contentScale : 0.0F;
+  const float captionGap =
+      captionH > 0.0F && !m_integratedCaption ? Style::spaceMd * contentScale : 0.0F;
   const float previewFrameH = std::max(0.0F, m_cardHeight - captionGap - captionH);
   const float frameH = m_integratedCaption ? m_cardHeight : previewFrameH;
   const float previewH = std::max(0.0F, previewFrameH - outerPad * 2.0F);
@@ -401,10 +420,12 @@ void WindowSwitcherTile::layoutContent(Renderer& renderer) {
   const bool previewOverlay = m_showPreview && (m_thumbnail->visible() || m_thumbnailPending);
   const float iconScale = !m_showPreview
       ? Style::windowSwitcherIconScale
-      : (previewOverlay ? Style::windowSwitcherPreviewIconScale : Style::windowSwitcherFallbackIconScale);
+      : (previewOverlay ? Style::windowSwitcherPreviewIconScale
+                        : Style::windowSwitcherFallbackIconScale);
   const float iconSize = std::min(innerW, previewH) * iconScale;
   const int targetSize = std::max(
-      static_cast<int>(std::round(Style::baseGlyphSize * contentScale)), static_cast<int>(std::round(iconSize))
+      static_cast<int>(std::round(Style::baseGlyphSize * contentScale)),
+      static_cast<int>(std::round(iconSize))
   );
   if (m_showAppIcon && targetSize != m_iconTargetSize) {
     m_iconTargetSize = targetSize;
@@ -422,7 +443,8 @@ void WindowSwitcherTile::layoutContent(Renderer& renderer) {
   } else if (previewOverlay && m_iconPlacement == WindowSwitcherHorizontalPlacement::Right) {
     iconX = innerW - iconSize - overlayInset;
   }
-  const float iconY = previewOverlay ? previewH - iconSize - overlayInset : (previewH - iconSize) * 0.5F;
+  const float iconY =
+      previewOverlay ? previewH - iconSize - overlayInset : (previewH - iconSize) * 0.5F;
   m_icon->setSize(iconSize, iconSize);
   m_icon->setPosition(std::round(iconX), std::round(iconY));
   m_fallbackGlyph->setGlyphSize(iconSize);
@@ -434,8 +456,9 @@ void WindowSwitcherTile::layoutContent(Renderer& renderer) {
 
   const float closeSize = (Style::controlHeightSm - Style::spaceSm) * contentScale;
   const float closeInset = Style::spaceXs * contentScale;
-  const float closeX =
-      m_closePlacement == WindowSwitcherHorizontalPlacement::Left ? closeInset : innerW - closeSize - closeInset;
+  const float closeX = m_closePlacement == WindowSwitcherHorizontalPlacement::Left
+      ? closeInset
+      : innerW - closeSize - closeInset;
   m_close->setPosition(std::round(closeX), std::round(closeInset));
   m_close->setSize(closeSize, closeSize);
 
@@ -447,7 +470,8 @@ void WindowSwitcherTile::layoutContent(Renderer& renderer) {
     m_subtitle->setMaxWidth(std::max(0.0F, maxCaptionW - captionPad * 2.0F));
     m_title->measure(renderer);
     m_subtitle->measure(renderer);
-    const float contentCaptionW = std::max(m_title->width(), m_subtitle->width()) + captionPad * 2.0F;
+    const float contentCaptionW =
+        std::max(m_title->width(), m_subtitle->width()) + captionPad * 2.0F;
     const float captionW = m_wideCaption ? maxCaptionW : std::min(maxCaptionW, contentCaptionW);
     const float captionX = (m_cardWidth - captionW) * 0.5F;
     const float captionY = previewFrameH + captionGap;

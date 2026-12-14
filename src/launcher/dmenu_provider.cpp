@@ -28,13 +28,16 @@ namespace {
   constexpr double kFreeformScore = 2048.0;
 
   void substituteToken(std::string& tmpl, std::string_view token, std::string_view value) {
-    for (std::size_t pos = tmpl.find(token); pos != std::string::npos; pos = tmpl.find(token, pos + value.size())) {
+    for (std::size_t pos = tmpl.find(token); pos != std::string::npos;
+         pos = tmpl.find(token, pos + value.size())) {
       tmpl.replace(pos, token.size(), value);
     }
   }
 
-  // Values are shell-quoted: selections come from the provider command's output, not trusted config.
-  std::string substituteExecTokens(std::string tmpl, std::string_view selection, std::string_view query) {
+  // Values are shell-quoted: selections come from the provider command's output, not trusted
+  // config.
+  std::string
+  substituteExecTokens(std::string tmpl, std::string_view selection, std::string_view query) {
     substituteToken(tmpl, "{selection}", StringUtils::shellQuote(selection));
     substituteToken(tmpl, "{query}", StringUtils::shellQuote(query));
     return tmpl;
@@ -126,8 +129,9 @@ void DmenuProvider::ensureLoaded() const {
       m_entry.command,
       process::RunCallbacks{
           .onExit =
-              [this, alive = std::move(alive), generation,
-               entryId = std::move(entryId)](process::RunResult result) mutable {
+              [this, alive = std::move(alive), generation, entryId = std::move(entryId)](
+                  process::RunResult result
+              ) mutable {
                 // Worker thread: `this` may be gone, so only forward state to the
                 // deferred callback below (main loop), which checks m_alive.
                 std::vector<Line> lines = parseLines(result.out);
@@ -138,17 +142,21 @@ void DmenuProvider::ensureLoaded() const {
                 if (result.timedOut || (!result && lines.empty())) {
                   kLog.warn("[{}] command failed (exit {})", entryId, result.exitCode);
                 }
-                DeferredCall::callLater([this, alive = std::move(alive), generation, lines = std::move(lines)] mutable {
-                  if (!alive || !alive->load(std::memory_order_relaxed) || generation != m_generation) {
-                    return;
-                  }
-                  m_lines = std::move(lines);
-                  m_loading = false;
-                  m_loaded = true;
-                  if (m_onResultsChanged) {
-                    m_onResultsChanged();
-                  }
-                });
+                DeferredCall::callLater(
+                    [this, alive = std::move(alive), generation, lines = std::move(lines)] mutable {
+                      if (!alive
+                          || !alive->load(std::memory_order_relaxed)
+                          || generation != m_generation) {
+                        return;
+                      }
+                      m_lines = std::move(lines);
+                      m_loading = false;
+                      m_loaded = true;
+                      if (m_onResultsChanged) {
+                        m_onResultsChanged();
+                      }
+                    }
+                );
               }
       },
       options
@@ -197,12 +205,15 @@ std::vector<LauncherResult> DmenuProvider::query(std::string_view text) const {
     r.score = kFreeformScore;
     return r;
   };
-  auto appendFreeformResult = [this, &rawQuery, &makeFreeformResult](std::vector<LauncherResult>& results) {
+  auto appendFreeformResult = [this,
+                               &rawQuery,
+                               &makeFreeformResult](std::vector<LauncherResult>& results) {
     if (!m_entry.freeform || rawQuery.empty()) {
       return;
     }
-    const auto duplicate =
-        std::ranges::any_of(results, [&rawQuery](const LauncherResult& result) { return result.id == rawQuery; });
+    const auto duplicate = std::ranges::any_of(results, [&rawQuery](const LauncherResult& result) {
+      return result.id == rawQuery;
+    });
     if (!duplicate) {
       results.push_back(makeFreeformResult());
     }
@@ -235,7 +246,9 @@ std::vector<LauncherResult> DmenuProvider::query(std::string_view text) const {
 
   const auto limit = std::min(scored.size(), kMaxResults);
   std::partial_sort(
-      scored.begin(), scored.begin() + static_cast<std::ptrdiff_t>(limit), scored.end(),
+      scored.begin(),
+      scored.begin() + static_cast<std::ptrdiff_t>(limit),
+      scored.end(),
       [](const auto& a, const auto& b) { return a.first > b.first; }
   );
 
@@ -258,12 +271,16 @@ bool DmenuProvider::activate(const LauncherResult& result) {
       continue;
     }
     if (m_entry.exec.has_value() && !m_entry.exec->empty()) {
-      const std::string command = substituteExecTokens(*m_entry.exec, line.raw, result.query.value_or(""));
+      const std::string command =
+          substituteExecTokens(*m_entry.exec, line.raw, result.query.value_or(""));
       return process::runAsync(command);
     }
     return m_clipboard != nullptr && m_clipboard->copyText(line.raw);
   }
-  if (m_entry.freeform && result.query.has_value() && result.id == *result.query && !result.id.empty()) {
+  if (m_entry.freeform
+      && result.query.has_value()
+      && result.id == *result.query
+      && !result.id.empty()) {
     if (m_entry.exec.has_value() && !m_entry.exec->empty()) {
       const std::string command = substituteExecTokens(*m_entry.exec, result.id, *result.query);
       return process::runAsync(command);

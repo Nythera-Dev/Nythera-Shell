@@ -14,9 +14,12 @@
 #include <utility>
 
 CustomButtonWidget::CustomButtonWidget(const Options& options)
-    : m_glyphName(StringUtils::trim(options.glyph)), m_labelText(StringUtils::trim(options.label)),
+    : m_glyphName(StringUtils::trim(options.glyph)),
+      m_labelText(StringUtils::trim(options.label)),
       m_tooltip(StringUtils::trim(options.tooltip)),
-      m_customImage(widget_custom_image::fromConfig(options.customImage, options.customImageColorize)),
+      m_customImage(
+          widget_custom_image::fromConfig(options.customImage, options.customImageColorize)
+      ),
       m_glyphPosition(options.glyphPosition) {
   setPeek(options.peek, options.peekDelayMs);
 }
@@ -78,7 +81,11 @@ void CustomButtonWidget::doLayout(Renderer& renderer, float containerWidth, floa
 
   if (showImage) {
     widget_custom_image::sync(
-        *m_image, renderer, m_customImage, m_contentScale, widgetIconColorOr(colorSpecFromRole(ColorRole::OnSurface))
+        *m_image,
+        renderer,
+        m_customImage,
+        m_contentScale,
+        widgetIconColorOr(colorSpecFromRole(ColorRole::OnSurface))
     );
   } else if (showGlyph) {
     m_glyph->setGlyphSize(Style::baseGlyphSize * m_contentScale);
@@ -95,7 +102,8 @@ void CustomButtonWidget::doLayout(Renderer& renderer, float containerWidth, floa
     m_label->measure(renderer);
   }
 
-  Node* icon = showImage ? static_cast<Node*>(m_image) : (showGlyph ? static_cast<Node*>(m_glyph) : nullptr);
+  Node* icon =
+      showImage ? static_cast<Node*>(m_image) : (showGlyph ? static_cast<Node*>(m_glyph) : nullptr);
   layoutGlyphValue({
       .glyph = icon,
       .value = m_label,

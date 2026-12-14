@@ -12,7 +12,9 @@
 namespace {
 
   // Identity of the route the WAN IP was resolved through.
-  std::string wanProbeKey(const NetworkState& s) { return s.ipv4 + (s.vpnConnected ? "|vpn" : "|"); }
+  std::string wanProbeKey(const NetworkState& s) {
+    return s.ipv4 + (s.vpnConnected ? "|vpn" : "|");
+  }
 
   // The fetch endpoint returns the address as plain text; accept only strings
   // that look like an IPv4/IPv6 literal before displaying them.
@@ -21,13 +23,18 @@ namespace {
       return false;
     }
     return std::ranges::all_of(s, [](char c) {
-      return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F') || c == '.' || c == ':';
+      return (c >= '0' && c <= '9')
+          || (c >= 'a' && c <= 'f')
+          || (c >= 'A' && c <= 'F')
+          || c == '.'
+          || c == ':';
     });
   }
 
 } // namespace
 
-ExternalIpService::ExternalIpService(HttpClient* http, ConfigService* config) : m_http(http), m_config(config) {}
+ExternalIpService::ExternalIpService(HttpClient* http, ConfigService* config)
+    : m_http(http), m_config(config) {}
 
 bool ExternalIpService::enabled() const {
   if (m_config == nullptr) {

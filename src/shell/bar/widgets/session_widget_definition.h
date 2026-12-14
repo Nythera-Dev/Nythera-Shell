@@ -3,4 +3,5 @@
 #include "shell/bar/widget_definition.h"
 #include "shell/bar/widgets/session_widget.h"
 
-[[nodiscard]] const nythera::bar::WidgetDefinition<SessionWidget::Options>& sessionWidgetDefinition();
+[[nodiscard]] const nythera::bar::WidgetDefinition<SessionWidget::Options>&
+sessionWidgetDefinition();

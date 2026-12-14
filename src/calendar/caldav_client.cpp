@@ -29,8 +29,10 @@ namespace calendar {
       return std::string(reinterpret_cast<const char*>(bytes.data()), bytes.size());
     }
 
-    std::string
-    buildReportBody(std::chrono::system_clock::time_point start, std::chrono::system_clock::time_point end) {
+    std::string buildReportBody(
+        std::chrono::system_clock::time_point start,
+        std::chrono::system_clock::time_point end
+    ) {
       const std::string s = formatUtcTime(start, "%Y%m%dT%H%M%SZ");
       const std::string e = formatUtcTime(end, "%Y%m%dT%H%M%SZ");
       return "<?xml version=\"1.0\" encoding=\"utf-8\" ?>"
@@ -49,8 +51,9 @@ namespace calendar {
             "</C:calendar-query>";
     }
 
-    // First value of an iCalendar property (e.g. "UID", "SUMMARY") of the first VEVENT, for log messages.
-    // Searching from BEGIN:VEVENT skips the DTSTART and RRULE lines of a preceding VTIMEZONE.
+    // First value of an iCalendar property (e.g. "UID", "SUMMARY") of the first VEVENT, for log
+    // messages. Searching from BEGIN:VEVENT skips the DTSTART and RRULE lines of a preceding
+    // VTIMEZONE.
     std::string icsProperty(const std::string& ics, std::string_view name) {
       const std::size_t eventStart = ics.find("BEGIN:VEVENT");
       std::size_t pos = eventStart == std::string::npos ? 0 : eventStart;
@@ -63,7 +66,10 @@ namespace calendar {
           if (colon == std::string::npos) {
             return {};
           }
-          return ics.substr(colon + 1, eol == std::string::npos ? std::string::npos : eol - colon - 1);
+          return ics.substr(
+              colon + 1,
+              eol == std::string::npos ? std::string::npos : eol - colon - 1
+          );
         }
         pos = after;
       }
@@ -117,13 +123,15 @@ namespace calendar {
 
     void deliver(EventCallback callback, SyncFailure failure, std::vector<CalendarEvent> events) {
       const std::weak_ptr<State> weak = weak_from_this();
-      DeferredCall::callLater([weak, callback = std::move(callback), failure, events = std::move(events)] mutable {
-        const auto state = weak.lock();
-        if (!state || !state->accepting()) {
-          return;
-        }
-        callback(failure, std::move(events));
-      });
+      DeferredCall::callLater(
+          [weak, callback = std::move(callback), failure, events = std::move(events)] mutable {
+            const auto state = weak.lock();
+            if (!state || !state->accepting()) {
+              return;
+            }
+            callback(failure, std::move(events));
+          }
+      );
     }
 
     void stop() {
@@ -148,7 +156,10 @@ namespace calendar {
     static std::pair<SyncFailure, std::vector<CalendarEvent>>
     parse(const ParseRequest& request, std::stop_token stopToken) {
       xmlDocPtr doc = xmlReadMemory(
-          request.body.data(), static_cast<int>(request.body.size()), "caldav.xml", nullptr,
+          request.body.data(),
+          static_cast<int>(request.body.size()),
+          "caldav.xml",
+          nullptr,
           XML_PARSE_NONET | XML_PARSE_NOERROR | XML_PARSE_NOWARNING | XML_PARSE_RECOVER
       );
       if (doc == nullptr) {
@@ -175,18 +186,29 @@ namespace calendar {
           // One unusable resource must not hide the whole collection: skip it and say why.
           ++skipped;
           const std::string uid = icsProperty(ics, "UID");
-          kLog.warn("caldav calendar '{}': skipping invalid resource uid={}", request.calendarName, uid);
+          kLog.warn(
+              "caldav calendar '{}': skipping invalid resource uid={}",
+              request.calendarName,
+              uid
+          );
           kLog.debug(
-              "caldav calendar '{}': skipped resource uid={} summary='{}' dtstart={} rrule={} status={} ({} bytes)",
-              request.calendarName, uid, icsProperty(ics, "SUMMARY"), icsProperty(ics, "DTSTART"),
-              icsProperty(ics, "RRULE"), icsProperty(ics, "STATUS"), ics.size()
+              "caldav calendar '{}': skipped resource uid={} summary='{}' dtstart={} rrule={} "
+              "status={} ({} bytes)",
+              request.calendarName,
+              uid,
+              icsProperty(ics, "SUMMARY"),
+              icsProperty(ics, "DTSTART"),
+              icsProperty(ics, "RRULE"),
+              icsProperty(ics, "STATUS"),
+              ics.size()
           );
           continue;
         }
         if (result.status != ICalParseStatus::Complete) {
           if (result.status == ICalParseStatus::WorkBudgetExceeded) {
             kLog.warn(
-                "caldav calendar '{}': recurrence work budget exceeded at event uid={}", request.calendarName,
+                "caldav calendar '{}': recurrence work budget exceeded at event uid={}",
+                request.calendarName,
                 icsProperty(ics, "UID")
             );
           }
@@ -204,14 +226,19 @@ namespace calendar {
         // Nothing usable at all: report a failed refresh instead of an empty calendar, matching the
         // InvalidCalendar contract of parseICalEvents().
         kLog.warn(
-            "caldav calendar '{}': all {} resource(s) were invalid; reporting the calendar as failed",
-            request.calendarName, calendarDataBlocks.size()
+            "caldav calendar '{}': all {} resource(s) were invalid; reporting the calendar as "
+            "failed",
+            request.calendarName,
+            calendarDataBlocks.size()
         );
         return {SyncFailure::InvalidResponse, {}};
       }
       kLog.debug(
-          "caldav calendar '{}': {} resource(s), {} event(s), {} skipped", request.calendarName,
-          calendarDataBlocks.size(), events.size(), skipped
+          "caldav calendar '{}': {} resource(s), {} event(s), {} skipped",
+          request.calendarName,
+          calendarDataBlocks.size(),
+          events.size(),
+          skipped
       );
       return {SyncFailure::None, std::move(events)};
     }
@@ -260,8 +287,11 @@ namespace calendar {
   }
 
   void CalDavClient::fetchEvents(
-      const CalDavAccount& account, std::chrono::system_clock::time_point start,
-      std::chrono::system_clock::time_point end, bool allowRedirectAuth, EventCallback cb
+      const CalDavAccount& account,
+      std::chrono::system_clock::time_point start,
+      std::chrono::system_clock::time_point end,
+      bool allowRedirectAuth,
+      EventCallback cb
   ) {
     HttpRequest req;
     req.method = "REPORT";
@@ -280,25 +310,28 @@ namespace calendar {
     const std::string calendarName = account.calendarName;
     const std::string color = account.color;
     const std::weak_ptr<State> weak = m_state;
-    m_request(std::move(req), [weak, cb = std::move(cb), calendarName, color, start, end](HttpResponse resp) mutable {
-      const auto state = weak.lock();
-      if (!state) {
-        return;
-      }
-      if (!resp.transportOk || (resp.status != 207 && resp.status != 200)) {
-        kLog.warn("caldav REPORT for calendar '{}' failed http={}", calendarName, resp.status);
-        state->deliver(std::move(cb), syncFailureFromResponse(resp), {});
-        return;
-      }
-      state->enqueue({
-          .body = std::move(resp.body),
-          .calendarName = calendarName,
-          .color = color,
-          .start = start,
-          .end = end,
-          .callback = std::move(cb),
-      });
-    });
+    m_request(
+        std::move(req),
+        [weak, cb = std::move(cb), calendarName, color, start, end](HttpResponse resp) mutable {
+          const auto state = weak.lock();
+          if (!state) {
+            return;
+          }
+          if (!resp.transportOk || (resp.status != 207 && resp.status != 200)) {
+            kLog.warn("caldav REPORT for calendar '{}' failed http={}", calendarName, resp.status);
+            state->deliver(std::move(cb), syncFailureFromResponse(resp), {});
+            return;
+          }
+          state->enqueue({
+              .body = std::move(resp.body),
+              .calendarName = calendarName,
+              .color = color,
+              .start = start,
+              .end = end,
+              .callback = std::move(cb),
+          });
+        }
+    );
   }
 
 } // namespace calendar

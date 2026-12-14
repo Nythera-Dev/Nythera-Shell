@@ -89,9 +89,9 @@ namespace capture {
     void setStateSetter(StateSetter setter);
     void setBackdropChangedCallback(BackdropChangedCallback callback);
 
-    // Image mode previews this backdrop around the capture and edits it from the backdrop panel; it is the
-    // only source of the screenshot backdrop. Set it before beginImage(); the canvas reserves room for
-    // the padding it starts with.
+    // Image mode previews this backdrop around the capture and edits it from the backdrop panel; it
+    // is the only source of the screenshot backdrop. Set it before beginImage(); the canvas
+    // reserves room for the padding it starts with.
     void setScreenshotBackdrop(const BackdropConfig& backdrop);
     const BackdropConfig& screenshotBackdrop() const noexcept { return m_backdrop; }
 
@@ -156,7 +156,8 @@ namespace capture {
     void applySizePreset(std::size_t index);
     void layoutCanvas(Instance& instance);
     void redrawCommitted(Instance& instance);
-    void redrawActive(Instance& instance, std::optional<AnnotationRect> changedBounds = std::nullopt);
+    void
+    redrawActive(Instance& instance, std::optional<AnnotationRect> changedBounds = std::nullopt);
     void queueActiveRedraw(Instance& instance, std::optional<AnnotationRect> changedBounds);
     void uploadDirty(Instance& instance, Renderer& renderer);
     void foldIntoCommitted(Instance& instance, const Annotation& annotation);

@@ -82,11 +82,15 @@ public:
 
   bool hasBackground() const noexcept { return m_bgEnabled; }
   bool hasVisibleBackground() const noexcept;
-  float backgroundRadius() const noexcept { return m_bgEnabled ? std::round(m_bgRadius * m_baseScale) : 0.0F; }
+  float backgroundRadius() const noexcept {
+    return m_bgEnabled ? std::round(m_bgRadius * m_baseScale) : 0.0F;
+  }
 
   virtual bool applySetting(
-      const std::string& key, const WidgetSettingValue& value,
-      const std::unordered_map<std::string, WidgetSettingValue>& allSettings, Renderer& renderer
+      const std::string& key,
+      const WidgetSettingValue& value,
+      const std::unordered_map<std::string, WidgetSettingValue>& allSettings,
+      Renderer& renderer
   );
 
 protected:

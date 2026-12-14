@@ -44,7 +44,9 @@ LockKeysService::~LockKeysService() { closeSysfsLeds(); }
 
 LockKeysService::LockKeysState LockKeysService::state() const noexcept { return m_state; }
 
-void LockKeysService::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void LockKeysService::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 int LockKeysService::pollTimeoutMs() const {
   if (m_nextRefreshAt == std::chrono::steady_clock::time_point{}) {
@@ -56,7 +58,9 @@ int LockKeysService::pollTimeoutMs() const {
     return 0;
   }
 
-  return static_cast<int>(std::chrono::ceil<std::chrono::milliseconds>(m_nextRefreshAt - now).count());
+  return static_cast<int>(
+      std::chrono::ceil<std::chrono::milliseconds>(m_nextRefreshAt - now).count()
+  );
 }
 
 void LockKeysService::dispatchPoll() {

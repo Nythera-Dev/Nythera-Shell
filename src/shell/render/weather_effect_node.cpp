@@ -26,13 +26,17 @@ WeatherEffectNode::~WeatherEffectNode() {
   }
 }
 
-void WeatherEffectNode::setParticles(TextureManager& textures, std::span<const WeatherEffectParticle> particles) {
+void WeatherEffectNode::setParticles(
+    TextureManager& textures,
+    std::span<const WeatherEffectParticle> particles
+) {
   if (m_textureManager != nullptr && m_textureManager != &textures) {
     m_textureManager->unload(m_particleTexture);
   }
   m_textureManager = &textures;
 
-  const std::size_t count = std::min(particles.size(), static_cast<std::size_t>(kMaxWeatherEffectParticles));
+  const std::size_t count =
+      std::min(particles.size(), static_cast<std::size_t>(kMaxWeatherEffectParticles));
   m_particlePixels.fill(0);
   for (std::size_t i = 0; i < count; ++i) {
     const WeatherEffectParticle& particle = particles[i];
@@ -43,14 +47,23 @@ void WeatherEffectNode::setParticles(TextureManager& textures, std::span<const W
     packUnorm16(texel + 6, particle.weight, 0.0F, 1.0F);
   }
 
-  const bool uploaded = m_particleTexture.valid()
-      ? textures.updateSubImage(
-            m_particleTexture, m_particlePixels.data(), 0, 0, kParticleTextureWidth, 1, TextureDataFormat::Rgba
-        )
-      : textures.replace(
-            m_particleTexture, m_particlePixels.data(), kParticleTextureWidth, 1, TextureDataFormat::Rgba,
-            TextureFilter::Nearest
-        );
+  const bool uploaded = m_particleTexture.valid() ? textures.updateSubImage(
+                                                        m_particleTexture,
+                                                        m_particlePixels.data(),
+                                                        0,
+                                                        0,
+                                                        kParticleTextureWidth,
+                                                        1,
+                                                        TextureDataFormat::Rgba
+                                                    )
+                                                  : textures.replace(
+                                                        m_particleTexture,
+                                                        m_particlePixels.data(),
+                                                        kParticleTextureWidth,
+                                                        1,
+                                                        TextureDataFormat::Rgba,
+                                                        TextureFilter::Nearest
+                                                    );
   m_style.particleCount = uploaded ? static_cast<int>(count) : 0;
   markPaintDirty();
 }
@@ -61,7 +74,12 @@ void WeatherEffectNode::draw(RenderBackend& backend, const CustomDrawContext& co
   auto& program = backend.extension<WeatherEffectProgram>();
   program.ensureInitialized();
   program.draw(
-      m_particleTexture.id, context.surfaceWidth, context.surfaceHeight, context.width, context.height, style,
+      m_particleTexture.id,
+      context.surfaceWidth,
+      context.surfaceHeight,
+      context.width,
+      context.height,
+      style,
       context.transform
   );
 }

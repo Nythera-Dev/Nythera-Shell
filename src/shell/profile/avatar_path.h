@@ -32,7 +32,8 @@ namespace shell {
 
   // Persists shell.avatar_path and updates AccountsService when it is connected.
   // Large images are center-cropped and downscaled before AccountsService accepts them.
-  AvatarApplyResult applyAvatarPath(AccountsService* accounts, ConfigService* config, std::string_view path);
+  AvatarApplyResult
+  applyAvatarPath(AccountsService* accounts, ConfigService* config, std::string_view path);
 
   const char* avatarApplyErrorTranslationKey(AvatarApplyError error) noexcept;
 

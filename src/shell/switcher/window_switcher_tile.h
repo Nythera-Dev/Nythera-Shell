@@ -62,8 +62,13 @@ public:
   void setOnActivate(std::function<void()> callback) { m_onActivate = std::move(callback); }
   void setOnClose(std::function<void()> callback) { m_onClose = std::move(callback); }
   void bind(
-      Renderer& renderer, const WindowSwitcherEntry& entry, bool thumbnailPending, WindowSwitcherTileDepth depth,
-      bool showCaption, bool wideCaption, WindowSwitcherHorizontalPlacement iconPlacement,
+      Renderer& renderer,
+      const WindowSwitcherEntry& entry,
+      bool thumbnailPending,
+      WindowSwitcherTileDepth depth,
+      bool showCaption,
+      bool wideCaption,
+      WindowSwitcherHorizontalPlacement iconPlacement,
       WindowSwitcherHorizontalPlacement closePlacement
   );
 

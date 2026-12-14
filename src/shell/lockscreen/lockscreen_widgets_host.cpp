@@ -38,7 +38,10 @@ void LockscreenWidgetsHost::initialize(const DesktopWidgetServices& services) {
   m_factory = std::make_unique<DesktopWidgetFactory>(services.runtime);
 }
 
-void LockscreenWidgetsHost::show(const LockscreenWidgetsSnapshot& snapshot, LockScreen& lockScreen) {
+void LockscreenWidgetsHost::show(
+    const LockscreenWidgetsSnapshot& snapshot,
+    LockScreen& lockScreen
+) {
   m_snapshot = snapshot;
   m_visible = true;
   syncSurfaces(lockScreen);
@@ -58,7 +61,10 @@ void LockscreenWidgetsHost::hide() {
   m_instances.clear();
 }
 
-void LockscreenWidgetsHost::rebuild(const LockscreenWidgetsSnapshot& snapshot, LockScreen& lockScreen) {
+void LockscreenWidgetsHost::rebuild(
+    const LockscreenWidgetsSnapshot& snapshot,
+    LockScreen& lockScreen
+) {
   m_snapshot = snapshot;
   if (!m_visible) {
     return;
@@ -143,7 +149,10 @@ LockscreenWidgetsHost::WidgetInstance* LockscreenWidgetsHost::findInstance(const
   return nullptr;
 }
 
-LockSurface* LockscreenWidgetsHost::findSurfaceForOutput(LockScreen& lockScreen, const std::string& outputKey) const {
+LockSurface* LockscreenWidgetsHost::findSurfaceForOutput(
+    LockScreen& lockScreen,
+    const std::string& outputKey
+) const {
   LockSurface* found = nullptr;
   lockScreen.forEachSurface([&](LockSurface& surface) {
     if (found != nullptr || m_wayland == nullptr) {
@@ -237,14 +246,20 @@ void LockscreenWidgetsHost::syncSurfaces(LockScreen& lockScreen) {
 }
 
 void LockscreenWidgetsHost::createInstance(
-    const DesktopWidgetState& state, LockSurface& surface, const WaylandOutput& output
+    const DesktopWidgetState& state,
+    LockSurface& surface,
+    const WaylandOutput& output
 ) {
   if (m_factory == nullptr || m_renderContext == nullptr) {
     return;
   }
 
   const float baseUiScale = m_config != nullptr ? m_config->config().accessibility.uiScale : 1.0F;
-  auto widget = m_factory->create(state.type, state.settings, desktop_widgets::widgetContentScale(baseUiScale));
+  auto widget = m_factory->create(
+      state.type,
+      state.settings,
+      desktop_widgets::widgetContentScale(baseUiScale)
+  );
   if (widget == nullptr) {
     return;
   }
@@ -353,7 +368,9 @@ void LockscreenWidgetsHost::syncSurfaceFrameTick(LockSurface* surfacePtr) {
 
     bool needsContinuousRedraw = needsRedraw;
     for (auto& instance : host->m_instances) {
-      if (instance->surface != surfacePtr || instance->widget == nullptr || !instance->widget->needsFrameTick()) {
+      if (instance->surface != surfacePtr
+          || instance->widget == nullptr
+          || !instance->widget->needsFrameTick()) {
         continue;
       }
       instance->widget->onFrameTick(deltaMs, renderer);
@@ -419,11 +436,15 @@ void LockscreenWidgetsHost::prepareFrame(LockSurface& surface, bool needsUpdate,
 
     if (m_wayland != nullptr) {
       DesktopWidgetState currentState = instance->state;
-      if (const DesktopWidgetState* origState = findStateById(m_snapshot, instance->state.id); origState != nullptr) {
+      if (const DesktopWidgetState* origState = findStateById(m_snapshot, instance->state.id);
+          origState != nullptr) {
         currentState = *origState;
       }
       desktop_widgets::clampStateToOutput(
-          *m_wayland, currentState, instance->intrinsicWidth, instance->intrinsicHeight
+          *m_wayland,
+          currentState,
+          instance->intrinsicWidth,
+          instance->intrinsicHeight
       );
       instance->state = currentState;
     }
@@ -434,7 +455,8 @@ void LockscreenWidgetsHost::prepareFrame(LockSurface& surface, bool needsUpdate,
 
     instance->transformNode->setFrameSize(instance->intrinsicWidth, instance->intrinsicHeight);
     instance->transformNode->setPosition(
-        instance->state.cx - instance->intrinsicWidth * 0.5F, instance->state.cy - instance->intrinsicHeight * 0.5F
+        instance->state.cx - instance->intrinsicWidth * 0.5F,
+        instance->state.cy - instance->intrinsicHeight * 0.5F
     );
     instance->transformNode->setRotation(instance->state.rotationRad);
     float flipScaleX = 1.0F;

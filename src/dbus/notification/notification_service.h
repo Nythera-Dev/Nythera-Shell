@@ -25,17 +25,32 @@ namespace notification_dbus {
   bool notifyTransientFromHints(const std::map<std::string, sdbus::Variant>& hints);
   std::vector<std::string> sanitizeNotifyActions(const std::vector<std::string>& actions);
   std::optional<std::string> notifyIcon(
-      const std::string& appName, const std::string& appIcon, const std::map<std::string, sdbus::Variant>& hints
+      const std::string& appName,
+      const std::string& appIcon,
+      const std::map<std::string, sdbus::Variant>& hints
   );
-  std::optional<NotificationImageData> notifyImageDataFromHints(const std::map<std::string, sdbus::Variant>& hints);
-  bool notifyIconIsAppIcon(const std::string& appIcon, const std::map<std::string, sdbus::Variant>& hints);
-  std::optional<std::string> notifyCategoryFromHints(const std::map<std::string, sdbus::Variant>& hints);
-  std::optional<std::string> notifyDesktopEntryFromHints(const std::map<std::string, sdbus::Variant>& hints);
+  std::optional<NotificationImageData>
+  notifyImageDataFromHints(const std::map<std::string, sdbus::Variant>& hints);
+  bool notifyIconIsAppIcon(
+      const std::string& appIcon,
+      const std::map<std::string, sdbus::Variant>& hints
+  );
+  std::optional<std::string>
+  notifyCategoryFromHints(const std::map<std::string, sdbus::Variant>& hints);
+  std::optional<std::string>
+  notifyDesktopEntryFromHints(const std::map<std::string, sdbus::Variant>& hints);
 
   uint32_t ingestNotify(
-      NotificationManager& manager, const std::string& app_name, uint32_t replaces_id, const std::string& app_icon,
-      const std::string& summary, const std::string& body, const std::vector<std::string>& actions,
-      const std::map<std::string, sdbus::Variant>& hints, int32_t expire_timeout, const std::string& sender = ""
+      NotificationManager& manager,
+      const std::string& app_name,
+      uint32_t replaces_id,
+      const std::string& app_icon,
+      const std::string& summary,
+      const std::string& body,
+      const std::vector<std::string>& actions,
+      const std::map<std::string, sdbus::Variant>& hints,
+      int32_t expire_timeout,
+      const std::string& sender = ""
   );
 
 } // namespace notification_dbus
@@ -56,9 +71,14 @@ private:
 
   // D-Bus method handlers
   uint32_t onNotify(
-      const std::string& app_name, uint32_t replaces_id, const std::string& app_icon, const std::string& summary,
-      const std::string& body, const std::vector<std::string>& actions,
-      const std::map<std::string, sdbus::Variant>& hints, int32_t expire_timeout
+      const std::string& app_name,
+      uint32_t replaces_id,
+      const std::string& app_icon,
+      const std::string& summary,
+      const std::string& body,
+      const std::vector<std::string>& actions,
+      const std::map<std::string, sdbus::Variant>& hints,
+      int32_t expire_timeout
   );
 
   void onCloseNotification(uint32_t id);
@@ -66,11 +86,21 @@ private:
 
   void onInvokeAction(uint32_t id, const std::string& actionKey);
   void emitActionInvoked(
-      uint32_t id, const std::string& actionKey, const std::string& activationToken, const std::string& sender
+      uint32_t id,
+      const std::string& actionKey,
+      const std::string& activationToken,
+      const std::string& sender
   );
-  void emitActivationToken(uint32_t id, const std::string& activationToken, const std::string& sender = "");
+  void emitActivationToken(
+      uint32_t id,
+      const std::string& activationToken,
+      const std::string& sender = ""
+  );
   void emitNotificationReplied(
-      uint32_t id, const std::string& text, const std::string& activationToken, const std::string& sender
+      uint32_t id,
+      const std::string& text,
+      const std::string& activationToken,
+      const std::string& sender
   );
 
   std::vector<std::map<std::string, sdbus::Variant>> onGetNotifications();

@@ -31,7 +31,8 @@ namespace settings {
         return true;
       }
       return !std::ranges::search(haystack, needle, [](char a, char b) {
-                return std::tolower(static_cast<unsigned char>(a)) == std::tolower(static_cast<unsigned char>(b));
+                return std::tolower(static_cast<unsigned char>(a))
+                    == std::tolower(static_cast<unsigned char>(b));
               }).empty();
     }
 
@@ -41,12 +42,18 @@ namespace settings {
 
       void setContent(TemplateStoreContent* content) { m_content = content; }
       void setFilteredIndices(const std::vector<std::size_t>* indices) { m_indices = indices; }
-      void setCatalog(const std::vector<nythera::theme::AvailableTemplate>* catalog) { m_catalog = catalog; }
+      void setCatalog(const std::vector<nythera::theme::AvailableTemplate>* catalog) {
+        m_catalog = catalog;
+      }
       void setSelectedIds(const std::unordered_set<std::string>* ids) { m_selectedIds = ids; }
 
-      std::size_t itemCount() const override { return m_indices != nullptr ? m_indices->size() : 0; }
+      std::size_t itemCount() const override {
+        return m_indices != nullptr ? m_indices->size() : 0;
+      }
 
-      [[nodiscard]] std::unique_ptr<Node> createTile() override { return std::make_unique<TemplateStoreTile>(m_scale); }
+      [[nodiscard]] std::unique_ptr<Node> createTile() override {
+        return std::make_unique<TemplateStoreTile>(m_scale);
+      }
 
       void bindTile(Node& tile, std::size_t index, bool selected, bool hovered) override {
         if (m_indices == nullptr || m_catalog == nullptr || index >= m_indices->size()) {
@@ -56,7 +63,12 @@ namespace settings {
         const auto& entry = (*m_catalog)[(*m_indices)[index]];
         const bool enabled = m_selectedIds != nullptr && m_selectedIds->contains(entry.id);
         t->bind(
-            entry.displayName, entry.category, enabled, selected, hovered, !entry.documentationUrl.empty(),
+            entry.displayName,
+            entry.category,
+            enabled,
+            selected,
+            hovered,
+            !entry.documentationUrl.empty(),
             [this, index](bool nextEnabled) {
               if (m_content != nullptr) {
                 m_content->setEnabledAtFilteredIndex(index, nextEnabled);
@@ -78,15 +90,26 @@ namespace settings {
         }
       }
 
-      bool onPointerPress(std::size_t index, float localX, float localY, float cellWidth, float cellHeight) override {
+      bool onPointerPress(
+          std::size_t index,
+          float localX,
+          float localY,
+          float cellWidth,
+          float cellHeight
+      ) override {
         if (m_content == nullptr || !overlayHitTest(index, localX, localY, cellWidth, cellHeight)) {
           return false;
         }
         return m_content->openDocumentationAtFilteredIndex(index);
       }
 
-      bool
-      overlayHitTest(std::size_t index, float localX, float localY, float cellWidth, float cellHeight) const override {
+      bool overlayHitTest(
+          std::size_t index,
+          float localX,
+          float localY,
+          float cellWidth,
+          float cellHeight
+      ) const override {
         return m_indices != nullptr
             && m_catalog != nullptr
             && index < m_indices->size()
@@ -98,10 +121,15 @@ namespace settings {
         static_cast<TemplateStoreTile&>(tile).setReadmeHovered(hovered);
       }
 
-      std::string overlayTooltip(std::size_t /*index*/) const override { return i18n::tr("settings.templates.readme"); }
+      std::string overlayTooltip(std::size_t /*index*/) const override {
+        return i18n::tr("settings.templates.readme");
+      }
 
       std::optional<TooltipAnchorInsets> itemTooltipAnchorInsets(
-          std::size_t /*index*/, float cellWidth, float cellHeight, bool overlayHovered
+          std::size_t /*index*/,
+          float cellWidth,
+          float cellHeight,
+          bool overlayHovered
       ) const override {
         if (!overlayHovered) {
           return std::nullopt;
@@ -120,10 +148,14 @@ namespace settings {
   } // namespace
 
   TemplateStoreContent::TemplateStoreContent(
-      std::vector<nythera::theme::AvailableTemplate> catalog, std::unordered_set<std::string> selectedIds,
-      ConfigService* config, TemplateStoreCallbacks callbacks
+      std::vector<nythera::theme::AvailableTemplate> catalog,
+      std::unordered_set<std::string> selectedIds,
+      ConfigService* config,
+      TemplateStoreCallbacks callbacks
   )
-      : m_catalog(std::move(catalog)), m_selectedIds(std::move(selectedIds)), m_config(config),
+      : m_catalog(std::move(catalog)),
+        m_selectedIds(std::move(selectedIds)),
+        m_config(config),
         m_callbacks(std::move(callbacks)) {
     if (m_config != nullptr) {
       if (const std::optional<std::string> sort = m_config->stateString("template_store", "sort")) {
@@ -136,7 +168,9 @@ namespace settings {
 
   TemplateStoreContent::~TemplateStoreContent() = default;
 
-  void TemplateStoreContent::setOnRebuildNeeded(std::function<void()> cb) { m_onRebuildNeeded = std::move(cb); }
+  void TemplateStoreContent::setOnRebuildNeeded(std::function<void()> cb) {
+    m_onRebuildNeeded = std::move(cb);
+  }
 
   void TemplateStoreContent::collectCategories() {
     std::set<std::string> categories;
@@ -152,8 +186,10 @@ namespace settings {
     std::ranges::sort(m_filteredIndices, [this](std::size_t a, std::size_t b) {
       const auto& left = m_catalog[a];
       const auto& right = m_catalog[b];
-      const int nameOrder = StringUtils::naturalCaseInsensitiveCompare(left.displayName, right.displayName);
-      const int categoryOrder = StringUtils::naturalCaseInsensitiveCompare(left.category, right.category);
+      const int nameOrder =
+          StringUtils::naturalCaseInsensitiveCompare(left.displayName, right.displayName);
+      const int categoryOrder =
+          StringUtils::naturalCaseInsensitiveCompare(left.category, right.category);
       switch (m_sortMode) {
       case TemplateSortMode::NameDesc:
         return nameOrder > 0;
@@ -347,7 +383,11 @@ namespace settings {
     }
     if (m_countLabel != nullptr) {
       m_countLabel->setText(
-          i18n::tr("settings.templates.store.results-count", "count", std::to_string(m_filteredIndices.size()))
+          i18n::tr(
+              "settings.templates.store.results-count",
+              "count",
+              std::to_string(m_filteredIndices.size())
+          )
       );
     }
   }
@@ -376,7 +416,9 @@ namespace settings {
               if (m_countLabel != nullptr) {
                 m_countLabel->setText(
                     i18n::tr(
-                        "settings.templates.store.results-count", "count", std::to_string(m_filteredIndices.size())
+                        "settings.templates.store.results-count",
+                        "count",
+                        std::to_string(m_filteredIndices.size())
                     )
                 );
               }
@@ -404,8 +446,9 @@ namespace settings {
     toolbar->addChild(
         ui::button({
             .text = i18n::tr("settings.templates.store.categories"),
-            .glyph = m_categoryFiltersCollapsed ? std::string(Style::rtl() ? "chevron-left" : "chevron-right")
-                                                : std::string("chevron-down"),
+            .glyph = m_categoryFiltersCollapsed
+                ? std::string(Style::rtl() ? "chevron-left" : "chevron-right")
+                : std::string("chevron-down"),
             .fontSize = Style::fontSizeCaption * scale,
             .glyphSize = Style::fontSizeCaption * scale,
             .contentAlign = ButtonContentAlign::Start,
@@ -443,7 +486,10 @@ namespace settings {
       };
 
       makeFilterChip(i18n::tr("settings.templates.store.category-all"), {});
-      makeFilterChip(i18n::tr("settings.templates.store.filter-enabled"), std::string(kEnabledFilter));
+      makeFilterChip(
+          i18n::tr("settings.templates.store.filter-enabled"),
+          std::string(kEnabledFilter)
+      );
       for (const auto& category : m_allCategories) {
         makeFilterChip(category, category);
       }
@@ -454,8 +500,11 @@ namespace settings {
     summaryRow.addChild(
         ui::label({
             .out = &m_countLabel,
-            .text =
-                i18n::tr("settings.templates.store.results-count", "count", std::to_string(m_filteredIndices.size())),
+            .text = i18n::tr(
+                "settings.templates.store.results-count",
+                "count",
+                std::to_string(m_filteredIndices.size())
+            ),
             .fontSize = Style::fontSizeCaption * scale,
             .color = colorSpecFromRole(ColorRole::OnSurfaceVariant),
         })
@@ -527,7 +576,8 @@ namespace settings {
             },
         .configure = [](VirtualGridView& view) { view.setFillWidth(true); },
     });
-    if (const auto index = indexOfTemplateId(m_selectedTemplateId.value_or("")); index.has_value()) {
+    if (const auto index = indexOfTemplateId(m_selectedTemplateId.value_or(""));
+        index.has_value()) {
       m_grid->setSelectedIndex(index);
     }
     body.addChild(std::move(grid));
@@ -560,7 +610,8 @@ namespace settings {
     if (m_grid == nullptr) {
       return;
     }
-    if (const auto index = indexOfTemplateId(m_selectedTemplateId.value_or("")); index.has_value()) {
+    if (const auto index = indexOfTemplateId(m_selectedTemplateId.value_or(""));
+        index.has_value()) {
       m_grid->setSelectedIndex(index);
     } else {
       m_grid->setSelectedIndex(std::nullopt);
@@ -585,7 +636,11 @@ namespace settings {
       selectIndex(0);
       return;
     }
-    const int next = std::clamp(static_cast<int>(*current) + delta, 0, static_cast<int>(m_filteredIndices.size()) - 1);
+    const int next = std::clamp(
+        static_cast<int>(*current) + delta,
+        0,
+        static_cast<int>(m_filteredIndices.size()) - 1
+    );
     selectIndex(static_cast<std::size_t>(next));
   }
 
@@ -611,7 +666,11 @@ namespace settings {
   }
 
   bool TemplateStoreContent::handleKeyEvent(
-      std::uint32_t sym, std::uint32_t modifiers, bool pressed, bool preedit, InputArea* focused
+      std::uint32_t sym,
+      std::uint32_t modifiers,
+      bool pressed,
+      bool preedit,
+      InputArea* focused
   ) {
     if (!pressed || preedit) {
       return false;
@@ -631,7 +690,9 @@ namespace settings {
       return index.has_value() && openDocumentationAtFilteredIndex(*index);
     }
 
-    const int columns = m_grid != nullptr ? static_cast<int>(std::max<std::size_t>(1, m_grid->layoutColumnCount())) : 1;
+    const int columns = m_grid != nullptr
+        ? static_cast<int>(std::max<std::size_t>(1, m_grid->layoutColumnCount()))
+        : 1;
 
     if (KeySymbol::isPageUp(sym)) {
       const int stride = m_grid != nullptr ? static_cast<int>(m_grid->pageItemStride()) : columns;

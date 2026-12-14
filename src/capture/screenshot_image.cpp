@@ -12,14 +12,23 @@
 namespace capture {
 
   namespace {
-    std::optional<ScreencopyImage>
-    cropCapture(const ScreencopyImage& source, int logicalOutputWidth, int logicalOutputHeight, LogicalRect region) {
-      if (logicalOutputWidth <= 0 || logicalOutputHeight <= 0 || region.width <= 0 || region.height <= 0) {
+    std::optional<ScreencopyImage> cropCapture(
+        const ScreencopyImage& source,
+        int logicalOutputWidth,
+        int logicalOutputHeight,
+        LogicalRect region
+    ) {
+      if (logicalOutputWidth <= 0
+          || logicalOutputHeight <= 0
+          || region.width <= 0
+          || region.height <= 0) {
         return std::nullopt;
       }
 
-      const double scaleX = static_cast<double>(source.width) / static_cast<double>(logicalOutputWidth);
-      const double scaleY = static_cast<double>(source.height) / static_cast<double>(logicalOutputHeight);
+      const double scaleX =
+          static_cast<double>(source.width) / static_cast<double>(logicalOutputWidth);
+      const double scaleY =
+          static_cast<double>(source.height) / static_cast<double>(logicalOutputHeight);
 
       LogicalRect clipped = region;
       clipped.x = std::clamp(region.x, 0, logicalOutputWidth);
@@ -30,11 +39,20 @@ namespace capture {
         return std::nullopt;
       }
 
-      const int srcX0 = std::clamp(static_cast<int>(std::floor(clipped.x * scaleX)), 0, source.width);
-      const int srcY0 = std::clamp(static_cast<int>(std::floor(clipped.y * scaleY)), 0, source.height);
-      const int srcX1 = std::clamp(static_cast<int>(std::ceil((clipped.x + clipped.width) * scaleX)), 0, source.width);
-      const int srcY1 =
-          std::clamp(static_cast<int>(std::ceil((clipped.y + clipped.height) * scaleY)), 0, source.height);
+      const int srcX0 =
+          std::clamp(static_cast<int>(std::floor(clipped.x * scaleX)), 0, source.width);
+      const int srcY0 =
+          std::clamp(static_cast<int>(std::floor(clipped.y * scaleY)), 0, source.height);
+      const int srcX1 = std::clamp(
+          static_cast<int>(std::ceil((clipped.x + clipped.width) * scaleX)),
+          0,
+          source.width
+      );
+      const int srcY1 = std::clamp(
+          static_cast<int>(std::ceil((clipped.y + clipped.height) * scaleY)),
+          0,
+          source.height
+      );
       const int outWidth = srcX1 - srcX0;
       const int outHeight = srcY1 - srcY0;
       if (outWidth <= 0 || outHeight <= 0) {
@@ -44,7 +62,9 @@ namespace capture {
       ScreencopyImage cropped;
       cropped.width = outWidth;
       cropped.height = outHeight;
-      cropped.rgba.resize(static_cast<std::size_t>(outWidth) * static_cast<std::size_t>(outHeight) * 4U);
+      cropped.rgba.resize(
+          static_cast<std::size_t>(outWidth) * static_cast<std::size_t>(outHeight) * 4U
+      );
 
       for (int y = 0; y < outHeight; ++y) {
         const int srcY = srcY0 + y;
@@ -52,15 +72,20 @@ namespace capture {
             + (static_cast<std::size_t>(srcY) * static_cast<std::size_t>(source.width)
                + static_cast<std::size_t>(srcX0))
                 * 4U;
-        auto* dstRow = cropped.rgba.data() + static_cast<std::size_t>(y) * static_cast<std::size_t>(outWidth) * 4U;
+        auto* dstRow = cropped.rgba.data()
+            + static_cast<std::size_t>(y) * static_cast<std::size_t>(outWidth) * 4U;
         std::memcpy(dstRow, srcRow, static_cast<std::size_t>(outWidth) * 4U);
       }
 
       return cropped;
     }
   } // namespace
-  std::optional<capture::ScreenshotImage>
-  cropScreenshotImage(const capture::ScreenshotImage& source, int logicalWidth, int logicalHeight, LogicalRect region) {
+  std::optional<capture::ScreenshotImage> cropScreenshotImage(
+      const capture::ScreenshotImage& source,
+      int logicalWidth,
+      int logicalHeight,
+      LogicalRect region
+  ) {
     auto image = cropCapture(source.image, logicalWidth, logicalHeight, region);
     if (!image) {
       return std::nullopt;
@@ -82,7 +107,10 @@ namespace capture {
   ScreenshotImage composeCapturedCursor(ScreencopyImage background, CapturedCursor cursor) {
     const int width = cursor.image.width;
     if (!cursor.visible) {
-      return ScreenshotImage{.image = std::move(background), .cursorStatus = CursorToggleStatus::Available};
+      return ScreenshotImage{
+          .image = std::move(background),
+          .cursorStatus = CursorToggleStatus::Available
+      };
     }
     const int height = cursor.image.height;
     const int x = cursor.hotspotX;
@@ -128,8 +156,10 @@ namespace capture {
     const std::int64_t top = static_cast<std::int64_t>(cursor.y) - cursor.hotspotY;
     const auto x0 = static_cast<int>(std::clamp<std::int64_t>(left, 0, painted.width));
     const auto y0 = static_cast<int>(std::clamp<std::int64_t>(top, 0, painted.height));
-    const auto x1 = static_cast<int>(std::clamp<std::int64_t>(left + cursor.image.width, 0, painted.width));
-    const auto y1 = static_cast<int>(std::clamp<std::int64_t>(top + cursor.image.height, 0, painted.height));
+    const auto x1 =
+        static_cast<int>(std::clamp<std::int64_t>(left + cursor.image.width, 0, painted.width));
+    const auto y1 =
+        static_cast<int>(std::clamp<std::int64_t>(top + cursor.image.height, 0, painted.height));
     for (int destY = y0; destY < y1; ++destY) {
       for (int destX = x0; destX < x1; ++destX) {
         const auto* src = cursor.image.rgba.data()

@@ -45,9 +45,14 @@ public:
   bool hasOnScreenOverlay(const std::string& outputName = {}) const override;
   std::unordered_map<std::string, std::vector<std::string>>
   appIdsByWorkspace(const std::string& outputName = {}) const override;
-  [[nodiscard]] std::vector<WorkspaceWindow> workspaceWindows(const std::string& outputName = {}) const override;
-  [[nodiscard]] bool
-  hasVisibleLeftUnderlap(const std::string& outputName, int usableLeft, int usableWidth, int screenLeft) const override;
+  [[nodiscard]] std::vector<WorkspaceWindow>
+  workspaceWindows(const std::string& outputName = {}) const override;
+  [[nodiscard]] bool hasVisibleLeftUnderlap(
+      const std::string& outputName,
+      int usableLeft,
+      int usableWidth,
+      int screenLeft
+  ) const override;
   [[nodiscard]] bool hasExactWindowIdentity() const noexcept override { return true; }
   [[nodiscard]] std::optional<std::string> focusedWindowId() const override;
   bool focusWindowById(const std::string& windowId, bool warpPointer = false) override;
@@ -55,11 +60,15 @@ public:
   std::optional<WindowMinimizeState> windowMinimizeState(std::string_view windowId) const override;
   bool minimizeWindowById(const std::string& windowId) override;
   void cleanup() override;
-  [[nodiscard]] std::optional<InspectorWindowDetails> inspectorWindowDetails(std::string_view windowId) const override;
+  [[nodiscard]] std::optional<InspectorWindowDetails>
+  inspectorWindowDetails(std::string_view windowId) const override;
   [[nodiscard]] std::vector<InspectorWorkspace> inspectorWorkspaces() const override;
-  [[nodiscard]] InspectorWindowCapabilities inspectorWindowCapabilities(std::string_view windowId) const override;
+  [[nodiscard]] InspectorWindowCapabilities
+  inspectorWindowCapabilities(std::string_view windowId) const override;
   bool runInspectorWindowAction(
-      std::string_view windowId, InspectorWindowAction action, std::string_view workspaceId
+      std::string_view windowId,
+      InspectorWindowAction action,
+      std::string_view workspaceId
   ) override;
 
 private:

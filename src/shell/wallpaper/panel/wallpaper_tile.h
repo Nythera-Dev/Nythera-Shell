@@ -57,9 +57,15 @@ public:
   void setStarHovered(bool hovered);
   void setOnStarClick(std::function<void(const WallpaperEntry&)> callback);
 
-  static bool
-  hitTestStarRegion(float cellWidth, float cellHeight, float contentScale, float localX, float localY) noexcept;
-  static TooltipAnchorInsets starTooltipAnchorInsets(float cellWidth, float cellHeight, float contentScale) noexcept;
+  static bool hitTestStarRegion(
+      float cellWidth,
+      float cellHeight,
+      float contentScale,
+      float localX,
+      float localY
+  ) noexcept;
+  static TooltipAnchorInsets
+  starTooltipAnchorInsets(float cellWidth, float cellHeight, float contentScale) noexcept;
 
   // Space a filename caption reserves in a tile
   static float captionHeight(float contentScale) noexcept;

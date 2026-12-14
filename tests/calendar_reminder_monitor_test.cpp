@@ -1,7 +1,8 @@
 // Drives the real monitor against a real NotificationManager to prove the countdown state machine
-// terminates: a reminder that is counting down arms exactly one poll deadline, and once it settles or
-// is dismissed the monitor advertises no deadline at all. There are no threads or timer objects here,
-// so a leak would show up as a poll deadline that never goes away, or one that never moves forward.
+// terminates: a reminder that is counting down arms exactly one poll deadline, and once it settles
+// or is dismissed the monitor advertises no deadline at all. There are no threads or timer objects
+// here, so a leak would show up as a poll deadline that never goes away, or one that never moves
+// forward.
 #include "calendar/calendar_reminder_monitor.h"
 #include "calendar/calendar_types.h"
 #include "config/config_service.h"
@@ -19,8 +20,11 @@
 
 namespace {
 
-  CalendarSnapshot
-  snapshotWithEvent(std::string id, std::chrono::system_clock::time_point start, std::int32_t leadSeconds) {
+  CalendarSnapshot snapshotWithEvent(
+      std::string id,
+      std::chrono::system_clock::time_point start,
+      std::int32_t leadSeconds
+  ) {
     CalendarEvent event;
     event.id = std::move(id);
     event.title = "Standup";
@@ -48,25 +52,27 @@ int main() {
     std::filesystem::create_directories(configDir);
 
     {
-      // An empty digest time keeps the once-a-day digest out of the picture, so every poll deadline the
-      // monitor advertises belongs to a reminder.
+      // An empty digest time keeps the once-a-day digest out of the picture, so every poll deadline
+      // the monitor advertises belongs to a reminder.
       std::ofstream config(configDir / "config.toml");
-      config << "[calendar]\nenabled = true\n\n[calendar.reminders]\nenabled = true\nall_day_digest_time = \"\"\n";
+      config << "[calendar]\nenabled = true\n\n[calendar.reminders]\nenabled = "
+                "true\nall_day_digest_time = \"\"\n";
     }
     i18n::Service::instance().init("en");
 
     using namespace std::chrono;
 
-    // ---- a reminder still counting down arms one deadline, and dismissing it clears the deadline ----
+    // ---- a reminder still counting down arms one deadline, and dismissing it clears the deadline
+    // ----
     {
       ConfigService config;
       NotificationManager notifications;
       CalendarReminderMonitor monitor(config, notifications);
       monitor.initialize();
 
-      // Due right now, with a couple of minutes of countdown left to run. The lead deliberately avoids
-      // a whole- or half-minute value, which would sit on a rounding boundary and make the first step
-      // arbitrary.
+      // Due right now, with a couple of minutes of countdown left to run. The lead deliberately
+      // avoids a whole- or half-minute value, which would sit on a rounding boundary and make the
+      // first step arbitrary.
       const auto start = system_clock::now() + seconds{100};
       const CalendarSnapshot snapshot = snapshotWithEvent("uid-counting", start, 100);
       monitor.onSnapshotChanged(snapshot);
@@ -75,8 +81,9 @@ int main() {
       TEST_CHECK(id != 0);
 
       const int armed = monitor.pollTimeoutMs();
-      // Strictly in the future, or the poll loop would spin at a zero timeout instead of sleeping, and
-      // no further out than one countdown step plus the second the wake deliberately overshoots by.
+      // Strictly in the future, or the poll loop would spin at a zero timeout instead of sleeping,
+      // and no further out than one countdown step plus the second the wake deliberately overshoots
+      // by.
       TEST_CHECK(armed > 0);
       TEST_CHECK(armed <= 60 * 1000);
 
@@ -98,10 +105,11 @@ int main() {
       CalendarReminderMonitor monitor(config, notifications);
       monitor.initialize();
 
-      // An at-start reminder for an event that has just begun: the label reads "starts now" the moment
-      // it appears and can never change again.
-      // The snapshot must outlive the call: the monitor keeps a pointer to the one CalendarService owns.
-      const CalendarSnapshot snapshot = snapshotWithEvent("uid-at-start", system_clock::now() - seconds{10}, 0);
+      // An at-start reminder for an event that has just begun: the label reads "starts now" the
+      // moment it appears and can never change again. The snapshot must outlive the call: the
+      // monitor keeps a pointer to the one CalendarService owns.
+      const CalendarSnapshot snapshot =
+          snapshotWithEvent("uid-at-start", system_clock::now() - seconds{10}, 0);
       monitor.onSnapshotChanged(snapshot);
 
       TEST_CHECK(newestNotificationId(notifications) != 0);
@@ -116,7 +124,8 @@ int main() {
       CalendarReminderMonitor monitor(config, notifications);
       monitor.initialize();
 
-      const CalendarSnapshot snapshot = snapshotWithEvent("uid-disabled", system_clock::now() + seconds{100}, 100);
+      const CalendarSnapshot snapshot =
+          snapshotWithEvent("uid-disabled", system_clock::now() + seconds{100}, 100);
       monitor.onSnapshotChanged(snapshot);
       TEST_CHECK(monitor.pollTimeoutMs() > 0);
 

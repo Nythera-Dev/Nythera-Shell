@@ -8,8 +8,13 @@
 namespace settings::popup_layout {
 
   float preferredContentWidth(
-      std::uint32_t parentWidth, float scale, float minLogical, float maxLogical, float parentFraction,
-      float parentMarginLogical, const ShadowStyle& shadow
+      std::uint32_t parentWidth,
+      float scale,
+      float minLogical,
+      float maxLogical,
+      float parentFraction,
+      float parentMarginLogical,
+      const ShadowStyle& shadow
   );
 
   std::pair<std::uint32_t, std::uint32_t>

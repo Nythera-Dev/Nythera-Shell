@@ -46,7 +46,8 @@ namespace calendar::cache {
     const auto status = std::filesystem::status(path, ec);
     if (ec) {
       return {
-          .status = ec == std::errc::no_such_file_or_directory ? LegacyReadStatus::NotFound : LegacyReadStatus::IoError,
+          .status = ec == std::errc::no_such_file_or_directory ? LegacyReadStatus::NotFound
+                                                               : LegacyReadStatus::IoError,
       };
     }
     if (!std::filesystem::exists(status)) {
@@ -59,7 +60,8 @@ namespace calendar::cache {
     if (ec) {
       return {.status = LegacyReadStatus::IoError};
     }
-    if (size > maxBytes || size > static_cast<std::uintmax_t>(std::numeric_limits<std::size_t>::max())) {
+    if (size > maxBytes
+        || size > static_cast<std::uintmax_t>(std::numeric_limits<std::size_t>::max())) {
       return {.status = LegacyReadStatus::Oversized};
     }
 
@@ -69,7 +71,10 @@ namespace calendar::cache {
     }
     std::vector<std::uint8_t> contents(static_cast<std::size_t>(size));
     if (!contents.empty()) {
-      input.read(reinterpret_cast<char*>(contents.data()), static_cast<std::streamsize>(contents.size()));
+      input.read(
+          reinterpret_cast<char*>(contents.data()),
+          static_cast<std::streamsize>(contents.size())
+      );
       if (!input.good()) {
         return {.status = LegacyReadStatus::IoError};
       }
@@ -80,17 +85,26 @@ namespace calendar::cache {
     return {.status = LegacyReadStatus::Success, .contents = std::move(contents)};
   }
 
-  security::EncryptedReadResult
-  readEncrypted(const std::filesystem::path& path, const security::SecureKey& key, std::size_t maxPlaintextBytes) {
+  security::EncryptedReadResult readEncrypted(
+      const std::filesystem::path& path,
+      const security::SecureKey& key,
+      std::size_t maxPlaintextBytes
+  ) {
     return security::readEncryptedFile(path, key, kEncryptionContext, maxPlaintextBytes);
   }
 
-  bool writeEncrypted(const std::filesystem::path& path, std::string_view content, const security::SecureKey& key) {
-    const auto bytes = std::span(reinterpret_cast<const std::uint8_t*>(content.data()), content.size());
+  bool writeEncrypted(
+      const std::filesystem::path& path,
+      std::string_view content,
+      const security::SecureKey& key
+  ) {
+    const auto bytes =
+        std::span(reinterpret_cast<const std::uint8_t*>(content.data()), content.size());
     return security::writeEncryptedFile(path, bytes, key, kEncryptionContext);
   }
 
-  std::string serializeEvents(const std::map<std::string, std::vector<CalendarEvent>>& eventsByAccount) {
+  std::string
+  serializeEvents(const std::map<std::string, std::vector<CalendarEvent>>& eventsByAccount) {
     nlohmann::json events = nlohmann::json::array();
     for (const auto& [accountId, accountEvents] : eventsByAccount) {
       for (const CalendarEvent& event : accountEvents) {
@@ -135,7 +149,8 @@ namespace calendar::cache {
       event.allDay = item.value("all_day", false);
       event.declined = item.value("declined", false);
       // A missing key means the source said nothing; an empty array means "explicitly no reminder".
-      if (const auto reminders = item.find("reminders"); reminders != item.end() && reminders->is_array()) {
+      if (const auto reminders = item.find("reminders");
+          reminders != item.end() && reminders->is_array()) {
         auto leads = reminders->get<std::vector<std::int32_t>>();
         // Normalize on read so a hand-edited or corrupted cache cannot inflate the fired set.
         calendar::normalizeReminderLeads(leads);

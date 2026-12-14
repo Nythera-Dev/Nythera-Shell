@@ -57,7 +57,12 @@ struct OsdContent {
 
 // Custom OSD as requested by plugins and the osd-show IPC command. No progress hides the bar;
 // a given progress is clamped to [0, 1].
-OsdContent customOsdContent(std::string icon, std::string value, std::optional<double> progress, bool inactive);
+OsdContent customOsdContent(
+    std::string icon,
+    std::string value,
+    std::optional<double> progress,
+    bool inactive
+);
 
 class OsdOverlay {
 public:
@@ -68,7 +73,10 @@ public:
   OsdOverlay& operator=(const OsdOverlay&) = delete;
 
   void initialize(
-      WaylandConnection& wayland, CompositorPlatform& platform, ConfigService* config, RenderContext* renderContext
+      WaylandConnection& wayland,
+      CompositorPlatform& platform,
+      ConfigService* config,
+      RenderContext* renderContext
   );
   void registerIpc(IpcService& ipc);
   void onOutputChange();
@@ -123,7 +131,10 @@ private:
   };
 
   SurfaceMargins surfaceMarginsForPosition(
-      const std::string& position, const WaylandOutput& output, std::uint32_t surfaceWidth, std::uint32_t surfaceHeight
+      const std::string& position,
+      const WaylandOutput& output,
+      std::uint32_t surfaceWidth,
+      std::uint32_t surfaceHeight
   ) const;
   std::vector<std::string> osdMonitors() const;
   bool shouldRenderOnOutput(const WaylandOutput& output) const;

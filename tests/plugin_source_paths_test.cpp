@@ -26,20 +26,39 @@ int main() {
       scripting::plugin_paths::localSourceRoot()
       == std::filesystem::path("/tmp/nythera-path-test-data/nythera/shell/plugins")
   );
-  TEST_CHECK(scripting::plugin_paths::pluginSourcesDir() == (stateRoot / "plugins/sources").string());
-  TEST_CHECK(scripting::plugin_paths::pluginMaterializedDir() == (stateRoot / "plugins/materialized").string());
   TEST_CHECK(
-      scripting::plugin_paths::pluginDataDir("author/plugin") == (stateRoot / "plugins/data/author/plugin").string()
+      scripting::plugin_paths::pluginSourcesDir() == (stateRoot / "plugins/sources").string()
   );
-  TEST_CHECK(scripting::plugin_paths::sourceStorageRoot(gitSource) == stateRoot / "plugins/sources/official");
-  TEST_CHECK(scripting::plugin_paths::gitRepoRoot(gitSource) == stateRoot / "plugins/sources/official/repo");
-  TEST_CHECK(scripting::plugin_paths::gitMaterializedRoot(gitSource) == stateRoot / "plugins/materialized/official");
-  TEST_CHECK(scripting::plugin_paths::registryRoot(gitSource) == stateRoot / "plugins/materialized/official");
+  TEST_CHECK(
+      scripting::plugin_paths::pluginMaterializedDir()
+      == (stateRoot / "plugins/materialized").string()
+  );
+  TEST_CHECK(
+      scripting::plugin_paths::pluginDataDir("author/plugin")
+      == (stateRoot / "plugins/data/author/plugin").string()
+  );
+  TEST_CHECK(
+      scripting::plugin_paths::sourceStorageRoot(gitSource)
+      == stateRoot / "plugins/sources/official"
+  );
+  TEST_CHECK(
+      scripting::plugin_paths::gitRepoRoot(gitSource) == stateRoot / "plugins/sources/official/repo"
+  );
+  TEST_CHECK(
+      scripting::plugin_paths::gitMaterializedRoot(gitSource)
+      == stateRoot / "plugins/materialized/official"
+  );
+  TEST_CHECK(
+      scripting::plugin_paths::registryRoot(gitSource)
+      == stateRoot / "plugins/materialized/official"
+  );
   TEST_CHECK(isDefaultPluginSourceName("official"));
   TEST_CHECK(isDefaultPluginSourceName("community"));
   TEST_CHECK(!isDefaultPluginSourceName("dev"));
   // Path source registry root expands the user path
-  TEST_CHECK(scripting::plugin_paths::registryRoot(pathSource).string().ends_with("/dev/nythera-plugins"));
+  TEST_CHECK(
+      scripting::plugin_paths::registryRoot(pathSource).string().ends_with("/dev/nythera-plugins")
+  );
   TEST_CHECK(scripting::plugin_paths::pathIsInside("/tmp/nythera/a/b", "/tmp/nythera"));
   // Parent path must not count as inside itself
   TEST_CHECK(!scripting::plugin_paths::pathIsInside("/tmp/nythera", "/tmp/nythera"));

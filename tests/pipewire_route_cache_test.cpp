@@ -68,7 +68,12 @@ namespace {
       static const pw_node_methods methods = {
           .version = PW_VERSION_NODE_METHODS,
           .enum_params =
-              [](void* object, int, std::uint32_t id, std::uint32_t, std::uint32_t, const spa_pod*) {
+              [](void* object,
+                 int,
+                 std::uint32_t id,
+                 std::uint32_t,
+                 std::uint32_t,
+                 const spa_pod*) {
                 if (id == SPA_PARAM_Route) {
                   ++static_cast<NodeProxy*>(object)->routeEnumerations;
                 }
@@ -78,7 +83,13 @@ namespace {
               [](void* object, std::uint32_t id, std::uint32_t, const spa_pod* param) {
                 if (id == SPA_PARAM_Props) {
                   bool muted = false;
-                  if (spa_pod_parse_object(param, SPA_TYPE_OBJECT_Props, nullptr, SPA_PROP_mute, SPA_POD_Bool(&muted))
+                  if (spa_pod_parse_object(
+                          param,
+                          SPA_TYPE_OBJECT_Props,
+                          nullptr,
+                          SPA_PROP_mute,
+                          SPA_POD_Bool(&muted)
+                      )
                       >= 0) {
                     static_cast<NodeProxy*>(object)->muteWrites.push_back(muted);
                   }
@@ -99,7 +110,12 @@ namespace {
     DeviceProxy() {
       static const pw_device_methods methods = {
           .version = PW_VERSION_DEVICE_METHODS,
-          .enum_params = [](void* object, int, std::uint32_t id, std::uint32_t, std::uint32_t, const spa_pod*) {
+          .enum_params = [](void* object,
+                            int,
+                            std::uint32_t id,
+                            std::uint32_t,
+                            std::uint32_t,
+                            const spa_pod*) {
             if (id == SPA_PARAM_Route) {
               ++static_cast<DeviceProxy*>(object)->routeEnumerations;
             }
@@ -159,15 +175,30 @@ namespace {
       std::array<std::uint8_t, 128> propsBuffer{};
       spa_pod_builder propsBuilder = SPA_POD_BUILDER_INIT(propsBuffer.data(), propsBuffer.size());
       const auto* props = static_cast<spa_pod*>(spa_pod_builder_add_object(
-          &propsBuilder, SPA_TYPE_OBJECT_Props, SPA_PARAM_Props, SPA_PROP_mute, SPA_POD_Bool(data.muted)
+          &propsBuilder,
+          SPA_TYPE_OBJECT_Props,
+          SPA_PARAM_Props,
+          SPA_PROP_mute,
+          SPA_POD_Bool(data.muted)
       ));
       std::array<std::uint8_t, 512> buffer{};
       spa_pod_builder builder = SPA_POD_BUILDER_INIT(buffer.data(), buffer.size());
       const auto* pod = static_cast<spa_pod*>(spa_pod_builder_add_object(
-          &builder, SPA_TYPE_OBJECT_ParamRoute, SPA_PARAM_Route, SPA_PARAM_ROUTE_index, SPA_POD_Int(data.index),
-          SPA_PARAM_ROUTE_device, SPA_POD_Int(data.device), SPA_PARAM_ROUTE_direction, SPA_POD_Id(data.direction),
-          SPA_PARAM_ROUTE_priority, SPA_POD_Int(data.priority), SPA_PARAM_ROUTE_available, SPA_POD_Id(data.available),
-          SPA_PARAM_ROUTE_props, SPA_POD_Pod(props)
+          &builder,
+          SPA_TYPE_OBJECT_ParamRoute,
+          SPA_PARAM_Route,
+          SPA_PARAM_ROUTE_index,
+          SPA_POD_Int(data.index),
+          SPA_PARAM_ROUTE_device,
+          SPA_POD_Int(data.device),
+          SPA_PARAM_ROUTE_direction,
+          SPA_POD_Id(data.direction),
+          SPA_PARAM_ROUTE_priority,
+          SPA_POD_Int(data.priority),
+          SPA_PARAM_ROUTE_available,
+          SPA_POD_Id(data.available),
+          SPA_PARAM_ROUTE_props,
+          SPA_POD_Pod(props)
       ));
       if (device) {
         service.onDeviceParam(kDeviceId, SPA_PARAM_Route, slot, slot + 1, pod);
@@ -193,7 +224,13 @@ namespace {
     DeviceProxy card;
 
   private:
-    void addNode(std::uint32_t id, std::string name, std::string mediaClass, std::int32_t profile, pw_node* proxy) {
+    void addNode(
+        std::uint32_t id,
+        std::string name,
+        std::string mediaClass,
+        std::int32_t profile,
+        pw_node* proxy
+    ) {
       auto node = std::make_unique<PipeWireService::NodeData>();
       node->service = &service;
       node->id = id;
@@ -206,17 +243,28 @@ namespace {
     }
   };
 
-  const PipeWireService::DeviceRouteData kOutputRoute{
-      .index = 100, .device = 0, .direction = SPA_DIRECTION_OUTPUT, .muted = true
-  };
+  const PipeWireService::DeviceRouteData
+      kOutputRoute{.index = 100, .device = 0, .direction = SPA_DIRECTION_OUTPUT, .muted = true};
   const PipeWireService::DeviceRouteData kOldInputRoute{
-      .index = 101, .device = 1, .direction = SPA_DIRECTION_INPUT, .priority = 1000, .muted = true
+      .index = 101,
+      .device = 1,
+      .direction = SPA_DIRECTION_INPUT,
+      .priority = 1000,
+      .muted = true
   };
   const PipeWireService::DeviceRouteData kOtherInputRoute{
-      .index = 102, .device = 2, .direction = SPA_DIRECTION_INPUT, .priority = 2000, .muted = true
+      .index = 102,
+      .device = 2,
+      .direction = SPA_DIRECTION_INPUT,
+      .priority = 2000,
+      .muted = true
   };
   const PipeWireService::DeviceRouteData kNewInputRoute{
-      .index = 103, .device = 1, .direction = SPA_DIRECTION_INPUT, .priority = 10, .muted = false
+      .index = 103,
+      .device = 1,
+      .direction = SPA_DIRECTION_INPUT,
+      .priority = 10,
+      .muted = false
   };
 
   void verifyDeviceRoutes() {

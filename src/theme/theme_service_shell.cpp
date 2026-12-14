@@ -33,7 +33,8 @@ namespace nythera::theme {
     m_config.setThemeMode(next);
   }
 
-  bool ThemeService::saveWallpaperPaletteAsCustom(std::string* paletteNameOut, std::string* errorOut) {
+  bool
+  ThemeService::saveWallpaperPaletteAsCustom(std::string* paletteNameOut, std::string* errorOut) {
     auto fail = [errorOut](std::string message) {
       if (errorOut != nullptr) {
         *errorOut = std::move(message);

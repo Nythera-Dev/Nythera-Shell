@@ -69,14 +69,20 @@ void DesktopWidget::layout(Renderer& renderer) {
 }
 
 float DesktopWidget::contentScaleForBox(float boxWidth, float boxHeight) const noexcept {
-  if (boxWidth <= 0.0F || boxHeight <= 0.0F || m_maxNaturalWidth <= 0.0F || m_maxNaturalHeight <= 0.0F) {
+  if (boxWidth <= 0.0F
+      || boxHeight <= 0.0F
+      || m_maxNaturalWidth <= 0.0F
+      || m_maxNaturalHeight <= 0.0F) {
     return m_contentScale;
   }
   const float pad = m_bgEnabled ? std::round(m_bgPadding * m_baseScale) : 0.0F;
   const float innerW = std::max(1.0F, boxWidth - 2.0F * pad);
   const float innerH = std::max(1.0F, boxHeight - 2.0F * pad);
-  const float fit =
-      std::clamp(std::min(innerW / m_maxNaturalWidth, innerH / m_maxNaturalHeight), kMinContentFit, kMaxContentFit);
+  const float fit = std::clamp(
+      std::min(innerW / m_maxNaturalWidth, innerH / m_maxNaturalHeight),
+      kMinContentFit,
+      kMaxContentFit
+  );
   return m_baseScale * fit;
 }
 
@@ -168,8 +174,10 @@ void DesktopWidget::setBackgroundStyle(const ColorSpec& color, float radius, flo
 }
 
 bool DesktopWidget::applySetting(
-    const std::string& key, const WidgetSettingValue& value,
-    const std::unordered_map<std::string, WidgetSettingValue>& allSettings, Renderer& renderer
+    const std::string& key,
+    const WidgetSettingValue& value,
+    const std::unordered_map<std::string, WidgetSettingValue>& allSettings,
+    Renderer& renderer
 ) {
   if (key == "font_family") {
     if (const auto* v = std::get_if<std::string>(&value)) {

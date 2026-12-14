@@ -25,23 +25,31 @@ int main() {
   TEST_CHECK(calendar::selectedCalendarSourceIds(discovered, {"missing"}).empty());
   TEST_CHECK(calendar::setCalendarSourceChecked(discovered, {}, "work", false) == Ids{"personal"});
   TEST_CHECK(calendar::setCalendarSourceChecked(discovered, {"personal"}, "work", true).empty());
-  TEST_CHECK(calendar::setCalendarSourceChecked(discovered, {"work"}, "work", false) == Ids{"work"});
+  TEST_CHECK(
+      calendar::setCalendarSourceChecked(discovered, {"work"}, "work", false) == Ids{"work"}
+  );
   TEST_CHECK(calendar::setCalendarSourceChecked(discovered, {"work"}, "personal", true).empty());
   TEST_CHECK(calendar::parseCalendarSources("{}").empty());
 
-  // Google lists every calendar, but an empty selection must keep syncing only those ticked in Google's sidebar.
+  // Google lists every calendar, but an empty selection must keep syncing only those ticked in
+  // Google's sidebar.
   const std::vector<CalendarSource> google{
       {.id = "me@example.com", .name = "Personal", .defaultSelected = true},
-      {.id = "fr#holiday@group.v.calendar.google.com", .name = "Holidays", .defaultSelected = false},
+      {.id = "fr#holiday@group.v.calendar.google.com",
+       .name = "Holidays",
+       .defaultSelected = false},
       {.id = "team@group.calendar.google.com", .name = "Team", .defaultSelected = true},
   };
   TEST_CHECK(calendar::parseCalendarSources(calendar::serializeCalendarSources(google)) == google);
   // A calendar without default_selected is selected by default.
   TEST_CHECK(
-      calendar::parseCalendarSources(R"({"calendars":[{"id":"personal","name":"Personal"}]})").front().defaultSelected
+      calendar::parseCalendarSources(R"({"calendars":[{"id":"personal","name":"Personal"}]})")
+          .front()
+          .defaultSelected
   );
   TEST_CHECK(
-      calendar::selectedCalendarSourceIds(google, {}) == Ids{"me@example.com", "team@group.calendar.google.com"}
+      calendar::selectedCalendarSourceIds(google, {})
+      == Ids{"me@example.com", "team@group.calendar.google.com"}
   );
   TEST_CHECK(
       calendar::selectedCalendarSourceIds(google, {"fr#holiday@group.v.calendar.google.com"})
@@ -49,15 +57,26 @@ int main() {
   );
   // Unticking in Noctalia starts from Google's ticks, not from every listed calendar.
   TEST_CHECK(
-      calendar::setCalendarSourceChecked(google, {}, "team@group.calendar.google.com", false) == Ids{"me@example.com"}
+      calendar::setCalendarSourceChecked(google, {}, "team@group.calendar.google.com", false)
+      == Ids{"me@example.com"}
   );
   // Ticking everything is an explicit choice, not a return to following Google's sidebar.
   TEST_CHECK(
       calendar::setCalendarSourceChecked(google, {}, "fr#holiday@group.v.calendar.google.com", true)
-      == Ids{"me@example.com", "team@group.calendar.google.com", "fr#holiday@group.v.calendar.google.com"}
+      == Ids{
+          "me@example.com",
+          "team@group.calendar.google.com",
+          "fr#holiday@group.v.calendar.google.com"
+      }
   );
   TEST_CHECK(
-      calendar::setCalendarSourceChecked(google, {"me@example.com"}, "team@group.calendar.google.com", true).empty()
+      calendar::setCalendarSourceChecked(
+          google,
+          {"me@example.com"},
+          "team@group.calendar.google.com",
+          true
+      )
+          .empty()
   );
   TEST_CHECK(calendar::parseCalendarSources("not json").empty());
 

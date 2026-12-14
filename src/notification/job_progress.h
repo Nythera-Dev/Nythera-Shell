@@ -22,8 +22,8 @@ struct JobProgress {
   std::string descriptionValue2;
   std::uint32_t capabilities = 0;
   std::optional<std::uint32_t> percent;
-  std::optional<std::uint64_t> processedBytes, totalBytes, processedFiles, totalFiles, processedDirectories,
-      totalDirectories, processedItems, totalItems, speed, elapsedTime;
+  std::optional<std::uint64_t> processedBytes, totalBytes, processedFiles, totalFiles,
+      processedDirectories, totalDirectories, processedItems, totalItems, speed, elapsedTime;
   std::optional<std::uint64_t> displaySpeed, etaSpeed;
   std::vector<std::uint64_t> speedHistory;
   bool suspended = false;
@@ -32,10 +32,17 @@ struct JobProgress {
   std::uint32_t errorCode = 0;
   std::string errorMessage;
   [[nodiscard]] std::optional<float> fraction() const;
-  [[nodiscard]] std::optional<std::uint64_t> currentSpeed() const { return displaySpeed ? displaySpeed : speed; }
+  [[nodiscard]] std::optional<std::uint64_t> currentSpeed() const {
+    return displaySpeed ? displaySpeed : speed;
+  }
   [[nodiscard]] std::optional<std::uint64_t> remainingSeconds() const {
     const auto rate = etaSpeed ? etaSpeed : speed;
-    if (suspended || !rate || !*rate || !totalBytes || !processedBytes || *totalBytes <= *processedBytes) {
+    if (suspended
+        || !rate
+        || !*rate
+        || !totalBytes
+        || !processedBytes
+        || *totalBytes <= *processedBytes) {
       return std::nullopt;
     }
     return (*totalBytes - *processedBytes) / *rate;
@@ -62,7 +69,8 @@ public:
   [[nodiscard]] const std::vector<JobProgress>& jobs() const { return m_jobs; }
   [[nodiscard]] JobProgress* find(std::uint32_t id);
   [[nodiscard]] const JobProgress* find(std::uint32_t id) const;
-  [[nodiscard]] std::uint32_t add(std::string owner, std::string desktopEntry, std::uint32_t capabilities);
+  [[nodiscard]] std::uint32_t
+  add(std::string owner, std::string desktopEntry, std::uint32_t capabilities);
   bool update(std::uint32_t id, const std::map<std::string, sdbus::Variant>& properties);
   bool finish(std::uint32_t id, std::uint32_t errorCode, std::string errorMessage);
   bool remove(std::uint32_t id);

@@ -10,7 +10,8 @@ std::string compositorLabel() {
   if (kind != compositors::CompositorKind::Unknown) {
     return std::string(compositors::name(kind));
   }
-  if (const char* desktop = std::getenv("XDG_CURRENT_DESKTOP"); desktop != nullptr && desktop[0] != '\0') {
+  if (const char* desktop = std::getenv("XDG_CURRENT_DESKTOP");
+      desktop != nullptr && desktop[0] != '\0') {
     return desktop;
   }
   if (const char* sessionDesktop = std::getenv("XDG_SESSION_DESKTOP");

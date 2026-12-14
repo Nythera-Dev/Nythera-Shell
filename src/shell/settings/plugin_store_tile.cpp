@@ -133,7 +133,8 @@ namespace settings {
 
     addChild(ui::spacer());
 
-    auto bottomRow = ui::row({.align = FlexAlign::Center, .gap = Style::spaceXs * scale, .fillWidth = true});
+    auto bottomRow =
+        ui::row({.align = FlexAlign::Center, .gap = Style::spaceXs * scale, .fillWidth = true});
     bottomRow->addChild(
         ui::label({
             .out = &m_authorLabel,
@@ -173,9 +174,16 @@ namespace settings {
   }
 
   void PluginStoreTile::bind(
-      const scripting::CatalogEntry& entry, std::string_view source, bool onDisk, bool selected, bool hovered,
-      const std::string& thumbnailPath, Renderer* renderer, std::optional<std::uint64_t> recommendations,
-      bool recommended, bool listed
+      const scripting::CatalogEntry& entry,
+      std::string_view source,
+      bool onDisk,
+      bool selected,
+      bool hovered,
+      const std::string& thumbnailPath,
+      Renderer* renderer,
+      std::optional<std::uint64_t> recommendations,
+      bool recommended,
+      bool listed
   ) {
     // Thumbnail vs icon fallback.
     const bool hasThumbnail = !thumbnailPath.empty() && renderer != nullptr;
@@ -183,7 +191,8 @@ namespace settings {
       // The thumbnail is Cover-fit across the grid cell (~200px logical wide); decode to that
       // size and mipmap so the full-res webp does not alias when minified into the tile.
       const int targetSize = static_cast<int>(std::ceil(200.0F * m_scale));
-      m_thumbnail->setSourceFile(*renderer, thumbnailPath, {.targetSize = targetSize, .mipmap = true});
+      m_thumbnail
+          ->setSourceFile(*renderer, thumbnailPath, {.targetSize = targetSize, .mipmap = true});
       m_boundThumbnailPath = thumbnailPath;
     }
     m_thumbnail->setVisible(hasThumbnail);
@@ -195,7 +204,9 @@ namespace settings {
     }
 
     m_nameLabel->setText(entry.name);
-    m_versionLabel->setText(entry.resolvedVersion.empty() ? std::string() : "v" + entry.resolvedVersion);
+    m_versionLabel->setText(
+        entry.resolvedVersion.empty() ? std::string() : "v" + entry.resolvedVersion
+    );
 
     if (source == "official") {
       m_badge->setVisible(true);
@@ -223,16 +234,17 @@ namespace settings {
     m_statusBadge->setVisible(hasStatus);
     m_statusBadge->setParticipatesInLayout(hasStatus);
     if (hasStatus) {
-      m_statusBadge->setFill(
-          colorSpecFromRole(entry.compatible ? ColorRole::TertiaryContainer : ColorRole::ErrorContainer)
-      );
-      m_statusLabel->setColor(
-          colorSpecFromRole(entry.compatible ? ColorRole::OnTertiaryContainer : ColorRole::OnErrorContainer)
-      );
+      m_statusBadge->setFill(colorSpecFromRole(
+          entry.compatible ? ColorRole::TertiaryContainer : ColorRole::ErrorContainer
+      ));
+      m_statusLabel->setColor(colorSpecFromRole(
+          entry.compatible ? ColorRole::OnTertiaryContainer : ColorRole::OnErrorContainer
+      ));
       m_statusLabel->setText(
           i18n::tr(
               !listed ? "settings.plugins.store.not-listed"
-                      : (entry.compatible ? "settings.plugins.store.held-back" : "settings.plugins.store.incompatible")
+                      : (entry.compatible ? "settings.plugins.store.held-back"
+                                          : "settings.plugins.store.incompatible")
           )
       );
     }
@@ -240,13 +252,16 @@ namespace settings {
     m_descLabel->setText(entry.description);
     m_authorLabel->setText(entry.author.empty() ? std::string() : entry.author);
 
-    const auto recommendationColor = colorSpecFromRole(recommended ? ColorRole::Primary : ColorRole::OnSurfaceVariant);
+    const auto recommendationColor =
+        colorSpecFromRole(recommended ? ColorRole::Primary : ColorRole::OnSurfaceVariant);
     m_recommendationsLabel->setColor(recommendationColor);
     m_recommendationsGlyph->setColor(recommendationColor);
     m_recommendationsGlyph->setGlyph(recommended ? "thumb-up-filled" : "thumb-up");
     m_recommendationsLabel->setVisible(recommendations.has_value());
     m_recommendationsLabel->setParticipatesInLayout(recommendations.has_value());
-    m_recommendationsLabel->setText(recommendations.has_value() ? std::to_string(*recommendations) : std::string());
+    m_recommendationsLabel->setText(
+        recommendations.has_value() ? std::to_string(*recommendations) : std::string()
+    );
     m_recommendationsGlyph->setVisible(recommendations.has_value() || recommended);
     m_recommendationsGlyph->setParticipatesInLayout(recommendations.has_value() || recommended);
     m_addedGlyph->setVisible(onDisk);
@@ -254,7 +269,10 @@ namespace settings {
 
     const ColorRole borderRole =
         selected ? ColorRole::Primary : (hovered ? ColorRole::Hover : ColorRole::OutlineVariant);
-    setBorder(colorSpecFromRole(borderRole), selected ? Style::borderWidth * 2.0F : Style::borderWidth);
+    setBorder(
+        colorSpecFromRole(borderRole),
+        selected ? Style::borderWidth * 2.0F : Style::borderWidth
+    );
   }
 
 } // namespace settings

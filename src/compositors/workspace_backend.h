@@ -73,12 +73,17 @@ public:
   virtual void activateForOutput(wl_output* output, const Workspace& workspace) = 0;
   virtual std::vector<Workspace> all() const = 0;
   virtual std::vector<Workspace> forOutput(wl_output* output) const = 0;
-  virtual std::unordered_map<std::string, std::vector<std::string>> appIdsByWorkspace(wl_output* /*output*/) const {
+  virtual std::unordered_map<std::string, std::vector<std::string>>
+  appIdsByWorkspace(wl_output* /*output*/) const {
     return {};
   }
-  virtual TaskbarAssignmentMode taskbarAssignmentMode() const noexcept { return TaskbarAssignmentMode::Generic; }
-  virtual std::unordered_map<std::uintptr_t, WorkspaceWindow>
-  assignTaskbarWindows(const std::vector<TaskbarWindowCandidate>& /*windows*/, wl_output* /*output*/) const {
+  virtual TaskbarAssignmentMode taskbarAssignmentMode() const noexcept {
+    return TaskbarAssignmentMode::Generic;
+  }
+  virtual std::unordered_map<std::uintptr_t, WorkspaceWindow> assignTaskbarWindows(
+      const std::vector<TaskbarWindowCandidate>& /*windows*/,
+      wl_output* /*output*/
+  ) const {
     return {};
   }
   virtual std::vector<WorkspaceWindow> workspaceWindows(wl_output* /*output*/) const { return {}; }
@@ -86,7 +91,9 @@ public:
   // output), such as Hyprland special workspaces, which backends hide from all()/forOutput().
   // Non-empty means the overlay supersedes the reported active workspace. Keys use the
   // WorkspaceWindow::workspaceKey namespace.
-  virtual std::vector<std::string> openOverlayWorkspaceKeys(wl_output* /*output*/) const { return {}; }
+  virtual std::vector<std::string> openOverlayWorkspaceKeys(wl_output* /*output*/) const {
+    return {};
+  }
   virtual void focusWindow(const std::string& /*windowId*/) {}
   // Ext-foreign-toplevel identifier of the focused window, for compositors that publish one in
   // their IPC tree. Window capture itself needs sway >= 1.12, where
@@ -145,12 +152,19 @@ namespace compositors {
     using ChangeCallback = std::function<void()>;
 
     virtual ~WorkspaceMetadataBackend() = default;
-    [[nodiscard]] virtual std::optional<InspectorWindowDetails> inspectorWindowDetails(std::string_view) const {
+    [[nodiscard]] virtual std::optional<InspectorWindowDetails>
+    inspectorWindowDetails(std::string_view) const {
       return std::nullopt;
     }
     [[nodiscard]] virtual std::vector<InspectorWorkspace> inspectorWorkspaces() const { return {}; }
-    [[nodiscard]] virtual InspectorWindowCapabilities inspectorWindowCapabilities(std::string_view) const { return {}; }
-    virtual bool runInspectorWindowAction(std::string_view, InspectorWindowAction, std::string_view) { return false; }
+    [[nodiscard]] virtual InspectorWindowCapabilities
+    inspectorWindowCapabilities(std::string_view) const {
+      return {};
+    }
+    virtual bool
+    runInspectorWindowAction(std::string_view, InspectorWindowAction, std::string_view) {
+      return false;
+    }
     virtual void setChangeCallback(ChangeCallback callback) = 0;
     // Overrides take ownership of the callback.
     // NOLINTNEXTLINE(performance-unnecessary-value-param)
@@ -162,24 +176,31 @@ namespace compositors {
     virtual short pollEvents() const noexcept { return POLLIN | POLLHUP | POLLERR; }
     virtual int pollTimeoutMs() const noexcept { return -1; }
     virtual void dispatchPoll(short /*revents*/) {}
-    virtual void apply(std::vector<Workspace>& /*workspaces*/, const std::string& /*outputName*/ = {}) const {}
-    virtual std::vector<std::string> workspaceKeys(const std::string& /*outputName*/ = {}) const { return {}; }
-    // Overlays this backend hides from all()/forOutput() report their presence here instead of through a
-    // workspace key: they hold windows without being workspace members. Umbriel's scratchpad answers
-    // here; a Hyprland special workspace does not, so a backend that reports neither leaves its overlays
-    // invisible to smart auto-hide.
+    virtual void
+    apply(std::vector<Workspace>& /*workspaces*/, const std::string& /*outputName*/ = {}) const {}
+    virtual std::vector<std::string> workspaceKeys(const std::string& /*outputName*/ = {}) const {
+      return {};
+    }
+    // Overlays this backend hides from all()/forOutput() report their presence here instead of
+    // through a workspace key: they hold windows without being workspace members. Umbriel's
+    // scratchpad answers here; a Hyprland special workspace does not, so a backend that reports
+    // neither leaves its overlays invisible to smart auto-hide.
     virtual bool hasOnScreenOverlay(const std::string& /*outputName*/ = {}) const { return false; }
     virtual std::unordered_map<std::string, std::vector<std::string>>
     appIdsByWorkspace(const std::string& /*outputName*/ = {}) const {
       return {};
     }
-    [[nodiscard]] virtual std::vector<WorkspaceWindow> workspaceWindows(const std::string& /*outputName*/ = {}) const {
+    [[nodiscard]] virtual std::vector<WorkspaceWindow>
+    workspaceWindows(const std::string& /*outputName*/ = {}) const {
       return {};
     }
     // Cached window geometry, when the compositor supplies it. A wide window
     // overlapping the reserved left bar track still has content in the work area.
     [[nodiscard]] virtual bool hasVisibleLeftUnderlap(
-        const std::string& /*outputName*/, int /*usableLeft*/, int /*usableWidth*/, int /*screenLeft*/
+        const std::string& /*outputName*/,
+        int /*usableLeft*/,
+        int /*usableWidth*/,
+        int /*screenLeft*/
     ) const {
       return false;
     }
@@ -193,9 +214,12 @@ namespace compositors {
     // handled the request (so the caller can skip other focus paths). Named
     // distinctly from WorkspaceBackend::focusWindow so backends that implement
     // both interfaces don't hit a conflicting-return-type override.
-    virtual bool focusWindowById(const std::string& /*windowId*/, bool /*warpPointer*/ = false) { return false; }
+    virtual bool focusWindowById(const std::string& /*windowId*/, bool /*warpPointer*/ = false) {
+      return false;
+    }
     virtual bool closeWindowById(const std::string& /*windowId*/) { return false; }
-    virtual std::optional<WindowMinimizeState> windowMinimizeState(std::string_view /*windowId*/) const {
+    virtual std::optional<WindowMinimizeState>
+    windowMinimizeState(std::string_view /*windowId*/) const {
       return std::nullopt;
     }
     virtual bool minimizeWindowById(const std::string& /*windowId*/) { return false; }

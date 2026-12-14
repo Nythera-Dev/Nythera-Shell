@@ -3,4 +3,5 @@
 #include "shell/bar/widget_definition.h"
 #include "shell/bar/widgets/privacy_widget.h"
 
-[[nodiscard]] const nythera::bar::WidgetDefinition<PrivacyWidget::Options>& privacyWidgetDefinition();
+[[nodiscard]] const nythera::bar::WidgetDefinition<PrivacyWidget::Options>&
+privacyWidgetDefinition();

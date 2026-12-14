@@ -14,12 +14,20 @@ public:
     bool hideWhenNoUnread = false;
   };
 
-  NotificationWidget(NotificationManager* manager, JobProgressManager* jobs, wl_output* output, Options options);
+  NotificationWidget(
+      NotificationManager* manager,
+      JobProgressManager* jobs,
+      wl_output* output,
+      Options options
+  );
 
   void create() override;
 
 private:
-  void onGestureDispatch(nythera::bar::Gesture gesture, const nythera::bar::WidgetAction& action) override;
+  void onGestureDispatch(
+      nythera::bar::Gesture gesture,
+      const nythera::bar::WidgetAction& action
+  ) override;
   void doLayout(Renderer& renderer, float containerWidth, float containerHeight) override;
   void doUpdate(Renderer& renderer) override;
   void refreshIndicatorState();

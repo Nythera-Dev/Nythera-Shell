@@ -68,7 +68,9 @@ const nythera::bar::WidgetDefinition<VolumeWidget::Options>& volumeWidgetDefinit
               field<&Options::hideLabelWhenMuted>({
                   .key = "hide_label_when_muted",
                   .presentation =
-                      settings::WidgetSettingPresentation{.visibleWhen = whenAllTrue({"show_glyph", "show_label"})},
+                      settings::WidgetSettingPresentation{
+                          .visibleWhen = whenAllTrue({"show_glyph", "show_label"})
+                      },
               }),
               glyphPositionField<Options>(whenAllTrue({"show_glyph", "show_label"})),
               peekField<Options>(whenAllTrue({"show_glyph", "show_label"})),
@@ -88,7 +90,8 @@ const nythera::bar::WidgetDefinition<VolumeWidget::Options>& volumeWidgetDefinit
         if (!options.glyph.empty()) {
           return options.glyph;
         }
-        return options.device == VolumeWidgetTarget::Input ? std::string("microphone") : std::string{};
+        return options.device == VolumeWidgetTarget::Input ? std::string("microphone")
+                                                           : std::string{};
       },
       .validateOptions = [](const Options& options) -> std::optional<std::string> {
         if (!options.showGlyph && !options.showLabel) {

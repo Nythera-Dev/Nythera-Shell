@@ -53,7 +53,12 @@ int main() {
 
   const DesktopEntry mail = pathStyleEntry();
   TEST_CHECK(!shell::dock::pinned_apps::matchesEntry(mail, "org.example.Mail"));
-  TEST_CHECK(shell::dock::pinned_apps::matchesEntry(mail, "/usr/share/applications/org.example.Mail.desktop"));
+  TEST_CHECK(
+      shell::dock::pinned_apps::matchesEntry(
+          mail,
+          "/usr/share/applications/org.example.Mail.desktop"
+      )
+  );
 
   std::vector<std::string> pinned = {"calendar", "samplechat", "sample-chat.desktop"};
   TEST_CHECK(shell::dock::pinned_apps::containsEntry(pinned, chat));

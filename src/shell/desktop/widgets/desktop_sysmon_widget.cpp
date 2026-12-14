@@ -83,13 +83,22 @@ namespace {
 } // namespace
 
 DesktopSysmonWidget::DesktopSysmonWidget(SystemMonitorService* monitor, Options options)
-    : m_monitor(monitor), m_config(options.config), m_stat(options.stat), m_stat2(options.stat2),
-      m_displayMode(options.displayMode), m_gaugeLayout(options.gaugeLayout), m_lineColor(options.lineColor),
-      m_lineColor2(options.lineColor2), m_highlightColor(options.highlightColor),
-      m_networkInterface(std::move(options.networkInterface)), m_networkSpeedUnit(options.networkSpeedUnit),
+    : m_monitor(monitor),
+      m_config(options.config),
+      m_stat(options.stat),
+      m_stat2(options.stat2),
+      m_displayMode(options.displayMode),
+      m_gaugeLayout(options.gaugeLayout),
+      m_lineColor(options.lineColor),
+      m_lineColor2(options.lineColor2),
+      m_highlightColor(options.highlightColor),
+      m_networkInterface(std::move(options.networkInterface)),
+      m_networkSpeedUnit(options.networkSpeedUnit),
       m_networkSpeedLabelStyle(options.networkSpeedLabelStyle),
-      m_networkSpeedDecimalPlaces(options.networkSpeedDecimalPlaces), m_showLabel(options.showLabel),
-      m_labelMinWidth(options.labelMinWidth), m_shadow(options.shadow) {
+      m_networkSpeedDecimalPlaces(options.networkSpeedDecimalPlaces),
+      m_showLabel(options.showLabel),
+      m_labelMinWidth(options.labelMinWidth),
+      m_shadow(options.shadow) {
   if (m_monitor != nullptr) {
     if (needsCpuTemp(m_stat)) {
       m_monitor->retainCpuTemp();
@@ -234,7 +243,8 @@ void DesktopSysmonWidget::onFrameTick(float deltaMs, Renderer& renderer) {
   if (m_monitor != nullptr) {
     if (m_monitor->isRunning()) {
       const auto latestSampleAt = m_monitor->latest().sampledAt;
-      if (latestSampleAt != std::chrono::steady_clock::time_point{} && latestSampleAt != m_lastSampleAt) {
+      if (latestSampleAt != std::chrono::steady_clock::time_point{}
+          && latestSampleAt != m_lastSampleAt) {
         updateGraph(renderer);
         syncLabel();
       }
@@ -252,8 +262,10 @@ void DesktopSysmonWidget::onFrameTick(float deltaMs, Renderer& renderer) {
 }
 
 bool DesktopSysmonWidget::applySetting(
-    const std::string& key, const WidgetSettingValue& value,
-    const std::unordered_map<std::string, WidgetSettingValue>& allSettings, Renderer& renderer
+    const std::string& key,
+    const WidgetSettingValue& value,
+    const std::unordered_map<std::string, WidgetSettingValue>& allSettings,
+    Renderer& renderer
 ) {
   if (key == "display" || key == "stat" || key == "stat2" || key == "show_label") {
     (void)value;
@@ -263,7 +275,8 @@ bool DesktopSysmonWidget::applySetting(
   }
   if (key == "gauge_layout") {
     if (const auto* v = std::get_if<std::string>(&value)) {
-      m_gaugeLayout = *v == "vertical" ? DesktopSysmonGaugeLayout::Vertical : DesktopSysmonGaugeLayout::Horizontal;
+      m_gaugeLayout = *v == "vertical" ? DesktopSysmonGaugeLayout::Vertical
+                                       : DesktopSysmonGaugeLayout::Horizontal;
       requestLayout();
       return true;
     }
@@ -300,7 +313,8 @@ bool DesktopSysmonWidget::applySetting(
   }
   if (key == "network_speed_compact") {
     if (const auto* v = std::get_if<bool>(&value)) {
-      m_networkSpeedLabelStyle = *v ? FormatUnits::ByteRateLabelStyle::Compact : FormatUnits::ByteRateLabelStyle::Full;
+      m_networkSpeedLabelStyle =
+          *v ? FormatUnits::ByteRateLabelStyle::Compact : FormatUnits::ByteRateLabelStyle::Full;
       syncLabel();
       requestRedraw();
       return true;
@@ -310,7 +324,8 @@ bool DesktopSysmonWidget::applySetting(
   if (key == "network_speed_decimal_places") {
     if (const auto* v = std::get_if<std::int64_t>(&value)) {
       const auto decimalPlaces = std::clamp(
-          *v, static_cast<std::int64_t>(FormatUnits::kMinCompactByteRateDecimalPlaces),
+          *v,
+          static_cast<std::int64_t>(FormatUnits::kMinCompactByteRateDecimalPlaces),
           static_cast<std::int64_t>(FormatUnits::kMaxCompactByteRateDecimalPlaces)
       );
       m_networkSpeedDecimalPlaces = static_cast<int>(decimalPlaces);
@@ -485,23 +500,24 @@ void DesktopSysmonWidget::layoutGraphMode(Renderer& renderer) {
   }
   m_graph->setLineWidth(kGraphLineWidth * scale);
 
-  auto measureGroup = [&](Glyph* glyph, Label* label, const ColorSpec& color, float& width, float& height) {
-    glyph->setGlyphSize(glyphSize);
-    glyph->setColor(color);
-    if (m_shadow) {
-      glyph->setShadow(shadow, 0.0F, 1.0F);
-    }
-    glyph->measure(renderer);
-    width = glyph->width();
-    height = glyph->height();
-    if (label != nullptr) {
-      label->setFontSize(fontSize);
-      label->setColor(color);
-      label->measure(renderer);
-      width += groupGap + label->width();
-      height = std::max(height, label->height());
-    }
-  };
+  auto measureGroup =
+      [&](Glyph* glyph, Label* label, const ColorSpec& color, float& width, float& height) {
+        glyph->setGlyphSize(glyphSize);
+        glyph->setColor(color);
+        if (m_shadow) {
+          glyph->setShadow(shadow, 0.0F, 1.0F);
+        }
+        glyph->measure(renderer);
+        width = glyph->width();
+        height = glyph->height();
+        if (label != nullptr) {
+          label->setFontSize(fontSize);
+          label->setColor(color);
+          label->measure(renderer);
+          width += groupGap + label->width();
+          height = std::max(height, label->height());
+        }
+      };
 
   float w1 = 0.0F, h1 = 0.0F;
   measureGroup(m_glyph, m_label, m_lineColor, w1, h1);
@@ -571,7 +587,8 @@ void DesktopSysmonWidget::syncGaugeProgress(double normalized) {
 
   const bool stacked = m_gaugeLayout == DesktopSysmonGaugeLayout::Vertical;
   const float fillAxis = stacked ? m_gauge->width() : m_gauge->height();
-  const float progress = (fillAxis > 0.0F && normalized * fillAxis < 1.0F) ? 0.0F : static_cast<float>(normalized);
+  const float progress =
+      (fillAxis > 0.0F && normalized * fillAxis < 1.0F) ? 0.0F : static_cast<float>(normalized);
   m_gauge->setProgress(progress);
   requestRedraw();
 }
@@ -597,7 +614,9 @@ Color DesktopSysmonWidget::currentValueColor(ColorSpec baseColor) const {
   }
   const Color highlight = resolveColorSpec(m_highlightColor);
   const auto [activityThreshold, criticalThreshold] = currentThresholds();
-  const auto factor = static_cast<float>(gradientFactor(currentGradientValue(), activityThreshold, criticalThreshold));
+  const auto factor = static_cast<float>(
+      gradientFactor(currentGradientValue(), activityThreshold, criticalThreshold)
+  );
   return lerpHsvChromaWeighted(base, highlight, factor);
 }
 
@@ -651,8 +670,12 @@ double DesktopSysmonWidget::currentGradientValue() const {
     return stats.gpuUsagePercent.value_or(0.0);
   case DesktopSysmonStat::GpuVram:
   case DesktopSysmonStat::GpuVramUsed:
-    if (stats.gpuVramUsedBytes.has_value() && stats.gpuVramTotalBytes.has_value() && *stats.gpuVramTotalBytes > 0) {
-      return 100.0 * static_cast<double>(*stats.gpuVramUsedBytes) / static_cast<double>(*stats.gpuVramTotalBytes);
+    if (stats.gpuVramUsedBytes.has_value()
+        && stats.gpuVramTotalBytes.has_value()
+        && *stats.gpuVramTotalBytes > 0) {
+      return 100.0
+          * static_cast<double>(*stats.gpuVramUsedBytes)
+          / static_cast<double>(*stats.gpuVramTotalBytes);
     }
     return 0.0;
   case DesktopSysmonStat::RamPct:
@@ -675,7 +698,15 @@ double DesktopSysmonWidget::currentNormalized() const {
     return 0.0;
   }
   return std::clamp(
-      normalizedFromStats(m_stat, m_monitor->latest(), m_gaugeTempMin, m_gaugeTempMax, m_networkInterface), 0.0, 1.0
+      normalizedFromStats(
+          m_stat,
+          m_monitor->latest(),
+          m_gaugeTempMin,
+          m_gaugeTempMax,
+          m_networkInterface
+      ),
+      0.0,
+      1.0
   );
 }
 
@@ -702,7 +733,10 @@ void DesktopSysmonWidget::syncLabel() {
 }
 
 double DesktopSysmonWidget::normalizedFromStats(
-    DesktopSysmonStat stat, const SystemStats& stats, double& tempMin, double& tempMax,
+    DesktopSysmonStat stat,
+    const SystemStats& stats,
+    double& tempMin,
+    double& tempMax,
     std::string_view networkInterface
 ) {
   switch (stat) {
@@ -750,8 +784,11 @@ double DesktopSysmonWidget::normalizedFromStats(
 
   case DesktopSysmonStat::GpuVram:
   case DesktopSysmonStat::GpuVramUsed:
-    if (stats.gpuVramUsedBytes.has_value() && stats.gpuVramTotalBytes.has_value() && *stats.gpuVramTotalBytes > 0) {
-      return static_cast<double>(*stats.gpuVramUsedBytes) / static_cast<double>(*stats.gpuVramTotalBytes);
+    if (stats.gpuVramUsedBytes.has_value()
+        && stats.gpuVramTotalBytes.has_value()
+        && *stats.gpuVramTotalBytes > 0) {
+      return static_cast<double>(*stats.gpuVramUsedBytes)
+          / static_cast<double>(*stats.gpuVramTotalBytes);
     }
     return 0.0;
 
@@ -765,25 +802,27 @@ double DesktopSysmonWidget::normalizedFromStats(
     return 0.0;
 
   case DesktopSysmonStat::NetRx: {
-    const double value = networkInterface.empty() ? stats.netRxBytesPerSec : [&stats, networkInterface] {
-      if (const auto it = stats.netThroughputByInterface.find(std::string(networkInterface));
-          it != stats.netThroughputByInterface.end()) {
-        return it->second.rxBytesPerSec;
-      }
-      return 0.0;
-    }();
+    const double value =
+        networkInterface.empty() ? stats.netRxBytesPerSec : [&stats, networkInterface] {
+          if (const auto it = stats.netThroughputByInterface.find(std::string(networkInterface));
+              it != stats.netThroughputByInterface.end()) {
+            return it->second.rxBytesPerSec;
+          }
+          return 0.0;
+        }();
     tempMax = std::max(tempMax, value);
     return tempMax > 0.0 ? std::clamp(value / tempMax, 0.0, 1.0) : 0.0;
   }
 
   case DesktopSysmonStat::NetTx: {
-    const double value = networkInterface.empty() ? stats.netTxBytesPerSec : [&stats, networkInterface] {
-      if (const auto it = stats.netThroughputByInterface.find(std::string(networkInterface));
-          it != stats.netThroughputByInterface.end()) {
-        return it->second.txBytesPerSec;
-      }
-      return 0.0;
-    }();
+    const double value =
+        networkInterface.empty() ? stats.netTxBytesPerSec : [&stats, networkInterface] {
+          if (const auto it = stats.netThroughputByInterface.find(std::string(networkInterface));
+              it != stats.netThroughputByInterface.end()) {
+            return it->second.txBytesPerSec;
+          }
+          return 0.0;
+        }();
     tempMax = std::max(tempMax, value);
     return tempMax > 0.0 ? std::clamp(value / tempMax, 0.0, 1.0) : 0.0;
   }
@@ -828,10 +867,14 @@ std::string DesktopSysmonWidget::formatValueFor(DesktopSysmonStat stat) const {
     return "--";
 
   case DesktopSysmonStat::GpuVram:
-    if (stats.gpuVramUsedBytes.has_value() && stats.gpuVramTotalBytes.has_value() && *stats.gpuVramTotalBytes > 0) {
+    if (stats.gpuVramUsedBytes.has_value()
+        && stats.gpuVramTotalBytes.has_value()
+        && *stats.gpuVramTotalBytes > 0) {
       return std::format(
           "{:.0F}%",
-          100.0 * static_cast<double>(*stats.gpuVramUsedBytes) / static_cast<double>(*stats.gpuVramTotalBytes)
+          100.0
+              * static_cast<double>(*stats.gpuVramUsedBytes)
+              / static_cast<double>(*stats.gpuVramTotalBytes)
       );
     }
     return "--";
@@ -848,20 +891,25 @@ std::string DesktopSysmonWidget::formatValueFor(DesktopSysmonStat stat) const {
   case DesktopSysmonStat::SwapPct:
     if (stats.swapTotalMb > 0) {
       return std::format(
-          "{:.0F}%", 100.0 * static_cast<double>(stats.swapUsedMb) / static_cast<double>(stats.swapTotalMb)
+          "{:.0F}%",
+          100.0 * static_cast<double>(stats.swapUsedMb) / static_cast<double>(stats.swapTotalMb)
       );
     }
     return "--";
 
   case DesktopSysmonStat::NetRx:
     return FormatUnits::formatDecimalBytesPerSecond(
-        m_monitor->netRxBytesPerSec(m_networkInterface), m_networkSpeedUnit, m_networkSpeedLabelStyle,
+        m_monitor->netRxBytesPerSec(m_networkInterface),
+        m_networkSpeedUnit,
+        m_networkSpeedLabelStyle,
         m_networkSpeedDecimalPlaces
     );
 
   case DesktopSysmonStat::NetTx:
     return FormatUnits::formatDecimalBytesPerSecond(
-        m_monitor->netTxBytesPerSec(m_networkInterface), m_networkSpeedUnit, m_networkSpeedLabelStyle,
+        m_monitor->netTxBytesPerSec(m_networkInterface),
+        m_networkSpeedUnit,
+        m_networkSpeedLabelStyle,
         m_networkSpeedDecimalPlaces
     );
   }
@@ -901,18 +949,22 @@ void DesktopSysmonWidget::updateGraph(Renderer& renderer) {
   const auto n = hist.size();
   std::vector<float> data1(n);
   for (std::size_t i = 0; i < n; ++i) {
-    data1[i] = static_cast<float>(
-        std::clamp(normalizedFromStats(m_stat, hist[i], m_tempMin1, m_tempMax1, m_networkInterface), 0.0, 1.0)
-    );
+    data1[i] = static_cast<float>(std::clamp(
+        normalizedFromStats(m_stat, hist[i], m_tempMin1, m_tempMax1, m_networkInterface),
+        0.0,
+        1.0
+    ));
   }
   m_graph->setValues(std::move(data1));
 
   if (m_stat2.has_value()) {
     std::vector<float> data2(n);
     for (std::size_t i = 0; i < n; ++i) {
-      data2[i] = static_cast<float>(
-          std::clamp(normalizedFromStats(*m_stat2, hist[i], m_tempMin2, m_tempMax2, m_networkInterface), 0.0, 1.0)
-      );
+      data2[i] = static_cast<float>(std::clamp(
+          normalizedFromStats(*m_stat2, hist[i], m_tempMin2, m_tempMax2, m_networkInterface),
+          0.0,
+          1.0
+      ));
     }
     m_graph->setValues2(std::move(data2));
   }
@@ -925,20 +977,25 @@ void DesktopSysmonWidget::updateGraph(Renderer& renderer) {
   requestRedraw();
 }
 
-float DesktopSysmonWidget::scrollProgressForSample(std::chrono::steady_clock::time_point sampledAt) const {
+float DesktopSysmonWidget::scrollProgressForSample(
+    std::chrono::steady_clock::time_point sampledAt
+) const {
   if (sampledAt == std::chrono::steady_clock::time_point{}) {
     return 1.0F;
   }
 
-  const auto sampleInterval = m_monitor != nullptr ? m_monitor->historySampleInterval()
-                                                   : std::chrono::steady_clock::duration{std::chrono::seconds(1)};
+  const auto sampleInterval = m_monitor != nullptr
+      ? m_monitor->historySampleInterval()
+      : std::chrono::steady_clock::duration{std::chrono::seconds(1)};
   if (sampleInterval.count() <= 0) {
     return 1.0F;
   }
 
   const auto elapsed = std::chrono::steady_clock::now() - sampledAt;
-  const auto clamped = std::clamp(elapsed, std::chrono::steady_clock::duration::zero(), sampleInterval);
-  return std::chrono::duration<float>(clamped).count() / std::chrono::duration<float>(sampleInterval).count();
+  const auto clamped =
+      std::clamp(elapsed, std::chrono::steady_clock::duration::zero(), sampleInterval);
+  return std::chrono::duration<float>(clamped).count()
+      / std::chrono::duration<float>(sampleInterval).count();
 }
 
 const char* DesktopSysmonWidget::glyphName(DesktopSysmonStat stat) {

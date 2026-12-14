@@ -80,9 +80,11 @@ struct BarInstance {
   nythera::bar::WidgetActionBindings deadZoneBindings;
   InputArea deadZoneAxisSink;
   float hideOpacity = 1.0F;
-  // bar-hide/toggle IPC on non-autohide bars: release compositor exclusive zone until bar-show (v4 isVisible=false).
+  // bar-hide/toggle IPC on non-autohide bars: release compositor exclusive zone until bar-show (v4
+  // isVisible=false).
   bool ipcLayoutReleased = false;
-  // bar-auto-hide-set off keeps autoHide true until the reveal completes; block hover helpers from replacing it.
+  // bar-auto-hide-set off keeps autoHide true until the reveal completes; block hover helpers from
+  // replacing it.
   bool autoHideDisablePending = false;
   Timer autoHideDelayTimer;
   // smart_auto_hide: active workspace empty (or overview open) — keep the bar visible.
@@ -97,7 +99,8 @@ struct BarInstance {
   bool autoLayerDemotionPending = false;
   std::uint64_t autoLayerTransitionGeneration = 0;
   std::optional<std::uint64_t> autoLayerSettledGeneration;
-  // Last region sent for dead_zone.click_through; skips resending an unchanged region every layout pass.
+  // Last region sent for dead_zone.click_through; skips resending an unchanged region every layout
+  // pass.
   std::optional<std::vector<InputRect>> clickThroughInputRegion;
 
   // Bar background, shadow, and layout sections (start/center/end along main axis)

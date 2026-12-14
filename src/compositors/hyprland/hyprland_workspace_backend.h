@@ -24,7 +24,10 @@ class HyprlandWorkspaceBackend final : public WorkspaceBackend,
 public:
   using OutputNameResolver = WorkspaceOutputNameResolver::Resolver;
 
-  HyprlandWorkspaceBackend(OutputNameResolver outputNameResolver, compositors::hyprland::HyprlandRuntime& runtime);
+  HyprlandWorkspaceBackend(
+      OutputNameResolver outputNameResolver,
+      compositors::hyprland::HyprlandRuntime& runtime
+  );
 
   bool connectSocket() override;
   void setOutputNameResolver(OutputNameResolver outputNameResolver) override;
@@ -37,7 +40,8 @@ public:
   void activateForOutput(wl_output* output, const Workspace& workspace) override;
   std::vector<Workspace> all() const override;
   std::vector<Workspace> forOutput(wl_output* output) const override;
-  std::unordered_map<std::string, std::vector<std::string>> appIdsByWorkspace(wl_output* output) const override;
+  std::unordered_map<std::string, std::vector<std::string>>
+  appIdsByWorkspace(wl_output* output) const override;
   std::vector<WorkspaceWindow> workspaceWindows(wl_output* output) const override;
   std::vector<std::string> openOverlayWorkspaceKeys(wl_output* output) const override;
   std::optional<std::string> focusedWindowId() const;
@@ -119,7 +123,8 @@ private:
   WorkspaceState* findWorkspaceByKey(std::string_view key);
   WorkspaceState* findWorkspaceByName(std::string_view name);
   static std::optional<IpcSchema> detectIpcSchema(const nlohmann::json& workspaces);
-  static std::optional<WorkspaceIdentity> parseJsonWorkspaceIdentity(const nlohmann::json& json, IpcSchema schema);
+  static std::optional<WorkspaceIdentity>
+  parseJsonWorkspaceIdentity(const nlohmann::json& json, IpcSchema schema);
   static bool isAddressIdentitySchema(IpcSchema schema) noexcept;
   std::optional<WorkspaceIdentity>
   parseEventWorkspaceIdentity(std::string_view selector, std::string_view displayName = {}) const;

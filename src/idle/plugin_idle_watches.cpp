@@ -55,7 +55,11 @@ void PluginIdleWatches::setScreenSaverInhibited(bool inhibited) {
 }
 
 void PluginIdleWatches::watch(
-    std::uint64_t hostId, int watchId, std::uint32_t timeoutMs, bool ignoreInhibitors, Delivery delivery
+    std::uint64_t hostId,
+    int watchId,
+    std::uint32_t timeoutMs,
+    bool ignoreInhibitors,
+    Delivery delivery
 ) {
   unwatch(hostId, watchId);
   auto watch = std::make_unique<Watch>();
@@ -100,7 +104,9 @@ void PluginIdleWatches::arm(Watch& watch) {
     watch.notification = m_shellGlobals->createInputIdleNotification(watch.timeoutMs);
     if (watch.notification == nullptr && !m_warnedInputIdleUnsupported) {
       m_warnedInputIdleUnsupported = true;
-      kLog.warn("compositor lacks ext-idle-notify v2; plugin idle watches will honor idle inhibitors");
+      kLog.warn(
+          "compositor lacks ext-idle-notify v2; plugin idle watches will honor idle inhibitors"
+      );
     }
   }
   if (watch.notification == nullptr) {

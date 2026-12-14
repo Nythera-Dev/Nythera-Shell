@@ -63,7 +63,9 @@ namespace {
   }
 
   [[nodiscard]] bool createPipe(int (&pipeFds)[2]) {
-    if (::pipe2(pipeFds, O_CLOEXEC) != 0 || !moveFdAboveStdio(pipeFds[0]) || !moveFdAboveStdio(pipeFds[1])) {
+    if (::pipe2(pipeFds, O_CLOEXEC) != 0
+        || !moveFdAboveStdio(pipeFds[0])
+        || !moveFdAboveStdio(pipeFds[1])) {
       closePipe(pipeFds);
       return false;
     }
@@ -92,7 +94,11 @@ namespace {
 
     const auto len = static_cast<std::uint32_t>(password.size());
     errno = 0;
-    const bool sent = pam_helper::writeAll(fd, &pam_helper::kProtocolVersion, sizeof(pam_helper::kProtocolVersion))
+    const bool sent = pam_helper::writeAll(
+                          fd,
+                          &pam_helper::kProtocolVersion,
+                          sizeof(pam_helper::kProtocolVersion)
+                      )
         && pam_helper::writeAll(fd, &len, sizeof(len))
         && (len == 0 || pam_helper::writeAll(fd, password.data(), len));
     const int writeError = errno;
@@ -123,13 +129,19 @@ namespace {
 
   // Like pam_helper::readAll, but gives up at the deadline so a hung PAM
   // backend (sssd, LDAP) cannot leave the lock screen authenticating forever.
-  [[nodiscard]] bool
-  readAllBefore(int fd, void* data, std::size_t len, std::chrono::steady_clock::time_point deadline, bool& timedOut) {
+  [[nodiscard]] bool readAllBefore(
+      int fd,
+      void* data,
+      std::size_t len,
+      std::chrono::steady_clock::time_point deadline,
+      bool& timedOut
+  ) {
     auto* bytes = static_cast<std::uint8_t*>(data);
     std::size_t remaining = len;
     while (remaining > 0) {
       const auto left =
-          std::chrono::ceil<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now()).count();
+          std::chrono::ceil<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now())
+              .count();
       if (left <= 0) {
         timedOut = true;
         return false;
@@ -159,8 +171,12 @@ namespace {
   }
 
   // Reads the version first; the rest only when it matches.
-  [[nodiscard]] bool
-  readReply(int fd, HelperReply& reply, std::chrono::steady_clock::time_point deadline, bool& timedOut) {
+  [[nodiscard]] bool readReply(
+      int fd,
+      HelperReply& reply,
+      std::chrono::steady_clock::time_point deadline,
+      bool& timedOut
+  ) {
     if (!readAllBefore(fd, &reply.version, sizeof(reply.version), deadline, timedOut)
         || reply.version != pam_helper::kProtocolVersion) {
       return false;
@@ -189,7 +205,11 @@ namespace {
         return {};
       }
       if (::access(envPath, X_OK) != 0) {
-        kLog.error("NYTHERA_PAM_HELPER_PATH={} is not executable: {}", envPath, std::strerror(errno));
+        kLog.error(
+            "NYTHERA_PAM_HELPER_PATH={} is not executable: {}",
+            envPath,
+            std::strerror(errno)
+        );
         return {};
       }
       return envPath;
@@ -217,12 +237,16 @@ namespace {
 
 } // namespace
 
-PamAuthenticator::Result
-PamAuthenticator::authenticateCurrentUser(std::string_view password, const Messages& messages) const {
+PamAuthenticator::Result PamAuthenticator::authenticateCurrentUser(
+    std::string_view password,
+    const Messages& messages
+) const {
   // PAM runs in a separate helper executable: the helper cannot inherit locked
   // library state from the shell's other threads, and distributions can grant
   // it the privileges their PAM stack needs without extending them to the shell.
-  const auto fail = [&messages] { return Result{.success = false, .message = messages.startFailed}; };
+  const auto fail = [&messages] {
+    return Result{.success = false, .message = messages.startFailed};
+  };
 
   if (password.size() > pam_helper::kMaxPasswordBytes) {
     return fail();
@@ -275,7 +299,8 @@ PamAuthenticator::authenticateCurrentUser(std::string_view password, const Messa
   // replies with its own before closing stdin.
   HelperReply reply;
   bool timedOut = false;
-  const bool readOk = readReply(outPipe[0], reply, std::chrono::steady_clock::now() + kHelperTimeout, timedOut);
+  const bool readOk =
+      readReply(outPipe[0], reply, std::chrono::steady_clock::now() + kHelperTimeout, timedOut);
   closeFd(outPipe[0]);
 
   if (timedOut) {
@@ -289,7 +314,11 @@ PamAuthenticator::authenticateCurrentUser(std::string_view password, const Messa
   } while (waitResult < 0 && errno == EINTR);
 
   if (timedOut) {
-    kLog.warn("pam helper {} timed out after {}s and was killed", helperPath, kHelperTimeout.count());
+    kLog.warn(
+        "pam helper {} timed out after {}s and was killed",
+        helperPath,
+        kHelperTimeout.count()
+    );
     return fail();
   }
 
@@ -301,15 +330,22 @@ PamAuthenticator::authenticateCurrentUser(std::string_view password, const Messa
       && ((exitCode == pam_helper::kExitSuccess) == succeeded);
   if (reply.version != 0 && reply.version != pam_helper::kProtocolVersion) {
     kLog.error(
-        "pam helper {} speaks protocol {}, expected {}; restart nythera after an upgrade", helperPath, reply.version,
+        "pam helper {} speaks protocol {}, expected {}; restart nythera after an upgrade",
+        helperPath,
+        reply.version,
         pam_helper::kProtocolVersion
     );
     return fail();
   }
   if (!sentOk || !statusOk) {
     kLog.warn(
-        "pam helper {} failed (sent={} read={} waited={} exited={} status={})", helperPath, sentOk, readOk,
-        waitResult == pid, exited, exitCode
+        "pam helper {} failed (sent={} read={} waited={} exited={} status={})",
+        helperPath,
+        sentOk,
+        readOk,
+        waitResult == pid,
+        exited,
+        exitCode
     );
     return fail();
   }
@@ -330,7 +366,10 @@ PamAuthenticator::authenticateCurrentUser(std::string_view password, const Messa
   }
 
   kLog.warn("authentication failed rc={} ({})", reply.pamRc, pamError != nullptr ? pamError : "");
-  return Result{.success = false, .message = pamError != nullptr ? pamError : messages.authenticationFailed};
+  return Result{
+      .success = false,
+      .message = pamError != nullptr ? pamError : messages.authenticationFailed
+  };
 }
 
 std::string PamAuthenticator::currentUsername() {

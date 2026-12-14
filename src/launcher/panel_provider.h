@@ -12,7 +12,11 @@ class ConfigService;
 // shell.launcher.panels.ignored are left out.
 class PanelProvider : public LauncherProvider {
 public:
-  PanelProvider(PanelManager* panelManager, ControlCenterPanel* controlCenterPanel, ConfigService* config);
+  PanelProvider(
+      PanelManager* panelManager,
+      ControlCenterPanel* controlCenterPanel,
+      ConfigService* config
+  );
 
   std::string_view defaultPrefix() const override { return "pan"; }
   std::string_view id() const override { return "Panels"; }

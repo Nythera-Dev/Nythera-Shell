@@ -11,12 +11,20 @@
 class SystemMonitorServiceTestAccess {
 public:
   static std::array<int, 3> gpuRefs(const SystemMonitorService& monitor) {
-    return {monitor.m_gpuTempRefs.load(), monitor.m_gpuUsageRefs.load(), monitor.m_gpuVramRefs.load()};
+    return {
+        monitor.m_gpuTempRefs.load(),
+        monitor.m_gpuUsageRefs.load(),
+        monitor.m_gpuVramRefs.load()
+    };
   }
 
-  static int cpuTempRefs(const SystemMonitorService& monitor) { return monitor.m_cpuTempRefs.load(); }
+  static int cpuTempRefs(const SystemMonitorService& monitor) {
+    return monitor.m_cpuTempRefs.load();
+  }
 
-  static std::uint64_t wakeGeneration(const SystemMonitorService& monitor) { return monitor.m_wakeGeneration.load(); }
+  static std::uint64_t wakeGeneration(const SystemMonitorService& monitor) {
+    return monitor.m_wakeGeneration.load();
+  }
 };
 
 int main() {

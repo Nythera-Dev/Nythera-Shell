@@ -69,7 +69,8 @@ namespace capture {
 
     LayerShellKeyboard overlayKeyboardMode() { return LayerShellKeyboard::Exclusive; }
 
-    const ScreencopyImage* frozenImageForOutput(const std::vector<FrozenScreenshot>& screenshots, wl_output* output) {
+    const ScreencopyImage*
+    frozenImageForOutput(const std::vector<FrozenScreenshot>& screenshots, wl_output* output) {
       for (const auto& entry : screenshots) {
         if (entry.output == output) {
           return &entry.image.image;
@@ -78,7 +79,8 @@ namespace capture {
       return nullptr;
     }
 
-    wl_output* outputAtGlobalPoint(const WaylandConnection& wayland, double globalX, double globalY) {
+    wl_output*
+    outputAtGlobalPoint(const WaylandConnection& wayland, double globalX, double globalY) {
       for (const auto& out : wayland.outputs()) {
         if (out.output == nullptr || out.logicalWidth <= 0 || out.logicalHeight <= 0) {
           continue;
@@ -136,8 +138,10 @@ namespace capture {
       return "Display";
     }
 
-    std::unique_ptr<Flex>
-    buildFullscreenPickerBar(const WaylandConnection& wayland, const std::function<void(wl_output*)>& onPick) {
+    std::unique_ptr<Flex> buildFullscreenPickerBar(
+        const WaylandConnection& wayland,
+        const std::function<void(wl_output*)>& onPick
+    ) {
       auto bar = ui::row(
           {
               .align = FlexAlign::Center,
@@ -222,17 +226,24 @@ namespace capture {
 
   ScreenshotRegionOverlay::~ScreenshotRegionOverlay() = default;
 
-  void ScreenshotRegionOverlay::initialize(WaylandConnection& wayland, RenderContext* renderContext) {
+  void
+  ScreenshotRegionOverlay::initialize(WaylandConnection& wayland, RenderContext* renderContext) {
     m_wayland = &wayland;
     m_renderContext = renderContext;
   }
 
-  void ScreenshotRegionOverlay::setCompleteCallback(CompleteCallback callback) { m_onComplete = std::move(callback); }
+  void ScreenshotRegionOverlay::setCompleteCallback(CompleteCallback callback) {
+    m_onComplete = std::move(callback);
+  }
 
-  void ScreenshotRegionOverlay::setFailureCallback(FailureCallback callback) { m_onFailure = std::move(callback); }
+  void ScreenshotRegionOverlay::setFailureCallback(FailureCallback callback) {
+    m_onFailure = std::move(callback);
+  }
 
   void ScreenshotRegionOverlay::setConfirmKeybindLabels(
-      std::string copyLabel, std::string saveLabel, std::string cancelLabel
+      std::string copyLabel,
+      std::string saveLabel,
+      std::string cancelLabel
   ) {
     m_copyKeybindLabel = std::move(copyLabel);
     m_saveKeybindLabel = std::move(saveLabel);
@@ -244,13 +255,17 @@ namespace capture {
     m_regionModifierSpace = spaceKey;
   }
 
-  void ScreenshotRegionOverlay::setSelectionBorderWidth(float width) { m_selectionBorderWidth = width; }
+  void ScreenshotRegionOverlay::setSelectionBorderWidth(float width) {
+    m_selectionBorderWidth = width;
+  }
 
   void ScreenshotRegionOverlay::setDimOpacity(float opacity) { m_dimOpacity = opacity; }
 
   void ScreenshotRegionOverlay::setShowRegionHint(bool show) { m_showRegionHint = show; }
 
-  void ScreenshotRegionOverlay::setShowRegionDimensions(bool show) { m_showRegionDimensions = show; }
+  void ScreenshotRegionOverlay::setShowRegionDimensions(bool show) {
+    m_showRegionDimensions = show;
+  }
 
   void ScreenshotRegionOverlay::applyCursorShape(std::uint32_t shape) {
     for (auto& instance : m_instances) {
@@ -269,17 +284,21 @@ namespace capture {
       return;
     }
     applyCursorShape(
-        modifierHeld() ? WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_ALL_SCROLL : WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_CROSSHAIR
+        modifierHeld() ? WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_ALL_SCROLL
+                       : WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_CROSSHAIR
     );
   }
 
-  bool ScreenshotRegionOverlay::modifierMode() const { return m_regionModifierMask != 0 || m_regionModifierSpace; }
+  bool ScreenshotRegionOverlay::modifierMode() const {
+    return m_regionModifierMask != 0 || m_regionModifierSpace;
+  }
 
   bool ScreenshotRegionOverlay::modifierHeld() const {
     if (m_regionModifierSpace) {
       return m_spaceHeld;
     }
-    return m_regionModifierMask != 0 && (m_wayland->keyboardModifiers() & m_regionModifierMask) != 0;
+    return m_regionModifierMask != 0
+        && (m_wayland->keyboardModifiers() & m_regionModifierMask) != 0;
   }
 
   void ScreenshotRegionOverlay::setSpaceHeld(bool held) {
@@ -288,7 +307,8 @@ namespace capture {
     }
     m_spaceHeld = held;
     if (!held && m_dragging && m_dragMode != DragMode::NewSelection) {
-      // Releasing Space ends the move/resize it started; the button release that follows is ignored.
+      // Releasing Space ends the move/resize it started; the button release that follows is
+      // ignored.
       m_dragging = false;
       m_dragButton = 0;
       applyCursorShape(WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_CROSSHAIR);
@@ -309,7 +329,10 @@ namespace capture {
   }
 
   void ScreenshotRegionOverlay::begin(
-      bool freezeScreen, bool fullscreenPick, bool confirmRegion, std::optional<LogicalRect> initialRegion
+      bool freezeScreen,
+      bool fullscreenPick,
+      bool confirmRegion,
+      std::optional<LogicalRect> initialRegion
   ) {
     if (m_wayland == nullptr || m_renderContext == nullptr) {
       return;
@@ -323,7 +346,10 @@ namespace capture {
     m_active = true;
     m_dragging = false;
     m_spaceHeld = false;
-    if (!fullscreenPick && initialRegion.has_value() && initialRegion->width >= 2 && initialRegion->height >= 2) {
+    if (!fullscreenPick
+        && initialRegion.has_value()
+        && initialRegion->width >= 2
+        && initialRegion->height >= 2) {
       m_startGlobalX = static_cast<double>(initialRegion->x);
       m_startGlobalY = static_cast<double>(initialRegion->y);
       m_currentGlobalX = static_cast<double>(initialRegion->x + initialRegion->width);
@@ -435,7 +461,10 @@ namespace capture {
       auto config = LayerSurfaceConfig{
           .nameSpace = "nythera-screenshot-region",
           .layer = LayerShellLayer::Overlay,
-          .anchor = LayerShellAnchor::Top | LayerShellAnchor::Bottom | LayerShellAnchor::Left | LayerShellAnchor::Right,
+          .anchor = LayerShellAnchor::Top
+              | LayerShellAnchor::Bottom
+              | LayerShellAnchor::Left
+              | LayerShellAnchor::Right,
           .width = 0,
           .height = 0,
           .exclusiveZone = -1,
@@ -448,9 +477,11 @@ namespace capture {
       auto* instPtr = inst.get();
       inst->surface->setRenderContext(m_renderContext);
       inst->surface->setAnimationManager(&inst->animations);
-      inst->surface->setConfigureCallback([instPtr](std::uint32_t /*width*/, std::uint32_t /*height*/) {
-        instPtr->surface->requestLayout();
-      });
+      inst->surface->setConfigureCallback(
+          [instPtr](std::uint32_t /*width*/, std::uint32_t /*height*/) {
+            instPtr->surface->requestLayout();
+          }
+      );
       inst->surface->setPrepareFrameCallback([this, instPtr](bool needsUpdate, bool needsLayout) {
         prepareFrame(*instPtr, needsUpdate, needsLayout);
       });
@@ -479,7 +510,8 @@ namespace capture {
     m_dragging = false;
   }
 
-  void ScreenshotRegionOverlay::prepareFrame(Instance& inst, bool /*needsUpdate*/, bool /*needsLayout*/) {
+  void ScreenshotRegionOverlay::
+      prepareFrame(Instance& inst, bool /*needsUpdate*/, bool /*needsLayout*/) {
     if (!m_active || m_renderContext == nullptr || inst.surface == nullptr) {
       return;
     }
@@ -518,8 +550,8 @@ namespace capture {
     });
 
     auto input = ui::inputArea({
-        .acceptedButtons =
-            modifierMode() ? InputArea::buttonMask({BTN_LEFT, BTN_RIGHT}) : InputArea::buttonMask(BTN_LEFT),
+        .acceptedButtons = modifierMode() ? InputArea::buttonMask({BTN_LEFT, BTN_RIGHT})
+                                          : InputArea::buttonMask(BTN_LEFT),
         .cursorShape = WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_CROSSHAIR,
         .focusable = true,
     });
@@ -533,8 +565,10 @@ namespace capture {
         if (surfaceOut == nullptr) {
           return;
         }
-        const double globalX = static_cast<double>(surfaceOut->logicalX) + static_cast<double>(data.localX);
-        const double globalY = static_cast<double>(surfaceOut->logicalY) + static_cast<double>(data.localY);
+        const double globalX =
+            static_cast<double>(surfaceOut->logicalX) + static_cast<double>(data.localX);
+        const double globalY =
+            static_cast<double>(surfaceOut->logicalY) + static_cast<double>(data.localY);
         wl_output* picked = outputAtGlobalPoint(*m_wayland, globalX, globalY);
         if (picked == nullptr) {
           picked = surfaceOutput;
@@ -567,8 +601,10 @@ namespace capture {
           return;
         }
 
-        const double globalX = static_cast<double>(out->logicalX) + static_cast<double>(data.localX);
-        const double globalY = static_cast<double>(out->logicalY) + static_cast<double>(data.localY);
+        const double globalX =
+            static_cast<double>(out->logicalX) + static_cast<double>(data.localX);
+        const double globalY =
+            static_cast<double>(out->logicalY) + static_cast<double>(data.localY);
 
         const DragMode pressMode = regionPressGesture({
             .confirming = m_confirming,
@@ -662,74 +698,86 @@ namespace capture {
         }
       });
 
-      input->setOnMotion([this, output = inst.output, inputPtr = input.get()](const InputArea::PointerData& data) {
-        const auto* out = m_wayland->findOutputByWl(output);
-        if (out == nullptr) {
-          return;
-        }
-
-        const double globalX = static_cast<double>(out->logicalX) + static_cast<double>(data.localX);
-        const double globalY = static_cast<double>(out->logicalY) + static_cast<double>(data.localY);
-
-        if (!m_dragging) {
-          if (m_confirming) {
-            if (modifierMode()) {
-              // Modifier drives the gesture: move cursor while held, crosshair otherwise.
-              inputPtr->setCursorShape(
-                  modifierHeld() ? WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_ALL_SCROLL
-                                 : WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_CROSSHAIR
-              );
-            } else {
-              // Default mode: preview the edge/corner hit zones on hover.
-              const double x0 = std::min(m_startGlobalX, m_currentGlobalX);
-              const double y0 = std::min(m_startGlobalY, m_currentGlobalY);
-              const double x1 = std::max(m_startGlobalX, m_currentGlobalX);
-              const double y1 = std::max(m_startGlobalY, m_currentGlobalY);
-
-              DragMode hoverMode = hitTestSelection(
-                  globalX, globalY, x0, y0, x1, y1, std::max<double>(kRegionHandleMargin, m_selectionBorderWidth)
-              );
-              inputPtr->setCursorShape(cursorShapeForDragMode(hoverMode));
+      input->setOnMotion(
+          [this, output = inst.output, inputPtr = input.get()](const InputArea::PointerData& data) {
+            const auto* out = m_wayland->findOutputByWl(output);
+            if (out == nullptr) {
+              return;
             }
-          } else {
-            inputPtr->setCursorShape(WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_CROSSHAIR);
+
+            const double globalX =
+                static_cast<double>(out->logicalX) + static_cast<double>(data.localX);
+            const double globalY =
+                static_cast<double>(out->logicalY) + static_cast<double>(data.localY);
+
+            if (!m_dragging) {
+              if (m_confirming) {
+                if (modifierMode()) {
+                  // Modifier drives the gesture: move cursor while held, crosshair otherwise.
+                  inputPtr->setCursorShape(
+                      modifierHeld() ? WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_ALL_SCROLL
+                                     : WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_CROSSHAIR
+                  );
+                } else {
+                  // Default mode: preview the edge/corner hit zones on hover.
+                  const double x0 = std::min(m_startGlobalX, m_currentGlobalX);
+                  const double y0 = std::min(m_startGlobalY, m_currentGlobalY);
+                  const double x1 = std::max(m_startGlobalX, m_currentGlobalX);
+                  const double y1 = std::max(m_startGlobalY, m_currentGlobalY);
+
+                  DragMode hoverMode = hitTestSelection(
+                      globalX,
+                      globalY,
+                      x0,
+                      y0,
+                      x1,
+                      y1,
+                      std::max<double>(kRegionHandleMargin, m_selectionBorderWidth)
+                  );
+                  inputPtr->setCursorShape(cursorShapeForDragMode(hoverMode));
+                }
+              } else {
+                inputPtr->setCursorShape(WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_CROSSHAIR);
+              }
+              return;
+            }
+
+            if (m_dragMode == DragMode::Move) {
+              const double deltaX = globalX - m_moveOffsetX;
+              const double deltaY = globalY - m_moveOffsetY;
+
+              m_startGlobalX += deltaX;
+              m_currentGlobalX += deltaX;
+              m_startGlobalY += deltaY;
+              m_currentGlobalY += deltaY;
+
+              m_moveOffsetX = globalX;
+              m_moveOffsetY = globalY;
+            } else {
+              const bool resizeX =
+                  m_dragMode != DragMode::TopEdge && m_dragMode != DragMode::BottomEdge;
+              const bool resizeY =
+                  m_dragMode != DragMode::LeftEdge && m_dragMode != DragMode::RightEdge;
+              if (resizeX) {
+                // Relative resize keeps the grabbed edge; other modes track the pointer.
+                m_currentGlobalX = globalX + (modifierMode() ? m_resizeBaseX : 0.0);
+              }
+              if (resizeY) {
+                m_currentGlobalY = globalY + (modifierMode() ? m_resizeBaseY : 0.0);
+              }
+
+              m_cursorGlobalX = globalX;
+              m_cursorGlobalY = globalY;
+            }
+
+            updateSelectionVisuals();
+            for (auto& instance : m_instances) {
+              if (instance->surface != nullptr) {
+                instance->surface->requestRedraw();
+              }
+            }
           }
-          return;
-        }
-
-        if (m_dragMode == DragMode::Move) {
-          const double deltaX = globalX - m_moveOffsetX;
-          const double deltaY = globalY - m_moveOffsetY;
-
-          m_startGlobalX += deltaX;
-          m_currentGlobalX += deltaX;
-          m_startGlobalY += deltaY;
-          m_currentGlobalY += deltaY;
-
-          m_moveOffsetX = globalX;
-          m_moveOffsetY = globalY;
-        } else {
-          const bool resizeX = m_dragMode != DragMode::TopEdge && m_dragMode != DragMode::BottomEdge;
-          const bool resizeY = m_dragMode != DragMode::LeftEdge && m_dragMode != DragMode::RightEdge;
-          if (resizeX) {
-            // Relative resize keeps the grabbed edge; other modes track the pointer.
-            m_currentGlobalX = globalX + (modifierMode() ? m_resizeBaseX : 0.0);
-          }
-          if (resizeY) {
-            m_currentGlobalY = globalY + (modifierMode() ? m_resizeBaseY : 0.0);
-          }
-
-          m_cursorGlobalX = globalX;
-          m_cursorGlobalY = globalY;
-        }
-
-        updateSelectionVisuals();
-        for (auto& instance : m_instances) {
-          if (instance->surface != nullptr) {
-            instance->surface->requestRedraw();
-          }
-        }
-      });
+      );
     }
 
     input->setOnKeyDown([this](const InputArea::KeyData& key) {
@@ -742,7 +790,9 @@ namespace capture {
       }
       if (m_confirming) {
         if (KeybindMatcher::matches(KeybindAction::Copy, key.sym, key.modifiers)) {
-          DeferredCall::callLater([this] { confirmPendingSelection(ConfirmAction::ForceClipboard); });
+          DeferredCall::callLater([this] {
+            confirmPendingSelection(ConfirmAction::ForceClipboard);
+          });
           return;
         }
         if (KeybindMatcher::matches(KeybindAction::Save, key.sym, key.modifiers)) {
@@ -759,7 +809,8 @@ namespace capture {
       }
     });
 
-    const auto* frozen = m_freezeScreen ? frozenImageForOutput(m_frozenScreenshots, inst.output) : nullptr;
+    const auto* frozen =
+        m_freezeScreen ? frozenImageForOutput(m_frozenScreenshots, inst.output) : nullptr;
     if (frozen != nullptr) {
       auto backdrop = ui::image({
           .fit = ImageFit::Stretch,
@@ -768,8 +819,14 @@ namespace capture {
           .configure = [](Image& image) { image.setPosition(0.0F, 0.0F); },
       });
       if (!backdrop->setSourceRaw(
-              renderer, frozen->rgba.data(), frozen->rgba.size(), frozen->width, frozen->height, frozen->width * 4,
-              PixmapFormat::RGBA, false
+              renderer,
+              frozen->rgba.data(),
+              frozen->rgba.size(),
+              frozen->width,
+              frozen->height,
+              frozen->width * 4,
+              PixmapFormat::RGBA,
+              false
           )) {
         kLog.warn("failed to upload frozen screenshot backdrop");
       }
@@ -821,7 +878,8 @@ namespace capture {
     });
 
     if (!m_fullscreenPick) {
-      inst.dimensionsLabel = static_cast<Label*>(dimensionsBadge->addChild(std::move(dimensionsLabel)));
+      inst.dimensionsLabel =
+          static_cast<Label*>(dimensionsBadge->addChild(std::move(dimensionsLabel)));
       inst.selection = static_cast<Box*>(input->addChild(std::move(selection)));
       inst.dimensionsBadge = static_cast<Box*>(input->addChild(std::move(dimensionsBadge)));
     }
@@ -864,7 +922,9 @@ namespace capture {
     Instance* target = nullptr;
     if (event.surface != nullptr) {
       for (auto& inst : m_instances) {
-        if (inst != nullptr && inst->surface != nullptr && inst->surface->wlSurface() == event.surface) {
+        if (inst != nullptr
+            && inst->surface != nullptr
+            && inst->surface->wlSurface() == event.surface) {
           target = inst.get();
           break;
         }
@@ -884,14 +944,16 @@ namespace capture {
       return false;
     }
 
-    const bool onTarget =
-        event.surface != nullptr && target->surface != nullptr && event.surface == target->surface->wlSurface();
+    const bool onTarget = event.surface != nullptr
+        && target->surface != nullptr
+        && event.surface == target->surface->wlSurface();
 
     switch (event.type) {
     case PointerEvent::Type::Enter:
       if (onTarget) {
         target->pointerInside = true;
-        target->inputDispatcher.pointerEnter(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
+        target->inputDispatcher
+            .pointerEnter(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
       }
       return onTarget;
     case PointerEvent::Type::Leave:
@@ -905,7 +967,8 @@ namespace capture {
         target->pointerInside = true;
       }
       if (onTarget || target->pointerInside) {
-        target->inputDispatcher.pointerMotion(static_cast<float>(event.sx), static_cast<float>(event.sy), 0);
+        target->inputDispatcher
+            .pointerMotion(static_cast<float>(event.sx), static_cast<float>(event.sy), 0);
         return true;
       }
       return false;
@@ -918,15 +981,26 @@ namespace capture {
       }
       const bool pressed = event.pressed;
       return target->inputDispatcher.pointerButton(
-          static_cast<float>(event.sx), static_cast<float>(event.sy), event.button, pressed, event.serial, event.time,
+          static_cast<float>(event.sx),
+          static_cast<float>(event.sy),
+          event.button,
+          pressed,
+          event.serial,
+          event.time,
           event.touch
       );
     }
     case PointerEvent::Type::Axis:
       if (onTarget || target->pointerInside) {
         return target->inputDispatcher.pointerAxis(
-            static_cast<float>(event.sx), static_cast<float>(event.sy), event.axis, event.axisSource, event.axisValue,
-            event.axisDiscrete, event.axisValue120, event.axisLines
+            static_cast<float>(event.sx),
+            static_cast<float>(event.sy),
+            event.axis,
+            event.axisSource,
+            event.axisValue,
+            event.axisDiscrete,
+            event.axisValue120,
+            event.axisLines
         );
       }
       return false;
@@ -998,7 +1072,12 @@ namespace capture {
   void ScreenshotRegionOverlay::updateSelectionVisuals() {
     // Lay out the four dim strips so they cover the surface except for the hole
     // rect (surface-local). An empty hole dims the whole surface.
-    const auto layoutDimFrame = [](Instance& inst, float surfaceW, float surfaceH, float hx0, float hy0, float hx1,
+    const auto layoutDimFrame = [](Instance& inst,
+                                   float surfaceW,
+                                   float surfaceH,
+                                   float hx0,
+                                   float hy0,
+                                   float hx1,
                                    float hy1) {
       hx0 = std::clamp(hx0, 0.0F, surfaceW);
       hx1 = std::clamp(hx1, 0.0F, surfaceW);
@@ -1029,8 +1108,13 @@ namespace capture {
       for (auto& inst : m_instances) {
         if (inst->surface != nullptr) {
           layoutDimFrame(
-              *inst, static_cast<float>(inst->surface->width()), static_cast<float>(inst->surface->height()), 0.0F,
-              0.0F, 0.0F, 0.0F
+              *inst,
+              static_cast<float>(inst->surface->width()),
+              static_cast<float>(inst->surface->height()),
+              0.0F,
+              0.0F,
+              0.0F,
+              0.0F
           );
         }
         if (inst->selection != nullptr) {
@@ -1085,7 +1169,8 @@ namespace capture {
           }
       );
     }
-    const RegionCanvasSize canvas = regionCanvasSize(globalX1 - globalX0, globalY1 - globalY0, coveredPieces);
+    const RegionCanvasSize canvas =
+        regionCanvasSize(globalX1 - globalX0, globalY1 - globalY0, coveredPieces);
 
     char dimensionText[32];
     std::snprintf(dimensionText, sizeof(dimensionText), "%dx%d", canvas.width, canvas.height);
@@ -1140,16 +1225,23 @@ namespace capture {
       // The outline is inset, so expand it outward to keep the border out of the
       // captured (undimmed) region.
       inst->selection->setVisible(true);
-      inst->selection->setPosition(holeX0 - m_selectionBorderWidth, holeY0 - m_selectionBorderWidth);
+      inst->selection->setPosition(
+          holeX0 - m_selectionBorderWidth,
+          holeY0 - m_selectionBorderWidth
+      );
       inst->selection->setSize(
-          (holeX1 - holeX0) + (m_selectionBorderWidth * 2.0F), (holeY1 - holeY0) + (m_selectionBorderWidth * 2.0F)
+          (holeX1 - holeX0) + (m_selectionBorderWidth * 2.0F),
+          (holeY1 - holeY0) + (m_selectionBorderWidth * 2.0F)
       );
 
-      if (inst->dimensionsBadge != nullptr && inst->dimensionsLabel != nullptr && m_renderContext != nullptr) {
+      if (inst->dimensionsBadge != nullptr
+          && inst->dimensionsLabel != nullptr
+          && m_renderContext != nullptr) {
         const bool showBadge = m_dragging && m_dragMode != DragMode::Move;
         const double targetX = m_cursorGlobalX;
         const double targetY = m_cursorGlobalY;
-        const bool badgeOnOutput = targetX >= outLeft && targetX < outRight && targetY >= outTop && targetY < outBottom;
+        const bool badgeOnOutput =
+            targetX >= outLeft && targetX < outRight && targetY >= outTop && targetY < outBottom;
 
         if (showBadge && badgeOnOutput && m_showRegionDimensions) {
           inst->dimensionsLabel->setText(dimensionText);
@@ -1160,8 +1252,14 @@ namespace capture {
           inst->dimensionsBadge->setSize(badgeWidth, badgeHeight);
 
           const auto badgePos = placeRegionBadge(
-              surfaceW, surfaceH, holeX0 - m_selectionBorderWidth, holeY0 - m_selectionBorderWidth,
-              holeX1 + m_selectionBorderWidth, holeY1 + m_selectionBorderWidth, badgeWidth, badgeHeight
+              surfaceW,
+              surfaceH,
+              holeX0 - m_selectionBorderWidth,
+              holeY0 - m_selectionBorderWidth,
+              holeX1 + m_selectionBorderWidth,
+              holeY1 + m_selectionBorderWidth,
+              badgeWidth,
+              badgeHeight
           );
 
           inst->dimensionsBadge->setPosition(badgePos.x, badgePos.y);
@@ -1186,8 +1284,14 @@ namespace capture {
         if (inst->confirmHintLabel != nullptr) {
           inst->confirmHintLabel->setText(
               i18n::tr(
-                  m_regionModifierSpace ? "bar.screenshot.confirm-region-space" : "bar.screenshot.confirm-region",
-                  "copy", m_copyKeybindLabel, "save", m_saveKeybindLabel, "cancel", m_cancelKeybindLabel
+                  m_regionModifierSpace ? "bar.screenshot.confirm-region-space"
+                                        : "bar.screenshot.confirm-region",
+                  "copy",
+                  m_copyKeybindLabel,
+                  "save",
+                  m_saveKeybindLabel,
+                  "cancel",
+                  m_cancelKeybindLabel
               )
           );
         }
@@ -1195,7 +1299,8 @@ namespace capture {
         const auto surfaceH = static_cast<float>(inst->surface->height());
         Renderer& renderer = inst->surface->renderTarget().renderer();
         inst->confirmHint->layout(renderer);
-        const float y = std::max(Style::spaceMd, surfaceH - inst->confirmHint->height() - Style::spaceMd);
+        const float y =
+            std::max(Style::spaceMd, surfaceH - inst->confirmHint->height() - Style::spaceMd);
         inst->confirmHint->setPosition((surfaceW - inst->confirmHint->width()) * 0.5F, y);
       }
     }

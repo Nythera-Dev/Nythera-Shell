@@ -26,14 +26,28 @@ namespace {
 
 } // namespace
 
-MediaWidget::MediaWidget(MprisService* mpris, HttpClient* httpClient, wl_output* /*output*/, Options options)
-    : m_mpris(mpris), m_httpClient(httpClient), m_maxWidth(static_cast<float>(options.maxWidth)),
-      m_minWidth(static_cast<float>(options.minWidth)), m_artSize(static_cast<float>(options.artSize)),
-      m_titleScrollMode(options.titleScrollMode), m_hideWhenNoMedia(options.hideWhenNoMedia),
-      m_hideWhenIdle(options.hideWhenIdle), m_rotateAlbumArt(options.rotateAlbumArt),
-      m_circularAlbumArt(options.circularAlbumArt), m_albumArtOnly(options.albumArtOnly),
-      m_hideAlbumArt(options.hideAlbumArt), m_hideArtist(options.hideArtist), m_artistFirst(options.artistFirst),
-      m_showProgress(options.showProgress), m_glyphPosition(options.glyphPosition) {
+MediaWidget::MediaWidget(
+    MprisService* mpris,
+    HttpClient* httpClient,
+    wl_output* /*output*/,
+    Options options
+)
+    : m_mpris(mpris),
+      m_httpClient(httpClient),
+      m_maxWidth(static_cast<float>(options.maxWidth)),
+      m_minWidth(static_cast<float>(options.minWidth)),
+      m_artSize(static_cast<float>(options.artSize)),
+      m_titleScrollMode(options.titleScrollMode),
+      m_hideWhenNoMedia(options.hideWhenNoMedia),
+      m_hideWhenIdle(options.hideWhenIdle),
+      m_rotateAlbumArt(options.rotateAlbumArt),
+      m_circularAlbumArt(options.circularAlbumArt),
+      m_albumArtOnly(options.albumArtOnly),
+      m_hideAlbumArt(options.hideAlbumArt),
+      m_hideArtist(options.hideArtist),
+      m_artistFirst(options.artistFirst),
+      m_showProgress(options.showProgress),
+      m_glyphPosition(options.glyphPosition) {
   setPeek(options.peek && !options.albumArtOnly && !options.hideAlbumArt, options.peekDelayMs);
 }
 
@@ -129,8 +143,9 @@ void MediaWidget::doLayout(Renderer& renderer, float containerWidth, float conta
   const bool showProgressFill = progressFillEligible(active);
 
   m_label->setColor(
-      m_lastPlaybackStatus == "Playing" ? widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface))
-                                        : colorSpecFromRole(ColorRole::OnSurfaceVariant)
+      m_lastPlaybackStatus == "Playing"
+          ? widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface))
+          : colorSpecFromRole(ColorRole::OnSurfaceVariant)
   );
   m_emptyGlyph->setGlyph(active.has_value() ? "disc" : "music-off");
   m_emptyGlyph->setGlyphSize(Style::baseGlyphSize * m_contentScale);
@@ -162,7 +177,8 @@ void MediaWidget::doLayout(Renderer& renderer, float containerWidth, float conta
   const bool showLabel = m_label->visible();
   applyTitleScrollMode(showLabel);
 
-  const float leadingWidth = showArtSlot ? artSize : (showEmptyGlyph ? m_emptyGlyph->width() : 0.0F);
+  const float leadingWidth =
+      showArtSlot ? artSize : (showEmptyGlyph ? m_emptyGlyph->width() : 0.0F);
   const float spacing = showLabel && leadingWidth > 0.0F ? Style::spaceXs : 0.0F;
   const float labelMaxWidth = showLabel ? std::max(0.0F, maxLength - leadingWidth - spacing) : 0.0F;
   m_label->setMaxWidth(labelMaxWidth);
@@ -195,10 +211,17 @@ void MediaWidget::doLayout(Renderer& renderer, float containerWidth, float conta
     const float glyphX = glyphAfter ? rootNode->width() - leadingWidth : 0.0F;
     m_art->setPosition(glyphX, std::round((contentHeight - artSize) * 0.5F));
     m_emptyGlyph->setPosition(glyphX, std::round((contentHeight - m_emptyGlyph->height()) * 0.5F));
-    m_label->setPosition(glyphAfter ? 0.0F : leadingWidth + spacing, (contentHeight - m_label->height()) * 0.5F);
+    m_label->setPosition(
+        glyphAfter ? 0.0F : leadingWidth + spacing,
+        (contentHeight - m_label->height()) * 0.5F
+    );
   }
-  const float peekOffset =
-      applyPeek(rootNode->width(), artOnly ? rootNode->width() : leadingWidth, m_glyphPosition, false);
+  const float peekOffset = applyPeek(
+      rootNode->width(),
+      artOnly ? rootNode->width() : leadingWidth,
+      m_glyphPosition,
+      false
+  );
   if (peekOffset != 0.0F) {
     m_art->setPosition(m_art->x() + peekOffset, m_art->y());
     m_emptyGlyph->setPosition(m_emptyGlyph->x() + peekOffset, m_emptyGlyph->y());
@@ -213,8 +236,8 @@ void MediaWidget::doLayout(Renderer& renderer, float containerWidth, float conta
     m_progressBar->setRadius(resolvedBarCapsuleRadius(fillWidth, fillHeight));
   }
   // The update phase owns the fill value and the timer, and it runs before layout. Re-enter it when
-  // a layout-only pass changes an input it cannot observe, so the fill never shows a stale value and
-  // the timer cannot stay unarmed while the fill is on screen.
+  // a layout-only pass changes an input it cannot observe, so the fill never shows a stale value
+  // and the timer cannot stay unarmed while the fill is on screen.
   if (m_isVertical != wasVertical || showProgressFill != m_progressFillVisible) {
     m_progressFillVisible = showProgressFill;
     requestUpdate();
@@ -232,15 +255,20 @@ void MediaWidget::doUpdate(Renderer& renderer) {
 }
 
 bool MediaWidget::needsFrameTick() const {
-  // hasImage() already implies the art slot is shown: syncState() clears the art when hide_album_art is set. Do not
-  // test visible() here, syncState() runs before doLayout() reveals the art slot for a newly loaded image.
-  return m_rotateAlbumArt && m_lastPlaybackStatus == "Playing" && m_art != nullptr && m_art->hasImage();
+  // hasImage() already implies the art slot is shown: syncState() clears the art when
+  // hide_album_art is set. Do not test visible() here, syncState() runs before doLayout() reveals
+  // the art slot for a newly loaded image.
+  return m_rotateAlbumArt
+      && m_lastPlaybackStatus == "Playing"
+      && m_art != nullptr
+      && m_art->hasImage();
 }
 
 void MediaWidget::onFrameTick(float deltaMs) {
   constexpr float kRotationsPerSecond = 0.1F;
   constexpr float kTwoPi = 2.0F * std::numbers::pi_v<float>;
-  // The first tick after a pause carries the whole idle gap; clamp it so resuming does not jump the artwork.
+  // The first tick after a pause carries the whole idle gap; clamp it so resuming does not jump the
+  // artwork.
   constexpr float kMaxStepMs = 50.0F;
 
   m_artRotation += (kTwoPi * kRotationsPerSecond) * (std::min(deltaMs, kMaxStepMs) / 1000.0F);
@@ -260,14 +288,16 @@ void MediaWidget::applyTitleScrollMode(bool titleVisible) {
 
   const bool shouldScroll = titleVisible
       && (m_titleScrollMode == MediaTitleScrollMode::Always
-          || (m_titleScrollMode == MediaTitleScrollMode::OnHover && m_area != nullptr && m_area->hovered()));
+          || (m_titleScrollMode == MediaTitleScrollMode::OnHover
+              && m_area != nullptr
+              && m_area->hovered()));
   m_label->setAutoScroll(shouldScroll);
   m_label->setAutoScrollOnlyWhenHovered(false);
 }
 
 void MediaWidget::syncWidgetVisibility(bool showWidget) {
-  if (Node* rootNode = root();
-      rootNode != nullptr && (rootNode->visible() != showWidget || rootNode->participatesInLayout() != showWidget)) {
+  if (Node* rootNode = root(); rootNode != nullptr
+      && (rootNode->visible() != showWidget || rootNode->participatesInLayout() != showWidget)) {
     rootNode->setVisible(showWidget);
     rootNode->setParticipatesInLayout(showWidget);
     requestUpdate();
@@ -278,8 +308,14 @@ std::optional<MprisPlayerInfo> MediaWidget::activePlayer() const {
   return m_mpris != nullptr ? m_mpris->activePlayer() : std::nullopt;
 }
 
-bool MediaWidget::progressFillEligible(const std::optional<MprisPlayerInfo>& active) const noexcept {
-  return m_showProgress && !m_isVertical && !m_albumArtOnly && active.has_value() && active->lengthUs > 0;
+bool MediaWidget::progressFillEligible(
+    const std::optional<MprisPlayerInfo>& active
+) const noexcept {
+  return m_showProgress
+      && !m_isVertical
+      && !m_albumArtOnly
+      && active.has_value()
+      && active->lengthUs > 0;
 }
 
 void MediaWidget::syncProgress(const std::optional<MprisPlayerInfo>& active) {
@@ -296,7 +332,8 @@ void MediaWidget::syncProgress(const std::optional<MprisPlayerInfo>& active) {
     return;
   }
 
-  const float progress = static_cast<float>(active->positionUs) / static_cast<float>(active->lengthUs);
+  const float progress =
+      static_cast<float>(active->positionUs) / static_cast<float>(active->lengthUs);
   if (std::abs(progress - m_progressBar->progress()) > 0.0005F) {
     m_progressBar->setProgress(progress);
     requestRedraw();
@@ -311,11 +348,14 @@ void MediaWidget::syncProgress(const std::optional<MprisPlayerInfo>& active) {
     m_progressTimer.stop();
     return;
   }
-  // One wakeup per pixel of travel: a 3-minute track in a 200 px widget moves a pixel every ~900 ms.
+  // One wakeup per pixel of travel: a 3-minute track in a 200 px widget moves a pixel every ~900
+  // ms.
   const float fillWidth = std::max(1.0F, m_progressBar->width());
-  const auto intervalMs = static_cast<std::int64_t>(
-      std::clamp(static_cast<float>(active->lengthUs / 1000) / (fillWidth * absRate), 250.0F, 1000.0F)
-  );
+  const auto intervalMs = static_cast<std::int64_t>(std::clamp(
+      static_cast<float>(active->lengthUs / 1000) / (fillWidth * absRate),
+      250.0F,
+      1000.0F
+  ));
   m_progressTimer.start(std::chrono::milliseconds(intervalMs), [this] { requestUpdate(); });
 }
 
@@ -355,8 +395,9 @@ void MediaWidget::syncState(Renderer& renderer, const std::optional<MprisPlayerI
   if (playbackChanged && !textChanged && !artChanged && !artAwaitingDecode) {
     m_lastPlaybackStatus = playbackStatus;
     m_label->setColor(
-        m_lastPlaybackStatus == "Playing" ? widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface))
-                                          : colorSpecFromRole(ColorRole::OnSurfaceVariant)
+        m_lastPlaybackStatus == "Playing"
+            ? widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface))
+            : colorSpecFromRole(ColorRole::OnSurfaceVariant)
     );
     if (needsFrameTick()) {
       requestFrameTick();
@@ -373,8 +414,9 @@ void MediaWidget::syncState(Renderer& renderer, const std::optional<MprisPlayerI
     m_label->setText(m_lastText);
   }
   m_label->setColor(
-      m_lastPlaybackStatus == "Playing" ? widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface))
-                                        : colorSpecFromRole(ColorRole::OnSurfaceVariant)
+      m_lastPlaybackStatus == "Playing"
+          ? widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface))
+          : colorSpecFromRole(ColorRole::OnSurfaceVariant)
   );
 
   const ImageSourceOptions artOptions{
@@ -389,7 +431,11 @@ void MediaWidget::syncState(Renderer& renderer, const std::optional<MprisPlayerI
       m_art->clear(renderer);
     } else {
       const std::string artPath = resolveArtworkSource(
-          m_httpClient, m_pendingArtDownloads, m_lastArtUrl, [this] { requestUpdate(); }, m_aliveGuard
+          m_httpClient,
+          m_pendingArtDownloads,
+          m_lastArtUrl,
+          [this] { requestUpdate(); },
+          m_aliveGuard
       );
       if (!artPath.empty()) {
         m_art->setSourceFile(renderer, artPath, artOptions);
@@ -405,7 +451,9 @@ void MediaWidget::syncState(Renderer& renderer, const std::optional<MprisPlayerI
         m_art->clear(renderer);
       }
     }
-  } else if (!m_lastArtUrl.empty() && m_art->loadState() == ImageLoadState::Empty && !m_hideAlbumArt) {
+  } else if (
+      !m_lastArtUrl.empty() && m_art->loadState() == ImageLoadState::Empty && !m_hideAlbumArt
+  ) {
     const std::string artPath = cachedArtworkPath(m_lastArtUrl);
     if (!artPath.empty() && m_art->setSourceFile(renderer, artPath, artOptions)) {
       requestRedraw();
@@ -423,7 +471,8 @@ void MediaWidget::syncState(Renderer& renderer, const std::optional<MprisPlayerI
   }
 }
 
-std::string MediaWidget::buildDisplayText(const MprisPlayerInfo& player, bool hideArtist, bool artistFirst) {
+std::string
+MediaWidget::buildDisplayText(const MprisPlayerInfo& player, bool hideArtist, bool artistFirst) {
   std::string artists = hideArtist ? std::string() : joinArtists(player.artists);
   if (!player.title.empty() && !artists.empty()) {
     if (artistFirst) {

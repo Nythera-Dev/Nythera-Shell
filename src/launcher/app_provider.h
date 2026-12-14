@@ -13,7 +13,8 @@ class CompositorPlatform;
 class AppProvider : public LauncherProvider {
 public:
   explicit AppProvider(ConfigService* config, CompositorPlatform* platform = nullptr);
-  static std::string actionResultId(std::string_view desktopEntryPath, std::string_view desktopActionId);
+  static std::string
+  actionResultId(std::string_view desktopEntryPath, std::string_view desktopActionId);
 
   std::string_view defaultPrefix() const override { return ""; }
   bool allowCustomPrefix() const override { return false; }

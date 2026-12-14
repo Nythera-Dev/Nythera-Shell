@@ -36,8 +36,11 @@ namespace {
   constexpr std::chrono::milliseconds kTimerPhaseStep{50};
   constexpr std::chrono::milliseconds kTimerMaxPhase{500};
 
-  bool
-  settingBool(const std::unordered_map<std::string, WidgetSettingValue>& settings, const std::string& key, bool def) {
+  bool settingBool(
+      const std::unordered_map<std::string, WidgetSettingValue>& settings,
+      const std::string& key,
+      bool def
+  ) {
     const auto it = settings.find(key);
     if (it == settings.end()) {
       return def;
@@ -47,7 +50,9 @@ namespace {
   }
 
   std::int64_t settingInt(
-      const std::unordered_map<std::string, WidgetSettingValue>& settings, const std::string& key, std::int64_t def
+      const std::unordered_map<std::string, WidgetSettingValue>& settings,
+      const std::string& key,
+      std::int64_t def
   ) {
     const auto it = settings.find(key);
     if (it == settings.end()) {
@@ -105,18 +110,32 @@ namespace {
 } // namespace
 
 PluginWidget::PluginWidget(
-    scripting::PluginRuntimeContext context, std::string barName, std::string outputName, bool isVertical,
+    scripting::PluginRuntimeContext context,
+    std::string barName,
+    std::string outputName,
+    bool isVertical,
     bool enableScroll
 )
-    : m_entryId(std::move(context.entryId)), m_sourcePath(std::move(context.sourcePath)),
-      m_pluginDir(std::move(context.pluginDir)), m_barName(std::move(barName)), m_outputName(std::move(outputName)),
-      m_scriptApi(context.scriptApi), m_settings(std::move(context.settings)), m_fileWatcher(context.fileWatcher),
-      m_platform(context.platform), m_clipboard(context.clipboard), m_httpClient(context.httpClient),
-      m_audioSpectrum(context.audioSpectrum), m_mpris(context.mpris), m_timerPhase(nextTimerPhase()),
-      m_isVertical(isVertical), m_enableScroll(enableScroll) {
+    : m_entryId(std::move(context.entryId)),
+      m_sourcePath(std::move(context.sourcePath)),
+      m_pluginDir(std::move(context.pluginDir)),
+      m_barName(std::move(barName)),
+      m_outputName(std::move(outputName)),
+      m_scriptApi(context.scriptApi),
+      m_settings(std::move(context.settings)),
+      m_fileWatcher(context.fileWatcher),
+      m_platform(context.platform),
+      m_clipboard(context.clipboard),
+      m_httpClient(context.httpClient),
+      m_audioSpectrum(context.audioSpectrum),
+      m_mpris(context.mpris),
+      m_timerPhase(nextTimerPhase()),
+      m_isVertical(isVertical),
+      m_enableScroll(enableScroll) {
   m_audioSpectrumEnabled = settingBool(m_settings, "audio_spectrum", false);
-  m_audioSpectrumBands =
-      static_cast<int>(std::clamp<std::int64_t>(settingInt(m_settings, "audio_spectrum_bands", 16), 1, 128));
+  m_audioSpectrumBands = static_cast<int>(
+      std::clamp<std::int64_t>(settingInt(m_settings, "audio_spectrum_bands", 16), 1, 128)
+  );
   scripting::PluginIpcRouter::instance().registerEndpoint(this);
 }
 
@@ -201,7 +220,8 @@ void PluginWidget::create() {
     // The third argument is true only on the first step of a flick in that direction. A script
     // stepping through a list acts on it alone; one ramping a value ignores it.
     (void)m_runtime->enqueueCallArgs(
-        "onScroll", {std::string(axis), static_cast<double>(steps), data.scrollStepStartsGesture()},
+        "onScroll",
+        {std::string(axis), static_cast<double>(steps), data.scrollStepStartsGesture()},
         makeScriptSnapshot()
     );
     return true;
@@ -229,7 +249,8 @@ void PluginWidget::create() {
       })
   );
   m_image->setAsyncReadyCallback([this] {
-    // A watched file can still be mid-write when the watcher fires; retry the reload a few times before giving up.
+    // A watched file can still be mid-write when the watcher fires; retry the reload a few times
+    // before giving up.
     if (m_image->loadState() == ImageLoadState::Failed && m_imageReloadRetries > 0) {
       scheduleImageReloadRetry();
     } else {
@@ -279,11 +300,18 @@ void PluginWidget::create() {
   m_reconciler.setCallbackSink([this](const ui::UiTreeReconciler::ControlCallback& callback) {
     if (m_runtime != nullptr) {
       (void)m_runtime->enqueueCallStrings(
-          callback.fn, callback.arg1, callback.arg2, makeScriptSnapshot(), callback.coalesce, callback.coalesceKey
+          callback.fn,
+          callback.arg1,
+          callback.arg2,
+          makeScriptSnapshot(),
+          callback.coalesce,
+          callback.coalesceKey
       );
     }
   });
-  m_reconciler.setPathResolver([this](const std::string& path) { return resolvePluginPath(path).string(); });
+  m_reconciler.setPathResolver([this](const std::string& path) {
+    return resolvePluginPath(path).string();
+  });
   m_reconciler.setCompactControls(true);
   // ui.dragSource / ui.dropZone: the controls ride the InputArea
   // press/motion/release the widget already receives; the overlay above
@@ -306,7 +334,12 @@ void PluginWidget::create() {
 
   auto alive = std::weak_ptr<bool>(m_alive);
   m_runtime = std::make_shared<scripting::ScriptRuntime>(
-      m_entryId, m_settings, m_scriptApi, m_pluginDir, m_httpClient, m_clipboard,
+      m_entryId,
+      m_settings,
+      m_scriptApi,
+      m_pluginDir,
+      m_httpClient,
+      m_clipboard,
       [this, alive](std::string_view panelId) {
         auto token = alive.lock();
         if (token == nullptr || !*token) {
@@ -337,8 +370,9 @@ void PluginWidget::setupAudioSpectrum() {
   if (!m_audioSpectrumEnabled || m_audioSpectrum == nullptr || m_audioSpectrumListenerId != 0) {
     return;
   }
-  m_audioSpectrumListenerId =
-      m_audioSpectrum->addChangeListener(m_audioSpectrumBands, [this] { handleAudioSpectrumChanged(); });
+  m_audioSpectrumListenerId = m_audioSpectrum->addChangeListener(m_audioSpectrumBands, [this] {
+    handleAudioSpectrumChanged();
+  });
 }
 
 void PluginWidget::teardownAudioSpectrum() {
@@ -359,8 +393,11 @@ void PluginWidget::handleAudioSpectrumChanged() {
   // Coalesce: at ~60Hz only the latest frame matters, so a slow script can't
   // accumulate stale spectrum events.
   (void)m_runtime->enqueueCallStrings(
-      "onAudioSpectrum", joinSpectrumValues(m_audioSpectrum->values(m_audioSpectrumListenerId)), state,
-      makeScriptSnapshot(), /*coalesce=*/true
+      "onAudioSpectrum",
+      joinSpectrumValues(m_audioSpectrum->values(m_audioSpectrumListenerId)),
+      state,
+      makeScriptSnapshot(),
+      /*coalesce=*/true
   );
 }
 
@@ -474,7 +511,8 @@ void PluginWidget::luaSetImage(std::string_view path, bool watch, float width, f
   }
 
   m_imagePath = std::move(nextPath);
-  m_resolvedImagePath = m_imagePath.empty() ? std::filesystem::path{} : resolvePluginPath(m_imagePath);
+  m_resolvedImagePath =
+      m_imagePath.empty() ? std::filesystem::path{} : resolvePluginPath(m_imagePath);
   m_imageWatch = nextWatch;
   m_imageWidth = nextWidth;
   m_imageHeight = nextHeight;
@@ -533,7 +571,10 @@ void PluginWidget::luaSetFont(std::string_view family, std::string_view baseline
 }
 
 void PluginWidget::luaSetColor(std::string_view role, std::string_view mode) {
-  ScriptColorState next{.color = scriptColorFromToken(role), .mode = scriptColorModeFromToken(mode)};
+  ScriptColorState next{
+      .color = scriptColorFromToken(role),
+      .mode = scriptColorModeFromToken(mode)
+  };
   if (!next.color.has_value()) {
     next.mode = ScriptColorMode::Auto;
   }
@@ -544,7 +585,10 @@ void PluginWidget::luaSetColor(std::string_view role, std::string_view mode) {
 }
 
 void PluginWidget::luaSetGlyphColor(std::string_view role, std::string_view mode) {
-  ScriptColorState next{.color = scriptColorFromToken(role), .mode = scriptColorModeFromToken(mode)};
+  ScriptColorState next{
+      .color = scriptColorFromToken(role),
+      .mode = scriptColorModeFromToken(mode)
+  };
   if (!next.color.has_value()) {
     next.mode = ScriptColorMode::Auto;
   }
@@ -572,8 +616,11 @@ void PluginWidget::luaSetVisible(bool visible) {
   m_dirty = true;
 }
 
-PluginWidget::DispatchResult
-PluginWidget::dispatchIpc(std::string_view event, std::string_view payload, const scripting::ScriptSnapshot& snapshot) {
+PluginWidget::DispatchResult PluginWidget::dispatchIpc(
+    std::string_view event,
+    std::string_view payload,
+    const scripting::ScriptSnapshot& snapshot
+) {
   (void)snapshot;
   if (!m_runtime) {
     return DispatchResult::MissingHost;
@@ -581,7 +628,12 @@ PluginWidget::dispatchIpc(std::string_view event, std::string_view payload, cons
   if (m_hasOnIpcKnown && !m_hasOnIpc) {
     return DispatchResult::MissingCallback;
   }
-  if (!m_runtime->enqueueCallStrings("onIpc", std::string(event), std::string(payload), makeScriptSnapshot())) {
+  if (!m_runtime->enqueueCallStrings(
+          "onIpc",
+          std::string(event),
+          std::string(payload),
+          makeScriptSnapshot()
+      )) {
     return DispatchResult::Failed;
   }
   return DispatchResult::Handled;
@@ -590,7 +642,10 @@ PluginWidget::dispatchIpc(std::string_view event, std::string_view payload, cons
 // `on_surface` from an imperative setColor/setGlyphColor means "host default", so the widget's
 // `color`/`icon_color` still applies; a `script` mode color or any other role is taken literally.
 // The declarative path has no such sentinel: `ui.label{color = "on_surface"}` stays on_surface.
-ColorSpec PluginWidget::resolveScriptColor(const ScriptColorState& state, const ColorSpec& defaultColor) noexcept {
+ColorSpec PluginWidget::resolveScriptColor(
+    const ScriptColorState& state,
+    const ColorSpec& defaultColor
+) noexcept {
   if (!state.color.has_value()) {
     return defaultColor;
   }
@@ -602,7 +657,8 @@ ColorSpec PluginWidget::resolveScriptColor(const ScriptColorState& state, const 
   return defaultColor;
 }
 
-PluginWidget::ScriptColorMode PluginWidget::scriptColorModeFromToken(std::string_view token) noexcept {
+PluginWidget::ScriptColorMode
+PluginWidget::scriptColorModeFromToken(std::string_view token) noexcept {
   return token == "script" ? ScriptColorMode::Script : ScriptColorMode::Auto;
 }
 
@@ -641,7 +697,8 @@ void PluginWidget::startUpdateTimer() {
 }
 
 void PluginWidget::handleUpdateTimer() {
-  // Snapshotting asks the compositor for the focused output; skip it when there is no update() to feed.
+  // Snapshotting asks the compositor for the focused output; skip it when there is no update() to
+  // feed.
   if (m_runtime == nullptr || m_runtime->loadedWithoutUpdate()) {
     return;
   }
@@ -678,18 +735,21 @@ void PluginWidget::armDeferredUpdate(std::uint64_t generation) {
   });
 }
 
-std::chrono::milliseconds PluginWidget::initialUpdateDelay(std::chrono::milliseconds interval) const noexcept {
+std::chrono::milliseconds
+PluginWidget::initialUpdateDelay(std::chrono::milliseconds interval) const noexcept {
   if (interval <= std::chrono::milliseconds(1)) {
     return interval;
   }
 
-  const auto maxPhase = std::min({interval / 2, kTimerMaxPhase, interval - std::chrono::milliseconds(1)});
+  const auto maxPhase =
+      std::min({interval / 2, kTimerMaxPhase, interval - std::chrono::milliseconds(1)});
   const auto maxPhaseMs = maxPhase.count();
   if (maxPhaseMs <= 0) {
     return interval;
   }
 
-  const auto phaseMs = (static_cast<std::int64_t>(m_timerPhase) * kTimerPhaseStep.count()) % (maxPhaseMs + 1);
+  const auto phaseMs =
+      (static_cast<std::int64_t>(m_timerPhase) * kTimerPhaseStep.count()) % (maxPhaseMs + 1);
   return interval + std::chrono::milliseconds(phaseMs);
 }
 
@@ -731,7 +791,8 @@ void PluginWidget::applyScriptPatch(const scripting::ScriptPatch& patch) {
   if (m_tree.has_value() && imperativeContent && !m_warnedImperativeWhileDeclarative) {
     m_warnedImperativeWhileDeclarative = true;
     kLog.warn(
-        "plugin widget '{}': setText/setGlyph/setImage/setFont/setColor have no visible effect while a render() tree "
+        "plugin widget '{}': setText/setGlyph/setImage/setFont/setColor have no visible effect "
+        "while a render() tree "
         "is active",
         m_entryId
     );
@@ -781,7 +842,11 @@ void PluginWidget::applyUiTreePatch(const ui::UiTreeNode& patchTree) {
       }
       typeList += type;
     }
-    kLog.warn("plugin widget '{}': ui control(s) not supported in bar widgets, skipped: {}", m_entryId, typeList);
+    kLog.warn(
+        "plugin widget '{}': ui control(s) not supported in bar widgets, skipped: {}",
+        m_entryId,
+        typeList
+    );
   }
   if (!rootAllowed || !changed) {
     return;
@@ -831,8 +896,13 @@ void PluginWidget::syncImage(Renderer& renderer) {
   const float imageHeight = logicalHeight * m_contentScale;
   m_image->setSize(imageWidth, imageHeight);
 
-  const int imageTargetSize = std::max(1, static_cast<int>(std::round(std::max(imageWidth, imageHeight))));
-  m_image->setSourceFile(renderer, m_resolvedImagePath.string(), {.targetSize = imageTargetSize, .mipmap = true});
+  const int imageTargetSize =
+      std::max(1, static_cast<int>(std::round(std::max(imageWidth, imageHeight))));
+  m_image->setSourceFile(
+      renderer,
+      m_resolvedImagePath.string(),
+      {.targetSize = imageTargetSize, .mipmap = true}
+  );
   if (m_imageDirty) {
     m_imageDirty = false;
     if (m_imageForceReload) {
@@ -880,7 +950,9 @@ void PluginWidget::scheduleImageReloadRetry() {
   });
 }
 
-bool PluginWidget::shouldDeferUpdate() const { return m_updateDeferralCallback && m_updateDeferralCallback(); }
+bool PluginWidget::shouldDeferUpdate() const {
+  return m_updateDeferralCallback && m_updateDeferralCallback();
+}
 
 void PluginWidget::setupScriptWatch() {
   m_scriptWatcher.start(m_fileWatcher, m_sourcePath, [this] { reloadScript(); });

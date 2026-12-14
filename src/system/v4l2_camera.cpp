@@ -18,10 +18,13 @@ namespace {
   constexpr std::string_view kUdevData = "/run/udev/data";
 
   bool isNumber(std::string_view value) {
-    return !value.empty() && std::ranges::all_of(value, [](char ch) { return ch >= '0' && ch <= '9'; });
+    return !value.empty()
+        && std::ranges::all_of(value, [](char ch) { return ch >= '0' && ch <= '9'; });
   }
 
-  bool isVideoNodeName(std::string_view name) { return name.starts_with("video") && isNumber(name.substr(5)); }
+  bool isVideoNodeName(std::string_view name) {
+    return name.starts_with("video") && isNumber(name.substr(5));
+  }
 
   // udev's v4l_id stores VIDIOC_QUERYCAP per node, so capabilities are known without opening it.
   // Mem2mem codecs report no capture capability (older drivers: capture plus video_output).
@@ -74,7 +77,9 @@ bool v4l2CameraSameApp(std::string_view pipewireLabel, std::string_view comm) {
 }
 
 std::vector<std::string> v4l2CameraApps(
-    const std::filesystem::path& videoClass, const std::filesystem::path& proc, const std::filesystem::path& udevData
+    const std::filesystem::path& videoClass,
+    const std::filesystem::path& proc,
+    const std::filesystem::path& udevData
 ) {
   std::set<fs::path> devices;
   std::error_code ec;
@@ -94,7 +99,8 @@ std::vector<std::string> v4l2CameraApps(
       continue;
     }
     std::error_code fdError;
-    for (fs::directory_iterator fd(it->path() / "fd", fdError); !fdError && fd != fs::directory_iterator{};
+    for (fs::directory_iterator fd(it->path() / "fd", fdError);
+         !fdError && fd != fs::directory_iterator{};
          fd.increment(fdError)) {
       std::error_code linkError;
       const auto target = fs::read_symlink(fd->path(), linkError);
@@ -144,7 +150,8 @@ bool V4l2CameraWatch::drain() {
 
 void V4l2CameraWatch::watchDevices() {
   std::error_code ec;
-  for (std::filesystem::directory_iterator it(kVideoClass, ec), end; !ec && it != end; it.increment(ec)) {
+  for (std::filesystem::directory_iterator it(kVideoClass, ec), end; !ec && it != end;
+       it.increment(ec)) {
     watchDevice(it->path().filename().string());
   }
 }
@@ -153,7 +160,8 @@ void V4l2CameraWatch::watchDevice(std::string_view name) {
   if (!isVideoNodeName(name) || !isCaptureNode(std::filesystem::path(kVideoClass) / name)) {
     return;
   }
-  // inotify needs read access; udev may not have applied the seat ACL yet, so retry on its IN_ATTRIB.
+  // inotify needs read access; udev may not have applied the seat ACL yet, so retry on its
+  // IN_ATTRIB.
   const auto path = std::filesystem::path("/dev") / name;
   if (::access(path.c_str(), R_OK) == 0) {
     m_inotify.watch(path, IN_OPEN | IN_CLOSE);

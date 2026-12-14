@@ -80,7 +80,10 @@ namespace {
   }
 
   float measureHistoryActionsRowHeight(
-      Renderer& renderer, const std::vector<std::string>& actions, float cardTextWidth, float scale
+      Renderer& renderer,
+      const std::vector<std::string>& actions,
+      float cardTextWidth,
+      float scale
   ) {
     if (actions.empty()) {
       return 0.0F;
@@ -127,9 +130,12 @@ namespace {
         / (std::to_string(std::hash<std::string_view>{}(url)) + ".img");
   }
 
-  std::string normalizeLocalIconPath(std::string_view iconValue) { return uri::normalizeFileUrl(iconValue); }
+  std::string normalizeLocalIconPath(std::string_view iconValue) {
+    return uri::normalizeFileUrl(iconValue);
+  }
 
-  std::string resolveHistoryIconPath(const Notification& n, IconResolver& resolver, int targetSize) {
+  std::string
+  resolveHistoryIconPath(const Notification& n, IconResolver& resolver, int targetSize) {
     if (!n.icon.has_value() || n.icon->empty()) {
       return {};
     }
@@ -170,7 +176,10 @@ namespace {
   }
 
   std::int64_t currentRelativeTimeSlot() {
-    return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count()
+    return std::chrono::duration_cast<std::chrono::seconds>(
+               std::chrono::system_clock::now().time_since_epoch()
+           )
+               .count()
         / 15;
   }
 
@@ -206,7 +215,12 @@ namespace {
   }
 
   float measuredTextHeight(
-      Renderer& renderer, std::string_view text, float fontSize, FontWeight fontWeight, float maxWidth, int maxLines
+      Renderer& renderer,
+      std::string_view text,
+      float fontSize,
+      FontWeight fontWeight,
+      float maxWidth,
+      int maxLines
   ) {
     if (text.empty()) {
       return 0.0F;
@@ -216,15 +230,21 @@ namespace {
   }
 
   bool canExpandText(
-      Renderer& renderer, std::string_view text, float fontSize, FontWeight fontWeight, float maxWidth,
+      Renderer& renderer,
+      std::string_view text,
+      float fontSize,
+      FontWeight fontWeight,
+      float maxWidth,
       int collapsedMaxLines
   ) {
     if (text.empty()) {
       return false;
     }
 
-    const float collapsedHeight = measuredTextHeight(renderer, text, fontSize, fontWeight, maxWidth, collapsedMaxLines);
-    const float expandedHeight = measuredTextHeight(renderer, text, fontSize, fontWeight, maxWidth, kExpandedMaxLines);
+    const float collapsedHeight =
+        measuredTextHeight(renderer, text, fontSize, fontWeight, maxWidth, collapsedMaxLines);
+    const float expandedHeight =
+        measuredTextHeight(renderer, text, fontSize, fontWeight, maxWidth, kExpandedMaxLines);
     return expandedHeight > collapsedHeight + 0.5F;
   }
 
@@ -251,8 +271,13 @@ namespace {
   }
 
   NotificationCardMetrics measureNotificationCard(
-      Renderer& renderer, const NotificationDisplayItem& item, const NotificationHistoryEntry& entry, float scale,
-      float width, bool expandedRequested, bool showHistoryActions,
+      Renderer& renderer,
+      const NotificationDisplayItem& item,
+      const NotificationHistoryEntry& entry,
+      float scale,
+      float width,
+      bool expandedRequested,
+      bool showHistoryActions,
       const std::optional<NotificationPresentationHints>& hints
   ) {
     NotificationCardMetrics metrics;
@@ -278,13 +303,22 @@ namespace {
       metrics.summaryText = summaryText;
 
       const bool summaryExpandable = canExpandText(
-          renderer, summaryText, Style::fontSizeBody * scale, FontWeight::Bold, metrics.summaryTextWidth,
+          renderer,
+          summaryText,
+          Style::fontSizeBody * scale,
+          FontWeight::Bold,
+          metrics.summaryTextWidth,
           kSummaryMaxLines
       );
       bool bodyLineTruncated = false;
-      const std::string collapsedBodyText = StringUtils::truncateByLines(bodyText, kBodyMaxLines, &bodyLineTruncated);
+      const std::string collapsedBodyText =
+          StringUtils::truncateByLines(bodyText, kBodyMaxLines, &bodyLineTruncated);
       const bool bodyExpandable = bodyLineTruncated
-          || canExpandText(renderer, bodyText, Style::fontSizeBody * scale, FontWeight::Normal, metrics.cardTextWidth,
+          || canExpandText(renderer,
+                           bodyText,
+                           Style::fontSizeBody * scale,
+                           FontWeight::Normal,
+                           metrics.cardTextWidth,
                            kBodyMaxLines);
       metrics.canExpand = isGroup || summaryExpandable || bodyExpandable;
       metrics.expanded = isGroup ? isHeader : (metrics.canExpand && expandedRequested);
@@ -304,7 +338,8 @@ namespace {
     float badgeWidth = 0.0F;
     if (isGroup) {
       const std::string badgeText = std::to_string(item.totalCount);
-      const float labelW = renderer.measureText(badgeText, kGroupBadgeFontSize * scale, {FontWeight::Bold}).width;
+      const float labelW =
+          renderer.measureText(badgeText, kGroupBadgeFontSize * scale, {FontWeight::Bold}).width;
       const float paddingH = Style::spaceXs * scale * 2.0F;
       badgeWidth = paddingH + labelW + (Style::spaceSm * scale);
     }
@@ -317,13 +352,21 @@ namespace {
     } else if (item.kind == NotificationDisplayItemKind::CollapsedGroup) {
       metrics.metaLine = item.appName + " • " + relativeMetaLine(entry.notification);
     } else {
-      metrics.metaLine = notificationDisplayAppName(entry.notification) + " • " + relativeMetaLine(entry.notification);
+      metrics.metaLine = notificationDisplayAppName(entry.notification)
+          + " • "
+          + relativeMetaLine(entry.notification);
     }
 
     const float metaHeight = measuredTextHeight(
-        renderer, metrics.metaLine, Style::fontSizeMini * scale, FontWeight::Normal, metrics.metaTextWidth, 0
+        renderer,
+        metrics.metaLine,
+        Style::fontSizeMini * scale,
+        FontWeight::Normal,
+        metrics.metaTextWidth,
+        0
     );
-    const float badgeHeight = isGroup ? ((kGroupBadgeFontSize + (kGroupBadgePaddingV * 2.0F)) * scale) : 0.0F;
+    const float badgeHeight =
+        isGroup ? ((kGroupBadgeFontSize + (kGroupBadgePaddingV * 2.0F)) * scale) : 0.0F;
     const float headerHeight = std::max({iconPx, actionButtonSize, metaHeight, badgeHeight});
     const float paddingY = (Style::spaceSm + Style::spaceXs) * scale * 2.0F;
 
@@ -333,19 +376,31 @@ namespace {
     }
 
     const float summaryHeight = measuredTextHeight(
-        renderer, metrics.summaryText, Style::fontSizeBody * scale, FontWeight::Bold, metrics.summaryTextWidth,
+        renderer,
+        metrics.summaryText,
+        Style::fontSizeBody * scale,
+        FontWeight::Bold,
+        metrics.summaryTextWidth,
         metrics.expanded ? kExpandedMaxLines : kSummaryMaxLines
     );
     const float bodyHeight = metrics.bodyText.empty()
         ? 0.0F
         : measuredTextHeight(
-              renderer, metrics.bodyText, Style::fontSizeBody * scale, FontWeight::Normal, metrics.cardTextWidth,
+              renderer,
+              metrics.bodyText,
+              Style::fontSizeBody * scale,
+              FontWeight::Normal,
+              metrics.cardTextWidth,
               metrics.expanded ? kExpandedMaxLines : kBodyMaxLines
           );
 
-    const float actionsRowHeight = showHistoryActions
-        ? measureHistoryActionsRowHeight(renderer, entry.notification.actions, metrics.cardTextWidth, scale)
-        : 0.0F;
+    const float actionsRowHeight = showHistoryActions ? measureHistoryActionsRowHeight(
+                                                            renderer,
+                                                            entry.notification.actions,
+                                                            metrics.cardTextWidth,
+                                                            scale
+                                                        )
+                                                      : 0.0F;
 
     int visibleSegments = 2;
     if (!metrics.bodyText.empty()) {
@@ -354,7 +409,8 @@ namespace {
     if (actionsRowHeight > 0.5F) {
       ++visibleSegments;
     }
-    const float gaps = Style::spaceSm * scale * static_cast<float>(std::max(0, visibleSegments - 1));
+    const float gaps =
+        Style::spaceSm * scale * static_cast<float>(std::max(0, visibleSegments - 1));
     metrics.height = paddingY + headerHeight + summaryHeight + bodyHeight + actionsRowHeight + gaps;
     return metrics;
   }
@@ -363,9 +419,14 @@ namespace {
     return (static_cast<std::uint64_t>(entry.notification.id) << 32U) ^ entry.eventSerial;
   }
 
-  std::uint64_t revisionForEntry(const NotificationHistoryEntry& entry, bool expanded, std::int64_t relativeSlot) {
+  std::uint64_t revisionForEntry(
+      const NotificationHistoryEntry& entry,
+      bool expanded,
+      std::int64_t relativeSlot
+  ) {
     std::uint64_t revision = entry.eventSerial;
-    revision ^= static_cast<std::uint64_t>(relativeSlot < 0 ? 0 : relativeSlot) * 0x9E3779B185EBCA87ULL;
+    revision ^=
+        static_cast<std::uint64_t>(relativeSlot < 0 ? 0 : relativeSlot) * 0x9E3779B185EBCA87ULL;
     if (expanded) {
       revision ^= 0xD1B54A32D192ED03ULL;
     }
@@ -389,7 +450,8 @@ namespace {
 
   class NotificationHistoryRow final : public Flex {
   public:
-    explicit NotificationHistoryRow(float scale, float fillOpacity) : m_scale(scale), m_fillOpacity(fillOpacity) {
+    explicit NotificationHistoryRow(float scale, float fillOpacity)
+        : m_scale(scale), m_fillOpacity(fillOpacity) {
       setDirection(FlexDirection::Vertical);
       setAlign(FlexAlign::Stretch);
       setFillWidth(true);
@@ -435,7 +497,9 @@ namespace {
           })
       ));
       m_image->setAsyncReadyCallback([this] {
-        if (m_image->loadState() == ImageLoadState::Failed && m_imageKind == ImageKind::File && m_renderer != nullptr) {
+        if (m_image->loadState() == ImageLoadState::Failed
+            && m_imageKind == ImageKind::File
+            && m_renderer != nullptr) {
           showFallbackIcon(*m_renderer);
         }
         PanelManager::instance().requestRedraw();
@@ -461,7 +525,8 @@ namespace {
           })
       ));
 
-      m_expand = static_cast<Button*>(m_headerActions->addChild(makeActionButton("chevron-down", scale)));
+      m_expand =
+          static_cast<Button*>(m_headerActions->addChild(makeActionButton("chevron-down", scale)));
       m_dismiss = static_cast<Button*>(m_headerActions->addChild(makeActionButton("trash", scale)));
 
       m_summaryRow = static_cast<Flex*>(m_card->addChild(
@@ -527,18 +592,35 @@ namespace {
     void setFillOpacity(float fillOpacity) { m_fillOpacity = fillOpacity; }
 
     void bind(
-        Renderer& renderer, const NotificationDisplayItem& item, const NotificationHistoryEntry& entry, float width,
-        bool expanded, bool showHistoryActions, const std::optional<NotificationPresentationHints>& hints,
-        IconResolver& iconResolver, std::optional<ColorSpec> iconTint, std::function<void()> onToggleExpanded,
-        std::function<void()> onRemove, const std::function<void(uint32_t, const std::string&)>& onAction
+        Renderer& renderer,
+        const NotificationDisplayItem& item,
+        const NotificationHistoryEntry& entry,
+        float width,
+        bool expanded,
+        bool showHistoryActions,
+        const std::optional<NotificationPresentationHints>& hints,
+        IconResolver& iconResolver,
+        std::optional<ColorSpec> iconTint,
+        std::function<void()> onToggleExpanded,
+        std::function<void()> onRemove,
+        const std::function<void(uint32_t, const std::string&)>& onAction
     ) {
-      const NotificationCardMetrics metrics =
-          measureNotificationCard(renderer, item, entry, m_scale, width, expanded, showHistoryActions, hints);
+      const NotificationCardMetrics metrics = measureNotificationCard(
+          renderer,
+          item,
+          entry,
+          m_scale,
+          width,
+          expanded,
+          showHistoryActions,
+          hints
+      );
       setMinWidth(width);
       setSize(width, metrics.height);
 
-      const float childIndent =
-          (item.kind == NotificationDisplayItemKind::GroupChild) ? (kGroupChildIndent * m_scale) : 0.0F;
+      const float childIndent = (item.kind == NotificationDisplayItemKind::GroupChild)
+          ? (kGroupChildIndent * m_scale)
+          : 0.0F;
       setPadding(0.0F, 0.0F, 0.0F, childIndent);
 
       if (item.kind == NotificationDisplayItemKind::GroupHeader) {
@@ -553,7 +635,9 @@ namespace {
       m_iconSlot->setSize(iconPx, iconPx);
 
       m_image->setAppIconColorization(
-          entry.notification.iconIsAppIcon && !entry.notification.imageData.has_value() ? iconTint : std::nullopt
+          entry.notification.iconIsAppIcon && !entry.notification.imageData.has_value()
+              ? iconTint
+              : std::nullopt
       );
       bindIcon(renderer, entry, iconResolver);
 
@@ -592,13 +676,18 @@ namespace {
         m_dismiss->setTooltip(i18n::tr("control-center.notifications.dismiss-group"));
       } else {
         m_expand->setTooltip(
-            i18n::tr(metrics.expanded ? "control-center.notifications.collapse" : "control-center.notifications.expand")
+            i18n::tr(
+                metrics.expanded ? "control-center.notifications.collapse"
+                                 : "control-center.notifications.expand"
+            )
         );
         m_dismiss->setTooltip(i18n::tr("control-center.notifications.dismiss"));
       }
 
       m_dismiss->setOnClick(std::move(onRemove));
-      if (item.kind != NotificationDisplayItemKind::GroupHeader && hints.has_value() && !hints->titleGlyph.empty()) {
+      if (item.kind != NotificationDisplayItemKind::GroupHeader
+          && hints.has_value()
+          && !hints->titleGlyph.empty()) {
         m_summaryGlyph->setGlyph(hints->titleGlyph);
         m_summaryGlyph->setColor(titleToneColor(hints->titleGlyphTone));
         m_summaryGlyph->setVisible(true);
@@ -640,7 +729,8 @@ namespace {
           && showHistoryActions
           && !entry.notification.actions.empty()) {
         std::vector<std::unique_ptr<Button>> buttons;
-        const std::size_t limit = std::min(entry.notification.actions.size(), kMaxNotificationActions * 2);
+        const std::size_t limit =
+            std::min(entry.notification.actions.size(), kMaxNotificationActions * 2);
         for (std::size_t i = 0; i + 1 < limit; i += 2) {
           const std::string& actionKey = entry.notification.actions[i];
           if (actionKey.empty()) {
@@ -657,8 +747,14 @@ namespace {
           buttons.push_back(std::move(button));
         }
 
-        auto rows = wrapButtonsIntoRows(renderer, buttons, metrics.cardTextWidth, Style::spaceXs * m_scale);
-        populateRowContainer(*m_actionsRow, std::move(rows), metrics.cardTextWidth, Style::spaceXs * m_scale);
+        auto rows =
+            wrapButtonsIntoRows(renderer, buttons, metrics.cardTextWidth, Style::spaceXs * m_scale);
+        populateRowContainer(
+            *m_actionsRow,
+            std::move(rows),
+            metrics.cardTextWidth,
+            Style::spaceXs * m_scale
+        );
 
         m_actionsRow->setVisible(!m_actionsRow->children().empty());
       }
@@ -699,12 +795,17 @@ namespace {
       m_fallback->setColor(colorSpecFromRole(ColorRole::OnSurfaceVariant));
       m_fallback->measure(renderer);
       m_fallback->setPosition(
-          std::round((iconPx - m_fallback->width()) * 0.5F), std::round((iconPx - m_fallback->height()) * 0.5F)
+          std::round((iconPx - m_fallback->width()) * 0.5F),
+          std::round((iconPx - m_fallback->height()) * 0.5F)
       );
       m_fallback->setVisible(true);
     }
 
-    void bindIcon(Renderer& renderer, const NotificationHistoryEntry& entry, IconResolver& iconResolver) {
+    void bindIcon(
+        Renderer& renderer,
+        const NotificationHistoryEntry& entry,
+        IconResolver& iconResolver
+    ) {
       m_renderer = &renderer;
       const float iconPx = kHistoryIconSize * m_scale;
       const float iconRadius = notificationIconRadius(iconPx, m_scale);
@@ -719,13 +820,21 @@ namespace {
         const auto& image = *entry.notification.imageData;
         if (image.width > 0 && image.height > 0 && !image.data.empty()) {
           const bool validImageMetadata = image.bitsPerSample == 8
-              && ((image.channels == 4 && image.hasAlpha) || (image.channels == 3 && !image.hasAlpha));
+              && ((image.channels == 4 && image.hasAlpha)
+                  || (image.channels == 3 && !image.hasAlpha));
           const PixmapFormat format = image.channels == 3 ? PixmapFormat::RGB : PixmapFormat::RGBA;
           const std::uint64_t key = rawImageKey(entry);
           bool ready = m_imageKind == ImageKind::Raw && m_rawImageKey == key && m_image->hasImage();
           if (!ready && validImageMetadata) {
             ready = m_image->setSourceRaw(
-                renderer, image.data.data(), image.data.size(), image.width, image.height, image.rowStride, format, true
+                renderer,
+                image.data.data(),
+                image.data.size(),
+                image.width,
+                image.height,
+                image.rowStride,
+                format,
+                true
             );
           }
           if (ready) {
@@ -740,10 +849,12 @@ namespace {
 
       // Fallback: if no snapshot pixels are available, load from the live icon path.
       // This avoids showing stale HyprCap screenshots when the file gets overwritten later.
-      const std::string iconPath = resolveHistoryIconPath(entry.notification, iconResolver, targetSize);
+      const std::string iconPath =
+          resolveHistoryIconPath(entry.notification, iconResolver, targetSize);
       if (!iconPath.empty()) {
         m_image->setSourceFile(renderer, iconPath, {.targetSize = targetSize});
-        // Keep the image while it loads; the ready callback swaps in the fallback if the decode fails.
+        // Keep the image while it loads; the ready callback swaps in the fallback if the decode
+        // fails.
         if (m_image->loadState() != ImageLoadState::Failed) {
           m_imageKind = ImageKind::File;
           m_rawImageKey = 0;
@@ -816,7 +927,8 @@ public:
     }
     const bool expanded = m_owner.m_expandedIds.contains(entry->notification.id);
     std::uint64_t revision = revisionForEntry(*entry, expanded, m_owner.m_lastRelativeTimeSlot);
-    revision ^= static_cast<std::uint64_t>(Style::cornerRadiusScale() * 10000.0F) * 0xC2B2AE3D27D4EB4FULL;
+    revision ^=
+        static_cast<std::uint64_t>(Style::cornerRadiusScale() * 10000.0F) * 0xC2B2AE3D27D4EB4FULL;
     revision ^= (static_cast<std::uint64_t>(item.totalCount) << 16U);
     revision ^= (static_cast<std::uint64_t>(item.kind) << 48U);
     return revision;
@@ -832,16 +944,33 @@ public:
       return 1.0F;
     }
     const bool expanded = m_owner.m_expandedIds.contains(entry->notification.id);
-    const bool showHistoryActions = m_owner.m_notifications->hasPendingDBusClose(entry->notification.id);
+    const bool showHistoryActions =
+        m_owner.m_notifications->hasPendingDBusClose(entry->notification.id);
     const auto hints = m_owner.m_notifications->presentationHints(entry->notification.id);
-    return measureNotificationCard(renderer, item, *entry, m_scale, width, expanded, showHistoryActions, hints).height;
+    return measureNotificationCard(
+               renderer,
+               item,
+               *entry,
+               m_scale,
+               width,
+               expanded,
+               showHistoryActions,
+               hints
+    )
+        .height;
   }
 
   [[nodiscard]] std::unique_ptr<Node> createItem() override {
     return std::make_unique<NotificationHistoryRow>(m_scale, m_fillOpacity);
   }
 
-  void bindItem(Renderer& renderer, Node& item, std::size_t index, float width, bool /*hovered*/) override {
+  void bindItem(
+      Renderer& renderer,
+      Node& item,
+      std::size_t index,
+      float width,
+      bool /*hovered*/
+  ) override {
     if (index >= m_owner.m_filtered.size() || m_owner.m_notifications == nullptr) {
       return;
     }
@@ -869,12 +998,22 @@ public:
         m_owner.removeNotificationEntry(id, active);
       };
     }
-    const bool showHistoryActions = m_owner.m_notifications->hasPendingDBusClose(entry->notification.id);
+    const bool showHistoryActions =
+        m_owner.m_notifications->hasPendingDBusClose(entry->notification.id);
     const auto hints = m_owner.m_notifications->presentationHints(entry->notification.id);
     row->bind(
-        renderer, displayItem, *entry, width, m_owner.m_expandedIds.contains(entry->notification.id),
-        showHistoryActions, hints, m_owner.m_iconResolver, m_owner.m_lastIconTint, std::move(onToggle),
-        std::move(onRemove), [this](uint32_t id, const std::string& key) { m_owner.invokeNotificationAction(id, key); }
+        renderer,
+        displayItem,
+        *entry,
+        width,
+        m_owner.m_expandedIds.contains(entry->notification.id),
+        showHistoryActions,
+        hints,
+        m_owner.m_iconResolver,
+        m_owner.m_lastIconTint,
+        std::move(onToggle),
+        std::move(onRemove),
+        [this](uint32_t id, const std::string& key) { m_owner.invokeNotificationAction(id, key); }
     );
   }
 
@@ -885,11 +1024,15 @@ private:
 };
 
 NotificationsTab::NotificationsTab(
-    NotificationManager* notifications, CompositorPlatform* platform, ConfigService* config, JobProgressManager* jobs
+    NotificationManager* notifications,
+    CompositorPlatform* platform,
+    ConfigService* config,
+    JobProgressManager* jobs
 )
     : m_notifications(notifications), m_jobs(jobs), m_config(config), m_platform(platform) {
-  m_appIconColorizeConn =
-      shellAppIconColorizationChanged().connect([] { PanelManager::instance().requestUpdateOnly(); });
+  m_appIconColorizeConn = shellAppIconColorizationChanged().connect([] {
+    PanelManager::instance().requestUpdateOnly();
+  });
 }
 
 NotificationsTab::~NotificationsTab() = default;
@@ -902,7 +1045,9 @@ std::unique_ptr<Flex> NotificationsTab::create() {
       .gap = Style::spaceMd * scale,
   });
 
-  tab->addChild(ui::column({.out = &m_activeJobs, .align = FlexAlign::Stretch, .gap = Style::spaceSm * scale}));
+  tab->addChild(
+      ui::column({.out = &m_activeJobs, .align = FlexAlign::Stretch, .gap = Style::spaceSm * scale})
+  );
 
   tab->addChild(
       ui::segmented({
@@ -1011,10 +1156,14 @@ std::unique_ptr<Flex> NotificationsTab::createHeaderActions() {
           .out = &m_dndButton,
           .glyph = dndEnabled ? "bell-off" : "bell",
           .selected = dndEnabled,
-          .tooltip =
-              i18n::tr(dndEnabled ? "control-center.notifications.dnd-off" : "control-center.notifications.dnd-on"),
+          .tooltip = i18n::tr(
+              dndEnabled ? "control-center.notifications.dnd-off"
+                         : "control-center.notifications.dnd-on"
+          ),
           .onClick = [this] { toggleDoNotDisturb(); },
-          .configure = [scale](Button& button) { panel_button_style::configureHeaderIconButton(button, scale); },
+          .configure = [scale](
+                           Button& button
+                       ) { panel_button_style::configureHeaderIconButton(button, scale); },
       })
   );
 }
@@ -1045,9 +1194,11 @@ void NotificationsTab::doLayout(Renderer& renderer, float contentWidth, float bo
 }
 
 void NotificationsTab::doUpdate(Renderer& renderer) {
-  const auto tint = m_config != nullptr
-      ? effectiveShellAppIconColorizationTint(m_config->config().shell, m_config->config().notification.colorizeIcons)
-      : std::nullopt;
+  const auto tint = m_config != nullptr ? effectiveShellAppIconColorizationTint(
+                                              m_config->config().shell,
+                                              m_config->config().notification.colorizeIcons
+                                          )
+                                        : std::nullopt;
   if (tint != m_lastIconTint) {
     m_lastIconTint = tint;
     if (m_list != nullptr) {
@@ -1115,7 +1266,8 @@ void NotificationsTab::refreshJobs() {
     if (job.terminated) {
       card->addChild(
           ui::label(
-              {.text = job.errorCode == 0 ? i18n::tr("control-center.notifications.jobs.completed") : job.errorMessage,
+              {.text = job.errorCode == 0 ? i18n::tr("control-center.notifications.jobs.completed")
+                                          : job.errorMessage,
                .fontSize = Style::fontSizeCaption * scale,
                .color = colorSpecFromRole(ColorRole::OnSurfaceVariant)}
           )
@@ -1134,7 +1286,10 @@ void NotificationsTab::refreshJobs() {
       if (job.percent) {
         progress = static_cast<float>(*job.percent) / 100.0F;
       } else if (job.processedBytes && job.totalBytes && *job.totalBytes > 0) {
-        progress = std::min(1.0F, static_cast<float>(*job.processedBytes) / static_cast<float>(*job.totalBytes));
+        progress = std::min(
+            1.0F,
+            static_cast<float>(*job.processedBytes) / static_cast<float>(*job.totalBytes)
+        );
       }
       if (progress) {
         card->addChild(
@@ -1171,20 +1326,23 @@ void NotificationsTab::refreshJobs() {
         addDetail(job.descriptionLabel1, job.descriptionValue1);
         addDetail(job.descriptionLabel2, job.descriptionValue2);
         if (job.speed) {
-          card->addChild(
-              line(i18n::tr("control-center.notifications.jobs.speed"), std::to_string(*job.speed) + " B/s")
-          );
+          card->addChild(line(
+              i18n::tr("control-center.notifications.jobs.speed"),
+              std::to_string(*job.speed) + " B/s"
+          ));
         }
         if (job.processedBytes) {
           card->addChild(line(
               i18n::tr("control-center.notifications.jobs.bytes"),
-              std::to_string(*job.processedBytes) + (job.totalBytes ? " / " + std::to_string(*job.totalBytes) : "")
+              std::to_string(*job.processedBytes)
+                  + (job.totalBytes ? " / " + std::to_string(*job.totalBytes) : "")
           ));
         }
         if (job.processedFiles) {
           card->addChild(line(
               i18n::tr("control-center.notifications.jobs.files"),
-              std::to_string(*job.processedFiles) + (job.totalFiles ? " / " + std::to_string(*job.totalFiles) : "")
+              std::to_string(*job.processedFiles)
+                  + (job.totalFiles ? " / " + std::to_string(*job.totalFiles) : "")
           ));
         }
         if (job.processedDirectories) {
@@ -1197,13 +1355,15 @@ void NotificationsTab::refreshJobs() {
         if (job.processedItems) {
           card->addChild(line(
               i18n::tr("control-center.notifications.jobs.items"),
-              std::to_string(*job.processedItems) + (job.totalItems ? " / " + std::to_string(*job.totalItems) : "")
+              std::to_string(*job.processedItems)
+                  + (job.totalItems ? " / " + std::to_string(*job.totalItems) : "")
           ));
         }
         if (job.elapsedTime) {
-          card->addChild(
-              line(i18n::tr("control-center.notifications.jobs.elapsed"), std::to_string(*job.elapsedTime) + " s")
-          );
+          card->addChild(line(
+              i18n::tr("control-center.notifications.jobs.elapsed"),
+              std::to_string(*job.elapsedTime) + " s"
+          ));
         }
         if (job.speed
             && *job.speed > 0
@@ -1216,13 +1376,18 @@ void NotificationsTab::refreshJobs() {
           ));
         }
       }
-      auto controls =
-          ui::row({.align = FlexAlign::Center, .justify = FlexJustify::SpaceBetween, .gap = Style::spaceXs * scale});
+      auto controls = ui::row(
+          {.align = FlexAlign::Center,
+           .justify = FlexJustify::SpaceBetween,
+           .gap = Style::spaceXs * scale}
+      );
       auto details = nythera::shell::makeJobControlButton(
           i18n::tr(
-              expanded ? "control-center.notifications.jobs.collapse" : "control-center.notifications.jobs.details"
+              expanded ? "control-center.notifications.jobs.collapse"
+                       : "control-center.notifications.jobs.details"
           ),
-          expanded ? "chevron-up" : "chevron-down", scale
+          expanded ? "chevron-up" : "chevron-down",
+          scale
       );
       details->setOnClick([this, id = job.id] {
         if (m_expandedJobIds.contains(id)) {
@@ -1238,13 +1403,16 @@ void NotificationsTab::refreshJobs() {
       if ((job.capabilities & 2U) != 0) {
         const std::string pauseLabel = job.suspensionPending
             ? i18n::tr(
-                  *job.suspensionPending ? "notifications.internal.job-pausing" : "notifications.internal.job-resuming"
+                  *job.suspensionPending ? "notifications.internal.job-pausing"
+                                         : "notifications.internal.job-resuming"
               )
             : i18n::tr(
-                  job.suspended ? "control-center.notifications.jobs.resume" : "control-center.notifications.jobs.pause"
+                  job.suspended ? "control-center.notifications.jobs.resume"
+                                : "control-center.notifications.jobs.pause"
               );
         const std::string pauseGlyph =
-            (job.suspensionPending ? !*job.suspensionPending : job.suspended) ? "player-play" : "player-pause";
+            (job.suspensionPending ? !*job.suspensionPending : job.suspended) ? "player-play"
+                                                                              : "player-pause";
         auto pause = nythera::shell::makeJobControlButton(pauseLabel, pauseGlyph, scale);
         pause->setOnClick([jobs = m_jobs, id = job.id, suspended = job.suspended] {
           jobs->request(id, suspended ? JobProgressControl::Resume : JobProgressControl::Suspend);
@@ -1254,9 +1422,14 @@ void NotificationsTab::refreshJobs() {
       }
       if ((job.capabilities & 1U) != 0) {
         auto cancel = nythera::shell::makeJobControlButton(
-            i18n::tr("control-center.notifications.jobs.cancel"), "x", scale, true
+            i18n::tr("control-center.notifications.jobs.cancel"),
+            "x",
+            scale,
+            true
         );
-        cancel->setOnClick([jobs = m_jobs, id = job.id] { jobs->request(id, JobProgressControl::Cancel); });
+        cancel->setOnClick([jobs = m_jobs, id = job.id] {
+          jobs->request(id, JobProgressControl::Cancel);
+        });
         actions->addChild(std::move(cancel));
       }
       if (!actions->children().empty()) {
@@ -1314,7 +1487,9 @@ void NotificationsTab::cancelFilterSlide() {
   }
 }
 
-bool NotificationsTab::filterSlideOutActive() const { return m_filterSlideAnimId != 0 && !m_startFilterSlideIn; }
+bool NotificationsTab::filterSlideOutActive() const {
+  return m_filterSlideAnimId != 0 && !m_startFilterSlideIn;
+}
 
 void NotificationsTab::applyFilterSlide(float progress, bool slidingIn) {
   if (m_list == nullptr || m_root == nullptr) {
@@ -1328,7 +1503,10 @@ void NotificationsTab::applyFilterSlide(float progress, bool slidingIn) {
 
   const auto direction = static_cast<float>(m_filterSlideDirection);
   if (slidingIn) {
-    m_list->setPosition(m_filterSlideBaseX + direction * travel * (1.0F - progress), m_filterSlideBaseY);
+    m_list->setPosition(
+        m_filterSlideBaseX + direction * travel * (1.0F - progress),
+        m_filterSlideBaseY
+    );
     m_list->setOpacity(0.7F + 0.3F * progress);
   } else {
     m_list->setPosition(m_filterSlideBaseX - direction * travel * progress, m_filterSlideBaseY);
@@ -1355,7 +1533,10 @@ void NotificationsTab::beginFilterSlideOut(std::size_t nextIndex) {
 
   PanelManager::instance().requestFrameTick();
   m_filterSlideAnimId = animations->animate(
-      0.0F, 1.0F, static_cast<float>(Style::animFast), Easing::EaseOutCubic,
+      0.0F,
+      1.0F,
+      static_cast<float>(Style::animFast),
+      Easing::EaseOutCubic,
       [this](float progress) {
         applyFilterSlide(progress, false);
         PanelManager::instance().requestRedraw();
@@ -1389,7 +1570,10 @@ void NotificationsTab::beginFilterSlideIn() {
   applyFilterSlide(0.0F, true);
   PanelManager::instance().requestFrameTick();
   m_filterSlideAnimId = animations->animate(
-      0.0F, 1.0F, static_cast<float>(Style::animFast), Easing::EaseOutCubic,
+      0.0F,
+      1.0F,
+      static_cast<float>(Style::animFast),
+      Easing::EaseOutCubic,
       [this](float progress) {
         applyFilterSlide(progress, true);
         PanelManager::instance().requestRedraw();
@@ -1443,7 +1627,12 @@ void NotificationsTab::toggleDoNotDisturb() {
   PanelManager::instance().refresh();
 }
 
-bool NotificationsTab::handleKey(std::uint32_t sym, std::uint32_t modifiers, bool pressed, bool preedit) {
+bool NotificationsTab::handleKey(
+    std::uint32_t sym,
+    std::uint32_t modifiers,
+    bool pressed,
+    bool preedit
+) {
   if (!pressed || preedit || !KeybindMatcher::matches(KeybindAction::Delete, sym, modifiers)) {
     return false;
   }
@@ -1452,7 +1641,8 @@ bool NotificationsTab::handleKey(std::uint32_t sym, std::uint32_t modifiers, boo
     return false;
   }
   const auto& top = m_filtered.front();
-  if (top.kind == NotificationDisplayItemKind::CollapsedGroup || top.kind == NotificationDisplayItemKind::GroupHeader) {
+  if (top.kind == NotificationDisplayItemKind::CollapsedGroup
+      || top.kind == NotificationDisplayItemKind::GroupHeader) {
     removeGroupEntries(top.groupKey);
   } else {
     const auto* entry = m_notifications->findHistoryEntry(top.notificationId);
@@ -1487,7 +1677,8 @@ void NotificationsTab::removeGroupEntries(const std::string& key) {
 
   std::vector<std::pair<uint32_t, bool>> toRemove;
   for (const auto& entry : m_notifications->history()) {
-    if (matchesHistoryFilter(entry, m_filterIndex) && getNotificationGroupKey(entry.notification) == key) {
+    if (matchesHistoryFilter(entry, m_filterIndex)
+        && getNotificationGroupKey(entry.notification) == key) {
       toRemove.emplace_back(entry.notification.id, entry.active);
     }
   }
@@ -1545,11 +1736,14 @@ void NotificationsTab::toggleGroupExpanded(const std::string& key) {
 }
 
 void NotificationsTab::invokeNotificationAction(uint32_t id, const std::string& actionKey) {
-  if (m_notifications == nullptr || actionKey.empty() || !m_notifications->hasPendingDBusClose(id)) {
+  if (m_notifications == nullptr
+      || actionKey.empty()
+      || !m_notifications->hasPendingDBusClose(id)) {
     return;
   }
-  const std::string activationToken =
-      m_platform != nullptr ? m_platform->requestActivationToken(m_platform->lastPointerSurface()) : std::string{};
+  const std::string activationToken = m_platform != nullptr
+      ? m_platform->requestActivationToken(m_platform->lastPointerSurface())
+      : std::string{};
   if (!m_notifications->invokeAction(id, actionKey, activationToken, true)) {
     kLog.warn("notification history: failed to invoke action '{}' for #{}", actionKey, id);
     return;
@@ -1706,7 +1900,9 @@ void NotificationsTab::syncDndButton() {
   m_dndButton->setSelected(enabled);
   m_dndButton->setGlyph(enabled ? "bell-off" : "bell");
   m_dndButton->setTooltip(
-      i18n::tr(enabled ? "control-center.notifications.dnd-off" : "control-center.notifications.dnd-on")
+      i18n::tr(
+          enabled ? "control-center.notifications.dnd-off" : "control-center.notifications.dnd-on"
+      )
   );
 }
 

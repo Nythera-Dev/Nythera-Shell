@@ -24,7 +24,8 @@ namespace calendar {
   // link, location), then the longer title. The kept entry counts as declined only when every
   // duplicate was declined.
   std::vector<CalendarEvent> mergeCalendarEvents(
-      const std::map<std::string, std::vector<CalendarEvent>>& eventsByAccount, bool dedupe,
+      const std::map<std::string, std::vector<CalendarEvent>>& eventsByAccount,
+      bool dedupe,
       const std::vector<std::string>& ignorePatterns = {}
   );
 

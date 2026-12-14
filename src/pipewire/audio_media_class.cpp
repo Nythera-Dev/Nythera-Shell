@@ -12,7 +12,9 @@ namespace {
   });
 } // namespace
 
-bool isInternalAudioMediaClass(std::string_view mediaClass) { return mediaClass.ends_with("/Internal"); }
+bool isInternalAudioMediaClass(std::string_view mediaClass) {
+  return mediaClass.ends_with("/Internal");
+}
 
 void normalizeAudioMediaClass(std::string& mediaClass) {
   if (isInternalAudioMediaClass(mediaClass)) {

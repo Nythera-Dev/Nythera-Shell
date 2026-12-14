@@ -19,7 +19,8 @@
 namespace {
 
   std::filesystem::path makeTempDir() {
-    std::string pattern = (std::filesystem::temp_directory_path() / "nythera-ipc-service-XXXXXX").string();
+    std::string pattern =
+        (std::filesystem::temp_directory_path() / "nythera-ipc-service-XXXXXX").string();
     std::vector<char> buffer(pattern.begin(), pattern.end());
     buffer.push_back('\0');
     char* result = ::mkdtemp(buffer.data());
@@ -48,7 +49,8 @@ namespace {
     return response;
   }
 
-  std::string sendRaw(IpcService& ipc, const std::filesystem::path& socketPath, std::string_view command) {
+  std::string
+  sendRaw(IpcService& ipc, const std::filesystem::path& socketPath, std::string_view command) {
     const int fd = ::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
     TEST_CHECK(fd >= 0);
 
@@ -82,10 +84,15 @@ int main() {
   ipc.bind(nonMsgCommand, [](const std::string&) { return "unexpected\n"; });
   TEST_CHECK(!ipc.hasHandler("not-msg"));
 
-  ipc.bind(nythera::cli::msg::panelToggle, [](const std::string& args) { return "visible:" + args + "\n"; });
+  ipc.bind(nythera::cli::msg::panelToggle, [](const std::string& args) {
+    return "visible:" + args + "\n";
+  });
   ipc.bind(
-      nythera::cli::msg::status, [](const std::string& args) { return "status:" + args + "\n"; },
-      IpcService::HandlerOptions{.actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden}
+      nythera::cli::msg::status,
+      [](const std::string& args) { return "status:" + args + "\n"; },
+      IpcService::HandlerOptions{
+          .actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden
+      }
   );
 
   TEST_CHECK(ipc.execute("panel-toggle ok") == "visible:ok\n");
@@ -96,14 +103,16 @@ int main() {
   {
     const auto infos = ipc.handlers();
     TEST_CHECK(infos.size() == 2);
-    const auto visible = std::ranges::find(infos, "panel-toggle", &IpcService::HandlerInfo::command);
+    const auto visible =
+        std::ranges::find(infos, "panel-toggle", &IpcService::HandlerInfo::command);
     TEST_CHECK(visible != infos.end());
     TEST_CHECK(visible->args == "<id> [context]");
     TEST_CHECK(visible->signature() == "panel-toggle <id> [context]");
     TEST_CHECK(visible->actionEditorVisibility == IpcService::ActionEditorVisibility::Shown);
     TEST_CHECK(
         visible->description
-        == "Toggle a panel by id, optionally with context (e.g. launcher /emo, control-center audio)"
+        == "Toggle a panel by id, optionally with context (e.g. launcher /emo, control-center "
+           "audio)"
     );
 
     const auto status = std::ranges::find(infos, "status", &IpcService::HandlerInfo::command);
@@ -119,19 +128,24 @@ int main() {
   // Action-editor visibility does not affect execution or help output.
   {
     ipc.bind(
-        nythera::cli::msg::logLevelStatus, [](const std::string&) { return "state\n"; },
-        IpcService::HandlerOptions{.actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden}
+        nythera::cli::msg::logLevelStatus,
+        [](const std::string&) { return "state\n"; },
+        IpcService::HandlerOptions{
+            .actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden
+        }
     );
     TEST_CHECK(ipc.execute("log-level-status") == "state\n");
     TEST_CHECK(ipc.hasHandler("log-level-status"));
 
     const auto infos = ipc.handlers();
-    const auto query = std::ranges::find(infos, "log-level-status", &IpcService::HandlerInfo::command);
+    const auto query =
+        std::ranges::find(infos, "log-level-status", &IpcService::HandlerInfo::command);
     TEST_CHECK(query != infos.end());
     TEST_CHECK(query->actionEditorVisibility == IpcService::ActionEditorVisibility::Hidden);
     TEST_CHECK(ipc.execute("--help").contains("log-level-status"));
 
-    const auto visible = std::ranges::find(infos, "panel-toggle", &IpcService::HandlerInfo::command);
+    const auto visible =
+        std::ranges::find(infos, "panel-toggle", &IpcService::HandlerInfo::command);
     TEST_CHECK(visible != infos.end());
     TEST_CHECK(visible->actionEditorVisibility == IpcService::ActionEditorVisibility::Shown);
   }
@@ -146,7 +160,8 @@ int main() {
     TEST_CHECK(!ipc.handlerCycles("no-such-command"));
 
     const auto infos = ipc.handlers();
-    const auto cycle = std::ranges::find(infos, "workspace-switch", &IpcService::HandlerInfo::command);
+    const auto cycle =
+        std::ranges::find(infos, "workspace-switch", &IpcService::HandlerInfo::command);
     TEST_CHECK(cycle != infos.end());
     TEST_CHECK(cycle->cycles);
     TEST_CHECK(cycle->actionEditorVisibility == IpcService::ActionEditorVisibility::Shown);
@@ -160,7 +175,10 @@ int main() {
   // The invocation context is empty unless a scope is active, and scopes nest.
   {
     TEST_CHECK(!ipc.invocationContext().has_value());
-    const IpcService::InvocationScope outer(ipc, IpcInvocationContext{.widgetName = "media", .barName = "default"});
+    const IpcService::InvocationScope outer(
+        ipc,
+        IpcInvocationContext{.widgetName = "media", .barName = "default"}
+    );
     TEST_CHECK(ipc.invocationContext().has_value());
     TEST_CHECK(ipc.invocationContext()->widgetName == "media");
     {
@@ -196,16 +214,26 @@ int main() {
 
   TEST_CHECK(ipc.start());
   const auto socketPath = runtimeDir / ("nythera-" + std::string(kWaylandDisplay) + ".sock");
-  TEST_CHECK(sendRaw(ipc, socketPath, "status line1\nline2\nline3") == "status:line1\nline2\nline3\n");
-  const std::string notice =
-      "Invalid configuration\n~/.config/nythera/files/\nconfig.toml · Line 14, column 8\n> Unterminated string";
-  const nlohmann::json payload{{"icon", "alert-triangle"}, {"value", notice}, {"hide_delay_ms", 5000}};
+  TEST_CHECK(
+      sendRaw(ipc, socketPath, "status line1\nline2\nline3") == "status:line1\nline2\nline3\n"
+  );
+  const std::string notice = "Invalid configuration\n~/.config/nythera/files/\nconfig.toml · Line "
+                             "14, column 8\n> Unterminated string";
+  const nlohmann::json payload{
+      {"icon", "alert-triangle"},
+      {"value", notice},
+      {"hide_delay_ms", 5000}
+  };
   TEST_CHECK(sendRaw(ipc, socketPath, "osd-show " + payload.dump()) == "ok\n");
   TEST_CHECK(receivedOsd && receivedOsd->kind == OsdKind::Custom);
   TEST_CHECK(!receivedOsd->showProgress && receivedOsd->value == notice);
   TEST_CHECK(receivedOsd->hideDelayMs == 5000);
   TEST_CHECK(
-      sendRaw(ipc, socketPath, R"(osd-show {"icon":"circle-check","value":"Config reloaded","hide_delay_ms":1000})")
+      sendRaw(
+          ipc,
+          socketPath,
+          R"(osd-show {"icon":"circle-check","value":"Config reloaded","hide_delay_ms":1000})"
+      )
       == "ok\n"
   );
   TEST_CHECK(receivedOsd->hideDelayMs == 1000);
@@ -213,8 +241,10 @@ int main() {
   TEST_CHECK(receivedOsd->showProgress && !receivedOsd->hideDelayMs);
   TEST_CHECK(sendRaw(ipc, socketPath, "osd-show wifi VPN connected") == "ok\n");
   TEST_CHECK(!receivedOsd->hideDelayMs);
-  TEST_CHECK(sendRaw(ipc, socketPath, R"(osd-show {"icon":"wifi","hide_delay_ms":1.5})").starts_with("error: "));
-  TEST_CHECK(sendRaw(ipc, socketPath, R"(osd-show {"icon":"wifi","hide_delay_ms":-1000})").starts_with("error: "));
+  TEST_CHECK(sendRaw(ipc, socketPath, R"(osd-show {"icon":"wifi","hide_delay_ms":1.5})")
+                 .starts_with("error: "));
+  TEST_CHECK(sendRaw(ipc, socketPath, R"(osd-show {"icon":"wifi","hide_delay_ms":-1000})")
+                 .starts_with("error: "));
 
   // Applications ask Shell who owns their configuration alerts before notifying.
   nythera::config::ApplicationConfigMonitorRegistry monitors;

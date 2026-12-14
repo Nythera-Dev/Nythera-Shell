@@ -16,17 +16,26 @@ namespace nythera::test {
 
   struct CheckFailure {};
 
-  [[noreturn]] inline void
-  failCheck(const char* expression, std::source_location location = std::source_location::current()) {
+  [[noreturn]] inline void failCheck(
+      const char* expression,
+      std::source_location location = std::source_location::current()
+  ) {
     std::println(
-        stderr, "{}:{}: check failed: {}", location.file_name(), static_cast<unsigned>(location.line()), expression
+        stderr,
+        "{}:{}: check failed: {}",
+        location.file_name(),
+        static_cast<unsigned>(location.line()),
+        expression
     );
     throw CheckFailure{};
   }
 
   template <typename T>
-  void
-  check(const T& condition, const char* expression, std::source_location location = std::source_location::current()) {
+  void check(
+      const T& condition,
+      const char* expression,
+      std::source_location location = std::source_location::current()
+  ) {
     if (condition) {
       return;
     }
@@ -35,7 +44,10 @@ namespace nythera::test {
 
   template <typename Actual, typename Expected, typename Tolerance>
   void checkNear(
-      const Actual& actual, const Expected& expected, const Tolerance& tolerance, const char* expression,
+      const Actual& actual,
+      const Expected& expected,
+      const Tolerance& tolerance,
+      const char* expression,
       std::source_location location = std::source_location::current()
   ) {
     if (!(std::abs(actual - expected) <= tolerance)) {
@@ -45,7 +57,10 @@ namespace nythera::test {
 
   template <typename Actual, typename Expected, typename Tolerance>
   void checkNear(
-      const std::optional<Actual>& actual, const Expected& expected, const Tolerance& tolerance, const char* expression,
+      const std::optional<Actual>& actual,
+      const Expected& expected,
+      const Tolerance& tolerance,
+      const char* expression,
       std::source_location location = std::source_location::current()
   ) {
     if (!actual) {
@@ -73,5 +88,5 @@ namespace nythera::test {
 
 #define TEST_CHECK(...) ::nythera::test::check(__VA_ARGS__, #__VA_ARGS__)
 
-#define TEST_NEAR(actual, expected, tolerance)                                                                         \
+#define TEST_NEAR(actual, expected, tolerance)                                                     \
   ::nythera::test::checkNear((actual), (expected), (tolerance), #actual " near " #expected)

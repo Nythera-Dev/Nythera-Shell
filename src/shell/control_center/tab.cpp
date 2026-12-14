@@ -31,7 +31,9 @@ namespace control_center {
 
   std::unique_ptr<Flex> makeCardHeaderRow(const std::string& title, float scale) {
     return ui::row(
-        {.align = FlexAlign::Center, .gap = Style::spaceSm * scale, .minHeight = Style::controlHeightSm * scale},
+        {.align = FlexAlign::Center,
+         .gap = Style::spaceSm * scale,
+         .minHeight = Style::controlHeightSm * scale},
         ui::label({
             .text = title,
             .fontSize = Style::fontSizeBody * scale,
@@ -51,7 +53,9 @@ namespace control_center {
 
   std::unique_ptr<Flex> makeExpandableRowHeader(float scale) {
     auto header = ui::row(
-        {.align = FlexAlign::Center, .gap = Style::spaceSm * scale, .minHeight = Style::controlHeightLg * scale}
+        {.align = FlexAlign::Center,
+         .gap = Style::spaceSm * scale,
+         .minHeight = Style::controlHeightLg * scale}
     );
     header->setPadding(Style::spaceSm * scale, Style::spaceMd * scale);
     return header;
@@ -63,13 +67,17 @@ namespace control_center {
         .gap = Style::spaceSm * scale,
         .configure = [scale](Flex& col) {
           col.setPadding(
-              Style::spaceXs * scale, Style::spaceMd * scale, Style::spaceSm * scale, Style::spaceMd * scale
+              Style::spaceXs * scale,
+              Style::spaceMd * scale,
+              Style::spaceSm * scale,
+              Style::spaceMd * scale
           );
         },
     });
   }
 
-  std::unique_ptr<Flex> makeExpandableRowDetail(const std::string& label, std::unique_ptr<Node> control, float scale) {
+  std::unique_ptr<Flex>
+  makeExpandableRowDetail(const std::string& label, std::unique_ptr<Node> control, float scale) {
     auto row = ui::row(
         {.align = FlexAlign::Center, .gap = Style::spaceSm * scale},
         ui::label({
@@ -83,8 +91,12 @@ namespace control_center {
     return row;
   }
 
-  std::unique_ptr<Button>
-  makeRowActionButton(std::string glyph, ButtonVariant variant, float scale, std::function<void()> onClick) {
+  std::unique_ptr<Button> makeRowActionButton(
+      std::string glyph,
+      ButtonVariant variant,
+      float scale,
+      std::function<void()> onClick
+  ) {
     return ui::button({
         .glyph = std::move(glyph),
         .glyphSize = Style::fontSizeBody * scale,

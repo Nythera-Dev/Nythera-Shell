@@ -133,25 +133,29 @@ void TestPanel::create() {
       ButtonVariant variant;
     };
     const std::vector<VariantSpec> variants = {
-        {"Default", ButtonVariant::Default},     {"Primary", ButtonVariant::Primary},
-        {"Secondary", ButtonVariant::Secondary}, {"Destructive", ButtonVariant::Destructive},
-        {"Outline", ButtonVariant::Outline},     {"Ghost", ButtonVariant::Ghost},
+        {"Default", ButtonVariant::Default},
+        {"Primary", ButtonVariant::Primary},
+        {"Secondary", ButtonVariant::Secondary},
+        {"Destructive", ButtonVariant::Destructive},
+        {"Outline", ButtonVariant::Outline},
+        {"Ghost", ButtonVariant::Ghost},
     };
 
-    auto makeVariantButton = [scale, opacity = panelCardOpacity()](const VariantSpec& spec, bool enabled = true) {
-      return ui::button({
-          .text = spec.label,
-          .fontSize = Style::fontSizeBody * scale,
-          .enabled = enabled,
-          .variant = spec.variant,
-          .surfaceOpacity = opacity,
-          .minHeight = Style::controlHeight * scale,
-          .paddingV = Style::spaceSm * scale,
-          .paddingH = Style::spaceMd * scale,
-          .radius = Style::scaledRadiusMd(scale),
-          .onClick = [] {},
-      });
-    };
+    auto makeVariantButton =
+        [scale, opacity = panelCardOpacity()](const VariantSpec& spec, bool enabled = true) {
+          return ui::button({
+              .text = spec.label,
+              .fontSize = Style::fontSizeBody * scale,
+              .enabled = enabled,
+              .variant = spec.variant,
+              .surfaceOpacity = opacity,
+              .minHeight = Style::controlHeight * scale,
+              .paddingV = Style::spaceSm * scale,
+              .paddingH = Style::spaceMd * scale,
+              .radius = Style::scaledRadiusMd(scale),
+              .onClick = [] {},
+          });
+        };
 
     auto buttonsSection = makeSection("Buttons");
     auto buttonsCol = makeCol();
@@ -332,7 +336,8 @@ void TestPanel::create() {
     static const char* const kLabels[] = {"Light", "Dark", "System"};
     auto segmented = ui::segmented({
         .out = &m_segmented,
-        .options = std::vector<ui::SegmentedOption>{{.label = "Light"}, {.label = "Dark"}, {.label = "System"}},
+        .options = std::vector<
+            ui::SegmentedOption>{{.label = "Light"}, {.label = "Dark"}, {.label = "System"}},
         .selectedIndex = 2,
         .scale = scale,
         .surfaceOpacity = panelCardOpacity(),
@@ -502,18 +507,21 @@ void TestPanel::create() {
           options.mode = FileDialogMode::Open;
           options.title = "Select Image";
           options.extensions = DirectoryScanner::imageExtensionFilter(false);
-          (void)FileDialog::open(std::move(options), [this](std::optional<std::filesystem::path> result) {
-            if (m_fileDialogResultLabel == nullptr) {
-              return;
-            }
-            if (result.has_value()) {
-              m_fileDialogResultLabel->setText(result->string());
-              m_fileDialogResultLabel->setColor(colorSpecFromRole(ColorRole::Primary));
-            } else {
-              m_fileDialogResultLabel->setText("Cancelled");
-              m_fileDialogResultLabel->setColor(colorSpecFromRole(ColorRole::OnSurfaceVariant));
-            }
-          });
+          (void)FileDialog::open(
+              std::move(options),
+              [this](std::optional<std::filesystem::path> result) {
+                if (m_fileDialogResultLabel == nullptr) {
+                  return;
+                }
+                if (result.has_value()) {
+                  m_fileDialogResultLabel->setText(result->string());
+                  m_fileDialogResultLabel->setColor(colorSpecFromRole(ColorRole::Primary));
+                } else {
+                  m_fileDialogResultLabel->setText("Cancelled");
+                  m_fileDialogResultLabel->setColor(colorSpecFromRole(ColorRole::OnSurfaceVariant));
+                }
+              }
+          );
         },
     });
 
@@ -528,7 +536,9 @@ void TestPanel::create() {
   {
     auto resultSwatch = ui::box({
         .out = &m_colorPickerResultSwatch,
-        .fill = fixedColorSpec(ColorPickerDialog::lastResult().value_or(colorForRole(ColorRole::Primary))),
+        .fill = fixedColorSpec(
+            ColorPickerDialog::lastResult().value_or(colorForRole(ColorRole::Primary))
+        ),
         .radius = Style::scaledRadiusMd(scale),
         .width = 28.0F * scale,
         .height = 28.0F * scale,
@@ -600,18 +610,21 @@ void TestPanel::create() {
           if (const auto last = GlyphPickerDialog::lastResult()) {
             options.initialGlyph = last->name;
           }
-          (void)GlyphPickerDialog::open(std::move(options), [this](std::optional<GlyphPickerResult> result) {
-            if (!result.has_value()) {
-              return;
-            }
-            if (m_glyphPickerResultLabel != nullptr) {
-              m_glyphPickerResultLabel->setText(result->name);
-              m_glyphPickerResultLabel->setColor(colorSpecFromRole(ColorRole::Primary));
-            }
-            if (m_glyphButton != nullptr) {
-              m_glyphButton->setGlyph(result->name);
-            }
-          });
+          (void)GlyphPickerDialog::open(
+              std::move(options),
+              [this](std::optional<GlyphPickerResult> result) {
+                if (!result.has_value()) {
+                  return;
+                }
+                if (m_glyphPickerResultLabel != nullptr) {
+                  m_glyphPickerResultLabel->setText(result->name);
+                  m_glyphPickerResultLabel->setColor(colorSpecFromRole(ColorRole::Primary));
+                }
+                if (m_glyphButton != nullptr) {
+                  m_glyphButton->setGlyph(result->name);
+                }
+              }
+          );
         },
     });
 
@@ -641,8 +654,12 @@ void TestPanel::create() {
       const char* label;
     };
     const std::vector<TileSpec> tiles = {
-        {"home", "Home"},         {"media-play", "Music"},      {"copy", "Gallery"},
-        {"settings", "Settings"}, {"weather-cloud", "Weather"}, {"check", "Calendar"},
+        {"home", "Home"},
+        {"media-play", "Music"},
+        {"copy", "Gallery"},
+        {"settings", "Settings"},
+        {"weather-cloud", "Weather"},
+        {"check", "Calendar"},
     };
 
     for (std::size_t i = 0; i < tiles.size(); ++i) {
@@ -665,7 +682,8 @@ void TestPanel::create() {
                   m_gridSelectionLabel->setText("Selected: " + label);
                   m_gridSelectionLabel->setColor(colorSpecFromRole(ColorRole::Primary));
                 }
-                for (std::size_t buttonIndex = 0; buttonIndex < m_gridTileButtons.size(); ++buttonIndex) {
+                for (std::size_t buttonIndex = 0; buttonIndex < m_gridTileButtons.size();
+                     ++buttonIndex) {
                   if (m_gridTileButtons[buttonIndex] != nullptr) {
                     m_gridTileButtons[buttonIndex]->setSelected(buttonIndex == tileIndex);
                   }
@@ -840,12 +858,18 @@ void TestPanel::create() {
   }
 
   if (m_animations != nullptr && m_transformDemoBox != nullptr) {
-    m_animations->animate(0.0F, 2.0F * std::numbers::pi_v<float>, 8000.0F, Easing::Linear, [this](float phase) {
-      if (m_transformDemoBox != nullptr) {
-        m_transformDemoBox->setRotation(phase);
-        m_transformDemoBox->setScale(1.0F + 0.16F * std::sin(phase));
-      }
-    });
+    m_animations->animate(
+        0.0F,
+        2.0F * std::numbers::pi_v<float>,
+        8000.0F,
+        Easing::Linear,
+        [this](float phase) {
+          if (m_transformDemoBox != nullptr) {
+            m_transformDemoBox->setRotation(phase);
+            m_transformDemoBox->setScale(1.0F + 0.16F * std::sin(phase));
+          }
+        }
+    );
   }
 }
 
@@ -990,8 +1014,11 @@ std::unique_ptr<Flex> TestPanel::buildTextLabSection(float scale) {
       float size;
     };
     const SizeSpec sizes[] = {
-        {"mini", Style::fontSizeMini},   {"caption", Style::fontSizeCaption}, {"body", Style::fontSizeBody},
-        {"title", Style::fontSizeTitle}, {"header", Style::fontSizeHeader},
+        {"mini", Style::fontSizeMini},
+        {"caption", Style::fontSizeCaption},
+        {"body", Style::fontSizeBody},
+        {"title", Style::fontSizeTitle},
+        {"header", Style::fontSizeHeader},
     };
 
     for (const auto& s : sizes) {
@@ -1000,7 +1027,10 @@ std::unique_ptr<Flex> TestPanel::buildTextLabSection(float scale) {
           .gap = Style::spaceMd * scale,
       });
 
-      row->addChild(makeTagLabel(std::string(s.name) + " (" + std::to_string(static_cast<int>(s.size)) + ")", 110.0F));
+      row->addChild(makeTagLabel(
+          std::string(s.name) + " (" + std::to_string(static_cast<int>(s.size)) + ")",
+          110.0F
+      ));
       row->addChild(
           ui::glyph({
               .glyph = "home",
@@ -1071,7 +1101,8 @@ std::unique_ptr<Flex> TestPanel::buildTextLabSection(float scale) {
     auto col = makeLabCard();
     col->addChild(makeLabTitle("Repeat-row jitter probe (identical text repeated)"));
 
-    const float sizes[] = {Style::fontSizeMini, Style::fontSizeCaption, Style::fontSizeBody, Style::fontSizeTitle};
+    const float sizes[] =
+        {Style::fontSizeMini, Style::fontSizeCaption, Style::fontSizeBody, Style::fontSizeTitle};
     for (float fs : sizes) {
       auto row = makeLabRow();
 
@@ -1172,12 +1203,18 @@ std::unique_ptr<Flex> TestPanel::buildTextLabSection(float scale) {
       const char* symbol;
     };
     const NerdSpec symbols[] = {
-        {"U+E612 nf-seti-folder", "\xee\x98\x92"}, {"U+E615 nf-seti-home", "\xee\x98\x95"},
-        {"U+F001 nf-fa-music", "\xef\x80\x81"},    {"U+F008 nf-fa-film", "\xef\x80\x88"},
-        {"U+F013 nf-fa-cog", "\xef\x80\x93"},      {"U+F015 nf-fa-home", "\xef\x80\x95"},
-        {"U+F0E0 nf-fa-envelope", "\xef\x83\xa0"}, {"U+F120 nf-fa-terminal", "\xef\x84\xa0"},
-        {"U+F1D3 nf-fa-git", "\xef\x87\x93"},      {"U+F268 nf-fa-chrome", "\xef\x89\xa8"},
-        {"U+F308 nf-linux-tux", "\xef\x8c\x88"},   {"U+F489 nf-oct-terminal", "\xef\x92\x89"},
+        {"U+E612 nf-seti-folder", "\xee\x98\x92"},
+        {"U+E615 nf-seti-home", "\xee\x98\x95"},
+        {"U+F001 nf-fa-music", "\xef\x80\x81"},
+        {"U+F008 nf-fa-film", "\xef\x80\x88"},
+        {"U+F013 nf-fa-cog", "\xef\x80\x93"},
+        {"U+F015 nf-fa-home", "\xef\x80\x95"},
+        {"U+F0E0 nf-fa-envelope", "\xef\x83\xa0"},
+        {"U+F120 nf-fa-terminal", "\xef\x84\xa0"},
+        {"U+F1D3 nf-fa-git", "\xef\x87\x93"},
+        {"U+F268 nf-fa-chrome", "\xef\x89\xa8"},
+        {"U+F308 nf-linux-tux", "\xef\x8c\x88"},
+        {"U+F489 nf-oct-terminal", "\xef\x92\x89"},
     };
 
     for (const auto& s : symbols) {
@@ -1188,7 +1225,8 @@ std::unique_ptr<Flex> TestPanel::buildTextLabSection(float scale) {
 
       row->addChild(makeTagLabel(s.codepoint, 200.0F));
 
-      const float sizes[] = {Style::fontSizeMini, Style::fontSizeBody, Style::fontSizeTitle, Style::fontSizeHeader};
+      const float sizes[] =
+          {Style::fontSizeMini, Style::fontSizeBody, Style::fontSizeTitle, Style::fontSizeHeader};
       for (float fs : sizes) {
         row->addChild(
             ui::label({
@@ -1218,7 +1256,8 @@ std::unique_ptr<Flex> TestPanel::buildTextLabSection(float scale) {
     auto col = makeLabCard();
     col->addChild(makeLabTitle("Elision (single line, decreasing maxWidth)"));
 
-    const std::string longText = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.";
+    const std::string longText =
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.";
     const float widths[] = {640.0F, 480.0F, 360.0F, 240.0F, 160.0F, 120.0F, 80.0F, 56.0F, 32.0F};
     for (float w : widths) {
       auto row = makeLabRow();
@@ -1262,7 +1301,8 @@ std::unique_ptr<Flex> TestPanel::buildTextLabSection(float scale) {
     constexpr float kBoxW = 200.0F;
     const std::string kShort = "Hi";
     const std::string kMedium = "The quick brown fox";
-    const std::string kLong = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod.";
+    const std::string kLong =
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod.";
 
     struct AlignRow {
       const char* name;
@@ -1315,8 +1355,8 @@ std::unique_ptr<Flex> TestPanel::buildTextLabSection(float scale) {
     auto col = makeLabCard();
     col->addChild(makeLabTitle("Wrapping (maxWidth=320, maxLines=1..4)"));
 
-    const std::string para =
-        "The quick brown fox jumps over the lazy dog while a sphinx of black quartz judges its vow.";
+    const std::string para = "The quick brown fox jumps over the lazy dog while a sphinx of black "
+                             "quartz judges its vow.";
     for (int lines : {1, 2, 3, 4}) {
       auto row = makeLabRow(FlexAlign::Start);
 
@@ -1348,8 +1388,12 @@ std::unique_ptr<Flex> TestPanel::buildTextLabSection(float scale) {
       const char* text;
     };
     const Capsule capsules[] = {
-        {"home", "Home"},        {"settings", "Settings"}, {"weather-cloud", "Cloudy 18°"},
-        {"media-play", "Track"}, {"check", "12 messages"}, {"cpu-temperature", "62°"},
+        {"home", "Home"},
+        {"settings", "Settings"},
+        {"weather-cloud", "Cloudy 18°"},
+        {"media-play", "Track"},
+        {"check", "12 messages"},
+        {"cpu-temperature", "62°"},
     };
 
     auto row = makeLabRow();
@@ -1393,7 +1437,11 @@ std::unique_ptr<Flex> TestPanel::buildTextLabSection(float scale) {
     auto row = makeLabRow();
 
     const float sizes[] = {
-        Style::fontSizeMini, Style::fontSizeCaption, Style::fontSizeBody, Style::fontSizeTitle, Style::fontSizeHeader
+        Style::fontSizeMini,
+        Style::fontSizeCaption,
+        Style::fontSizeBody,
+        Style::fontSizeTitle,
+        Style::fontSizeHeader
     };
     for (float fs : sizes) {
       row->addChild(
@@ -1415,7 +1463,8 @@ std::unique_ptr<Flex> TestPanel::buildTextLabSection(float scale) {
 
     col->addChild(
         ui::label({
-            .text = "This label scrolls automatically when the line is longer than its layout width :p",
+            .text =
+                "This label scrolls automatically when the line is longer than its layout width :p",
             .fontSize = Style::fontSizeBody * scale,
             .maxWidth = 240.0F * scale,
             .autoScroll = true,
@@ -1425,7 +1474,8 @@ std::unique_ptr<Flex> TestPanel::buildTextLabSection(float scale) {
 
     col->addChild(
         ui::label({
-            .text = "Hover this row to scroll - the marquee pauses when the pointer leaves the label.",
+            .text =
+                "Hover this row to scroll - the marquee pauses when the pointer leaves the label.",
             .fontSize = Style::fontSizeBody * scale,
             .maxWidth = 240.0F * scale,
             .autoScroll = true,
@@ -1552,19 +1602,22 @@ void TestPanel::doLayout(Renderer& renderer, float width, float height) {
   if (m_transformDemoBox != nullptr && m_transformDemoGlyph != nullptr) {
     m_transformDemoGlyph->measure(renderer);
     m_transformDemoGlyph->setPosition(
-        18.0F * contentScale(), std::round((m_transformDemoBox->height() - m_transformDemoGlyph->height()) * 0.85F)
+        18.0F * contentScale(),
+        std::round((m_transformDemoBox->height() - m_transformDemoGlyph->height()) * 0.85F)
     );
   }
   if (m_transformDemoBox != nullptr && m_transformBadgeBox != nullptr) {
     m_transformBadgeBox->setPosition(
-        m_transformDemoBox->width() - m_transformBadgeBox->width() - 12.0F * contentScale(), 12.0F * contentScale()
+        m_transformDemoBox->width() - m_transformBadgeBox->width() - 12.0F * contentScale(),
+        12.0F * contentScale()
     );
   }
   if (m_transformBadgeBox != nullptr && m_transformBadgeLabel != nullptr) {
     m_transformBadgeLabel->measure(renderer);
     m_transformBadgeLabel->setPosition(
         std::round((m_transformBadgeBox->width() - m_transformBadgeLabel->width()) * 0.5F),
-        std::round((m_transformBadgeBox->height() - m_transformBadgeLabel->height()) * 0.5F) - 1.0F * contentScale()
+        std::round((m_transformBadgeBox->height() - m_transformBadgeLabel->height()) * 0.5F)
+            - 1.0F * contentScale()
     );
   }
 }
@@ -1583,8 +1636,13 @@ void TestPanel::onPanelCardOpacityChanged(float opacity) {
     }
   }
   for (Button* btn :
-       {m_closeButton, m_glyphTextButton, m_glyphButton, m_openFileDialogButton, m_openColorPickerButton,
-        m_openGlyphPickerButton, m_transformDemoButton}) {
+       {m_closeButton,
+        m_glyphTextButton,
+        m_glyphButton,
+        m_openFileDialogButton,
+        m_openColorPickerButton,
+        m_openGlyphPickerButton,
+        m_transformDemoButton}) {
     if (btn != nullptr) {
       btn->setSurfaceOpacity(opacity);
     }

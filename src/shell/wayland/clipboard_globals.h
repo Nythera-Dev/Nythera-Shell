@@ -8,13 +8,18 @@ class WaylandConnection;
 struct DataControlOps;
 struct zwp_virtual_keyboard_manager_v1;
 
-// Data-control (ext preferred over wlr) and virtual-keyboard managers, handed to the clipboard and paste services
-// once the seat is bound.
+// Data-control (ext preferred over wlr) and virtual-keyboard managers, handed to the clipboard and
+// paste services once the seat is bound.
 class ClipboardGlobals final : public WaylandExtension {
 public:
   explicit ClipboardGlobals(WaylandConnection& connection);
 
-  void onGlobal(wl_registry* registry, std::uint32_t name, std::string_view interface, std::uint32_t version) override;
+  void onGlobal(
+      wl_registry* registry,
+      std::uint32_t name,
+      std::string_view interface,
+      std::uint32_t version
+  ) override;
   void releaseGlobals() override;
 
   void setClipboardService(ClipboardService* clipboardService);

@@ -37,12 +37,15 @@ namespace {
   constexpr float kWorkspacePillDefaultHeight = Style::baseGlyphSize;
   constexpr float kWorkspaceAnimDurationMs = static_cast<float>(Style::animNormal);
 
-  constexpr float workspaceLabelFontSize(bool minimal) { return minimal ? Style::fontSizeBody : Style::fontSizeMini; }
+  constexpr float workspaceLabelFontSize(bool minimal) {
+    return minimal ? Style::fontSizeBody : Style::fontSizeMini;
+  }
 
   // Numeric workspace IDs ("10", "11") must not be truncated like word labels.
   bool isNumericLabel(std::string_view label) {
-    return !label.empty()
-        && std::ranges::all_of(label, [](char c) { return std::isdigit(static_cast<unsigned char>(c)); });
+    return !label.empty() && std::ranges::all_of(label, [](char c) {
+      return std::isdigit(static_cast<unsigned char>(c));
+    });
   }
 
   std::string workspaceIdentityKey(const Workspace& workspace, wl_output* output = nullptr) {
@@ -69,18 +72,34 @@ namespace {
 } // namespace
 
 WorkspacesWidget::WorkspacesWidget(
-    CompositorPlatform& platform, ConfigService& config, wl_output* output, Options options
+    CompositorPlatform& platform,
+    ConfigService& config,
+    wl_output* output,
+    Options options
 )
-    : m_platform(platform), m_configService(config), m_output(output), m_labelSource(options.labelSource),
-      m_showLabels(options.showLabels), m_maxLabelChars(options.maxLabelChars),
-      m_labelsOnlyWhenOccupied(options.labelsOnlyWhenOccupied), m_showIcons(options.showIcons),
-      m_colorizeIcons(options.colorizeIcons), m_hideWhenEmpty(options.hideWhenEmpty),
-      m_monitors(std::move(options.monitors)), m_separator(std::move(options.separator)),
-      m_pillScale(options.pillScale), m_activePillSize(std::clamp(options.activePillSize, 0.25F, 8.0F)),
-      m_inactivePillSize(std::clamp(options.inactivePillSize, 0.25F, 8.0F)), m_style(options.style),
-      m_focusedOutputOnly(options.focusedOutputOnly), m_changeColorOnHover(options.changeColorOnHover),
-      m_focusedColor(options.focusedColor), m_occupiedColor(options.occupiedColor), m_emptyColor(options.emptyColor),
-      m_urgentColor(options.urgentColor), m_separatorColor(options.separatorColor) {
+    : m_platform(platform),
+      m_configService(config),
+      m_output(output),
+      m_labelSource(options.labelSource),
+      m_showLabels(options.showLabels),
+      m_maxLabelChars(options.maxLabelChars),
+      m_labelsOnlyWhenOccupied(options.labelsOnlyWhenOccupied),
+      m_showIcons(options.showIcons),
+      m_colorizeIcons(options.colorizeIcons),
+      m_hideWhenEmpty(options.hideWhenEmpty),
+      m_monitors(std::move(options.monitors)),
+      m_separator(std::move(options.separator)),
+      m_pillScale(options.pillScale),
+      m_activePillSize(std::clamp(options.activePillSize, 0.25F, 8.0F)),
+      m_inactivePillSize(std::clamp(options.inactivePillSize, 0.25F, 8.0F)),
+      m_style(options.style),
+      m_focusedOutputOnly(options.focusedOutputOnly),
+      m_changeColorOnHover(options.changeColorOnHover),
+      m_focusedColor(options.focusedColor),
+      m_occupiedColor(options.occupiedColor),
+      m_emptyColor(options.emptyColor),
+      m_urgentColor(options.urgentColor),
+      m_separatorColor(options.separatorColor) {
   buildDesktopIconIndex();
 }
 
@@ -89,13 +108,16 @@ WorkspacesWidget::WorkspacesWidget(
 // focused workspace, so the occupied filter never applies to it.
 // An empty label still annotates when the focused app icon fills the pill.
 bool WorkspacesWidget::shouldShowWorkspaceLabel(
-    const Workspace& workspace, std::string_view label, wl_output* output
+    const Workspace& workspace,
+    std::string_view label,
+    wl_output* output
 ) const noexcept {
   if (!m_showLabels) {
     return false;
   }
   if (isFocusHint()) {
-    return workspace.active && (!label.empty() || (m_showIcons && !activeWindowAppId(output).empty()));
+    return workspace.active
+        && (!label.empty() || (m_showIcons && !activeWindowAppId(output).empty()));
   }
   if (label.empty()) {
     return false;
@@ -154,7 +176,11 @@ void WorkspacesWidget::syncWidgetVisibility(bool showWidget) {
   }
 }
 
-void WorkspacesWidget::setWorkspaceClickHandler(InputArea& area, wl_output* output, const Workspace& workspace) {
+void WorkspacesWidget::setWorkspaceClickHandler(
+    InputArea& area,
+    wl_output* output,
+    const Workspace& workspace
+) {
   area.setAcceptedButtons(InputArea::buttonMask({BTN_LEFT, BTN_RIGHT}));
   area.setOnClick([this, output, workspace](const InputArea::PointerData& data) {
     if (data.button == BTN_LEFT) {
@@ -178,7 +204,8 @@ void WorkspacesWidget::applyItemVisualStyle(Item& item) {
 }
 
 bool WorkspacesWidget::shouldHoldPreviousVisualWorkspace(
-    const Workspace& previousVisualWorkspace, const Workspace& currentWorkspace
+    const Workspace& previousVisualWorkspace,
+    const Workspace& currentWorkspace
 ) const noexcept {
   return previousVisualWorkspace.active && isWorkspaceHidden(currentWorkspace);
 }
@@ -244,16 +271,18 @@ void WorkspacesWidget::doUpdate(Renderer& renderer) {
     }
   }
 
-  if (!m_cachedState.empty() && !current.empty() && !std::ranges::any_of(current, [](const WorkspaceState& state) {
-        return state.workspace.active;
-      })) {
+  if (!m_cachedState.empty()
+      && !current.empty()
+      && !std::ranges::any_of(current, [](const WorkspaceState& state) {
+           return state.workspace.active;
+         })) {
     return;
   }
 
-  const bool showWidget =
-      !current.empty() && (!m_hideWhenEmpty || std::ranges::any_of(current, [](const WorkspaceState& state) {
-        return !isEmptyWorkspace(state.workspace);
-      }));
+  const bool showWidget = !current.empty()
+      && (!m_hideWhenEmpty || std::ranges::any_of(current, [](const WorkspaceState& state) {
+           return !isEmptyWorkspace(state.workspace);
+         }));
   syncWidgetVisibility(showWidget);
   if (!showWidget) {
     m_rebuildSnapshot.clear();
@@ -296,7 +325,8 @@ void WorkspacesWidget::doUpdate(Renderer& renderer) {
     }
     wl_output* const nextActiveWindowOutput = m_platform.activeToplevelOutput();
     const std::string nextActiveWindowAppId = activeWindowAppId(nullptr);
-    if (nextActiveWindowAppId != m_cachedActiveWindowAppId || nextActiveWindowOutput != m_cachedActiveWindowOutput) {
+    if (nextActiveWindowAppId != m_cachedActiveWindowAppId
+        || nextActiveWindowOutput != m_cachedActiveWindowOutput) {
       m_cachedActiveWindowAppId = nextActiveWindowAppId;
       m_cachedActiveWindowOutput = nextActiveWindowOutput;
       activeChange = true;
@@ -326,9 +356,15 @@ void WorkspacesWidget::doUpdate(Renderer& renderer) {
     }
   }
   if (!structuralChange && m_rebuildPending && !m_items.empty()) {
-    structuralChange = !std::ranges::equal(m_items, m_cachedState, {}, &Item::key, [](const WorkspaceState& state) {
-      return workspaceIdentityKey(state.workspace, state.output);
-    });
+    structuralChange = !std::ranges::equal(
+        m_items,
+        m_cachedState,
+        {},
+        &Item::key,
+        [](const WorkspaceState& state) {
+          return workspaceIdentityKey(state.workspace, state.output);
+        }
+    );
   }
 
   if (!structuralChange && !activeChange && !hideWhenEmptyTransition) {
@@ -478,7 +514,8 @@ void WorkspacesWidget::rebuild(Renderer& renderer) {
   const FontWeight configuredFontWeight = labelFontWeight();
 
   // Measure text and compute per-slot widths along the bar main axis.
-  // Width = max(baseSize * pill_size, textWidth + padding); pill_size comes from active/inactive settings.
+  // Width = max(baseSize * pill_size, textWidth + padding); pill_size comes from active/inactive
+  // settings.
   struct SlotMetrics {
     float textWidth = 0.0F;
     float textHeight = 0.0F;
@@ -493,7 +530,12 @@ void WorkspacesWidget::rebuild(Renderer& renderer) {
 
     if (entry.showLabel) {
       const TextMetrics tm = renderer.measureText(
-          entry.label, labelFontSize, {configuredFontWeight, labelFontFamily()}, 0.0F, 0, TextAlign::Start
+          entry.label,
+          labelFontSize,
+          {configuredFontWeight, labelFontFamily()},
+          0.0F,
+          0,
+          TextAlign::Start
       );
       slot.textWidth = std::max(tm.right - tm.left, tm.inkRight - tm.inkLeft);
       slot.textHeight = tm.bottom - tm.top;
@@ -526,7 +568,12 @@ void WorkspacesWidget::rebuild(Renderer& renderer) {
       }
       if (entry.showLabel) {
         const TextMetrics tm = renderer.measureText(
-            entry.label, labelFontSize, {configuredFontWeight, labelFontFamily()}, 0.0F, 0, TextAlign::Start
+            entry.label,
+            labelFontSize,
+            {configuredFontWeight, labelFontFamily()},
+            0.0F,
+            0,
+            TextAlign::Start
         );
         maxLabelHeight = std::max(maxLabelHeight, tm.bottom - tm.top);
       }
@@ -535,14 +582,21 @@ void WorkspacesWidget::rebuild(Renderer& renderer) {
 
     if (isFocusHint()) {
       const float dotSize = focusedPillDotSize();
-      const bool hasIcon = m_showIcons && entry.workspace.active && !activeWindowAppId(entry.output).empty();
+      const bool hasIcon =
+          m_showIcons && entry.workspace.active && !activeWindowAppId(entry.output).empty();
       if (!entry.workspace.active) {
         slot.inactiveWidth = dotSize;
         slot.activeWidth = dotSize;
       } else {
         slot.inactiveWidth = dotSize;
-        slot.activeWidth =
-            focusedPillActiveMainAxisSize(slot.textWidth, slot.textHeight, entry.showLabel, hasIcon, baseSize, padding);
+        slot.activeWidth = focusedPillActiveMainAxisSize(
+            slot.textWidth,
+            slot.textHeight,
+            entry.showLabel,
+            hasIcon,
+            baseSize,
+            padding
+        );
       }
       continue;
     }
@@ -591,8 +645,10 @@ void WorkspacesWidget::rebuild(Renderer& renderer) {
           })
       ));
       item.separator->measure(renderer);
-      const float separatorMainSize = m_isVertical ? item.separator->height() : item.separator->width();
-      const float separatorCrossSize = m_isVertical ? item.separator->width() : item.separator->height();
+      const float separatorMainSize =
+          m_isVertical ? item.separator->height() : item.separator->width();
+      const float separatorCrossSize =
+          m_isVertical ? item.separator->width() : item.separator->height();
       m_gap = std::max(m_gap, gap * 2.0F + separatorMainSize);
       m_crossSize = std::max(m_crossSize, separatorCrossSize);
     }
@@ -693,7 +749,13 @@ void WorkspacesWidget::rebuild(Renderer& renderer) {
 
         m_animations->cancelForOwner(&m_hoverProgress);
         m_animations->animate(
-            m_hoverProgress, 1.0F, Style::animFast, Easing::EaseOutCubic, applyHoverProgress, {}, &m_hoverProgress
+            m_hoverProgress,
+            1.0F,
+            Style::animFast,
+            Easing::EaseOutCubic,
+            applyHoverProgress,
+            {},
+            &m_hoverProgress
         );
         requestFrameTick();
       });
@@ -725,7 +787,13 @@ void WorkspacesWidget::rebuild(Renderer& renderer) {
 
         m_animations->cancelForOwner(&m_hoverProgress);
         m_animations->animate(
-            m_hoverProgress, 0.0F, Style::animFast, Easing::EaseOutCubic, applyHoverProgress, {}, &m_hoverProgress
+            m_hoverProgress,
+            0.0F,
+            Style::animFast,
+            Easing::EaseOutCubic,
+            applyHoverProgress,
+            {},
+            &m_hoverProgress
         );
         requestFrameTick();
       });
@@ -802,7 +870,8 @@ void WorkspacesWidget::computeTargets() {
   float cursor = 0.0F;
   for (auto& it : m_items) {
     const bool hidden = isWorkspaceHidden(it.workspace);
-    const float w = (it.exiting || hidden) ? 0.0F : (it.workspace.active ? it.activeWidth : it.inactiveWidth);
+    const float w =
+        (it.exiting || hidden) ? 0.0F : (it.workspace.active ? it.activeWidth : it.inactiveWidth);
     it.targetX = cursor;
     it.targetWidth = w;
     it.targetOpacity = (it.exiting || hidden) ? 0.0F : 1.0F;
@@ -814,9 +883,10 @@ void WorkspacesWidget::computeTargets() {
 }
 
 void WorkspacesWidget::updateItemFlowPositions() {
-  // A gap precedes an item only in proportion to how visible both it and the items before it are, so
-  // gaps grow and collapse with the pills they separate. precedingProgress is the accumulated (clamped)
-  // visibility of earlier items: it keeps the first visible pill from getting a leading gap.
+  // A gap precedes an item only in proportion to how visible both it and the items before it are,
+  // so gaps grow and collapse with the pills they separate. precedingProgress is the accumulated
+  // (clamped) visibility of earlier items: it keeps the first visible pill from getting a leading
+  // gap.
   float cursor = 0.0F;
   float precedingProgress = 0.0F;
   for (auto& item : m_items) {
@@ -841,8 +911,9 @@ void WorkspacesWidget::updateContainerSize() {
 
   if (m_animId != 0) {
     // The container is not clipped: it must always enclose the pills, so reserve the larger of the
-    // current and target bounds. Taking the max keeps a shrinking transition from clipping pills that
-    // are still wide, and a growing one from snapping the bar wider than the pills have reached.
+    // current and target bounds. Taking the max keeps a shrinking transition from clipping pills
+    // that are still wide, and a growing one from snapping the bar wider than the pills have
+    // reached.
     float targetTotal = 0.0F;
     for (const auto& item : m_items) {
       if (item.targetWidth > 0.0F) {
@@ -884,7 +955,10 @@ void WorkspacesWidget::ensureItemLabel(Renderer& renderer, Item& item, const Wor
 }
 
 void WorkspacesWidget::recalculateItemMetrics(
-    Renderer& renderer, Item& item, const Workspace& workspace, std::size_t displayIndex
+    Renderer& renderer,
+    Item& item,
+    const Workspace& workspace,
+    std::size_t displayIndex
 ) {
   const std::string label = workspaceLabel(workspace, displayIndex);
   const float labelFontSize = workspaceLabelFontSize(isMinimal()) * fontScale();
@@ -910,7 +984,12 @@ void WorkspacesWidget::recalculateItemMetrics(
   float textHeight = 0.0F;
   if (item.showLabel) {
     const TextMetrics tm = renderer.measureText(
-        label, labelFontSize, {configuredFontWeight, labelFontFamily()}, 0.0F, 0, TextAlign::Start
+        label,
+        labelFontSize,
+        {configuredFontWeight, labelFontFamily()},
+        0.0F,
+        0,
+        TextAlign::Start
     );
     textWidth = std::max(tm.right - tm.left, tm.inkRight - tm.inkLeft);
     textHeight = tm.bottom - tm.top;
@@ -934,8 +1013,14 @@ void WorkspacesWidget::recalculateItemMetrics(
       item.activeWidth = dotSize;
     } else {
       item.inactiveWidth = dotSize;
-      item.activeWidth =
-          focusedPillActiveMainAxisSize(textWidth, textHeight, item.showLabel, hasIcon, baseSize, padding);
+      item.activeWidth = focusedPillActiveMainAxisSize(
+          textWidth,
+          textHeight,
+          item.showLabel,
+          hasIcon,
+          baseSize,
+          padding
+      );
     }
   } else {
     const float minWidth = workspaceMainAxisMinWidth(baseSize, false);
@@ -985,19 +1070,22 @@ void WorkspacesWidget::retarget(Renderer& renderer) {
   }
 
   for (auto& item : m_items) {
-    const auto workspaceIt = std::ranges::find(m_cachedState, item.key, [](const WorkspaceState& state) {
-      return workspaceIdentityKey(state.workspace, state.output);
-    });
+    const auto workspaceIt =
+        std::ranges::find(m_cachedState, item.key, [](const WorkspaceState& state) {
+          return workspaceIdentityKey(state.workspace, state.output);
+        });
     if (workspaceIt == m_cachedState.end()) {
       scheduleRebuildFromSnapshot();
       return;
     }
 
-    const auto displayIndex = static_cast<std::size_t>(std::ranges::distance(m_cachedState.begin(), workspaceIt));
+    const auto displayIndex =
+        static_cast<std::size_t>(std::ranges::distance(m_cachedState.begin(), workspaceIt));
 
     const auto& workspace = workspaceIt->workspace;
     const Workspace previousVisualWorkspace = item.visualWorkspace;
-    const bool holdPreviousVisualWorkspace = shouldHoldPreviousVisualWorkspace(previousVisualWorkspace, workspace);
+    const bool holdPreviousVisualWorkspace =
+        shouldHoldPreviousVisualWorkspace(previousVisualWorkspace, workspace);
     item.workspace = workspace;
     item.output = workspaceIt->output;
     item.visualWorkspace = holdPreviousVisualWorkspace ? previousVisualWorkspace : workspace;
@@ -1054,7 +1142,10 @@ void WorkspacesWidget::startAnimation() {
   requestFrameTick();
   requestRedraw();
   m_animId = mgr->animate(
-      0.0F, 1.0F, kWorkspaceAnimDurationMs, Easing::EaseOutCubic,
+      0.0F,
+      1.0F,
+      kWorkspaceAnimDurationMs,
+      Easing::EaseOutCubic,
       [this](float t) {
         for (auto& item : m_items) {
           item.currentWidth = std::lerp(item.fromWidth, item.targetWidth, t);
@@ -1067,7 +1158,8 @@ void WorkspacesWidget::startAnimation() {
           root()->markPaintDirty();
         }
       },
-      [this] { finishAnimation(); }, this
+      [this] { finishAnimation(); },
+      this
   );
 
   // Reserve final bounds before the first animated frame to avoid one-frame overflow.
@@ -1087,7 +1179,8 @@ void WorkspacesWidget::cancelAnimation() {
 
 void WorkspacesWidget::finishAnimation() {
   m_animId = 0;
-  const bool hasExitingItems = std::ranges::any_of(m_items, [](const Item& item) { return item.exiting; });
+  const bool hasExitingItems =
+      std::ranges::any_of(m_items, [](const Item& item) { return item.exiting; });
 
   if (m_container != nullptr && hasExitingItems) {
     for (const auto& item : m_items) {
@@ -1157,11 +1250,13 @@ void WorkspacesWidget::applyItemLayouts() {
       const float gapCenter = item.currentX - m_gap * separatorProgress * 0.5F;
       if (m_isVertical) {
         item.separator->setPosition(
-            (m_crossSize - item.separator->width()) * 0.5F, gapCenter - item.separator->height() * 0.5F
+            (m_crossSize - item.separator->width()) * 0.5F,
+            gapCenter - item.separator->height() * 0.5F
         );
       } else {
         item.separator->setPosition(
-            gapCenter - item.separator->width() * 0.5F, (m_crossSize - item.separator->height()) * 0.5F
+            gapCenter - item.separator->width() * 0.5F,
+            (m_crossSize - item.separator->height()) * 0.5F
         );
       }
     }
@@ -1184,7 +1279,10 @@ void WorkspacesWidget::applyItemLayout(Item& it) {
   const float itemH = m_isVertical ? it.currentWidth : m_indicatorHeight;
 
   const float crossPosition = (m_crossSize - m_indicatorHeight) * 0.5F;
-  it.area->setPosition(m_isVertical ? crossPosition : position, m_isVertical ? position : crossPosition);
+  it.area->setPosition(
+      m_isVertical ? crossPosition : position,
+      m_isVertical ? position : crossPosition
+  );
   it.area->setFrameSize(itemW, itemH);
   if (it.indicator != nullptr) {
     if (isFocusHint() && !it.workspace.active) {
@@ -1214,8 +1312,11 @@ void WorkspacesWidget::applyItemLayout(Item& it) {
       && !it.label.empty()
       && it.currentWidth + 0.5F >= it.inactiveWidth
       && (!isFocusHint() || it.workspace.active);
-  const bool showIcon =
-      showsActiveIcon() && it.workspace.active && it.showIcon && it.icon != nullptr && it.icon->hasImage();
+  const bool showIcon = showsActiveIcon()
+      && it.workspace.active
+      && it.showIcon
+      && it.icon != nullptr
+      && it.icon->hasImage();
   if (it.text != nullptr) {
     it.text->setVisible(showText);
   }
@@ -1231,8 +1332,10 @@ void WorkspacesWidget::applyItemLayout(Item& it) {
 
   if (m_isVertical) {
     const float textHeight = showText ? it.text->height() : 0.0F;
-    const float contentWidth = std::max(showText ? it.text->width() : 0.0F, showIcon ? iconSize : 0.0F);
-    const float contentHeight = textHeight + (showText && showIcon ? iconGap : 0.0F) + (showIcon ? iconSize : 0.0F);
+    const float contentWidth =
+        std::max(showText ? it.text->width() : 0.0F, showIcon ? iconSize : 0.0F);
+    const float contentHeight =
+        textHeight + (showText && showIcon ? iconGap : 0.0F) + (showIcon ? iconSize : 0.0F);
     const float contentX = (itemW - contentWidth) * 0.5F;
     float cursorY = (itemH - contentHeight) * 0.5F;
 
@@ -1268,8 +1371,9 @@ void WorkspacesWidget::applyItemLayout(Item& it) {
 }
 
 void WorkspacesWidget::updateHoverOverlay() {
-  const auto hoveredIt =
-      m_hoveredArea != nullptr ? std::ranges::find(m_items, m_hoveredArea, &Item::area) : m_items.end();
+  const auto hoveredIt = m_hoveredArea != nullptr
+      ? std::ranges::find(m_items, m_hoveredArea, &Item::area)
+      : m_items.end();
   if (hoveredIt == m_items.end() || hoveredIt->exiting) {
     m_hoveredArea = nullptr;
     for (auto& item : m_items) {
@@ -1327,7 +1431,10 @@ WorkspacesWidget::~WorkspacesWidget() {
   }
 }
 
-bool WorkspacesWidget::activeWindowMatchesOutput(wl_output* focused, wl_output* workspace) noexcept {
+bool WorkspacesWidget::activeWindowMatchesOutput(
+    wl_output* focused,
+    wl_output* workspace
+) noexcept {
   return focused == nullptr || workspace == nullptr || focused == workspace;
 }
 
@@ -1353,7 +1460,12 @@ float WorkspacesWidget::focusedPillDotSize() const noexcept {
 }
 
 float WorkspacesWidget::focusedPillActiveMainAxisSize(
-    float textWidth, float textHeight, bool showLabel, bool hasIcon, float baseSize, float padding
+    float textWidth,
+    float textHeight,
+    bool showLabel,
+    bool hasIcon,
+    float baseSize,
+    float padding
 ) const noexcept {
   const float iconGap = Style::spaceXs * m_contentScale;
   const float iconReserve = hasIcon ? focusedPillIconSize() + iconGap : 0.0F;
@@ -1382,10 +1494,12 @@ void WorkspacesWidget::buildDesktopIconIndex() {
     }
 
     addIndexKey(entry.id, entry.icon);
-    if (const auto dot = entry.id.rfind('.'); dot != std::string::npos && dot + 1 < entry.id.size()) {
+    if (const auto dot = entry.id.rfind('.');
+        dot != std::string::npos && dot + 1 < entry.id.size()) {
       addIndexKey(entry.id.substr(dot + 1), entry.icon);
     }
-    if (const auto dash = entry.id.rfind('-'); dash != std::string::npos && dash + 1 < entry.id.size()) {
+    if (const auto dash = entry.id.rfind('-');
+        dash != std::string::npos && dash + 1 < entry.id.size()) {
       const std::string suffix = entry.id.substr(dash + 1);
       if (suffix == "bin" || suffix == "desktop") {
         addIndexKey(entry.id.substr(0, dash), entry.icon);
@@ -1439,7 +1553,8 @@ std::string WorkspacesWidget::resolveIconPath(const std::string& appId) {
     }
   }
 
-  if (const auto slash = appId.find_last_of('/'); slash != std::string::npos && slash + 1 < appId.size()) {
+  if (const auto slash = appId.find_last_of('/');
+      slash != std::string::npos && slash + 1 < appId.size()) {
     const std::string tail = appId.substr(slash + 1);
     if (auto it = m_appIcons.find(tail); it != m_appIcons.end()) {
       const auto path = resolveByName(it->second);
@@ -1487,15 +1602,19 @@ void WorkspacesWidget::syncActiveWindowIcon(Renderer& renderer, Item& item) {
       requestRedraw();
     });
     item.icon->setSourceFile(
-        renderer, iconPath,
-        {.targetSize = static_cast<int>(std::round(focusedPillIconSize())), .oversample = 2.0F, .mipmap = true}
+        renderer,
+        iconPath,
+        {.targetSize = static_cast<int>(std::round(focusedPillIconSize())),
+         .oversample = 2.0F,
+         .mipmap = true}
     );
   } else {
     item.icon->clear(renderer);
   }
 }
 
-std::string WorkspacesWidget::workspaceLabel(const Workspace& workspace, std::size_t displayIndex) const {
+std::string
+WorkspacesWidget::workspaceLabel(const Workspace& workspace, std::size_t displayIndex) const {
   std::string label;
   if (m_labelSource == WorkspacesLabelSource::Id) {
     if (workspace.index > 0) {
@@ -1521,8 +1640,11 @@ std::string WorkspacesWidget::workspaceLabel(const Workspace& workspace, std::si
   return label;
 }
 
-std::string
-WorkspacesWidget::workspaceTooltipText(const Workspace& workspace, const std::string& label, bool showLabel) {
+std::string WorkspacesWidget::workspaceTooltipText(
+    const Workspace& workspace,
+    const std::string& label,
+    bool showLabel
+) {
   if (workspace.name.empty() || (showLabel && label == workspace.name)) {
     return {};
   }
@@ -1571,11 +1693,16 @@ std::optional<std::size_t> WorkspacesWidget::numericWorkspaceId(const Workspace&
   return std::nullopt;
 }
 
-bool WorkspacesWidget::workspaceUsesFocusedStyle(const Workspace& workspace, wl_output* output) const {
-  return workspace.active && (!m_focusedOutputOnly || m_platform.preferredInteractiveOutput() == output);
+bool WorkspacesWidget::workspaceUsesFocusedStyle(
+    const Workspace& workspace,
+    wl_output* output
+) const {
+  return workspace.active
+      && (!m_focusedOutputOnly || m_platform.preferredInteractiveOutput() == output);
 }
 
-ColorSpec WorkspacesWidget::workspaceFillColor(const Workspace& workspace, wl_output* output) const {
+ColorSpec
+WorkspacesWidget::workspaceFillColor(const Workspace& workspace, wl_output* output) const {
   if (workspace.active) {
     return workspaceUsesFocusedStyle(workspace, output) ? m_focusedColor : m_occupiedColor;
   }
@@ -1590,7 +1717,8 @@ ColorSpec WorkspacesWidget::workspaceFillColor(const Workspace& workspace, wl_ou
   return color;
 }
 
-ColorSpec WorkspacesWidget::workspaceTextColor(const Workspace& workspace, wl_output* output) const {
+ColorSpec
+WorkspacesWidget::workspaceTextColor(const Workspace& workspace, wl_output* output) const {
   if (workspace.urgent) {
     return isMinimal() ? m_urgentColor : readableColorForFill(m_urgentColor);
   }

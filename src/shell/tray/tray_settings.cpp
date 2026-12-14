@@ -16,7 +16,9 @@ namespace {
 namespace tray {
 
   ResolvedTrayOptions resolvedTrayOptions(
-      const ConfigService& config, const TrayWidgetDefinitionContext& context, std::string_view widgetName
+      const ConfigService& config,
+      const TrayWidgetDefinitionContext& context,
+      std::string_view widgetName
   ) {
     const WidgetConfig* widgetConfig = trayWidgetConfig(config, widgetName);
 
@@ -35,8 +37,11 @@ namespace tray {
     return resolved;
   }
 
-  WidgetBarCapsuleSpec
-  resolvedTrayCapsuleSpec(const ConfigService& config, const BarConfig& bar, std::string_view widgetName) {
+  WidgetBarCapsuleSpec resolvedTrayCapsuleSpec(
+      const ConfigService& config,
+      const BarConfig& bar,
+      std::string_view widgetName
+  ) {
     return resolveWidgetBarCapsuleSpec(bar, trayWidgetConfig(config, widgetName));
   }
 

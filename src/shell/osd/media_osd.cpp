@@ -29,8 +29,8 @@ namespace {
     };
   }
 
-  // Text-only, like the track OSD: the value carries a player identity of arbitrary length, which the
-  // overlay only ellipsizes to the card interior when there is no progress bar beside it.
+  // Text-only, like the track OSD: the value carries a player identity of arbitrary length, which
+  // the overlay only ellipsizes to the card interior when there is no progress bar beside it.
   OsdContent makeVolumeContent(const std::string& playerName, double volume) {
     const int percent = static_cast<int>(std::round(std::max(0.0, volume) * 100.0));
     const std::string level = std::to_string(percent) + "%";
@@ -54,7 +54,8 @@ void MediaOsd::onMprisChanged(const MprisService& service) {
   // player is exactly when its name matters.
   const auto players = service.listPlayers();
   const auto activePlayer = service.activePlayer();
-  const std::string activeBusName = activePlayer.has_value() ? activePlayer->busName : std::string{};
+  const std::string activeBusName =
+      activePlayer.has_value() ? activePlayer->busName : std::string{};
 
   for (const auto& player : players) {
     const auto [it, inserted] = m_players.try_emplace(player.busName);
@@ -69,7 +70,8 @@ void MediaOsd::onMprisChanged(const MprisService& service) {
       }
     }
 
-    if (state.playback.observe(player.playbackStatus, !player.title.empty(), player.busName == activeBusName)
+    if (state.playback
+            .observe(player.playbackStatus, !player.title.empty(), player.busName == activeBusName)
         && m_playbackStarted) {
       m_playbackStarted(makeTrackContent(player));
     }
@@ -142,7 +144,11 @@ void MediaOsd::showPendingTrackOsd() {
     return;
   }
   it->second.trackSignature = pending.signature;
-  kLog.debug("media osd: announcing track name={} value={}", pending.busName, pending.content.value);
+  kLog.debug(
+      "media osd: announcing track name={} value={}",
+      pending.busName,
+      pending.content.value
+  );
   if (m_overlay != nullptr) {
     m_overlay->show(pending.content);
   }

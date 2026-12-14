@@ -31,7 +31,8 @@ namespace {
     out.reserve(text.size() + text.size() / maxRun);
     std::size_t run = 0;
     for (char ch : text) {
-      const bool breakable = std::isspace(static_cast<unsigned char>(ch)) != 0 || ch == '/' || ch == ':' || ch == '-';
+      const bool breakable =
+          std::isspace(static_cast<unsigned char>(ch)) != 0 || ch == '/' || ch == ':' || ch == '-';
       out.push_back(ch);
       if (breakable) {
         run = 0;
@@ -50,12 +51,14 @@ namespace {
 
 PolkitPanel::PolkitPanel(ConfigService* config, std::function<PolkitAgent*()> agentProvider)
     : m_config(config), m_agentProvider(std::move(agentProvider)) {
-  m_appIconColorizeConn =
-      shellAppIconColorizationChanged().connect([] { PanelManager::instance().requestUpdateOnly(); });
+  m_appIconColorizeConn = shellAppIconColorizationChanged().connect([] {
+    PanelManager::instance().requestUpdateOnly();
+  });
 }
 
 PanelPlacement PolkitPanel::panelPlacement() const noexcept {
-  return m_config != nullptr ? m_config->config().shell.panel.polkitPlacement : PanelPlacement::Floating;
+  return m_config != nullptr ? m_config->config().shell.panel.polkitPlacement
+                             : PanelPlacement::Floating;
 }
 
 float PolkitPanel::measureContentHeight(Renderer& renderer, float contentWidth) {
@@ -113,7 +116,8 @@ void PolkitPanel::create() {
   iconContainer->addChild(std::move(iconImage));
 
   auto topContent = ui::row(
-      {.align = FlexAlign::Center, .gap = Style::spaceMd * scale}, std::move(iconContainer),
+      {.align = FlexAlign::Center, .gap = Style::spaceMd * scale},
+      std::move(iconContainer),
       ui::column(
           {.align = FlexAlign::Stretch, .flexGrow = 1.0F},
           ui::label({
@@ -154,7 +158,9 @@ void PolkitPanel::create() {
               },
           .onSubmit = [this](const std::string& value) { submit(value); },
           .onKeyEvent =
-              [this](std::uint32_t sym, std::uint32_t modifiers) { return handleInputKeyEvent(sym, modifiers); },
+              [this](std::uint32_t sym, std::uint32_t modifiers) {
+                return handleInputKeyEvent(sym, modifiers);
+              },
       }),
       ui::label({
           .out = &m_supplementaryLabel,
@@ -212,7 +218,9 @@ void PolkitPanel::onClose() {
   // chained authentication that arrived after a successful response survives.
   if (m_hasTrackedRequest) {
     if (PolkitAgent* agent = m_agentProvider != nullptr ? m_agentProvider() : nullptr;
-        agent != nullptr && agent->hasPendingRequest() && agent->pendingRequest().cookie == m_trackedRequestCookie) {
+        agent != nullptr
+        && agent->hasPendingRequest()
+        && agent->pendingRequest().cookie == m_trackedRequestCookie) {
       agent->cancelRequest();
     }
   }
@@ -243,7 +251,11 @@ void PolkitPanel::cancelAuth() {
 }
 
 bool PolkitPanel::handleGlobalKey(
-    std::uint32_t sym, std::uint32_t modifiers, bool pressed, bool /*preedit*/, bool /*repeat*/
+    std::uint32_t sym,
+    std::uint32_t modifiers,
+    bool pressed,
+    bool /*preedit*/,
+    bool /*repeat*/
 ) {
   if (!pressed || !KeybindMatcher::matches(KeybindAction::Cancel, sym, modifiers)) {
     return false;
@@ -303,14 +315,19 @@ void PolkitPanel::doUpdate(Renderer& renderer) {
   std::string promptText = wrapLongRuns(agent->inputPrompt());
   std::string supplementaryText = wrapLongRuns(supplementaryRaw);
   if (!supplementaryText.empty()
-      && (!needsInput || supplementaryError || supplementaryText == i18n::tr("auth.polkit.authenticating"))) {
+      && (!needsInput
+          || supplementaryError
+          || supplementaryText == i18n::tr("auth.polkit.authenticating"))) {
     promptText = supplementaryText;
     supplementaryText.clear();
   }
-  m_messageLabel->setText(wrapLongRuns(request.message.empty() ? request.actionId : request.message));
+  m_messageLabel->setText(
+      wrapLongRuns(request.message.empty() ? request.actionId : request.message)
+  );
   m_promptLabel->setText(promptText);
   m_promptLabel->setColor(
-      supplementaryError ? colorSpecFromRole(ColorRole::Error) : colorSpecFromRole(ColorRole::OnSurface)
+      supplementaryError ? colorSpecFromRole(ColorRole::Error)
+                         : colorSpecFromRole(ColorRole::OnSurface)
   );
   m_promptLabel->setVisible(!promptText.empty());
   m_supplementaryLabel->setText(supplementaryText);
@@ -320,7 +337,8 @@ void PolkitPanel::doUpdate(Renderer& renderer) {
   m_submitButton->setVisible(needsInput);
   m_submitButton->setEnabled(needsInput && !m_input->value().empty());
   if (needsInput && !m_lastResponseRequired) {
-    if (auto* manager = PanelManager::current(); manager != nullptr && manager->isOpenPanel("polkit")) {
+    if (auto* manager = PanelManager::current();
+        manager != nullptr && manager->isOpenPanel("polkit")) {
       manager->focusArea(m_input->inputArea());
     }
   }
@@ -332,19 +350,19 @@ void PolkitPanel::doUpdate(Renderer& renderer) {
     resolveIcon(renderer, request);
   }
   m_icon->setAppIconColorization(
-      m_config != nullptr
-          ? effectiveShellAppIconColorizationTint(
-                m_config->config().shell, m_iconIsAppIcon && m_config->config().shell.polkitColorizeIcons
-            )
-          : std::nullopt
+      m_config != nullptr ? effectiveShellAppIconColorizationTint(
+                                m_config->config().shell,
+                                m_iconIsAppIcon && m_config->config().shell.polkitColorizeIcons
+                            )
+                          : std::nullopt
   );
 }
 
 void PolkitPanel::resolveIcon(Renderer& renderer, const PolkitRequest& request) {
-  m_iconIsAppIcon =
-      !request.iconName.empty() && std::ranges::any_of(desktopEntries(), [&request](const DesktopEntry& entry) {
-        return entry.icon == request.iconName;
-      });
+  m_iconIsAppIcon = !request.iconName.empty()
+      && std::ranges::any_of(desktopEntries(), [&request](const DesktopEntry& entry) {
+           return entry.icon == request.iconName;
+         });
   const float iconSize = scaled(48.0F);
   if (m_iconContainer != nullptr) {
     m_iconContainer->setSize(iconSize, iconSize);
@@ -360,7 +378,8 @@ void PolkitPanel::resolveIcon(Renderer& renderer, const PolkitRequest& request) 
   }
 
   if (!request.iconName.empty()) {
-    const std::string& resolved = m_iconResolver.resolve(request.iconName, static_cast<int>(std::round(iconSize)));
+    const std::string& resolved =
+        m_iconResolver.resolve(request.iconName, static_cast<int>(std::round(iconSize)));
     if (!resolved.empty()) {
       loadIcon(renderer, resolved, iconSize);
       return;
@@ -374,7 +393,11 @@ void PolkitPanel::resolveIcon(Renderer& renderer, const PolkitRequest& request) 
 
 void PolkitPanel::loadIcon(Renderer& renderer, const std::string& path, float iconSize) {
   m_icon->setSize(iconSize, iconSize);
-  m_icon->setSourceFile(renderer, path, {.targetSize = static_cast<int>(std::round(iconSize)), .mipmap = true});
+  m_icon->setSourceFile(
+      renderer,
+      path,
+      {.targetSize = static_cast<int>(std::round(iconSize)), .mipmap = true}
+  );
   // The shield fallback replaces the icon only once its decode has failed, not while it loads.
   const bool failed = m_icon->loadState() == ImageLoadState::Failed;
   m_icon->setVisible(!failed);

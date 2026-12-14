@@ -11,4 +11,8 @@ enum class PathBrowseKind : std::uint8_t {
 };
 
 // Seeds a file dialog from an existing path when that path or its parent exists.
-void applyPathDialogStartValue(FileDialogOptions& options, std::string_view currentValue, PathBrowseKind kind);
+void applyPathDialogStartValue(
+    FileDialogOptions& options,
+    std::string_view currentValue,
+    PathBrowseKind kind
+);

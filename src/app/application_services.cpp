@@ -189,7 +189,8 @@ void Application::syncNotificationDaemon() {
   }
 
   const bool enabled = m_configService.config().notification.enableDaemon;
-  const bool enabledChanged = !m_notificationDaemonEnabled.has_value() || *m_notificationDaemonEnabled != enabled;
+  const bool enabledChanged =
+      !m_notificationDaemonEnabled.has_value() || *m_notificationDaemonEnabled != enabled;
   m_notificationDaemonEnabled = enabled;
 
   if (!enabled) {
@@ -235,7 +236,10 @@ void Application::syncNotificationDaemon() {
         m_notificationPollSource.setDbusService(nullptr);
         m_notificationDaemonInitFailed = true;
         m_notificationManager.addInternal(
-            "Nythera", i18n::tr("notifications.internal.dbus-disabled"), kdeError.what(), Urgency::Low
+            "Nythera",
+            i18n::tr("notifications.internal.dbus-disabled"),
+            kdeError.what(),
+            Urgency::Low
         );
         return;
       }
@@ -246,7 +250,10 @@ void Application::syncNotificationDaemon() {
     m_notificationPollSource.setDbusService(nullptr);
     m_notificationDaemonInitFailed = true;
     m_notificationManager.addInternal(
-        "Nythera", i18n::tr("notifications.internal.dbus-disabled"), ownerError.what(), Urgency::Low
+        "Nythera",
+        i18n::tr("notifications.internal.dbus-disabled"),
+        ownerError.what(),
+        Urgency::Low
     );
   }
 }
@@ -257,11 +264,17 @@ void Application::installNotificationBusNameWatch() {
   }
 
   m_notificationBusNameWatchProxy = sdbus::createProxy(
-      m_bus->connection(), sdbus::ServiceName{"org.freedesktop.DBus"}, sdbus::ObjectPath{"/org/freedesktop/DBus"}
+      m_bus->connection(),
+      sdbus::ServiceName{"org.freedesktop.DBus"},
+      sdbus::ObjectPath{"/org/freedesktop/DBus"}
   );
   m_notificationBusNameWatchProxy->uponSignal("NameOwnerChanged")
       .onInterface("org.freedesktop.DBus")
-      .call([this](const std::string& name, const std::string& /*oldOwner*/, const std::string& /*newOwner*/) {
+      .call([this](
+                const std::string& name,
+                const std::string& /*oldOwner*/,
+                const std::string& /*newOwner*/
+            ) {
         if (name != notification_dbus::kFreedesktopNotificationsBusName) {
           return;
         }
@@ -279,11 +292,17 @@ void Application::installSecretServiceNameWatch() {
   }
 
   m_secretServiceNameWatchProxy = sdbus::createProxy(
-      m_bus->connection(), sdbus::ServiceName{"org.freedesktop.DBus"}, sdbus::ObjectPath{"/org/freedesktop/DBus"}
+      m_bus->connection(),
+      sdbus::ServiceName{"org.freedesktop.DBus"},
+      sdbus::ObjectPath{"/org/freedesktop/DBus"}
   );
   m_secretServiceNameWatchProxy->uponSignal("NameOwnerChanged")
       .onInterface("org.freedesktop.DBus")
-      .call([this](const std::string& name, const std::string& /*oldOwner*/, const std::string& newOwner) {
+      .call([this](
+                const std::string& name,
+                const std::string& /*oldOwner*/,
+                const std::string& newOwner
+            ) {
         if (name != kSecretServiceBusName) {
           return;
         }
@@ -329,20 +348,22 @@ void Application::installSecretServiceCollectionWatch() {
   }
   try {
     m_secretServiceCollectionWatchProxy = sdbus::createProxy(
-        m_bus->connection(), sdbus::ServiceName{std::string{kSecretServiceBusName}},
+        m_bus->connection(),
+        sdbus::ServiceName{std::string{kSecretServiceBusName}},
         sdbus::ObjectPath{kSecretServiceObjectPath}
     );
-    m_secretServiceCollectionProbe = std::make_unique<SecretCollectionProbe>(*m_bus, [this](bool unlocked) {
-      if (!unlocked || !m_secretServiceOwned) {
-        return;
-      }
-      // Reachable and unlocked now: give every consumer that gave up at startup a fresh attempt. The
-      // follow-up lookup reads the unlocked collection without raising a prompt.
-      m_storageKeyAutoRetried = false;
-      m_calendarCredentialAutoRetried = false;
-      kLog.info("secret service default collection unlocked; reopening consumers");
-      retrySecretServiceConsumers(true);
-    });
+    m_secretServiceCollectionProbe =
+        std::make_unique<SecretCollectionProbe>(*m_bus, [this](bool unlocked) {
+          if (!unlocked || !m_secretServiceOwned) {
+            return;
+          }
+          // Reachable and unlocked now: give every consumer that gave up at startup a fresh
+          // attempt. The follow-up lookup reads the unlocked collection without raising a prompt.
+          m_storageKeyAutoRetried = false;
+          m_calendarCredentialAutoRetried = false;
+          kLog.info("secret service default collection unlocked; reopening consumers");
+          retrySecretServiceConsumers(true);
+        });
     // A collection appearing or changing is our cue that the default one may have just unlocked.
     const auto onCollectionEvent = [this](const sdbus::ObjectPath& /*collection*/) {
       DeferredCall::callLater([this] { onSecretServiceCollectionChanged(); });
@@ -381,11 +402,14 @@ void Application::retrySecretServiceConsumers(bool defaultCollectionUnlocked) {
   const security::StorageKeyState storageKeyState = m_storageKeyProvider.state();
   if (!m_storageKeyAutoRetried
       && (storageKeyState == security::StorageKeyState::Unavailable
-          || (storageKeyState == security::StorageKeyState::DeniedOrLocked && defaultCollectionUnlocked))) {
+          || (storageKeyState == security::StorageKeyState::DeniedOrLocked
+              && defaultCollectionUnlocked))) {
     m_storageKeyAutoRetried = true;
     kLog.info("secret service is running; reopening encrypted storage");
     DeferredCall::callLater([this] { m_storageKeyProvider.retry(); });
-  } else if (!m_storageKeyAutoRetried && storageKeyState == security::StorageKeyState::DeniedOrLocked) {
+  } else if (
+      !m_storageKeyAutoRetried && storageKeyState == security::StorageKeyState::DeniedOrLocked
+  ) {
     onSecretServiceCollectionChanged();
   }
   const calendar::CredentialState calendarCredentialState = m_calendarService.credentialState();
@@ -432,7 +456,11 @@ void Application::syncPolkitAgent() {
       return;
     }
   } catch (const std::exception& e) {
-    kLog.warn("polkit agent disabled: failed to query {} owner: {}", kPolkitAuthorityBusName, e.what());
+    kLog.warn(
+        "polkit agent disabled: failed to query {} owner: {}",
+        kPolkitAuthorityBusName,
+        e.what()
+    );
     m_polkitPollSource.reset();
     m_polkitAgent.reset();
     return;
@@ -445,7 +473,8 @@ void Application::syncPolkitAgent() {
       DeferredCall::callLater([this, error] {
         if (polkit_session::isNoSessionForPidError(error)) {
           notify::error(
-              "Nythera", i18n::tr("notifications.internal.polkit-agent"),
+              "Nythera",
+              i18n::tr("notifications.internal.polkit-agent"),
               i18n::tr("notifications.internal.polkit-no-session")
           );
         }
@@ -466,7 +495,9 @@ void Application::syncPolkitAgent() {
       // teardown.
       if (m_panelManager.isOpenPanel("polkit")) {
         m_polkitIdleCloseTimer.start(std::chrono::milliseconds(150), [this] {
-          if (m_polkitAgent != nullptr && !m_polkitAgent->hasPendingRequest() && m_panelManager.isOpenPanel("polkit")) {
+          if (m_polkitAgent != nullptr
+              && !m_polkitAgent->hasPendingRequest()
+              && m_panelManager.isOpenPanel("polkit")) {
             m_panelManager.close();
           }
         });
@@ -475,12 +506,14 @@ void Application::syncPolkitAgent() {
     }
     m_polkitIdleCloseTimer.stop();
     // BeginAuthentication alone has no prompt yet; show-info and request both do.
-    const bool hasContent = m_polkitAgent->isResponseRequired() || !m_polkitAgent->supplementaryMessage().empty();
+    const bool hasContent =
+        m_polkitAgent->isResponseRequired() || !m_polkitAgent->supplementaryMessage().empty();
     if (!hasContent && !m_panelManager.isOpenPanel("polkit")) {
       return;
     }
     if (!m_panelManager.isOpenPanel("polkit")) {
-      wl_output* output = m_compositorPlatform.preferredInteractiveOutput(std::chrono::milliseconds(1200));
+      wl_output* output =
+          m_compositorPlatform.preferredInteractiveOutput(std::chrono::milliseconds(1200));
       m_panelManager.openPanel("polkit", PanelOpenRequest{.output = output});
     } else {
       m_panelManager.refresh();
@@ -496,7 +529,9 @@ void Application::syncScreenTimeService() {
 
 void Application::syncClipboardService() {
   const bool enabled = m_configService.config().shell.clipboardEnabled;
-  const auto shouldRefreshControlCenter = [this] { return m_panelManager.isOpenPanel("control-center"); };
+  const auto shouldRefreshControlCenter = [this] {
+    return m_panelManager.isOpenPanel("control-center");
+  };
 
   // The live clipboard transport (read current selection + set selection)
   // stays active regardless of config so basic copy/paste keeps working in
@@ -507,7 +542,9 @@ void Application::syncClipboardService() {
   m_clipboardService.setHistoryRetentionEnabled(enabled);
   // Taking the selection over when its owner exits belongs to that same live
   // transport, so it follows its own setting rather than history retention.
-  m_clipboardService.setKeepFromClosedApps(m_configService.config().shell.clipboardKeepFromClosedApps);
+  m_clipboardService.setKeepFromClosedApps(
+      m_configService.config().shell.clipboardKeepFromClosedApps
+  );
   m_clipboardService.setMaxHistoryEntries(
       static_cast<std::size_t>(m_configService.config().shell.clipboardHistoryMaxEntries)
   );
@@ -559,7 +596,10 @@ void Application::initServices() {
   // can now be reported with a translated message.
   if (m_earlySessionBusError.has_value()) {
     m_notificationManager.addInternal(
-        "Nythera", i18n::tr("notifications.internal.session-bus-unavailable"), *m_earlySessionBusError, Urgency::Low
+        "Nythera",
+        i18n::tr("notifications.internal.session-bus-unavailable"),
+        *m_earlySessionBusError,
+        Urgency::Low
     );
     m_earlySessionBusError.reset();
   }
@@ -581,29 +621,32 @@ void Application::initStyleThemeAndWayland() {
     const auto& panel = m_configService.config().shell.panel;
     SurfaceHaze::instance().configure(
         panel.hazeEnabled,
-        panel.hazeMode == PanelHazeMode::Animated && m_configService.config().shell.animation.enabled,
+        panel.hazeMode == PanelHazeMode::Animated
+            && m_configService.config().shell.animation.enabled,
         panel.hazeSurfaces
     );
   };
-  auto applyStyleConfig = [this, lastCornerRadiusScale = std::numeric_limits<float>::quiet_NaN()] mutable {
-    const float corner = m_configService.config().shell.cornerRadiusScale;
-    const bool cornerChanged =
-        std::isfinite(lastCornerRadiusScale) && std::abs(corner - lastCornerRadiusScale) > 1.0e-4F;
-    Style::setCornerRadiusScale(corner);
-    Style::setButtonBordersEnabled(m_configService.config().shell.buttonBorders);
-    Style::setInputBordersEnabled(m_configService.config().shell.inputBorders);
-    Style::setPopupBordersEnabled(m_configService.config().shell.popupBorders);
-    Style::setPopupShadowsEnabled(m_configService.config().shell.popupShadows);
-    Style::setCardBordersEnabled(m_configService.config().shell.cardBorders);
-    Style::setCloseButtonsEnabled(m_configService.config().shell.showCloseButtons);
-    lastCornerRadiusScale = corner;
-    if (cornerChanged) {
-      m_notificationToast.requestLayout();
-      m_panelManager.requestLayout();
-    }
-  };
+  auto applyStyleConfig =
+      [this, lastCornerRadiusScale = std::numeric_limits<float>::quiet_NaN()] mutable {
+        const float corner = m_configService.config().shell.cornerRadiusScale;
+        const bool cornerChanged = std::isfinite(lastCornerRadiusScale)
+            && std::abs(corner - lastCornerRadiusScale) > 1.0e-4F;
+        Style::setCornerRadiusScale(corner);
+        Style::setButtonBordersEnabled(m_configService.config().shell.buttonBorders);
+        Style::setInputBordersEnabled(m_configService.config().shell.inputBorders);
+        Style::setPopupBordersEnabled(m_configService.config().shell.popupBorders);
+        Style::setPopupShadowsEnabled(m_configService.config().shell.popupShadows);
+        Style::setCardBordersEnabled(m_configService.config().shell.cardBorders);
+        Style::setCloseButtonsEnabled(m_configService.config().shell.showCloseButtons);
+        lastCornerRadiusScale = corner;
+        if (cornerChanged) {
+          m_notificationToast.requestLayout();
+          m_panelManager.requestLayout();
+        }
+      };
   auto applyPasswordMaskStyle = [this] {
-    const auto style = m_configService.config().shell.passwordMaskStyle == PasswordMaskStyle::RandomIcons
+    const auto style =
+        m_configService.config().shell.passwordMaskStyle == PasswordMaskStyle::RandomIcons
         ? Input::PasswordMaskStyle::RandomIcons
         : Input::PasswordMaskStyle::CircleFilled;
     Input::setPasswordMaskStyle(style);
@@ -701,7 +744,10 @@ void Application::initStyleThemeAndWayland() {
           .scale = out.scale,
           .focused = out.output == focused,
       });
-      wallpaperPaths.insert_or_assign(out.connectorName, m_configService.getWallpaperPath(out.connectorName));
+      wallpaperPaths.insert_or_assign(
+          out.connectorName,
+          m_configService.getWallpaperPath(out.connectorName)
+      );
     }
     m_scriptApi.setOutputs(std::move(infos));
     m_scriptApi.setWallpaperPaths(std::move(wallpaperPaths));
@@ -715,14 +761,17 @@ void Application::initStyleThemeAndWayland() {
 
   // Let a plugin apply a wallpaper image (e.g. wallhaven)
   m_scriptApi.setWallpaperHook([this](const std::string& connector, const std::string& path) {
-    const std::optional<std::string> target = connector.empty() ? std::nullopt : std::optional<std::string>{connector};
+    const std::optional<std::string> target =
+        connector.empty() ? std::nullopt : std::optional<std::string>{connector};
     if (!m_wallpaper.applyWallpaperImage(target, path)) {
       kLog.warn("plugin setWallpaper failed for \"{}\"", path);
     }
   });
 
   m_scriptApi.setWallpaperMaskHook([this](
-                                       std::uint64_t ownerId, const std::string& outputName, const std::string& path,
+                                       std::uint64_t ownerId,
+                                       const std::string& outputName,
+                                       const std::string& path,
                                        const std::string& wallpaperPath
                                    ) {
     if (path.empty()) {
@@ -730,7 +779,9 @@ void Application::initStyleThemeAndWayland() {
       return;
     }
     m_desktopWidgetsController.setWallpaperMask(
-        ownerId, outputName, OutputWallpaperMask{.ownerId = ownerId, .path = path, .wallpaperPath = wallpaperPath}
+        ownerId,
+        outputName,
+        OutputWallpaperMask{.ownerId = ownerId, .path = path, .wallpaperPath = wallpaperPath}
     );
   });
   m_scriptApi.setClearWallpaperMasksHook([this](std::uint64_t ownerId) {
@@ -738,10 +789,15 @@ void Application::initStyleThemeAndWayland() {
   });
 
   // Let a plugin toggle one of its own panels.
-  m_scriptApi.setTogglePanelHook([this](const std::string& panelId) { m_panelManager.togglePanel(panelId); });
+  m_scriptApi.setTogglePanelHook([this](const std::string& panelId) {
+    m_panelManager.togglePanel(panelId);
+  });
 
   m_scriptApi.setIdleWatchHook([this](
-                                   std::uint64_t hostId, int watchId, std::uint32_t timeoutMs, bool ignoreInhibitors,
+                                   std::uint64_t hostId,
+                                   int watchId,
+                                   std::uint32_t timeoutMs,
+                                   bool ignoreInhibitors,
                                    scripting::ScriptApiContext::IdleWatchDelivery delivery
                                ) {
     m_pluginIdleWatches.watch(hostId, watchId, timeoutMs, ignoreInhibitors, std::move(delivery));
@@ -749,9 +805,12 @@ void Application::initStyleThemeAndWayland() {
   m_scriptApi.setIdleUnwatchHook([this](std::uint64_t hostId, int watchId) {
     m_pluginIdleWatches.unwatch(hostId, watchId);
   });
-  m_scriptApi.setReleaseIdleWatchesHook([this](std::uint64_t hostId) { m_pluginIdleWatches.release(hostId); });
+  m_scriptApi.setReleaseIdleWatchesHook([this](std::uint64_t hostId) {
+    m_pluginIdleWatches.release(hostId);
+  });
   m_scriptApi.setLayerCommandHook([this](
-                                      scripting::PluginLayerCommand command, const std::string& entryId,
+                                      scripting::PluginLayerCommand command,
+                                      const std::string& entryId,
                                       const scripting::PluginLayerConfigPatch& patch
                                   ) { m_pluginLayerHost.command(command, entryId, patch); });
 
@@ -763,22 +822,27 @@ void Application::initStyleThemeAndWayland() {
 
   // Runs once per applied generation: the gsettings color-scheme write has to land after the
   // gtk-theme templates, and colors_changed only concerns a palette that actually changed.
-  m_templateApplyService.setAfterApplyCallback([this](std::string_view appliedMode, bool paletteChanged) {
-    if (m_configService.config().theme.syncColorScheme) {
-      syncGSettingsColorScheme(appliedMode);
-    }
-    if (paletteChanged) {
-      m_hookManager.fire(HookKind::ColorsChanged);
-    }
-  });
+  m_templateApplyService.setAfterApplyCallback(
+      [this](std::string_view appliedMode, bool paletteChanged) {
+        if (m_configService.config().theme.syncColorScheme) {
+          syncGSettingsColorScheme(appliedMode);
+        }
+        if (paletteChanged) {
+          m_hookManager.fire(HookKind::ColorsChanged);
+        }
+      }
+  );
   m_templateApplyService.setWarningCallback([this](std::string_view warning) {
     m_settingsWindow.showTransientStatus(std::string(warning), true);
   });
 
-  m_themeService.setResolvedCallback([this, lastResolvedThemeMode = std::optional<std::string>{},
-                                      lastGeneratedPalette = std::optional<nythera::theme::GeneratedPalette>{},
+  m_themeService.setResolvedCallback([this,
+                                      lastResolvedThemeMode = std::optional<std::string>{},
+                                      lastGeneratedPalette =
+                                          std::optional<nythera::theme::GeneratedPalette>{},
                                       syncScriptApiWallpaperDirectory](
-                                         const nythera::theme::GeneratedPalette& generated, std::string_view mode
+                                         const nythera::theme::GeneratedPalette& generated,
+                                         std::string_view mode
                                      ) mutable {
     const std::string resolvedMode(mode);
     const std::string configuredMode(enumToKey(kThemeModes, m_themeService.configuredMode()));
@@ -786,10 +850,12 @@ void Application::initStyleThemeAndWayland() {
     syncScriptApiWallpaperDirectory();
     const std::optional<std::string> previousMode = lastResolvedThemeMode;
     lastResolvedThemeMode = resolvedMode;
-    const bool colorsChanged = !lastGeneratedPalette.has_value() || *lastGeneratedPalette != generated;
+    const bool colorsChanged =
+        !lastGeneratedPalette.has_value() || *lastGeneratedPalette != generated;
     lastGeneratedPalette = generated;
     m_settingsWindow.setResolvedPalette(generated, mode);
-    m_templateApplyService.apply(generated, mode, /*force=*/false, /*paletteChanged=*/colorsChanged);
+    m_templateApplyService
+        .apply(generated, mode, /*force=*/false, /*paletteChanged=*/colorsChanged);
     if (previousMode.has_value() && *previousMode != resolvedMode) {
       m_hookManager.fire(
           HookKind::ThemeModeChanged,
@@ -846,7 +912,8 @@ void Application::initStyleThemeAndWayland() {
   m_screenTimeService.initialize(&m_compositorPlatform);
   syncScreenTimeService();
   m_screenTimeService.setChangeCallback([this] {
-    if (m_panelManager.isOpenPanel("control-center") && m_panelManager.isActivePanelContext("screen-time")) {
+    if (m_panelManager.isOpenPanel("control-center")
+        && m_panelManager.isActivePanelContext("screen-time")) {
       m_panelManager.refresh();
     }
   });
@@ -971,17 +1038,18 @@ void Application::initWaylandCallbacks() {
     if (lockKeysConsumersEnabled(m_configService.config())) {
       m_lockKeysService.refreshNow();
     }
-    m_lockKeysService.setChangeCallback(
-        [this](const WaylandSeat::LockKeysState& previous, const WaylandSeat::LockKeysState& current) {
-          const Config& config = m_configService.config();
-          if (config.osd.kinds.lockKeys) {
-            m_lockKeysOsd.onLockKeysChanged(previous, current);
-          }
-          if (configHasLockKeysWidget(config)) {
-            m_bar.refresh();
-          }
-        }
-    );
+    m_lockKeysService.setChangeCallback([this](
+                                            const WaylandSeat::LockKeysState& previous,
+                                            const WaylandSeat::LockKeysState& current
+                                        ) {
+      const Config& config = m_configService.config();
+      if (config.osd.kinds.lockKeys) {
+        m_lockKeysOsd.onLockKeysChanged(previous, current);
+      }
+      if (configHasLockKeysWidget(config)) {
+        m_bar.refresh();
+      }
+    });
   }
   m_idleInhibitor.initialize(m_wayland);
   m_idleInhibitor.setChangeCallback([this, shouldRefreshControlCenter] {
@@ -998,13 +1066,17 @@ void Application::initWaylandCallbacks() {
 void Application::initAuxServicesAndHooks() {
   auto shouldRefreshControlCenter = [this] { return m_panelManager.isOpenPanel("control-center"); };
 
-  m_hookManager.setCommandRunner([this](const std::string& command, const std::vector<process::EnvOverride>& env) {
-    return runShellCommand(command, env);
-  });
+  m_hookManager.setCommandRunner(
+      [this](const std::string& command, const std::vector<process::EnvOverride>& env) {
+        return runShellCommand(command, env);
+      }
+  );
   // Blocking hooks (logout/reboot/shutdown) never carry env vars.
-  m_hookManager.setBlockingCommandRunner([this](const std::string& command, const std::vector<process::EnvOverride>&) {
-    return runShellCommandBlocking(command);
-  });
+  m_hookManager.setBlockingCommandRunner(
+      [this](const std::string& command, const std::vector<process::EnvOverride>&) {
+        return runShellCommandBlocking(command);
+      }
+  );
   m_hookManager.reload(m_configService.config().hooks);
   m_configService.addReloadCallback(
       [this] {
@@ -1044,11 +1116,13 @@ void Application::initAuxServicesAndHooks() {
       m_panelManager.refresh();
     }
     scheduleGreeterAutoSync();
-    const auto fireWallpaperChangedHook = [this](const std::string& path, const std::string& connector) {
-      m_hookManager.fire(
-          HookKind::WallpaperChanged, {{"NYTHERA_WALLPAPER_PATH", path}, {"NYTHERA_WALLPAPER_CONNECTOR", connector}}
-      );
-    };
+    const auto fireWallpaperChangedHook =
+        [this](const std::string& path, const std::string& connector) {
+          m_hookManager.fire(
+              HookKind::WallpaperChanged,
+              {{"NYTHERA_WALLPAPER_PATH", path}, {"NYTHERA_WALLPAPER_CONNECTOR", connector}}
+          );
+        };
     if (wallpaperChanges.empty()) {
       fireWallpaperChangedHook(m_configService.getPaletteWallpaperPath(), {});
     } else {
@@ -1098,7 +1172,8 @@ void Application::initAuxServicesAndHooks() {
   }
 
   try {
-    m_systemMonitor = std::make_unique<SystemMonitorService>(m_configService.config().system.monitor);
+    m_systemMonitor =
+        std::make_unique<SystemMonitorService>(m_configService.config().system.monitor);
     m_scriptApi.setSystemMonitor(m_systemMonitor.get());
     if (m_systemMonitor->isRunning()) {
       kLog.info("system monitor service active");
@@ -1119,7 +1194,10 @@ void Application::initAuxServicesAndHooks() {
       }
 
       if (wasRunning != m_systemMonitor->isRunning()) {
-        kLog.info("system monitor service {}", m_systemMonitor->isRunning() ? "active" : "disabled by config");
+        kLog.info(
+            "system monitor service {}",
+            m_systemMonitor->isRunning() ? "active" : "disabled by config"
+        );
       }
       m_bar.refresh();
       m_desktopWidgetsController.requestLayout();
@@ -1171,9 +1249,11 @@ void Application::initSystemBusServices() {
             // Screen time must not accumulate across suspend even when lock-before-suspend is off.
             m_screenTimeService.setSuspendPaused(true);
             m_pluginServiceHost.onSleepChanged(true);
-            // The readiness hook releases the delay inhibit after the revealed lock frames are acknowledged.
+            // The readiness hook releases the delay inhibit after the revealed lock frames are
+            // acknowledged.
             if (m_skipLockOnNextSleep) {
-              // Nythera-initiated suspend: skip lock-before-sleep (plain Suspend or already locked).
+              // Nythera-initiated suspend: skip lock-before-sleep (plain Suspend or already
+              // locked).
               m_skipLockOnNextSleep = false;
               m_releaseSleepDelayWhenLocked = false;
               if (m_logindService != nullptr) {
@@ -1282,21 +1362,23 @@ void Application::initSystemBusServices() {
 
     try {
       m_powerProfilesService = std::make_unique<PowerProfilesService>(*m_systemBus);
-      m_powerProfilesService->setChangeCallback(
-          [this, shouldRefreshControlCenter](const PowerProfilesState& state, PowerProfilesChangeOrigin origin) {
-            m_bar.refresh();
-            if (shouldRefreshControlCenter()) {
-              m_panelManager.refresh();
-            }
+      m_powerProfilesService->setChangeCallback([this, shouldRefreshControlCenter](
+                                                    const PowerProfilesState& state,
+                                                    PowerProfilesChangeOrigin origin
+                                                ) {
+        m_bar.refresh();
+        if (shouldRefreshControlCenter()) {
+          m_panelManager.refresh();
+        }
 
-            const std::string& active = state.activeProfile;
-            if (active.empty()) {
-              return;
-            }
-            onPowerProfileChangedForEvents(state, origin);
-          }
-      );
-      if (m_powerProfilesService->hasStateSnapshot() && !m_powerProfilesService->activeProfile().empty()) {
+        const std::string& active = state.activeProfile;
+        if (active.empty()) {
+          return;
+        }
+        onPowerProfileChangedForEvents(state, origin);
+      });
+      if (m_powerProfilesService->hasStateSnapshot()
+          && !m_powerProfilesService->activeProfile().empty()) {
         m_prevPowerProfileActiveForEvents = m_powerProfilesService->activeProfile();
         kLog.info("power profiles active profile: {}", m_powerProfilesService->activeProfile());
       } else if (!m_powerProfilesService->hasStateSnapshot()) {
@@ -1315,8 +1397,10 @@ void Application::initSystemBusServices() {
       m_batteryHookState.reset(initialPower);
       m_prevBatteryPluggedForEvents = m_upowerService->externalPowerConnected();
       m_prevBatteryPeripheralPathForEvents = m_upowerService->statePeripheralPath();
-      m_batteryWarningMonitor.evaluate(m_configService.config().battery, *m_upowerService, m_notificationManager);
-      m_upowerService->setChangeCallback([this, shouldRefreshControlCenter](const UPowerChange& change) {
+      m_batteryWarningMonitor
+          .evaluate(m_configService.config().battery, *m_upowerService, m_notificationManager);
+      m_upowerService->setChangeCallback([this,
+                                          shouldRefreshControlCenter](const UPowerChange& change) {
         if (change.origin != UPowerService::ChangeOrigin::DeviceState) {
           if (shouldRefreshControlCenter()) {
             m_panelManager.refresh();
@@ -1324,7 +1408,8 @@ void Application::initSystemBusServices() {
           return;
         }
         onUpowerStateChangedForHooks();
-        m_batteryWarningMonitor.evaluate(m_configService.config().battery, *m_upowerService, m_notificationManager);
+        m_batteryWarningMonitor
+            .evaluate(m_configService.config().battery, *m_upowerService, m_notificationManager);
         if (m_bluetoothService != nullptr) {
           m_bluetoothService->refreshBatteryFromUPower();
         }
@@ -1340,7 +1425,9 @@ void Application::initSystemBusServices() {
           [this] {
             if (m_configService.lastChange().battery && m_upowerService != nullptr) {
               m_batteryWarningMonitor.evaluate(
-                  m_configService.config().battery, *m_upowerService, m_notificationManager
+                  m_configService.config().battery,
+                  *m_upowerService,
+                  m_notificationManager
               );
               m_bar.refresh();
             }
@@ -1362,10 +1449,11 @@ void Application::initSystemBusServices() {
       m_keyboardBacklightService.reset();
     }
 
-    // NetworkManager is preferred, and its backend follows the bus name when NetworkManager starts later
-    // or restarts. When its unit is enabled but it is not running yet at startup, the backend waits for it:
-    // a wpa_supplicant on the bus then is NetworkManager's own. Otherwise a usable standalone wpa_supplicant
-    // or iwd takes over, and without one the NetworkManager backend still waits.
+    // NetworkManager is preferred, and its backend follows the bus name when NetworkManager starts
+    // later or restarts. When its unit is enabled but it is not running yet at startup, the backend
+    // waits for it: a wpa_supplicant on the bus then is NetworkManager's own. Otherwise a usable
+    // standalone wpa_supplicant or iwd takes over, and without one the NetworkManager backend still
+    // waits.
     try {
       m_networkService = std::make_unique<NetworkManagerService>(*m_systemBus);
     } catch (const std::exception& e) {
@@ -1395,7 +1483,8 @@ void Application::initSystemBusServices() {
 
     if (m_networkService != nullptr) {
       m_networkService->setChangeCallback(
-          [this, shouldRefreshControlCenter](const NetworkState& state, NetworkChangeOrigin origin) {
+          [this,
+           shouldRefreshControlCenter](const NetworkState& state, NetworkChangeOrigin origin) {
             // NetworkManager leaving or returning is not a radio toggle.
             if (m_networkService->available()) {
               onNetworkStateChangedForEvents(state, origin);
@@ -1441,8 +1530,12 @@ void Application::initSystemBusServices() {
 
     try {
       m_bluetoothService = std::make_unique<BluetoothService>(*m_systemBus, m_upowerService.get());
-      m_bluetoothService->setConnectWhenEnabled(m_configService.config().bluetooth.connectWhenEnabled);
-      m_bluetoothService->setConnectionNotifications(m_configService.config().bluetooth.connectionNotifications);
+      m_bluetoothService->setConnectWhenEnabled(
+          m_configService.config().bluetooth.connectWhenEnabled
+      );
+      m_bluetoothService->setConnectionNotifications(
+          m_configService.config().bluetooth.connectionNotifications
+      );
       auto refreshBluetoothUi = [this, shouldRefreshControlCenter] {
         m_bar.refresh();
         if (shouldRefreshControlCenter()) {
@@ -1450,14 +1543,17 @@ void Application::initSystemBusServices() {
         }
       };
       m_bluetoothService->setStateCallback(
-          [this, refreshBluetoothUi](const BluetoothState& state, BluetoothStateChangeOrigin origin) {
+          [this,
+           refreshBluetoothUi](const BluetoothState& state, BluetoothStateChangeOrigin origin) {
             onBluetoothStateChangedForEvents(state, origin);
             refreshBluetoothUi();
           }
       );
-      m_bluetoothService->setDevicesCallback([refreshBluetoothUi](const std::vector<BluetoothDeviceInfo>& /*devices*/) {
-        refreshBluetoothUi();
-      });
+      m_bluetoothService->setDevicesCallback(
+          [refreshBluetoothUi](const std::vector<BluetoothDeviceInfo>& /*devices*/) {
+            refreshBluetoothUi();
+          }
+      );
       if (m_bluetoothService->hasStateSnapshot()) {
         m_prevBluetoothPoweredForEvents = m_bluetoothService->state().powered;
       }
@@ -1474,7 +1570,8 @@ void Application::initSystemBusServices() {
           // BlueZ cancels unanswered Agent1 requests after a few seconds, so the
           // confirm/PIN UI must appear on its own instead of waiting for the user
           // to already have the control center open on the bluetooth tab.
-          if (m_panelManager.isOpenPanel("control-center") && m_panelManager.isActivePanelContext("bluetooth")) {
+          if (m_panelManager.isOpenPanel("control-center")
+              && m_panelManager.isActivePanelContext("bluetooth")) {
             m_panelManager.refresh();
           } else {
             m_panelManager.togglePanel("control-center", PanelOpenRequest{.context = "bluetooth"});
@@ -1487,8 +1584,12 @@ void Application::initSystemBusServices() {
     }
     m_configService.addReloadCallback([this] {
       if (m_bluetoothService != nullptr) {
-        m_bluetoothService->setConnectWhenEnabled(m_configService.config().bluetooth.connectWhenEnabled);
-        m_bluetoothService->setConnectionNotifications(m_configService.config().bluetooth.connectionNotifications);
+        m_bluetoothService->setConnectWhenEnabled(
+            m_configService.config().bluetooth.connectWhenEnabled
+        );
+        m_bluetoothService->setConnectionNotifications(
+            m_configService.config().bluetooth.connectionNotifications
+        );
       }
     });
 
@@ -1515,7 +1616,10 @@ void Application::initBrightnessAndPipewire() {
 
   try {
     m_brightnessService = std::make_unique<BrightnessService>(
-        m_systemBus.get(), m_compositorPlatform, m_configService.config().brightness, m_configService.config().location
+        m_systemBus.get(),
+        m_compositorPlatform,
+        m_configService.config().brightness,
+        m_configService.config().location
     );
     m_brightnessService->setChangeCallback([this, shouldRefreshControlCenter] {
       if (!m_brightnessService->lastChangeWasScheduled()) {
@@ -1535,7 +1639,10 @@ void Application::initBrightnessAndPipewire() {
           if (!m_configService.lastChange().brightness && !m_configService.lastChange().location) {
             return;
           }
-          m_brightnessService->reload(m_configService.config().brightness, m_configService.config().location);
+          m_brightnessService->reload(
+              m_configService.config().brightness,
+              m_configService.config().location
+          );
           m_bar.refresh();
           if (shouldRefreshControlCenter()) {
             m_panelManager.refresh();
@@ -1552,28 +1659,34 @@ void Application::initBrightnessAndPipewire() {
     m_pipewireService = std::make_unique<PipeWireService>();
     m_wirePlumberMixer = std::make_unique<WirePlumberMixer>();
     m_pipewireService->setWirePlumberMixer(m_wirePlumberMixer.get());
-    m_wirePlumberMixer->setChangeCallback([svc = m_pipewireService.get()](std::uint32_t id, float volume, bool muted) {
-      svc->onMixerVolumeChanged(id, volume, muted);
-    });
+    m_wirePlumberMixer->setChangeCallback(
+        [svc = m_pipewireService.get()](std::uint32_t id, float volume, bool muted) {
+          svc->onMixerVolumeChanged(id, volume, muted);
+        }
+    );
     m_easyEffectsService = std::make_unique<EasyEffectsService>();
     m_easyEffectsService->refreshProfiles();
     m_easyEffectsService->refreshActiveEffectsProfiles();
     m_pipewireSpectrum = std::make_unique<PipeWireSpectrum>(*m_pipewireService);
-    m_umbrielAudioProvider =
-        std::make_unique<compositors::umbriel::UmbrielAudioProvider>(m_compositorPlatform.umbrielRuntime(), [this] {
+    m_umbrielAudioProvider = std::make_unique<compositors::umbriel::UmbrielAudioProvider>(
+        m_compositorPlatform.umbrielRuntime(),
+        [this] {
           compositors::umbriel::UmbrielAudioProvider::Bands bands{};
           const auto& values = m_pipewireSpectrum->values(m_umbrielAudioListener);
           if (values.size() == bands.size()) {
             std::ranges::copy(values, bands.begin());
           }
           return bands;
-        });
+        }
+    );
     auto applyUmbrielAudioConfig = [this] {
-      const bool enabled = compositors::isUmbriel() && m_configService.config().shell.umbrielAudioProviderEnabled;
+      const bool enabled =
+          compositors::isUmbriel() && m_configService.config().shell.umbrielAudioProviderEnabled;
       m_umbrielAudioProvider->setEnabled(enabled);
       if (enabled && m_umbrielAudioListener == 0) {
-        m_umbrielAudioListener =
-            m_pipewireSpectrum->addChangeListener(64, [this] { m_umbrielAudioProvider->notifyChanged(); });
+        m_umbrielAudioListener = m_pipewireSpectrum->addChangeListener(64, [this] {
+          m_umbrielAudioProvider->notifyChanged();
+        });
       } else if (!enabled && m_umbrielAudioListener != 0) {
         m_pipewireSpectrum->removeChangeListener(m_umbrielAudioListener);
         m_umbrielAudioListener = 0;
@@ -1600,10 +1713,16 @@ void Application::initBrightnessAndPipewire() {
       m_soundPlayer->setVolume(audio.soundVolume);
       m_soundPlayer->setTheme(audio.soundTheme.empty() ? "freedesktop" : audio.soundTheme);
       m_soundPlayer->setEventEnabled(SoundPlayer::kEventVolumeChange, audio.enableVolumeSounds);
-      m_soundPlayer->setEventEnabled(SoundPlayer::kEventNotification, audio.enableNotificationSounds);
+      m_soundPlayer->setEventEnabled(
+          SoundPlayer::kEventNotification,
+          audio.enableNotificationSounds
+      );
       m_soundPlayer->setEventEnabled(SoundPlayer::kEventPowerPlug, audio.enablePowerSounds);
       m_soundPlayer->setEventEnabled(SoundPlayer::kEventPowerUnplug, audio.enablePowerSounds);
-      m_soundPlayer->setEventEnabled(SoundPlayer::kEventScreenCapture, audio.enableScreenshotSounds);
+      m_soundPlayer->setEventEnabled(
+          SoundPlayer::kEventScreenCapture,
+          audio.enableScreenshotSounds
+      );
     };
     applySoundConfig();
     m_configService.addReloadCallback(
@@ -1643,9 +1762,8 @@ void Application::initBrightnessAndPipewire() {
 
   const std::weak_ptr<SoundPlayer> soundPlayer = m_soundPlayer;
   m_scriptApi.setLoadSoundHook(
-      [soundPlayer](
-          std::uint64_t ownerId, const std::string& name, const std::string& path
-      ) -> std::optional<std::string> {
+      [soundPlayer](std::uint64_t ownerId, const std::string& name, const std::string& path)
+          -> std::optional<std::string> {
         const auto player = soundPlayer.lock();
         if (player == nullptr) {
           return "sound playback is unavailable";
@@ -1679,7 +1797,8 @@ void Application::initEarlySessionBusAndTray() {
 
   m_trayService = std::make_unique<TrayService>(*m_bus);
   try {
-    m_jobProgressService = std::make_unique<JobProgressService>(*m_bus, m_jobProgressManager, m_notificationManager);
+    m_jobProgressService =
+        std::make_unique<JobProgressService>(*m_bus, m_jobProgressManager, m_notificationManager);
   } catch (const std::exception& e) {
     kLog.warn("KDE job progress service unavailable: {}", e.what());
   }
@@ -1688,10 +1807,14 @@ void Application::initEarlySessionBusAndTray() {
     m_panelManager.refreshPanel("tray-drawer");
     m_trayMenu.onTrayChanged();
     m_keyboardLayoutOsd.onTrayChanged(
-        *m_trayService, m_configService.config(), m_configService.config().osd.kinds.keyboardLayout
+        *m_trayService,
+        m_configService.config(),
+        m_configService.config().osd.kinds.keyboardLayout
     );
   });
-  m_trayService->setMenuToggleCallback([this](const std::string& itemId) { m_trayMenu.toggleForItem(itemId); });
+  m_trayService->setMenuToggleCallback([this](const std::string& itemId) {
+    m_trayMenu.toggleForItem(itemId);
+  });
   startTrayService();
 }
 
@@ -1728,14 +1851,23 @@ void Application::initSessionBusServices() {
           m_panelManager.refresh();
         }
       });
-      m_lockScreen.setLoginBoxServices(&m_sessionActionRunner, m_mprisService.get(), &m_weatherService, &m_httpClient);
+      m_lockScreen.setLoginBoxServices(
+          &m_sessionActionRunner,
+          m_mprisService.get(),
+          &m_weatherService,
+          &m_httpClient
+      );
       kLog.info("mpris discovery active");
     } catch (const std::exception& e) {
       kLog.warn("mpris disabled: {}", e.what());
       m_mprisService.reset();
-      m_lockScreen.setLoginBoxServices(&m_sessionActionRunner, nullptr, &m_weatherService, &m_httpClient);
+      m_lockScreen
+          .setLoginBoxServices(&m_sessionActionRunner, nullptr, &m_weatherService, &m_httpClient);
       m_notificationManager.addInternal(
-          "Nythera", i18n::tr("notifications.internal.mpris-disabled"), e.what(), Urgency::Low
+          "Nythera",
+          i18n::tr("notifications.internal.mpris-disabled"),
+          e.what(),
+          Urgency::Low
       );
     }
 
@@ -1772,8 +1904,10 @@ void Application::initSessionBusServices() {
               .colorHex = event.colorHex,
               .location = event.location,
               .url = event.url,
-              .startMs = std::chrono::duration<double, std::milli>(event.start.time_since_epoch()).count(),
-              .endMs = std::chrono::duration<double, std::milli>(event.end.time_since_epoch()).count(),
+              .startMs =
+                  std::chrono::duration<double, std::milli>(event.start.time_since_epoch()).count(),
+              .endMs =
+                  std::chrono::duration<double, std::milli>(event.end.time_since_epoch()).count(),
               .allDay = event.allDay,
           }
       );
@@ -1811,7 +1945,8 @@ void Application::initSessionBusServices() {
     const auto location = m_locationService.resolvedLocation();
     if (location.has_value()) {
       m_weatherService.setLocation(
-          WeatherCoordinates{.latitude = location->latitude, .longitude = location->longitude}, location->name,
+          WeatherCoordinates{.latitude = location->latitude, .longitude = location->longitude},
+          location->name,
           location->sourceLabel
       );
       m_gammaService.setResolvedCoordinates(location->latitude, location->longitude);

@@ -228,37 +228,41 @@ namespace scripting {
     NightLightTemperature,
   };
 
-  // One deferred action requested by a script, applied on the main thread. Fields are shared between kinds; each
-  // comment lists what the field holds for the kinds that read it.
+  // One deferred action requested by a script, applied on the main thread. Fields are shared
+  // between kinds; each comment lists what the field holds for the kinds that read it.
   struct ScriptSideEffect {
     ScriptSideEffectKind kind = ScriptSideEffectKind::Log;
 
     // Log: the message. NotifyInfo/NotifyError: the summary. CopyToClipboard: the text.
-    // ShowOsd: the glyph name. SetWallpaper/SetWallpaperEnabled/SetWallpaperMask: the output connector
-    // (empty = all outputs for SetWallpaper). TogglePanel: the panel id ("author/plugin:panel").
-    // OpenPluginSettings: the plugin id ("author/plugin"). LayerCommand: the layer entry id ("author/plugin:entry").
-    // LoadSound/PlaySound: the sound's logical name. OpenPath/RevealPath: the resolved absolute path.
+    // ShowOsd: the glyph name. SetWallpaper/SetWallpaperEnabled/SetWallpaperMask: the output
+    // connector (empty = all outputs for SetWallpaper). TogglePanel: the panel id
+    // ("author/plugin:panel"). OpenPluginSettings: the plugin id ("author/plugin"). LayerCommand:
+    // the layer entry id ("author/plugin:entry"). LoadSound/PlaySound: the sound's logical name.
+    // OpenPath/RevealPath: the resolved absolute path.
     std::string title;
     // NotifyInfo/NotifyError: the body. CopyToClipboard: the MIME type. ShowOsd: the value text.
-    // SetWallpaper: the image path. SetWallpaperMask: the mask path. LoadSound: the resolved sound path.
+    // SetWallpaper: the image path. SetWallpaperMask: the mask path. LoadSound: the resolved sound
+    // path.
     std::string body;
     // SetWallpaperMask: the wallpaper path. NotifyInfo/NotifyError: the onAction function name.
-    // OpenPath/RevealPath: the activation token of the notification click that triggered it, if any.
+    // OpenPath/RevealPath: the activation token of the notification click that triggered it, if
+    // any.
     std::string extra;
 
-    // The plugin script host that owns the request: sound bank, wallpaper mask owner, watch/subscription owner, or
-    // night-light temperature owner.
+    // The plugin script host that owns the request: sound bank, wallpaper mask owner,
+    // watch/subscription owner, or night-light temperature owner.
     std::uint64_t hostId = 0;
     // LoadSound: the completion callback. IdleWatch/IdleUnwatch, NightLightWatch/NightLightUnwatch,
-    // CompositorSubscribe/CompositorUnsubscribe: the callback, which also serves as the watch or subscription id.
+    // CompositorSubscribe/CompositorUnsubscribe: the callback, which also serves as the watch or
+    // subscription id.
     int callbackRef = 0;
     // IdleWatch: the idle timeout.
     std::uint32_t timeoutMs = 0;
     // IdleWatch: ignore idle inhibitors. SetWallpaperEnabled: enabled. ShowOsd: inactive.
     // NightLightCommand: the requested on/off state.
     bool flag = false;
-    // ShowOsd: progress from 0 to 1, nullopt for no bar. NightLightTemperature: the Kelvin, nullopt to clear the
-    // override.
+    // ShowOsd: progress from 0 to 1, nullopt for no bar. NightLightTemperature: the Kelvin, nullopt
+    // to clear the override.
     std::optional<double> number;
 
     // LayerCommand: the action, and the patch applied by Configure.
@@ -266,8 +270,8 @@ namespace scripting {
     PluginLayerConfigPatch layerPatch;
     // NightLightCommand: the action.
     ScriptNightLightCommand nightLightCommand = ScriptNightLightCommand::SetEnabled;
-    // CompositorSubscribe: the plugin's options.events, sent in the handshake by compositors that filter events
-    // (currently Umbriel only).
+    // CompositorSubscribe: the plugin's options.events, sent in the handshake by compositors that
+    // filter events (currently Umbriel only).
     std::vector<std::string> compositorEvents;
     // NotifyInfo/NotifyError: action pairs [id, label, ...]; empty for a plain notification.
     std::vector<std::string> notificationActions;

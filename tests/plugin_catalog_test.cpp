@@ -29,7 +29,10 @@ namespace {
     return std::chrono::system_clock::time_point{std::chrono::seconds{seconds}};
   }
 
-  std::string row(std::uint32_t pluginApiVersion, std::string_view releases, std::string_view version = "2.0.0") {
+  std::string
+  row(std::uint32_t pluginApiVersion,
+      std::string_view releases,
+      std::string_view version = "2.0.0") {
     return std::format(
         "[[plugin]]\n"
         "id = \"me/demo\"\n"
@@ -37,17 +40,22 @@ namespace {
         "version = \"{}\"\n"
         "plugin_api = {}\n"
         "{}",
-        version, pluginApiVersion, releases
+        version,
+        pluginApiVersion,
+        releases
     );
   }
 
-  std::string release(std::uint32_t pluginApiVersion, std::string_view version, std::string_view rev) {
+  std::string
+  release(std::uint32_t pluginApiVersion, std::string_view version, std::string_view rev) {
     return std::format(
         "[[plugin.release]]\n"
         "plugin_api = {}\n"
         "version = \"{}\"\n"
         "rev = \"{}\"\n",
-        pluginApiVersion, version, rev
+        pluginApiVersion,
+        version,
+        rev
     );
   }
 
@@ -57,7 +65,8 @@ int main() {
   {
     // A supported tip wins outright: no release is consulted and the export targets the
     // revision the catalog itself was read from.
-    const auto entries = scripting::parseCatalogToml(row(kNewest, release(kOldest, "1.0.0", kOldestRev)), kHeadRev);
+    const auto entries =
+        scripting::parseCatalogToml(row(kNewest, release(kOldest, "1.0.0", kOldestRev)), kHeadRev);
     TEST_CHECK(entries.size() == 1);
     const auto& e = entries.front();
     TEST_CHECK(e.compatible);
@@ -69,7 +78,8 @@ int main() {
 
   {
     // The whole point: a tip above the range falls back to the newest release below it.
-    const auto entries = scripting::parseCatalogToml(row(kTooNew, release(kNewest, "1.9.0", kNewestRev)), kHeadRev);
+    const auto entries =
+        scripting::parseCatalogToml(row(kTooNew, release(kNewest, "1.9.0", kNewestRev)), kHeadRev);
     TEST_CHECK(entries.size() == 1);
     const auto& e = entries.front();
     TEST_CHECK(e.compatible);
@@ -84,7 +94,8 @@ int main() {
 
   {
     // Highest supported release wins, and declaration order must not decide it.
-    const std::string releases = release(kOldest, "1.0.0", kOldestRev) + release(kNewest, "1.9.0", kNewestRev);
+    const std::string releases =
+        release(kOldest, "1.0.0", kOldestRev) + release(kNewest, "1.9.0", kNewestRev);
     const auto entries = scripting::parseCatalogToml(row(kTooNew, releases), kHeadRev);
     TEST_CHECK(entries.size() == 1);
     const auto& e = entries.front();
@@ -95,7 +106,8 @@ int main() {
   {
     // Nothing in range in either direction: the row stays uninstallable rather than
     // silently landing a version the host cannot run.
-    const auto entries = scripting::parseCatalogToml(row(kTooNew, release(kTooOld, "0.1.0", kOldestRev)), kHeadRev);
+    const auto entries =
+        scripting::parseCatalogToml(row(kTooNew, release(kTooOld, "0.1.0", kOldestRev)), kHeadRev);
     TEST_CHECK(entries.size() == 1);
     const auto& e = entries.front();
     TEST_CHECK(!e.compatible);
@@ -106,7 +118,8 @@ int main() {
   {
     // A revision is interpolated into a git command line, so anything that is not a full
     // sha is dropped and the next release is used instead.
-    const std::string releases = release(kNewest, "1.9.0", "not-a-sha") + release(kOldest, "1.0.0", kOldestRev);
+    const std::string releases =
+        release(kNewest, "1.9.0", "not-a-sha") + release(kOldest, "1.0.0", kOldestRev);
     const auto entries = scripting::parseCatalogToml(row(kTooNew, releases), kHeadRev);
     TEST_CHECK(entries.size() == 1);
     const auto& e = entries.front();
@@ -117,7 +130,8 @@ int main() {
   {
     // An uppercase sha is not what git prints, so it is malformed too.
     const std::string upper(40, 'A');
-    const auto entries = scripting::parseCatalogToml(row(kTooNew, release(kNewest, "1.9.0", upper)), kHeadRev);
+    const auto entries =
+        scripting::parseCatalogToml(row(kTooNew, release(kNewest, "1.9.0", upper)), kHeadRev);
     TEST_CHECK(entries.size() == 1);
     TEST_CHECK(entries.front().releases.empty());
     TEST_CHECK(!entries.front().compatible);
@@ -125,14 +139,16 @@ int main() {
 
   {
     // A release at or above the tip can never be the answer, so it is a catalog error.
-    const auto entries = scripting::parseCatalogToml(row(kNewest, release(kNewest, "1.9.0", kNewestRev)), kHeadRev);
+    const auto entries =
+        scripting::parseCatalogToml(row(kNewest, release(kNewest, "1.9.0", kNewestRev)), kHeadRev);
     TEST_CHECK(entries.size() == 1);
     TEST_CHECK(entries.front().releases.empty());
   }
 
   {
     // A release without a version cannot be compared against the exported copy on disk.
-    const std::string bad = std::format("[[plugin.release]]\nplugin_api = {}\nrev = \"{}\"\n", kNewest, kNewestRev);
+    const std::string bad =
+        std::format("[[plugin.release]]\nplugin_api = {}\nrev = \"{}\"\n", kNewest, kNewestRev);
     const auto entries = scripting::parseCatalogToml(row(kTooNew, bad), kHeadRev);
     TEST_CHECK(entries.size() == 1);
     TEST_CHECK(entries.front().releases.empty());
@@ -145,7 +161,8 @@ int main() {
 
   {
     // An invalid release version drops the release but not its catalog row.
-    const auto entries = scripting::parseCatalogToml(row(kTooNew, release(kNewest, "01.9.0", kNewestRev)), kHeadRev);
+    const auto entries =
+        scripting::parseCatalogToml(row(kTooNew, release(kNewest, "01.9.0", kNewestRev)), kHeadRev);
     TEST_CHECK(entries.size() == 1);
     TEST_CHECK(entries.front().releases.empty());
     TEST_CHECK(!entries.front().compatible);
@@ -153,7 +170,8 @@ int main() {
 
   {
     // A path source has no revisions to export, so its releases never apply.
-    const auto entries = scripting::parseCatalogToml(row(kTooNew, release(kNewest, "1.9.0", kNewestRev)), "");
+    const auto entries =
+        scripting::parseCatalogToml(row(kTooNew, release(kNewest, "1.9.0", kNewestRev)), "");
     TEST_CHECK(entries.size() == 1);
     TEST_CHECK(!entries.front().compatible);
     TEST_CHECK(!entries.front().heldBack);

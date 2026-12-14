@@ -185,7 +185,8 @@ namespace {
   });
 
   static_assert(
-      std::ranges::is_sorted(kServiceNames, {}, &ServiceName::first), "kServiceNames must stay sorted for lookup"
+      std::ranges::is_sorted(kServiceNames, {}, &ServiceName::first),
+      "kServiceNames must stay sorted for lookup"
   );
 
   // Vendor UUIDs common enough on the desktop that the raw form is worth avoiding.
@@ -201,7 +202,9 @@ namespace {
 
   std::string toLower(std::string_view uuid) {
     std::string out(uuid);
-    std::ranges::transform(out, out.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    std::ranges::transform(out, out.begin(), [](unsigned char c) {
+      return static_cast<char>(std::tolower(c));
+    });
     return out;
   }
 

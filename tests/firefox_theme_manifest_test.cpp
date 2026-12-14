@@ -14,7 +14,8 @@ namespace {
   class TempDir {
   public:
     TempDir() {
-      std::string pattern = (std::filesystem::temp_directory_path() / "nythera-firefox-manifest-XXXXXX").string();
+      std::string pattern =
+          (std::filesystem::temp_directory_path() / "nythera-firefox-manifest-XXXXXX").string();
       std::array<char, 4096> buffer{};
       TEST_CHECK(pattern.size() < buffer.size());
       std::ranges::copy(pattern, buffer.begin());
@@ -38,7 +39,9 @@ namespace {
   };
 
   void writeManifest(
-      const std::filesystem::path& path, std::string_view description, const std::filesystem::path& hostPath
+      const std::filesystem::path& path,
+      std::string_view description,
+      const std::filesystem::path& hostPath
   ) {
     const nlohmann::json body = {
         {"name", "pywalfox"},
@@ -78,7 +81,11 @@ int main() {
   TEST_CHECK(inspection.ownership == manifest::Ownership::Nythera);
   TEST_CHECK(inspection.hostPath == std::filesystem::weakly_canonical(currentNixHost));
 
-  writeManifest(manifestPath, "Nythera Pywalfox native messaging host", "/usr/bin/nythera-pywalfox");
+  writeManifest(
+      manifestPath,
+      "Nythera Pywalfox native messaging host",
+      "/usr/bin/nythera-pywalfox"
+  );
   TEST_CHECK(manifest::inspect(manifestPath).ownership == manifest::Ownership::Nythera);
 
   writeManifest(manifestPath, "Automatically theme Firefox with Pywal", "/usr/bin/pywalfox");

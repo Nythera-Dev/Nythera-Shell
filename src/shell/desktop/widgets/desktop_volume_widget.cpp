@@ -36,10 +36,17 @@ namespace {
 } // namespace
 
 DesktopVolumeWidget::DesktopVolumeWidget(PipeWireService* audio, Options options)
-    : m_audio(audio), m_config(options.config), m_glyphOverride(std::move(options.glyph)),
-      m_fillColor(options.fillColor), m_trackColor(options.trackColor), m_input(options.input),
-      m_showDevice(options.showDevice), m_shadow(options.shadow),
-      m_scrollStep(std::clamp(static_cast<float>(options.scrollStepPercent) / 100.0F, 0.01F, 0.25F)) {}
+    : m_audio(audio),
+      m_config(options.config),
+      m_glyphOverride(std::move(options.glyph)),
+      m_fillColor(options.fillColor),
+      m_trackColor(options.trackColor),
+      m_input(options.input),
+      m_showDevice(options.showDevice),
+      m_shadow(options.shadow),
+      m_scrollStep(
+          std::clamp(static_cast<float>(options.scrollStepPercent) / 100.0F, 0.01F, 0.25F)
+      ) {}
 
 void DesktopVolumeWidget::create() {
   auto area = ui::inputArea({});
@@ -154,8 +161,10 @@ void DesktopVolumeWidget::layout(Renderer& renderer) {
 }
 
 bool DesktopVolumeWidget::applySetting(
-    const std::string& key, const WidgetSettingValue& value,
-    const std::unordered_map<std::string, WidgetSettingValue>& /*allSettings*/, Renderer& renderer
+    const std::string& key,
+    const WidgetSettingValue& value,
+    const std::unordered_map<std::string, WidgetSettingValue>& /*allSettings*/,
+    Renderer& renderer
 ) {
   if (key == "glyph") {
     if (const auto* v = std::get_if<std::string>(&value)) {
@@ -252,7 +261,8 @@ void DesktopVolumeWidget::doLayout(Renderer& renderer) {
   const float width = boxed ? innerW : kBaseWidth * contentScale();
   const float height = boxed ? innerH : kBaseHeight * contentScale();
   // Keep content clear of the outer rounded clip (padding alone is not enough near corners).
-  const float edgeInset = boxed ? std::round(std::max({4.0F, height * 0.06F, backgroundRadius() * 0.35F})) : 0.0F;
+  const float edgeInset =
+      boxed ? std::round(std::max({4.0F, height * 0.06F, backgroundRadius() * 0.35F})) : 0.0F;
   const float layoutW = std::max(1.0F, width - 2.0F * edgeInset);
   const float layoutH = std::max(1.0F, height - 2.0F * edgeInset);
   const float layoutScale = std::max(0.05F, layoutH / kBaseHeight);
@@ -284,15 +294,17 @@ void DesktopVolumeWidget::doLayout(Renderer& renderer) {
     deviceH = m_deviceLabel->height();
   }
 
-  const float textBlockH =
-      m_percentLabel->height() + m_statusLabel->height() + (showDevice ? Style::spaceXs * layoutScale + deviceH : 0.0F);
+  const float textBlockH = m_percentLabel->height()
+      + m_statusLabel->height()
+      + (showDevice ? Style::spaceXs * layoutScale + deviceH : 0.0F);
   const float textY = edgeInset + std::max(0.0F, (layoutH - textBlockH) * 0.5F);
 
   m_percentLabel->setPosition(edgeInset, textY);
   m_statusLabel->setPosition(edgeInset, textY + m_percentLabel->height());
   if (showDevice) {
     m_deviceLabel->setPosition(
-        edgeInset, textY + m_percentLabel->height() + m_statusLabel->height() + Style::spaceXs * layoutScale
+        edgeInset,
+        textY + m_percentLabel->height() + m_statusLabel->height() + Style::spaceXs * layoutScale
     );
   }
 

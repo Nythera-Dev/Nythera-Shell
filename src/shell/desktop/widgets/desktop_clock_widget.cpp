@@ -134,7 +134,13 @@ namespace {
   }
 
   void addTickMark(
-      Node& parent, float center, float angleRad, float width, float length, float dialRadius, const Color& color
+      Node& parent,
+      float center,
+      float angleRad,
+      float width,
+      float length,
+      float dialRadius,
+      const Color& color
   ) {
     auto pivot = ui::node({});
     pivot->setPosition(center, center);
@@ -157,8 +163,13 @@ namespace {
       const bool hourMark = (minute % 5) == 0;
       const float angle = degreesToRadians(static_cast<float>(minute) * 6.0F);
       addTickMark(
-          ticksRoot, metrics.center, angle, hourMark ? metrics.hourWidth : metrics.minuteWidth,
-          hourMark ? metrics.hourLength : metrics.minuteLength, metrics.dialRadius, color
+          ticksRoot,
+          metrics.center,
+          angle,
+          hourMark ? metrics.hourWidth : metrics.minuteWidth,
+          hourMark ? metrics.hourLength : metrics.minuteLength,
+          metrics.dialRadius,
+          color
       );
     }
   }
@@ -184,7 +195,8 @@ namespace {
     }
   }
 
-  void layoutAnalogFace(RectNode& face, const AnalogDialMetrics& metrics, const Color& borderColor) {
+  void
+  layoutAnalogFace(RectNode& face, const AnalogDialMetrics& metrics, const Color& borderColor) {
     face.setSize(metrics.faceSize, metrics.faceSize);
     face.setPosition(metrics.faceOffset, metrics.faceOffset);
     RoundedRectStyle faceStyle = face.style();
@@ -204,8 +216,13 @@ DesktopClockWidget::Style DesktopClockWidget::styleFromSetting(std::string_view 
 }
 
 DesktopClockWidget::DesktopClockWidget(Options options)
-    : m_style(options.style), m_format(std::move(options.format)), m_color(options.color), m_shadow(options.shadow),
-      m_showCircle(options.showCircle), m_showSeconds(options.showSeconds), m_timezone(std::move(options.timezone)),
+    : m_style(options.style),
+      m_format(std::move(options.format)),
+      m_color(options.color),
+      m_shadow(options.shadow),
+      m_showCircle(options.showCircle),
+      m_showSeconds(options.showSeconds),
+      m_timezone(std::move(options.timezone)),
       m_centerText(options.centerText),
       m_showsSeconds((m_style == Style::Analog && m_showSeconds) || formatShowsSeconds(m_format)) {}
 
@@ -253,11 +270,27 @@ void DesktopClockWidget::create() {
   const float hourWidth = std::max(2.2F, 2.65F * scale);
   const float minuteWidth = std::max(1.75F, 2.0F * scale);
   const float secondWidth = std::max(1.0F, 1.25F * scale);
-  m_hourPivot = addHandPivot(*m_analogRoot, metrics.center, hourWidth, metrics.dialRadius * kHourHandReach, handColor);
-  m_minutePivot =
-      addHandPivot(*m_analogRoot, metrics.center, minuteWidth, metrics.dialRadius * kMinuteHandReach, handColor);
-  m_secondPivot =
-      addHandPivot(*m_analogRoot, metrics.center, secondWidth, metrics.dialRadius * kSecondHandReach, secondColor);
+  m_hourPivot = addHandPivot(
+      *m_analogRoot,
+      metrics.center,
+      hourWidth,
+      metrics.dialRadius * kHourHandReach,
+      handColor
+  );
+  m_minutePivot = addHandPivot(
+      *m_analogRoot,
+      metrics.center,
+      minuteWidth,
+      metrics.dialRadius * kMinuteHandReach,
+      handColor
+  );
+  m_secondPivot = addHandPivot(
+      *m_analogRoot,
+      metrics.center,
+      secondWidth,
+      metrics.dialRadius * kSecondHandReach,
+      secondColor
+  );
 
   auto hub = std::make_unique<RectNode>();
   m_hub = hub.get();
@@ -449,8 +482,9 @@ void DesktopClockWidget::updateAnalogHands() {
        + static_cast<float>(second) / 3600.0F)
       * 30.0F
   );
-  const float minuteAngle =
-      degreesToRadians((static_cast<float>(time.minute) + static_cast<float>(second) / 60.0F) * 6.0F);
+  const float minuteAngle = degreesToRadians(
+      (static_cast<float>(time.minute) + static_cast<float>(second) / 60.0F) * 6.0F
+  );
   const float secondAngle = degreesToRadians(static_cast<float>(second) * 6.0F);
 
   if (m_hourPivot != nullptr) {
@@ -465,8 +499,10 @@ void DesktopClockWidget::updateAnalogHands() {
 }
 
 bool DesktopClockWidget::applySetting(
-    const std::string& key, const WidgetSettingValue& value,
-    const std::unordered_map<std::string, WidgetSettingValue>& allSettings, Renderer& renderer
+    const std::string& key,
+    const WidgetSettingValue& value,
+    const std::unordered_map<std::string, WidgetSettingValue>& allSettings,
+    Renderer& renderer
 ) {
   if (key == "clock_style") {
     if (const auto* v = std::get_if<std::string>(&value)) {
@@ -595,7 +631,8 @@ void DesktopClockWidget::updateStableDigitalWidth(Renderer& renderer, const std:
     float widest = -1.0F;
     for (char digit = '0'; digit <= '9'; ++digit) {
       const std::string glyph(1, digit);
-      const float advance = renderer.measureText(glyph, fontSize, {FontWeight::Bold, m_fontFamily, "tnum"}).width;
+      const float advance =
+          renderer.measureText(glyph, fontSize, {FontWeight::Bold, m_fontFamily, "tnum"}).width;
       if (advance > widest) {
         widest = advance;
         m_widestDigit = digit;
@@ -617,7 +654,8 @@ void DesktopClockWidget::updateStableDigitalWidth(Renderer& renderer, const std:
   }
   m_stableSample = sample;
 
-  const float width = renderer.measureText(sample, fontSize, {FontWeight::Bold, m_fontFamily, "tnum"}).width;
+  const float width =
+      renderer.measureText(sample, fontSize, {FontWeight::Bold, m_fontFamily, "tnum"}).width;
   if (std::abs(width - m_stableWidth) > 0.5F) {
     m_stableWidth = width;
     m_label->setMinWidth(m_stableWidth);
@@ -625,8 +663,8 @@ void DesktopClockWidget::updateStableDigitalWidth(Renderer& renderer, const std:
     // Re-arm layout only when the change surfaces outside layout (a non-digit field like the
     // date/AM-PM rolling over on the Update tick). During layout() the new width already
     // apply in this same pass, and its two box-fit passes (base then fitted scale) each measure a
-    // different width — re-arming here would loop forever. The nested update() inside doLayout opens
-    // an Update phase scope, so guard on isLayingOut() rather than the phase.
+    // different width — re-arming here would loop forever. The nested update() inside doLayout
+    // opens an Update phase scope, so guard on isLayingOut() rather than the phase.
     if (!isLayingOut()) {
       requestLayout();
     }

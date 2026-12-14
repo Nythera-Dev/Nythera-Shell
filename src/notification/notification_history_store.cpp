@@ -130,7 +130,11 @@ namespace {
     h1 ^= n * 0x9e3779b97f4a7c15ULL;
     char buf[33];
     std::snprintf(
-        buf, sizeof(buf), "%016llx%016llx", static_cast<unsigned long long>(h0), static_cast<unsigned long long>(h1)
+        buf,
+        sizeof(buf),
+        "%016llx%016llx",
+        static_cast<unsigned long long>(h0),
+        static_cast<unsigned long long>(h1)
     );
     return std::string(buf);
   }
@@ -151,7 +155,8 @@ namespace {
     return {"notification-image-v1", path.filename().string()};
   }
 
-  std::optional<std::vector<std::uint8_t>> readLegacy(const std::filesystem::path& path, std::size_t limit) {
+  std::optional<std::vector<std::uint8_t>>
+  readLegacy(const std::filesystem::path& path, std::size_t limit) {
     std::error_code ec;
     const auto size = std::filesystem::file_size(path, ec);
     if (ec || size > limit) {
@@ -161,7 +166,10 @@ namespace {
     std::vector<std::uint8_t> bytes(static_cast<std::size_t>(size));
     if (!input
         || (!bytes.empty()
-            && !input.read(reinterpret_cast<char*>(bytes.data()), static_cast<std::streamsize>(bytes.size())))
+            && !input.read(
+                reinterpret_cast<char*>(bytes.data()),
+                static_cast<std::streamsize>(bytes.size())
+            ))
         || input.peek() != std::char_traits<char>::eof()) {
       return std::nullopt;
     }
@@ -169,13 +177,17 @@ namespace {
   }
 
   bool writeImageBlob(
-      const std::filesystem::path& path, std::span<const std::uint8_t> bytes, const security::SecureKey& key
+      const std::filesystem::path& path,
+      std::span<const std::uint8_t> bytes,
+      const security::SecureKey& key
   ) {
-    return bytes.size() <= kMaxImageBytes && security::writeEncryptedFile(path, bytes, key, imageContext(path));
+    return bytes.size() <= kMaxImageBytes
+        && security::writeEncryptedFile(path, bytes, key, imageContext(path));
   }
 
   // Encode each preview with the WebP icon preset.
-  std::optional<std::vector<std::uint8_t>> encodeWebpForHistory(const std::uint8_t* rgba, int w, int h, int stride) {
+  std::optional<std::vector<std::uint8_t>>
+  encodeWebpForHistory(const std::uint8_t* rgba, int w, int h, int stride) {
     WebPConfig config;
     if (!WebPConfigPreset(&config, WEBP_PRESET_ICON, kPersistWebPQuality)) {
       return std::nullopt;
@@ -221,7 +233,10 @@ namespace {
   }
 
   std::optional<NotificationImageData> imageFromJson(
-      const nlohmann::json& j, const std::filesystem::path& jsonFilePath, const security::SecureKey& key, bool legacy
+      const nlohmann::json& j,
+      const std::filesystem::path& jsonFilePath,
+      const security::SecureKey& key,
+      bool legacy
   ) {
     if (!j.is_object()) {
       return std::nullopt;
@@ -236,11 +251,13 @@ namespace {
 
     const auto fileOnly = j.value("image_file", std::string());
     if (!fileOnly.empty()) {
-      if (std::filesystem::path(fileOnly).filename() != fileOnly || fileOnly == "." || fileOnly == "..") {
+      if (std::filesystem::path(fileOnly).filename() != fileOnly
+          || fileOnly == "."
+          || fileOnly == "..") {
         throw std::runtime_error("invalid notification image filename");
       }
-      // A preview that is missing, unreadable, or fails authentication is dropped; the authenticated manifest
-      // still loads, and the next save prunes the unreferenced file.
+      // A preview that is missing, unreadable, or fails authentication is dropped; the
+      // authenticated manifest still loads, and the next save prunes the unreferenced file.
       const auto blobPath = assetsDirectoryForJson(jsonFilePath) / fileOnly;
       if (legacy) {
         auto bytes = readLegacy(blobPath, kMaxImageBytes);
@@ -250,9 +267,13 @@ namespace {
         }
         img.data = std::move(*bytes);
       } else {
-        auto result = security::readEncryptedFile(blobPath, key, imageContext(blobPath), kMaxImageBytes);
+        auto result =
+            security::readEncryptedFile(blobPath, key, imageContext(blobPath), kMaxImageBytes);
         if (!result.succeeded()) {
-          kLog.warn("dropping unreadable or unauthenticated notification image {}", blobPath.string());
+          kLog.warn(
+              "dropping unreadable or unauthenticated notification image {}",
+              blobPath.string()
+          );
           return std::nullopt;
         }
         img.data = std::move(result.plaintext);
@@ -278,7 +299,11 @@ namespace {
             return img;
           }
         }
-        kLog.warn("could not decode notification image blob {} ({})", blobPath.string(), decoded.error());
+        kLog.warn(
+            "could not decode notification image blob {} ({})",
+            blobPath.string(),
+            decoded.error()
+        );
       } else {
         kLog.warn("empty notification image blob {}", blobPath.string());
       }
@@ -295,7 +320,9 @@ namespace {
   }
 
   nlohmann::json imageToJson(
-      const NotificationImageData& img, const std::filesystem::path& jsonFilePath, uint32_t notificationId,
+      const NotificationImageData& img,
+      const std::filesystem::path& jsonFilePath,
+      uint32_t notificationId,
       const security::SecureKey& key
   ) {
     nlohmann::json j;
@@ -332,7 +359,8 @@ namespace {
     const auto webpPath = assetsDir / webpBase;
 
     // Reuse only authenticated encrypted previews.
-    if (security::readEncryptedFile(webpPath, key, imageContext(webpPath), kMaxImageBytes).succeeded()) {
+    if (security::readEncryptedFile(webpPath, key, imageContext(webpPath), kMaxImageBytes)
+            .succeeded()) {
       j["width"] = w;
       j["height"] = h;
       j["row_stride"] = w * 4;
@@ -348,7 +376,8 @@ namespace {
       encodedBuf = std::move(*advanced);
     } else {
       std::uint8_t* encoded = nullptr;
-      const std::size_t encodedSize = WebPEncodeRGBA(rgba.data(), w, h, w * 4, kPersistWebPQuality, &encoded);
+      const std::size_t encodedSize =
+          WebPEncodeRGBA(rgba.data(), w, h, w * 4, kPersistWebPQuality, &encoded);
       if (encoded != nullptr && encodedSize > 0) {
         encodedBuf.assign(encoded, encoded + encodedSize);
         WebPFree(encoded);
@@ -388,8 +417,11 @@ namespace {
     return j;
   }
 
-  nlohmann::json
-  notificationToJson(const Notification& n, const std::filesystem::path& jsonFilePath, const security::SecureKey& key) {
+  nlohmann::json notificationToJson(
+      const Notification& n,
+      const std::filesystem::path& jsonFilePath,
+      const security::SecureKey& key
+  ) {
     nlohmann::json j;
     j["id"] = n.id;
     j["origin"] = std::string(originStr(n.origin));
@@ -427,7 +459,10 @@ namespace {
   }
 
   Notification notificationFromJson(
-      const nlohmann::json& j, const std::filesystem::path& jsonFilePath, const security::SecureKey& key, bool legacy
+      const nlohmann::json& j,
+      const std::filesystem::path& jsonFilePath,
+      const security::SecureKey& key,
+      bool legacy
   ) {
     Notification n{};
     n.id = j.value("id", 0U);
@@ -472,7 +507,8 @@ namespace {
     return n;
   }
 
-  void collectReferencedImageFiles(const nlohmann::json& root, std::unordered_set<std::string>& out) {
+  void
+  collectReferencedImageFiles(const nlohmann::json& root, std::unordered_set<std::string>& out) {
     const auto entries = root.find("entries");
     if (entries == root.end() || !entries->is_array()) {
       return;
@@ -492,8 +528,10 @@ namespace {
     }
   }
 
-  bool
-  pruneOrphanImageBlobs(const std::filesystem::path& jsonFilePath, const std::unordered_set<std::string>& keepFiles) {
+  bool pruneOrphanImageBlobs(
+      const std::filesystem::path& jsonFilePath,
+      const std::unordered_set<std::string>& keepFiles
+  ) {
     const auto assetsDir = assetsDirectoryForJson(jsonFilePath);
     std::error_code ec;
     if (!std::filesystem::exists(assetsDir, ec)) {
@@ -537,12 +575,17 @@ bool secureNotificationHistory(const std::filesystem::path& path) {
     }
   }
   const auto assets = assetsDirectoryForJson(path);
-  return !std::filesystem::exists(assets, ec) ? !ec : FileUtils::setPrivateDirectoryPermissions(assets, ec);
+  return !std::filesystem::exists(assets, ec)
+      ? !ec
+      : FileUtils::setPrivateDirectoryPermissions(assets, ec);
 }
 
 bool loadNotificationHistoryFromFile(
-    const std::filesystem::path& path, std::deque<NotificationHistoryEntry>& out, std::uint32_t& outNextId,
-    std::uint64_t& outChangeSerial, const security::SecureKey& key
+    const std::filesystem::path& path,
+    std::deque<NotificationHistoryEntry>& out,
+    std::uint32_t& outNextId,
+    std::uint64_t& outChangeSerial,
+    const security::SecureKey& key
 ) {
   if (!secureNotificationHistory(path)) {
     return false;
@@ -555,7 +598,10 @@ bool loadNotificationHistoryFromFile(
     std::error_code ec;
     if (!std::filesystem::exists(legacyPath, ec)) {
       if (ec || std::filesystem::exists(legacyPath.string() + ".tmp", ec) || ec) {
-        kLog.warn("uncommitted notification history write {}.tmp was preserved", legacyPath.string());
+        kLog.warn(
+            "uncommitted notification history write {}.tmp was preserved",
+            legacyPath.string()
+        );
         return false;
       }
       out.clear();
@@ -635,8 +681,9 @@ bool loadNotificationHistoryFromFile(
     return false;
   }
   const auto manifest = security::readEncryptedFile(path, key, kHistoryContext, kMaxHistoryBytes);
-  const auto savedRoot = manifest.succeeded() ? nlohmann::json::parse(manifest.plaintext, nullptr, false)
-                                              : nlohmann::json(nlohmann::json::value_t::discarded);
+  const auto savedRoot = manifest.succeeded()
+      ? nlohmann::json::parse(manifest.plaintext, nullptr, false)
+      : nlohmann::json(nlohmann::json::value_t::discarded);
   if (savedRoot.is_discarded()) {
     kLog.warn("could not verify encrypted notification history");
     return false;
@@ -646,7 +693,8 @@ bool loadNotificationHistoryFromFile(
   if (legacy) {
     for (const auto& filename : keepImageFiles) {
       const auto asset = assetsDirectoryForJson(path) / filename;
-      if (!security::readEncryptedFile(asset, key, imageContext(asset), kMaxImageBytes).succeeded()) {
+      if (!security::readEncryptedFile(asset, key, imageContext(asset), kMaxImageBytes)
+               .succeeded()) {
         kLog.warn("could not verify migrated notification image {}", asset.string());
         return false;
       }
@@ -658,7 +706,10 @@ bool loadNotificationHistoryFromFile(
     std::filesystem::remove(legacyPath.string() + ".tmp", ec);
   }
   if (ec || !pruneOrphanImageBlobs(path, keepImageFiles)) {
-    kLog.warn("could not remove stale notification history files: {}", ec ? ec.message() : "image cleanup failed");
+    kLog.warn(
+        "could not remove stale notification history files: {}",
+        ec ? ec.message() : "image cleanup failed"
+    );
     return false;
   }
   out = std::move(loaded);
@@ -668,8 +719,11 @@ bool loadNotificationHistoryFromFile(
 }
 
 bool saveNotificationHistoryToFile(
-    const std::filesystem::path& path, const std::deque<NotificationHistoryEntry>& entries, std::uint32_t nextId,
-    std::uint64_t changeSerial, const security::SecureKey& key
+    const std::filesystem::path& path,
+    const std::deque<NotificationHistoryEntry>& entries,
+    std::uint32_t nextId,
+    std::uint64_t changeSerial,
+    const security::SecureKey& key
 ) {
   if (path.extension() != ".enc") {
     return false;
@@ -696,7 +750,8 @@ bool saveNotificationHistoryToFile(
 
   const auto text = root.dump(2, ' ', false, nlohmann::json::error_handler_t::replace);
   const auto bytes = std::span(reinterpret_cast<const std::uint8_t*>(text.data()), text.size());
-  if (bytes.size() > kMaxHistoryBytes || !security::writeEncryptedFile(path, bytes, key, kHistoryContext)) {
+  if (bytes.size() > kMaxHistoryBytes
+      || !security::writeEncryptedFile(path, bytes, key, kHistoryContext)) {
     kLog.warn("could not write notification history {}", path.string());
     return false;
   }

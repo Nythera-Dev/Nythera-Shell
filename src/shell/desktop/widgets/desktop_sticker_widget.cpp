@@ -28,7 +28,8 @@ namespace {
       return false;
     }
     for (std::size_t i = 0; i < n; ++i) {
-      const char a = static_cast<char>(std::tolower(static_cast<unsigned char>(s[s.size() - n + i])));
+      const char a =
+          static_cast<char>(std::tolower(static_cast<unsigned char>(s[s.size() - n + i])));
       const char b = static_cast<char>(std::tolower(static_cast<unsigned char>(suffix[i])));
       if (a != b) {
         return false;
@@ -52,15 +53,19 @@ void DesktopStickerWidget::create() {
       .out = &m_image,
       .fit = ImageFit::Contain,
       // doLayout sizes the sticker from the aspect ratio, known only once the decode lands.
-      .configure = [this](Image& control) { control.setAsyncReadyCallback([this] { requestLayout(); }); },
+      .configure = [this](Image& control) {
+        control.setAsyncReadyCallback([this] { requestLayout(); });
+      },
   });
   rootNode->addChild(std::move(image));
   setRoot(std::move(rootNode));
 }
 
 bool DesktopStickerWidget::applySetting(
-    const std::string& key, const WidgetSettingValue& value,
-    const std::unordered_map<std::string, WidgetSettingValue>& allSettings, Renderer& renderer
+    const std::string& key,
+    const WidgetSettingValue& value,
+    const std::unordered_map<std::string, WidgetSettingValue>& allSettings,
+    Renderer& renderer
 ) {
   if (key == "opacity") {
     if (const auto* v = std::get_if<double>(&value)) {
@@ -118,22 +123,29 @@ bool DesktopStickerWidget::tryLoadAnimated(Renderer& renderer) {
     return false;
   }
 
-  auto decoded = decodeAnimatedGif(bytes.data(), bytes.size(), kMaxStickerGifFrames, kMaxStickerGifBytes);
+  auto decoded =
+      decodeAnimatedGif(bytes.data(), bytes.size(), kMaxStickerGifFrames, kMaxStickerGifBytes);
   if (!decoded) {
     kLog.warn("sticker: failed to decode GIF \"{}\": {}", m_imagePath, decoded.error());
     return false;
   }
   if (decoded->frames.size() <= 1) {
-    return false; // single-frame GIF — fall through to setSourceFile (cheap, no extra textures held)
+    return false; // single-frame GIF — fall through to setSourceFile (cheap, no extra textures
+                  // held)
   }
   if (decoded->truncated) {
-    kLog.warn("sticker: GIF \"{}\" truncated at {} frames (resource cap)", m_imagePath, decoded->frames.size());
+    kLog.warn(
+        "sticker: GIF \"{}\" truncated at {} frames (resource cap)",
+        m_imagePath,
+        decoded->frames.size()
+    );
   }
 
   m_frames.reserve(decoded->frames.size());
   for (const auto& frame : decoded->frames) {
     TextureHandle handle =
-        renderer.textureManager().loadFromRgba(frame.rgba.data(), decoded->width, decoded->height, /*mipmap=*/false);
+        renderer.textureManager()
+            .loadFromRgba(frame.rgba.data(), decoded->width, decoded->height, /*mipmap=*/false);
     if (handle.id == 0) {
       kLog.warn("sticker: GPU upload failed for GIF \"{}\"", m_imagePath);
       unloadFrames();

@@ -12,7 +12,9 @@ namespace shell::dock {
         || source.width <= 0
         || source.height <= 0
         || source.rgba.size()
-            != static_cast<std::size_t>(source.width) * static_cast<std::size_t>(source.height) * 4U) {
+            != static_cast<std::size_t>(source.width)
+                * static_cast<std::size_t>(source.height)
+                * 4U) {
       return {};
     }
     const int size = iconSize * density;
@@ -27,7 +29,8 @@ namespace shell::dock {
     const float top = (static_cast<float>(size) - sourceHeight * scale) * 0.5F;
     // Every index below is non-negative: coordinates are clamped or offset by the padding.
     const auto index = [](int x, int y, int rowWidth) {
-      return static_cast<std::size_t>(y) * static_cast<std::size_t>(rowWidth) + static_cast<std::size_t>(x);
+      return static_cast<std::size_t>(y) * static_cast<std::size_t>(rowWidth)
+          + static_cast<std::size_t>(x);
     };
     const auto tap = [pad](int offset) { return static_cast<std::size_t>(offset + pad); };
     const auto count = static_cast<std::size_t>(width) * static_cast<std::size_t>(width);
@@ -50,7 +53,8 @@ namespace shell::dock {
         const float fy = v - 0.5F - static_cast<float>(iy);
         alpha[index(x + pad, y + pad, width)] = std::lerp(
             std::lerp(sample(ix, iy), sample(ix + 1, iy), fx),
-            std::lerp(sample(ix, iy + 1), sample(ix + 1, iy + 1), fx), fy
+            std::lerp(sample(ix, iy + 1), sample(ix + 1, iy + 1), fx),
+            fy
         );
       }
     }
@@ -70,7 +74,11 @@ namespace shell::dock {
         }
       }
     }
-    LoadedImageFile result{.rgba = std::vector<std::uint8_t>(count * 4U, 255), .width = width, .height = width};
+    LoadedImageFile result{
+        .rgba = std::vector<std::uint8_t>(count * 4U, 255),
+        .width = width,
+        .height = width
+    };
     for (int y = 0; y < width; ++y) {
       for (int x = 0; x < width; ++x) {
         float value = 0;

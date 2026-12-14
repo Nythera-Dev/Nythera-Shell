@@ -43,7 +43,8 @@ public:
   PersistentPanelHost(const PersistentPanelHost&) = delete;
   PersistentPanelHost& operator=(const PersistentPanelHost&) = delete;
 
-  void initialize(CompositorPlatform& platform, ConfigService* config, RenderContext* renderContext);
+  void
+  initialize(CompositorPlatform& platform, ConfigService* config, RenderContext* renderContext);
 
   void registerPanel(const std::string& id, std::unique_ptr<Panel> content);
   void unregisterPanel(const std::string& id);

@@ -6,6 +6,7 @@ namespace shell::dock {
 
   inline constexpr int kIconShadowPadding = 6;
 
-  [[nodiscard]] LoadedImageFile makeIconShadow(const LoadedImageFile& source, int iconSize, int density);
+  [[nodiscard]] LoadedImageFile
+  makeIconShadow(const LoadedImageFile& source, int iconSize, int density);
 
 } // namespace shell::dock

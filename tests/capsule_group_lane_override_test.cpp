@@ -50,8 +50,14 @@ start = [ "clock", "weather" ]
     ConfigService config;
 
     // Add a widget to the lane: the lane is now customized.
-    expect(config.setOverride(lanePath, std::vector<std::string>{"clock", "weather", "volume"}), "add widget writes");
-    expect(!std::filesystem::exists(legacySettings), "direct persistence must not create settings.toml");
+    expect(
+        config.setOverride(lanePath, std::vector<std::string>{"clock", "weather", "volume"}),
+        "add widget writes"
+    );
+    expect(
+        !std::filesystem::exists(legacySettings),
+        "direct persistence must not create settings.toml"
+    );
     expect(config.hasOverride(lanePath), "lane definition stored after add");
     expect(config.hasEffectiveOverride(lanePath), "lane override effective after add");
 
@@ -93,7 +99,10 @@ members = [ "network", "bluetooth" ]
         "add widget writes (file group)"
     );
     expect(config.hasEffectiveOverride(lanePath), "lane override effective after add (file group)");
-    expect(config.hasEffectiveBarLaneOverride(lanePath), "lane content overridden after add (file group)");
+    expect(
+        config.hasEffectiveBarLaneOverride(lanePath),
+        "lane content overridden after add (file group)"
+    );
 
     BarCapsuleGroupStyle group;
     group.id = "g1";
@@ -103,12 +112,24 @@ members = [ "network", "bluetooth" ]
     grouping.emplace_back(groupPath, std::vector<BarCapsuleGroupStyle>{group});
     expect(config.setOverrides(grouping), "grouping writes (file group)");
 
-    expect(config.hasEffectiveOverride(lanePath), "customized start lane stays reported as overridden");
-    expect(config.hasEffectiveOverride(groupPath), "group override effective after grouping (file group)");
-    expect(config.hasEffectiveBarLaneOverride(lanePath), "lane content overridden through its group");
+    expect(
+        config.hasEffectiveOverride(lanePath),
+        "customized start lane stays reported as overridden"
+    );
+    expect(
+        config.hasEffectiveOverride(groupPath),
+        "group override effective after grouping (file group)"
+    );
+    expect(
+        config.hasEffectiveBarLaneOverride(lanePath),
+        "lane content overridden through its group"
+    );
 
     // An untouched lane matching the built-in default is not overridden.
-    expect(!config.hasEffectiveBarLaneOverride({"bar", "default", "end"}), "untouched lane is not overridden");
+    expect(
+        !config.hasEffectiveBarLaneOverride({"bar", "default", "end"}),
+        "untouched lane is not overridden"
+    );
   }
 
   // Resetting a lane removes its list definition and drops groups owned exclusively by that lane,
@@ -143,16 +164,23 @@ members = [ "battery", "clock" ]
     edits.emplace_back(groupPath, std::vector<BarCapsuleGroupStyle>{first, second, third});
     expect(config.setOverrides(edits), "lane and groups updated");
     expect(config.hasEffectiveBarLaneOverride(lanePath), "start lane overridden");
-    expect(config.hasEffectiveBarLaneOverride({"bar", "default", "end"}), "end lane overridden through g2");
+    expect(
+        config.hasEffectiveBarLaneOverride({"bar", "default", "end"}),
+        "end lane overridden through g2"
+    );
 
     bool changed = false;
     expect(config.resetBarLaneOverride(lanePath, &changed) && changed, "resetting start writes");
     expect(!config.hasOverride(lanePath), "start lane definition removed after reset");
     expect(!config.hasEffectiveOverride(lanePath), "start lane clean after reset");
     expect(!config.hasEffectiveBarLaneOverride(lanePath), "start lane content clean after reset");
-    expect(config.hasEffectiveBarLaneOverride({"bar", "default", "end"}), "end lane keeps its group override");
     expect(
-        config.config().bars.at(0).startWidgets == BarConfig{}.startWidgets, "start lane reverted to built-in default"
+        config.hasEffectiveBarLaneOverride({"bar", "default", "end"}),
+        "end lane keeps its group override"
+    );
+    expect(
+        config.config().bars.at(0).startWidgets == BarConfig{}.startWidgets,
+        "start lane reverted to built-in default"
     );
 
     const auto& groups = config.config().bars.at(0).widgetCapsuleGroups;
@@ -160,7 +188,8 @@ members = [ "battery", "clock" ]
     const auto g2 = std::ranges::find(groups, "g2", &BarCapsuleGroupStyle::id);
     expect(g1 == groups.end(), "g1 owned exclusively by start was dropped on reset");
     expect(
-        g2 != groups.end() && g2->members == std::vector<std::string>{"battery", "clock", "cpu"}, "g2 keeps its members"
+        g2 != groups.end() && g2->members == std::vector<std::string>{"battery", "clock", "cpu"},
+        "g2 keeps its members"
     );
     expect(
         std::ranges::find(groups, "g3", &BarCapsuleGroupStyle::id) == groups.end(),

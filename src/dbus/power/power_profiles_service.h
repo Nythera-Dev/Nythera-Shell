@@ -61,7 +61,8 @@ public:
   void registerIpc(IpcService& ipc, const StateFeedbackCallback& stateFeedback = {});
 
 private:
-  [[nodiscard]] PowerProfilesChangeOrigin consumeActiveProfileChangeOrigin(std::string_view profile);
+  [[nodiscard]] PowerProfilesChangeOrigin
+  consumeActiveProfileChangeOrigin(std::string_view profile);
   void emitChangedIfNeeded(PowerProfilesState next, bool stateSnapshot);
 
   SystemBus& m_bus;

@@ -43,7 +43,8 @@ public:
     float inlineEntryGap = Style::spaceXs;
     bool matchAdjacentSpacing = false;
     std::optional<float> customItemSize;
-    // Read by TrayDrawerPanel, not by TrayWidget: they live here so the tray widget definition owns their defaults.
+    // Read by TrayDrawerPanel, not by TrayWidget: they live here so the tray widget definition owns
+    // their defaults.
     double drawerItemSize = Style::baseGlyphSize;
     bool detachedPanel = false;
     std::vector<std::string> iconOverrideBlacklist;
@@ -104,7 +105,8 @@ private:
   bool m_colorizeIcons = false;
   std::vector<Image*> m_loadedImages;
   std::vector<Image*> m_colorizedAppIcons;
-  // Item InputAreas by tray item id, reused across rebuilds so icon updates keep hover and press capture.
+  // Item InputAreas by tray item id, reused across rebuilds so icon updates keep hover and press
+  // capture.
   std::unordered_map<std::string, InputArea*> m_itemAreas;
   std::unordered_map<std::string, std::size_t> m_initialPixmaps;
   std::unordered_map<std::string, bool> m_preferPixmap;

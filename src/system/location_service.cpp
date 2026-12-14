@@ -64,18 +64,25 @@ void LocationService::initialize() {
   }
 }
 
-void LocationService::addChangeCallback(ChangeCallback callback) { m_callbacks.push_back(std::move(callback)); }
+void LocationService::addChangeCallback(ChangeCallback callback) {
+  m_callbacks.push_back(std::move(callback));
+}
 
 bool LocationService::networkResolutionConfigured() const noexcept {
   return m_config.autoLocate || !m_config.address.empty();
 }
 
-bool LocationService::resolving() const noexcept { return networkResolutionConfigured() && !m_resolved; }
+bool LocationService::resolving() const noexcept {
+  return networkResolutionConfigured() && !m_resolved;
+}
 
 std::optional<ResolvedLocation> LocationService::resolvedLocation() const noexcept {
   if (m_resolved && resolvedCoordinatesValid()) {
     return ResolvedLocation{
-        .latitude = m_latitude, .longitude = m_longitude, .name = m_name, .sourceLabel = m_sourceLabel
+        .latitude = m_latitude,
+        .longitude = m_longitude,
+        .name = m_name,
+        .sourceLabel = m_sourceLabel
     };
   }
   if (networkResolutionConfigured() || !manualCoordinatesValid()) {
@@ -106,7 +113,9 @@ int LocationService::pollTimeoutMs() const {
   if (m_nextRefreshAt <= now) {
     return 0;
   }
-  return static_cast<int>(std::chrono::ceil<std::chrono::milliseconds>(m_nextRefreshAt - now).count());
+  return static_cast<int>(
+      std::chrono::ceil<std::chrono::milliseconds>(m_nextRefreshAt - now).count()
+  );
 }
 
 void LocationService::tick() {
@@ -145,8 +154,10 @@ void LocationService::onConfigReload() {
   if (next == m_config) {
     return;
   }
-  const bool resolutionInputsChanged = next.autoLocate != m_config.autoLocate || next.address != m_config.address;
-  const bool manualCoordinatesChanged = next.latitude != m_config.latitude || next.longitude != m_config.longitude;
+  const bool resolutionInputsChanged =
+      next.autoLocate != m_config.autoLocate || next.address != m_config.address;
+  const bool manualCoordinatesChanged =
+      next.latitude != m_config.latitude || next.longitude != m_config.longitude;
   m_config = next;
 
   if (resolutionInputsChanged) {
@@ -179,16 +190,19 @@ void LocationService::startGeolocate() {
   const auto path = transportCacheDir() / "geolocate.json";
   const std::uint64_t serial = ++m_requestSerial;
   m_requestKind = RequestKind::Geolocate;
-  m_httpClient.download("https://api.noctalia.dev/geolocate", path, [this, path, serial](bool success) {
-    handleResponse(path, true, success, serial);
-  });
+  m_httpClient.download(
+      "https://api.noctalia.dev/geolocate",
+      path,
+      [this, path, serial](bool success) { handleResponse(path, true, success, serial); }
+  );
 }
 
 void LocationService::startAddressGeocode() {
   std::error_code ec;
   std::filesystem::create_directories(transportCacheDir(), ec);
   const auto path = transportCacheDir() / "geocode.json";
-  const std::string url = "https://api.noctalia.dev/geocode?city=" + StringUtils::urlEncode(m_config.address);
+  const std::string url =
+      "https://api.noctalia.dev/geocode?city=" + StringUtils::urlEncode(m_config.address);
   const std::uint64_t serial = ++m_requestSerial;
   m_requestKind = RequestKind::GeocodeAddress;
   m_httpClient.download(url, path, [this, path, serial](bool success) {
@@ -197,7 +211,10 @@ void LocationService::startAddressGeocode() {
 }
 
 void LocationService::handleResponse(
-    const std::filesystem::path& path, bool autoLocated, bool success, std::uint64_t serial
+    const std::filesystem::path& path,
+    bool autoLocated,
+    bool success,
+    std::uint64_t serial
 ) {
   if (serial != m_requestSerial) {
     return;
@@ -226,7 +243,8 @@ void LocationService::handleResponse(
     m_resolved = true;
     m_resolvedAutoLocate = autoLocated;
     m_resolvedAddress = m_config.address;
-    m_sourceLabel = autoLocated ? i18n::tr("location.source.auto") : i18n::tr("location.source.address");
+    m_sourceLabel =
+        autoLocated ? i18n::tr("location.source.auto") : i18n::tr("location.source.address");
     m_name = compactLocationLabel(name, country);
     if (m_name.empty()) {
       m_name = autoLocated ? i18n::tr("location.locations.current") : m_config.address;
@@ -237,8 +255,8 @@ void LocationService::handleResponse(
     saveCache();
     notifyChanged();
   } catch (const std::exception& e) {
-    m_error =
-        autoLocated ? i18n::tr("location.errors.parse-ip-geolocation") : i18n::tr("location.errors.parse-geocode");
+    m_error = autoLocated ? i18n::tr("location.errors.parse-ip-geolocation")
+                          : i18n::tr("location.errors.parse-geocode");
     kLog.warn("{}: {}", m_error, e.what());
     scheduleRetryAfterFailure();
     notifyChanged();
@@ -263,7 +281,9 @@ void LocationService::clearResolved() {
   m_nextRefreshAt = Clock::time_point{};
 }
 
-bool LocationService::resolvedCoordinatesValid() const noexcept { return coordinatesValid(m_latitude, m_longitude); }
+bool LocationService::resolvedCoordinatesValid() const noexcept {
+  return coordinatesValid(m_latitude, m_longitude);
+}
 
 bool LocationService::manualCoordinatesValid() const noexcept {
   return m_config.latitude.has_value()
@@ -285,13 +305,15 @@ std::filesystem::path LocationService::transportCacheDir() {
 }
 
 std::filesystem::path LocationService::stateCacheFilePath() {
-  if (const auto cache = FileUtils::applicationCacheDir(FileUtils::Application::Shell); !cache.empty()) {
+  if (const auto cache = FileUtils::applicationCacheDir(FileUtils::Application::Shell);
+      !cache.empty()) {
     return std::filesystem::path(cache) / "location.json";
   }
   return std::filesystem::path("/tmp") / "nythera-location-cache.json";
 }
 
-std::string LocationService::compactLocationLabel(const std::string& name, const std::string& country) {
+std::string
+LocationService::compactLocationLabel(const std::string& name, const std::string& country) {
   if (!name.empty() && !country.empty()) {
     return std::format("{}, {}", name, country);
   }

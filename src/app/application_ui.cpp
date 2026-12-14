@@ -113,18 +113,35 @@ void Application::initUiRenderSurfacesAndSettings() {
 
   m_renderContext.initialize(m_glShared);
   m_renderContext.setAsyncTextureCache(&m_asyncTextureCache);
-  m_glShared.setGraphicsResetCallback([this](RenderGraphicsResetStatus status) { onGraphicsReset(status); });
+  m_glShared.setGraphicsResetCallback([this](RenderGraphicsResetStatus status) {
+    onGraphicsReset(status);
+  });
   if (!m_glShared.hasSharedContext()) {
-    m_asyncTextureCache.setMakeCurrentCallback([this] { m_renderContext.backend().makeCurrentNoSurface(); });
+    m_asyncTextureCache.setMakeCurrentCallback([this] {
+      m_renderContext.backend().makeCurrentNoSurface();
+    });
   }
   syncShellFont();
   Style::setRtl(i18n::Service::instance().rtl());
   m_renderContext.setTextBaseDirection(i18n::Service::instance().rtl());
-  m_wallpaper.initialize(m_wayland, &m_configService, &m_renderContext, &m_sharedTextureCache, &m_themeService);
+  m_wallpaper.initialize(
+      m_wayland,
+      &m_configService,
+      &m_renderContext,
+      &m_sharedTextureCache,
+      &m_themeService
+  );
   m_backdrop.initialize(m_wayland, &m_configService, &m_sharedTextureCache, &m_glShared);
   m_settingsWindow.initialize(
-      m_wayland, &m_configService, &m_renderContext, &m_dependencyService, m_upowerService.get(), &m_idleManager,
-      &m_idleInhibitor, &m_compositorPlatform, m_accountsService.get()
+      m_wayland,
+      &m_configService,
+      &m_renderContext,
+      &m_dependencyService,
+      m_upowerService.get(),
+      &m_idleManager,
+      &m_idleInhibitor,
+      &m_compositorPlatform,
+      m_accountsService.get()
   );
   m_settingsWindow.setPluginManager(&m_pluginManager);
   // Rebuild Settings decoration when its effective haze enablement changes,
@@ -150,7 +167,8 @@ void Application::initUiRenderSurfacesAndSettings() {
     m_desktopWidgetsController.toggleEdit();
     if (!wasEditing && m_desktopWidgetsController.isEditing()) {
       notify::info(
-          "Nythera", i18n::tr("notifications.internal.desktop-widgets-editor"),
+          "Nythera",
+          i18n::tr("notifications.internal.desktop-widgets-editor"),
           i18n::tr("notifications.internal.desktop-widgets-editor-enabled")
       );
     }
@@ -161,7 +179,8 @@ void Application::initUiRenderSurfacesAndSettings() {
     }
     if (m_lockScreen.isActive()) {
       notify::info(
-          "Nythera", i18n::tr("notifications.internal.lockscreen-widgets-editor"),
+          "Nythera",
+          i18n::tr("notifications.internal.lockscreen-widgets-editor"),
           i18n::tr("notifications.internal.lockscreen-widgets-editor-blocked-locked")
       );
       return;
@@ -173,7 +192,8 @@ void Application::initUiRenderSurfacesAndSettings() {
     m_lockscreenWidgetsController.toggleEdit();
     if (!wasEditing && m_lockscreenWidgetsController.isEditing()) {
       notify::info(
-          "Nythera", i18n::tr("notifications.internal.lockscreen-widgets-editor"),
+          "Nythera",
+          i18n::tr("notifications.internal.lockscreen-widgets-editor"),
           i18n::tr("notifications.internal.lockscreen-widgets-editor-enabled")
       );
     }
@@ -191,14 +211,16 @@ void Application::initUiRenderSurfacesAndSettings() {
     m_settingsWindow.onExternalOptionsChanged();
     m_settingsWindow.markSettingsWriteSuccess(true);
     notify::info(
-        "Nythera", i18n::tr("notifications.internal.wallpaper-palette-export"),
+        "Nythera",
+        i18n::tr("notifications.internal.wallpaper-palette-export"),
         i18n::tr("notifications.internal.wallpaper-palette-export-success", "name", paletteName)
     );
   });
 }
 
 void Application::deliverAppConfigurationNotice(
-    std::string_view appName, const nythera::config::ConfigurationNotice& notice
+    std::string_view appName,
+    const nythera::config::ConfigurationNotice& notice
 ) {
   if (m_osdOverlay.isEnabled() && m_configService.config().osd.kinds.custom) {
     std::string value = notice.title;
@@ -235,7 +257,8 @@ void Application::performGreeterSync(bool quiet) {
       if (success) {
         if (!quiet) {
           notify::info(
-              "Nythera", i18n::tr("notifications.internal.greeter-sync"),
+              "Nythera",
+              i18n::tr("notifications.internal.greeter-sync"),
               i18n::tr("notifications.internal.greeter-sync-success")
           );
         }
@@ -243,7 +266,9 @@ void Application::performGreeterSync(bool quiet) {
       }
       if (quiet) {
         notify::error(
-            "Nythera", i18n::tr("notifications.internal.greeter-sync"), i18n::tr("settings.errors.sync-greeter")
+            "Nythera",
+            i18n::tr("notifications.internal.greeter-sync"),
+            i18n::tr("settings.errors.sync-greeter")
         );
       } else {
         m_settingsWindow.markSettingsWriteError(i18n::tr("settings.errors.sync-greeter"));
@@ -252,7 +277,11 @@ void Application::performGreeterSync(bool quiet) {
   };
 
   const auto launch = greeter::syncAppearanceToGreeterAsync(
-      m_configService, m_themeService.resolvedShellMode(), complete, &m_compositorPlatform, m_logindService != nullptr
+      m_configService,
+      m_themeService.resolvedShellMode(),
+      complete,
+      &m_compositorPlatform,
+      m_logindService != nullptr
   );
   if (launch == greeter::GreeterSyncLaunch::Busy) {
     return;
@@ -263,7 +292,9 @@ void Application::performGreeterSync(bool quiet) {
   if (launch == greeter::GreeterSyncLaunch::Failed) {
     if (quiet) {
       notify::error(
-          "Nythera", i18n::tr("notifications.internal.greeter-sync"), i18n::tr("settings.errors.sync-greeter")
+          "Nythera",
+          i18n::tr("notifications.internal.greeter-sync"),
+          i18n::tr("settings.errors.sync-greeter")
       );
     } else {
       m_settingsWindow.markSettingsWriteError(i18n::tr("settings.errors.sync-greeter"));
@@ -273,11 +304,14 @@ void Application::performGreeterSync(bool quiet) {
   if (launch == greeter::GreeterSyncLaunch::StagedOnly) {
     if (quiet) {
       notify::error(
-          "Nythera", i18n::tr("notifications.internal.greeter-sync"), i18n::tr("settings.errors.sync-greeter")
+          "Nythera",
+          i18n::tr("notifications.internal.greeter-sync"),
+          i18n::tr("settings.errors.sync-greeter")
       );
     } else {
       notify::info(
-          "Nythera", i18n::tr("notifications.internal.greeter-sync"),
+          "Nythera",
+          i18n::tr("notifications.internal.greeter-sync"),
           i18n::tr("notifications.internal.greeter-sync-pending-manual")
       );
     }
@@ -287,7 +321,8 @@ void Application::performGreeterSync(bool quiet) {
   if (!quiet) {
     const bool customPrivilege =
         !StringUtils::trim(m_configService.config().shell.greeterSync.privilegeCommand).empty();
-    const bool polkitAgentActive = m_configService.config().shell.polkitAgent && m_polkitAgent != nullptr;
+    const bool polkitAgentActive =
+        m_configService.config().shell.polkitAgent && m_polkitAgent != nullptr;
     const bool inSessionPolkit = likelySupportsInSessionPolkit();
     const char* pendingBodyKey = legacySync ? "notifications.internal.greeter-sync-pending-legacy"
                                             : "notifications.internal.greeter-sync-pending";
@@ -296,36 +331,44 @@ void Application::performGreeterSync(bool quiet) {
     } else if (!legacySync && !customPrivilege && !polkitAgentActive) {
       pendingBodyKey = "notifications.internal.greeter-sync-pending-console";
     }
-    notify::info("Nythera", i18n::tr("notifications.internal.greeter-sync"), i18n::tr(pendingBodyKey));
+    notify::info(
+        "Nythera",
+        i18n::tr("notifications.internal.greeter-sync"),
+        i18n::tr(pendingBodyKey)
+    );
   }
 
   if (!quiet) {
     const bool inSessionPolkit = likelySupportsInSessionPolkit();
-    m_greeterSyncTimeoutTimer.start(std::chrono::seconds(90), [this, generation, inSessionPolkit, legacySync] {
-      if (generation != m_greeterSyncGeneration) {
-        return;
-      }
-      DeferredCall::callLater([this, generation, inSessionPolkit, legacySync] {
-        if (generation != m_greeterSyncGeneration) {
-          return;
+    m_greeterSyncTimeoutTimer.start(
+        std::chrono::seconds(90),
+        [this, generation, inSessionPolkit, legacySync] {
+          if (generation != m_greeterSyncGeneration) {
+            return;
+          }
+          DeferredCall::callLater([this, generation, inSessionPolkit, legacySync] {
+            if (generation != m_greeterSyncGeneration) {
+              return;
+            }
+            notify::error(
+                "Nythera",
+                i18n::tr("notifications.internal.greeter-sync"),
+                i18n::tr(
+                    inSessionPolkit  ? "notifications.internal.greeter-sync-timeout"
+                        : legacySync ? "notifications.internal.greeter-sync-timeout-manual"
+                                     : "notifications.internal.greeter-sync-timeout-manual-pkexec"
+                )
+            );
+            m_settingsWindow.markSettingsWriteError(
+                i18n::tr(
+                    inSessionPolkit  ? "settings.errors.sync-greeter-timeout"
+                        : legacySync ? "settings.errors.sync-greeter-timeout-manual"
+                                     : "settings.errors.sync-greeter-timeout-manual-pkexec"
+                )
+            );
+          });
         }
-        notify::error(
-            "Nythera", i18n::tr("notifications.internal.greeter-sync"),
-            i18n::tr(
-                inSessionPolkit  ? "notifications.internal.greeter-sync-timeout"
-                    : legacySync ? "notifications.internal.greeter-sync-timeout-manual"
-                                 : "notifications.internal.greeter-sync-timeout-manual-pkexec"
-            )
-        );
-        m_settingsWindow.markSettingsWriteError(
-            i18n::tr(
-                inSessionPolkit  ? "settings.errors.sync-greeter-timeout"
-                    : legacySync ? "settings.errors.sync-greeter-timeout-manual"
-                                 : "settings.errors.sync-greeter-timeout-manual-pkexec"
-            )
-        );
-      });
-    });
+    );
   }
 }
 
@@ -335,14 +378,17 @@ void Application::scheduleGreeterAutoSync() {
     return;
   }
   m_greeterAutoSyncTimer.stop();
-  m_greeterAutoSyncTimer.start(std::chrono::milliseconds(1000), [this] { performGreeterSync(true); });
+  m_greeterAutoSyncTimer.start(std::chrono::milliseconds(1000), [this] {
+    performGreeterSync(true);
+  });
 }
 
 bool Application::syncShellFont() {
   text::refreshSystemFont();
   std::string family = text::resolveFontFamily(m_configService.config().shell.fontFamily);
   const float scale = m_configService.config().accessibility.fontScale;
-  // Only the settings window follows the system font size, like other desktop apps; it rebuilds itself.
+  // Only the settings window follows the system font size, like other desktop apps; it rebuilds
+  // itself.
   m_settingsWindow.setTextScale(scale * text::currentSystemFont().textScale(Style::fontSizeBody));
   if (family == m_appliedFontFamily && scale == m_appliedTextScale) {
     return false;
@@ -377,9 +423,19 @@ void Application::refreshFontConsumers() {
 
 void Application::initLockScreenAndSession() {
   m_lockScreen.initialize(
-      m_wayland, &m_renderContext, &m_configService, &m_sharedTextureCache, m_systemBus.get(), &m_compositorPlatform
+      m_wayland,
+      &m_renderContext,
+      &m_configService,
+      &m_sharedTextureCache,
+      m_systemBus.get(),
+      &m_compositorPlatform
   );
-  m_lockScreen.setLoginBoxServices(&m_sessionActionRunner, m_mprisService.get(), &m_weatherService, &m_httpClient);
+  m_lockScreen.setLoginBoxServices(
+      &m_sessionActionRunner,
+      m_mprisService.get(),
+      &m_weatherService,
+      &m_httpClient
+  );
   m_wallpaper.setAutomationGate([this] {
     if (m_lockScreen.isActive()) {
       return false;
@@ -438,7 +494,9 @@ void Application::initLockScreenAndSession() {
       },
       [this] { releaseSleepDelayInhibitIfPending(); }
   );
-  m_compositorPlatform.setOutputPowerChangeCallback([this] { m_lockScreen.onOutputPowerChanged(); });
+  m_compositorPlatform.setOutputPowerChangeCallback([this] {
+    m_lockScreen.onOutputPowerChanged();
+  });
   if (m_logindService != nullptr) {
     m_logindService->setSessionLockIntegrationEnabled(m_configService.isLockScreenEnabled());
     m_logindService->setLockBeforeSuspendEnabled(m_configService.shouldLockBeforeSuspend());
@@ -460,13 +518,18 @@ void Application::initLockScreenAndSession() {
   SessionActionHooks sessionActionHooks;
   sessionActionHooks.onLogout = [this] { return m_hookManager.fireBlocking(HookKind::LoggingOut); };
   sessionActionHooks.onReboot = [this] { return m_hookManager.fireBlocking(HookKind::Rebooting); };
-  sessionActionHooks.onShutdown = [this] { return m_hookManager.fireBlocking(HookKind::ShuttingDown); };
+  sessionActionHooks.onShutdown = [this] {
+    return m_hookManager.fireBlocking(HookKind::ShuttingDown);
+  };
   sessionActionHooks.onBeforePlainSuspend = [this] { m_skipLockOnNextSleep = true; };
   sessionActionHooks.onPlainSuspendAborted = [this] { m_skipLockOnNextSleep = false; };
   m_sessionActionRunner.setHooks(std::move(sessionActionHooks));
   m_sessionActionRunner.setPowerConfig(m_configService.config().shell.session.power);
   m_configService.addReloadCallback(
-      [this] { m_sessionActionRunner.setPowerConfig(m_configService.config().shell.session.power); }, "session-power"
+      [this] {
+        m_sessionActionRunner.setPowerConfig(m_configService.config().shell.session.power);
+      },
+      "session-power"
   );
 }
 
@@ -637,7 +700,8 @@ void Application::initPanelManagerAndPanels() {
     }
   });
   m_settingsWindow.setOpenWallpaperPanel([this] {
-    wl_output* output = m_compositorPlatform.preferredInteractiveOutput(std::chrono::milliseconds(1200));
+    wl_output* output =
+        m_compositorPlatform.preferredInteractiveOutput(std::chrono::milliseconds(1200));
     m_panelManager.openPanel("wallpaper", PanelOpenRequest{.output = output});
   });
   m_settingsWindow.setCalendarService(&m_calendarService);
@@ -647,24 +711,33 @@ void Application::initPanelManagerAndPanels() {
   });
   m_settingsWindow.setClipboardService(&m_clipboardService);
   m_settingsWindow.setNotificationManager(&m_notificationManager);
-  m_clipboardService.setPersistenceChangeCallback([this] { m_settingsWindow.onExternalOptionsChanged(); });
+  m_clipboardService.setPersistenceChangeCallback([this] {
+    m_settingsWindow.onExternalOptionsChanged();
+  });
   m_settingsWindow.setResetEncryptedStorage([this] {
     const bool clipboardCleared = m_clipboardService.clearEncryptedPersistenceForRecovery();
     const bool calendarCleared = m_calendarService.clearEncryptedCacheForRecovery();
     const bool notificationsCleared = m_notificationManager.clearEncryptedHistoryForRecovery();
     if (!clipboardCleared || !calendarCleared || !notificationsCleared) {
-      m_settingsWindow.showTransientStatus(i18n::tr("settings.storage-recovery.error-delete"), true);
+      m_settingsWindow.showTransientStatus(
+          i18n::tr("settings.storage-recovery.error-delete"),
+          true
+      );
       m_settingsWindow.onExternalOptionsChanged();
       return;
     }
     m_storageKeyProvider.resetAfterEncryptedDataCleared([this](bool success) {
       m_settingsWindow.showTransientStatus(
-          i18n::tr(success ? "settings.storage-recovery.success" : "settings.storage-recovery.error-key"), !success
+          i18n::tr(
+              success ? "settings.storage-recovery.success" : "settings.storage-recovery.error-key"
+          ),
+          !success
       );
       m_settingsWindow.onExternalOptionsChanged();
     });
   });
-  auto clipboardPanel = std::make_unique<ClipboardPanel>(&m_clipboardService, &m_configService, &m_asyncTextureCache);
+  auto clipboardPanel =
+      std::make_unique<ClipboardPanel>(&m_clipboardService, &m_configService, &m_asyncTextureCache);
   clipboardPanel->setActivateCallback([this](const ClipboardEntry& entry) {
     const ClipboardAutoPasteMode mode = m_configService.config().shell.clipboardAutoPaste;
     if (mode == ClipboardAutoPasteMode::Off) {
@@ -673,28 +746,42 @@ void Application::initPanelManagerAndPanels() {
     }
     // Auto-paste injects a keystroke into whatever holds keyboard focus. The animated close keeps
     // the panel surface (and its keyboard focus) alive for the duration of the reveal animation, so
-    // the keys would land on the closing panel instead of the target window. Close without animation
-    // so focus returns to the toplevel before we paste, mirroring the launcher's app-launch close.
+    // the keys would land on the closing panel instead of the target window. Close without
+    // animation so focus returns to the toplevel before we paste, mirroring the launcher's
+    // app-launch close.
     m_panelManager.closePanel(false);
     const bool isImage = entry.isImage();
     m_clipboardAutoPasteTimer.stop();
-    m_clipboardAutoPasteTimer.start(std::chrono::milliseconds(Style::animFast + 30), [this, isImage] {
-      DeferredCall::callLater([this, isImage] {
-        const ClipboardAutoPasteMode activeMode = m_configService.config().shell.clipboardAutoPaste;
-        (void)clipboard_paste::pasteEntry(isImage, activeMode, m_virtualKeyboardService);
-      });
-    });
+    m_clipboardAutoPasteTimer.start(
+        std::chrono::milliseconds(Style::animFast + 30),
+        [this, isImage] {
+          DeferredCall::callLater([this, isImage] {
+            const ClipboardAutoPasteMode activeMode =
+                m_configService.config().shell.clipboardAutoPaste;
+            (void)clipboard_paste::pasteEntry(isImage, activeMode, m_virtualKeyboardService);
+          });
+        }
+    );
   });
   m_panelManager.registerPanel("clipboard", std::move(clipboardPanel));
   syncClipboardService();
-  m_panelManager.registerPanel("session", std::make_unique<SessionPanel>(&m_configService, m_sessionActionRunner));
   m_panelManager.registerPanel(
-      "screen-recorder", std::make_unique<ScreenRecorderPanel>(m_screenRecorderService, m_configService)
+      "session",
+      std::make_unique<SessionPanel>(&m_configService, m_sessionActionRunner)
+  );
+  m_panelManager.registerPanel(
+      "screen-recorder",
+      std::make_unique<ScreenRecorderPanel>(m_screenRecorderService, m_configService)
   );
   m_panelManager.registerPanel("test", std::make_unique<TestPanel>());
-  m_panelManager.registerPanel("window-inspector", std::make_unique<WindowInspectorPanel>(m_compositorPlatform));
-  m_workspaceMapWindow = std::make_unique<WorkspaceMapWindow>(m_compositorPlatform, m_configService, m_renderContext);
-  auto workspaceMapPanel = std::make_unique<WorkspaceMapPanel>(m_compositorPlatform, &m_configService);
+  m_panelManager.registerPanel(
+      "window-inspector",
+      std::make_unique<WindowInspectorPanel>(m_compositorPlatform)
+  );
+  m_workspaceMapWindow =
+      std::make_unique<WorkspaceMapWindow>(m_compositorPlatform, m_configService, m_renderContext);
+  auto workspaceMapPanel =
+      std::make_unique<WorkspaceMapPanel>(m_compositorPlatform, &m_configService);
   workspaceMapPanel->setExpandCallback([this](const std::string& outputName) {
     m_panelManager.closePanel(false);
     m_workspaceMapWindow->open(outputName);
@@ -744,16 +831,27 @@ void Application::initPanelManagerAndPanels() {
   ControlCenterPanel* controlCenterPanelPtr = controlCenterPanel.get();
   m_panelManager.registerPanel("control-center", std::move(controlCenterPanel));
   {
-    auto launcherPanel =
-        std::make_unique<LauncherPanel>(&m_configService, m_accountsService.get(), &m_asyncTextureCache);
-    launcherPanel->addProvider(std::make_unique<AppProvider>(&m_configService, &m_compositorPlatform));
-    launcherPanel->addProvider(std::make_unique<WallpaperProvider>(&m_configService, &m_wayland, &m_themeService));
+    auto launcherPanel = std::make_unique<LauncherPanel>(
+        &m_configService,
+        m_accountsService.get(),
+        &m_asyncTextureCache
+    );
+    launcherPanel->addProvider(
+        std::make_unique<AppProvider>(&m_configService, &m_compositorPlatform)
+    );
+    launcherPanel->addProvider(
+        std::make_unique<WallpaperProvider>(&m_configService, &m_wayland, &m_themeService)
+    );
     launcherPanel->addProvider(std::make_unique<WindowProvider>(&m_compositorPlatform));
     launcherPanel->addProvider(
         std::make_unique<PanelProvider>(&m_panelManager, controlCenterPanelPtr, &m_configService)
     );
-    launcherPanel->addProvider(std::make_unique<SessionProvider>(&m_configService, &m_sessionActionRunner));
-    launcherPanel->addProvider(std::make_unique<MathProvider>(&m_clipboardService, &m_configService, &m_httpClient));
+    launcherPanel->addProvider(
+        std::make_unique<SessionProvider>(&m_configService, &m_sessionActionRunner)
+    );
+    launcherPanel->addProvider(
+        std::make_unique<MathProvider>(&m_clipboardService, &m_configService, &m_httpClient)
+    );
     launcherPanel->addProvider(std::make_unique<EmojiProvider>(&m_clipboardService));
     launcherPanel->setCopiedActivationCallback([this] {
       const ClipboardAutoPasteMode mode = m_configService.config().shell.launcher.autoPaste;
@@ -763,7 +861,8 @@ void Application::initPanelManagerAndPanels() {
       m_launcherAutoPasteTimer.stop();
       m_launcherAutoPasteTimer.start(std::chrono::milliseconds(Style::animFast + 30), [this] {
         DeferredCall::callLater([this] {
-          const ClipboardAutoPasteMode activeMode = m_configService.config().shell.launcher.autoPaste;
+          const ClipboardAutoPasteMode activeMode =
+              m_configService.config().shell.launcher.autoPaste;
           (void)clipboard_paste::pasteEntry(false, activeMode, m_virtualKeyboardService);
         });
       });
@@ -790,14 +889,16 @@ void Application::initPanelManagerAndPanels() {
       m_launcherPanel->clearUsage();
     }
     notify::info(
-        "Nythera", i18n::tr("notifications.internal.launcher-usage-reset"),
+        "Nythera",
+        i18n::tr("notifications.internal.launcher-usage-reset"),
         i18n::tr("notifications.internal.launcher-usage-reset-success")
     );
   });
   m_settingsWindow.setResetScreenTime([this] {
     m_screenTimeService.clearAll();
     notify::info(
-        "Nythera", i18n::tr("notifications.internal.screen-time-reset"),
+        "Nythera",
+        i18n::tr("notifications.internal.screen-time-reset"),
         i18n::tr("notifications.internal.screen-time-reset-success")
     );
   });
@@ -806,18 +907,22 @@ void Application::initPanelManagerAndPanels() {
   reloadPluginPanels();
   reloadPluginLayers();
   m_configService.addReloadCallback([this] { m_pluginLayerHost.onConfigReload(); });
-  m_overviewLauncherCapture.initialize(m_wayland, &m_renderContext, m_compositorPlatform, m_panelManager);
+  m_overviewLauncherCapture
+      .initialize(m_wayland, &m_renderContext, m_compositorPlatform, m_panelManager);
   m_overviewLauncherCapture.setEnabled(overviewTypeToLaunchEnabled(m_configService));
-  m_overviewLauncherCapture.setOpenLauncherCallback(
-      [this](std::string_view initialQuery, wl_output* output, std::string_view sourceBarName) {
-        if (m_panelManager.isOpenPanel("launcher")) {
-          return;
-        }
-        m_panelManager.openPanel(
-            "launcher", PanelOpenRequest{.output = output, .context = initialQuery, .sourceBarName = sourceBarName}
-        );
-      }
-  );
+  m_overviewLauncherCapture.setOpenLauncherCallback([this](
+                                                        std::string_view initialQuery,
+                                                        wl_output* output,
+                                                        std::string_view sourceBarName
+                                                    ) {
+    if (m_panelManager.isOpenPanel("launcher")) {
+      return;
+    }
+    m_panelManager.openPanel(
+        "launcher",
+        PanelOpenRequest{.output = output, .context = initialQuery, .sourceBarName = sourceBarName}
+    );
+  });
   m_compositorPlatform.setOverviewChangeCallback([this] {
     m_overviewLauncherCapture.sync();
     m_bar.scheduleSmartAutoHideReevaluation();
@@ -828,7 +933,8 @@ void Application::initPanelManagerAndPanels() {
     m_bar.refresh();
     if (m_panelManager.isAttachedOpen()) {
       m_bar.revealAutoHideForAttachedPanel(
-          m_panelManager.attachedPanelOutput(), m_panelManager.attachedSourceBarName()
+          m_panelManager.attachedPanelOutput(),
+          m_panelManager.attachedSourceBarName()
       );
     }
   });
@@ -846,14 +952,24 @@ void Application::initPanelManagerAndPanels() {
   m_panelManager.registerPanel(
       "wallpaper",
       std::make_unique<WallpaperPanel>(
-          &m_wayland, &m_configService, &m_thumbnailService, &m_wallpaperScanner, &m_themeService
+          &m_wayland,
+          &m_configService,
+          &m_thumbnailService,
+          &m_wallpaperScanner,
+          &m_themeService
       )
   );
-  m_panelManager.registerPanel("tray-drawer", std::make_unique<TrayDrawerPanel>(m_trayService.get(), &m_configService));
+  m_panelManager.registerPanel(
+      "tray-drawer",
+      std::make_unique<TrayDrawerPanel>(m_trayService.get(), &m_configService)
+  );
   m_panelManager.registerPanel("polkit", std::make_unique<PolkitPanel>(&m_configService, [this] {
                                  return m_polkitAgent.get();
                                }));
-  m_panelManager.registerPanel("setup-wizard", std::make_unique<SetupWizardPanel>(&m_configService, &m_wayland));
+  m_panelManager.registerPanel(
+      "setup-wizard",
+      std::make_unique<SetupWizardPanel>(&m_configService, &m_wayland)
+  );
 
   if (SetupWizardPanel::isFirstRun(m_configService)) {
     DeferredCall::callLater([] { PanelManager::instance().togglePanel("setup-wizard"); });
@@ -862,7 +978,12 @@ void Application::initPanelManagerAndPanels() {
 
 void Application::initNotificationAndOsd() {
   m_notificationToast.initialize(
-      m_wayland, m_compositorPlatform, &m_configService, &m_notificationManager, &m_renderContext, &m_httpClient,
+      m_wayland,
+      m_compositorPlatform,
+      &m_configService,
+      &m_notificationManager,
+      &m_renderContext,
+      &m_httpClient,
       &m_jobProgressManager
   );
   m_bar.setIslandAlertCallback([this] {
@@ -878,10 +999,14 @@ void Application::initNotificationAndOsd() {
     m_notificationManager.setFilters(m_configService.config().notification.filters);
   };
   auto applyHistoryRetention = [this] {
-    m_notificationManager.setHistoryRetentionHours(m_configService.config().notification.historyRetentionHours);
+    m_notificationManager.setHistoryRetentionHours(
+        m_configService.config().notification.historyRetentionHours
+    );
   };
   auto applyDismissedHistory = [this] {
-    m_notificationManager.setKeepDismissedInHistory(m_configService.config().notification.keepDismissedInHistory);
+    m_notificationManager.setKeepDismissedInHistory(
+        m_configService.config().notification.keepDismissedInHistory
+    );
   };
   applyDismissedHistory();
   m_configService.addReloadCallback(applyDismissedHistory);
@@ -894,16 +1019,23 @@ void Application::initNotificationAndOsd() {
 
   TooltipManager::instance().initialize(m_wayland, &m_configService, &m_renderContext);
   m_osdOverlay.initialize(m_wayland, m_compositorPlatform, &m_configService, &m_renderContext);
-  m_osdOverlay.setContentInterceptor([this](const OsdContent& content) { return m_bar.routeDynamicFeedback(content); });
-  m_mediaOsd.setPlaybackStartedCallback([this](const OsdContent& content) { m_bar.routeDynamicFeedback(content); });
+  m_osdOverlay.setContentInterceptor([this](const OsdContent& content) {
+    return m_bar.routeDynamicFeedback(content);
+  });
+  m_mediaOsd.setPlaybackStartedCallback([this](const OsdContent& content) {
+    m_bar.routeDynamicFeedback(content);
+  });
   m_windowSwitcher.initialize(m_wayland, &m_renderContext, m_compositorPlatform, &m_configService);
   m_configService.addReloadCallback([this] { m_windowSwitcher.onConfigReload(); });
   m_configService.addReloadCallback([this] { m_osdOverlay.onConfigReload(); });
-  m_scriptApi.setShowOsdHook(
-      [this](const std::string& icon, const std::string& value, std::optional<double> progress, bool inactive) {
-        m_osdOverlay.show(customOsdContent(icon, value, progress, inactive));
-      }
-  );
+  m_scriptApi.setShowOsdHook([this](
+                                 const std::string& icon,
+                                 const std::string& value,
+                                 std::optional<double> progress,
+                                 bool inactive
+                             ) {
+    m_osdOverlay.show(customOsdContent(icon, value, progress, inactive));
+  });
   {
     const std::string configDir = FileUtils::applicationConfigDir(FileUtils::Application::Files);
     auto& filesMonitor = m_appConfigMonitors.addMonitor({
@@ -914,17 +1046,25 @@ void Application::initNotificationAndOsd() {
             .appId = "files",
             .displayName = "Nythera Files",
             .configDir = configDir,
-            .isApplicationInstalled = [] { return nythera::config::isExecutableInstalled("nythera-file-manager"); },
+            .isApplicationInstalled =
+                [] { return nythera::config::isExecutableInstalled("nythera-file-manager"); },
             .trustAttestedWrites = true,
         }),
     });
     const std::string displayName = filesMonitor.displayName();
-    filesMonitor.setProblemCallback(
-        [this, displayName](const nythera::config::ConfigurationProblem& problem, const std::filesystem::path& dir) {
-          deliverAppConfigurationNotice(displayName, nythera::config::invalidConfigurationNotice(problem, dir));
-        }
-    );
-    filesMonitor.setReloadCallback([this, displayName](const nythera::config::SourcedMergeResult&, bool manualReload) {
+    filesMonitor.setProblemCallback([this, displayName](
+                                        const nythera::config::ConfigurationProblem& problem,
+                                        const std::filesystem::path& dir
+                                    ) {
+      deliverAppConfigurationNotice(
+          displayName,
+          nythera::config::invalidConfigurationNotice(problem, dir)
+      );
+    });
+    filesMonitor.setReloadCallback([this, displayName](
+                                       const nythera::config::SourcedMergeResult&,
+                                       bool manualReload
+                                   ) {
       if (manualReload) {
         deliverAppConfigurationNotice(displayName, nythera::config::reloadedConfigurationNotice());
       }
@@ -933,7 +1073,8 @@ void Application::initNotificationAndOsd() {
   m_idleGraceOverlay.initialize(m_wayland, &m_renderContext);
   m_screenRecorderService.initialize(m_wayland, m_renderContext, [this] {
     m_bar.requestLayout();
-    if (m_panelManager.isOpenPanel("control-center") || m_panelManager.isOpenPanel("screen-recorder")) {
+    if (m_panelManager.isOpenPanel("control-center")
+        || m_panelManager.isOpenPanel("screen-recorder")) {
       m_panelManager.refresh();
     }
   });
@@ -946,7 +1087,9 @@ void Application::initNotificationAndOsd() {
   m_idleManager.initialize(
       m_wayland,
       [this](
-          const std::string& behaviorName, std::chrono::milliseconds fadeIn, bool willLockSession,
+          const std::string& behaviorName,
+          std::chrono::milliseconds fadeIn,
+          bool willLockSession,
           std::function<void()> onFadeComplete
       ) {
         (void)behaviorName;
@@ -957,18 +1100,21 @@ void Application::initNotificationAndOsd() {
         if (m_configService.isLockScreenEnabled()) {
           m_lockScreen.primeDesktopCaptures();
         }
-        DeferredCall::callLater([this, generation, fadeIn, done = std::move(onFadeComplete)] mutable {
-          if (generation != m_idleGraceOverlayGeneration) {
-            return;
-          }
-          m_idleGraceOverlay.show(fadeIn, std::move(done));
-        });
+        DeferredCall::callLater(
+            [this, generation, fadeIn, done = std::move(onFadeComplete)] mutable {
+              if (generation != m_idleGraceOverlayGeneration) {
+                return;
+              }
+              m_idleGraceOverlay.show(fadeIn, std::move(done));
+            }
+        );
       },
       [this](bool userCancelled, bool willLockSession) {
         ++m_idleGraceOverlayGeneration;
         // Keep the overlay only when handing off to Nythera's lock screen (avoids a flash).
         // External lockers never take ownership; deferred hide also races with suspend.
-        const bool handoffToLockScreen = !userCancelled && willLockSession && m_configService.isLockScreenEnabled();
+        const bool handoffToLockScreen =
+            !userCancelled && willLockSession && m_configService.isLockScreenEnabled();
         if (!handoffToLockScreen) {
           m_idleGraceOverlay.hide();
           m_lockScreen.clearPrimedDesktopCaptures();
@@ -1081,34 +1227,43 @@ void Application::initBarDockAndLayout() {
     return m_settingsWindow.openToPlugin(std::move(pluginId));
   });
   m_panelManager.setAttachedPanelGeometryCallback(
-      [this](wl_output* output, std::string_view barName, const std::optional<AttachedPanelGeometry>& geometry) {
-        m_bar.setAttachedPanelGeometry(output, barName, geometry);
-      }
+      [this](
+          wl_output* output,
+          std::string_view barName,
+          const std::optional<AttachedPanelGeometry>& geometry
+      ) { m_bar.setAttachedPanelGeometry(output, barName, geometry); }
   );
   m_panelManager.setClickShieldExcludeRectsProvider([this](wl_output* output) {
     return m_bar.surfaceRectsForOutput(output);
   });
   m_panelManager.setFocusGrabBarSurfacesProvider([this] { return m_bar.allBarSurfaces(); });
-  m_panelManager.setAttachedPanelAvailabilityCallback([this](wl_output* output, std::string_view barName) {
-    return m_bar.canAttachPanelToBar(output, barName);
-  });
+  m_panelManager.setAttachedPanelAvailabilityCallback(
+      [this](wl_output* output, std::string_view barName) {
+        return m_bar.canAttachPanelToBar(output, barName);
+      }
+  );
   m_panelManager.setBarFrameProvider([this](wl_output* output, std::string_view name) {
     return m_bar.frameForBar(output, name);
   });
   m_panelManager.setBarConfigProvider([this](wl_output* output, std::string_view barName) {
     return m_bar.configForBar(output, barName);
   });
-  m_panelManager.setAttachedPanelStateCallback([this](wl_output* output, std::string_view barName, bool open) {
-    m_bar.setAttachedPanelOpen(output, barName, open);
-  });
-  m_panelManager.setAttachedPanelBarSettledCallback([this](wl_output* output, std::string_view barName) {
-    return m_bar.isAttachedPanelBarSettled(output, barName);
-  });
+  m_panelManager.setAttachedPanelStateCallback(
+      [this](wl_output* output, std::string_view barName, bool open) {
+        m_bar.setAttachedPanelOpen(output, barName, open);
+      }
+  );
+  m_panelManager.setAttachedPanelBarSettledCallback(
+      [this](wl_output* output, std::string_view barName) {
+        return m_bar.isAttachedPanelBarSettled(output, barName);
+      }
+  );
   m_bar.setAutoHideSuppressionCallback([this](const BarInstance& instance) {
     if (m_trayMenu.isOpen()) {
       return true;
     }
-    return m_panelManager.isAttachedOpen() && m_panelManager.attachedSourceBarName() == instance.barConfig.name;
+    return m_panelManager.isAttachedOpen()
+        && m_panelManager.attachedSourceBarName() == instance.barConfig.name;
   });
   // When config reloads, refresh any open panel: bar-driven attached decoration restyle and
   // shell-driven compositor blur.
@@ -1123,14 +1278,17 @@ void Application::initBarDockAndLayout() {
 
   m_layerPopupHosts.registerHost(
       [this](wl_surface* surface) {
-        if (auto context = m_lockscreenWidgetsController.popupParentContextForSurface(surface); context.has_value()) {
+        if (auto context = m_lockscreenWidgetsController.popupParentContextForSurface(surface);
+            context.has_value()) {
           return context;
         }
         return m_desktopWidgetsController.popupParentContextForSurface(surface);
       },
-      {}, {},
+      {},
+      {},
       [this] {
-        if (auto context = m_lockscreenWidgetsController.fallbackPopupParentContext(); context.has_value()) {
+        if (auto context = m_lockscreenWidgetsController.fallbackPopupParentContext();
+            context.has_value()) {
           return context;
         }
         return m_desktopWidgetsController.fallbackPopupParentContext();
@@ -1153,17 +1311,33 @@ void Application::initBarDockAndLayout() {
       }
   );
   m_layerPopupHosts.registerHost(
-      [this](wl_surface* surface) { return m_settingsWindow.popupParentContextForSurface(surface); }, {}, {},
+      [this](wl_surface* surface) {
+        return m_settingsWindow.popupParentContextForSurface(surface);
+      },
+      {},
+      {},
       [this] { return m_settingsWindow.fallbackPopupParentContext(); }
   );
 
-  m_colorPickerDialogPopup.initialize(m_wayland, m_configService, m_renderContext, m_layerPopupHosts);
-  m_glyphPickerDialogPopup.initialize(m_wayland, m_configService, m_renderContext, m_layerPopupHosts);
-  m_fileDialogPopup.initialize(m_wayland, m_configService, m_renderContext, m_layerPopupHosts, m_thumbnailService);
-  m_searchPickerDialogPopup.initialize(m_wayland, m_configService, m_renderContext, m_layerPopupHosts);
+  m_colorPickerDialogPopup
+      .initialize(m_wayland, m_configService, m_renderContext, m_layerPopupHosts);
+  m_glyphPickerDialogPopup
+      .initialize(m_wayland, m_configService, m_renderContext, m_layerPopupHosts);
+  m_fileDialogPopup.initialize(
+      m_wayland,
+      m_configService,
+      m_renderContext,
+      m_layerPopupHosts,
+      m_thumbnailService
+  );
+  m_searchPickerDialogPopup
+      .initialize(m_wayland, m_configService, m_renderContext, m_layerPopupHosts);
   SearchPickerDialog::setPopup(&m_searchPickerDialogPopup);
   m_settingsWindow.initializeDialogPresenter(
-      m_colorPickerDialogPopup, m_glyphPickerDialogPopup, m_fileDialogPopup, m_thumbnailService
+      m_colorPickerDialogPopup,
+      m_glyphPickerDialogPopup,
+      m_fileDialogPopup,
+      m_thumbnailService
   );
   ColorPickerDialog::setPresenter(m_settingsWindow.colorPickerDialogPresenter());
   GlyphPickerDialog::setPresenter(m_settingsWindow.glyphPickerDialogPresenter());
@@ -1215,8 +1389,12 @@ void Application::initWidgetControllersAndCallbacks() {
       .widgets = desktopWidgetServices,
       .lockscreenWidgets = &m_lockscreenWidgetsController,
   });
-  m_desktopWidgetsController.setOnEnterEditCallback([this] { m_settingsWindow.closeForWidgetEditor(); });
-  m_lockscreenWidgetsController.setOnEnterEditCallback([this] { m_settingsWindow.closeForWidgetEditor(); });
+  m_desktopWidgetsController.setOnEnterEditCallback([this] {
+    m_settingsWindow.closeForWidgetEditor();
+  });
+  m_lockscreenWidgetsController.setOnEnterEditCallback([this] {
+    m_settingsWindow.closeForWidgetEditor();
+  });
   const auto restoreSettingsAfterWidgetEditor = [this] {
     DeferredCall::callLater([this] {
       if (!m_desktopWidgetsController.isEditing() && !m_lockscreenWidgetsController.isEditing()) {
@@ -1309,15 +1487,18 @@ void Application::initWidgetControllersAndCallbacks() {
         m_privacyOsd.onPrivacyStateChanged(*m_pipewireService);
       }
     });
-    // The first sync can already have completed while the service was created, before this callback existed.
+    // The first sync can already have completed while the service was created, before this callback
+    // existed.
     m_audioOsd.onAudioStateChanged(*m_pipewireService);
-    m_pipewireService->setVolumePreviewCallback([this](bool isInput, std::uint32_t id, float volume, bool muted) {
-      if (isInput) {
-        m_audioOsd.showInput(id, volume, muted);
-      } else {
-        m_audioOsd.showOutput(id, volume, muted);
-      }
-    });
+    m_pipewireService->setVolumePreviewCallback(
+        [this](bool isInput, std::uint32_t id, float volume, bool muted) {
+          if (isInput) {
+            m_audioOsd.showInput(id, volume, muted);
+          } else {
+            m_audioOsd.showOutput(id, volume, muted);
+          }
+        }
+    );
   }
   if (m_easyEffectsService != nullptr) {
     m_easyEffectsService->setChangeCallback([this, shouldRefreshControlCenter] {

@@ -16,8 +16,15 @@ class CompositorPlatform;
 class ScreenWrap {
 public:
   ScreenWrap(
-      WaylandConnection&, RenderContext*, wl_output*, const BarConfig&, int width, int height,
-      ScreenWrap* sibling = nullptr, std::size_t priority = 0, Wallpaper* wallpaper = nullptr
+      WaylandConnection&,
+      RenderContext*,
+      wl_output*,
+      const BarConfig&,
+      int width,
+      int height,
+      ScreenWrap* sibling = nullptr,
+      std::size_t priority = 0,
+      Wallpaper* wallpaper = nullptr
   );
   ~ScreenWrap();
   void refreshPalette();
@@ -30,8 +37,13 @@ public:
   ScreenFrameStyle style() const;
   void setForegroundHole(InputRect);
   void setAttachedTool(
-      std::optional<ScreenFrameSpan>, float depth = 0, float bufferDepth = 0, int islandIndex = -1,
-      ScreenFrameBackdrop backdrop = {}, std::string hazeProfile = {}, std::array<float, 4> hazeBounds = {},
+      std::optional<ScreenFrameSpan>,
+      float depth = 0,
+      float bufferDepth = 0,
+      int islandIndex = -1,
+      ScreenFrameBackdrop backdrop = {},
+      std::string hazeProfile = {},
+      std::array<float, 4> hazeBounds = {},
       float expansion = 0
   );
   std::vector<InputRect> blurRegion(const screen_wrap::Rect&) const;

@@ -17,7 +17,12 @@ namespace {
   // barely intercept pointer input over surfaces beneath it.
   constexpr std::int32_t kTriggerZoneSize = 2;
 
-  void cornerAction(const HotCornersConfig& config, int position, std::string& action, std::string& command) {
+  void cornerAction(
+      const HotCornersConfig& config,
+      int position,
+      std::string& action,
+      std::string& command
+  ) {
     if (position == 0) {
       action = config.topLeft.action;
       command = config.topLeft.command;
@@ -38,7 +43,11 @@ HotCorners::HotCorners(Application* app) : m_app(app) {}
 
 HotCorners::~HotCorners() { destroySurfaces(); }
 
-void HotCorners::initialize(WaylandConnection& wayland, ConfigService* config, RenderContext* renderContext) {
+void HotCorners::initialize(
+    WaylandConnection& wayland,
+    ConfigService* config,
+    RenderContext* renderContext
+) {
   m_wayland = &wayland;
   m_config = config;
   m_renderContext = renderContext;
@@ -103,7 +112,11 @@ void HotCorners::ensureSurfaces() {
 
 void HotCorners::destroySurfaces() { m_instances.clear(); }
 
-void HotCorners::triggerAction(const std::string& action, const std::string& command, wl_output* output) {
+void HotCorners::triggerAction(
+    const std::string& action,
+    const std::string& command,
+    wl_output* output
+) {
   if (action == "command") {
     if (!command.empty()) {
       m_app->runShellCommand(command);
@@ -133,7 +146,8 @@ void HotCorners::armCorner(Corner& corner, int position, wl_output* output) {
   }
 
   corner.triggerTimer.start(
-      std::chrono::milliseconds(delayMs), [this, action = std::move(action), command = std::move(command), output] {
+      std::chrono::milliseconds(delayMs),
+      [this, action = std::move(action), command = std::move(command), output] {
         triggerAction(action, command, output);
       }
   );
@@ -201,13 +215,16 @@ bool HotCorners::onPointerEvent(const PointerEvent& event) {
   }
 
   for (const auto& instance : m_instances) {
-    Corner* corners[] = {&instance->topLeft, &instance->topRight, &instance->bottomLeft, &instance->bottomRight};
+    Corner* corners[] =
+        {&instance->topLeft, &instance->topRight, &instance->bottomLeft, &instance->bottomRight};
     for (auto* corner : corners) {
       if (corner->surface && event.surface == corner->surface->wlSurface()) {
         switch (event.type) {
         case PointerEvent::Type::Enter:
           corner->inputDispatcher.pointerEnter(
-              static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial
+              static_cast<float>(event.sx),
+              static_cast<float>(event.sy),
+              event.serial
           );
           return true;
         case PointerEvent::Type::Leave:
@@ -215,18 +232,31 @@ bool HotCorners::onPointerEvent(const PointerEvent& event) {
           return true;
         case PointerEvent::Type::Motion:
           corner->inputDispatcher.pointerMotion(
-              static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial
+              static_cast<float>(event.sx),
+              static_cast<float>(event.sy),
+              event.serial
           );
           return true;
         case PointerEvent::Type::Button:
           return corner->inputDispatcher.pointerButton(
-              static_cast<float>(event.sx), static_cast<float>(event.sy), event.button, event.pressed, event.serial,
-              event.time, event.touch
+              static_cast<float>(event.sx),
+              static_cast<float>(event.sy),
+              event.button,
+              event.pressed,
+              event.serial,
+              event.time,
+              event.touch
           );
         case PointerEvent::Type::Axis:
           return corner->inputDispatcher.pointerAxis(
-              static_cast<float>(event.sx), static_cast<float>(event.sy), event.axis, event.axisSource, event.axisValue,
-              event.axisDiscrete, event.axisValue120, event.axisLines
+              static_cast<float>(event.sx),
+              static_cast<float>(event.sy),
+              event.axis,
+              event.axisSource,
+              event.axisValue,
+              event.axisDiscrete,
+              event.axisValue120,
+              event.axisLines
           );
         }
         return false;

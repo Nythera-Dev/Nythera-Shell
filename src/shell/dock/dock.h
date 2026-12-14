@@ -36,7 +36,8 @@ public:
   Dock();
   ~Dock();
 
-  bool initialize(CompositorPlatform& platform, ConfigService* config, RenderContext* renderContext);
+  bool
+  initialize(CompositorPlatform& platform, ConfigService* config, RenderContext* renderContext);
   void reload();
   // Re-resolves item icons on the existing surfaces; never recreates the layer surface.
   void onIconThemeChanged();
@@ -67,7 +68,10 @@ private:
   void updateVisuals(shell::dock::DockInstance& instance);
   void updateHoverZoomPointer(shell::dock::DockInstance& instance, float sceneX, float sceneY);
   void clearHoverZoomPointer(shell::dock::DockInstance& instance);
-  void activateOrLaunchItem(shell::dock::DockInstance& instance, const shell::dock::DockItemAction& action);
+  void activateOrLaunchItem(
+      shell::dock::DockInstance& instance,
+      const shell::dock::DockItemAction& action
+  );
   void tryFulfillPendingLaunchFocus();
   void openItemMenu(shell::dock::DockInstance& instance, const shell::dock::DockItemAction& action);
   void closeItemMenu();
@@ -95,13 +99,15 @@ private:
   std::unordered_map<std::string, zwlr_foreign_toplevel_handle_v1*> m_lastActiveHandleByAppIdLower;
   std::unordered_map<std::string, std::string> m_lastActiveIdentifierByAppIdLower;
   // Preserve item order across dock surface recreation.
-  std::unordered_map<std::uint32_t, std::vector<shell::dock::DockItemModel>> m_previousItemsByOutput;
+  std::unordered_map<std::uint32_t, std::vector<shell::dock::DockItemModel>>
+      m_previousItemsByOutput;
   std::optional<PendingLaunchFocus> m_pendingLaunchFocus;
   std::vector<std::unique_ptr<shell::dock::DockInstance>> m_instances;
   std::unordered_map<wl_surface*, shell::dock::DockInstance*> m_surfaceMap;
   shell::dock::DockInstance* m_hoveredInstance = nullptr;
-  shell::dock::DockInstance* m_popupOwnerInstance = nullptr; // instance that owns the current open popup
-  std::unique_ptr<shell::dock::DockPopup> m_itemMenu;        // right-click context menu
+  shell::dock::DockInstance* m_popupOwnerInstance =
+      nullptr;                                        // instance that owns the current open popup
+  std::unique_ptr<shell::dock::DockPopup> m_itemMenu; // right-click context menu
   Signal<>::ScopedConnection m_appIconColorizeConn;
   bool m_overlayDisplaySuppressed = false;
   bool m_hadInstancesBeforeOverlaySuppress = false;

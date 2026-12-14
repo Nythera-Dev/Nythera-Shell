@@ -11,10 +11,14 @@ class UPowerService;
 struct UPowerDeviceInfo;
 
 int batteryWarningThresholdForDevice(
-    const BatteryConfig& config, const UPowerDeviceInfo& device, const UPowerDeviceInfo* systemBattery = nullptr
+    const BatteryConfig& config,
+    const UPowerDeviceInfo& device,
+    const UPowerDeviceInfo* systemBattery = nullptr
 );
 int batteryWarningThresholdForSelector(
-    const BatteryConfig& config, const UPowerService* upower, std::string_view selector
+    const BatteryConfig& config,
+    const UPowerService* upower,
+    std::string_view selector
 );
 
 class BatteryWarningMonitor {
@@ -25,8 +29,13 @@ public:
 
   // Level-triggered: re-evaluates live battery levels and fires escalating low-battery
   // notifications. Safe to call at startup, on UPower changes, and on config reload — the
-  // per-device fired-level bookkeeping keeps each level to a single notification per discharge cycle.
-  void evaluate(const BatteryConfig& config, const UPowerService& upower, NotificationManager& notifications);
+  // per-device fired-level bookkeeping keeps each level to a single notification per discharge
+  // cycle.
+  void evaluate(
+      const BatteryConfig& config,
+      const UPowerService& upower,
+      NotificationManager& notifications
+  );
 
 private:
   struct DeviceWarningState {

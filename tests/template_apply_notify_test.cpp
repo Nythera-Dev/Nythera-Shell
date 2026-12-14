@@ -225,7 +225,9 @@ namespace {
       warnings.emplace_back(warning);
     });
     service.setAfterApplyCallback([&](std::string_view, bool) { ++applications; });
-    auto apply = [&] { service.apply(paletteWith(0x555555), "dark", /*force=*/true, /*paletteChanged=*/false); };
+    auto apply = [&] {
+      service.apply(paletteWith(0x555555), "dark", /*force=*/true, /*paletteChanged=*/false);
+    };
 
     apply();
     waitFor([&] { return std::filesystem::exists(failed); }, /*drain=*/false);

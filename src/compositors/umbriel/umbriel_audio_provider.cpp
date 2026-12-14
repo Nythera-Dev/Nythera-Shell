@@ -69,10 +69,11 @@ namespace compositors::umbriel {
     if (!m_enabled) {
       return -1;
     }
-    return static_cast<int>(
-        std::max(std::chrono::milliseconds(0), std::chrono::ceil<std::chrono::milliseconds>(m_due - Clock::now()))
-            .count()
-    );
+    return static_cast<int>(std::max(
+                                std::chrono::milliseconds(0),
+                                std::chrono::ceil<std::chrono::milliseconds>(m_due - Clock::now())
+    )
+                                .count());
   }
 
   bool UmbrielAudioProvider::readReply() {
@@ -81,7 +82,9 @@ namespace compositors::umbriel {
     if (size < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR)) {
       return true;
     }
-    if (size <= 0 || !m_awaitingReply || m_input.size() + static_cast<std::size_t>(size) > kMaxPacket) {
+    if (size <= 0
+        || !m_awaitingReply
+        || m_input.size() + static_cast<std::size_t>(size) > kMaxPacket) {
       return false;
     }
     m_input.append(buffer.data(), static_cast<std::size_t>(size));
@@ -90,7 +93,9 @@ namespace compositors::umbriel {
       return m_input.size() < kMaxPacket;
     }
     const auto reply = nlohmann::json::parse(m_input, nullptr, false);
-    if (newline != m_input.size() - 1 || reply.is_discarded() || reply != nlohmann::json{{"ok", true}}) {
+    if (newline != m_input.size() - 1
+        || reply.is_discarded()
+        || reply != nlohmann::json{{"ok", true}}) {
       return false;
     }
     m_input.clear();
@@ -101,7 +106,8 @@ namespace compositors::umbriel {
   }
 
   bool UmbrielAudioProvider::writeSnapshot() {
-    const auto size = send(m_fd, m_output.data() + m_written, m_output.size() - m_written, MSG_NOSIGNAL);
+    const auto size =
+        send(m_fd, m_output.data() + m_written, m_output.size() - m_written, MSG_NOSIGNAL);
     if (size < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR)) {
       return true;
     }
@@ -123,7 +129,8 @@ namespace compositors::umbriel {
       return;
     }
     const auto now = Clock::now();
-    const short events = m_fd >= 0 && startIdx < fds.size() && fds[startIdx].fd == m_fd ? fds[startIdx].revents : 0;
+    const short events =
+        m_fd >= 0 && startIdx < fds.size() && fds[startIdx].fd == m_fd ? fds[startIdx].revents : 0;
     if ((events & (POLLERR | POLLHUP | POLLNVAL)) != 0
         || ((events & POLLIN) != 0 && !readReply())
         || ((m_awaitingReply || !m_output.empty()) && now >= m_due)) {
@@ -151,14 +158,17 @@ namespace compositors::umbriel {
       return;
     }
     const auto bands = m_source();
-    if (!std::ranges::all_of(bands, [](float value) { return std::isfinite(value) && value >= 0 && value <= 1; })) {
+    if (!std::ranges::all_of(bands, [](float value) {
+          return std::isfinite(value) && value >= 0 && value <= 1;
+        })) {
       disconnect();
       return;
     }
     if (m_output.empty()) {
       m_due = now + kReplyTimeout;
     }
-    m_output = nlohmann::json{{"cmd", "effect-audio"}, {"version", 2}, {"bands", bands}}.dump() + '\n';
+    m_output =
+        nlohmann::json{{"cmd", "effect-audio"}, {"version", 2}, {"bands", bands}}.dump() + '\n';
     m_dirty = false;
     if (m_output.size() > kMaxPacket || !writeSnapshot()) {
       disconnect();

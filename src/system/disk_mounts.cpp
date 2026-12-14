@@ -19,7 +19,8 @@ namespace {
           && std::isdigit(static_cast<unsigned char>(field[i + 1])) != 0
           && std::isdigit(static_cast<unsigned char>(field[i + 2])) != 0
           && std::isdigit(static_cast<unsigned char>(field[i + 3])) != 0) {
-        const int value = (field[i + 1] - '0') * 64 + (field[i + 2] - '0') * 8 + (field[i + 3] - '0');
+        const int value =
+            (field[i + 1] - '0') * 64 + (field[i + 2] - '0') * 8 + (field[i + 3] - '0');
         out.push_back(static_cast<char>(value));
         i += 3;
       } else {
@@ -52,7 +53,9 @@ std::vector<DiskMount> physicalDiskMounts(const std::filesystem::path& mountsFil
 
     source = unescapeMountField(source);
     path = unescapeMountField(path);
-    if (!source.starts_with("/dev/") || source.starts_with("/dev/loop") || filesystem == "squashfs") {
+    if (!source.starts_with("/dev/")
+        || source.starts_with("/dev/loop")
+        || filesystem == "squashfs") {
       continue;
     }
     if (path == "/boot" || path.starts_with("/boot/")) {
@@ -61,7 +64,8 @@ std::vector<DiskMount> physicalDiskMounts(const std::filesystem::path& mountsFil
 
     const auto it = bySource.find(source);
     if (it == bySource.end() || path.size() < it->second.path.size()) {
-      bySource[source] = DiskMount{.path = std::move(path), .source = source, .filesystem = std::move(filesystem)};
+      bySource[source] =
+          DiskMount{.path = std::move(path), .source = source, .filesystem = std::move(filesystem)};
     }
   }
 

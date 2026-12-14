@@ -16,8 +16,14 @@ inline security::SecureKey notificationHistoryTestKey(std::uint8_t value = 0x42)
   return std::move(*key);
 }
 
-inline nlohmann::json readNotificationHistoryJson(const std::filesystem::path& path, const security::SecureKey& key) {
-  const auto result = security::readEncryptedFile(path, key, {"notification-history-v1", "history"}, 16 * 1024 * 1024);
+inline nlohmann::json
+readNotificationHistoryJson(const std::filesystem::path& path, const security::SecureKey& key) {
+  const auto result = security::readEncryptedFile(
+      path,
+      key,
+      {"notification-history-v1", "history"},
+      16 * 1024 * 1024
+  );
   TEST_CHECK(result.succeeded());
   return nlohmann::json::parse(result.plaintext);
 }

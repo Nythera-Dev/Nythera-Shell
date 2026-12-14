@@ -7,9 +7,12 @@
 
 #include <string>
 
-// Lets an application ask whether Shell owns its configuration alerts, so only one of them notifies.
-inline void
-registerConfigMonitorStatusIpc(IpcService& ipc, const nythera::config::ApplicationConfigMonitorRegistry& monitors) {
+// Lets an application ask whether Shell owns its configuration alerts, so only one of them
+// notifies.
+inline void registerConfigMonitorStatusIpc(
+    IpcService& ipc,
+    const nythera::config::ApplicationConfigMonitorRegistry& monitors
+) {
   ipc.bind(
       nythera::cli::msg::configMonitorStatus,
       [&monitors](const std::string& args) -> std::string {
@@ -19,6 +22,8 @@ registerConfigMonitorStatusIpc(IpcService& ipc, const nythera::config::Applicati
         }
         return monitors.isMonitoring(parts[0]) ? "monitored\n" : "unmonitored\n";
       },
-      IpcService::HandlerOptions{.actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden}
+      IpcService::HandlerOptions{
+          .actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden
+      }
   );
 }

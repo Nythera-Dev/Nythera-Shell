@@ -44,7 +44,9 @@ int main() {
   ::chmod(shared.c_str(), 0644);
 
   scripting::ScriptApiContext api;
-  api.setConfigSnapshot(std::make_shared<const toml::table>(toml::parse("[shell]\noffline_mode = true")));
+  api.setConfigSnapshot(
+      std::make_shared<const toml::table>(toml::parse("[shell]\noffline_mode = true"))
+  );
   LuauHost host(api, "test/plugin:service");
 
   const std::string source = R"(

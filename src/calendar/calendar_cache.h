@@ -26,13 +26,20 @@ namespace calendar::cache {
 
   [[nodiscard]] bool secureExisting(const std::filesystem::path& path);
   LegacyReadResult readLegacy(const std::filesystem::path& path, std::size_t maxBytes);
-  security::EncryptedReadResult
-  readEncrypted(const std::filesystem::path& path, const security::SecureKey& key, std::size_t maxPlaintextBytes);
-  [[nodiscard]] bool
-  writeEncrypted(const std::filesystem::path& path, std::string_view content, const security::SecureKey& key);
+  security::EncryptedReadResult readEncrypted(
+      const std::filesystem::path& path,
+      const security::SecureKey& key,
+      std::size_t maxPlaintextBytes
+  );
+  [[nodiscard]] bool writeEncrypted(
+      const std::filesystem::path& path,
+      std::string_view content,
+      const security::SecureKey& key
+  );
 
   // Keyed by account id.
-  [[nodiscard]] std::string serializeEvents(const std::map<std::string, std::vector<CalendarEvent>>& eventsByAccount);
+  [[nodiscard]] std::string
+  serializeEvents(const std::map<std::string, std::vector<CalendarEvent>>& eventsByAccount);
   // Throws on malformed JSON.
   std::map<std::string, std::vector<CalendarEvent>> parseEvents(std::string_view json);
 } // namespace calendar::cache

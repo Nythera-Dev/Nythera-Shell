@@ -52,7 +52,8 @@ namespace nythera::plugins {
       } else if (const auto end = longEnd(i); end > i) {
         i = end;
       } else if (std::isalpha(static_cast<unsigned char>(source[i])) || source[i] == '_') {
-        while (i < source.size() && (std::isalnum(static_cast<unsigned char>(source[i])) || source[i] == '_')) {
+        while (i < source.size()
+               && (std::isalnum(static_cast<unsigned char>(source[i])) || source[i] == '_')) {
           ++i;
         }
         const auto token = source.substr(start, i - start);

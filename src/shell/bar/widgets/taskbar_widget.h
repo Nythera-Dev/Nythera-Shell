@@ -51,7 +51,8 @@ struct TaskbarWidgetOptions {
   bool showAllOutputs = false;
   bool onlyActiveWorkspace = false;
   bool showWorkspaceLabel = true;
-  std::size_t maxLabelChars = 0; // zero keeps the complete name; numeric workspace labels stay intact.
+  std::size_t maxLabelChars =
+      0; // zero keeps the complete name; numeric workspace labels stay intact.
   TaskbarLabelSource labelSource = TaskbarLabelSource::Name;
   WorkspaceLabelPlacement workspaceLabelPlacement = WorkspaceLabelPlacement::Corner;
   WorkspaceGroupContent workspaceGroupContent = WorkspaceGroupContent::Icons;
@@ -93,7 +94,10 @@ struct TaskbarWidgetContext {
 class TaskbarWidget : public Widget {
 public:
   TaskbarWidget(
-      CompositorPlatform& platform, ConfigService& config, wl_output* output, TaskbarWidgetOptions options,
+      CompositorPlatform& platform,
+      ConfigService& config,
+      wl_output* output,
+      TaskbarWidgetOptions options,
       TaskbarWidgetContext context
   );
   ~TaskbarWidget() override;
@@ -210,16 +214,25 @@ private:
   static const std::string& displayTitle(const TaskModel& task) noexcept;
   static std::string workspaceLabel(const Workspace& workspace, std::size_t index);
   static std::string workspaceGroupLabel(
-      const Workspace& workspace, std::size_t index, std::string_view displayKey, TaskbarLabelSource source
+      const Workspace& workspace,
+      std::size_t index,
+      std::string_view displayKey,
+      TaskbarLabelSource source
   );
   static ModelComparison compareModels(
-      bool groupByWorkspace, const std::vector<TaskModel>& previousTasks,
-      const std::vector<WorkspaceModel>& previousWorkspaces, const std::vector<TaskModel>& nextTasks,
+      bool groupByWorkspace,
+      const std::vector<TaskModel>& previousTasks,
+      const std::vector<WorkspaceModel>& previousWorkspaces,
+      const std::vector<TaskModel>& nextTasks,
       const std::vector<WorkspaceModel>& nextWorkspaces
   );
   void buildDesktopIconIndex();
   ResolvedIcon resolveIcon(const std::string& appId, const std::string& iconNameOrPath);
-  void openTaskContextMenu(const TaskModel& task, InputArea& area, const std::vector<TaskRef>& members = {});
+  void openTaskContextMenu(
+      const TaskModel& task,
+      InputArea& area,
+      const std::vector<TaskRef>& members = {}
+  );
   void openWorkspaceMap(float sceneX, float sceneY);
   void activateAdjacentWorkspace(int direction);
   void activateAdjacentTask(int direction);
@@ -240,7 +253,8 @@ private:
   static std::string_view workspaceBindingWindowId(const TaskModel& task);
   static ToplevelInfo toplevelInfoForTask(const TaskModel& task);
   static bool allWindowsMinimized(const TaskModel& task);
-  static std::string taskTooltip(const TaskModel& task, std::size_t minimizedCount, std::size_t windowCount);
+  static std::string
+  taskTooltip(const TaskModel& task, std::size_t minimizedCount, std::size_t windowCount);
   void activateTaskModel(const TaskModel& task, bool primaryClick = false);
   void closeTaskModel(const TaskModel& task);
   void applyPinnedMerge(std::vector<TaskModel>& tasks);
@@ -307,7 +321,8 @@ private:
   // Guards deferred callbacks: writing the pin list reloads the bar, which destroys this widget.
   std::shared_ptr<void> m_aliveGuard = std::make_shared<int>(0);
 
-  float m_tilePitchMain = 0.0F; // Main-axis distance between adjacent tiles; set while building the flat strip.
+  float m_tilePitchMain =
+      0.0F; // Main-axis distance between adjacent tiles; set while building the flat strip.
   bool m_rebuildPending = true;
   bool m_vertical = false;
   float m_iconRenderScale = 1.0F;

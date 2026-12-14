@@ -97,7 +97,9 @@ namespace calendar {
         return res;
       }
       for (const auto& entry : std::filesystem::directory_iterator(
-               dirPath, std::filesystem::directory_options::skip_permission_denied, ec
+               dirPath,
+               std::filesystem::directory_options::skip_permission_denied,
+               ec
            )) {
         if (entry.is_regular_file(ec) && isIcsFile(entry.path())) {
           res.hasIcs = true;
@@ -119,7 +121,8 @@ namespace calendar {
     }
 
     VdirCollection buildCollection(
-        const std::filesystem::path& rootPath, const std::filesystem::path& dirPath,
+        const std::filesystem::path& rootPath,
+        const std::filesystem::path& dirPath,
         const std::filesystem::path& firstIcsPath
     ) {
       VdirCollection col;
@@ -171,7 +174,8 @@ namespace calendar {
       std::string orderStr = readTrimmedFile(dirPath / "order");
       if (!orderStr.empty()) {
         int orderVal = 0;
-        const auto [ptr, parseEc] = std::from_chars(orderStr.data(), orderStr.data() + orderStr.size(), orderVal);
+        const auto [ptr, parseEc] =
+            std::from_chars(orderStr.data(), orderStr.data() + orderStr.size(), orderVal);
         if (parseEc == std::errc{}) {
           col.order = orderVal;
         }
@@ -182,7 +186,8 @@ namespace calendar {
   } // namespace
 
   std::filesystem::path defaultVdirPath() {
-    if (const char* xdgData = std::getenv("XDG_DATA_HOME"); xdgData != nullptr && *xdgData != '\0') {
+    if (const char* xdgData = std::getenv("XDG_DATA_HOME");
+        xdgData != nullptr && *xdgData != '\0') {
       return std::filesystem::path(xdgData) / "calendars";
     }
     if (const char* home = std::getenv("HOME"); home != nullptr && *home != '\0') {
@@ -191,7 +196,8 @@ namespace calendar {
     return std::filesystem::path(".local/share/calendars");
   }
 
-  std::vector<VdirCollection> discoverVdirCollections(const std::filesystem::path& rootPath, int maxDepth) {
+  std::vector<VdirCollection>
+  discoverVdirCollections(const std::filesystem::path& rootPath, int maxDepth) {
     std::vector<VdirCollection> collections;
     std::error_code ec;
 
@@ -244,8 +250,11 @@ namespace calendar {
   }
 
   std::vector<CalendarEvent> loadVdirCollectionEvents(
-      const VdirCollection& collection, std::chrono::system_clock::time_point windowStart,
-      std::chrono::system_clock::time_point windowEnd, std::size_t& remainingEvents, const std::stop_token& stopToken
+      const VdirCollection& collection,
+      std::chrono::system_clock::time_point windowStart,
+      std::chrono::system_clock::time_point windowEnd,
+      std::size_t& remainingEvents,
+      const std::stop_token& stopToken
   ) {
     std::vector<CalendarEvent> events;
     std::error_code ec;
@@ -255,7 +264,9 @@ namespace calendar {
     }
 
     for (const auto& entry : std::filesystem::directory_iterator(
-             collection.path, std::filesystem::directory_options::skip_permission_denied, ec
+             collection.path,
+             std::filesystem::directory_options::skip_permission_denied,
+             ec
          )) {
       if (stopToken.stop_requested() || remainingEvents == 0) {
         return events;
@@ -278,14 +289,19 @@ namespace calendar {
       ICalParseControl fileControl{.stopToken = stopToken};
       auto result = parseICalEvents(content, windowStart, windowEnd, fileControl);
       if (result.status == ICalParseStatus::WorkBudgetExceeded) {
-        kLog.warn("iCalendar recurrence expansion exceeded the work limit for {}", entry.path().string());
+        kLog.warn(
+            "iCalendar recurrence expansion exceeded the work limit for {}",
+            entry.path().string()
+        );
       } else if (result.status == ICalParseStatus::InvalidCalendar) {
         kLog.warn("The file {} contains an invalid ICS calendar", entry.path().string());
       }
 
       if (result.events.size() > remainingEvents) {
         kLog.warn(
-            "vdir collection {} exceeded the per-account event limit; dropping events from {} onward", collection.id,
+            "vdir collection {} exceeded the per-account event limit; dropping events from {} "
+            "onward",
+            collection.id,
             entry.path().string()
         );
         result.events.resize(remainingEvents);

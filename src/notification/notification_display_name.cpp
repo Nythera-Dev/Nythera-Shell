@@ -87,7 +87,8 @@ namespace {
     return name.contains('-') || name.contains('_');
   }
 
-  std::string resolveFromKeys(std::string_view primary, const std::optional<std::string>& desktopEntry) {
+  std::string
+  resolveFromKeys(std::string_view primary, const std::optional<std::string>& desktopEntry) {
     if (desktopEntry.has_value()) {
       if (auto name = nameFromDesktopKey(*desktopEntry)) {
         return *name;
@@ -96,7 +97,8 @@ namespace {
     if (auto name = nameFromDesktopKey(primary)) {
       return *name;
     }
-    if (const auto dot = primary.rfind('.'); dot != std::string_view::npos && dot + 1 < primary.size()) {
+    if (const auto dot = primary.rfind('.');
+        dot != std::string_view::npos && dot + 1 < primary.size()) {
       if (auto name = nameFromDesktopKey(primary.substr(dot + 1))) {
         return *name;
       }

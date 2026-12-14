@@ -11,7 +11,9 @@
 
 SessionWidget::SessionWidget(wl_output* /*output*/, Options options)
     : m_barGlyphId(std::move(options.glyph)),
-      m_customImage(widget_custom_image::fromConfig(options.customImage, options.customImageColorize)) {}
+      m_customImage(
+          widget_custom_image::fromConfig(options.customImage, options.customImageColorize)
+      ) {}
 
 void SessionWidget::create() {
   auto area = ui::inputArea({});
@@ -32,10 +34,15 @@ void SessionWidget::create() {
   setRoot(std::move(area));
 }
 
-void SessionWidget::doLayout(Renderer& renderer, float /*containerWidth*/, float /*containerHeight*/) {
+void SessionWidget::
+    doLayout(Renderer& renderer, float /*containerWidth*/, float /*containerHeight*/) {
   if (m_image != nullptr) {
     widget_custom_image::sync(
-        *m_image, renderer, m_customImage, m_contentScale, widgetIconColorOr(colorSpecFromRole(ColorRole::OnSurface))
+        *m_image,
+        renderer,
+        m_customImage,
+        m_contentScale,
+        widgetIconColorOr(colorSpecFromRole(ColorRole::OnSurface))
     );
     auto* node = root();
     if (node != nullptr) {

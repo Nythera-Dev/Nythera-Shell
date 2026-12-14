@@ -16,7 +16,10 @@ namespace settings {
     }
   }
 
-  void SettingsSheetModal::initialize(SettingsModalHost& host, std::function<void()> dismissSelectDropdown) {
+  void SettingsSheetModal::initialize(
+      SettingsModalHost& host,
+      std::function<void()> dismissSelectDropdown
+  ) {
     m_host = &host;
     m_dismissSelectDropdown = std::move(dismissSelectDropdown);
   }
@@ -52,11 +55,16 @@ namespace settings {
             .measure =
                 [this, padding](Renderer& renderer, const SettingsModalLayoutSpace& space) {
                   const float minPanelWidth = m_sheet.minWidth() * m_sheet.scale();
-                  const float maxPanelWidth =
-                      std::min(m_sheet.maxWidth() * m_sheet.scale(), space.maxContentWidth + 2.0F * padding);
+                  const float maxPanelWidth = std::min(
+                      m_sheet.maxWidth() * m_sheet.scale(),
+                      space.maxContentWidth + 2.0F * padding
+                  );
                   const float preferredPanelWidth = m_sheet.parentFraction() * space.windowWidth;
-                  const float panelWidth =
-                      std::clamp(preferredPanelWidth, std::min(minPanelWidth, maxPanelWidth), maxPanelWidth);
+                  const float panelWidth = std::clamp(
+                      preferredPanelWidth,
+                      std::min(minPanelWidth, maxPanelWidth),
+                      maxPanelWidth
+                  );
                   const float contentWidth = std::max(1.0F, panelWidth - 2.0F * padding);
                   float contentHeight = m_sheet.naturalHeight(renderer, contentWidth);
                   if (m_sheet.fillParentHeight()) {
@@ -68,9 +76,12 @@ namespace settings {
                   };
                 },
             .arrange =
-                [this](Renderer& renderer, float width, float height) { m_sheet.arrange(renderer, width, height); },
+                [this](Renderer& renderer, float width, float height) {
+                  m_sheet.arrange(renderer, width, height);
+                },
             .initialFocusArea = [] -> InputArea* { return nullptr; },
-            .preDispatchKeyboard = [this](const KeyboardEvent& event) { return m_sheet.preDispatchKeyboard(event); },
+            .preDispatchKeyboard =
+                [this](const KeyboardEvent& event) { return m_sheet.preDispatchKeyboard(event); },
             .requestClose =
                 [this, aliveGuard] {
                   if (!aliveGuard.expired()) {
@@ -130,7 +141,11 @@ namespace settings {
     }
     const std::weak_ptr<void> aliveGuard = m_aliveGuard;
     DeferredCall::callLater([this, aliveGuard] {
-      if (!aliveGuard.expired() && m_open && m_host != nullptr && m_modalId.has_value() && m_host->isTop(*m_modalId)) {
+      if (!aliveGuard.expired()
+          && m_open
+          && m_host != nullptr
+          && m_modalId.has_value()
+          && m_host->isTop(*m_modalId)) {
         m_host->rebuildTop();
       }
     });

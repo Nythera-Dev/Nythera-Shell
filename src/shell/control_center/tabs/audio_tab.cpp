@@ -66,8 +66,16 @@ namespace {
         normalized.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(ch))));
       }
     }
-    static constexpr std::string_view kBad[] = {"audio-src",   "audio-source", "audio-sink", "audio-output",
-                                                "audio-input", "output",       "input",      "stream"};
+    static constexpr std::string_view kBad[] = {
+        "audio-src",
+        "audio-source",
+        "audio-sink",
+        "audio-output",
+        "audio-input",
+        "output",
+        "input",
+        "stream"
+    };
     return std::ranges::contains(kBad, normalized);
   }
 
@@ -77,8 +85,14 @@ namespace {
       return false;
     }
     static constexpr std::string_view kRuntimeTokens[] = {
-        "wine",   "wine64",       "wine64-preloader", "wineserver",
-        "proton", "protontricks", "steam-runtime",    "pressure-vessel",
+        "wine",
+        "wine64",
+        "wine64-preloader",
+        "wineserver",
+        "proton",
+        "protontricks",
+        "steam-runtime",
+        "pressure-vessel",
     };
     return std::ranges::any_of(kRuntimeTokens, [&](const auto token) {
       return normalized == token || normalized.contains(token);
@@ -160,7 +174,10 @@ namespace {
 
     auto canonical = [](std::string value) {
       for (char& ch : value) {
-        if (ch == '-' || ch == '_' || ch == '.' || std::isspace(static_cast<unsigned char>(ch)) != 0) {
+        if (ch == '-'
+            || ch == '_'
+            || ch == '.'
+            || std::isspace(static_cast<unsigned char>(ch)) != 0) {
           ch = ' ';
         }
       }
@@ -191,7 +208,8 @@ namespace {
         && (canonicalName == canonicalBinary
             || canonicalName.contains(canonicalBinary)
             || canonicalBinary.contains(canonicalName));
-    // If we have no application.id and the binary disagrees with appName, appName is usually a runtime wrapper label.
+    // If we have no application.id and the binary disagrees with appName, appName is usually a
+    // runtime wrapper label.
     if (appId.empty() && !appBinary.empty() && !binaryMatchesName) {
       return true;
     }
@@ -199,8 +217,10 @@ namespace {
     // Some stream clients expose a runtime/container name in application.name.
     // If application.id is more specific and does not match, prefer the id label.
     const bool idLooksSpecific = appId.contains('.') || appId.contains('-') || appId.contains('_');
-    const bool nameLooksSimple =
-        !appName.contains('.') && !appName.contains('-') && !appName.contains('_') && !appName.contains(' ');
+    const bool nameLooksSimple = !appName.contains('.')
+        && !appName.contains('-')
+        && !appName.contains('_')
+        && !appName.contains(' ');
     return !appId.empty() && appName != appId && idLooksSpecific && nameLooksSimple;
   }
 
@@ -241,10 +261,13 @@ namespace {
 
   bool isBlankSearchKey(std::string_view s) { return StringUtils::isBlank(s); }
 
-  bool isDesktopTokenDelimiter(unsigned char c) { return c == '-' || c == '_' || c == '.' || std::isspace(c) != 0; }
+  bool isDesktopTokenDelimiter(unsigned char c) {
+    return c == '-' || c == '_' || c == '.' || std::isspace(c) != 0;
+  }
 
-  // Substring match only when `needle` aligns with token boundaries in `haystack` (hyphen/dot/space/etc.).
-  // Prevents "dark hours" matching KDE Ark via "ark" inside "d**ark**", and rejects accidental infixes.
+  // Substring match only when `needle` aligns with token boundaries in `haystack`
+  // (hyphen/dot/space/etc.). Prevents "dark hours" matching KDE Ark via "ark" inside "d**ark**",
+  // and rejects accidental infixes.
   bool desktopSubstringMatchesWholeTokens(std::string_view haystack, std::string_view needle) {
     if (needle.empty() || haystack.empty() || needle.size() > haystack.size()) {
       return false;
@@ -254,9 +277,11 @@ namespace {
       if (pos == std::string_view::npos) {
         return false;
       }
-      const bool leftOk = pos == 0 || isDesktopTokenDelimiter(static_cast<unsigned char>(haystack[pos - 1]));
+      const bool leftOk =
+          pos == 0 || isDesktopTokenDelimiter(static_cast<unsigned char>(haystack[pos - 1]));
       const std::size_t end = pos + needle.size();
-      const bool rightOk = end == haystack.size() || isDesktopTokenDelimiter(static_cast<unsigned char>(haystack[end]));
+      const bool rightOk = end == haystack.size()
+          || isDesktopTokenDelimiter(static_cast<unsigned char>(haystack[end]));
       if (leftOk && rightOk) {
         return true;
       }
@@ -273,7 +298,8 @@ namespace {
       return false;
     }
     const std::size_t end = needle.size();
-    return end == haystack.size() || isDesktopTokenDelimiter(static_cast<unsigned char>(haystack[end]));
+    return end == haystack.size()
+        || isDesktopTokenDelimiter(static_cast<unsigned char>(haystack[end]));
   }
 
   bool looksLikeSequelOnlySuffix(std::string_view s) {
@@ -305,7 +331,8 @@ namespace {
       return true;
     }
 
-    static constexpr std::string_view kRoman[] = {"ii", "iii", "iv", "vi", "vii", "viii", "ix", "x", "xi", "xii"};
+    static constexpr std::string_view kRoman[] =
+        {"ii", "iii", "iv", "vi", "vii", "viii", "ix", "x", "xi", "xii"};
     for (const auto r : kRoman) {
       if (tok == r) {
         return true;
@@ -313,8 +340,19 @@ namespace {
     }
 
     // Spelled-out sequel ordinals (generic English product naming, not title-specific).
-    static constexpr std::string_view kEnglishNumberWords[] = {"two",   "three", "four", "five",   "six",   "seven",
-                                                               "eight", "nine",  "ten",  "eleven", "twelve"};
+    static constexpr std::string_view kEnglishNumberWords[] = {
+        "two",
+        "three",
+        "four",
+        "five",
+        "six",
+        "seven",
+        "eight",
+        "nine",
+        "ten",
+        "eleven",
+        "twelve"
+    };
     return std::ranges::contains(kEnglishNumberWords, tok);
   }
 
@@ -325,18 +363,22 @@ namespace {
     if (lookupKey == desktopField) {
       return true;
     }
-    const std::string_view shorter = lookupKey.size() <= desktopField.size() ? lookupKey : desktopField;
-    const std::string_view longer = lookupKey.size() <= desktopField.size() ? desktopField : lookupKey;
+    const std::string_view shorter =
+        lookupKey.size() <= desktopField.size() ? lookupKey : desktopField;
+    const std::string_view longer =
+        lookupKey.size() <= desktopField.size() ? desktopField : lookupKey;
     if (shorter.size() < 2) {
       return false;
     }
     if (!desktopSubstringMatchesWholeTokens(longer, shorter)) {
       return false;
     }
-    // Sequel/stream title is longer than base game's .desktop name ("… 2" vs "…"); do not pick the base entry.
+    // Sequel/stream title is longer than base game's .desktop name ("… 2" vs "…"); do not pick the
+    // base entry.
     if (lookupKey.size() > desktopField.size() && wholeTokenMatchAtStart(lookupKey, desktopField)) {
       std::string_view remainder = lookupKey.substr(desktopField.size());
-      while (!remainder.empty() && isDesktopTokenDelimiter(static_cast<unsigned char>(remainder.front()))) {
+      while (!remainder.empty()
+             && isDesktopTokenDelimiter(static_cast<unsigned char>(remainder.front()))) {
         remainder.remove_prefix(1);
       }
       if (looksLikeSequelOnlySuffix(remainder)) {
@@ -396,7 +438,8 @@ namespace {
     }
   }
 
-  std::vector<std::string> streamMatchTokens(const AudioNode& node, std::string_view resolvedAppName) {
+  std::vector<std::string>
+  streamMatchTokens(const AudioNode& node, std::string_view resolvedAppName) {
     std::vector<std::string> tokens;
     appendMatchToken(tokens, node.applicationId);
     appendMatchToken(tokens, node.applicationBinary);
@@ -424,8 +467,9 @@ namespace {
       return nullptr;
     }
     const auto& entries = desktopEntries();
-    // Entries are sorted by name, so without this an unrelated launcher that only shares the term via
-    // its Icon (e.g. a browser-profile entry with Icon=librewolf) wins over librewolf.desktop itself.
+    // Entries are sorted by name, so without this an unrelated launcher that only shares the term
+    // via its Icon (e.g. a browser-profile entry with Icon=librewolf) wins over librewolf.desktop
+    // itself.
     for (const auto& entry : entries) {
       if (lowerIdentifier(entry.id) == key) {
         return &entry;
@@ -445,12 +489,16 @@ namespace {
     std::string normalizedTerm;
   };
 
-  DesktopEntryMatch lookupDesktopEntryForProgramStream(const AudioNode& node, std::string_view resolvedBeforeDesktop) {
+  DesktopEntryMatch lookupDesktopEntryForProgramStream(
+      const AudioNode& node,
+      std::string_view resolvedBeforeDesktop
+  ) {
     DesktopEntryMatch out;
     const bool waydroidStream = isWaydroidProgramStream(node);
     const std::string binary = lowerIdentifier(StringUtils::trim(node.applicationBinary));
     // Wine/Proton streams report wine64-preloader etc.; matching desktop entries by that binary (or
-    // the shared Icon=wine) incorrectly picks unrelated apps (e.g. Protontricks) before app/node name.
+    // the shared Icon=wine) incorrectly picks unrelated apps (e.g. Protontricks) before app/node
+    // name.
     if (!binary.empty() && !looksLikeRuntimeLauncher(node.applicationBinary)) {
       if (const DesktopEntry* entry = findDesktopEntryByTerm(binary)) {
         out.entry = entry;
@@ -469,7 +517,10 @@ namespace {
       }
     }
     const std::string appName = lowerIdentifier(StringUtils::trim(node.applicationName));
-    if (!waydroidStream && !appName.empty() && !isGenericAudioLabel(appName) && !looksLikeRuntimeLauncher(appName)) {
+    if (!waydroidStream
+        && !appName.empty()
+        && !isGenericAudioLabel(appName)
+        && !looksLikeRuntimeLauncher(appName)) {
       if (const DesktopEntry* entry = findDesktopEntryByTerm(appName)) {
         out.entry = entry;
         out.matchedVia = "application_name";
@@ -478,7 +529,10 @@ namespace {
       }
     }
     const std::string resolved = lowerIdentifier(StringUtils::trim(resolvedBeforeDesktop));
-    if (!waydroidStream && !resolved.empty() && !isGenericAudioLabel(resolved) && !looksLikeRuntimeLauncher(resolved)) {
+    if (!waydroidStream
+        && !resolved.empty()
+        && !isGenericAudioLabel(resolved)
+        && !looksLikeRuntimeLauncher(resolved)) {
       if (const DesktopEntry* entry = findDesktopEntryByTerm(resolved)) {
         out.entry = entry;
         out.matchedVia = "resolved_intermediate";
@@ -498,7 +552,8 @@ namespace {
     return out;
   }
 
-  const DesktopEntry* findDesktopEntryForNode(const AudioNode& node, std::string_view resolvedAppName) {
+  const DesktopEntry*
+  findDesktopEntryForNode(const AudioNode& node, std::string_view resolvedAppName) {
     return lookupDesktopEntryForProgramStream(node, resolvedAppName).entry;
   }
 
@@ -507,7 +562,8 @@ namespace {
     DesktopEntryMatch desktop;
   };
 
-  ResolveProgramNameResult resolveProgramDisplayName(const AudioNode& node, const MprisPlayerInfo* player) {
+  ResolveProgramNameResult
+  resolveProgramDisplayName(const AudioNode& node, const MprisPlayerInfo* player) {
     ResolveProgramNameResult result;
     std::string resolved = node.applicationName;
     const bool appNameIsGeneric = isLowConfidenceProgramAppName(node);
@@ -557,7 +613,9 @@ namespace {
     if (isGenericAudioLabel(resolved) && !node.iconName.empty()) {
       resolved = prettifyIdentifier(node.iconName);
     }
-    if ((resolved.empty() || isGenericAudioLabel(resolved)) && player != nullptr && !player->identity.empty()) {
+    if ((resolved.empty() || isGenericAudioLabel(resolved))
+        && player != nullptr
+        && !player->identity.empty()) {
       resolved = player->identity;
     }
     if (resolved.empty()) {
@@ -567,24 +625,40 @@ namespace {
     return result;
   }
 
-  void logDesktopEntryMatchIfChanged(std::string& lastKey, std::uint32_t nodeId, const DesktopEntryMatch& desk) {
+  void logDesktopEntryMatchIfChanged(
+      std::string& lastKey,
+      std::uint32_t nodeId,
+      const DesktopEntryMatch& desk
+  ) {
     if (desk.entry == nullptr || desk.matchedVia == nullptr) {
       return;
     }
-    const std::string nextKey =
-        std::to_string(nodeId) + "|" + desk.matchedVia + "|" + desk.normalizedTerm + "|" + desk.entry->id;
+    const std::string nextKey = std::to_string(nodeId)
+        + "|"
+        + desk.matchedVia
+        + "|"
+        + desk.normalizedTerm
+        + "|"
+        + desk.entry->id;
     if (nextKey == lastKey) {
       return;
     }
     lastKey = nextKey;
     kLogProgramUi.debug(
-        "program stream desktop entry: pw.nodeId={} matched_via={} normalized_term='{}' entry.id='{}' "
+        "program stream desktop entry: pw.nodeId={} matched_via={} normalized_term='{}' "
+        "entry.id='{}' "
         "entry.name='{}' entry.path='{}'",
-        nodeId, desk.matchedVia, desk.normalizedTerm, desk.entry->id, desk.entry->name, desk.entry->path
+        nodeId,
+        desk.matchedVia,
+        desk.normalizedTerm,
+        desk.entry->id,
+        desk.entry->name,
+        desk.entry->path
     );
   }
 
-  bool tokenListsMatch(const std::vector<std::string>& left, const std::vector<std::string>& right) {
+  bool
+  tokenListsMatch(const std::vector<std::string>& left, const std::vector<std::string>& right) {
     for (const auto& a : left) {
       if (a.empty() || isGenericAudioLabel(a)) {
         continue;
@@ -609,8 +683,11 @@ namespace {
     return artists.empty() ? player->title : artists + " - " + player->title;
   }
 
-  std::string
-  programResolutionIdentityKey(const AudioNode& node, const MprisPlayerInfo* player, std::string_view resolvedAppName) {
+  std::string programResolutionIdentityKey(
+      const AudioNode& node,
+      const MprisPlayerInfo* player,
+      std::string_view resolvedAppName
+  ) {
     std::string key;
     key.reserve(512);
     key = std::to_string(node.id);
@@ -654,7 +731,10 @@ namespace {
   }
 
   void logProgramVolumeResolutionIfChanged(
-      std::string& lastKey, const AudioNode& node, const MprisPlayerInfo* player, std::string_view resolvedAppName,
+      std::string& lastKey,
+      const AudioNode& node,
+      const MprisPlayerInfo* player,
+      std::string_view resolvedAppName,
       std::size_t mprisPlayerCount
   ) {
     const std::string nextKey = programResolutionIdentityKey(node, player, resolvedAppName);
@@ -666,25 +746,49 @@ namespace {
     const std::string tokenPreview = formatTokenPreview(streamTokens, 12);
     if (player != nullptr) {
       kLogProgramUi.debug(
-          "application volume: id={} pw[app.name='{}' app.id='{}' binary='{}' icon='{}' node.name='{}' desc='{}'] "
-          "mpris[match identity='{}' bus='{}' desktop='{}' status='{}'] resolved='{}' streamTokens=[{}] "
+          "application volume: id={} pw[app.name='{}' app.id='{}' binary='{}' icon='{}' "
+          "node.name='{}' desc='{}'] "
+          "mpris[match identity='{}' bus='{}' desktop='{}' status='{}'] resolved='{}' "
+          "streamTokens=[{}] "
           "mprisPlayerCount={}",
-          node.id, node.applicationName, node.applicationId, node.applicationBinary, node.iconName, node.name,
-          node.description, player->identity, player->busName, player->desktopEntry, player->playbackStatus,
-          resolvedAppName, tokenPreview, mprisPlayerCount
+          node.id,
+          node.applicationName,
+          node.applicationId,
+          node.applicationBinary,
+          node.iconName,
+          node.name,
+          node.description,
+          player->identity,
+          player->busName,
+          player->desktopEntry,
+          player->playbackStatus,
+          resolvedAppName,
+          tokenPreview,
+          mprisPlayerCount
       );
     } else {
       kLogProgramUi.debug(
-          "application volume: id={} pw[app.name='{}' app.id='{}' binary='{}' icon='{}' node.name='{}' desc='{}'] "
+          "application volume: id={} pw[app.name='{}' app.id='{}' binary='{}' icon='{}' "
+          "node.name='{}' desc='{}'] "
           "mpris[no match] resolved='{}' streamTokens=[{}] mprisPlayerCount={}",
-          node.id, node.applicationName, node.applicationId, node.applicationBinary, node.iconName, node.name,
-          node.description, resolvedAppName, tokenPreview, mprisPlayerCount
+          node.id,
+          node.applicationName,
+          node.applicationId,
+          node.applicationBinary,
+          node.iconName,
+          node.name,
+          node.description,
+          resolvedAppName,
+          tokenPreview,
+          mprisPlayerCount
       );
     }
   }
 
   const MprisPlayerInfo* findMatchingPlayer(
-      const std::vector<MprisPlayerInfo>& players, const AudioNode& node, std::string_view resolvedAppName
+      const std::vector<MprisPlayerInfo>& players,
+      const AudioNode& node,
+      std::string_view resolvedAppName
   ) {
     const std::vector<std::string> streamTokens = streamMatchTokens(node, resolvedAppName);
     const MprisPlayerInfo* fallback = nullptr;
@@ -710,7 +814,9 @@ namespace {
   }
 
   void appendDesktopIconCandidates(
-      std::vector<std::string>& candidates, const AudioNode& node, std::string_view resolvedAppName
+      std::vector<std::string>& candidates,
+      const AudioNode& node,
+      std::string_view resolvedAppName
   ) {
     if (const DesktopEntry* entry = findDesktopEntryForNode(node, resolvedAppName);
         entry != nullptr && !entry->icon.empty()) {
@@ -725,7 +831,11 @@ namespace {
         || looksLikeRuntimeLauncher(node.applicationId)
         || isLikelyFallbackStreamLabel(node.streamTitle)) {
       for (const std::string icon :
-           {"wine", "steam", "applications-games", "application-x-executable", "application-default-icon"}) {
+           {"wine",
+            "steam",
+            "applications-games",
+            "application-x-executable",
+            "application-default-icon"}) {
         pushUnique(candidates, icon);
       }
     }
@@ -733,7 +843,8 @@ namespace {
 
   // Hide devices whose active route is unavailable (e.g. an HDMI port with nothing plugged in), but
   // always keep the current default so the active selection is never hidden.
-  std::vector<AudioNode> availableDevices(std::span<const AudioNode> devices, std::uint32_t defaultId) {
+  std::vector<AudioNode>
+  availableDevices(std::span<const AudioNode> devices, std::uint32_t defaultId) {
     std::vector<AudioNode> out;
     out.reserve(devices.size());
     for (const auto& device : devices) {
@@ -762,7 +873,8 @@ namespace {
     return tokens;
   }
 
-  std::size_t commonTokenCount(std::span<const std::string_view> a, std::span<const std::string_view> b) {
+  std::size_t
+  commonTokenCount(std::span<const std::string_view> a, std::span<const std::string_view> b) {
     const std::size_t limit = std::min(a.size(), b.size());
     std::size_t count = 0;
     while (count < limit && a[count] == b[count]) {
@@ -788,9 +900,9 @@ namespace {
     bool selected = false;
   };
 
-  // PipeWire sink/source descriptions are "card + profile/port" concatenations, so a multi-port card
-  // yields several near-identical labels. Fold labels sharing a substantial token prefix under one
-  // non-interactive header so each entry carries only its distinguishing tail.
+  // PipeWire sink/source descriptions are "card + profile/port" concatenations, so a multi-port
+  // card yields several near-identical labels. Fold labels sharing a substantial token prefix under
+  // one non-interactive header so each entry carries only its distinguishing tail.
   std::vector<ContextMenuControlEntry> buildDeviceMenuEntries(std::vector<DeviceMenuItem> items) {
     constexpr std::size_t kMinSharedTokens = 2;
 
@@ -804,16 +916,17 @@ namespace {
       tokens.push_back(deviceLabelTokens(item.label));
     }
 
-    auto deviceEntry = [](const DeviceMenuItem& item, std::string label, std::uint8_t indentLevel = 0) {
-      return ContextMenuControlEntry{
-          .id = static_cast<std::int32_t>(item.id),
-          .label = std::move(label),
-          .checkmark = true,
-          .toggleState = item.selected ? 1 : 0,
-          .indentLevel = indentLevel,
-          .ellipsize = TextEllipsize::Middle,
-      };
-    };
+    auto deviceEntry =
+        [](const DeviceMenuItem& item, std::string label, std::uint8_t indentLevel = 0) {
+          return ContextMenuControlEntry{
+              .id = static_cast<std::int32_t>(item.id),
+              .label = std::move(label),
+              .checkmark = true,
+              .toggleState = item.selected ? 1 : 0,
+              .indentLevel = indentLevel,
+              .ellipsize = TextEllipsize::Middle,
+          };
+        };
 
     std::vector<ContextMenuControlEntry> entries;
     entries.reserve(items.size());
@@ -843,7 +956,9 @@ namespace {
             .ellipsize = TextEllipsize::Middle,
         });
         for (std::size_t k = i; k < j; ++k) {
-          entries.push_back(deviceEntry(items[k], joinTokens(std::span(tokens[k]).subspan(shared)), 1));
+          entries.push_back(
+              deviceEntry(items[k], joinTokens(std::span(tokens[k]).subspan(shared)), 1)
+          );
         }
         if (j < items.size()) {
           entries.push_back({.separator = true});
@@ -859,7 +974,8 @@ namespace {
 
   class AudioDeviceRow : public Flex {
   public:
-    explicit AudioDeviceRow(float scale, std::function<void()> onSelect) : m_onSelect(std::move(onSelect)) {
+    explicit AudioDeviceRow(float scale, std::function<void()> onSelect)
+        : m_onSelect(std::move(onSelect)) {
       setDirection(FlexDirection::Horizontal);
       setAlign(FlexAlign::Center);
       setGap(Style::spaceSm * scale);
@@ -924,7 +1040,8 @@ namespace {
 
       m_radio->layout(renderer);
 
-      const float textMaxWidth = std::max(0.0F, width() - paddingLeft() - paddingRight() - gap() - m_radio->width());
+      const float textMaxWidth =
+          std::max(0.0F, width() - paddingLeft() - paddingRight() - gap() - m_radio->width());
       m_title->setMaxWidth(textMaxWidth);
 
       m_inputArea->setVisible(false);
@@ -940,7 +1057,9 @@ namespace {
       return measureByLayout(renderer, constraints);
     }
 
-    void doArrange(Renderer& renderer, const LayoutRect& rect) override { arrangeByLayout(renderer, rect); }
+    void doArrange(Renderer& renderer, const LayoutRect& rect) override {
+      arrangeByLayout(renderer, rect);
+    }
 
   private:
     void applyState() {
@@ -977,13 +1096,22 @@ namespace {
 
   class ProgramVolumeRow : public Flex {
   public:
-    void setIconColorization(std::optional<ColorSpec> tint) { m_icon->setAppIconColorization(tint); }
+    void setIconColorization(std::optional<ColorSpec> tint) {
+      m_icon->setAppIconColorization(tint);
+    }
 
     ProgramVolumeRow(
-        PipeWireService* audio, std::uint32_t id, float sliderMax, float scale,
-        std::function<void(float)> onQueueVolume, std::function<void()> onCommitVolume
+        PipeWireService* audio,
+        std::uint32_t id,
+        float sliderMax,
+        float scale,
+        std::function<void(float)> onQueueVolume,
+        std::function<void()> onCommitVolume
     )
-        : m_audio(audio), m_id(id), m_sliderMax(sliderMax), m_onQueueVolume(std::move(onQueueVolume)),
+        : m_audio(audio),
+          m_id(id),
+          m_sliderMax(sliderMax),
+          m_onQueueVolume(std::move(onQueueVolume)),
           m_onCommitVolume(std::move(onCommitVolume)) {
       m_scale = scale;
       setDirection(FlexDirection::Horizontal);
@@ -1085,7 +1213,9 @@ namespace {
                               return;
                             }
                             if (m_valueLabel != nullptr) {
-                              m_valueLabel->setText(std::to_string(static_cast<int>(std::round(value * 100.0))) + "%");
+                              m_valueLabel->setText(
+                                  std::to_string(static_cast<int>(std::round(value * 100.0))) + "%"
+                              );
                             }
                             if (m_onQueueVolume) {
                               m_onQueueVolume(static_cast<float>(value));
@@ -1172,7 +1302,8 @@ namespace {
                 m_icon->setSourceFile(renderer, resolved, {.targetSize = targetPx, .mipmap = true});
                 m_lastIconPath = resolved;
               }
-              // Shown while loading so the slot does not pop in; the ready callback hides it if the decode fails.
+              // Shown while loading so the slot does not pop in; the ready callback hides it if the
+              // decode fails.
               shown = m_icon->loadState() != ImageLoadState::Failed;
               break;
             }
@@ -1223,26 +1354,40 @@ namespace {
       return measureByLayout(renderer, constraints);
     }
 
-    void doArrange(Renderer& renderer, const LayoutRect& rect) override { arrangeByLayout(renderer, rect); }
+    void doArrange(Renderer& renderer, const LayoutRect& rect) override {
+      arrangeByLayout(renderer, rect);
+    }
 
     void setRoutingMenuRequestedCallback(std::function<void(Node*)> callback) {
       m_onRoutingMenuRequested = std::move(callback);
     }
 
     void syncFromNode(
-        const AudioNode& node, const MprisPlayerInfo* player, bool isDefault, float sliderMax, bool nodeEnabled,
+        const AudioNode& node,
+        const MprisPlayerInfo* player,
+        bool isDefault,
+        float sliderMax,
+        bool nodeEnabled,
         std::size_t mprisPlayerCount
     ) {
       const ResolveProgramNameResult resolved = resolveProgramDisplayName(node, player);
       const std::string& resolvedAppName = resolved.displayName;
       logDesktopEntryMatchIfChanged(m_desktopMatchLogKey, node.id, resolved.desktop);
-      logProgramVolumeResolutionIfChanged(m_programResolutionLogKey, node, player, resolvedAppName, mprisPlayerCount);
+      logProgramVolumeResolutionIfChanged(
+          m_programResolutionLogKey,
+          node,
+          player,
+          resolvedAppName,
+          mprisPlayerCount
+      );
 
       std::string title = node.streamTitle;
       if (title.empty() && !node.name.empty() && node.name != resolvedAppName) {
         title = node.name;
       }
-      if (title == resolvedAppName || isGenericAudioLabel(title) || isLikelyFallbackStreamLabel(title)) {
+      if (title == resolvedAppName
+          || isGenericAudioLabel(title)
+          || isLikelyFallbackStreamLabel(title)) {
         title.clear();
       }
       if (title.empty()) {
@@ -1266,7 +1411,8 @@ namespace {
       }
 
       const float displayedVolume = std::max(0.0F, node.volume);
-      const bool shouldSetSlider = nodeEnabled && m_slider != nullptr && !m_slider->dragging() && !m_syncing;
+      const bool shouldSetSlider =
+          nodeEnabled && m_slider != nullptr && !m_slider->dragging() && !m_syncing;
       if (m_slider != nullptr) {
         if (std::abs(m_sliderMax - sliderMax) >= 0.0001F) {
           m_sliderMax = sliderMax;
@@ -1284,7 +1430,9 @@ namespace {
 
       if (m_routingButton != nullptr) {
         m_routingButton->setEnabled(nodeEnabled);
-        m_routingButton->setVariant(node.routePinned ? ButtonVariant::Outline : ButtonVariant::Ghost);
+        m_routingButton->setVariant(
+            node.routePinned ? ButtonVariant::Outline : ButtonVariant::Ghost
+        );
       }
 
       if (shouldSetSlider) {
@@ -1294,7 +1442,8 @@ namespace {
         }
         m_syncing = false;
         if (m_valueLabel != nullptr) {
-          const std::string nextValue = std::to_string(static_cast<int>(std::round(displayedVolume * 100.0F))) + "%";
+          const std::string nextValue =
+              std::to_string(static_cast<int>(std::round(displayedVolume * 100.0F))) + "%";
           if (m_valueLabel->text() != nextValue) {
             m_valueLabel->setText(nextValue);
           }
@@ -1452,26 +1601,40 @@ namespace {
   }
 
   std::string widestPercentLabel(float sliderMaxValue) {
-    const std::size_t digits = std::to_string(static_cast<int>(std::round(std::max(0.0F, sliderMaxValue)))).size();
+    const std::size_t digits =
+        std::to_string(static_cast<int>(std::round(std::max(0.0F, sliderMaxValue)))).size();
     return std::string(std::max<std::size_t>(1, digits), '8') + "%";
   }
 
 } // namespace
 
 AudioTab::AudioTab(
-    PipeWireService* audio, EasyEffectsService* easyEffects, MprisService* mpris, ConfigService* config,
-    WaylandConnection* wayland, RenderContext* renderContext
+    PipeWireService* audio,
+    EasyEffectsService* easyEffects,
+    MprisService* mpris,
+    ConfigService* config,
+    WaylandConnection* wayland,
+    RenderContext* renderContext
 )
-    : m_audio(audio), m_easyEffects(easyEffects), m_mpris(mpris), m_config(config), m_wayland(wayland),
+    : m_audio(audio),
+      m_easyEffects(easyEffects),
+      m_mpris(mpris),
+      m_config(config),
+      m_wayland(wayland),
       m_renderContext(renderContext) {
-  m_appIconColorizeConn =
-      shellAppIconColorizationChanged().connect([] { PanelManager::instance().requestUpdateOnly(); });
+  m_appIconColorizeConn = shellAppIconColorizationChanged().connect([] {
+    PanelManager::instance().requestUpdateOnly();
+  });
 }
 
 AudioTab::~AudioTab() = default;
 
 void AudioTab::openDeviceMenu(DeviceVolumeCardState& card, const DeviceMenuModel& menu) {
-  if (m_deviceMenuPopup == nullptr || m_audio == nullptr || !menu.devices || !menu.defaultDeviceId || !menu.activate) {
+  if (m_deviceMenuPopup == nullptr
+      || m_audio == nullptr
+      || !menu.devices
+      || !menu.defaultDeviceId
+      || !menu.activate) {
     return;
   }
 
@@ -1514,13 +1677,15 @@ void AudioTab::openDeviceMenu(DeviceVolumeCardState& card, const DeviceMenuModel
   PanelManager::instance().beginAttachedPopup(parentCtx->surface);
   PanelManager::instance().setActivePopup(m_deviceMenuPopup.get());
 
-  m_deviceMenuPopup->setOnActivate([this, activate = menu.activate](const ContextMenuControlEntry& entry) {
-    if (m_audio == nullptr) {
-      return;
-    }
-    const auto id = static_cast<std::uint32_t>(std::max<std::int32_t>(0, entry.id));
-    activate(id);
-  });
+  m_deviceMenuPopup->setOnActivate(
+      [this, activate = menu.activate](const ContextMenuControlEntry& entry) {
+        if (m_audio == nullptr) {
+          return;
+        }
+        const auto id = static_cast<std::uint32_t>(std::max<std::int32_t>(0, entry.id));
+        activate(id);
+      }
+  );
 
   m_deviceMenuPopup->setOnDismissed([this, parentSurface = parentCtx->surface] {
     m_openDeviceMenuCard = nullptr;
@@ -1607,7 +1772,10 @@ void AudioTab::openProgramRoutingMenu(Node* anchor, std::uint32_t programStreamI
     if (m_audio == nullptr) {
       return;
     }
-    m_audio->moveProgramOutput(programStreamId, static_cast<std::uint32_t>(std::max<std::int32_t>(0, entry.id)));
+    m_audio->moveProgramOutput(
+        programStreamId,
+        static_cast<std::uint32_t>(std::max<std::int32_t>(0, entry.id))
+    );
   });
 
   m_deviceMenuPopup->setOnDismissed([this, parentSurface = parentCtx->surface] {
@@ -1722,7 +1890,8 @@ std::unique_ptr<Flex> AudioTab::createDeviceVolumeCard(DeviceVolumeCardSpec card
               .styleRadiusScale = scale,
               .onClick =
                   [this, state = &card.state, menu = card.deviceMenu] {
-                    const bool wasOpen = m_deviceMenuPopup != nullptr && m_deviceMenuPopup->isOpen();
+                    const bool wasOpen =
+                        m_deviceMenuPopup != nullptr && m_deviceMenuPopup->isOpen();
                     const bool wasOpenForThisCard = wasOpen && m_openDeviceMenuCard == state;
                     if (wasOpen) {
                       m_deviceMenuPopup->close();
@@ -1853,8 +2022,11 @@ std::unique_ptr<Flex> AudioTab::create() {
               .state = m_outputDeviceVolume,
               .deviceMenu =
                   {
-                      .devices = [](const AudioState& state) -> std::span<const AudioNode> { return state.sinks; },
-                      .defaultDeviceId = [](const AudioState& state) { return state.defaultSinkId; },
+                      .devices = [](const AudioState& state) -> std::span<const AudioNode> {
+                        return state.sinks;
+                      },
+                      .defaultDeviceId =
+                          [](const AudioState& state) { return state.defaultSinkId; },
                       .activate = [this](std::uint32_t id) { m_audio->setDefaultSink(id); },
                   },
               .devicePrefixKey = "control-center.audio.output-device-prefix",
@@ -1881,8 +2053,11 @@ std::unique_ptr<Flex> AudioTab::create() {
               .state = m_inputDeviceVolume,
               .deviceMenu =
                   {
-                      .devices = [](const AudioState& state) -> std::span<const AudioNode> { return state.sources; },
-                      .defaultDeviceId = [](const AudioState& state) { return state.defaultSourceId; },
+                      .devices = [](const AudioState& state) -> std::span<const AudioNode> {
+                        return state.sources;
+                      },
+                      .defaultDeviceId =
+                          [](const AudioState& state) { return state.defaultSourceId; },
                       .activate = [this](std::uint32_t id) { m_audio->setDefaultSource(id); },
                   },
               .devicePrefixKey = "control-center.audio.input-device-prefix",
@@ -1890,7 +2065,8 @@ std::unique_ptr<Flex> AudioTab::create() {
               .muteGlyph = "microphone",
               .queueVolume =
                   [this](float value) {
-                    const AudioNode* source = m_audio != nullptr ? m_audio->defaultSource() : nullptr;
+                    const AudioNode* source =
+                        m_audio != nullptr ? m_audio->defaultSource() : nullptr;
                     m_pendingSourceId = source != nullptr ? source->id : 0;
                     m_pendingSourceVolume = std::clamp(value, 0.0F, sliderMaxPercent() / 100.0F);
                   },
@@ -1911,7 +2087,9 @@ std::unique_ptr<Flex> AudioTab::create() {
   auto programCard = ui::column({
       .out = &m_programCard,
       .flexGrow = 1.0F,
-      .configure = [scale, opacity = panelCardOpacity()](Flex& card) { applySectionCardStyle(card, scale, opacity); },
+      .configure = [scale, opacity = panelCardOpacity()](Flex& card) {
+        applySectionCardStyle(card, scale, opacity);
+      },
   });
   addTitle(*programCard, i18n::tr("control-center.audio.application-volumes"), scale);
 
@@ -1970,12 +2148,16 @@ void AudioTab::doUpdate(Renderer& renderer) {
     if (m_outputDeviceVolume.menuButton != nullptr) {
       const bool hasOutputs = !state.sinks.empty();
       m_outputDeviceVolume.menuButton->setEnabled(hasOutputs);
-      m_outputDeviceVolume.menuButton->setVariant(hasOutputs ? ButtonVariant::Ghost : ButtonVariant::Default);
+      m_outputDeviceVolume.menuButton->setVariant(
+          hasOutputs ? ButtonVariant::Ghost : ButtonVariant::Default
+      );
     }
     if (m_inputDeviceVolume.menuButton != nullptr) {
       const bool hasInputs = !state.sources.empty();
       m_inputDeviceVolume.menuButton->setEnabled(hasInputs);
-      m_inputDeviceVolume.menuButton->setVariant(hasInputs ? ButtonVariant::Ghost : ButtonVariant::Default);
+      m_inputDeviceVolume.menuButton->setVariant(
+          hasInputs ? ButtonVariant::Ghost : ButtonVariant::Default
+      );
     }
   }
 
@@ -1998,7 +2180,8 @@ void AudioTab::doUpdate(Renderer& renderer) {
 
   if (m_outputDeviceVolume.deviceLabel != nullptr) {
     m_outputDeviceVolume.deviceLabel->setText(
-        sink != nullptr ? audioDeviceLabel(*sink) : i18n::tr("control-center.audio.no-output-selected")
+        sink != nullptr ? audioDeviceLabel(*sink)
+                        : i18n::tr("control-center.audio.no-output-selected")
     );
     // The caption ellipsizes long device names; the tooltip exposes the full name.
     if (sink != nullptr) {
@@ -2009,7 +2192,8 @@ void AudioTab::doUpdate(Renderer& renderer) {
   }
   if (m_inputDeviceVolume.deviceLabel != nullptr) {
     m_inputDeviceVolume.deviceLabel->setText(
-        source != nullptr ? audioDeviceLabel(*source) : i18n::tr("control-center.audio.no-input-selected")
+        source != nullptr ? audioDeviceLabel(*source)
+                          : i18n::tr("control-center.audio.no-input-selected")
     );
     if (source != nullptr) {
       m_inputDeviceVolume.deviceLabel->setTooltip(audioDeviceLabel(*source));
@@ -2020,24 +2204,32 @@ void AudioTab::doUpdate(Renderer& renderer) {
 
   const float sinkVolume = sink != nullptr ? sink->volume : 0.0F;
   const float sourceVolume = source != nullptr ? source->volume : 0.0F;
-  const bool showPendingSink = sink != nullptr && m_pendingSinkVolume >= 0.0F && m_pendingSinkId == sink->id;
-  const bool showPendingSource = source != nullptr && m_pendingSourceVolume >= 0.0F && m_pendingSourceId == source->id;
+  const bool showPendingSink =
+      sink != nullptr && m_pendingSinkVolume >= 0.0F && m_pendingSinkId == sink->id;
+  const bool showPendingSource =
+      source != nullptr && m_pendingSourceVolume >= 0.0F && m_pendingSourceId == source->id;
   // Labels show the real level even above the slider range; only the thumb position is clamped.
-  const float displayedSinkVolume = std::max(0.0F, showPendingSink ? m_pendingSinkVolume : sinkVolume);
-  const float displayedSourceVolume = std::max(0.0F, showPendingSource ? m_pendingSourceVolume : sourceVolume);
+  const float displayedSinkVolume =
+      std::max(0.0F, showPendingSink ? m_pendingSinkVolume : sinkVolume);
+  const float displayedSourceVolume =
+      std::max(0.0F, showPendingSource ? m_pendingSourceVolume : sourceVolume);
 
   if (m_outputDeviceVolume.slider != nullptr) {
     m_outputDeviceVolume.slider->setEnabled(sink != nullptr);
     const float thumbSinkVolume = std::min(displayedSinkVolume, sliderMax);
-    // The thumb can lag the real level when the range changes (overdrive toggled) without a volume change.
+    // The thumb can lag the real level when the range changes (overdrive toggled) without a volume
+    // change.
     if (!m_outputDeviceVolume.slider->dragging()
         && (std::abs(displayedSinkVolume - m_lastSinkVolume) >= kVolumeSyncEpsilon
-            || std::abs(static_cast<float>(m_outputDeviceVolume.slider->value()) - thumbSinkVolume) >= 0.01F)) {
+            || std::abs(static_cast<float>(m_outputDeviceVolume.slider->value()) - thumbSinkVolume)
+                >= 0.01F)) {
       m_outputDeviceVolume.syncing = true;
       m_outputDeviceVolume.slider->setValue(thumbSinkVolume);
       m_outputDeviceVolume.syncing = false;
       if (m_outputDeviceVolume.valueLabel != nullptr) {
-        m_outputDeviceVolume.valueLabel->setText(std::format("{:.0F}%", displayedSinkVolume * 100.0F));
+        m_outputDeviceVolume.valueLabel->setText(
+            std::format("{:.0F}%", displayedSinkVolume * 100.0F)
+        );
       }
       m_lastSinkVolume = displayedSinkVolume;
     }
@@ -2046,7 +2238,9 @@ void AudioTab::doUpdate(Renderer& renderer) {
     const bool outputMuted = sink != nullptr && sink->muted;
     m_outputDeviceVolume.muteButton->setEnabled(sink != nullptr);
     m_outputDeviceVolume.muteButton->setGlyph(outputMuted ? "volume-mute" : "volume-high");
-    m_outputDeviceVolume.muteButton->setVariant(outputMuted ? ButtonVariant::Destructive : ButtonVariant::Default);
+    m_outputDeviceVolume.muteButton->setVariant(
+        outputMuted ? ButtonVariant::Destructive : ButtonVariant::Default
+    );
   }
 
   if (m_inputDeviceVolume.slider != nullptr) {
@@ -2054,12 +2248,15 @@ void AudioTab::doUpdate(Renderer& renderer) {
     const float thumbSourceVolume = std::min(displayedSourceVolume, sliderMax);
     if (!m_inputDeviceVolume.slider->dragging()
         && (std::abs(displayedSourceVolume - m_lastSourceVolume) >= kVolumeSyncEpsilon
-            || std::abs(static_cast<float>(m_inputDeviceVolume.slider->value()) - thumbSourceVolume) >= 0.01F)) {
+            || std::abs(static_cast<float>(m_inputDeviceVolume.slider->value()) - thumbSourceVolume)
+                >= 0.01F)) {
       m_inputDeviceVolume.syncing = true;
       m_inputDeviceVolume.slider->setValue(thumbSourceVolume);
       m_inputDeviceVolume.syncing = false;
       if (m_inputDeviceVolume.valueLabel != nullptr) {
-        m_inputDeviceVolume.valueLabel->setText(std::format("{:.0F}%", displayedSourceVolume * 100.0F));
+        m_inputDeviceVolume.valueLabel->setText(
+            std::format("{:.0F}%", displayedSourceVolume * 100.0F)
+        );
       }
       m_lastSourceVolume = displayedSourceVolume;
     }
@@ -2068,7 +2265,9 @@ void AudioTab::doUpdate(Renderer& renderer) {
     const bool inputMuted = source != nullptr && source->muted;
     m_inputDeviceVolume.muteButton->setEnabled(source != nullptr);
     m_inputDeviceVolume.muteButton->setGlyph(inputMuted ? "microphone-mute" : "microphone");
-    m_inputDeviceVolume.muteButton->setVariant(inputMuted ? ButtonVariant::Destructive : ButtonVariant::Default);
+    m_inputDeviceVolume.muteButton->setVariant(
+        inputMuted ? ButtonVariant::Destructive : ButtonVariant::Default
+    );
   }
 }
 
@@ -2122,14 +2321,18 @@ void AudioTab::onClose() {
 }
 
 void AudioTab::syncEffectsProfileControls(Renderer& /*renderer*/) {
-  const auto outputProfiles = m_easyEffects != nullptr ? m_easyEffects->effectsProfiles(AudioEffectsProfileKind::Output)
-                                                       : std::vector<std::string>{};
-  const auto inputProfiles = m_easyEffects != nullptr ? m_easyEffects->effectsProfiles(AudioEffectsProfileKind::Input)
-                                                      : std::vector<std::string>{};
-  const std::string activeOutput =
-      m_easyEffects != nullptr ? m_easyEffects->activeEffectsProfile(AudioEffectsProfileKind::Output) : std::string{};
-  const std::string activeInput =
-      m_easyEffects != nullptr ? m_easyEffects->activeEffectsProfile(AudioEffectsProfileKind::Input) : std::string{};
+  const auto outputProfiles = m_easyEffects != nullptr
+      ? m_easyEffects->effectsProfiles(AudioEffectsProfileKind::Output)
+      : std::vector<std::string>{};
+  const auto inputProfiles = m_easyEffects != nullptr
+      ? m_easyEffects->effectsProfiles(AudioEffectsProfileKind::Input)
+      : std::vector<std::string>{};
+  const std::string activeOutput = m_easyEffects != nullptr
+      ? m_easyEffects->activeEffectsProfile(AudioEffectsProfileKind::Output)
+      : std::string{};
+  const std::string activeInput = m_easyEffects != nullptr
+      ? m_easyEffects->activeEffectsProfile(AudioEffectsProfileKind::Input)
+      : std::string{};
 
   std::string key = activeOutput;
   key.push_back('\n');
@@ -2152,8 +2355,11 @@ void AudioTab::syncEffectsProfileControls(Renderer& /*renderer*/) {
   m_lastEffectsProfileListKey = std::move(key);
 
   auto syncDirection = [this](
-                           const std::vector<std::string>& profiles, const std::string& active, Flex* row,
-                           Select* select, AudioEffectsProfileKind kind
+                           const std::vector<std::string>& profiles,
+                           const std::string& active,
+                           Flex* row,
+                           Select* select,
+                           AudioEffectsProfileKind kind
                        ) {
     if (row == nullptr || select == nullptr) {
       return;
@@ -2189,11 +2395,17 @@ void AudioTab::syncEffectsProfileControls(Renderer& /*renderer*/) {
   };
 
   syncDirection(
-      outputProfiles, activeOutput, m_outputDeviceVolume.effectsProfileRow, m_outputDeviceVolume.effectsProfileSelect,
+      outputProfiles,
+      activeOutput,
+      m_outputDeviceVolume.effectsProfileRow,
+      m_outputDeviceVolume.effectsProfileSelect,
       AudioEffectsProfileKind::Output
   );
   syncDirection(
-      inputProfiles, activeInput, m_inputDeviceVolume.effectsProfileRow, m_inputDeviceVolume.effectsProfileSelect,
+      inputProfiles,
+      activeInput,
+      m_inputDeviceVolume.effectsProfileRow,
+      m_inputDeviceVolume.effectsProfileSelect,
       AudioEffectsProfileKind::Input
   );
 }
@@ -2227,7 +2439,8 @@ void AudioTab::rebuildProgramVolumes(Renderer& renderer) {
   };
 
   const std::string nextKey =
-      (m_audio != nullptr ? identityKey(m_audio->state().programOutputs) : std::string{"unavailable_program_outputs"});
+      (m_audio != nullptr ? identityKey(m_audio->state().programOutputs)
+                          : std::string{"unavailable_program_outputs"});
 
   if (m_audio != nullptr && nextKey == m_lastProgramListKey && sliderMaxAbs < 0.0001F) {
     return;
@@ -2240,8 +2453,10 @@ void AudioTab::rebuildProgramVolumes(Renderer& renderer) {
 
   if (m_audio == nullptr) {
     addEmptyState(
-        *m_programList, i18n::tr("control-center.audio.unavailable-title"),
-        i18n::tr("control-center.audio.unavailable-body"), scale
+        *m_programList,
+        i18n::tr("control-center.audio.unavailable-title"),
+        i18n::tr("control-center.audio.unavailable-body"),
+        scale
     );
     m_lastProgramListKey = nextKey;
     m_lastProgramSliderMax = sliderMax;
@@ -2252,14 +2467,19 @@ void AudioTab::rebuildProgramVolumes(Renderer& renderer) {
 
   if (state.programOutputs.empty()) {
     addEmptyState(
-        *m_programList, i18n::tr("control-center.audio.no-application-audio"),
-        i18n::tr("control-center.audio.no-application-audio-body"), scale
+        *m_programList,
+        i18n::tr("control-center.audio.no-application-audio"),
+        i18n::tr("control-center.audio.no-application-audio-body"),
+        scale
     );
   } else {
     for (const auto& sink : sortedDevices(state.programOutputs)) {
       const MprisPlayerInfo* player = findMatchingPlayer(players, sink, sink.applicationName);
       auto row = std::make_unique<ProgramVolumeRow>(
-          m_audio, sink.id, sliderMax, scale,
+          m_audio,
+          sink.id,
+          sliderMax,
+          scale,
           [this, sinkId = sink.id](float value) { queueProgramSinkVolume(sinkId, value); },
           [this] { flushPendingProgramVolumes(true); }
       );
@@ -2300,9 +2520,11 @@ void AudioTab::syncProgramVolumeRows() {
     outputsById.emplace(s.id, &s);
   }
 
-  const auto tint = m_config != nullptr
-      ? effectiveShellAppIconColorizationTint(m_config->config().shell, m_config->config().audio.colorizeIcons)
-      : std::nullopt;
+  const auto tint = m_config != nullptr ? effectiveShellAppIconColorizationTint(
+                                              m_config->config().shell,
+                                              m_config->config().audio.colorizeIcons
+                                          )
+                                        : std::nullopt;
   for (Flex* node : m_programRows) {
     auto* row = static_cast<ProgramVolumeRow*>(node);
     if (row == nullptr) {
@@ -2313,7 +2535,8 @@ void AudioTab::syncProgramVolumeRows() {
     if (it == outputsById.end()) {
       continue;
     }
-    const MprisPlayerInfo* player = findMatchingPlayer(players, *it->second, it->second->applicationName);
+    const MprisPlayerInfo* player =
+        findMatchingPlayer(players, *it->second, it->second->applicationName);
     row->syncFromNode(*it->second, player, false, sliderMax, true, players.size());
   }
 }
@@ -2328,7 +2551,9 @@ void AudioTab::queueProgramSinkVolume(std::uint32_t id, float value) {
   m_pendingProgramSinkVolume = std::clamp(value, 0.0F, sliderMax);
 
   m_programSinkDebounceTimer.stop();
-  m_programSinkDebounceTimer.start(kVolumeCommitInterval, [this] { flushPendingProgramVolumes(false); });
+  m_programSinkDebounceTimer.start(kVolumeCommitInterval, [this] {
+    flushPendingProgramVolumes(false);
+  });
 }
 
 void AudioTab::flushPendingProgramVolumes(bool) {
@@ -2353,7 +2578,8 @@ void AudioTab::flushPendingProgramVolumes(bool) {
 
 void AudioTab::syncValueLabelWidths(Renderer& renderer) {
   const float sliderMax = sliderMaxPercent();
-  if (m_syncedPercentLabelMinWidth < 0.0F || std::abs(sliderMax - m_lastSyncedPercentLabelSliderMax) >= 0.0001F) {
+  if (m_syncedPercentLabelMinWidth < 0.0F
+      || std::abs(sliderMax - m_lastSyncedPercentLabelSliderMax) >= 0.0001F) {
     const std::string sampleLabel = widestPercentLabel(sliderMax);
     const TextMetrics metrics =
         renderer.measureText(sampleLabel, Style::fontSizeBody * contentScale(), {FontWeight::Bold});
@@ -2391,8 +2617,10 @@ void AudioTab::flushPendingVolumes(bool force) {
   }
 
   const float sliderMax = sliderMaxPercent() / 100.0F;
-  const bool outputDragging = m_outputDeviceVolume.slider != nullptr && m_outputDeviceVolume.slider->dragging();
-  const bool inputDragging = m_inputDeviceVolume.slider != nullptr && m_inputDeviceVolume.slider->dragging();
+  const bool outputDragging =
+      m_outputDeviceVolume.slider != nullptr && m_outputDeviceVolume.slider->dragging();
+  const bool inputDragging =
+      m_inputDeviceVolume.slider != nullptr && m_inputDeviceVolume.slider->dragging();
   const auto now = std::chrono::steady_clock::now();
 
   if (m_pendingSinkVolume >= 0.0F) {
@@ -2413,7 +2641,8 @@ void AudioTab::flushPendingVolumes(bool force) {
       const auto nextSendAt = m_lastSinkCommitAt + kVolumeCommitInterval;
       if (now < nextSendAt) {
         m_outputDeviceVolume.volumeDebounceTimer.start(
-            std::chrono::duration_cast<std::chrono::milliseconds>(nextSendAt - now), [this] { flushPendingVolumes(); }
+            std::chrono::duration_cast<std::chrono::milliseconds>(nextSendAt - now),
+            [this] { flushPendingVolumes(); }
         );
         shouldSendSink = false;
       }
@@ -2442,7 +2671,8 @@ void AudioTab::flushPendingVolumes(bool force) {
       const auto nextSendAt = m_lastSourceCommitAt + kVolumeCommitInterval;
       if (now < nextSendAt) {
         m_inputDeviceVolume.volumeDebounceTimer.start(
-            std::chrono::duration_cast<std::chrono::milliseconds>(nextSendAt - now), [this] { flushPendingVolumes(); }
+            std::chrono::duration_cast<std::chrono::milliseconds>(nextSendAt - now),
+            [this] { flushPendingVolumes(); }
         );
         shouldSendSource = false;
       }

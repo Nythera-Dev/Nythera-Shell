@@ -9,7 +9,11 @@ namespace scripting {
     return store;
   }
 
-  void PluginStateStore::set(const std::string& pluginId, const std::string& key, const std::string& json) {
+  void PluginStateStore::set(
+      const std::string& pluginId,
+      const std::string& key,
+      const std::string& json
+  ) {
     std::vector<Watcher> toNotify;
     {
       std::scoped_lock lock(m_mutex);
@@ -29,7 +33,8 @@ namespace scripting {
     }
   }
 
-  std::optional<std::string> PluginStateStore::get(const std::string& pluginId, const std::string& key) const {
+  std::optional<std::string>
+  PluginStateStore::get(const std::string& pluginId, const std::string& key) const {
     std::scoped_lock lock(m_mutex);
     const auto pit = m_plugins.find(pluginId);
     if (pit == m_plugins.end()) {
@@ -42,10 +47,16 @@ namespace scripting {
     return vit->second;
   }
 
-  void
-  PluginStateStore::watch(const std::string& pluginId, const std::string& key, std::uint64_t token, Watcher watcher) {
+  void PluginStateStore::watch(
+      const std::string& pluginId,
+      const std::string& key,
+      std::uint64_t token,
+      Watcher watcher
+  ) {
     std::scoped_lock lock(m_mutex);
-    m_plugins[pluginId].watchers[key].push_back(WatcherEntry{.token = token, .watcher = std::move(watcher)});
+    m_plugins[pluginId].watchers[key].push_back(
+        WatcherEntry{.token = token, .watcher = std::move(watcher)}
+    );
   }
 
   void PluginStateStore::removeWatchers(std::uint64_t token) {

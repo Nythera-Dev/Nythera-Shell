@@ -47,12 +47,17 @@ namespace {
 
 } // namespace
 
-IpcService::InvocationScope::InvocationScope(const IpcService& ipc, std::optional<IpcInvocationContext> context)
+IpcService::InvocationScope::InvocationScope(
+    const IpcService& ipc,
+    std::optional<IpcInvocationContext> context
+)
     : m_ipc(ipc), m_previous(std::move(ipc.m_invocationContext)) {
   m_ipc.m_invocationContext = std::move(context);
 }
 
-IpcService::InvocationScope::~InvocationScope() { m_ipc.m_invocationContext = std::move(m_previous); }
+IpcService::InvocationScope::~InvocationScope() {
+  m_ipc.m_invocationContext = std::move(m_previous);
+}
 
 IpcService::~IpcService() {
   if (m_listenFd >= 0) {
@@ -106,7 +111,11 @@ bool IpcService::start() {
   return true;
 }
 
-void IpcService::bind(const nythera::cli::Command& command, Handler handler, HandlerOptions options) {
+void IpcService::bind(
+    const nythera::cli::Command& command,
+    Handler handler,
+    HandlerOptions options
+) {
   const nythera::cli::Command* spec = nythera::cli::findMsgCommand(command.name);
   if (spec == nullptr) {
     kLog.error("cannot bind non-msg CLI command '{}'", command.name);
@@ -126,17 +135,23 @@ void IpcService::bind(const nythera::cli::Command& command, Handler handler, Han
   );
 }
 
-void IpcService::bindCycle(const nythera::cli::Command& command, Handler handler, HandlerOptions options) {
+void IpcService::bindCycle(
+    const nythera::cli::Command& command,
+    Handler handler,
+    HandlerOptions options
+) {
   bind(command, std::move(handler), options);
-  const auto it =
-      std::ranges::find_if(m_handlers, [&command](const auto& entry) { return entry.first == command.name; });
+  const auto it = std::ranges::find_if(m_handlers, [&command](const auto& entry) {
+    return entry.first == command.name;
+  });
   if (it != m_handlers.end()) {
     it->second.cycles = true;
   }
 }
 
 bool IpcService::handlerCycles(std::string_view command) const noexcept {
-  const auto it = std::ranges::find_if(m_handlers, [command](const auto& e) { return e.first == command; });
+  const auto it =
+      std::ranges::find_if(m_handlers, [command](const auto& e) { return e.first == command; });
   return it != m_handlers.end() && it->second.cycles;
 }
 
@@ -159,7 +174,9 @@ std::vector<IpcService::HandlerInfo> IpcService::handlers() const {
 }
 
 bool IpcService::hasHandler(std::string_view command) const noexcept {
-  return std::ranges::any_of(m_handlers, [command](const auto& entry) { return entry.first == command; });
+  return std::ranges::any_of(m_handlers, [command](const auto& entry) {
+    return entry.first == command;
+  });
 }
 
 void IpcService::dispatch() {
@@ -209,7 +226,8 @@ void IpcService::handleConnection(int connFd) {
   bool reachedEof = false;
   while (command.size() < kMaxCommandBytes) {
     const auto remaining =
-        std::chrono::ceil<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now()).count();
+        std::chrono::ceil<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now())
+            .count();
     pollfd pfd{.fd = connFd, .events = POLLIN, .revents = 0};
     const int ready = remaining > 0 ? ::poll(&pfd, 1, static_cast<int>(remaining)) : 0;
     if (ready < 0 && errno == EINTR) {
@@ -320,7 +338,8 @@ std::string IpcService::buildHelp() const {
 }
 
 std::string IpcService::executeParsed(const std::string& command, const std::string& args) const {
-  const auto it = std::ranges::find_if(m_handlers, [&command](const auto& e) { return e.first == command; });
+  const auto it =
+      std::ranges::find_if(m_handlers, [&command](const auto& e) { return e.first == command; });
   if (it == m_handlers.end()) {
     return "error: unknown command (try: nythera msg --help)\n";
   }

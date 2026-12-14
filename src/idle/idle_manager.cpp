@@ -18,13 +18,15 @@ namespace {
   constexpr Logger kLog("idle");
 
   constexpr std::uint32_t kHeartbeatTimeoutMs = 1000;
-  constexpr double kMaxIdleTimeoutMs = static_cast<double>(std::numeric_limits<std::uint32_t>::max());
+  constexpr double kMaxIdleTimeoutMs =
+      static_cast<double>(std::numeric_limits<std::uint32_t>::max());
 
   /// Browsers renew their screensaver inhibit during long playback by dropping it and immediately
-  /// taking a new one (Firefox, roughly once a minute, with gaps measured at 370-660ms). Treating such
-  /// a gap as a release would restart every idle countdown on each renewal, so a release has to outlive
-  /// this window. Kept just above the observed gaps: it is added latency on every genuine pause, and
-  /// letting a renewal slip through only costs a countdown restart that playback would suppress anyway.
+  /// taking a new one (Firefox, roughly once a minute, with gaps measured at 370-660ms). Treating
+  /// such a gap as a release would restart every idle countdown on each renewal, so a release has
+  /// to outlive this window. Kept just above the observed gaps: it is added latency on every
+  /// genuine pause, and letting a renewal slip through only costs a countdown restart that playback
+  /// would suppress anyway.
   constexpr auto kInhibitReleaseDebounce = std::chrono::milliseconds(1000);
 
   const ext_idle_notification_v1_listener kIdleNotificationListener = {
@@ -51,7 +53,11 @@ IdleManager::~IdleManager() {
   destroyHeartbeat();
 }
 
-bool IdleManager::initialize(WaylandConnection& wayland, GraceBeginCallback onBegin, GraceEndCallback onEnd) {
+bool IdleManager::initialize(
+    WaylandConnection& wayland,
+    GraceBeginCallback onBegin,
+    GraceEndCallback onEnd
+) {
   m_wayland = &wayland;
   m_shellGlobals = &wayland.extension<ShellGlobals>();
   m_onGraceBegin = std::move(onBegin);
@@ -103,7 +109,9 @@ void IdleManager::setScreenSaverInhibitLocks(std::int64_t locks) {
     return;
   }
   m_inhibitReleasePending = true;
-  m_inhibitReleaseTimer.start(kInhibitReleaseDebounce, [this] { applyScreenSaverInhibitRelease(); });
+  m_inhibitReleaseTimer.start(kInhibitReleaseDebounce, [this] {
+    applyScreenSaverInhibitRelease();
+  });
 }
 
 void IdleManager::applyScreenSaverInhibitRelease() {
@@ -116,8 +124,8 @@ void IdleManager::applyScreenSaverInhibitRelease() {
   }
 
   // Notifications that idled while inhibited cannot report idle again before activity resumes, so
-  // restart every waiting countdown from the release. Idled behaviors keep waiting for real input to
-  // run their resume action.
+  // restart every waiting countdown from the release. Idled behaviors keep waiting for real input
+  // to run their resume action.
   kLog.debug("screensaver inhibit released; restarting idle countdowns");
   for (auto& behavior : m_behaviors) {
     if (behavior->phase == BehaviorPhase::Waiting) {
@@ -125,10 +133,11 @@ void IdleManager::applyScreenSaverInhibitRelease() {
     }
   }
 
-  // The heartbeat keeps tracking the compositor while inhibited; count live idle from the release so
-  // it matches the restarted countdowns.
+  // The heartbeat keeps tracking the compositor while inhibited; count live idle from the release
+  // so it matches the restarted countdowns.
   if (m_heartbeatCompositorIdle) {
-    m_heartbeatIdleSince = std::chrono::steady_clock::now() - std::chrono::milliseconds(kHeartbeatTimeoutMs);
+    m_heartbeatIdleSince =
+        std::chrono::steady_clock::now() - std::chrono::milliseconds(kHeartbeatTimeoutMs);
     notifyLiveIdleChanged();
   }
 }
@@ -143,14 +152,17 @@ void IdleManager::setSessionLocked(bool locked) {
     return;
   }
 
-  // Completed actions retain their effects and resume listeners; fades finish on their current schedule.
+  // Completed actions retain their effects and resume listeners; fades finish on their current
+  // schedule.
   for (auto& behavior : m_behaviors) {
     syncBehaviorNotification(*behavior);
   }
 }
 
 double IdleManager::effectiveTimeoutSeconds(const IdleBehaviorConfig& config) const {
-  if (m_sessionLocked && std::isfinite(config.lockedTimeoutSeconds) && config.lockedTimeoutSeconds > 0.0) {
+  if (m_sessionLocked
+      && std::isfinite(config.lockedTimeoutSeconds)
+      && config.lockedTimeoutSeconds > 0.0) {
     return config.lockedTimeoutSeconds;
   }
   return config.timeoutSeconds;
@@ -194,7 +206,10 @@ std::int64_t IdleManager::liveIdleSeconds() const noexcept {
     return 0;
   }
   const auto elapsed = std::chrono::steady_clock::now() - m_heartbeatIdleSince;
-  return std::max<std::int64_t>(1, std::chrono::duration_cast<std::chrono::seconds>(elapsed).count());
+  return std::max<std::int64_t>(
+      1,
+      std::chrono::duration_cast<std::chrono::seconds>(elapsed).count()
+  );
 }
 
 void IdleManager::syncHeartbeat() {
@@ -262,7 +277,11 @@ void IdleManager::recreateBehaviorNotification(BehaviorState& behavior) {
     return;
   }
   behavior.notificationTimeoutMs = timeoutMs;
-  ext_idle_notification_v1_add_listener(behavior.notification, &kIdleNotificationListener, &behavior);
+  ext_idle_notification_v1_add_listener(
+      behavior.notification,
+      &kIdleNotificationListener,
+      &behavior
+  );
 }
 
 void IdleManager::syncBehaviorNotification(BehaviorState& behavior) {
@@ -311,7 +330,9 @@ void IdleManager::createBehavior(const IdleBehaviorConfig& config) {
   behavior->config = config;
   recreateBehaviorNotification(*behavior);
   kLog.info(
-      "registered idle behavior '{}' timeout={}s locked_timeout={}s", config.name, config.timeoutSeconds,
+      "registered idle behavior '{}' timeout={}s locked_timeout={}s",
+      config.name,
+      config.timeoutSeconds,
       config.lockedTimeoutSeconds
   );
   m_behaviors.push_back(std::move(behavior));
@@ -328,18 +349,23 @@ bool IdleManager::runBehavior(BehaviorState& behavior) {
 
 void IdleManager::runResumeBehavior(BehaviorState& behavior) {
   const ResolvedIdleBehavior resolved = resolveIdleBehaviorActions(behavior.config);
-  if (resolved.resumeAction.kind != IdleActionKind::None && !runAction(behavior.config, resolved.resumeAction)) {
+  if (resolved.resumeAction.kind != IdleActionKind::None
+      && !runAction(behavior.config, resolved.resumeAction)) {
     kLog.warn("idle behavior '{}' native resume action failed", behavior.config.name);
   }
   if (!resolved.resumeCommand.empty()
       && !runAction(
-          behavior.config, IdleActionRequest{.kind = IdleActionKind::Command, .command = resolved.resumeCommand}
+          behavior.config,
+          IdleActionRequest{.kind = IdleActionKind::Command, .command = resolved.resumeCommand}
       )) {
     kLog.warn("idle behavior '{}' resume command failed", behavior.config.name);
   }
 }
 
-bool IdleManager::runAction(const IdleBehaviorConfig& behavior, const IdleActionRequest& action) const {
+bool IdleManager::runAction(
+    const IdleBehaviorConfig& behavior,
+    const IdleActionRequest& action
+) const {
   if (action.kind == IdleActionKind::None) {
     return true;
   }
@@ -427,11 +453,13 @@ void IdleManager::handleIdled(void* data, ext_idle_notification_v1* /*notificati
   IdleManager& self = *behavior->owner;
   if (self.screenSaverInhibited()) {
     kLog.info(
-        "idle behavior '{}' suppressed (screensaver inhibit locks={}{})", behavior->config.name,
-        self.m_screenSaverInhibitLocks, self.m_inhibitReleasePending ? ", release pending" : ""
+        "idle behavior '{}' suppressed (screensaver inhibit locks={}{})",
+        behavior->config.name,
+        self.m_screenSaverInhibitLocks,
+        self.m_inhibitReleasePending ? ", release pending" : ""
     );
-    // Leave the notification idled: real input re-arms it in the compositor, and the inhibit release
-    // restarts it. Recreating it here would restart the countdown on every inhibit renewal.
+    // Leave the notification idled: real input re-arms it in the compositor, and the inhibit
+    // release restarts it. Recreating it here would restart the countdown on every inhibit renewal.
     return;
   }
 
@@ -448,7 +476,8 @@ void IdleManager::handleIdled(void* data, ext_idle_notification_v1* /*notificati
     const auto fade = std::chrono::milliseconds(std::clamp(fadeMs, 1, 600000));
     kLog.info("idle behavior '{}' pre-action fade {}ms", behavior->config.name, fade.count());
     const IdleActionKind idleKind = resolveIdleBehaviorActions(behavior->config).idleAction.kind;
-    const bool willLockSession = idleKind == IdleActionKind::Lock || idleKind == IdleActionKind::LockAndSuspend;
+    const bool willLockSession =
+        idleKind == IdleActionKind::Lock || idleKind == IdleActionKind::LockAndSuspend;
     self.joinActiveGrace(*behavior);
     const std::uint64_t generation = ++self.m_graceGeneration;
     self.m_graceFallbackTimer.start(fade + std::chrono::milliseconds(250), [&self, generation] {
@@ -509,7 +538,8 @@ void IdleManager::handleHeartbeatIdled(void* data, ext_idle_notification_v1* /*n
   // `resumed`, so dropping it here would strand the live status at active until real input.
   self->m_heartbeatCompositorIdle = true;
   // The compositor reports idle only once the heartbeat timeout has already elapsed.
-  self->m_heartbeatIdleSince = std::chrono::steady_clock::now() - std::chrono::milliseconds(kHeartbeatTimeoutMs);
+  self->m_heartbeatIdleSince =
+      std::chrono::steady_clock::now() - std::chrono::milliseconds(kHeartbeatTimeoutMs);
   if (!self->screenSaverInhibited()) {
     self->notifyLiveIdleChanged();
   }

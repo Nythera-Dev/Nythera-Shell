@@ -36,8 +36,11 @@ public:
   };
 
   PluginLayerHost(
-      PluginLayerServices services, scripting::ScriptApiContext& scriptApi, FileWatcher* fileWatcher,
-      HttpClient* httpClient, ClipboardService* clipboard
+      PluginLayerServices services,
+      scripting::ScriptApiContext& scriptApi,
+      FileWatcher* fileWatcher,
+      HttpClient* httpClient,
+      ClipboardService* clipboard
   );
   ~PluginLayerHost();
 
@@ -48,7 +51,9 @@ public:
   // instances; a new or changed one starts from its manifest defaults.
   void reload(std::vector<Definition> definitions);
   void command(
-      scripting::PluginLayerCommand command, const std::string& entryId, const scripting::PluginLayerConfigPatch& patch
+      scripting::PluginLayerCommand command,
+      const std::string& entryId,
+      const scripting::PluginLayerConfigPatch& patch
   );
   void onOutputChange();
   void onConfigReload();

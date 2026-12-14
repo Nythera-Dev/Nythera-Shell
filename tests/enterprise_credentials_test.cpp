@@ -91,7 +91,9 @@ int main() {
     const auto bytes = network_enterprise::caCertUriBytes("/etc/ssl/certs/ca-certificates.crt");
     TEST_CHECK(bytes.back() == 0U);
     TEST_CHECK(toString(bytes) == std::string("file:///etc/ssl/certs/ca-certificates.crt") + '\0');
-    TEST_CHECK(bytes.size() == std::string("file:///etc/ssl/certs/ca-certificates.crt").size() + 1U);
+    TEST_CHECK(
+        bytes.size() == std::string("file:///etc/ssl/certs/ca-certificates.crt").size() + 1U
+    );
   }
 
   {
@@ -121,7 +123,9 @@ int main() {
     TEST_CHECK(setting.phase2Auth == "pap");
     TEST_CHECK(setting.anonymousIdentity == "anonymous@example.edu");
     TEST_CHECK(!setting.systemCaCerts);
-    TEST_CHECK(toString(setting.caCert) == std::string("file:///etc/ssl/certs/radius-ca.pem") + '\0');
+    TEST_CHECK(
+        toString(setting.caCert) == std::string("file:///etc/ssl/certs/radius-ca.pem") + '\0'
+    );
   }
 
   return 0;

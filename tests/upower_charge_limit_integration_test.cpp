@@ -29,11 +29,21 @@ namespace {
   class FakeBattery {
   public:
     FakeBattery(
-        sdbus::IConnection& connection, std::function<void()>& afterDispatch, std::string path, std::string nativePath,
-        std::string model, bool powerSupply, bool registerChargeMethod, bool unregisterBeforeFirstIntrospection
+        sdbus::IConnection& connection,
+        std::function<void()>& afterDispatch,
+        std::string path,
+        std::string nativePath,
+        std::string model,
+        bool powerSupply,
+        bool registerChargeMethod,
+        bool unregisterBeforeFirstIntrospection
     )
-        : connection(connection), afterDispatch(afterDispatch), path(std::move(path)),
-          nativePath(std::move(nativePath)), model(std::move(model)), powerSupply(powerSupply),
+        : connection(connection),
+          afterDispatch(afterDispatch),
+          path(std::move(path)),
+          nativePath(std::move(nativePath)),
+          model(std::move(model)),
+          powerSupply(powerSupply),
           chargeMethodRegistered(registerChargeMethod),
           unregisterBeforeFirstIntrospection(unregisterBeforeFirstIntrospection) {
       registerObject();
@@ -44,11 +54,15 @@ namespace {
       object
           ->addVTable(
               sdbus::registerProperty("NativePath").withGetter([this] { return this->nativePath; }),
-              sdbus::registerProperty("Vendor").withGetter([] { return std::string{"Nythera Test"}; }),
+              sdbus::registerProperty("Vendor").withGetter([] {
+                return std::string{"Nythera Test"};
+              }),
               sdbus::registerProperty("Model").withGetter([this] { return this->model; }),
               sdbus::registerProperty("Serial").withGetter([this] { return this->nativePath; }),
               sdbus::registerProperty("Type").withGetter([] { return std::uint32_t{2}; }),
-              sdbus::registerProperty("PowerSupply").withGetter([this] { return this->powerSupply; }),
+              sdbus::registerProperty("PowerSupply").withGetter([this] {
+                return this->powerSupply;
+              }),
               sdbus::registerProperty("EnergyFull").withGetter([] { return 50.0; }),
               sdbus::registerProperty("EnergyFullDesign").withGetter([] { return 55.0; }),
               sdbus::registerProperty("Percentage").withGetter([this] {
@@ -86,8 +100,12 @@ namespace {
                 std::scoped_lock lock(stateMutex);
                 return supportedSettings;
               }),
-              sdbus::registerProperty("ChargeStartThreshold").withGetter([] { return std::uint32_t{75}; }),
-              sdbus::registerProperty("ChargeEndThreshold").withGetter([] { return std::uint32_t{80}; })
+              sdbus::registerProperty("ChargeStartThreshold").withGetter([] {
+                return std::uint32_t{75};
+              }),
+              sdbus::registerProperty("ChargeEndThreshold").withGetter([] {
+                return std::uint32_t{80};
+              })
           )
           .forInterface(kDeviceInterface);
       if (chargeMethodRegistered) {
@@ -147,13 +165,19 @@ namespace {
         result.emplace(std::move(pendingResults.front()));
         pendingResults.erase(pendingResults.begin());
       }
-      result->returnError(sdbus::Error{sdbus::Error::Name{"org.freedesktop.UPower.GeneralError"}, std::move(message)});
+      result->returnError(
+          sdbus::Error{
+              sdbus::Error::Name{"org.freedesktop.UPower.GeneralError"},
+              std::move(message)
+          }
+      );
     }
 
     void emitChanged() { object->emitPropertiesChangedSignal(kDeviceInterface); }
     void emitChanged(std::string property) {
       object->emitPropertiesChangedSignal(
-          kDeviceInterface, std::vector<sdbus::PropertyName>{sdbus::PropertyName{std::move(property)}}
+          kDeviceInterface,
+          std::vector<sdbus::PropertyName>{sdbus::PropertyName{std::move(property)}}
       );
     }
     void setPercentage(double value) {
@@ -208,7 +232,9 @@ namespace {
                 std::scoped_lock lock(pathsMutex);
                 return paths;
               }),
-              sdbus::registerMethod("GetDisplayDevice").implementedAs([] { return sdbus::ObjectPath{"/"}; }),
+              sdbus::registerMethod("GetDisplayDevice").implementedAs([] {
+                return sdbus::ObjectPath{"/"};
+              }),
               sdbus::registerSignal("DeviceAdded").withParameters<sdbus::ObjectPath>("device"),
               sdbus::registerSignal("DeviceRemoved").withParameters<sdbus::ObjectPath>("device"),
               sdbus::registerProperty("OnBattery").withGetter([] { return false; })
@@ -234,14 +260,24 @@ namespace {
     }
 
     FakeBattery& addBattery(
-        const std::string& id, std::string model, bool emitSignal = false, bool powerSupply = true,
-        bool registerChargeMethod = true, bool unregisterBeforeFirstIntrospection = false
+        const std::string& id,
+        std::string model,
+        bool emitSignal = false,
+        bool powerSupply = true,
+        bool registerChargeMethod = true,
+        bool unregisterBeforeFirstIntrospection = false
     ) {
       const std::string path = "/org/freedesktop/UPower/devices/battery_" + id;
       batteries.push_back(
           std::make_unique<FakeBattery>(
-              *connection, afterDispatch, path, "NYTHERA_TEST_" + id, std::move(model), powerSupply,
-              registerChargeMethod, unregisterBeforeFirstIntrospection
+              *connection,
+              afterDispatch,
+              path,
+              "NYTHERA_TEST_" + id,
+              std::move(model),
+              powerSupply,
+              registerChargeMethod,
+              unregisterBeforeFirstIntrospection
           )
       );
       {
@@ -249,7 +285,9 @@ namespace {
         paths.emplace_back(path);
       }
       if (emitSignal) {
-        manager->emitSignal("DeviceAdded").onInterface(kManagerInterface).withArguments(sdbus::ObjectPath{path});
+        manager->emitSignal("DeviceAdded")
+            .onInterface(kManagerInterface)
+            .withArguments(sdbus::ObjectPath{path});
       }
       return *batteries.back();
     }
@@ -269,7 +307,9 @@ namespace {
         std::scoped_lock lock(pathsMutex);
         paths.emplace_back(battery.path);
       }
-      manager->emitSignal("DeviceAdded").onInterface(kManagerInterface).withArguments(sdbus::ObjectPath{battery.path});
+      manager->emitSignal("DeviceAdded")
+          .onInterface(kManagerInterface)
+          .withArguments(sdbus::ObjectPath{battery.path});
     }
 
     std::unique_ptr<sdbus::IConnection> connection;
@@ -455,7 +495,9 @@ int main() {
     bat0.completeSuccess(true);
     drainUntil(bus, [&] {
       const auto* current = findBattery(service, bat0.path);
-      return current != nullptr && !current->chargeLimit.requestPending && current->chargeLimit.enabled;
+      return current != nullptr
+          && !current->chargeLimit.requestPending
+          && current->chargeLimit.enabled;
     });
     info = findBattery(service, bat0.path);
     TEST_CHECK(info != nullptr && !info->chargeLimit.requestedEnabled.has_value());
@@ -498,9 +540,15 @@ int main() {
       return current != nullptr && !current->chargeLimit.requestPending;
     });
     info = findBattery(service, bat0.path);
-    TEST_CHECK(info != nullptr && info->chargeLimit.operationError == ChargeLimitOperationError::PermissionDenied);
+    TEST_CHECK(
+        info != nullptr
+        && info->chargeLimit.operationError == ChargeLimitOperationError::PermissionDenied
+    );
     PowerTabTestAccess::rebuild(tab);
-    TEST_CHECK(PowerTabTestAccess::error(tab, 0) == "Authorization was denied. Charge thresholds were not changed.");
+    TEST_CHECK(
+        PowerTabTestAccess::error(tab, 0)
+        == "Authorization was denied. Charge thresholds were not changed."
+    );
 
     TEST_CHECK(service.enableChargeThreshold(bat1.path, true));
     drainUntil(bus, [&] { return bat1.pendingCount() == 1; });
@@ -526,7 +574,9 @@ int main() {
     bat1.completeSuccess(true);
     drainUntil(bus, [&] {
       const auto* current = findBattery(service, bat1.path);
-      return current != nullptr && !current->chargeLimit.requestPending && current->chargeLimit.enabled;
+      return current != nullptr
+          && !current->chargeLimit.requestPending
+          && current->chargeLimit.enabled;
     });
   }
 

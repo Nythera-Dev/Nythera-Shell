@@ -10,7 +10,9 @@ namespace {
 
 void HookManager::setCommandRunner(CommandRunner runner) { m_runner = std::move(runner); }
 
-void HookManager::setBlockingCommandRunner(CommandRunner runner) { m_blockingRunner = std::move(runner); }
+void HookManager::setBlockingCommandRunner(CommandRunner runner) {
+  m_blockingRunner = std::move(runner);
+}
 
 void HookManager::reload(const HooksConfig& config) { m_config = config; }
 
@@ -21,7 +23,9 @@ bool HookManager::fireBlocking(HookKind kind) const {
 }
 
 bool HookManager::fireWithRunner(
-    HookKind kind, const CommandRunner& runner, const std::vector<process::EnvOverride>& env
+    HookKind kind,
+    const CommandRunner& runner,
+    const std::vector<process::EnvOverride>& env
 ) const {
   if (kind == HookKind::Count || !runner) {
     return false;
@@ -46,7 +50,9 @@ void HookManager::fire(HookKind kind, std::initializer_list<EnvVar> env) const {
   fireWithEnv(kind, std::span<const EnvVar>(env.begin(), env.size()));
 }
 
-void HookManager::fire(HookKind kind, const std::vector<EnvVar>& env) const { fireWithEnv(kind, env); }
+void HookManager::fire(HookKind kind, const std::vector<EnvVar>& env) const {
+  fireWithEnv(kind, env);
+}
 
 void HookManager::fireWithEnv(HookKind kind, std::span<const EnvVar> env) const {
   std::vector<process::EnvOverride> overrides;

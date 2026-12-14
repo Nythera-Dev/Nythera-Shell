@@ -33,7 +33,8 @@ public:
   void activateForOutput(wl_output* output, const Workspace& workspace) override;
   std::vector<Workspace> all() const override;
   std::vector<Workspace> forOutput(wl_output* output) const override;
-  std::unordered_map<std::string, std::vector<std::string>> appIdsByWorkspace(wl_output* output) const override;
+  std::unordered_map<std::string, std::vector<std::string>>
+  appIdsByWorkspace(wl_output* output) const override;
   std::vector<WorkspaceWindow> workspaceWindows(wl_output* output) const override;
   void focusWindow(const std::string& windowId) override;
   void cleanup() override;
@@ -45,7 +46,8 @@ public:
 
   wl_output* ipcSelectedOutput() const;
 
-  std::optional<std::pair<std::string, std::string>> ipcFocusedClientForOutput(wl_output* output) const;
+  std::optional<std::pair<std::string, std::string>>
+  ipcFocusedClientForOutput(wl_output* output) const;
 
 private:
   struct TagInfo {

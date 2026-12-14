@@ -25,12 +25,17 @@ namespace {
 
 } // namespace
 
-void LabwcWorkspaceBackend::setProviders(WorkspacesProvider workspaces, ToplevelsProvider toplevels) {
+void LabwcWorkspaceBackend::setProviders(
+    WorkspacesProvider workspaces,
+    ToplevelsProvider toplevels
+) {
   m_workspacesProvider = std::move(workspaces);
   m_toplevelsProvider = std::move(toplevels);
 }
 
-void LabwcWorkspaceBackend::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void LabwcWorkspaceBackend::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void LabwcWorkspaceBackend::cleanup() {
   m_windows.clear();
@@ -38,7 +43,8 @@ void LabwcWorkspaceBackend::cleanup() {
   m_toplevelsProvider = {};
 }
 
-std::string LabwcWorkspaceBackend::workspaceKeyFor(const Workspace& workspace, const std::size_t index) {
+std::string
+LabwcWorkspaceBackend::workspaceKeyFor(const Workspace& workspace, const std::size_t index) {
   if (const auto id = parseLeadingNumber(workspace.id); id.has_value()) {
     return std::to_string(*id);
   }
@@ -57,7 +63,8 @@ std::string LabwcWorkspaceBackend::workspaceKeyFor(const Workspace& workspace, c
   return std::to_string(index + 1);
 }
 
-std::string LabwcWorkspaceBackend::activeWorkspaceKey(const std::vector<Workspace>& workspaces) const {
+std::string
+LabwcWorkspaceBackend::activeWorkspaceKey(const std::vector<Workspace>& workspaces) const {
   for (std::size_t i = 0; i < workspaces.size(); ++i) {
     if (workspaces[i].active) {
       return workspaceKeyFor(workspaces[i], i);
@@ -172,14 +179,18 @@ bool LabwcWorkspaceBackend::sync() const {
 
   if (changed) {
     kLog.debug(
-        "sync: activeKey={} trackedWindows={} visible={} hidden={}", activeKey, m_windows.size(), visibleCount,
+        "sync: activeKey={} trackedWindows={} visible={} hidden={}",
+        activeKey,
+        m_windows.size(),
+        visibleCount,
         hiddenCount
     );
   }
   return changed;
 }
 
-void LabwcWorkspaceBackend::apply(std::vector<Workspace>& workspaces, const std::string& /*outputName*/) const {
+void LabwcWorkspaceBackend::
+    apply(std::vector<Workspace>& workspaces, const std::string& /*outputName*/) const {
   std::unordered_set<std::string> occupied;
   for (const auto& [_, window] : m_windows) {
     if (!window.workspaceKey.empty()) {
@@ -192,7 +203,8 @@ void LabwcWorkspaceBackend::apply(std::vector<Workspace>& workspaces, const std:
   }
 }
 
-std::vector<std::string> LabwcWorkspaceBackend::workspaceKeys(const std::string& /*outputName*/) const {
+std::vector<std::string>
+LabwcWorkspaceBackend::workspaceKeys(const std::string& /*outputName*/) const {
   if (!m_workspacesProvider) {
     return {};
   }
@@ -221,7 +233,8 @@ LabwcWorkspaceBackend::appIdsByWorkspace(const std::string& /*outputName*/) cons
   return grouped;
 }
 
-std::vector<WorkspaceWindow> LabwcWorkspaceBackend::workspaceWindows(const std::string& /*outputName*/) const {
+std::vector<WorkspaceWindow>
+LabwcWorkspaceBackend::workspaceWindows(const std::string& /*outputName*/) const {
   std::vector<WorkspaceWindow> result;
   result.reserve(m_windows.size());
   for (const auto& [handleKey, window] : m_windows) {

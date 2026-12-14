@@ -58,7 +58,8 @@ namespace {
     }
     sockaddr_un address{};
     address.sun_family = AF_UNIX;
-    if (socketPath.size() >= sizeof(address.sun_path) || (socketPath.front() != '/' && socketPath.front() != '@')) {
+    if (socketPath.size() >= sizeof(address.sun_path)
+        || (socketPath.front() != '/' && socketPath.front() != '@')) {
       errno = EINVAL;
       return false;
     }
@@ -67,7 +68,8 @@ namespace {
     if (abstract) {
       address.sun_path[0] = '\0';
     }
-    const auto length = static_cast<socklen_t>(offsetof(sockaddr_un, sun_path) + socketPath.size() + !abstract);
+    const auto length =
+        static_cast<socklen_t>(offsetof(sockaddr_un, sun_path) + socketPath.size() + !abstract);
     const int fd = socket(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC, 0);
     if (fd < 0) {
       return false;
@@ -75,7 +77,14 @@ namespace {
     constexpr std::string_view ready = "READY=1";
     ssize_t sent = 0;
     do {
-      sent = sendto(fd, ready.data(), ready.size(), MSG_NOSIGNAL, reinterpret_cast<sockaddr*>(&address), length);
+      sent = sendto(
+          fd,
+          ready.data(),
+          ready.size(),
+          MSG_NOSIGNAL,
+          reinterpret_cast<sockaddr*>(&address),
+          length
+      );
     } while (sent < 0 && errno == EINTR);
     const int sendError = errno;
     close(fd);
@@ -305,16 +314,20 @@ namespace {
       completeDaemonStartup(1);
       _exit(1);
     }
-    const bool useNotifySocket = !isDaemonChild && isDirectSystemdService(getpid(), std::getenv("SYSTEMD_EXEC_PID"));
+    const bool useNotifySocket =
+        !isDaemonChild && isDirectSystemdService(getpid(), std::getenv("SYSTEMD_EXEC_PID"));
     const char* inheritedNotifySocket = std::getenv("NOTIFY_SOCKET");
-    const std::string notifySocket = useNotifySocket && inheritedNotifySocket != nullptr ? inheritedNotifySocket : "";
+    const std::string notifySocket =
+        useNotifySocket && inheritedNotifySocket != nullptr ? inheritedNotifySocket : "";
     unsetenv("NOTIFY_SOCKET");
     try {
       Application app;
       app.run([notifySocket] {
         completeDaemonStartup(0);
         if (!notifyServiceReady(notifySocket)) {
-          throw std::runtime_error(std::format("failed to report service readiness: {}", std::strerror(errno)));
+          throw std::runtime_error(
+              std::format("failed to report service readiness: {}", std::strerror(errno))
+          );
         }
       });
     } catch (const std::exception& e) {
@@ -329,13 +342,22 @@ namespace {
       }
       const std::string lockFd = std::to_string(instanceLock.fd());
       if (::setenv("NYTHERA_RESTART_LOCK_FD", lockFd.c_str(), 1) != 0) {
-        std::println(stderr, "error: failed to prepare restart environment: {}", std::strerror(errno));
+        std::println(
+            stderr,
+            "error: failed to prepare restart environment: {}",
+            std::strerror(errno)
+        );
         return 1;
       }
       std::array<char, 4096> executableBuffer{};
-      const ssize_t executableSize = ::readlink("/proc/self/exe", executableBuffer.data(), executableBuffer.size() - 1);
+      const ssize_t executableSize =
+          ::readlink("/proc/self/exe", executableBuffer.data(), executableBuffer.size() - 1);
       if (executableSize <= 0) {
-        std::println(stderr, "error: failed to locate Nythera executable for restart: {}", std::strerror(errno));
+        std::println(
+            stderr,
+            "error: failed to locate Nythera executable for restart: {}",
+            std::strerror(errno)
+        );
         return 1;
       }
       std::string executablePath(executableBuffer.data(), static_cast<std::size_t>(executableSize));
@@ -355,7 +377,8 @@ namespace {
 #ifdef NYTHERA_USE_JEMALLOC
 // jemalloc reads this before its first allocation; the background thread runs
 // decay even while the shell is idle.
-const char* malloc_conf = "background_thread:true,narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:5000,lg_tcache_max:12";
+const char* malloc_conf =
+    "background_thread:true,narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:5000,lg_tcache_max:12";
 #endif
 
 int main(int argc, char* argv[]) {
@@ -390,7 +413,9 @@ int main(int argc, char* argv[]) {
   // daemon mode, single-instance handling, and startup reporting stay shared.
   if (argc >= 2 && std::strcmp(argv[1], "start") == 0) {
     auto parsed = nythera::cli::parseOrReport(
-        nythera::cli::kStartCmd, "nythera start", std::span<char* const>(argv + 2, static_cast<std::size_t>(argc - 2))
+        nythera::cli::kStartCmd,
+        "nythera start",
+        std::span<char* const>(argv + 2, static_cast<std::size_t>(argc - 2))
     );
     if (!parsed.has_value()) {
       return 1;
@@ -455,7 +480,8 @@ int main(int argc, char* argv[]) {
 
   // Daemon re-exec must survive the HOME chdir even for ./build-debug/nythera.
   std::array<char, 4096> executableBuffer{};
-  const auto executableLength = ::readlink("/proc/self/exe", executableBuffer.data(), executableBuffer.size() - 1);
+  const auto executableLength =
+      ::readlink("/proc/self/exe", executableBuffer.data(), executableBuffer.size() - 1);
   std::string daemonExecutable;
   if (executableLength > 0) {
     daemonExecutable.assign(executableBuffer.data(), static_cast<std::size_t>(executableLength));

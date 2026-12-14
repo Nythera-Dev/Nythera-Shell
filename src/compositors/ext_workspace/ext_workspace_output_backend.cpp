@@ -7,7 +7,10 @@
 namespace compositors::ext_workspace {
 
   bool setOutputPower(bool on) {
-    return process::runSyncWithTimeout({"wlr-randr", on ? "--on" : "--off"}, std::chrono::milliseconds(500));
+    return process::runSyncWithTimeout(
+        {"wlr-randr", on ? "--on" : "--off"},
+        std::chrono::milliseconds(500)
+    );
   }
 
 } // namespace compositors::ext_workspace

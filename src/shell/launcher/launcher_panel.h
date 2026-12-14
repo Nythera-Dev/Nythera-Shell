@@ -59,15 +59,25 @@ public:
 
   // Invoked after a terminal close when the activation copied text and the provider
   // supports auto-paste. The host schedules virtual-keyboard paste (clipboard path).
-  void setCopiedActivationCallback(std::function<void()> callback) { m_onCopiedActivation = std::move(callback); }
+  void setCopiedActivationCallback(std::function<void()> callback) {
+    m_onCopiedActivation = std::move(callback);
+  }
 
-  void setOnAppLaunchCallback(std::function<void()> callback) { m_onAppLaunch = std::move(callback); }
+  void setOnAppLaunchCallback(std::function<void()> callback) {
+    m_onAppLaunch = std::move(callback);
+  }
 
   float preferredWidth() const override;
   float preferredHeight() const override;
   LayerShellKeyboard keyboardMode() const override { return LayerShellKeyboard::Exclusive; }
   InputArea* initialFocusArea() const override;
-  bool handleGlobalKey(std::uint32_t sym, std::uint32_t modifiers, bool pressed, bool preedit, bool repeat) override;
+  bool handleGlobalKey(
+      std::uint32_t sym,
+      std::uint32_t modifiers,
+      bool pressed,
+      bool preedit,
+      bool repeat
+  ) override;
   PanelPlacement panelPlacement() const noexcept override;
   bool ignorePointerEvent() const override;
 
@@ -109,7 +119,12 @@ private:
   bool shouldUseDetailPresentation() const;
   bool startsWithLauncherPrefix(std::string_view text) const;
   void applyProviderConfig(LauncherProvider& provider) const;
-  void finishActivation(LauncherProvider& provider, const std::string& resultId, bool copied, bool appLaunch = false);
+  void finishActivation(
+      LauncherProvider& provider,
+      const std::string& resultId,
+      bool copied,
+      bool appLaunch = false
+  );
   std::vector<LauncherResult> providerOverviewResults(std::string_view text) const;
   [[nodiscard]] bool openAppActionsMenu(std::size_t index, float anchorX, float anchorY);
   void updateCategoryFilterModel(const std::vector<LauncherCategory>& categories);

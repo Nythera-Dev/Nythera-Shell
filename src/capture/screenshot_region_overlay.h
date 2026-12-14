@@ -19,7 +19,8 @@ namespace capture {
 
   class ScreenshotRegionOverlay {
   public:
-    using CompleteCallback = std::function<void(std::optional<LogicalRect>, wl_output* output, ConfirmAction action)>;
+    using CompleteCallback =
+        std::function<void(std::optional<LogicalRect>, wl_output* output, ConfirmAction action)>;
     using FailureCallback = std::function<void(const std::string& message)>;
 
     ScreenshotRegionOverlay();
@@ -28,7 +29,8 @@ namespace capture {
     void initialize(WaylandConnection& wayland, RenderContext* renderContext);
     void setCompleteCallback(CompleteCallback callback);
     void setFailureCallback(FailureCallback callback);
-    void setConfirmKeybindLabels(std::string copyLabel, std::string saveLabel, std::string cancelLabel);
+    void
+    setConfirmKeybindLabels(std::string copyLabel, std::string saveLabel, std::string cancelLabel);
     void setFrozenScreenshots(std::vector<FrozenScreenshot> screenshots);
     // KeyMod bitmask, or the Space key, to hold to move/resize a selection; 0 and false = no
     // modifier needed.
@@ -39,7 +41,9 @@ namespace capture {
     void setShowRegionDimensions(bool show);
     [[nodiscard]] std::vector<FrozenScreenshot> takeFrozenScreenshots();
     void begin(
-        bool freezeScreen, bool fullscreenPick = false, bool confirmRegion = false,
+        bool freezeScreen,
+        bool fullscreenPick = false,
+        bool confirmRegion = false,
         std::optional<LogicalRect> initialRegion = std::nullopt
     );
     void cancel();

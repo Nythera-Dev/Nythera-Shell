@@ -41,7 +41,10 @@ namespace scripting {
 class PluginWidget : public Widget, public scripting::PluginIpcEndpoint {
 public:
   PluginWidget(
-      scripting::PluginRuntimeContext context, std::string barName, std::string outputName, bool isVertical,
+      scripting::PluginRuntimeContext context,
+      std::string barName,
+      std::string outputName,
+      bool isVertical,
       bool enableScroll = true
   );
   ~PluginWidget() override;
@@ -66,8 +69,11 @@ public:
   std::string_view ipcEntryId() const override { return m_entryId; }
   std::string_view ipcOutputName() const override { return m_outputName; }
   std::string_view ipcBarName() const override { return m_barName; }
-  DispatchResult
-  dispatchIpc(std::string_view event, std::string_view payload, const scripting::ScriptSnapshot& snapshot) override;
+  DispatchResult dispatchIpc(
+      std::string_view event,
+      std::string_view payload,
+      const scripting::ScriptSnapshot& snapshot
+  ) override;
 
 private:
   enum class ScriptColorMode {
@@ -85,7 +91,8 @@ private:
   void doLayout(Renderer& renderer, float containerWidth, float containerHeight) override;
   void doUpdate(Renderer& renderer) override;
 
-  static ColorSpec resolveScriptColor(const ScriptColorState& state, const ColorSpec& defaultColor) noexcept;
+  static ColorSpec
+  resolveScriptColor(const ScriptColorState& state, const ColorSpec& defaultColor) noexcept;
   static ScriptColorMode scriptColorModeFromToken(std::string_view token) noexcept;
   static std::optional<ColorSpec> scriptColorFromToken(std::string_view token) noexcept;
   std::filesystem::path resolvePluginPath(std::string_view path) const;

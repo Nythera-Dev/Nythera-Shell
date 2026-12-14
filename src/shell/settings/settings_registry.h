@@ -95,13 +95,15 @@ namespace settings {
     std::vector<SelectOption> options;
     std::string selectedValue;
     bool clearOnEmpty = false;
-    bool allowEmptySelection = false; // empty selectedValue shows a cleared select (no matching option)
-    bool segmented = false;           // render as Segmented pill group instead of dropdown Select
+    bool allowEmptySelection =
+        false;              // empty selectedValue shows a cleared select (no matching option)
+    bool segmented = false; // render as Segmented pill group instead of dropdown Select
     SelectValueType valueType = SelectValueType::String; // storage type for option values
     float preferredWidth = 0.0F;                         // 0 = default settings dropdown width
-    std::vector<std::string> linkedPath;                 // companion path for groupedCommit / override reset
+    std::vector<std::string> linkedPath; // companion path for groupedCommit / override reset
     std::function<std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>(
-        std::string_view selectedValue, const std::vector<std::string>& primaryPath
+        std::string_view selectedValue,
+        const std::vector<std::string>& primaryPath
     )>
         groupedCommit;
   };
@@ -125,9 +127,18 @@ namespace settings {
                && std::is_arithmetic_v<MinValue>
                && std::is_arithmetic_v<MaxValue>
                && std::is_arithmetic_v<Step>)
-    SliderSetting(Value valueIn, MinValue minValueIn, MaxValue maxValueIn, Step stepIn, bool integerValueIn)
-        : value(static_cast<double>(valueIn)), minValue(static_cast<double>(minValueIn)),
-          maxValue(static_cast<double>(maxValueIn)), step(static_cast<double>(stepIn)), integerValue(integerValueIn) {}
+    SliderSetting(
+        Value valueIn,
+        MinValue minValueIn,
+        MaxValue maxValueIn,
+        Step stepIn,
+        bool integerValueIn
+    )
+        : value(static_cast<double>(valueIn)),
+          minValue(static_cast<double>(minValueIn)),
+          maxValue(static_cast<double>(maxValueIn)),
+          step(static_cast<double>(stepIn)),
+          integerValue(integerValueIn) {}
 
     // Trailing invert control for signed radius-style sliders: the slider shows the
     // magnitude (0..max) and an inline toggle carries the sign (negative = concave).
@@ -144,7 +155,9 @@ namespace settings {
     std::string valueSuffix;
     // Optional: when set, called with the user's just-committed value and returns extra overrides
     // to commit atomically alongside it. Use for cross-field constraints (e.g. linked sliders).
-    std::function<std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>(double committedValue)>
+    std::function<std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>>(
+        double committedValue
+    )>
         linkedCommit;
     // Optional: called with every value while the user adjusts the slider, before the single
     // commit on release. Use to apply a cheap live preview of the setting.
@@ -152,7 +165,8 @@ namespace settings {
   };
 
   /// Dual-thumb slider for a low/high pair on one axis. `entry.path` is the low (e.g. activity)
-  /// value; `highPath` is the high (e.g. critical) value. Both participate in override/reset together.
+  /// value; `highPath` is the high (e.g. critical) value. Both participate in override/reset
+  /// together.
   struct RangeSliderSetting {
     double lowValue = 0.0;
     double highValue = 1.0;
@@ -175,7 +189,8 @@ namespace settings {
     std::string placeholder;
     float width = 0.0F; // 0 = use default
     TextSettingBrowseMode browseMode = TextSettingBrowseMode::None;
-    /// When browseMode == OpenFile, optional filter (e.g. `{".wav", ".ogg"}`); empty allows any file.
+    /// When browseMode == OpenFile, optional filter (e.g. `{".wav", ".ogg"}`); empty allows any
+    /// file.
     std::vector<std::string> browseFileExtensions;
     /// When the current value is empty, open the file picker here if the path exists.
     std::string browseFallbackDirectory;
@@ -208,8 +223,8 @@ namespace settings {
     std::string valueSuffix;
   };
 
-  /// Integer stepper with a trailing px / % unit toggle. Pixels commit as an integer, percentages as
-  /// an "N%" string. Switching units keeps the number, clamped to the new unit's range.
+  /// Integer stepper with a trailing px / % unit toggle. Pixels commit as an integer, percentages
+  /// as an "N%" string. Switching units keeps the number, clamped to the new unit's range.
   struct LengthSetting {
     LengthSpec value;
     int maxPixels = 100;
@@ -258,7 +273,8 @@ namespace settings {
     std::vector<SelectOption> options;
     std::vector<std::string> selectedValues;
     bool requireAtLeastOne = false; // disable removing the last selected entry
-    bool persistUnselected = false; // persist the unchecked complement (denylist) instead of the selection
+    bool persistUnselected =
+        false; // persist the unchecked complement (denylist) instead of the selection
   };
 
   struct TemplateGridSetting {
@@ -282,8 +298,9 @@ namespace settings {
     std::string noneLabel;
   };
 
-  // One bindable gesture. `configured` is the stored binding, empty when it inherits; `defaultAction`
-  // is what runs when it does, shown in the picker so "unset" never reads as "does nothing".
+  // One bindable gesture. `configured` is the stored binding, empty when it inherits;
+  // `defaultAction` is what runs when it does, shown in the picker so "unset" never reads as "does
+  // nothing".
   struct GestureActionSetting {
     std::string gestureKey;
     std::string configured;
@@ -291,10 +308,27 @@ namespace settings {
   };
 
   using SettingControl = std::variant<
-      ToggleSetting, SelectSetting, SliderSetting, RangeSliderSetting, TextSetting, OptionalNumberSetting,
-      OptionalStepperSetting, StepperSetting, LengthSetting, ListSetting, StringMapSetting, ShortcutListSetting,
-      KeybindListSetting, SessionPanelActionsSetting, IdleBehaviorsSetting, NotificationFiltersSetting,
-      MultiSelectSetting, TemplateGridSetting, ButtonSetting, ColorSpecPickerSetting, SearchPickerSetting,
+      ToggleSetting,
+      SelectSetting,
+      SliderSetting,
+      RangeSliderSetting,
+      TextSetting,
+      OptionalNumberSetting,
+      OptionalStepperSetting,
+      StepperSetting,
+      LengthSetting,
+      ListSetting,
+      StringMapSetting,
+      ShortcutListSetting,
+      KeybindListSetting,
+      SessionPanelActionsSetting,
+      IdleBehaviorsSetting,
+      NotificationFiltersSetting,
+      MultiSelectSetting,
+      TemplateGridSetting,
+      ButtonSetting,
+      ColorSpecPickerSetting,
+      SearchPickerSetting,
       GestureActionSetting>;
 
   // Visibility predicate, evaluated against the same Config the registry was built from
@@ -321,12 +355,15 @@ namespace settings {
     bool umbrielOverviewTypeToLaunchSupported = false;
     bool niriOverviewCloseOnLaunchSupported = false;
     bool umbrielOverviewCloseOnLaunchSupported = false;
-    bool screencopySupported = false;           // lockscreen blurred desktop + screenshot features
-    bool backgroundEffectBlurSupported = false; // hide compositor blur toggles without ext-background-effect-v1
-    bool ddcutilAvailable = false;              // disable ddcutil toggle when ddcutil is not on PATH
-    bool systemdUserManaged = false;            // disable systemd app launching when the shell is not a user unit
-    bool gammaControlAvailable = false;         // hide night-light entries when gamma control is unavailable
-    bool greeterSyncAvailable = false;          // hide greeter appearance sync when greeter is not installed
+    bool screencopySupported = false; // lockscreen blurred desktop + screenshot features
+    bool backgroundEffectBlurSupported =
+        false;                     // hide compositor blur toggles without ext-background-effect-v1
+    bool ddcutilAvailable = false; // disable ddcutil toggle when ddcutil is not on PATH
+    bool systemdUserManaged =
+        false; // disable systemd app launching when the shell is not a user unit
+    bool gammaControlAvailable =
+        false;                         // hide night-light entries when gamma control is unavailable
+    bool greeterSyncAvailable = false; // hide greeter appearance sync when greeter is not installed
     std::vector<SelectOption> availableOutputs; // monitor selectors available on this machine
     bool batteryAvailable = false;
     bool systemBatteryAvailable = false;
@@ -342,10 +379,13 @@ namespace settings {
 
   const BarConfig* findBar(const Config& cfg, std::string_view name);
   const BarMonitorOverride* findMonitorOverride(const BarConfig& bar, std::string_view match);
-  const DockMonitorOverride* findDockMonitorOverride(const DockConfig& dock, std::string_view tableName);
+  const DockMonitorOverride*
+  findDockMonitorOverride(const DockConfig& dock, std::string_view tableName);
   std::vector<std::string> barNames(const Config& cfg);
   std::vector<SettingEntry> buildSettingsRegistry(
-      const Config& cfg, const BarConfig* selectedBar, const BarMonitorOverride* selectedMonitorOverride = nullptr,
+      const Config& cfg,
+      const BarConfig* selectedBar,
+      const BarMonitorOverride* selectedMonitorOverride = nullptr,
       const RegistryEnvironment& env = {}
   );
   std::string normalizedSettingQuery(std::string_view query);
@@ -354,9 +394,14 @@ namespace settings {
   bool isBarMonitorOverrideSettingPath(const std::vector<std::string>& path);
   bool isDockMonitorOverrideSettingPath(const std::vector<std::string>& path);
   bool settingEntryMatchesBarNavigation(
-      const SettingEntry& entry, std::string_view selectedBarName, std::string_view selectedMonitorOverride
+      const SettingEntry& entry,
+      std::string_view selectedBarName,
+      std::string_view selectedMonitorOverride
   );
-  bool settingEntryMatchesDockNavigation(const SettingEntry& entry, std::string_view selectedMonitorOverride);
+  bool settingEntryMatchesDockNavigation(
+      const SettingEntry& entry,
+      std::string_view selectedMonitorOverride
+  );
   std::string barSettingContentSectionKey(const SettingEntry& entry);
   std::span<const SettingsSectionDescriptor> settingsSectionDescriptors();
   std::string_view settingsSectionId(SettingsSection section);
@@ -365,13 +410,16 @@ namespace settings {
   std::optional<SettingsSection> settingsSectionFromId(std::string_view id);
 
   // Returns a permutation of [0, count) that coalesces items sharing a group key so a group renders
-  // exactly once, regardless of the order items were declared in. The first-appearance order of group
-  // keys and the original order of items within a group are preserved. `keyFn(i)` yields item i's key.
+  // exactly once, regardless of the order items were declared in. The first-appearance order of
+  // group keys and the original order of items within a group are preserved. `keyFn(i)` yields item
+  // i's key.
   //
-  // Both settings render passes emit a group header whenever an item's group differs from the previous
-  // item's, so a stranded same-group item would otherwise produce a duplicate header. Route iteration
-  // through this permutation to make group placement independent of declaration order.
-  template <typename KeyFn> std::vector<std::size_t> coalesceByGroupKey(std::size_t count, KeyFn&& keyFn) {
+  // Both settings render passes emit a group header whenever an item's group differs from the
+  // previous item's, so a stranded same-group item would otherwise produce a duplicate header.
+  // Route iteration through this permutation to make group placement independent of declaration
+  // order.
+  template <typename KeyFn>
+  std::vector<std::size_t> coalesceByGroupKey(std::size_t count, KeyFn&& keyFn) {
     std::unordered_map<std::string, std::size_t> rankByKey;
     std::vector<std::size_t> rankOf(count);
     std::size_t nextRank = 0;
@@ -384,7 +432,9 @@ namespace settings {
     }
     std::vector<std::size_t> order(count);
     std::ranges::iota(order, std::size_t{0});
-    std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return rankOf[a] < rankOf[b]; });
+    std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) {
+      return rankOf[a] < rankOf[b];
+    });
     return order;
   }
 

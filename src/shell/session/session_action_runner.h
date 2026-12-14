@@ -20,7 +20,11 @@ struct SessionActionHooks {
 
 class SessionActionRunner {
 public:
-  explicit SessionActionRunner(CompositorPlatform& platform, LockScreen& lockScreen, SessionActionHooks hooks = {});
+  explicit SessionActionRunner(
+      CompositorPlatform& platform,
+      LockScreen& lockScreen,
+      SessionActionHooks hooks = {}
+  );
 
   void setHooks(SessionActionHooks hooks);
   void setPowerConfig(const ShellSessionConfig::ShellSessionPowerConfig& power);

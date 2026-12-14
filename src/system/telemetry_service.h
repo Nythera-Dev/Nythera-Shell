@@ -6,7 +6,8 @@ class WaylandConnection;
 
 class TelemetryService {
 public:
-  void maybeSend(const ConfigService& config, HttpClient& httpClient, const WaylandConnection& wayland);
+  void
+  maybeSend(const ConfigService& config, HttpClient& httpClient, const WaylandConnection& wayland);
 
 private:
   bool m_sent = false;

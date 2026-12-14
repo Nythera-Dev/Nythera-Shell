@@ -8,7 +8,15 @@ namespace capture {
   namespace {
 
     // Right-button resize zones: outer thirds of each axis pick the matching edge or corner.
-    DragMode hitTestRegionThirds(double x, double y, double x0, double y0, double x1, double y1, double margin) {
+    DragMode hitTestRegionThirds(
+        double x,
+        double y,
+        double x0,
+        double y0,
+        double x1,
+        double y1,
+        double margin
+    ) {
       if (x < x0 - margin || x > x1 + margin || y < y0 - margin || y > y1 + margin) {
         return DragMode::None;
       }
@@ -49,7 +57,8 @@ namespace capture {
 
   } // namespace
 
-  DragMode hitTestSelection(double x, double y, double x0, double y0, double x1, double y1, double margin) {
+  DragMode
+  hitTestSelection(double x, double y, double x0, double y0, double x1, double y1, double margin) {
     const bool withinX = x >= x0 - margin && x <= x1 + margin;
     const bool withinY = y >= y0 - margin && y <= y1 + margin;
 
@@ -120,7 +129,15 @@ namespace capture {
     if (press.confirming && (!press.modifierMode || press.modifierHeld)) {
       if (!press.modifierMode) {
         // A plain drag hits edges/corners/interior; outside starts a new selection.
-        const DragMode mode = hitTestSelection(press.x, press.y, press.x0, press.y0, press.x1, press.y1, press.margin);
+        const DragMode mode = hitTestSelection(
+            press.x,
+            press.y,
+            press.x0,
+            press.y0,
+            press.x1,
+            press.y1,
+            press.margin
+        );
         return mode == DragMode::None ? DragMode::NewSelection : mode;
       }
       if (!press.rightButton) {
@@ -128,7 +145,15 @@ namespace capture {
         return DragMode::Move;
       }
       // Modifier + right drag resizes from the outer thirds; the center does nothing.
-      return hitTestRegionThirds(press.x, press.y, press.x0, press.y0, press.x1, press.y1, press.margin);
+      return hitTestRegionThirds(
+          press.x,
+          press.y,
+          press.x0,
+          press.y0,
+          press.x1,
+          press.y1,
+          press.margin
+      );
     }
     return press.rightButton ? DragMode::None : DragMode::NewSelection;
   }

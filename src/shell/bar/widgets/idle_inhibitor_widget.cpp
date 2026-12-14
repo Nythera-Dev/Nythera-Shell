@@ -32,7 +32,8 @@ void IdleInhibitorWidget::create() {
   setRoot(std::move(area));
 }
 
-void IdleInhibitorWidget::doLayout(Renderer& renderer, float /*containerWidth*/, float /*containerHeight*/) {
+void IdleInhibitorWidget::
+    doLayout(Renderer& renderer, float /*containerWidth*/, float /*containerHeight*/) {
   if (m_glyph == nullptr) {
     return;
   }

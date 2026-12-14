@@ -22,12 +22,18 @@ public:
   using Command = capture::recorder::Command;
 
   ScreenRecorderService(
-      CompositorPlatform& platform, ConfigService& config, NotificationManager& notifications,
+      CompositorPlatform& platform,
+      ConfigService& config,
+      NotificationManager& notifications,
       ClipboardService& clipboard
   );
   ~ScreenRecorderService();
 
-  void initialize(WaylandConnection& wayland, RenderContext& renderContext, std::function<void()> onChange);
+  void initialize(
+      WaylandConnection& wayland,
+      RenderContext& renderContext,
+      std::function<void()> onChange
+  );
   void shutdown();
   void registerIpc(IpcService& ipc);
   void onOutputChange();

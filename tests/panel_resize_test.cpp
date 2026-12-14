@@ -32,8 +32,10 @@ public:
     manager.m_sceneRoot = std::make_unique<Node>();
     manager.m_bgNode = manager.m_sceneRoot->addChild(std::make_unique<Node>());
     manager.m_attachedRevealClipNode = manager.m_sceneRoot->addChild(std::make_unique<Node>());
-    manager.m_attachedRevealContentNode = manager.m_attachedRevealClipNode->addChild(std::make_unique<Node>());
-    manager.setAttachedPanelGeometryCallback([&](wl_output* actualOutput, std::string_view bar,
+    manager.m_attachedRevealContentNode =
+        manager.m_attachedRevealClipNode->addChild(std::make_unique<Node>());
+    manager.setAttachedPanelGeometryCallback([&](wl_output* actualOutput,
+                                                 std::string_view bar,
                                                  std::optional<AttachedPanelGeometry> geometry) {
       TEST_CHECK(actualOutput == output && bar == "top");
       published = std::move(geometry);
@@ -42,14 +44,18 @@ public:
     const InputRect wide{830, 40, 780, 500};
     const InputRect narrow{1430, 40, 220, 140};
     for (const auto target : {wide, narrow, wide}) {
-      // Supply the incoming panel's output-local origin, as openPanel does before creating the layer surface.
+      // Supply the incoming panel's output-local origin, as openPanel does before creating the
+      // layer surface.
       manager.m_panelInsetX = 20;
       manager.m_panelInsetY = 40;
       manager.m_islandSurfaceX = static_cast<float>(target.x - manager.m_panelInsetX);
       manager.m_islandSurfaceY = 0.0F;
       manager.m_panelVisualWidth = target.width;
       manager.m_panelVisualHeight = target.height;
-      manager.m_sceneRoot->setSize(static_cast<float>(target.width + 40), static_cast<float>(target.height + 40));
+      manager.m_sceneRoot->setSize(
+          static_cast<float>(target.width + 40),
+          static_cast<float>(target.height + 40)
+      );
 
       manager.m_attachedIslandExpansionProgress = 0.0F;
       manager.applyAttachedReveal(0.0F);
@@ -58,14 +64,20 @@ public:
       manager.m_attachedIslandExpansionProgress = 0.5F;
       manager.applyAttachedReveal(0.0F);
       TEST_CHECK(published && published->revealProgress == 0.0F);
-      TEST_CHECK(published->islandDepth == 40.0F && manager.m_attachedRevealClipNode->height() == 0.0F);
-      TEST_CHECK(published->islandToolSpan[0] == std::lerp(1320.0F, static_cast<float>(target.x), 0.5F));
+      TEST_CHECK(
+          published->islandDepth == 40.0F && manager.m_attachedRevealClipNode->height() == 0.0F
+      );
+      TEST_CHECK(
+          published->islandToolSpan[0] == std::lerp(1320.0F, static_cast<float>(target.x), 0.5F)
+      );
 
       manager.m_attachedIslandExpansionProgress = 1.0F;
       manager.applyAttachedReveal(0.025F);
       TEST_CHECK(published.has_value());
       const std::array<float, 4> outputRect{
-          static_cast<float>(target.x), static_cast<float>(target.y), static_cast<float>(target.width),
+          static_cast<float>(target.x),
+          static_cast<float>(target.y),
+          static_cast<float>(target.width),
           static_cast<float>(target.height)
       };
       TEST_CHECK(published->islandSurface == outputRect);
@@ -110,7 +122,8 @@ public:
     manager.beginPanelResize(790, 590);
     TEST_CHECK(!manager.m_resizeDrag.active);
   }
-  static InputRect target(InputRect rect, bool left, bool top, float dx, float dy, int w = 1920, int h = 1080) {
+  static InputRect
+  target(InputRect rect, bool left, bool top, float dx, float dy, int w = 1920, int h = 1080) {
     return PanelManager::resizeTarget(rect, left, top, dx, dy, w, h, 1);
   }
 };
@@ -129,6 +142,7 @@ int main() {
   const auto minimum = PanelResizeTestAccess::target(initial, false, false, -10000, -10000);
   TEST_CHECK(minimum.width == 400 && minimum.height == 280);
   // A small work area takes precedence over the preferred minimum size.
-  const auto small = PanelResizeTestAccess::target({10, 10, 200, 150}, false, false, 500, 500, 320, 240);
+  const auto small =
+      PanelResizeTestAccess::target({10, 10, 200, 150}, false, false, 500, 500, 320, 240);
   TEST_CHECK(small.width == 302 && small.height == 222);
 }

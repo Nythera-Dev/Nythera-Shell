@@ -61,11 +61,14 @@ int main(int argc, char** argv) {
     auto item = sdbus::createObject(*itemConnection, sdbus::ObjectPath{path});
     if (hasProperties) {
       item->addVTable(
-              sdbus::registerProperty("IconName").withGetter([] { return std::string{"test-tray-icon"}; })
+              sdbus::registerProperty("IconName").withGetter([] {
+                return std::string{"test-tray-icon"};
+              })
       ).forInterface(kItemInterface);
     } else {
       // An interface without properties returns a successful, empty GetAll reply.
-      item->addVTable(sdbus::registerSignal("NewIcon").withParameters<>()).forInterface(kItemInterface);
+      item->addVTable(sdbus::registerSignal("NewIcon").withParameters<>())
+          .forInterface(kItemInterface);
     }
     return item;
   };
@@ -77,10 +80,12 @@ int main(int argc, char** argv) {
   std::unique_ptr<sdbus::IObject> externalObject;
   if (externalWatcher) {
     externalConnection = sdbus::createSessionBusConnection(sdbus::ServiceName{kWatcherInterface});
-    externalObject = sdbus::createObject(*externalConnection, sdbus::ObjectPath{"/StatusNotifierWatcher"});
+    externalObject =
+        sdbus::createObject(*externalConnection, sdbus::ObjectPath{"/StatusNotifierWatcher"});
     externalObject
         ->addVTable(
-            sdbus::registerMethod("RegisterStatusNotifierHost").implementedAs([](const std::string&) {}),
+            sdbus::registerMethod("RegisterStatusNotifierHost")
+                .implementedAs([](const std::string&) {}),
             sdbus::registerProperty("RegisteredStatusNotifierItems").withGetter([&] {
               std::vector<std::string> items;
               if (scenario != "ayatana") {
@@ -91,8 +96,10 @@ int main(int argc, char** argv) {
               }
               return items;
             }),
-            sdbus::registerSignal("StatusNotifierItemRegistered").withParameters<std::string>("service"),
-            sdbus::registerSignal("StatusNotifierItemUnregistered").withParameters<std::string>("service")
+            sdbus::registerSignal("StatusNotifierItemRegistered")
+                .withParameters<std::string>("service"),
+            sdbus::registerSignal("StatusNotifierItemUnregistered")
+                .withParameters<std::string>("service")
         )
         .forInterface(kWatcherInterface);
     externalConnection->enterEventLoopAsync();
@@ -106,15 +113,18 @@ int main(int argc, char** argv) {
   if (externalWatcher) {
     TEST_CHECK(drainUntil(bus, [&]() {
       const auto items = tray.items();
-      return items.size() == expectedCount
-          && std::ranges::all_of(items, [](const auto& item) { return item.iconName == "test-tray-icon"; });
+      return items.size() == expectedCount && std::ranges::all_of(items, [](const auto& item) {
+               return item.iconName == "test-tray-icon";
+             });
     }));
     externalObject.reset();
     externalConnection->leaveEventLoop();
     externalConnection.reset();
     TEST_CHECK(drainUntil(bus, [&]() {
       auto daemon = sdbus::createProxy(
-          *itemConnection, sdbus::ServiceName{"org.freedesktop.DBus"}, sdbus::ObjectPath{"/org/freedesktop/DBus"}
+          *itemConnection,
+          sdbus::ServiceName{"org.freedesktop.DBus"},
+          sdbus::ObjectPath{"/org/freedesktop/DBus"}
       );
       std::string owner;
       try {
@@ -133,7 +143,9 @@ int main(int argc, char** argv) {
   }
 
   auto watcher = sdbus::createProxy(
-      *itemConnection, sdbus::ServiceName{kWatcherInterface}, sdbus::ObjectPath{"/StatusNotifierWatcher"}
+      *itemConnection,
+      sdbus::ServiceName{kWatcherInterface},
+      sdbus::ObjectPath{"/StatusNotifierWatcher"}
   );
   std::atomic<bool> acknowledged = false;
   std::atomic<bool> registrationFailed = false;
@@ -144,10 +156,12 @@ int main(int argc, char** argv) {
         .onInterface(kWatcherInterface)
         .withArguments(uniqueName)
         // sdbus-c++ recognizes the error parameter only when it is passed by value.
-        .uponReplyInvoke([&](std::optional<sdbus::Error> error) { // NOLINT(performance-unnecessary-value-param)
-          registrationFailed = error.has_value();
-          acknowledged = true;
-        });
+        .uponReplyInvoke(
+            [&](std::optional<sdbus::Error> error) { // NOLINT(performance-unnecessary-value-param)
+              registrationFailed = error.has_value();
+              acknowledged = true;
+            }
+        );
     // Stop dispatching once the watcher has queued this registration, leaving
     // any owner-check reply pending while the simulated startup frame runs.
     std::vector<std::function<void()>> registrationCalls;
@@ -178,8 +192,9 @@ int main(int argc, char** argv) {
   std::this_thread::sleep_for(std::chrono::milliseconds(350));
   TEST_CHECK(drainUntil(bus, [&]() {
     const auto items = tray.items();
-    return items.size() == expectedCount
-        && std::ranges::all_of(items, [](const auto& item) { return item.iconName == "test-tray-icon"; });
+    return items.size() == expectedCount && std::ranges::all_of(items, [](const auto& item) {
+             return item.iconName == "test-tray-icon";
+           });
   }));
 
   if (!discovery) {
@@ -190,7 +205,10 @@ int main(int argc, char** argv) {
   for (const auto& item : tray.items()) {
     TEST_CHECK(item.busName == (discovery ? std::string{itemName} : uniqueName));
     if (scenario != "both") {
-      TEST_CHECK(item.objectPath == (scenario == "default" ? "/StatusNotifierItem" : "/org/ayatana/NotificationItem"));
+      TEST_CHECK(
+          item.objectPath
+          == (scenario == "default" ? "/StatusNotifierItem" : "/org/ayatana/NotificationItem")
+      );
     }
   }
   itemConnection->leaveEventLoop();

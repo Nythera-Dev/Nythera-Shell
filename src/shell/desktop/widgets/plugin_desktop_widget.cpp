@@ -30,10 +30,18 @@ namespace {
 
 } // namespace
 
-PluginDesktopWidget::PluginDesktopWidget(scripting::PluginRuntimeContext context, std::string outputName)
-    : m_entryId(std::move(context.entryId)), m_sourcePath(std::move(context.sourcePath)),
-      m_pluginDir(std::move(context.pluginDir)), m_outputName(std::move(outputName)), m_scriptApi(context.scriptApi),
-      m_settings(std::move(context.settings)), m_fileWatcher(context.fileWatcher), m_httpClient(context.httpClient),
+PluginDesktopWidget::PluginDesktopWidget(
+    scripting::PluginRuntimeContext context,
+    std::string outputName
+)
+    : m_entryId(std::move(context.entryId)),
+      m_sourcePath(std::move(context.sourcePath)),
+      m_pluginDir(std::move(context.pluginDir)),
+      m_outputName(std::move(outputName)),
+      m_scriptApi(context.scriptApi),
+      m_settings(std::move(context.settings)),
+      m_fileWatcher(context.fileWatcher),
+      m_httpClient(context.httpClient),
       m_clipboard(context.clipboard) {
   scripting::PluginIpcRouter::instance().registerEndpoint(this);
 }
@@ -61,7 +69,12 @@ void PluginDesktopWidget::create() {
   m_reconciler.setCallbackSink([this](const ui::UiTreeReconciler::ControlCallback& callback) {
     if (m_runtime != nullptr) {
       (void)m_runtime->enqueueCallStrings(
-          callback.fn, callback.arg1, callback.arg2, makeScriptSnapshot(), callback.coalesce, callback.coalesceKey
+          callback.fn,
+          callback.arg1,
+          callback.arg2,
+          makeScriptSnapshot(),
+          callback.coalesce,
+          callback.coalesceKey
       );
     }
   });
@@ -78,7 +91,12 @@ void PluginDesktopWidget::create() {
   }
 
   m_runtime = std::make_shared<scripting::ScriptRuntime>(
-      m_entryId, m_settings, m_scriptApi, m_pluginDir, m_httpClient, m_clipboard
+      m_entryId,
+      m_settings,
+      m_scriptApi,
+      m_pluginDir,
+      m_httpClient,
+      m_clipboard
   );
 
   auto alive = std::weak_ptr<bool>(m_alive);
@@ -126,13 +144,19 @@ void PluginDesktopWidget::onFrameTick(float deltaMs, Renderer& renderer) {
   }
   // Coalesced like onAudioSpectrum: a slow script only ever sees the latest frame.
   (void)m_runtime->enqueueCallStrings(
-      "onFrameTick", std::format("{:.3F}", deltaMs), {}, makeScriptSnapshot(), /*coalesce=*/true
+      "onFrameTick",
+      std::format("{:.3F}", deltaMs),
+      {},
+      makeScriptSnapshot(),
+      /*coalesce=*/true
   );
   requestRedraw(); // keep the frame loop alive while animating
 }
 
 PluginDesktopWidget::DispatchResult PluginDesktopWidget::dispatchIpc(
-    std::string_view event, std::string_view payload, const scripting::ScriptSnapshot& snapshot
+    std::string_view event,
+    std::string_view payload,
+    const scripting::ScriptSnapshot& snapshot
 ) {
   (void)snapshot;
   if (m_runtime == nullptr) {
@@ -141,7 +165,12 @@ PluginDesktopWidget::DispatchResult PluginDesktopWidget::dispatchIpc(
   if (m_hasOnIpcKnown && !m_hasOnIpc) {
     return DispatchResult::MissingCallback;
   }
-  if (!m_runtime->enqueueCallStrings("onIpc", std::string(event), std::string(payload), makeScriptSnapshot())) {
+  if (!m_runtime->enqueueCallStrings(
+          "onIpc",
+          std::string(event),
+          std::string(payload),
+          makeScriptSnapshot()
+      )) {
     return DispatchResult::Failed;
   }
   return DispatchResult::Handled;

@@ -125,14 +125,21 @@ private:
   void scheduleRecoveryDiscovery();
   void addOrRefreshPlayer(const std::string& busName);
   void applyPlayerSnapshot(
-      const std::string& busName, const MprisPlayerInfo& info, bool hadPositionSignal, bool hadFullRefreshFailure
+      const std::string& busName,
+      const MprisPlayerInfo& info,
+      bool hadPositionSignal,
+      bool hadFullRefreshFailure
   );
   bool shouldRetryPropertiesRefresh(const std::string& busName) const;
   std::chrono::milliseconds propertiesRefreshRetryInterval(
-      const std::string& busName, std::chrono::milliseconds fallback, bool usePropertiesBackoff
+      const std::string& busName,
+      std::chrono::milliseconds fallback,
+      bool usePropertiesBackoff
   ) const;
   void schedulePositionRefreshRetry(
-      const std::string& busName, std::chrono::milliseconds fallback, bool usePropertiesBackoff
+      const std::string& busName,
+      std::chrono::milliseconds fallback,
+      bool usePropertiesBackoff
   );
   void refreshPlayerPosition(const std::string& busName, bool notifyChange);
   void applyPositionSample(const std::string& busName, int64_t rawPositionUs, bool notifyChange);
@@ -140,7 +147,8 @@ private:
   void removePlayer(const std::string& busName);
   void removePlayerCacheEntry(const std::string& busName);
   MprisPlayerInfo readPlayerInfoFromProperties(
-      const std::string& busName, const std::map<std::string, sdbus::Variant>& rootProps,
+      const std::string& busName,
+      const std::map<std::string, sdbus::Variant>& rootProps,
       const std::map<std::string, sdbus::Variant>& playerProps
   ) const;
   MprisPlayerInfo projectedPlayerInfo(const MprisPlayerInfo& player) const;
@@ -148,7 +156,8 @@ private:
   std::optional<std::string> chooseActivePlayer() const;
   bool cycleActivePlayer(int direction);
   bool isBlacklisted(const MprisPlayerInfo& player) const;
-  std::function<void(std::optional<sdbus::Error>)> makeAsyncReplyHandler(std::string op, std::string busName);
+  std::function<void(std::optional<sdbus::Error>)>
+  makeAsyncReplyHandler(std::string op, std::string busName);
   std::function<void(std::optional<sdbus::Error>)>
   makeAsyncReplyHandler(std::string op, std::string busName, std::string_view method);
   [[nodiscard]] bool callPlayerMethod(const std::string& busName, const char* methodName);
@@ -192,7 +201,12 @@ private:
 
   /// @see PipeWireService::relativeAdjustTarget
   float relativeAdjustTarget(
-      const std::string& busName, int gesture, float baseStep, float direction, float current, float maxVolume
+      const std::string& busName,
+      int gesture,
+      float baseStep,
+      float direction,
+      float current,
+      float maxVolume
   );
   struct RelativeAdjust {
     std::chrono::steady_clock::time_point lastAt;
@@ -218,7 +232,8 @@ private:
   std::unordered_map<std::string, std::chrono::steady_clock::time_point> m_recentNoSignalPauseAt;
   std::unordered_map<std::string, std::int64_t> m_pendingPositionCandidateUs;
   std::unordered_map<std::string, int> m_pendingPositionCandidateMatches;
-  std::unordered_map<std::string, std::chrono::steady_clock::time_point> m_pendingPositionCandidateAt;
+  std::unordered_map<std::string, std::chrono::steady_clock::time_point>
+      m_pendingPositionCandidateAt;
   std::unordered_map<std::string, std::chrono::steady_clock::time_point> m_lastPositionSampleAt;
   std::unordered_map<std::string, std::chrono::steady_clock::time_point> m_lastPropertiesUpdate;
   std::unordered_map<std::string, TimerManager::TimerId> m_propertiesRefreshTimers;

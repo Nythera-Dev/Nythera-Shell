@@ -18,7 +18,10 @@ class SwayWorkspaceBackend final : public WorkspaceBackend,
 public:
   using OutputNameResolver = WorkspaceOutputNameResolver::Resolver;
 
-  SwayWorkspaceBackend(OutputNameResolver outputNameResolver, compositors::sway::SwayRuntime& runtime);
+  SwayWorkspaceBackend(
+      OutputNameResolver outputNameResolver,
+      compositors::sway::SwayRuntime& runtime
+  );
 
   bool connectSocket() override;
   void setOutputNameResolver(OutputNameResolver outputNameResolver) override;
@@ -31,12 +34,15 @@ public:
   void activateForOutput(wl_output* output, const Workspace& workspace) override;
   std::vector<Workspace> all() const override;
   std::vector<Workspace> forOutput(wl_output* output) const override;
-  std::unordered_map<std::string, std::vector<std::string>> appIdsByWorkspace(wl_output* output) const override;
+  std::unordered_map<std::string, std::vector<std::string>>
+  appIdsByWorkspace(wl_output* output) const override;
   TaskbarAssignmentMode taskbarAssignmentMode() const noexcept override {
     return TaskbarAssignmentMode::WorkspaceOccurrenceTitle;
   }
-  std::unordered_map<std::uintptr_t, WorkspaceWindow>
-  assignTaskbarWindows(const std::vector<TaskbarWindowCandidate>& windows, wl_output* output) const override;
+  std::unordered_map<std::uintptr_t, WorkspaceWindow> assignTaskbarWindows(
+      const std::vector<TaskbarWindowCandidate>& windows,
+      wl_output* output
+  ) const override;
   // Public for tests: feed a sway GET_TREE payload and inspect the parsed state. Production
   // code reaches this only through requestTree() on the IPC socket.
   void parseTree(std::string_view payload);

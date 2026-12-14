@@ -45,7 +45,8 @@ namespace {
 
 } // namespace
 
-SwayOutputBackend::SwayOutputBackend(compositors::sway::SwayRuntime& runtime) : m_runtime(runtime) {}
+SwayOutputBackend::SwayOutputBackend(compositors::sway::SwayRuntime& runtime)
+    : m_runtime(runtime) {}
 
 std::optional<std::string> SwayOutputBackend::focusedOutputName() const {
   const auto& msgCommand = m_runtime.outputCommand();
@@ -66,8 +67,10 @@ std::unordered_map<std::string, bool> SwayOutputBackend::outputPowerStates() con
   if (msgCommand.empty()) {
     return {};
   }
-  const auto result =
-      process::runSyncWithTimeout({msgCommand, "-t", "get_outputs", "-r"}, std::chrono::milliseconds(500));
+  const auto result = process::runSyncWithTimeout(
+      {msgCommand, "-t", "get_outputs", "-r"},
+      std::chrono::milliseconds(500)
+  );
   if (!result) {
     kLog.debug("failed to query output power via {}", msgCommand);
     return {};
@@ -107,7 +110,8 @@ namespace compositors::sway {
       return false;
     }
     const auto result = process::runSyncWithTimeout(
-        {msgCommand, "-r", "output", "*", "power", on ? "on" : "off"}, std::chrono::milliseconds(500)
+        {msgCommand, "-r", "output", "*", "power", on ? "on" : "off"},
+        std::chrono::milliseconds(500)
     );
     if (!result) {
       return false;

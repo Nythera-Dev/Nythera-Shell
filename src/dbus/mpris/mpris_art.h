@@ -29,8 +29,11 @@ namespace mpris {
   // deferred completion: `pending` and `onReady` are touched only while it is alive, so
   // the owner of `pending`/`onReady` may be destroyed before the download lands.
   std::string resolveArtworkSource(
-      HttpClient* httpClient, std::unordered_set<std::string>& pending, std::string_view artUrl,
-      std::function<void()> onReady, std::weak_ptr<void> lifetime
+      HttpClient* httpClient,
+      std::unordered_set<std::string>& pending,
+      std::string_view artUrl,
+      std::function<void()> onReady,
+      std::weak_ptr<void> lifetime
   );
   std::string normalizeArtPath(std::string_view artUrl);
   std::filesystem::path artCachePath(std::string_view artUrl);

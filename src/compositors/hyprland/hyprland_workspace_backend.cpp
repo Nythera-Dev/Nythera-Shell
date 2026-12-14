@@ -21,9 +21,11 @@ namespace {
 } // namespace
 
 HyprlandWorkspaceBackend::HyprlandWorkspaceBackend(
-    OutputNameResolver outputNameResolver, compositors::hyprland::HyprlandRuntime& runtime
+    OutputNameResolver outputNameResolver,
+    compositors::hyprland::HyprlandRuntime& runtime
 )
-    : compositors::hyprland::HyprlandEventHandler(runtime), m_outputNameResolver(std::move(outputNameResolver)) {}
+    : compositors::hyprland::HyprlandEventHandler(runtime),
+      m_outputNameResolver(std::move(outputNameResolver)) {}
 
 void HyprlandWorkspaceBackend::setOutputNameResolver(OutputNameResolver outputNameResolver) {
   m_outputNameResolver = std::move(outputNameResolver);
@@ -38,7 +40,9 @@ bool HyprlandWorkspaceBackend::connectSocket() {
 
 bool HyprlandWorkspaceBackend::isAvailable() const noexcept { return m_runtime.available(); }
 
-void HyprlandWorkspaceBackend::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void HyprlandWorkspaceBackend::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void HyprlandWorkspaceBackend::activate(const std::string& id) {
   if (id.empty() || !m_runtime.available()) {
@@ -60,9 +64,14 @@ void HyprlandWorkspaceBackend::activate(const std::string& id) {
   }
 }
 
-void HyprlandWorkspaceBackend::activateForOutput(wl_output* /*output*/, const std::string& id) { activate(id); }
+void HyprlandWorkspaceBackend::activateForOutput(wl_output* /*output*/, const std::string& id) {
+  activate(id);
+}
 
-void HyprlandWorkspaceBackend::activateForOutput(wl_output* /*output*/, const Workspace& workspace) {
+void HyprlandWorkspaceBackend::activateForOutput(
+    wl_output* /*output*/,
+    const Workspace& workspace
+) {
   activate(workspace.id);
 }
 
@@ -86,7 +95,8 @@ std::vector<Workspace> HyprlandWorkspaceBackend::all() const {
 }
 
 std::vector<Workspace> HyprlandWorkspaceBackend::forOutput(wl_output* output) const {
-  const std::string outputName = m_outputNameResolver != nullptr ? m_outputNameResolver(output) : std::string{};
+  const std::string outputName =
+      m_outputNameResolver != nullptr ? m_outputNameResolver(output) : std::string{};
   if (outputName.empty()) {
     return {};
   }
@@ -112,7 +122,8 @@ std::unordered_map<std::string, std::vector<std::string>>
 HyprlandWorkspaceBackend::appIdsByWorkspace(wl_output* output) const {
   ensureSnapshotFresh();
 
-  const std::string outputName = m_outputNameResolver != nullptr ? m_outputNameResolver(output) : std::string{};
+  const std::string outputName =
+      m_outputNameResolver != nullptr ? m_outputNameResolver(output) : std::string{};
   const bool filterByOutput = output != nullptr && !outputName.empty();
 
   std::unordered_map<std::string, std::vector<std::string>> byWorkspace;
@@ -146,7 +157,8 @@ HyprlandWorkspaceBackend::appIdsByWorkspace(wl_output* output) const {
 std::vector<WorkspaceWindow> HyprlandWorkspaceBackend::workspaceWindows(wl_output* output) const {
   ensureSnapshotFresh();
 
-  const std::string outputName = m_outputNameResolver != nullptr ? m_outputNameResolver(output) : std::string{};
+  const std::string outputName =
+      m_outputNameResolver != nullptr ? m_outputNameResolver(output) : std::string{};
   const bool filterByOutput = output != nullptr && !outputName.empty();
 
   std::unordered_set<std::string> workspacesOnOutput;
@@ -161,10 +173,13 @@ std::vector<WorkspaceWindow> HyprlandWorkspaceBackend::workspaceWindows(wl_outpu
   std::vector<WorkspaceWindow> result;
   result.reserve(m_toplevels.size());
   for (const auto& [address, toplevel] : m_toplevels) {
-    if (toplevel.workspaceKey.empty() || (m_ipcSchema == IpcSchema::LegacyId && toplevel.workspaceKey == "-1")) {
+    if (toplevel.workspaceKey.empty()
+        || (m_ipcSchema == IpcSchema::LegacyId && toplevel.workspaceKey == "-1")) {
       continue;
     }
-    if (filterByOutput && !m_workspaces.empty() && !workspacesOnOutput.contains(toplevel.workspaceKey)) {
+    if (filterByOutput
+        && !m_workspaces.empty()
+        && !workspacesOnOutput.contains(toplevel.workspaceKey)) {
       continue;
     }
 
@@ -196,10 +211,12 @@ std::vector<WorkspaceWindow> HyprlandWorkspaceBackend::workspaceWindows(wl_outpu
 }
 
 // Hyprland keeps the regular workspace active while a special workspace covers the monitor.
-std::vector<std::string> HyprlandWorkspaceBackend::openOverlayWorkspaceKeys(wl_output* output) const {
+std::vector<std::string>
+HyprlandWorkspaceBackend::openOverlayWorkspaceKeys(wl_output* output) const {
   ensureSnapshotFresh();
 
-  const std::string outputName = m_outputNameResolver != nullptr ? m_outputNameResolver(output) : std::string{};
+  const std::string outputName =
+      m_outputNameResolver != nullptr ? m_outputNameResolver(output) : std::string{};
   std::vector<std::string> keys;
   keys.reserve(m_openSpecialWorkspaceByMonitor.size());
   for (const auto& [monitor, workspaceKey] : m_openSpecialWorkspaceByMonitor) {
@@ -233,7 +250,12 @@ void HyprlandWorkspaceBackend::focusWindow(const std::string& windowId) {
   const std::string target = "address:0x" + normalized;
   if (m_runtime.configIsLua()) {
     m_runtime.request(std::format("dispatch hl.dsp.focus({{window = \"{}\"}})", target));
-    m_runtime.request(std::format(R"(dispatch hl.dsp.window.alter_zorder({{mode = "top", window = "{}"}}))", target));
+    m_runtime.request(
+        std::format(
+            R"(dispatch hl.dsp.window.alter_zorder({{mode = "top", window = "{}"}}))",
+            target
+        )
+    );
   } else {
     m_runtime.request(std::format("dispatch focuswindow {}", target));
     m_runtime.request(std::format("dispatch alterzorder top,{}", target));
@@ -385,21 +407,28 @@ HyprlandWorkspaceBackend::WorkspaceRefreshResult HyprlandWorkspaceBackend::refre
         continue;
       }
 
-      // Only concrete IDs and explicit name: targets identify a workspace; selectors must not create phantom entries.
+      // Only concrete IDs and explicit name: targets identify a workspace; selectors must not
+      // create phantom entries.
       const bool namedWorkspace = workspaceString.starts_with("name:");
-      const std::string workspaceAddress = namedWorkspace ? workspaceString.substr(5) : std::string{};
-      const auto legacyNumber =
-          schema == IpcSchema::LegacyId && !namedWorkspace ? parseInt(workspaceString) : std::optional<int>{};
-      const auto addressNumber = isAddressIdentitySchema(schema) && !namedWorkspace ? parseUnsigned(workspaceString)
-                                                                                    : std::optional<std::uint32_t>{};
-      const bool numberedWorkspace = legacyNumber.has_value() ? *legacyNumber > 0 : addressNumber.has_value();
+      const std::string workspaceAddress =
+          namedWorkspace ? workspaceString.substr(5) : std::string{};
+      const auto legacyNumber = schema == IpcSchema::LegacyId && !namedWorkspace
+          ? parseInt(workspaceString)
+          : std::optional<int>{};
+      const auto addressNumber = isAddressIdentitySchema(schema) && !namedWorkspace
+          ? parseUnsigned(workspaceString)
+          : std::optional<std::uint32_t>{};
+      const bool numberedWorkspace =
+          legacyNumber.has_value() ? *legacyNumber > 0 : addressNumber.has_value();
       if ((namedWorkspace && workspaceAddress.empty()) || (!namedWorkspace && !numberedWorkspace)) {
         continue;
       }
 
       WorkspaceIdentity identity;
       if (numberedWorkspace) {
-        const auto number = schema == IpcSchema::LegacyId ? static_cast<std::uint32_t>(*legacyNumber) : *addressNumber;
+        const auto number = schema == IpcSchema::LegacyId
+            ? static_cast<std::uint32_t>(*legacyNumber)
+            : *addressNumber;
         identity.key = std::to_string(number);
         identity.selector = identity.key;
         identity.address = identity.key;
@@ -418,12 +447,14 @@ HyprlandWorkspaceBackend::WorkspaceRefreshResult HyprlandWorkspaceBackend::refre
         }
       }
 
-      const std::string key = schema == IpcSchema::LegacyId && namedWorkspace ? workspaceAddress : identity.key;
+      const std::string key =
+          schema == IpcSchema::LegacyId && namedWorkspace ? workspaceAddress : identity.key;
       const std::string defaultName = item.value("defaultName", "");
       if (numberedWorkspace && !defaultName.empty()) {
-        const auto existing = std::ranges::find(next, identity.key, [](const WorkspaceState& workspace) {
-          return workspace.identity.key;
-        });
+        const auto existing =
+            std::ranges::find(next, identity.key, [](const WorkspaceState& workspace) {
+              return workspace.identity.key;
+            });
         if (existing != next.end() && (existing->name.empty() || existing->name == key)) {
           existing->name = defaultName;
         }
@@ -437,7 +468,8 @@ HyprlandWorkspaceBackend::WorkspaceRefreshResult HyprlandWorkspaceBackend::refre
       WorkspaceState workspace;
       workspace.identity = std::move(identity);
       workspace.name = namedWorkspace
-          ? (isAddressIdentitySchema(schema) && !defaultName.empty() ? defaultName : workspaceAddress)
+          ? (isAddressIdentitySchema(schema) && !defaultName.empty() ? defaultName
+                                                                     : workspaceAddress)
           : defaultName;
       workspace.monitor = item.value("monitor", "");
 
@@ -465,10 +497,20 @@ HyprlandWorkspaceBackend::WorkspaceRefreshResult HyprlandWorkspaceBackend::refre
     before.reserve(m_workspaces.size());
     after.reserve(next.size());
     for (const auto& workspace : m_workspaces) {
-      before.emplace_back(workspace.identity.key, workspace.name, workspace.monitor, workspace.ordinal);
+      before.emplace_back(
+          workspace.identity.key,
+          workspace.name,
+          workspace.monitor,
+          workspace.ordinal
+      );
     }
     for (const auto& workspace : next) {
-      after.emplace_back(workspace.identity.key, workspace.name, workspace.monitor, workspace.ordinal);
+      after.emplace_back(
+          workspace.identity.key,
+          workspace.name,
+          workspace.monitor,
+          workspace.ordinal
+      );
     }
     std::ranges::sort(before);
     std::ranges::sort(after);
@@ -577,14 +619,16 @@ void HyprlandWorkspaceBackend::refreshClients() {
       state.appId = item.value("initialClass", "");
     }
     state.title = StringUtils::windowTitleSingleLine(item.value("title", ""));
-    if (const auto atIt = item.find("at"); atIt != item.end() && atIt->is_array() && atIt->size() >= 2) {
+    if (const auto atIt = item.find("at");
+        atIt != item.end() && atIt->is_array() && atIt->size() >= 2) {
       state.x = (*atIt)[0].get<std::int32_t>();
       state.y = (*atIt)[1].get<std::int32_t>();
     }
 
     bool urgent = false;
     bool urgentSet = false;
-    if (const auto urgentIt = item.find("urgent"); urgentIt != item.end() && urgentIt->is_boolean()) {
+    if (const auto urgentIt = item.find("urgent");
+        urgentIt != item.end() && urgentIt->is_boolean()) {
       urgent = urgentIt->get<bool>();
       urgentSet = true;
     }
@@ -624,7 +668,8 @@ void HyprlandWorkspaceBackend::recomputeWorkspaceFlags() {
     workspace.urgent = urgentByWorkspace.contains(workspace.identity.key);
     if (!workspace.monitor.empty()) {
       const auto activeIt = m_activeWorkspaceByMonitor.find(workspace.monitor);
-      workspace.active = activeIt != m_activeWorkspaceByMonitor.end() && activeIt->second == workspace.identity.key;
+      workspace.active = activeIt != m_activeWorkspaceByMonitor.end()
+          && activeIt->second == workspace.identity.key;
     } else {
       workspace.active = false;
     }
@@ -638,12 +683,15 @@ void HyprlandWorkspaceBackend::notifyChanged() {
 }
 
 void HyprlandWorkspaceBackend::applyWorkspaceIdChange(
-    std::uint32_t oldId, std::uint32_t newId, std::string_view newName
+    std::uint32_t oldId,
+    std::uint32_t newId,
+    std::string_view newName
 ) {
   if (oldId == newId || oldId == 0 || newId == 0) {
     return;
   }
-  if (m_ipcSchema == IpcSchema::LegacyId && newId > static_cast<std::uint32_t>(std::numeric_limits<int>::max())) {
+  if (m_ipcSchema == IpcSchema::LegacyId
+      && newId > static_cast<std::uint32_t>(std::numeric_limits<int>::max())) {
     refreshSnapshot();
     return;
   }
@@ -709,7 +757,8 @@ void HyprlandWorkspaceBackend::handleEvent(std::string_view event, std::string_v
     }
     const auto nextId = compositors::hyprland::formatWindowAddress(*address);
     m_focusedWindowId = nextId;
-    // j/clients `at` updates on tile reorder; Hyprland does not expose that via foreign-toplevel protocols.
+    // j/clients `at` updates on tile reorder; Hyprland does not expose that via foreign-toplevel
+    // protocols.
     refreshClients();
     recomputeWorkspaceFlags();
     notifyChanged();
@@ -779,7 +828,9 @@ void HyprlandWorkspaceBackend::handleEvent(std::string_view event, std::string_v
       refreshSnapshot();
       return;
     }
-    std::erase_if(m_workspaces, [&](const WorkspaceState& ws) { return ws.identity.key == identity->key; });
+    std::erase_if(m_workspaces, [&](const WorkspaceState& ws) {
+      return ws.identity.key == identity->key;
+    });
 
     for (auto it = m_toplevels.begin(); it != m_toplevels.end();) {
       if (it->second.workspaceKey == identity->key) {
@@ -948,7 +999,10 @@ void HyprlandWorkspaceBackend::handleEvent(std::string_view event, std::string_v
   }
 }
 
-void HyprlandWorkspaceBackend::handleFocusedMonitor(std::string_view monitorName, std::string_view workspaceKey) {
+void HyprlandWorkspaceBackend::handleFocusedMonitor(
+    std::string_view monitorName,
+    std::string_view workspaceKey
+) {
   if (monitorName.empty() || workspaceKey.empty()) {
     return;
   }
@@ -978,7 +1032,8 @@ void HyprlandWorkspaceBackend::moveToplevel(std::uint64_t address, std::string_v
   toplevel.workspaceKey = workspaceKey;
 }
 
-HyprlandWorkspaceBackend::WorkspaceState* HyprlandWorkspaceBackend::findWorkspaceByKey(std::string_view key) {
+HyprlandWorkspaceBackend::WorkspaceState*
+HyprlandWorkspaceBackend::findWorkspaceByKey(std::string_view key) {
   for (auto& workspace : m_workspaces) {
     if (workspace.identity.key == key) {
       return &workspace;
@@ -987,7 +1042,8 @@ HyprlandWorkspaceBackend::WorkspaceState* HyprlandWorkspaceBackend::findWorkspac
   return nullptr;
 }
 
-HyprlandWorkspaceBackend::WorkspaceState* HyprlandWorkspaceBackend::findWorkspaceByName(std::string_view name) {
+HyprlandWorkspaceBackend::WorkspaceState*
+HyprlandWorkspaceBackend::findWorkspaceByName(std::string_view name) {
   if (name.empty()) {
     return nullptr;
   }
@@ -1006,10 +1062,12 @@ HyprlandWorkspaceBackend::detectIpcSchema(const nlohmann::json& workspaces) {
   }
 
   std::optional<IpcSchema> detected;
-  for (const auto candidate : {IpcSchema::LegacyId, IpcSchema::TypedIdentity, IpcSchema::NormalIdentity}) {
-    const bool matches = std::ranges::all_of(workspaces, [candidate](const nlohmann::json& workspace) {
-      return parseJsonWorkspaceIdentity(workspace, candidate).has_value();
-    });
+  for (const auto candidate :
+       {IpcSchema::LegacyId, IpcSchema::TypedIdentity, IpcSchema::NormalIdentity}) {
+    const bool matches =
+        std::ranges::all_of(workspaces, [candidate](const nlohmann::json& workspace) {
+          return parseJsonWorkspaceIdentity(workspace, candidate).has_value();
+        });
     if (!matches) {
       continue;
     }
@@ -1030,7 +1088,10 @@ HyprlandWorkspaceBackend::parseJsonWorkspaceIdentity(const nlohmann::json& json,
   WorkspaceIdentity identity;
   if (schema == IpcSchema::LegacyId) {
     const auto idIt = json.find("id");
-    if (idIt == json.end() || !idIt->is_number_integer() || json.contains("address") || json.contains("type")) {
+    if (idIt == json.end()
+        || !idIt->is_number_integer()
+        || json.contains("address")
+        || json.contains("type")) {
       return std::nullopt;
     }
     const int id = idIt->get<int>();
@@ -1065,7 +1126,10 @@ HyprlandWorkspaceBackend::parseJsonWorkspaceIdentity(const nlohmann::json& json,
 
   const auto addressIt = json.find("address");
   const auto typeIt = json.find("type");
-  if (addressIt == json.end() || !addressIt->is_string() || typeIt == json.end() || !typeIt->is_string()) {
+  if (addressIt == json.end()
+      || !addressIt->is_string()
+      || typeIt == json.end()
+      || !typeIt->is_string()) {
     return std::nullopt;
   }
   identity.address = addressIt->get<std::string>();
@@ -1140,7 +1204,10 @@ bool HyprlandWorkspaceBackend::isAddressIdentitySchema(IpcSchema schema) noexcep
 }
 
 std::optional<HyprlandWorkspaceBackend::WorkspaceIdentity>
-HyprlandWorkspaceBackend::parseEventWorkspaceIdentity(std::string_view selector, std::string_view displayName) const {
+HyprlandWorkspaceBackend::parseEventWorkspaceIdentity(
+    std::string_view selector,
+    std::string_view displayName
+) const {
   if (selector.empty() || m_ipcSchema == IpcSchema::Unknown) {
     return std::nullopt;
   }
@@ -1174,7 +1241,8 @@ HyprlandWorkspaceBackend::parseEventWorkspaceIdentity(std::string_view selector,
         identity.selector = displayName;
       } else {
         identity.kind = WorkspaceKind::Named;
-        identity.selector = displayName.empty() ? std::string{} : "name:" + std::string(displayName);
+        identity.selector =
+            displayName.empty() ? std::string{} : "name:" + std::string(displayName);
       }
     }
     return identity;
@@ -1254,7 +1322,8 @@ std::optional<std::uint32_t> HyprlandWorkspaceBackend::parseUnsigned(std::string
   return parsed;
 }
 
-std::vector<std::string_view> HyprlandWorkspaceBackend::parseEventArgs(std::string_view data, std::size_t count) {
+std::vector<std::string_view>
+HyprlandWorkspaceBackend::parseEventArgs(std::string_view data, std::size_t count) {
   std::vector<std::string_view> args;
   args.reserve(count);
   std::size_t start = 0;
@@ -1279,8 +1348,12 @@ bool HyprlandWorkspaceBackend::isSpecial(const WorkspaceState& state) {
   return state.identity.kind == WorkspaceKind::Special;
 }
 
-// Address-identity Hyprland traverses named workspaces newest-first, followed by numbered workspaces.
-bool HyprlandWorkspaceBackend::workspaceOrderLess(const WorkspaceState* a, const WorkspaceState* b) {
+// Address-identity Hyprland traverses named workspaces newest-first, followed by numbered
+// workspaces.
+bool HyprlandWorkspaceBackend::workspaceOrderLess(
+    const WorkspaceState* a,
+    const WorkspaceState* b
+) {
   if (a->identity.legacyId.has_value() && b->identity.legacyId.has_value()) {
     return *a->identity.legacyId < *b->identity.legacyId;
   }
@@ -1309,8 +1382,9 @@ bool HyprlandWorkspaceBackend::workspaceOrderLess(const WorkspaceState* a, const
 }
 
 Workspace HyprlandWorkspaceBackend::toWorkspace(const WorkspaceState& state) {
-  const std::uint32_t coord =
-      state.identity.number.has_value() ? *state.identity.number - 1 : static_cast<std::uint32_t>(state.ordinal);
+  const std::uint32_t coord = state.identity.number.has_value()
+      ? *state.identity.number - 1
+      : static_cast<std::uint32_t>(state.ordinal);
   return Workspace{
       .id = state.identity.key,
       .name = state.name,
@@ -1323,7 +1397,9 @@ Workspace HyprlandWorkspaceBackend::toWorkspace(const WorkspaceState& state) {
 
 std::string HyprlandWorkspaceBackend::assignmentKeyFor(std::string_view workspaceKey) const {
   for (const auto& ws : m_workspaces) {
-    if (ws.identity.key == workspaceKey && ws.identity.legacyId.value_or(0) < 0 && !ws.name.empty()) {
+    if (ws.identity.key == workspaceKey
+        && ws.identity.legacyId.value_or(0) < 0
+        && !ws.name.empty()) {
       return ws.name;
     }
   }

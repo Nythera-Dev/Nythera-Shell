@@ -11,7 +11,8 @@
 // and udev's capability records without opening any device, so mem2mem codecs and metadata
 // nodes do not count. Inaccessible processes are skipped.
 std::vector<std::string> v4l2CameraApps(
-    const std::filesystem::path& videoClass = "/sys/class/video4linux", const std::filesystem::path& proc = "/proc",
+    const std::filesystem::path& videoClass = "/sys/class/video4linux",
+    const std::filesystem::path& proc = "/proc",
     const std::filesystem::path& udevData = "/run/udev/data"
 );
 

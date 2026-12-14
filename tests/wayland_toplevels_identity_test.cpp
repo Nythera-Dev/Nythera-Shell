@@ -18,7 +18,9 @@
 
 namespace internal_apps {
 
-  const InternalAppDefinition* appDefinitionForWindowTitle(std::string_view /*windowTitle*/) { return nullptr; }
+  const InternalAppDefinition* appDefinitionForWindowTitle(std::string_view /*windowTitle*/) {
+    return nullptr;
+  }
 
   std::optional<AppMetadata> metadataForAppId(std::string_view /*appId*/) { return std::nullopt; }
 
@@ -57,8 +59,8 @@ int main() {
   TEST_CHECK(windows[0].appId == "Sample.ChatDesktop");
   TEST_CHECK(toplevels.containsWlrHandle(handle));
   TEST_CHECK(!toplevels.containsWlrHandle(reinterpret_cast<zwlr_foreign_toplevel_handle_v1*>(0x2)));
-  // Never announced an output (compositor omitted output_enter): matches any filter, and reports the
-  // output as unannounced so the platform layer can scope it.
+  // Never announced an output (compositor omitted output_enter): matches any filter, and reports
+  // the output as unannounced so the platform layer can scope it.
   auto* someOutput = reinterpret_cast<wl_output*>(0x10);
   auto* otherOutput = reinterpret_cast<wl_output*>(0x20);
   const auto unscoped = toplevels.windowsForApp("sample-chat-desktop", "samplechat", someOutput);
@@ -87,7 +89,9 @@ int main() {
       .data = &minimizedFlag,
   };
   toplevels.onHandleState(handle, &minimizedState);
-  TEST_CHECK(!toplevels.windowsForApp("sample-chat-desktop", "samplechat")[0].minimizeState.has_value());
+  TEST_CHECK(
+      !toplevels.windowsForApp("sample-chat-desktop", "samplechat")[0].minimizeState.has_value()
+  );
   toplevels.onHandleDone(handle);
   TEST_CHECK(wlrChanges == 1);
   const auto minimizedWindows = toplevels.windowsForApp("sample-chat-desktop", "samplechat");
@@ -104,7 +108,9 @@ int main() {
   toplevels.onHandleDone(handle);
   TEST_CHECK(wlrChanges == 2);
   TEST_CHECK(toplevels.minimized(handle) == false);
-  TEST_CHECK(!toplevels.windowsForApp("sample-chat-desktop", "samplechat")[0].minimizeState->minimized);
+  TEST_CHECK(
+      !toplevels.windowsForApp("sample-chat-desktop", "samplechat")[0].minimizeState->minimized
+  );
   TEST_CHECK(!toplevels.minimized(nullptr).has_value());
   TEST_CHECK(!toplevels.minimizeHandle(nullptr));
 
@@ -166,8 +172,10 @@ int main() {
 
   // Identical presentation metadata never collapses distinct exact identities.
   auto* duplicateHandle = reinterpret_cast<ext_foreign_toplevel_handle_v1*>(0x31);
-  auto [duplicateIt, duplicateInserted] =
-      extToplevels.m_handles.try_emplace(duplicateHandle, WaylandExtForeignToplevels::ToplevelState{});
+  auto [duplicateIt, duplicateInserted] = extToplevels.m_handles.try_emplace(
+      duplicateHandle,
+      WaylandExtForeignToplevels::ToplevelState{}
+  );
   TEST_CHECK(duplicateInserted);
   duplicateIt->second.order = extToplevels.m_nextOrder++;
   extToplevels.onHandleTitle(duplicateHandle, "renamed");

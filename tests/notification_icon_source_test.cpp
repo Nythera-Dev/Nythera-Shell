@@ -24,7 +24,17 @@ int main() {
   }
 
   NotificationManager manager;
-  const auto id = notification_dbus::ingestNotify(manager, "App", 0, "org.example.App", "Message", "", {}, {}, 0);
+  const auto id = notification_dbus::ingestNotify(
+      manager,
+      "App",
+      0,
+      "org.example.App",
+      "Message",
+      "",
+      {},
+      {},
+      0
+  );
   TEST_CHECK(manager.findHistoryEntry(id) != nullptr);
   TEST_CHECK(manager.findHistoryEntry(id)->notification.iconIsAppIcon);
 
@@ -45,7 +55,12 @@ int main() {
   const std::string legacyText = legacy.dump();
   const auto* legacyBytes = reinterpret_cast<const std::uint8_t*>(legacyText.data());
   TEST_CHECK(
-      security::writeEncryptedFile(path, {legacyBytes, legacyText.size()}, key, {"notification-history-v1", "history"})
+      security::writeEncryptedFile(
+          path,
+          {legacyBytes, legacyText.size()},
+          key,
+          {"notification-history-v1", "history"}
+      )
   );
   TEST_CHECK(loadNotificationHistoryFromFile(path, restored, nextId, serial, key));
   TEST_CHECK(!restored.front().notification.iconIsAppIcon);
@@ -54,7 +69,9 @@ int main() {
       {"image-path", sdbus::Variant(std::string("org.example.App"))},
   };
   TEST_CHECK(
-      notification_dbus::ingestNotify(manager, "App", id, "org.example.App", "Message", "", {}, imageHints, 0) == id
+      notification_dbus::
+          ingestNotify(manager, "App", id, "org.example.App", "Message", "", {}, imageHints, 0)
+      == id
   );
   TEST_CHECK(!manager.findHistoryEntry(id)->notification.iconIsAppIcon);
   TEST_CHECK(saveNotificationHistoryToFile(path, manager.history(), id + 1, 2, key));

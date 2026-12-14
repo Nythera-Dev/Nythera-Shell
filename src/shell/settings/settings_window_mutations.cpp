@@ -36,7 +36,9 @@ namespace {
   }
 
   bool settingPathsNeedSceneRebuild(const std::vector<std::vector<std::string>>& paths) {
-    return std::ranges::any_of(paths, [](const auto& path) { return settingPathNeedsSceneRebuild(path); });
+    return std::ranges::any_of(paths, [](const auto& path) {
+      return settingPathNeedsSceneRebuild(path);
+    });
   }
 
   std::string settingsMutationError(const ConfigService& config, const std::string& fallback) {
@@ -52,7 +54,8 @@ namespace {
 } // namespace
 
 // Custom scheduling with unusable times schedules nothing. The write itself is valid, so surface it
-// as a banner rather than rejecting it — the user is likely mid-edit between the toggle and the times.
+// as a banner rather than rejecting it — the user is likely mid-edit between the toggle and the
+// times.
 void SettingsWindow::warnOnUnusableCustomSchedule(const std::vector<std::string>& path) {
   if (m_config == nullptr || !isCustomSchedulePath(path)) {
     return;
@@ -93,17 +96,23 @@ void SettingsWindow::markSettingsWriteError(std::string message) {
 }
 
 void SettingsWindow::finishSettingsWrite(
-    bool changed, bool forceSceneRebuild, bool pageResetPathsChanged, bool registryAlreadyCurrent,
+    bool changed,
+    bool forceSceneRebuild,
+    bool pageResetPathsChanged,
+    bool registryAlreadyCurrent,
     bool rebuildWhenUnchanged
 ) {
   const bool hadStatus = !m_statusMessage.empty();
-  const bool hadPendingReset = !m_pendingResetPageScope.empty() || !m_pendingResetSettingPaths.empty();
+  const bool hadPendingReset =
+      !m_pendingResetPageScope.empty() || !m_pendingResetSettingPaths.empty();
   markSettingsWriteSuccess(false);
   if (forceSceneRebuild || hadStatus || hadPendingReset) {
     requestSceneRebuild();
   } else if (changed || rebuildWhenUnchanged) {
     requestContentRebuild(
-        changed ? !registryAlreadyCurrent : true, pageResetPathsChanged || rebuildWhenUnchanged, true
+        changed ? !registryAlreadyCurrent : true,
+        pageResetPathsChanged || rebuildWhenUnchanged,
+        true
     );
   }
   flushPendingExternalConfigReload();
@@ -120,45 +129,53 @@ void SettingsWindow::setSettingOverride(std::vector<std::string> path, ConfigOve
     text::invalidateFontWeightCatalogCache();
   }
   const bool isAvatarPath = path.size() == 2 && path[0] == "shell" && path[1] == "avatar_path";
-  DeferredCall::callLater([this, path = std::move(path), value = std::move(value), isAvatarPath] mutable {
-    if (m_config == nullptr) {
-      return;
-    }
-    if (isAvatarPath) {
-      const auto* avatarPath = std::get_if<std::string>(&value);
-      if (avatarPath == nullptr) {
-        markSettingsWriteError(i18n::tr("settings.errors.write"));
-        return;
+  DeferredCall::callLater(
+      [this, path = std::move(path), value = std::move(value), isAvatarPath] mutable {
+        if (m_config == nullptr) {
+          return;
+        }
+        if (isAvatarPath) {
+          const auto* avatarPath = std::get_if<std::string>(&value);
+          if (avatarPath == nullptr) {
+            markSettingsWriteError(i18n::tr("settings.errors.write"));
+            return;
+          }
+          shell::AvatarApplyResult result;
+          {
+            const auto ownMutation = m_externalReloadGate.scopedOwnMutation();
+            result = shell::applyAvatarPath(m_accounts, m_config, *avatarPath);
+          }
+          if (result.success()) {
+            markSettingsWriteSuccess();
+            return;
+          }
+          markSettingsWriteError(i18n::tr(shell::avatarApplyErrorTranslationKey(result.error)));
+          return;
+        }
+        bool changed = false;
+        const bool needsSceneRebuild = settingPathNeedsSceneRebuild(path);
+        const ConfigOverrideValue patchValue = value;
+        const auto previousResetPaths = currentPageResetPaths();
+        bool wrote = false;
+        {
+          const auto ownMutation = m_externalReloadGate.scopedOwnMutation();
+          wrote = m_config->setOverride(path, std::move(value), &changed);
+        }
+        if (wrote) {
+          const bool registryPatched =
+              changed && !needsSceneRebuild && tryPatchSettingsRegistryValue(path, patchValue);
+          finishSettingsWrite(
+              changed,
+              needsSceneRebuild,
+              previousResetPaths != currentPageResetPaths(),
+              registryPatched
+          );
+          warnOnUnusableCustomSchedule(path);
+          return;
+        }
+        markSettingsWriteError(settingsMutationError(*m_config, i18n::tr("settings.errors.write")));
       }
-      shell::AvatarApplyResult result;
-      {
-        const auto ownMutation = m_externalReloadGate.scopedOwnMutation();
-        result = shell::applyAvatarPath(m_accounts, m_config, *avatarPath);
-      }
-      if (result.success()) {
-        markSettingsWriteSuccess();
-        return;
-      }
-      markSettingsWriteError(i18n::tr(shell::avatarApplyErrorTranslationKey(result.error)));
-      return;
-    }
-    bool changed = false;
-    const bool needsSceneRebuild = settingPathNeedsSceneRebuild(path);
-    const ConfigOverrideValue patchValue = value;
-    const auto previousResetPaths = currentPageResetPaths();
-    bool wrote = false;
-    {
-      const auto ownMutation = m_externalReloadGate.scopedOwnMutation();
-      wrote = m_config->setOverride(path, std::move(value), &changed);
-    }
-    if (wrote) {
-      const bool registryPatched = changed && !needsSceneRebuild && tryPatchSettingsRegistryValue(path, patchValue);
-      finishSettingsWrite(changed, needsSceneRebuild, previousResetPaths != currentPageResetPaths(), registryPatched);
-      warnOnUnusableCustomSchedule(path);
-      return;
-    }
-    markSettingsWriteError(settingsMutationError(*m_config, i18n::tr("settings.errors.write")));
-  });
+  );
 }
 
 void SettingsWindow::setSettingOverrides(
@@ -184,11 +201,19 @@ void SettingsWindow::setSettingOverrides(
       wrote = m_config->setOverrides(overrides, &changed);
     }
     if (wrote) {
-      const bool registryPatched = changed && !needsSceneRebuild && tryPatchSettingsRegistryOverrides(patchOverrides);
-      finishSettingsWrite(changed, needsSceneRebuild, previousResetPaths != currentPageResetPaths(), registryPatched);
+      const bool registryPatched =
+          changed && !needsSceneRebuild && tryPatchSettingsRegistryOverrides(patchOverrides);
+      finishSettingsWrite(
+          changed,
+          needsSceneRebuild,
+          previousResetPaths != currentPageResetPaths(),
+          registryPatched
+      );
       return;
     }
-    markSettingsWriteError(settingsMutationError(*m_config, i18n::tr("settings.errors.batch-write")));
+    markSettingsWriteError(
+        settingsMutationError(*m_config, i18n::tr("settings.errors.batch-write"))
+    );
   });
 }
 
@@ -211,9 +236,14 @@ void SettingsWindow::clearSettingOverride(std::vector<std::string> path) {
     }
 
     const std::vector<std::vector<std::string>> paths{path};
-    const bool registryPatched = changed && !needsSceneRebuild && tryPatchSettingsRegistryResetValues(paths);
+    const bool registryPatched =
+        changed && !needsSceneRebuild && tryPatchSettingsRegistryResetValues(paths);
     finishSettingsWrite(
-        changed, needsSceneRebuild, previousResetPaths != currentPageResetPaths(), registryPatched, true
+        changed,
+        needsSceneRebuild,
+        previousResetPaths != currentPageResetPaths(),
+        registryPatched,
+        true
     );
   });
 }
@@ -234,13 +264,20 @@ void SettingsWindow::clearSettingOverrides(std::vector<std::vector<std::string>>
     }
     m_pendingResetPageScope.clear();
     if (!success) {
-      markSettingsWriteError(settingsMutationError(*m_config, i18n::tr("settings.errors.reset-page")));
+      markSettingsWriteError(
+          settingsMutationError(*m_config, i18n::tr("settings.errors.reset-page"))
+      );
       return;
     }
 
-    const bool registryPatched = changed && !needsSceneRebuild && tryPatchSettingsRegistryResetValues(paths);
+    const bool registryPatched =
+        changed && !needsSceneRebuild && tryPatchSettingsRegistryResetValues(paths);
     finishSettingsWrite(
-        changed, needsSceneRebuild, previousResetPaths != currentPageResetPaths(), registryPatched, true
+        changed,
+        needsSceneRebuild,
+        previousResetPaths != currentPageResetPaths(),
+        registryPatched,
+        true
     );
   });
 }
@@ -264,18 +301,26 @@ void SettingsWindow::resetBarLane(std::vector<std::string> lanePath) {
     }
 
     const std::vector<std::vector<std::string>> paths{lanePath};
-    const bool registryPatched = changed && !needsSceneRebuild && tryPatchSettingsRegistryResetValues(paths);
+    const bool registryPatched =
+        changed && !needsSceneRebuild && tryPatchSettingsRegistryResetValues(paths);
     finishSettingsWrite(
-        changed, needsSceneRebuild, previousResetPaths != currentPageResetPaths(), registryPatched, true
+        changed,
+        needsSceneRebuild,
+        previousResetPaths != currentPageResetPaths(),
+        registryPatched,
+        true
     );
   });
 }
 
 void SettingsWindow::renameWidgetInstance(
-    std::string oldName, std::string newName,
+    std::string oldName,
+    std::string newName,
     std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>> referenceOverrides
 ) {
-  DeferredCall::callLater([this, oldName = std::move(oldName), newName = std::move(newName),
+  DeferredCall::callLater([this,
+                           oldName = std::move(oldName),
+                           newName = std::move(newName),
                            referenceOverrides = std::move(referenceOverrides)] mutable {
     if (m_config == nullptr) {
       return;
@@ -284,10 +329,16 @@ void SettingsWindow::renameWidgetInstance(
     bool changed = false;
     {
       const auto ownMutation = m_externalReloadGate.scopedOwnMutation();
-      changed = m_config->renameOverrideTable({"widget", oldName}, {"widget", newName}, referenceOverrides);
+      changed = m_config->renameOverrideTable(
+          {"widget", oldName},
+          {"widget", newName},
+          referenceOverrides
+      );
     }
     if (!changed) {
-      markSettingsWriteError(settingsMutationError(*m_config, i18n::tr("settings.errors.widget.rename")));
+      markSettingsWriteError(
+          settingsMutationError(*m_config, i18n::tr("settings.errors.widget.rename"))
+      );
       return;
     }
     markSettingsWriteSuccess(true);
@@ -295,9 +346,11 @@ void SettingsWindow::renameWidgetInstance(
 }
 
 void SettingsWindow::deleteWidgetInstance(
-    std::string widgetName, std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>> referenceRemovals
+    std::string widgetName,
+    std::vector<std::pair<std::vector<std::string>, ConfigOverrideValue>> referenceRemovals
 ) {
-  DeferredCall::callLater([this, widgetName = std::move(widgetName),
+  DeferredCall::callLater([this,
+                           widgetName = std::move(widgetName),
                            referenceRemovals = std::move(referenceRemovals)] mutable {
     if (m_config == nullptr) {
       return;
@@ -348,7 +401,9 @@ void SettingsWindow::createBar(std::string name) {
       markSettingsWriteSuccess();
       return;
     }
-    markSettingsWriteError(settingsMutationError(*m_config, i18n::tr("settings.errors.bar.create")));
+    markSettingsWriteError(
+        settingsMutationError(*m_config, i18n::tr("settings.errors.bar.create"))
+    );
   });
 }
 
@@ -377,7 +432,9 @@ void SettingsWindow::renameBar(std::string oldName, std::string newName) {
       markSettingsWriteSuccess();
       return;
     }
-    markSettingsWriteError(settingsMutationError(*m_config, i18n::tr("settings.errors.bar.rename")));
+    markSettingsWriteError(
+        settingsMutationError(*m_config, i18n::tr("settings.errors.bar.rename"))
+    );
   });
 }
 
@@ -406,7 +463,9 @@ void SettingsWindow::deleteBar(std::string name) {
       markSettingsWriteSuccess();
       return;
     }
-    markSettingsWriteError(settingsMutationError(*m_config, i18n::tr("settings.errors.bar.delete")));
+    markSettingsWriteError(
+        settingsMutationError(*m_config, i18n::tr("settings.errors.bar.delete"))
+    );
   });
 }
 
@@ -450,12 +509,20 @@ void SettingsWindow::createMonitorOverride(std::string barName, std::string matc
       markSettingsWriteSuccess();
       return;
     }
-    markSettingsWriteError(settingsMutationError(*m_config, i18n::tr("settings.errors.monitor-override.create")));
+    markSettingsWriteError(
+        settingsMutationError(*m_config, i18n::tr("settings.errors.monitor-override.create"))
+    );
   });
 }
 
-void SettingsWindow::renameMonitorOverride(std::string barName, std::string oldMatch, std::string newMatch) {
-  DeferredCall::callLater([this, barName = std::move(barName), oldMatch = std::move(oldMatch),
+void SettingsWindow::renameMonitorOverride(
+    std::string barName,
+    std::string oldMatch,
+    std::string newMatch
+) {
+  DeferredCall::callLater([this,
+                           barName = std::move(barName),
+                           oldMatch = std::move(oldMatch),
                            newMatch = std::move(newMatch)] {
     if (m_config == nullptr) {
       return;
@@ -477,7 +544,9 @@ void SettingsWindow::renameMonitorOverride(std::string barName, std::string oldM
       markSettingsWriteSuccess();
       return;
     }
-    markSettingsWriteError(settingsMutationError(*m_config, i18n::tr("settings.errors.monitor-override.rename")));
+    markSettingsWriteError(
+        settingsMutationError(*m_config, i18n::tr("settings.errors.monitor-override.rename"))
+    );
   });
 }
 
@@ -503,7 +572,9 @@ void SettingsWindow::deleteMonitorOverride(std::string barName, std::string matc
       markSettingsWriteSuccess();
       return;
     }
-    markSettingsWriteError(settingsMutationError(*m_config, i18n::tr("settings.errors.monitor-override.delete")));
+    markSettingsWriteError(
+        settingsMutationError(*m_config, i18n::tr("settings.errors.monitor-override.delete"))
+    );
   });
 }
 
@@ -526,32 +597,38 @@ void SettingsWindow::createDockMonitorOverride(std::string match) {
       markSettingsWriteSuccess();
       return;
     }
-    markSettingsWriteError(settingsMutationError(*m_config, i18n::tr("settings.errors.monitor-override.create")));
+    markSettingsWriteError(
+        settingsMutationError(*m_config, i18n::tr("settings.errors.monitor-override.create"))
+    );
   });
 }
 
 void SettingsWindow::renameDockMonitorOverride(std::string oldTableName, std::string newMatch) {
-  DeferredCall::callLater([this, oldTableName = std::move(oldTableName), newMatch = std::move(newMatch)] {
-    if (m_config == nullptr) {
-      return;
-    }
-    bool renamed = false;
-    {
-      const auto ownMutation = m_externalReloadGate.scopedOwnMutation();
-      renamed = m_config->renameDockMonitorOverride(oldTableName, newMatch);
-    }
-    if (renamed) {
-      if (m_selectedSection == "dock" && m_selectedMonitorOverride == oldTableName) {
-        m_selectedMonitorOverride = newMatch;
+  DeferredCall::callLater(
+      [this, oldTableName = std::move(oldTableName), newMatch = std::move(newMatch)] {
+        if (m_config == nullptr) {
+          return;
+        }
+        bool renamed = false;
+        {
+          const auto ownMutation = m_externalReloadGate.scopedOwnMutation();
+          renamed = m_config->renameDockMonitorOverride(oldTableName, newMatch);
+        }
+        if (renamed) {
+          if (m_selectedSection == "dock" && m_selectedMonitorOverride == oldTableName) {
+            m_selectedMonitorOverride = newMatch;
+          }
+          m_renamingDockMonitorOverride.clear();
+          m_pendingDeleteDockMonitorOverride.clear();
+          m_contentScrollState.offset = 0.0F;
+          markSettingsWriteSuccess();
+          return;
+        }
+        markSettingsWriteError(
+            settingsMutationError(*m_config, i18n::tr("settings.errors.monitor-override.rename"))
+        );
       }
-      m_renamingDockMonitorOverride.clear();
-      m_pendingDeleteDockMonitorOverride.clear();
-      m_contentScrollState.offset = 0.0F;
-      markSettingsWriteSuccess();
-      return;
-    }
-    markSettingsWriteError(settingsMutationError(*m_config, i18n::tr("settings.errors.monitor-override.rename")));
-  });
+  );
 }
 
 void SettingsWindow::deleteDockMonitorOverride(std::string tableName) {
@@ -574,6 +651,8 @@ void SettingsWindow::deleteDockMonitorOverride(std::string tableName) {
       markSettingsWriteSuccess();
       return;
     }
-    markSettingsWriteError(settingsMutationError(*m_config, i18n::tr("settings.errors.monitor-override.delete")));
+    markSettingsWriteError(
+        settingsMutationError(*m_config, i18n::tr("settings.errors.monitor-override.delete"))
+    );
   });
 }

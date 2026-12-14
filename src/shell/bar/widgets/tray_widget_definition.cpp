@@ -2,7 +2,8 @@
 
 #include "shell/bar/glyph_value_definition.h"
 
-const nythera::bar::WidgetDefinition<TrayWidget::Options, TrayWidgetDefinitionContext>& trayWidgetDefinition() {
+const nythera::bar::WidgetDefinition<TrayWidget::Options, TrayWidgetDefinitionContext>&
+trayWidgetDefinition() {
   using nythera::bar::field;
   using Options = TrayWidget::Options;
   using Definition = nythera::bar::WidgetDefinition<Options, TrayWidgetDefinitionContext>;
@@ -99,18 +100,20 @@ const nythera::bar::WidgetDefinition<TrayWidget::Options, TrayWidgetDefinitionCo
                           .visibleWhen = detachedDrawerOn,
                       },
                   .defaultFromConfig = [](const Config& cfg) -> WidgetSettingValue {
-                    return static_cast<double>(
-                        detachedPanelBackgroundOpacityForTransparencyMode(cfg.shell.panel.transparencyMode)
-                    );
+                    return static_cast<double>(detachedPanelBackgroundOpacityForTransparencyMode(
+                        cfg.shell.panel.transparencyMode
+                    ));
                   },
               }),
               field<&Options::iconOverrideBlacklist>({
                   .key = "icon_override_blacklist",
-                  .presentation = settings::WidgetSettingPresentation{.group = "tray.icon-overrides"},
+                  .presentation =
+                      settings::WidgetSettingPresentation{.group = "tray.icon-overrides"},
               }),
               field<&Options::colorizeIcons>({
                   .key = "colorize_icons",
-                  .presentation = settings::WidgetSettingPresentation{.group = "tray.icon-overrides"},
+                  .presentation =
+                      settings::WidgetSettingPresentation{.group = "tray.icon-overrides"},
               }),
               field<&Options::iconType>({
                   .key = "icon_type",
@@ -133,7 +136,10 @@ const nythera::bar::WidgetDefinition<TrayWidget::Options, TrayWidgetDefinitionCo
                           },
                       },
                   .presentation =
-                      settings::WidgetSettingPresentation{.group = "tray.icon-overrides", .segmented = true},
+                      settings::WidgetSettingPresentation{
+                          .group = "tray.icon-overrides",
+                          .segmented = true
+                      },
               }),
           },
       .finalize = [](Options& options, const TrayWidgetDefinitionContext& context) {

@@ -3,4 +3,5 @@
 #include "shell/bar/widget_definition.h"
 #include "shell/bar/widgets/custom_button_widget.h"
 
-[[nodiscard]] const nythera::bar::WidgetDefinition<CustomButtonWidget::Options>& customButtonWidgetDefinition();
+[[nodiscard]] const nythera::bar::WidgetDefinition<CustomButtonWidget::Options>&
+customButtonWidgetDefinition();

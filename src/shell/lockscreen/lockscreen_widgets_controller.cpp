@@ -132,13 +132,16 @@ void LockscreenWidgetsController::registerIpc(IpcService& ipc) {
     return "ok\n";
   });
 
-  ipc.bind(nythera::cli::msg::lockscreenWidgetsToggleEdit, [this](const std::string&) -> std::string {
-    if (m_config != nullptr && !m_config->isLockScreenEnabled()) {
-      return "error: lock screen disabled\n";
-    }
-    toggleEdit();
-    return "ok\n";
-  });
+  ipc.bind(
+      nythera::cli::msg::lockscreenWidgetsToggleEdit,
+      [this](const std::string&) -> std::string {
+        if (m_config != nullptr && !m_config->isLockScreenEnabled()) {
+          return "error: lock screen disabled\n";
+        }
+        toggleEdit();
+        return "ok\n";
+      }
+  );
 }
 
 void LockscreenWidgetsController::onLockStateChanged() { applyVisibility(); }
@@ -147,9 +150,11 @@ void LockscreenWidgetsController::onOutputChange() {
   if (!m_initialized || m_lockScreen == nullptr) {
     return;
   }
-  bool placementChanged = m_placementMapper.remapForOutputChange(m_wayland->outputs(), m_snapshot.widgets);
+  bool placementChanged =
+      m_placementMapper.remapForOutputChange(m_wayland->outputs(), m_snapshot.widgets);
   normalizeSnapshot();
-  placementChanged |= m_placementMapper.remapForOutputChange(m_wayland->outputs(), m_snapshot.widgets);
+  placementChanged |=
+      m_placementMapper.remapForOutputChange(m_wayland->outputs(), m_snapshot.widgets);
   if (placementChanged) {
     saveSnapshotToConfig();
   }
@@ -204,7 +209,11 @@ void LockscreenWidgetsController::requestRedraw() {
 }
 
 void LockscreenWidgetsController::enterEdit() {
-  if (!m_initialized || m_editor == nullptr || m_host == nullptr || isEditing() || m_lockScreen == nullptr) {
+  if (!m_initialized
+      || m_editor == nullptr
+      || m_host == nullptr
+      || isEditing()
+      || m_lockScreen == nullptr) {
     return;
   }
   if (m_config != nullptr && !m_config->isLockScreenEnabled()) {
@@ -281,7 +290,9 @@ void LockscreenWidgetsController::toggleEdit() {
   }
 }
 
-bool LockscreenWidgetsController::isEditing() const noexcept { return m_editor != nullptr && m_editor->isOpen(); }
+bool LockscreenWidgetsController::isEditing() const noexcept {
+  return m_editor != nullptr && m_editor->isOpen();
+}
 
 std::optional<LayerPopupParentContext>
 LockscreenWidgetsController::popupParentContextForSurface(wl_surface* surface) const {
@@ -291,7 +302,8 @@ LockscreenWidgetsController::popupParentContextForSurface(wl_surface* surface) c
   return m_editor->popupParentContextForSurface(surface);
 }
 
-std::optional<LayerPopupParentContext> LockscreenWidgetsController::fallbackPopupParentContext() const {
+std::optional<LayerPopupParentContext>
+LockscreenWidgetsController::fallbackPopupParentContext() const {
   if (!isEditing() || m_editor == nullptr) {
     return std::nullopt;
   }
@@ -326,10 +338,12 @@ void LockscreenWidgetsController::loadSnapshotFromConfig() {
   m_snapshot = m_config->config().lockscreenWidgets;
   // The login box clamps its position while normalizing. Rebase persisted coordinates first so
   // that clamp operates in the current output's logical coordinate space.
-  bool placementChanged = m_placementMapper.remapForOutputChange(m_wayland->outputs(), m_snapshot.widgets);
+  bool placementChanged =
+      m_placementMapper.remapForOutputChange(m_wayland->outputs(), m_snapshot.widgets);
   const std::size_t widgetCountBefore = m_snapshot.widgets.size();
   normalizeSnapshot();
-  placementChanged |= m_placementMapper.remapForOutputChange(m_wayland->outputs(), m_snapshot.widgets);
+  placementChanged |=
+      m_placementMapper.remapForOutputChange(m_wayland->outputs(), m_snapshot.widgets);
   if (placementChanged || m_snapshot.widgets.size() > widgetCountBefore) {
     saveSnapshotToConfig();
   }
@@ -437,7 +451,8 @@ void LockscreenWidgetsController::normalizeSnapshot() {
     seenIds.insert(widget.id);
 
     if (widget.outputName.empty()) {
-      const WaylandOutput* output = desktop_widgets::resolveEffectiveOutput(*m_wayland, widget.outputName);
+      const WaylandOutput* output =
+          desktop_widgets::resolveEffectiveOutput(*m_wayland, widget.outputName);
       if (output != nullptr) {
         widget.outputName = desktop_widgets::outputKey(*output);
       }
@@ -446,7 +461,9 @@ void LockscreenWidgetsController::normalizeSnapshot() {
 
     if (desktop_widgets::selectOutput(m_wayland->outputs(), widget.outputName).ambiguous) {
       kLog.warn(
-          "widget {} output selector '{}' matches multiple monitors; use a unique description or serial", widget.id,
+          "widget {} output selector '{}' matches multiple monitors; use a unique description or "
+          "serial",
+          widget.id,
           widget.outputName
       );
     }

@@ -11,9 +11,13 @@
 
 namespace tray {
 
-  inline bool isUniqueBusName(std::string_view value) { return !value.empty() && value.front() == ':'; }
+  inline bool isUniqueBusName(std::string_view value) {
+    return !value.empty() && value.front() == ':';
+  }
 
-  inline bool isPassiveStatus(const TrayItemInfo& item) { return StringUtils::toLower(item.status) == "passive"; }
+  inline bool isPassiveStatus(const TrayItemInfo& item) {
+    return StringUtils::toLower(item.status) == "passive";
+  }
 
   inline bool isTransientUniqueIdentifier(std::string_view value) {
     return isUniqueBusName(value) || value.contains("/:");
@@ -63,7 +67,8 @@ namespace tray {
     pushUnique(base);
     pushUnique(StringUtils::toLower(base));
 
-    if (const auto slash = base.find_last_of('/'); slash != std::string::npos && slash + 1 < base.size()) {
+    if (const auto slash = base.find_last_of('/');
+        slash != std::string::npos && slash + 1 < base.size()) {
       base = base.substr(slash + 1);
       pushUnique(base);
       pushUnique(StringUtils::toLower(base));
@@ -92,10 +97,21 @@ namespace tray {
         changed = false;
 
         for (const auto& suffix :
-             {"_client", "-client", ".desktop", "_indicator", "-indicator", "_tray", "-tray", "_status", "-status",
-              "_panel", "-panel"}) {
-          if (candidate.size() > std::char_traits<char>::length(suffix) && candidate.ends_with(suffix)) {
-            candidate = candidate.substr(0, candidate.size() - std::char_traits<char>::length(suffix));
+             {"_client",
+              "-client",
+              ".desktop",
+              "_indicator",
+              "-indicator",
+              "_tray",
+              "-tray",
+              "_status",
+              "-status",
+              "_panel",
+              "-panel"}) {
+          if (candidate.size() > std::char_traits<char>::length(suffix)
+              && candidate.ends_with(suffix)) {
+            candidate =
+                candidate.substr(0, candidate.size() - std::char_traits<char>::length(suffix));
             pushUnique(candidate);
             pushUnique(StringUtils::toLower(candidate));
             changed = true;
@@ -110,7 +126,8 @@ namespace tray {
         const auto separator = candidate.find_last_of("-_");
         if (separator != std::string::npos && separator + 1 < candidate.size()) {
           const std::string tail = candidate.substr(separator + 1);
-          const bool numericTail = std::ranges::all_of(tail, [](unsigned char c) { return std::isdigit(c) != 0; });
+          const bool numericTail =
+              std::ranges::all_of(tail, [](unsigned char c) { return std::isdigit(c) != 0; });
           if (numericTail) {
             candidate = candidate.substr(0, separator);
             pushUnique(candidate);
@@ -121,8 +138,10 @@ namespace tray {
         }
 
         for (const auto& suffix : {"-linux", "_linux"}) {
-          if (candidate.size() > std::char_traits<char>::length(suffix) && candidate.ends_with(suffix)) {
-            candidate = candidate.substr(0, candidate.size() - std::char_traits<char>::length(suffix));
+          if (candidate.size() > std::char_traits<char>::length(suffix)
+              && candidate.ends_with(suffix)) {
+            candidate =
+                candidate.substr(0, candidate.size() - std::char_traits<char>::length(suffix));
             pushUnique(candidate);
             pushUnique(StringUtils::toLower(candidate));
             changed = true;
@@ -139,7 +158,8 @@ namespace tray {
     return out;
   }
 
-  inline void appendIdentifierVariants(std::vector<std::string>& candidates, std::string_view text) {
+  inline void
+  appendIdentifierVariants(std::vector<std::string>& candidates, std::string_view text) {
     if (isTransientUniqueIdentifier(text)) {
       return;
     }

@@ -30,7 +30,8 @@ namespace {
   constexpr auto kNmDeviceWirelessInterface = "org.freedesktop.NetworkManager.Device.Wireless";
   constexpr auto kNmSettingsInterface = "org.freedesktop.NetworkManager.Settings";
   const sdbus::ObjectPath kNmSettingsObjectPath{"/org/freedesktop/NetworkManager/Settings"};
-  constexpr auto kNmSettingsConnectionInterface = "org.freedesktop.NetworkManager.Settings.Connection";
+  constexpr auto kNmSettingsConnectionInterface =
+      "org.freedesktop.NetworkManager.Settings.Connection";
 
   // NM80211ApSecurityFlags bits we care about.
   constexpr std::uint32_t k_nm80211ApSecNone = 0x0;
@@ -94,7 +95,8 @@ namespace {
   void notifyConnectFailed(const std::string& ssid, std::string body) {
     notify::error(
         i18n::tr("notifications.internal.network"),
-        i18n::tr("notifications.internal.network-connect-failed-title", "ssid", ssid), std::move(body)
+        i18n::tr("notifications.internal.network-connect-failed-title", "ssid", ssid),
+        std::move(body)
     );
   }
 
@@ -170,8 +172,9 @@ namespace {
   struct ActiveConnectionScan {
     std::set<std::string> activeProfilePaths;    // profiles activating or activated
     std::set<std::string> activatedProfilePaths; // profiles fully activated only
-    std::set<std::string> vpnActivePaths;        // active-connection object paths belonging to VPN profiles
-    bool anyCellularActive = false;              // a gsm active connection is activating or activated
+    std::set<std::string>
+        vpnActivePaths;             // active-connection object paths belonging to VPN profiles
+    bool anyCellularActive = false; // a gsm active connection is activating or activated
     int pending = 0;
   };
 
@@ -226,7 +229,11 @@ NetworkManagerService::NetworkManagerService(SystemBus& bus) : m_bus(bus) {
   m_busDaemon = sdbus::createProxy(m_bus.connection(), kDbusBusName, kDbusObjectPath);
   m_busDaemon->uponSignal("NameOwnerChanged")
       .onInterface(kDbusInterface)
-      .call([this](const std::string& name, const std::string& oldOwner, const std::string& newOwner) {
+      .call([this](
+                const std::string& name,
+                const std::string& oldOwner,
+                const std::string& newOwner
+            ) {
         if (name != kNmBusName) {
           return;
         }
@@ -261,7 +268,8 @@ void NetworkManagerService::attach() {
   m_nm->uponSignal("PropertiesChanged")
       .onInterface(kPropertiesInterface)
       .call([this](
-                const std::string& interfaceName, const std::map<std::string, sdbus::Variant>& changedProperties,
+                const std::string& interfaceName,
+                const std::map<std::string, sdbus::Variant>& changedProperties,
                 const std::vector<std::string>& /*invalidatedProperties*/
             ) {
         if (interfaceName != kNmInterface) {
@@ -295,8 +303,10 @@ void NetworkManagerService::attach() {
           // just mark ourselves scanning and snapshot LastScan so the device
           // PropertiesChanged watcher clears the flag when the scan finishes.
           const std::uint64_t generation = m_scanGeneration;
-          collectWifiDevices([this,
-                              generation](const std::vector<std::string>& devicePaths, std::int64_t lastScanBaseline) {
+          collectWifiDevices([this, generation](
+                                 const std::vector<std::string>& devicePaths,
+                                 std::int64_t lastScanBaseline
+                             ) {
             if (devicePaths.empty() || generation != m_scanGeneration) {
               return;
             }
@@ -314,8 +324,8 @@ void NetworkManagerService::detach() {
   if (m_nm == nullptr) {
     return;
   }
-  // A new NetworkManager instance numbers its objects afresh, and replies still in flight from the old
-  // one must not land in the new state: expire them together with every proxy and cached path.
+  // A new NetworkManager instance numbers its objects afresh, and replies still in flight from the
+  // old one must not land in the new state: expire them together with every proxy and cached path.
   m_lifetimeToken = std::make_shared<int>(0);
   m_nm.reset();
   m_activeConnection.reset();
@@ -362,7 +372,9 @@ void NetworkManagerService::detach() {
 
 NetworkManagerService::~NetworkManagerService() { m_lifetimeToken.reset(); }
 
-void NetworkManagerService::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void NetworkManagerService::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void NetworkManagerService::refresh() {
   if (!available()) {
@@ -452,8 +464,10 @@ void NetworkManagerService::requestScan() {
   }
   const std::weak_ptr<int> lifetimeToken = m_lifetimeToken;
   const std::uint64_t generation = ++m_scanGeneration;
-  collectWifiDevices([this, lifetimeToken,
-                      generation](const std::vector<std::string>& devicePaths, std::int64_t lastScanBaseline) {
+  collectWifiDevices([this, lifetimeToken, generation](
+                         const std::vector<std::string>& devicePaths,
+                         std::int64_t lastScanBaseline
+                     ) {
     if (generation != m_scanGeneration) {
       return;
     }
@@ -467,7 +481,12 @@ void NetworkManagerService::requestScan() {
         device->callMethodAsync("RequestScan")
             .onInterface(kNmDeviceWirelessInterface)
             .withArguments(options)
-            .uponReplyInvoke([this, lifetimeToken, device, devicePath, lastScanBaseline, generation,
+            .uponReplyInvoke([this,
+                              lifetimeToken,
+                              device,
+                              devicePath,
+                              lastScanBaseline,
+                              generation,
                               scanStarted](std::optional<sdbus::Error> err) {
               if (lifetimeToken.expired() || generation != m_scanGeneration) {
                 return;
@@ -509,14 +528,24 @@ bool NetworkManagerService::activateAccessPoint(const AccessPointInfo& ap) {
     try {
       m_nm->callMethodAsync("ActivateConnection")
           .onInterface(kNmInterface)
-          .withArguments(sdbus::ObjectPath{"/"}, sdbus::ObjectPath{ap.devicePath}, sdbus::ObjectPath{ap.path})
-          .uponReplyInvoke([this, lifetimeToken,
-                            ap](std::optional<sdbus::Error> err, const sdbus::ObjectPath& activePath) {
+          .withArguments(
+              sdbus::ObjectPath{"/"},
+              sdbus::ObjectPath{ap.devicePath},
+              sdbus::ObjectPath{ap.path}
+          )
+          .uponReplyInvoke([this, lifetimeToken, ap](
+                               std::optional<sdbus::Error> err,
+                               const sdbus::ObjectPath& activePath
+                           ) {
             if (lifetimeToken.expired()) {
               return;
             }
             if (err.has_value()) {
-              kLog.debug("ActivateConnection(/) failed for ssid={}: {}; trying AddAndActivate", ap.ssid, err->what());
+              kLog.debug(
+                  "ActivateConnection(/) failed for ssid={}: {}; trying AddAndActivate",
+                  ap.ssid,
+                  err->what()
+              );
               if (!ap.requiresCredentials()) {
                 addAndActivateAccessPoint(ap, std::nullopt);
               } else {
@@ -565,7 +594,8 @@ bool NetworkManagerService::activateAccessPoint(const AccessPointInfo& ap, const
 }
 
 bool NetworkManagerService::activateEnterpriseAccessPoint(
-    const AccessPointInfo& ap, const network_enterprise::EnterpriseCredentials& credentials
+    const AccessPointInfo& ap,
+    const network_enterprise::EnterpriseCredentials& credentials
 ) {
   if (ap.devicePath.empty() || ap.path.empty()) {
     return false;
@@ -578,19 +608,27 @@ bool NetworkManagerService::activateEnterpriseAccessPoint(
     return false;
   }
   if (!network_enterprise::passwordAuthUsable(ap.keyManagement)) {
-    kLog.warn("ssid={} requires certificate-based EAP (WPA3-Enterprise 192-bit); not supported yet", ap.ssid);
+    kLog.warn(
+        "ssid={} requires certificate-based EAP (WPA3-Enterprise 192-bit); not supported yet",
+        ap.ssid
+    );
     return false;
   }
   const auto problem = network_enterprise::validate(credentials);
   if (problem != network_enterprise::Validation::Ok) {
-    kLog.warn("enterprise credentials rejected for ssid={} reason={}", ap.ssid, static_cast<std::uint32_t>(problem));
+    kLog.warn(
+        "enterprise credentials rejected for ssid={} reason={}",
+        ap.ssid,
+        static_cast<std::uint32_t>(problem)
+    );
     return false;
   }
   return addAndActivateAccessPoint(ap, std::nullopt, credentials);
 }
 
 bool NetworkManagerService::addAndActivateAccessPoint(
-    const AccessPointInfo& ap, const std::optional<std::string>& psk,
+    const AccessPointInfo& ap,
+    const std::optional<std::string>& psk,
     const std::optional<network_enterprise::EnterpriseCredentials>& credentials
 ) {
   if (!available()) {
@@ -634,12 +672,13 @@ bool NetworkManagerService::addAndActivateAccessPoint(
   const std::string ssid = ap.ssid;
   const std::weak_ptr<int> lifetimeToken = m_lifetimeToken;
 
-  auto onActivated = [this, ssid, devicePath](const std::string& connectionPath, const std::string& activePath) {
-    kLog.info("add+activate ap ssid={} conn={} active={}", ssid, connectionPath, activePath);
-    watchPendingAccessPointActivation(ssid, devicePath, connectionPath, activePath);
-    m_emitOnNextRefresh = true;
-    refresh();
-  };
+  auto onActivated =
+      [this, ssid, devicePath](const std::string& connectionPath, const std::string& activePath) {
+        kLog.info("add+activate ap ssid={} conn={} active={}", ssid, connectionPath, activePath);
+        watchPendingAccessPointActivation(ssid, devicePath, connectionPath, activePath);
+        m_emitOnNextRefresh = true;
+        refresh();
+      };
 
   auto fallback = [this, lifetimeToken, settings, devicePath, apPath, ssid, onActivated] {
     try {
@@ -647,7 +686,8 @@ bool NetworkManagerService::addAndActivateAccessPoint(
           .onInterface(kNmInterface)
           .withArguments(settings, devicePath, apPath)
           .uponReplyInvoke([lifetimeToken, ssid, onActivated](
-                               std::optional<sdbus::Error> err, const sdbus::ObjectPath& connectionPath,
+                               std::optional<sdbus::Error> err,
+                               const sdbus::ObjectPath& connectionPath,
                                const sdbus::ObjectPath& activePath
                            ) {
             if (lifetimeToken.expired()) {
@@ -672,8 +712,10 @@ bool NetworkManagerService::addAndActivateAccessPoint(
         .onInterface(kNmInterface)
         .withArguments(settings, devicePath, apPath, options)
         .uponReplyInvoke([lifetimeToken, ssid, onActivated, fallback](
-                             std::optional<sdbus::Error> err, const sdbus::ObjectPath& connectionPath,
-                             const sdbus::ObjectPath& activePath, const VariantMap& /*result*/
+                             std::optional<sdbus::Error> err,
+                             const sdbus::ObjectPath& connectionPath,
+                             const sdbus::ObjectPath& activePath,
+                             const VariantMap& /*result*/
                          ) {
           if (lifetimeToken.expired()) {
             return;
@@ -681,7 +723,9 @@ bool NetworkManagerService::addAndActivateAccessPoint(
           if (err.has_value()) {
             if (err->getName() == sdbus::Error::Name{"org.freedesktop.DBus.Error.UnknownMethod"}) {
               kLog.debug(
-                  "AddAndActivateConnection2 unavailable for ssid={}; falling back to AddAndActivateConnection", ssid
+                  "AddAndActivateConnection2 unavailable for ssid={}; falling back to "
+                  "AddAndActivateConnection",
+                  ssid
               );
               fallback();
             } else {
@@ -701,7 +745,9 @@ bool NetworkManagerService::addAndActivateAccessPoint(
 }
 
 void NetworkManagerService::watchPendingAccessPointActivation(
-    const std::string& ssid, const std::string& devicePath, const std::string& connectionPath,
+    const std::string& ssid,
+    const std::string& devicePath,
+    const std::string& connectionPath,
     const std::string& activePath
 ) {
   if (activePath.empty() || activePath == "/") {
@@ -711,27 +757,33 @@ void NetworkManagerService::watchPendingAccessPointActivation(
     auto pending = std::make_unique<PendingAccessPointActivation>();
     pending->ssid = ssid;
     pending->connectionPath = connectionPath;
-    pending->activeProxy = sdbus::createProxy(m_bus.connection(), kNmBusName, sdbus::ObjectPath{activePath});
-    pending->deviceProxy = sdbus::createProxy(m_bus.connection(), kNmBusName, sdbus::ObjectPath{devicePath});
+    pending->activeProxy =
+        sdbus::createProxy(m_bus.connection(), kNmBusName, sdbus::ObjectPath{activePath});
+    pending->deviceProxy =
+        sdbus::createProxy(m_bus.connection(), kNmBusName, sdbus::ObjectPath{devicePath});
 
     const std::weak_ptr<int> lifetimeToken = m_lifetimeToken;
     pending->deviceProxy->uponSignal("StateChanged")
         .onInterface(kNmDeviceInterface)
-        .call([this, lifetimeToken,
-               activePath](std::uint32_t newState, std::uint32_t /*oldState*/, std::uint32_t reason) {
-          if (lifetimeToken.expired() || newState != kNmDeviceStateFailed) {
-            return;
-          }
-          auto it = m_pendingApActivations.find(activePath);
-          if (it != m_pendingApActivations.end()) {
-            it->second->failureReason = reason;
-          }
-        });
+        .call(
+            [this,
+             lifetimeToken,
+             activePath](std::uint32_t newState, std::uint32_t /*oldState*/, std::uint32_t reason) {
+              if (lifetimeToken.expired() || newState != kNmDeviceStateFailed) {
+                return;
+              }
+              auto it = m_pendingApActivations.find(activePath);
+              if (it != m_pendingApActivations.end()) {
+                it->second->failureReason = reason;
+              }
+            }
+        );
 
     pending->activeProxy->uponSignal("PropertiesChanged")
         .onInterface(kPropertiesInterface)
         .call([this, lifetimeToken, activePath](
-                  const std::string& interfaceName, const std::map<std::string, sdbus::Variant>& changedProperties,
+                  const std::string& interfaceName,
+                  const std::map<std::string, sdbus::Variant>& changedProperties,
                   const std::vector<std::string>& /*invalidatedProperties*/
               ) {
           if (lifetimeToken.expired() || interfaceName != kNmActiveConnectionInterface) {
@@ -742,7 +794,10 @@ void NetworkManagerService::watchPendingAccessPointActivation(
             return;
           }
           try {
-            handlePendingAccessPointActivationState(activePath, stateIt->second.get<std::uint32_t>());
+            handlePendingAccessPointActivationState(
+                activePath,
+                stateIt->second.get<std::uint32_t>()
+            );
           } catch (const sdbus::Error&) {
           }
         });
@@ -752,8 +807,10 @@ void NetworkManagerService::watchPendingAccessPointActivation(
     activeProxy->callMethodAsync("Get")
         .onInterface(kPropertiesInterface)
         .withArguments(kNmActiveConnectionInterface, "State")
-        .uponReplyInvoke([this, lifetimeToken,
-                          activePath](const std::optional<sdbus::Error>& err, const sdbus::Variant& value) {
+        .uponReplyInvoke([this, lifetimeToken, activePath](
+                             const std::optional<sdbus::Error>& err,
+                             const sdbus::Variant& value
+                         ) {
           if (lifetimeToken.expired() || err.has_value()) {
             return;
           }
@@ -763,12 +820,18 @@ void NetworkManagerService::watchPendingAccessPointActivation(
           }
         });
   } catch (const sdbus::Error& e) {
-    kLog.debug("pending ap activation watch failed ssid={} active={}: {}", ssid, activePath, e.what());
+    kLog.debug(
+        "pending ap activation watch failed ssid={} active={}: {}",
+        ssid,
+        activePath,
+        e.what()
+    );
   }
 }
 
 void NetworkManagerService::handlePendingAccessPointActivationState(
-    const std::string& activePath, std::uint32_t state
+    const std::string& activePath,
+    std::uint32_t state
 ) {
   auto it = m_pendingApActivations.find(activePath);
   if (it == m_pendingApActivations.end()) {
@@ -798,7 +861,10 @@ void NetworkManagerService::handlePendingAccessPointActivationState(
   refresh();
 }
 
-void NetworkManagerService::persistConnectionToDisk(const std::string& connectionPath, const std::string& ssid) {
+void NetworkManagerService::persistConnectionToDisk(
+    const std::string& connectionPath,
+    const std::string& ssid
+) {
   if (connectionPath.empty() || connectionPath == "/") {
     return;
   }
@@ -812,20 +878,33 @@ void NetworkManagerService::persistConnectionToDisk(const std::string& connectio
     connection->callMethodAsync("Update2")
         .onInterface(kNmSettingsConnectionInterface)
         .withArguments(settings, k_nmSettingsUpdate2FlagToDisk, args)
-        .uponReplyInvoke([this, lifetimeToken, connection, connectionPath,
+        .uponReplyInvoke([this,
+                          lifetimeToken,
+                          connection,
+                          connectionPath,
                           ssid](std::optional<sdbus::Error> err, const VariantMap& /*result*/) {
           if (lifetimeToken.expired()) {
             return;
           }
           if (err.has_value()) {
-            kLog.warn("persist connection failed ssid={} conn={}: {}", ssid, connectionPath, err->what());
+            kLog.warn(
+                "persist connection failed ssid={} conn={}: {}",
+                ssid,
+                connectionPath,
+                err->what()
+            );
           } else {
             kLog.info("persisted connection ssid={} conn={}", ssid, connectionPath);
           }
           refresh();
         });
   } catch (const sdbus::Error& e) {
-    kLog.warn("persist connection dispatch failed ssid={} conn={}: {}", ssid, connectionPath, e.what());
+    kLog.warn(
+        "persist connection dispatch failed ssid={} conn={}: {}",
+        ssid,
+        connectionPath,
+        e.what()
+    );
   }
 }
 
@@ -845,46 +924,80 @@ void NetworkManagerService::setConnectionPriority(const std::string& ssid, std::
       );
       connection->callMethodAsync("GetSettings")
           .onInterface(kNmSettingsConnectionInterface)
-          .uponReplyInvoke([this, lifetimeToken, connection, connectionPath, ssid, priority](
-                               std::optional<sdbus::Error> err, // NOLINT(performance-unnecessary-value-param)
-                               ConnectionSettings cfg
-                           ) {
-            if (lifetimeToken.expired()) {
-              return;
-            }
-            if (err.has_value()) {
-              kLog.warn("set priority: GetSettings failed ssid={} conn={}: {}", ssid, connectionPath, err->what());
-              refresh();
-              return;
-            }
-            cfg["connection"]["autoconnect-priority"] = sdbus::Variant{priority};
-            try {
-              connection->callMethodAsync("Update2")
-                  .onInterface(kNmSettingsConnectionInterface)
-                  .withArguments(cfg, k_nmSettingsUpdate2FlagToDisk, VariantMap{})
-                  .uponReplyInvoke([this, lifetimeToken, connection, connectionPath, ssid,
-                                    priority](std::optional<sdbus::Error> updateErr, const VariantMap& /*result*/) {
-                    if (lifetimeToken.expired()) {
-                      return;
-                    }
-                    if (updateErr.has_value()) {
-                      kLog.warn("set priority failed ssid={} conn={}: {}", ssid, connectionPath, updateErr->what());
-                    } else {
-                      kLog.info("set priority ssid={} conn={} priority={}", ssid, connectionPath, priority);
-                    }
-                    refresh();
-                  });
-            } catch (const sdbus::Error& e) {
-              kLog.warn("set priority dispatch failed ssid={} conn={}: {}", ssid, connectionPath, e.what());
-            }
-          });
+          .uponReplyInvoke(
+              [this, lifetimeToken, connection, connectionPath, ssid, priority](
+                  std::optional<sdbus::Error> err, // NOLINT(performance-unnecessary-value-param)
+                  ConnectionSettings cfg
+              ) {
+                if (lifetimeToken.expired()) {
+                  return;
+                }
+                if (err.has_value()) {
+                  kLog.warn(
+                      "set priority: GetSettings failed ssid={} conn={}: {}",
+                      ssid,
+                      connectionPath,
+                      err->what()
+                  );
+                  refresh();
+                  return;
+                }
+                cfg["connection"]["autoconnect-priority"] = sdbus::Variant{priority};
+                try {
+                  connection->callMethodAsync("Update2")
+                      .onInterface(kNmSettingsConnectionInterface)
+                      .withArguments(cfg, k_nmSettingsUpdate2FlagToDisk, VariantMap{})
+                      .uponReplyInvoke(
+                          [this, lifetimeToken, connection, connectionPath, ssid, priority](
+                              std::optional<sdbus::Error> updateErr,
+                              const VariantMap& /*result*/
+                          ) {
+                            if (lifetimeToken.expired()) {
+                              return;
+                            }
+                            if (updateErr.has_value()) {
+                              kLog.warn(
+                                  "set priority failed ssid={} conn={}: {}",
+                                  ssid,
+                                  connectionPath,
+                                  updateErr->what()
+                              );
+                            } else {
+                              kLog.info(
+                                  "set priority ssid={} conn={} priority={}",
+                                  ssid,
+                                  connectionPath,
+                                  priority
+                              );
+                            }
+                            refresh();
+                          }
+                      );
+                } catch (const sdbus::Error& e) {
+                  kLog.warn(
+                      "set priority dispatch failed ssid={} conn={}: {}",
+                      ssid,
+                      connectionPath,
+                      e.what()
+                  );
+                }
+              }
+          );
     } catch (const sdbus::Error& e) {
-      kLog.warn("set priority: GetSettings dispatch failed ssid={} conn={}: {}", ssid, connectionPath, e.what());
+      kLog.warn(
+          "set priority: GetSettings dispatch failed ssid={} conn={}: {}",
+          ssid,
+          connectionPath,
+          e.what()
+      );
     }
   }
 }
 
-void NetworkManagerService::deleteUnsavedConnection(const std::string& connectionPath, const std::string& ssid) {
+void NetworkManagerService::deleteUnsavedConnection(
+    const std::string& connectionPath,
+    const std::string& ssid
+) {
   if (connectionPath.empty() || connectionPath == "/") {
     return;
   }
@@ -895,19 +1008,31 @@ void NetworkManagerService::deleteUnsavedConnection(const std::string& connectio
     const std::weak_ptr<int> lifetimeToken = m_lifetimeToken;
     connection->callMethodAsync("Delete")
         .onInterface(kNmSettingsConnectionInterface)
-        .uponReplyInvoke([this, lifetimeToken, connection, connectionPath, ssid](std::optional<sdbus::Error> err) {
+        .uponReplyInvoke([this, lifetimeToken, connection, connectionPath, ssid](
+                             std::optional<sdbus::Error> err
+                         ) {
           if (lifetimeToken.expired()) {
             return;
           }
           if (err.has_value()) {
-            kLog.warn("delete unsaved connection failed ssid={} conn={}: {}", ssid, connectionPath, err->what());
+            kLog.warn(
+                "delete unsaved connection failed ssid={} conn={}: {}",
+                ssid,
+                connectionPath,
+                err->what()
+            );
           } else {
             kLog.info("deleted unsaved connection ssid={} conn={}", ssid, connectionPath);
           }
           refresh();
         });
   } catch (const sdbus::Error& e) {
-    kLog.warn("delete unsaved connection dispatch failed ssid={} conn={}: {}", ssid, connectionPath, e.what());
+    kLog.warn(
+        "delete unsaved connection dispatch failed ssid={} conn={}: {}",
+        ssid,
+        connectionPath,
+        e.what()
+    );
   }
 }
 
@@ -927,22 +1052,38 @@ bool NetworkManagerService::activateVpnConnection(const VpnConnectionInfo& vpn) 
     m_nm->callMethodAsync("ActivateConnection")
         .onInterface(kNmInterface)
         .withArguments(sdbus::ObjectPath{vpnPath}, sdbus::ObjectPath{"/"}, sdbus::ObjectPath{"/"})
-        .uponReplyInvoke([this, lifetimeToken, vpnName,
+        .uponReplyInvoke([this,
+                          lifetimeToken,
+                          vpnName,
                           vpnPath](std::optional<sdbus::Error> err, sdbus::ObjectPath activePath) {
           if (lifetimeToken.expired()) {
             return;
           }
           if (err.has_value()) {
-            kLog.warn("ActivateConnection(vpn) failed name={} path={}: {}", vpnName, vpnPath, err->what());
+            kLog.warn(
+                "ActivateConnection(vpn) failed name={} path={}: {}",
+                vpnName,
+                vpnPath,
+                err->what()
+            );
           } else {
-            kLog.info("activating vpn name={} active={}", vpnName, std::string(std::move(activePath)));
+            kLog.info(
+                "activating vpn name={} active={}",
+                vpnName,
+                std::string(std::move(activePath))
+            );
           }
           m_emitOnNextRefresh = true;
           refresh();
         });
     return true;
   } catch (const sdbus::Error& e) {
-    kLog.warn("ActivateConnection(vpn) failed name={} path={} err={}", vpn.name, vpn.path, e.what());
+    kLog.warn(
+        "ActivateConnection(vpn) failed name={} path={} err={}",
+        vpn.name,
+        vpn.path,
+        e.what()
+    );
     return false;
   }
 }
@@ -959,13 +1100,15 @@ bool NetworkManagerService::deactivateCellularConnection() {
     return false;
   }
   const std::set<std::string> profilePaths(
-      m_savedCellularConnectionPaths.begin(), m_savedCellularConnectionPaths.end()
+      m_savedCellularConnectionPaths.begin(),
+      m_savedCellularConnectionPaths.end()
   );
   return deactivateConnectionsByProfilePaths(profilePaths, "cellular");
 }
 
 bool NetworkManagerService::deactivateConnectionsByProfilePaths(
-    const std::set<std::string>& profilePaths, std::string_view kindTag
+    const std::set<std::string>& profilePaths,
+    std::string_view kindTag
 ) {
   if (!available()) {
     return false;
@@ -976,8 +1119,10 @@ bool NetworkManagerService::deactivateConnectionsByProfilePaths(
     m_nm->callMethodAsync("Get")
         .onInterface(kPropertiesInterface)
         .withArguments(kNmInterface, "ActiveConnections")
-        .uponReplyInvoke([this, lifetimeToken, profilePaths,
-                          tag](const std::optional<sdbus::Error>& err, const sdbus::Variant& activeListValue) {
+        .uponReplyInvoke([this, lifetimeToken, profilePaths, tag](
+                             const std::optional<sdbus::Error>& err,
+                             const sdbus::Variant& activeListValue
+                         ) {
           if (lifetimeToken.expired()) {
             return;
           }
@@ -1011,71 +1156,88 @@ bool NetworkManagerService::deactivateConnectionsByProfilePaths(
 
           for (const auto& activePath : activePaths) {
             try {
-              auto active =
-                  std::shared_ptr<sdbus::IProxy>(sdbus::createProxy(m_bus.connection(), kNmBusName, activePath));
+              auto active = std::shared_ptr<sdbus::IProxy>(
+                  sdbus::createProxy(m_bus.connection(), kNmBusName, activePath)
+              );
               const std::string activePathStr{activePath};
               active->callMethodAsync("GetAll")
                   .onInterface(kPropertiesInterface)
                   .withArguments(kNmActiveConnectionInterface)
-                  .uponReplyInvoke(
-                      [this, lifetimeToken, active, lookup, activePathStr, profilePaths, tag, onLookupComplete](
-                          const std::optional<sdbus::Error>& getAllErr, std::map<std::string, sdbus::Variant> properties
-                      ) {
-                        if (lifetimeToken.expired()) {
-                          return;
+                  .uponReplyInvoke([this,
+                                    lifetimeToken,
+                                    active,
+                                    lookup,
+                                    activePathStr,
+                                    profilePaths,
+                                    tag,
+                                    onLookupComplete](
+                                       const std::optional<sdbus::Error>& getAllErr,
+                                       std::map<std::string, sdbus::Variant> properties
+                                   ) {
+                    if (lifetimeToken.expired()) {
+                      return;
+                    }
+                    if (!getAllErr.has_value() && !lookup->dispatched) {
+                      std::string profilePath;
+                      if (auto connIt = properties.find("Connection"); connIt != properties.end()) {
+                        try {
+                          profilePath = connIt->second.get<sdbus::ObjectPath>();
+                        } catch (const sdbus::Error&) {
                         }
-                        if (!getAllErr.has_value() && !lookup->dispatched) {
-                          std::string profilePath;
-                          if (auto connIt = properties.find("Connection"); connIt != properties.end()) {
-                            try {
-                              profilePath = connIt->second.get<sdbus::ObjectPath>();
-                            } catch (const sdbus::Error&) {
-                            }
-                          }
-                          std::uint32_t state = 0U;
-                          if (auto stateIt = properties.find("State"); stateIt != properties.end()) {
-                            try {
-                              state = stateIt->second.get<std::uint32_t>();
-                            } catch (const sdbus::Error&) {
-                            }
-                          }
-                          // Also abort a connection stuck activating, otherwise a
-                          // connection that lost its link can never be turned off
-                          // from the UI.
-                          const bool deactivatable =
-                              state == kNmActiveConnectionStateActivated || state == kNmActiveConnectionStateActivating;
-                          if (profilePaths.contains(profilePath) && deactivatable) {
-                            lookup->dispatched = true;
-                            try {
-                              m_nm->callMethodAsync("DeactivateConnection")
-                                  .onInterface(kNmInterface)
-                                  .withArguments(sdbus::ObjectPath{activePathStr})
-                                  .uponReplyInvoke([this, lifetimeToken, activePathStr,
-                                                    tag](std::optional<sdbus::Error> deactivateErr) {
-                                    if (lifetimeToken.expired()) {
-                                      return;
-                                    }
-                                    if (deactivateErr.has_value()) {
-                                      kLog.warn(
-                                          "DeactivateConnection({}) failed active={}: {}", tag, activePathStr,
-                                          deactivateErr->what()
-                                      );
-                                    } else {
-                                      kLog.info("deactivated {} connection active={}", tag, activePathStr);
-                                    }
-                                    m_emitOnNextRefresh = true;
-                                    refresh();
-                                  });
-                            } catch (const sdbus::Error& e) {
-                              kLog.warn(
-                                  "DeactivateConnection({}) dispatch failed active={}: {}", tag, activePathStr, e.what()
-                              );
-                            }
-                          }
-                        }
-                        onLookupComplete();
                       }
-                  );
+                      std::uint32_t state = 0U;
+                      if (auto stateIt = properties.find("State"); stateIt != properties.end()) {
+                        try {
+                          state = stateIt->second.get<std::uint32_t>();
+                        } catch (const sdbus::Error&) {
+                        }
+                      }
+                      // Also abort a connection stuck activating, otherwise a
+                      // connection that lost its link can never be turned off
+                      // from the UI.
+                      const bool deactivatable = state == kNmActiveConnectionStateActivated
+                          || state == kNmActiveConnectionStateActivating;
+                      if (profilePaths.contains(profilePath) && deactivatable) {
+                        lookup->dispatched = true;
+                        try {
+                          m_nm->callMethodAsync("DeactivateConnection")
+                              .onInterface(kNmInterface)
+                              .withArguments(sdbus::ObjectPath{activePathStr})
+                              .uponReplyInvoke([this, lifetimeToken, activePathStr, tag](
+                                                   std::optional<sdbus::Error> deactivateErr
+                                               ) {
+                                if (lifetimeToken.expired()) {
+                                  return;
+                                }
+                                if (deactivateErr.has_value()) {
+                                  kLog.warn(
+                                      "DeactivateConnection({}) failed active={}: {}",
+                                      tag,
+                                      activePathStr,
+                                      deactivateErr->what()
+                                  );
+                                } else {
+                                  kLog.info(
+                                      "deactivated {} connection active={}",
+                                      tag,
+                                      activePathStr
+                                  );
+                                }
+                                m_emitOnNextRefresh = true;
+                                refresh();
+                              });
+                        } catch (const sdbus::Error& e) {
+                          kLog.warn(
+                              "DeactivateConnection({}) dispatch failed active={}: {}",
+                              tag,
+                              activePathStr,
+                              e.what()
+                          );
+                        }
+                      }
+                    }
+                    onLookupComplete();
+                  });
             } catch (const sdbus::Error&) {
               onLookupComplete();
             }
@@ -1088,7 +1250,9 @@ bool NetworkManagerService::deactivateConnectionsByProfilePaths(
   }
 }
 
-bool NetworkManagerService::canActivateWiredConnection() const noexcept { return !m_savedWiredConnectionPaths.empty(); }
+bool NetworkManagerService::canActivateWiredConnection() const noexcept {
+  return !m_savedWiredConnectionPaths.empty();
+}
 
 bool NetworkManagerService::activateWiredConnection() {
   if (m_state.kind == NetworkConnectivity::Wired && m_state.connected) {
@@ -1105,7 +1269,8 @@ bool NetworkManagerService::activateWiredConnection() {
 }
 
 void NetworkManagerService::tryActivateWiredConnection(
-    const std::shared_ptr<std::vector<std::string>>& candidates, std::size_t index
+    const std::shared_ptr<std::vector<std::string>>& candidates,
+    std::size_t index
 ) {
   if (index >= candidates->size()) {
     kLog.warn("ActivateConnection(wired) failed for all {} saved profiles", candidates->size());
@@ -1118,9 +1283,15 @@ void NetworkManagerService::tryActivateWiredConnection(
   try {
     m_nm->callMethodAsync("ActivateConnection")
         .onInterface(kNmInterface)
-        .withArguments(sdbus::ObjectPath{connectionPath}, sdbus::ObjectPath{"/"}, sdbus::ObjectPath{"/"})
-        .uponReplyInvoke([this, lifetimeToken, candidates, index,
-                          connectionPath](std::optional<sdbus::Error> err, sdbus::ObjectPath activePath) {
+        .withArguments(
+            sdbus::ObjectPath{connectionPath},
+            sdbus::ObjectPath{"/"},
+            sdbus::ObjectPath{"/"}
+        )
+        .uponReplyInvoke([this, lifetimeToken, candidates, index, connectionPath](
+                             std::optional<sdbus::Error> err,
+                             sdbus::ObjectPath activePath
+                         ) {
           if (lifetimeToken.expired()) {
             return;
           }
@@ -1131,7 +1302,9 @@ void NetworkManagerService::tryActivateWiredConnection(
             return;
           }
           kLog.info(
-              "activating wired connection path={} active={}", connectionPath, std::string(std::move(activePath))
+              "activating wired connection path={} active={}",
+              connectionPath,
+              std::string(std::move(activePath))
           );
           m_emitOnNextRefresh = true;
           requestRebind();
@@ -1162,7 +1335,8 @@ bool NetworkManagerService::activateCellularConnection() {
 }
 
 void NetworkManagerService::tryActivateCellularConnection(
-    const std::shared_ptr<std::vector<std::string>>& candidates, std::size_t index
+    const std::shared_ptr<std::vector<std::string>>& candidates,
+    std::size_t index
 ) {
   if (index >= candidates->size()) {
     kLog.warn("ActivateConnection(cellular) failed for all {} saved profiles", candidates->size());
@@ -1175,19 +1349,31 @@ void NetworkManagerService::tryActivateCellularConnection(
   try {
     m_nm->callMethodAsync("ActivateConnection")
         .onInterface(kNmInterface)
-        .withArguments(sdbus::ObjectPath{connectionPath}, sdbus::ObjectPath{"/"}, sdbus::ObjectPath{"/"})
-        .uponReplyInvoke([this, lifetimeToken, candidates, index,
-                          connectionPath](std::optional<sdbus::Error> err, sdbus::ObjectPath activePath) {
+        .withArguments(
+            sdbus::ObjectPath{connectionPath},
+            sdbus::ObjectPath{"/"},
+            sdbus::ObjectPath{"/"}
+        )
+        .uponReplyInvoke([this, lifetimeToken, candidates, index, connectionPath](
+                             std::optional<sdbus::Error> err,
+                             sdbus::ObjectPath activePath
+                         ) {
           if (lifetimeToken.expired()) {
             return;
           }
           if (err.has_value()) {
-            kLog.warn("ActivateConnection(cellular) failed path={}: {}", connectionPath, err->what());
+            kLog.warn(
+                "ActivateConnection(cellular) failed path={}: {}",
+                connectionPath,
+                err->what()
+            );
             tryActivateCellularConnection(candidates, index + 1);
             return;
           }
           kLog.info(
-              "activating cellular connection path={} active={}", connectionPath, std::string(std::move(activePath))
+              "activating cellular connection path={} active={}",
+              connectionPath,
+              std::string(std::move(activePath))
           );
           m_emitOnNextRefresh = true;
           requestRebind();
@@ -1211,7 +1397,10 @@ void NetworkManagerService::setWirelessEnabled(bool enabled, WirelessEnabledComp
       kLog.warn("setWirelessEnabled: wlan rfkill reports a hard block");
     }
     if (!rfkillResult.success) {
-      kLog.warn("setWirelessEnabled: rfkill unblock failed ({}), trying NetworkManager anyway", rfkillResult.detail);
+      kLog.warn(
+          "setWirelessEnabled: rfkill unblock failed ({}), trying NetworkManager anyway",
+          rfkillResult.detail
+      );
     }
   }
   if (enabled != m_state.wirelessEnabled) {
@@ -1259,7 +1448,9 @@ void NetworkManagerService::setWirelessEnabled(bool enabled, WirelessEnabledComp
 }
 
 void NetworkManagerService::disconnect() {
-  if (m_state.kind == NetworkConnectivity::Wired && !m_activeDevicePath.empty() && m_activeDevicePath != "/") {
+  if (m_state.kind == NetworkConnectivity::Wired
+      && !m_activeDevicePath.empty()
+      && m_activeDevicePath != "/") {
     // DeactivateConnection can be immediately undone by a wired profile's
     // autoconnect policy. Device.Disconnect keeps the device down until the
     // user manually activates it again.
@@ -1271,18 +1462,20 @@ void NetworkManagerService::disconnect() {
       );
       device->callMethodAsync("Disconnect")
           .onInterface(kNmDeviceInterface)
-          .uponReplyInvoke([this, lifetimeToken, device, devicePath](std::optional<sdbus::Error> err) {
-            if (lifetimeToken.expired()) {
-              return;
-            }
-            if (err.has_value()) {
-              kLog.warn("Device.Disconnect failed path={}: {}", devicePath, err->what());
-            } else {
-              kLog.info("disconnected wired device path={}", devicePath);
-            }
-            m_emitOnNextRefresh = true;
-            requestRebind();
-          });
+          .uponReplyInvoke(
+              [this, lifetimeToken, device, devicePath](std::optional<sdbus::Error> err) {
+                if (lifetimeToken.expired()) {
+                  return;
+                }
+                if (err.has_value()) {
+                  kLog.warn("Device.Disconnect failed path={}: {}", devicePath, err->what());
+                } else {
+                  kLog.info("disconnected wired device path={}", devicePath);
+                }
+                m_emitOnNextRefresh = true;
+                requestRebind();
+              }
+          );
       return;
     } catch (const sdbus::Error& e) {
       kLog.warn("Device.Disconnect dispatch failed path={}: {}", devicePath, e.what());
@@ -1336,8 +1529,10 @@ namespace {
 
   // SSID of a client Wi-Fi profile. Access-point (hotspot) profiles return false: their SSID is
   // not a network this device can join, so they are neither listed as saved nor forgotten.
-  bool
-  clientSsidFromSettings(const std::map<std::string, std::map<std::string, sdbus::Variant>>& cfg, std::string& out) {
+  bool clientSsidFromSettings(
+      const std::map<std::string, std::map<std::string, sdbus::Variant>>& cfg,
+      std::string& out
+  ) {
     auto wifiIt = cfg.find("802-11-wireless");
     if (wifiIt == cfg.end()) {
       return false;
@@ -1366,7 +1561,11 @@ namespace {
   void maybeFinishForget(const std::shared_ptr<ForgetOp>& op) {
     if (op->listingDone && op->pendingGetSettings == 0 && op->pendingDeletes == 0) {
       kLog.info(
-          "forgetSsid ssid=\"{}\" matched={} removed={} failed={}", op->ssid, op->matched, op->removed, op->failed
+          "forgetSsid ssid=\"{}\" matched={} removed={} failed={}",
+          op->ssid,
+          op->matched,
+          op->removed,
+          op->failed
       );
       if (op->onComplete) {
         op->onComplete();
@@ -1412,7 +1611,10 @@ void NetworkManagerService::forgetSsid(const std::string& ssid) {
   auto& bus = m_bus;
   op->settings->callMethodAsync("ListConnections")
       .onInterface(kNmSettingsInterface)
-      .uponReplyInvoke([op, &bus](std::optional<sdbus::Error> err, const std::vector<sdbus::ObjectPath>& paths) {
+      .uponReplyInvoke([op, &bus](
+                           std::optional<sdbus::Error> err,
+                           const std::vector<sdbus::ObjectPath>& paths
+                       ) {
         if (err.has_value()) {
           kLog.warn("forgetSsid: ListConnections failed ssid=\"{}\": {}", op->ssid, err->what());
           op->listingDone = true;
@@ -1424,7 +1626,11 @@ void NetworkManagerService::forgetSsid(const std::string& ssid) {
           try {
             conn = sdbus::createProxy(bus.connection(), kNmBusName, connectionPath);
           } catch (const sdbus::Error& e) {
-            kLog.debug("forgetSsid: proxy failed for {}: {}", std::string(connectionPath), e.what());
+            kLog.debug(
+                "forgetSsid: proxy failed for {}: {}",
+                std::string(connectionPath),
+                e.what()
+            );
             continue;
           }
           auto* connRaw = conn.get();
@@ -1434,42 +1640,51 @@ void NetworkManagerService::forgetSsid(const std::string& ssid) {
           // Avoid GCC's false uninitialized-error warning across sdbus-c++'s inlined moves.
           connRaw->callMethodAsync("GetSettings")
               .onInterface(kNmSettingsConnectionInterface)
-              .uponReplyInvoke([op, connRaw, pathStr] [[gnu::noinline]] (
-                                   std::optional<sdbus::Error> getErr,
-                                   const std::map<std::string, std::map<std::string, sdbus::Variant>>& cfg
-                               ) {
-                --op->pendingGetSettings;
-                if (getErr.has_value()) {
-                  kLog.debug("forgetSsid: GetSettings failed for {}: {}", pathStr, getErr->what());
-                  maybeFinishForget(op);
-                  return;
-                }
-                std::string foundSsid;
-                if (!clientSsidFromSettings(cfg, foundSsid) || foundSsid != op->ssid) {
-                  maybeFinishForget(op);
-                  return;
-                }
-                ++op->matched;
-                ++op->pendingDeletes;
-                connRaw->callMethodAsync("Delete")
-                    .onInterface(kNmSettingsConnectionInterface)
-                    .uponReplyInvoke([op, pathStr](std::optional<sdbus::Error> delErr) {
-                      --op->pendingDeletes;
-                      if (delErr.has_value()) {
-                        // Common cause: system-owned profile + no polkit agent
-                        // running, so Delete is denied. Surface the real error
-                        // name — otherwise indistinguishable from "nothing happened".
-                        ++op->failed;
-                        kLog.warn(
-                            "forgetSsid: Delete refused for {} ssid=\"{}\": {}", pathStr, op->ssid, delErr->what()
-                        );
-                      } else {
-                        ++op->removed;
-                      }
+              .uponReplyInvoke(
+                  [op, connRaw, pathStr] [[gnu::noinline]] (
+                      std::optional<sdbus::Error> getErr,
+                      const std::map<std::string, std::map<std::string, sdbus::Variant>>& cfg
+                  ) {
+                    --op->pendingGetSettings;
+                    if (getErr.has_value()) {
+                      kLog.debug(
+                          "forgetSsid: GetSettings failed for {}: {}",
+                          pathStr,
+                          getErr->what()
+                      );
                       maybeFinishForget(op);
-                    });
-                maybeFinishForget(op);
-              });
+                      return;
+                    }
+                    std::string foundSsid;
+                    if (!clientSsidFromSettings(cfg, foundSsid) || foundSsid != op->ssid) {
+                      maybeFinishForget(op);
+                      return;
+                    }
+                    ++op->matched;
+                    ++op->pendingDeletes;
+                    connRaw->callMethodAsync("Delete")
+                        .onInterface(kNmSettingsConnectionInterface)
+                        .uponReplyInvoke([op, pathStr](std::optional<sdbus::Error> delErr) {
+                          --op->pendingDeletes;
+                          if (delErr.has_value()) {
+                            // Common cause: system-owned profile + no polkit agent
+                            // running, so Delete is denied. Surface the real error
+                            // name — otherwise indistinguishable from "nothing happened".
+                            ++op->failed;
+                            kLog.warn(
+                                "forgetSsid: Delete refused for {} ssid=\"{}\": {}",
+                                pathStr,
+                                op->ssid,
+                                delErr->what()
+                            );
+                          } else {
+                            ++op->removed;
+                          }
+                          maybeFinishForget(op);
+                        });
+                    maybeFinishForget(op);
+                  }
+              );
         }
         op->listingDone = true;
         maybeFinishForget(op);
@@ -1489,7 +1704,8 @@ bool NetworkManagerService::hasSavedConnection(const std::string& ssid) const {
   return m_savedWifi.contains(ssid);
 }
 
-std::optional<std::int32_t> NetworkManagerService::connectionPriority(const std::string& ssid) const {
+std::optional<std::int32_t>
+NetworkManagerService::connectionPriority(const std::string& ssid) const {
   if (!hasSavedConnection(ssid)) {
     return std::nullopt;
   }
@@ -1499,12 +1715,14 @@ std::optional<std::int32_t> NetworkManagerService::connectionPriority(const std:
 void NetworkManagerService::refreshSavedConnections(const std::function<void()>& onComplete) {
   const std::weak_ptr<int> lifetimeToken = m_lifetimeToken;
   try {
-    auto settings =
-        std::shared_ptr<sdbus::IProxy>(sdbus::createProxy(m_bus.connection(), kNmBusName, kNmSettingsObjectPath));
+    auto settings = std::shared_ptr<sdbus::IProxy>(
+        sdbus::createProxy(m_bus.connection(), kNmBusName, kNmSettingsObjectPath)
+    );
     settings->callMethodAsync("ListConnections")
         .onInterface(kNmSettingsInterface)
         .uponReplyInvoke([this, lifetimeToken, settings, onComplete](
-                             std::optional<sdbus::Error> err, const std::vector<sdbus::ObjectPath>& connectionPaths
+                             std::optional<sdbus::Error> err,
+                             const std::vector<sdbus::ObjectPath>& connectionPaths
                          ) {
           if (lifetimeToken.expired()) {
             return;
@@ -1529,20 +1747,32 @@ void NetworkManagerService::refreshSavedConnections(const std::function<void()>&
           auto finishOne = [this, savedState, onComplete] {
             if (--savedState->pending == 0) {
               finishSavedConnections(
-                  savedState->wifi, savedState->wiredConnectionPaths, savedState->cellularConnectionPaths, onComplete
+                  savedState->wifi,
+                  savedState->wiredConnectionPaths,
+                  savedState->cellularConnectionPaths,
+                  onComplete
               );
             }
           };
 
           for (const auto& connectionPath : connectionPaths) {
             try {
-              auto connection =
-                  std::shared_ptr<sdbus::IProxy>(sdbus::createProxy(m_bus.connection(), kNmBusName, connectionPath));
+              auto connection = std::shared_ptr<sdbus::IProxy>(
+                  sdbus::createProxy(m_bus.connection(), kNmBusName, connectionPath)
+              );
               connection->callMethodAsync("GetAll")
                   .onInterface(kPropertiesInterface)
                   .withArguments(kNmSettingsConnectionInterface)
-                  .uponReplyInvoke([this, lifetimeToken, connection, savedState, connectionPath, onComplete,
-                                    finishOne](const std::optional<sdbus::Error>& metaErr, VariantMap metaProps) {
+                  .uponReplyInvoke([this,
+                                    lifetimeToken,
+                                    connection,
+                                    savedState,
+                                    connectionPath,
+                                    onComplete,
+                                    finishOne](
+                                       const std::optional<sdbus::Error>& metaErr,
+                                       VariantMap metaProps
+                                   ) {
                     if (lifetimeToken.expired()) {
                       return;
                     }
@@ -1562,62 +1792,79 @@ void NetworkManagerService::refreshSavedConnections(const std::function<void()>&
                         }
                       }
                     }
-                    if (metaErr.has_value() || ((flags & kNmSettingsConnectionFlagUnsaved) != 0U && filename.empty())) {
+                    if (metaErr.has_value()
+                        || ((flags & kNmSettingsConnectionFlagUnsaved) != 0U && filename.empty())) {
                       finishOne();
                       return;
                     }
                     try {
                       connection->callMethodAsync("GetSettings")
                           .onInterface(kNmSettingsConnectionInterface)
-                          .uponReplyInvoke([this, lifetimeToken, connection, savedState, connectionPath, onComplete](
-                                               const std::optional<sdbus::Error>& settingsErr,
+                          .uponReplyInvoke(
+                              [this,
+                               lifetimeToken,
+                               connection,
+                               savedState,
+                               connectionPath,
+                               onComplete](
+                                  const std::optional<sdbus::Error>& settingsErr,
 
-                                               std::map<std::string, std::map<std::string, sdbus::Variant>> cfg
-                                           ) {
-                            if (lifetimeToken.expired()) {
-                              return;
-                            }
-                            if (!settingsErr.has_value()) {
-                              auto connIt = cfg.find("connection");
-                              if (connIt != cfg.end()) {
-                                auto typeIt = connIt->second.find("type");
-                                if (typeIt != connIt->second.end()) {
-                                  try {
-                                    const auto type = typeIt->second.get<std::string>();
-                                    if (type == kNmWiredConnectionType) {
-                                      savedState->wiredConnectionPaths.emplace_back(connectionPath);
-                                    } else if (type == kNmCellularConnectionType) {
-                                      savedState->cellularConnectionPaths.emplace_back(connectionPath);
+                                  std::map<std::string, std::map<std::string, sdbus::Variant>> cfg
+                              ) {
+                                if (lifetimeToken.expired()) {
+                                  return;
+                                }
+                                if (!settingsErr.has_value()) {
+                                  auto connIt = cfg.find("connection");
+                                  if (connIt != cfg.end()) {
+                                    auto typeIt = connIt->second.find("type");
+                                    if (typeIt != connIt->second.end()) {
+                                      try {
+                                        const auto type = typeIt->second.get<std::string>();
+                                        if (type == kNmWiredConnectionType) {
+                                          savedState->wiredConnectionPaths.emplace_back(
+                                              connectionPath
+                                          );
+                                        } else if (type == kNmCellularConnectionType) {
+                                          savedState->cellularConnectionPaths.emplace_back(
+                                              connectionPath
+                                          );
+                                        }
+                                      } catch (const sdbus::Error&) {
+                                      }
                                     }
-                                  } catch (const sdbus::Error&) {
+                                  }
+
+                                  if (std::string ssid;
+                                      clientSsidFromSettings(cfg, ssid) && !ssid.empty()) {
+                                    std::int32_t priority =
+                                        0; // NM omits the default from GetSettings
+                                    if (connIt != cfg.end()) {
+                                      if (auto prioIt = connIt->second.find("autoconnect-priority");
+                                          prioIt != connIt->second.end()) {
+                                        try {
+                                          priority = prioIt->second.get<std::int32_t>();
+                                        } catch (const sdbus::Error&) {
+                                        }
+                                      }
+                                    }
+                                    const bool first = !savedState->wifi.contains(ssid);
+                                    auto& entry = savedState->wifi[ssid];
+                                    entry.priority =
+                                        first ? priority : std::max(entry.priority, priority);
+                                    entry.paths.emplace_back(connectionPath);
                                   }
                                 }
-                              }
-
-                              if (std::string ssid; clientSsidFromSettings(cfg, ssid) && !ssid.empty()) {
-                                std::int32_t priority = 0; // NM omits the default from GetSettings
-                                if (connIt != cfg.end()) {
-                                  if (auto prioIt = connIt->second.find("autoconnect-priority");
-                                      prioIt != connIt->second.end()) {
-                                    try {
-                                      priority = prioIt->second.get<std::int32_t>();
-                                    } catch (const sdbus::Error&) {
-                                    }
-                                  }
+                                if (--savedState->pending == 0) {
+                                  finishSavedConnections(
+                                      savedState->wifi,
+                                      savedState->wiredConnectionPaths,
+                                      savedState->cellularConnectionPaths,
+                                      onComplete
+                                  );
                                 }
-                                const bool first = !savedState->wifi.contains(ssid);
-                                auto& entry = savedState->wifi[ssid];
-                                entry.priority = first ? priority : std::max(entry.priority, priority);
-                                entry.paths.emplace_back(connectionPath);
                               }
-                            }
-                            if (--savedState->pending == 0) {
-                              finishSavedConnections(
-                                  savedState->wifi, savedState->wiredConnectionPaths,
-                                  savedState->cellularConnectionPaths, onComplete
-                              );
-                            }
-                          });
+                          );
                     } catch (const sdbus::Error&) {
                       finishOne();
                     }
@@ -1633,15 +1880,19 @@ void NetworkManagerService::refreshSavedConnections(const std::function<void()>&
   }
 }
 
-void NetworkManagerService::refreshVpnAndActiveConnections(const std::function<void()>& onComplete) {
+void NetworkManagerService::refreshVpnAndActiveConnections(
+    const std::function<void()>& onComplete
+) {
   const std::weak_ptr<int> lifetimeToken = m_lifetimeToken;
   try {
-    auto settings =
-        std::shared_ptr<sdbus::IProxy>(sdbus::createProxy(m_bus.connection(), kNmBusName, kNmSettingsObjectPath));
+    auto settings = std::shared_ptr<sdbus::IProxy>(
+        sdbus::createProxy(m_bus.connection(), kNmBusName, kNmSettingsObjectPath)
+    );
     settings->callMethodAsync("ListConnections")
         .onInterface(kNmSettingsInterface)
         .uponReplyInvoke([this, lifetimeToken, settings, onComplete](
-                             std::optional<sdbus::Error> err, const std::vector<sdbus::ObjectPath>& connectionPaths
+                             std::optional<sdbus::Error> err,
+                             const std::vector<sdbus::ObjectPath>& connectionPaths
                          ) {
           if (lifetimeToken.expired()) {
             return;
@@ -1668,12 +1919,15 @@ void NetworkManagerService::refreshVpnAndActiveConnections(const std::function<v
             if (lifetimeToken.expired()) {
               return;
             }
-            std::ranges::sort(vpnState->vpns, [](const VpnConnectionInfo& a, const VpnConnectionInfo& b) {
-              if (a.active != b.active) {
-                return a.active;
-              }
-              return a.name < b.name;
-            });
+            std::ranges::sort(
+                vpnState->vpns,
+                [](const VpnConnectionInfo& a, const VpnConnectionInfo& b) {
+                  if (a.active != b.active) {
+                    return a.active;
+                  }
+                  return a.name < b.name;
+                }
+            );
             m_vpnConnections = std::move(vpnState->vpns);
             onComplete();
           };
@@ -1686,13 +1940,17 @@ void NetworkManagerService::refreshVpnAndActiveConnections(const std::function<v
                 .onInterface(kPropertiesInterface)
                 .withArguments(kNmInterface, "ActiveConnections")
                 .uponReplyInvoke([this, lifetimeToken, vpnState, finalize](
-                                     std::optional<sdbus::Error> activeListErr, const sdbus::Variant& activeListValue
+                                     std::optional<sdbus::Error> activeListErr,
+                                     const sdbus::Variant& activeListValue
                                  ) {
                   if (lifetimeToken.expired()) {
                     return;
                   }
                   if (activeListErr.has_value()) {
-                    kLog.debug("refreshVpnAndActiveConnections active list failed: {}", activeListErr->what());
+                    kLog.debug(
+                        "refreshVpnAndActiveConnections active list failed: {}",
+                        activeListErr->what()
+                    );
                     m_anyVpnConnected = false;
                     m_anyCellularActive = false;
                     reconcileVpnActiveWatchers({});
@@ -1752,7 +2010,11 @@ void NetworkManagerService::refreshVpnAndActiveConnections(const std::function<v
                       active->callMethodAsync("GetAll")
                           .onInterface(kPropertiesInterface)
                           .withArguments(kNmActiveConnectionInterface)
-                          .uponReplyInvoke([lifetimeToken, active, vpnState, activeState, activePathStr,
+                          .uponReplyInvoke([lifetimeToken,
+                                            active,
+                                            vpnState,
+                                            activeState,
+                                            activePathStr,
                                             onActiveComplete](
                                                const std::optional<sdbus::Error>& getAllErr,
 
@@ -1763,7 +2025,8 @@ void NetworkManagerService::refreshVpnAndActiveConnections(const std::function<v
                             }
                             if (!getAllErr.has_value()) {
                               std::uint32_t state = 0U;
-                              if (auto stateIt = properties.find("State"); stateIt != properties.end()) {
+                              if (auto stateIt = properties.find("State");
+                                  stateIt != properties.end()) {
                                 try {
                                   state = stateIt->second.get<std::uint32_t>();
                                 } catch (const sdbus::Error&) {
@@ -1772,7 +2035,8 @@ void NetworkManagerService::refreshVpnAndActiveConnections(const std::function<v
                               }
 
                               std::string type;
-                              if (auto typeIt = properties.find("Type"); typeIt != properties.end()) {
+                              if (auto typeIt = properties.find("Type");
+                                  typeIt != properties.end()) {
                                 try {
                                   type = typeIt->second.get<std::string>();
                                 } catch (const sdbus::Error&) {
@@ -1780,14 +2044,16 @@ void NetworkManagerService::refreshVpnAndActiveConnections(const std::function<v
                               }
 
                               std::string profilePath;
-                              if (auto connIt = properties.find("Connection"); connIt != properties.end()) {
+                              if (auto connIt = properties.find("Connection");
+                                  connIt != properties.end()) {
                                 try {
                                   profilePath = connIt->second.get<sdbus::ObjectPath>();
                                 } catch (const sdbus::Error&) {
                                 }
                               }
 
-                              const bool activatingOrActivated = state == kNmActiveConnectionStateActivating
+                              const bool activatingOrActivated =
+                                  state == kNmActiveConnectionStateActivating
                                   || state == kNmActiveConnectionStateActivated;
                               if (type == kNmCellularConnectionType && activatingOrActivated) {
                                 activeState->anyCellularActive = true;
@@ -1816,54 +2082,61 @@ void NetworkManagerService::refreshVpnAndActiveConnections(const std::function<v
 
           for (const auto& connectionPath : connectionPaths) {
             try {
-              auto connection =
-                  std::shared_ptr<sdbus::IProxy>(sdbus::createProxy(m_bus.connection(), kNmBusName, connectionPath));
+              auto connection = std::shared_ptr<sdbus::IProxy>(
+                  sdbus::createProxy(m_bus.connection(), kNmBusName, connectionPath)
+              );
               connection->callMethodAsync("GetSettings")
                   .onInterface(kNmSettingsConnectionInterface)
-                  .uponReplyInvoke([lifetimeToken, connection, vpnState, connectionPath, markActiveAndFinalize,
-                                    onComplete](
-                                       const std::optional<sdbus::Error>& getErr,
+                  .uponReplyInvoke(
+                      [lifetimeToken,
+                       connection,
+                       vpnState,
+                       connectionPath,
+                       markActiveAndFinalize,
+                       onComplete](
+                          const std::optional<sdbus::Error>& getErr,
 
-                                       std::map<std::string, std::map<std::string, sdbus::Variant>> cfg
-                                   ) {
-                    if (lifetimeToken.expired()) {
-                      return;
-                    }
-                    if (!getErr.has_value()) {
-                      auto connIt = cfg.find("connection");
-                      if (connIt != cfg.end()) {
-                        auto typeIt = connIt->second.find("type");
-                        if (typeIt != connIt->second.end()) {
-                          try {
-                            const auto type = typeIt->second.get<std::string>();
-                            const bool hasVpnSection = cfg.contains("vpn");
-                            const bool vpnLikeType = type == "vpn" || type == "wireguard";
-                            if (vpnLikeType || hasVpnSection) {
-                              VpnConnectionInfo info;
-                              info.path = std::string(connectionPath);
-                              auto idIt = connIt->second.find("id");
-                              if (idIt != connIt->second.end()) {
-                                try {
-                                  info.name = idIt->second.get<std::string>();
-                                } catch (const sdbus::Error&) {
+                          std::map<std::string, std::map<std::string, sdbus::Variant>> cfg
+                      ) {
+                        if (lifetimeToken.expired()) {
+                          return;
+                        }
+                        if (!getErr.has_value()) {
+                          auto connIt = cfg.find("connection");
+                          if (connIt != cfg.end()) {
+                            auto typeIt = connIt->second.find("type");
+                            if (typeIt != connIt->second.end()) {
+                              try {
+                                const auto type = typeIt->second.get<std::string>();
+                                const bool hasVpnSection = cfg.contains("vpn");
+                                const bool vpnLikeType = type == "vpn" || type == "wireguard";
+                                if (vpnLikeType || hasVpnSection) {
+                                  VpnConnectionInfo info;
+                                  info.path = std::string(connectionPath);
+                                  auto idIt = connIt->second.find("id");
+                                  if (idIt != connIt->second.end()) {
+                                    try {
+                                      info.name = idIt->second.get<std::string>();
+                                    } catch (const sdbus::Error&) {
+                                    }
+                                  }
+                                  if (info.name.empty()) {
+                                    info.name = info.path;
+                                  }
+                                  info.active = false;
+                                  vpnState->vpnPaths.insert(info.path);
+                                  vpnState->vpns.push_back(std::move(info));
                                 }
+                              } catch (const sdbus::Error&) {
                               }
-                              if (info.name.empty()) {
-                                info.name = info.path;
-                              }
-                              info.active = false;
-                              vpnState->vpnPaths.insert(info.path);
-                              vpnState->vpns.push_back(std::move(info));
                             }
-                          } catch (const sdbus::Error&) {
                           }
                         }
+                        if (--vpnState->pending == 0) {
+                          markActiveAndFinalize();
+                        }
                       }
-                    }
-                    if (--vpnState->pending == 0) {
-                      markActiveAndFinalize();
-                    }
-                  });
+                  );
             } catch (const sdbus::Error&) {
               if (--vpnState->pending == 0) {
                 markActiveAndFinalize();
@@ -1882,23 +2155,27 @@ void NetworkManagerService::reconcileVpnActiveWatchers(const std::set<std::strin
   // PrimaryConnection, so watch each VPN active connection directly and refresh
   // when its state changes. Called from async reply context only — never from a
   // watcher's own signal handler — so erasing watchers here is safe.
-  std::erase_if(m_vpnActiveWatchers, [&activePaths](const auto& entry) { return !activePaths.contains(entry.first); });
+  std::erase_if(m_vpnActiveWatchers, [&activePaths](const auto& entry) {
+    return !activePaths.contains(entry.first);
+  });
   for (const auto& activePath : activePaths) {
     if (m_vpnActiveWatchers.contains(activePath)) {
       continue;
     }
     try {
-      auto proxy = sdbus::createProxy(m_bus.connection(), kNmBusName, sdbus::ObjectPath{activePath});
+      auto proxy =
+          sdbus::createProxy(m_bus.connection(), kNmBusName, sdbus::ObjectPath{activePath});
       proxy->uponSignal("PropertiesChanged")
           .onInterface(kPropertiesInterface)
           .call([this](
-                    const std::string& interfaceName, const std::map<std::string, sdbus::Variant>& changedProperties,
+                    const std::string& interfaceName,
+                    const std::map<std::string, sdbus::Variant>& changedProperties,
                     const std::vector<std::string>& /*invalidatedProperties*/
                 ) {
-            const bool activeStateChanged =
-                interfaceName == kNmActiveConnectionInterface && changedProperties.contains("State");
-            const bool vpnStateChanged =
-                interfaceName == kNmVpnConnectionInterface && changedProperties.contains("VpnState");
+            const bool activeStateChanged = interfaceName == kNmActiveConnectionInterface
+                && changedProperties.contains("State");
+            const bool vpnStateChanged = interfaceName == kNmVpnConnectionInterface
+                && changedProperties.contains("VpnState");
             if (activeStateChanged || vpnStateChanged) {
               refresh();
             }
@@ -1919,7 +2196,8 @@ void NetworkManagerService::ensureWifiDeviceSubscribed(const std::string& device
     proxy->uponSignal("PropertiesChanged")
         .onInterface(kPropertiesInterface)
         .call([this](
-                  const std::string& interfaceName, const std::map<std::string, sdbus::Variant>& changedProperties,
+                  const std::string& interfaceName,
+                  const std::map<std::string, sdbus::Variant>& changedProperties,
                   const std::vector<std::string>& /*invalidatedProperties*/
               ) {
           if (interfaceName == kNmDeviceWirelessInterface) {
@@ -1933,7 +2211,8 @@ void NetworkManagerService::ensureWifiDeviceSubscribed(const std::string& device
               } catch (const sdbus::Error&) {
               }
             }
-            if (changedProperties.contains("AccessPoints") || changedProperties.contains("LastScan")) {
+            if (changedProperties.contains("AccessPoints")
+                || changedProperties.contains("LastScan")) {
               refresh();
             }
           } else if (interfaceName == kNmDeviceInterface && changedProperties.contains("State")) {
@@ -1947,14 +2226,17 @@ void NetworkManagerService::ensureWifiDeviceSubscribed(const std::string& device
 }
 
 void NetworkManagerService::collectWifiDevices(
-    const std::function<void(std::vector<std::string> devicePaths, std::int64_t lastScanBaseline)>& done
+    const std::function<void(std::vector<std::string> devicePaths, std::int64_t lastScanBaseline)>&
+        done
 ) {
   const std::weak_ptr<int> lifetimeToken = m_lifetimeToken;
   try {
     m_nm->callMethodAsync("GetDevices")
         .onInterface(kNmInterface)
-        .uponReplyInvoke([this, lifetimeToken,
-                          done](const std::optional<sdbus::Error>& err, const std::vector<sdbus::ObjectPath>& devices) {
+        .uponReplyInvoke([this, lifetimeToken, done](
+                             const std::optional<sdbus::Error>& err,
+                             const std::vector<sdbus::ObjectPath>& devices
+                         ) {
           if (lifetimeToken.expired()) {
             return;
           }
@@ -1969,8 +2251,9 @@ void NetworkManagerService::collectWifiDevices(
 
           for (const auto& devicePath : devices) {
             try {
-              auto device =
-                  std::shared_ptr<sdbus::IProxy>(sdbus::createProxy(m_bus.connection(), kNmBusName, devicePath));
+              auto device = std::shared_ptr<sdbus::IProxy>(
+                  sdbus::createProxy(m_bus.connection(), kNmBusName, devicePath)
+              );
               const std::string& devicePathStr{devicePath};
               // GetAll on the wireless interface succeeds only for wifi devices.
               device->callMethodAsync("GetAll")
@@ -1998,7 +2281,8 @@ void NetworkManagerService::collectWifiDevices(
                       scan->devicePaths.push_back(devicePathStr);
                       if (auto it = properties.find("LastScan"); it != properties.end()) {
                         try {
-                          scan->lastScanBaseline = std::max(scan->lastScanBaseline, it->second.get<std::int64_t>());
+                          scan->lastScanBaseline =
+                              std::max(scan->lastScanBaseline, it->second.get<std::int64_t>());
                         } catch (const sdbus::Error&) {
                         }
                       }
@@ -2025,8 +2309,10 @@ void NetworkManagerService::refreshAccessPoints(const std::function<void()>& onC
   try {
     m_nm->callMethodAsync("GetDevices")
         .onInterface(kNmInterface)
-        .uponReplyInvoke([this, lifetimeToken,
-                          onComplete](std::optional<sdbus::Error> err, const std::vector<sdbus::ObjectPath>& devices) {
+        .uponReplyInvoke([this, lifetimeToken, onComplete](
+                             std::optional<sdbus::Error> err,
+                             const std::vector<sdbus::ObjectPath>& devices
+                         ) {
           if (lifetimeToken.expired()) {
             return;
           }
@@ -2050,14 +2336,20 @@ void NetworkManagerService::refreshAccessPoints(const std::function<void()>& onC
 
           for (const auto& devicePath : devices) {
             try {
-              auto device =
-                  std::shared_ptr<sdbus::IProxy>(sdbus::createProxy(m_bus.connection(), kNmBusName, devicePath));
+              auto device = std::shared_ptr<sdbus::IProxy>(
+                  sdbus::createProxy(m_bus.connection(), kNmBusName, devicePath)
+              );
               // GetAll on DBus.Properties with the wireless interface arg: succeeds only for
               // WiFi devices and also gives us ActiveAccessPoint — no sync reads needed.
               device->callMethodAsync("GetAll")
                   .onInterface(kPropertiesInterface)
                   .withArguments(kNmDeviceWirelessInterface)
-                  .uponReplyInvoke([this, lifetimeToken, device, deviceState, devicePath, onComplete](
+                  .uponReplyInvoke([this,
+                                    lifetimeToken,
+                                    device,
+                                    deviceState,
+                                    devicePath,
+                                    onComplete](
                                        const std::optional<sdbus::Error>& wifiErr,
 
                                        std::map<std::string, sdbus::Variant> wifiProps
@@ -2102,38 +2394,52 @@ void NetworkManagerService::refreshAccessPoints(const std::function<void()>& onC
 
                     device->callMethodAsync("GetAccessPoints")
                         .onInterface(kNmDeviceWirelessInterface)
-                        .uponReplyInvoke(
-                            [this, lifetimeToken, device, deviceState, devicePath, activeApPath, onComplete](
-                                const std::optional<sdbus::Error>& apErr, const std::vector<sdbus::ObjectPath>& apPaths
-                            ) {
-                              if (lifetimeToken.expired()) {
-                                return;
-                              }
-                              if (apErr.has_value() || apPaths.empty()) {
-                                if (--deviceState->pendingDevices == 0) {
-                                  finishRefreshAccessPoints(deviceState->aps, onComplete);
-                                }
-                                return;
-                              }
+                        .uponReplyInvoke([this,
+                                          lifetimeToken,
+                                          device,
+                                          deviceState,
+                                          devicePath,
+                                          activeApPath,
+                                          onComplete](
+                                             const std::optional<sdbus::Error>& apErr,
+                                             const std::vector<sdbus::ObjectPath>& apPaths
+                                         ) {
+                          if (lifetimeToken.expired()) {
+                            return;
+                          }
+                          if (apErr.has_value() || apPaths.empty()) {
+                            if (--deviceState->pendingDevices == 0) {
+                              finishRefreshAccessPoints(deviceState->aps, onComplete);
+                            }
+                            return;
+                          }
 
-                              const int pendingAps = static_cast<int>(apPaths.size());
-                              auto apState = std::make_shared<AccessPointBatchState>();
-                              apState->pendingAps = pendingAps;
+                          const int pendingAps = static_cast<int>(apPaths.size());
+                          auto apState = std::make_shared<AccessPointBatchState>();
+                          apState->pendingAps = pendingAps;
 
-                              for (const auto& apPath : apPaths) {
-                                try {
-                                  auto ap = std::shared_ptr<sdbus::IProxy>(
-                                      sdbus::createProxy(m_bus.connection(), kNmBusName, apPath)
-                                  );
-                                  ap->callMethodAsync("GetAll")
-                                      .onInterface(kPropertiesInterface)
-                                      .withArguments(kNmAccessPointInterface)
-                                      .uponReplyInvoke([this, lifetimeToken, ap, deviceState, apState, devicePath,
-                                                        activeApPath, apPath, onComplete](
-                                                           const std::optional<sdbus::Error>& propErr,
+                          for (const auto& apPath : apPaths) {
+                            try {
+                              auto ap = std::shared_ptr<sdbus::IProxy>(
+                                  sdbus::createProxy(m_bus.connection(), kNmBusName, apPath)
+                              );
+                              ap->callMethodAsync("GetAll")
+                                  .onInterface(kPropertiesInterface)
+                                  .withArguments(kNmAccessPointInterface)
+                                  .uponReplyInvoke(
+                                      [this,
+                                       lifetimeToken,
+                                       ap,
+                                       deviceState,
+                                       apState,
+                                       devicePath,
+                                       activeApPath,
+                                       apPath,
+                                       onComplete](
+                                          const std::optional<sdbus::Error>& propErr,
 
-                                                           std::map<std::string, sdbus::Variant> properties
-                                                       ) {
+                                          std::map<std::string, sdbus::Variant> properties
+                                      ) {
                                         if (lifetimeToken.expired()) {
                                           return;
                                         }
@@ -2141,10 +2447,13 @@ void NetworkManagerService::refreshAccessPoints(const std::function<void()>& onC
                                           AccessPointInfo info;
                                           info.path = apPath;
                                           info.devicePath = devicePath;
-                                          info.active = !activeApPath.empty() && apPath == activeApPath;
-                                          if (auto ssidIt = properties.find("Ssid"); ssidIt != properties.end()) {
+                                          info.active =
+                                              !activeApPath.empty() && apPath == activeApPath;
+                                          if (auto ssidIt = properties.find("Ssid");
+                                              ssidIt != properties.end()) {
                                             try {
-                                              const auto ssidBytes = ssidIt->second.get<std::vector<std::uint8_t>>();
+                                              const auto ssidBytes =
+                                                  ssidIt->second.get<std::vector<std::uint8_t>>();
                                               info.ssid.assign(ssidBytes.begin(), ssidBytes.end());
                                             } catch (const sdbus::Error&) {
                                             }
@@ -2152,7 +2461,8 @@ void NetworkManagerService::refreshAccessPoints(const std::function<void()>& onC
                                           if (auto strengthIt = properties.find("Strength");
                                               strengthIt != properties.end()) {
                                             try {
-                                              info.strength = strengthIt->second.get<std::uint8_t>();
+                                              info.strength =
+                                                  strengthIt->second.get<std::uint8_t>();
                                             } catch (const sdbus::Error&) {
                                             }
                                           }
@@ -2178,9 +2488,10 @@ void NetworkManagerService::refreshAccessPoints(const std::function<void()>& onC
                                             }
                                             return 0U;
                                           }();
-                                          info.secured =
-                                              (wpaFlags != k_nm80211ApSecNone) || (rsnFlags != k_nm80211ApSecNone);
-                                          info.keyManagement = network_manager_security::keyManagementFor(rsnFlags);
+                                          info.secured = (wpaFlags != k_nm80211ApSecNone)
+                                              || (rsnFlags != k_nm80211ApSecNone);
+                                          info.keyManagement =
+                                              network_manager_security::keyManagementFor(rsnFlags);
                                           if (!info.ssid.empty()) {
                                             apState->aps.push_back(std::move(info));
                                           }
@@ -2193,20 +2504,20 @@ void NetworkManagerService::refreshAccessPoints(const std::function<void()>& onC
                                             finishRefreshAccessPoints(deviceState->aps, onComplete);
                                           }
                                         }
-                                      });
-                                } catch (const sdbus::Error&) {
-                                  if (--apState->pendingAps == 0) {
-                                    for (auto& apInfo : apState->aps) {
-                                      deviceState->aps.push_back(std::move(apInfo));
-                                    }
-                                    if (--deviceState->pendingDevices == 0) {
-                                      finishRefreshAccessPoints(deviceState->aps, onComplete);
-                                    }
-                                  }
+                                      }
+                                  );
+                            } catch (const sdbus::Error&) {
+                              if (--apState->pendingAps == 0) {
+                                for (auto& apInfo : apState->aps) {
+                                  deviceState->aps.push_back(std::move(apInfo));
+                                }
+                                if (--deviceState->pendingDevices == 0) {
+                                  finishRefreshAccessPoints(deviceState->aps, onComplete);
                                 }
                               }
                             }
-                        );
+                          }
+                        });
                   });
             } catch (const sdbus::Error&) {
               if (--deviceState->pendingDevices == 0) {
@@ -2222,8 +2533,10 @@ void NetworkManagerService::refreshAccessPoints(const std::function<void()>& onC
 }
 
 void NetworkManagerService::finishSavedConnections(
-    std::map<std::string, SavedWifi>& wifi, std::vector<std::string>& wiredConnectionPaths,
-    std::vector<std::string>& cellularConnectionPaths, const std::function<void()>& onComplete
+    std::map<std::string, SavedWifi>& wifi,
+    std::vector<std::string>& wiredConnectionPaths,
+    std::vector<std::string>& cellularConnectionPaths,
+    const std::function<void()>& onComplete
 ) {
   // Reply order is random; sorted paths keep unchanged profiles comparing equal across refreshes.
   for (auto& [ssid, entry] : wifi) {
@@ -2232,17 +2545,24 @@ void NetworkManagerService::finishSavedConnections(
   m_savedWifi = std::move(wifi);
 
   std::ranges::sort(wiredConnectionPaths);
-  wiredConnectionPaths.erase(std::ranges::unique(wiredConnectionPaths).begin(), wiredConnectionPaths.end());
+  wiredConnectionPaths.erase(
+      std::ranges::unique(wiredConnectionPaths).begin(),
+      wiredConnectionPaths.end()
+  );
   m_savedWiredConnectionPaths = std::move(wiredConnectionPaths);
 
   std::ranges::sort(cellularConnectionPaths);
-  cellularConnectionPaths.erase(std::ranges::unique(cellularConnectionPaths).begin(), cellularConnectionPaths.end());
+  cellularConnectionPaths.erase(
+      std::ranges::unique(cellularConnectionPaths).begin(),
+      cellularConnectionPaths.end()
+  );
   m_savedCellularConnectionPaths = std::move(cellularConnectionPaths);
   onComplete();
 }
 
 void NetworkManagerService::finishRefreshAccessPoints(
-    std::vector<AccessPointInfo>& aps, const std::function<void()>& onComplete
+    std::vector<AccessPointInfo>& aps,
+    const std::function<void()>& onComplete
 ) {
   // Deduplicate by SSID, keeping the strongest (and marking active if any entry is active).
   std::vector<AccessPointInfo> deduped;
@@ -2297,7 +2617,10 @@ void NetworkManagerService::requestRebind() {
     m_nm->callMethodAsync("Get")
         .onInterface(kPropertiesInterface)
         .withArguments(kNmInterface, "PrimaryConnection")
-        .uponReplyInvoke([this, lifetimeToken](const std::optional<sdbus::Error>& err, const sdbus::Variant& value) {
+        .uponReplyInvoke([this, lifetimeToken](
+                             const std::optional<sdbus::Error>& err,
+                             const sdbus::Variant& value
+                         ) {
           if (lifetimeToken.expired()) {
             return;
           }
@@ -2313,9 +2636,12 @@ void NetworkManagerService::requestRebind() {
           // cases resolve the physical ethernet/wifi link instead, so the state
           // (and disconnect target) always describe the physical connection.
           if (primaryPath.empty() || primaryPath == "/") {
-            resolvePhysicalPrimary(false, [this](const std::string& connectionPath, const std::string& devicePath) {
-              adoptActiveConnection(connectionPath, devicePath);
-            });
+            resolvePhysicalPrimary(
+                false,
+                [this](const std::string& connectionPath, const std::string& devicePath) {
+                  adoptActiveConnection(connectionPath, devicePath);
+                }
+            );
             return;
           }
           try {
@@ -2356,9 +2682,11 @@ void NetworkManagerService::requestRebind() {
                     // A VPN holding the default route must not masquerade as the
                     // physical link; describe the ethernet/wifi device beneath it.
                     resolvePhysicalPrimary(
-                        true, [this](const std::string& connectionPath, const std::string& physicalDevicePath) {
-                          adoptActiveConnection(connectionPath, physicalDevicePath);
-                        }
+                        true,
+                        [this](
+                            const std::string& connectionPath,
+                            const std::string& physicalDevicePath
+                        ) { adoptActiveConnection(connectionPath, physicalDevicePath); }
                     );
                   } else {
                     // Any real default-route link (wired, wireless, bridge, bond, …)
@@ -2367,9 +2695,12 @@ void NetworkManagerService::requestRebind() {
                   }
                 });
           } catch (const sdbus::Error&) {
-            resolvePhysicalPrimary(true, [this](const std::string& connectionPath, const std::string& devicePath) {
-              adoptActiveConnection(connectionPath, devicePath);
-            });
+            resolvePhysicalPrimary(
+                true,
+                [this](const std::string& connectionPath, const std::string& devicePath) {
+                  adoptActiveConnection(connectionPath, devicePath);
+                }
+            );
           }
         });
   } catch (const sdbus::Error& e) {
@@ -2380,14 +2711,17 @@ void NetworkManagerService::requestRebind() {
 }
 
 void NetworkManagerService::resolvePhysicalPrimary(
-    bool allowActivatedAsPrimary, const std::function<void(std::string connectionPath, std::string devicePath)>& done
+    bool allowActivatedAsPrimary,
+    const std::function<void(std::string connectionPath, std::string devicePath)>& done
 ) {
   const std::weak_ptr<int> lifetimeToken = m_lifetimeToken;
   try {
     m_nm->callMethodAsync("GetDevices")
         .onInterface(kNmInterface)
-        .uponReplyInvoke([this, lifetimeToken, allowActivatedAsPrimary,
-                          done](const std::optional<sdbus::Error>& err, const std::vector<sdbus::ObjectPath>& devices) {
+        .uponReplyInvoke([this, lifetimeToken, allowActivatedAsPrimary, done](
+                             const std::optional<sdbus::Error>& err,
+                             const std::vector<sdbus::ObjectPath>& devices
+                         ) {
           if (lifetimeToken.expired()) {
             return;
           }
@@ -2402,77 +2736,83 @@ void NetworkManagerService::resolvePhysicalPrimary(
 
           for (const auto& devicePath : devices) {
             try {
-              auto device =
-                  std::shared_ptr<sdbus::IProxy>(sdbus::createProxy(m_bus.connection(), kNmBusName, devicePath));
+              auto device = std::shared_ptr<sdbus::IProxy>(
+                  sdbus::createProxy(m_bus.connection(), kNmBusName, devicePath)
+              );
               const std::string& devicePathStr{devicePath};
               device->callMethodAsync("GetAll")
                   .onInterface(kPropertiesInterface)
                   .withArguments(kNmDeviceInterface)
-                  .uponReplyInvoke([lifetimeToken, device, scan, devicePathStr, allowActivatedAsPrimary](
-                                       const std::optional<sdbus::Error>& devErr,
+                  .uponReplyInvoke(
+                      [lifetimeToken, device, scan, devicePathStr, allowActivatedAsPrimary](
+                          const std::optional<sdbus::Error>& devErr,
 
-                                       std::map<std::string, sdbus::Variant> properties
-                                   ) {
-                    if (lifetimeToken.expired()) {
-                      return;
-                    }
-                    if (!devErr.has_value()) {
-                      std::uint32_t deviceType = 0U;
-                      std::uint32_t state = 0U;
-                      std::string activePath;
-                      if (auto it = properties.find("DeviceType"); it != properties.end()) {
-                        try {
-                          deviceType = it->second.get<std::uint32_t>();
-                        } catch (const sdbus::Error&) {
+                          std::map<std::string, sdbus::Variant> properties
+                      ) {
+                        if (lifetimeToken.expired()) {
+                          return;
+                        }
+                        if (!devErr.has_value()) {
+                          std::uint32_t deviceType = 0U;
+                          std::uint32_t state = 0U;
+                          std::string activePath;
+                          if (auto it = properties.find("DeviceType"); it != properties.end()) {
+                            try {
+                              deviceType = it->second.get<std::uint32_t>();
+                            } catch (const sdbus::Error&) {
+                            }
+                          }
+                          if (auto it = properties.find("State"); it != properties.end()) {
+                            try {
+                              state = it->second.get<std::uint32_t>();
+                            } catch (const sdbus::Error&) {
+                            }
+                          }
+                          if (auto it = properties.find("ActiveConnection");
+                              it != properties.end()) {
+                            try {
+                              activePath = it->second.get<sdbus::ObjectPath>();
+                            } catch (const sdbus::Error&) {
+                            }
+                          }
+                          const bool physical = deviceType == kNmDeviceTypeEthernet
+                              || deviceType == kNmDeviceTypeWifi
+                              || deviceType == kNmDeviceTypeModem;
+                          if (physical && !activePath.empty() && activePath != "/") {
+                            // Activation tier dominates the device rank, so an activated
+                            // link always outranks an activating one no matter the medium.
+                            // An activated device only counts as the connected primary
+                            // once NM has an established default route; otherwise it may
+                            // be a bridge/bond slave that activates long before the link
+                            // it feeds is usable.
+                            int tier = 0;
+                            if (allowActivatedAsPrimary && state == kNmDeviceStateActivated) {
+                              tier = 2;
+                            } else if (
+                                state >= kNmDeviceStatePrepare && state < kNmDeviceStateActivated
+                            ) {
+                              tier = 1;
+                            }
+                            // Ethernet over wifi over cellular.
+                            int deviceRank = 0;
+                            if (deviceType == kNmDeviceTypeEthernet) {
+                              deviceRank = 2;
+                            } else if (deviceType == kNmDeviceTypeWifi) {
+                              deviceRank = 1;
+                            }
+                            const int score = tier > 0 ? (tier * 10) + deviceRank : 0;
+                            if (score > scan->score) {
+                              scan->score = score;
+                              scan->connectionPath = activePath;
+                              scan->devicePath = devicePathStr;
+                            }
+                          }
+                        }
+                        if (--scan->pending == 0 && scan->done) {
+                          scan->done(scan->connectionPath, scan->devicePath);
                         }
                       }
-                      if (auto it = properties.find("State"); it != properties.end()) {
-                        try {
-                          state = it->second.get<std::uint32_t>();
-                        } catch (const sdbus::Error&) {
-                        }
-                      }
-                      if (auto it = properties.find("ActiveConnection"); it != properties.end()) {
-                        try {
-                          activePath = it->second.get<sdbus::ObjectPath>();
-                        } catch (const sdbus::Error&) {
-                        }
-                      }
-                      const bool physical = deviceType == kNmDeviceTypeEthernet
-                          || deviceType == kNmDeviceTypeWifi
-                          || deviceType == kNmDeviceTypeModem;
-                      if (physical && !activePath.empty() && activePath != "/") {
-                        // Activation tier dominates the device rank, so an activated
-                        // link always outranks an activating one no matter the medium.
-                        // An activated device only counts as the connected primary
-                        // once NM has an established default route; otherwise it may
-                        // be a bridge/bond slave that activates long before the link
-                        // it feeds is usable.
-                        int tier = 0;
-                        if (allowActivatedAsPrimary && state == kNmDeviceStateActivated) {
-                          tier = 2;
-                        } else if (state >= kNmDeviceStatePrepare && state < kNmDeviceStateActivated) {
-                          tier = 1;
-                        }
-                        // Ethernet over wifi over cellular.
-                        int deviceRank = 0;
-                        if (deviceType == kNmDeviceTypeEthernet) {
-                          deviceRank = 2;
-                        } else if (deviceType == kNmDeviceTypeWifi) {
-                          deviceRank = 1;
-                        }
-                        const int score = tier > 0 ? (tier * 10) + deviceRank : 0;
-                        if (score > scan->score) {
-                          scan->score = score;
-                          scan->connectionPath = activePath;
-                          scan->devicePath = devicePathStr;
-                        }
-                      }
-                    }
-                    if (--scan->pending == 0 && scan->done) {
-                      scan->done(scan->connectionPath, scan->devicePath);
-                    }
-                  });
+                  );
             } catch (const sdbus::Error&) {
               if (--scan->pending == 0 && scan->done) {
                 scan->done(scan->connectionPath, scan->devicePath);
@@ -2486,7 +2826,10 @@ void NetworkManagerService::resolvePhysicalPrimary(
   }
 }
 
-void NetworkManagerService::adoptActiveConnection(const std::string& connectionPath, const std::string& devicePath) {
+void NetworkManagerService::adoptActiveConnection(
+    const std::string& connectionPath,
+    const std::string& devicePath
+) {
   const bool valid = !connectionPath.empty() && connectionPath != "/";
   const std::string normalized = valid ? connectionPath : std::string{};
   if (normalized != m_activeConnectionPath) {
@@ -2496,11 +2839,13 @@ void NetworkManagerService::adoptActiveConnection(const std::string& connectionP
     m_activeConnection.reset();
     if (valid) {
       try {
-        m_activeConnection = sdbus::createProxy(m_bus.connection(), kNmBusName, sdbus::ObjectPath{normalized});
+        m_activeConnection =
+            sdbus::createProxy(m_bus.connection(), kNmBusName, sdbus::ObjectPath{normalized});
         m_activeConnection->uponSignal("PropertiesChanged")
             .onInterface(kPropertiesInterface)
             .call([this](
-                      const std::string& interfaceName, const std::map<std::string, sdbus::Variant>& changedProperties,
+                      const std::string& interfaceName,
+                      const std::map<std::string, sdbus::Variant>& changedProperties,
                       const std::vector<std::string>& /*invalidatedProperties*/
                   ) {
               if (interfaceName != kNmActiveConnectionInterface) {
@@ -2529,7 +2874,8 @@ void NetworkManagerService::adoptActiveConnection(const std::string& connectionP
 }
 
 void NetworkManagerService::rebindActiveDevice(const std::string& devicePath) {
-  const std::string normalized = (devicePath.empty() || devicePath == "/") ? std::string{} : devicePath;
+  const std::string normalized =
+      (devicePath.empty() || devicePath == "/") ? std::string{} : devicePath;
   if (normalized == m_activeDevicePath && (normalized.empty() || m_activeDevice != nullptr)) {
     return;
   }
@@ -2542,11 +2888,13 @@ void NetworkManagerService::rebindActiveDevice(const std::string& devicePath) {
   }
 
   try {
-    m_activeDevice = sdbus::createProxy(m_bus.connection(), kNmBusName, sdbus::ObjectPath{normalized});
+    m_activeDevice =
+        sdbus::createProxy(m_bus.connection(), kNmBusName, sdbus::ObjectPath{normalized});
     m_activeDevice->uponSignal("PropertiesChanged")
         .onInterface(kPropertiesInterface)
         .call([this](
-                  const std::string& interfaceName, const std::map<std::string, sdbus::Variant>& changedProperties,
+                  const std::string& interfaceName,
+                  const std::map<std::string, sdbus::Variant>& changedProperties,
                   const std::vector<std::string>& /*invalidatedProperties*/
               ) {
           if (interfaceName == kNmDeviceInterface) {
@@ -2555,7 +2903,10 @@ void NetworkManagerService::rebindActiveDevice(const std::string& devicePath) {
                 || changedProperties.contains("Interface")) {
               refresh();
             }
-          } else if (interfaceName == kNmDeviceWirelessInterface && changedProperties.contains("ActiveAccessPoint")) {
+          } else if (
+              interfaceName == kNmDeviceWirelessInterface
+              && changedProperties.contains("ActiveAccessPoint")
+          ) {
             std::string apPath;
             try {
               apPath = changedProperties.at("ActiveAccessPoint").get<sdbus::ObjectPath>();
@@ -2582,7 +2933,8 @@ void NetworkManagerService::rebindActiveDevice(const std::string& devicePath) {
         .onInterface(kPropertiesInterface)
         .withArguments(kNmDeviceWirelessInterface)
         .uponReplyInvoke([this, lifetimeToken, probe, normalized](
-                             const std::optional<sdbus::Error>& err, std::map<std::string, sdbus::Variant> properties
+                             const std::optional<sdbus::Error>& err,
+                             std::map<std::string, sdbus::Variant> properties
                          ) {
           if (lifetimeToken.expired() || err.has_value() || m_activeDevicePath != normalized) {
             return;
@@ -2616,7 +2968,8 @@ void NetworkManagerService::rebindActiveAccessPoint(const std::string& apPath) {
     m_activeAp->uponSignal("PropertiesChanged")
         .onInterface(kPropertiesInterface)
         .call([this](
-                  const std::string& interfaceName, const std::map<std::string, sdbus::Variant>& changedProperties,
+                  const std::string& interfaceName,
+                  const std::map<std::string, sdbus::Variant>& changedProperties,
                   const std::vector<std::string>& /*invalidatedProperties*/
               ) {
           if (interfaceName != kNmAccessPointInterface) {
@@ -2677,42 +3030,48 @@ void NetworkManagerService::readStateAsync(const std::function<void(NetworkState
       apProxy->callMethodAsync("GetAll")
           .onInterface(kPropertiesInterface)
           .withArguments(kNmAccessPointInterface)
-          .uponReplyInvoke(
-              [lifetimeToken, next, finish,
-               apProxy](const std::optional<sdbus::Error>& apErr, std::map<std::string, sdbus::Variant> apProperties) {
-                if (lifetimeToken.expired()) {
-                  return;
+          .uponReplyInvoke([lifetimeToken, next, finish, apProxy](
+                               const std::optional<sdbus::Error>& apErr,
+                               std::map<std::string, sdbus::Variant> apProperties
+                           ) {
+            if (lifetimeToken.expired()) {
+              return;
+            }
+            if (!apErr.has_value()) {
+              if (auto ssidIt = apProperties.find("Ssid"); ssidIt != apProperties.end()) {
+                try {
+                  const auto ssidBytes = ssidIt->second.get<std::vector<std::uint8_t>>();
+                  next->ssid.assign(ssidBytes.begin(), ssidBytes.end());
+                } catch (const sdbus::Error&) {
                 }
-                if (!apErr.has_value()) {
-                  if (auto ssidIt = apProperties.find("Ssid"); ssidIt != apProperties.end()) {
-                    try {
-                      const auto ssidBytes = ssidIt->second.get<std::vector<std::uint8_t>>();
-                      next->ssid.assign(ssidBytes.begin(), ssidBytes.end());
-                    } catch (const sdbus::Error&) {
-                    }
-                  }
-                  if (auto strengthIt = apProperties.find("Strength"); strengthIt != apProperties.end()) {
-                    try {
-                      next->signalStrength = strengthIt->second.get<std::uint8_t>();
-                    } catch (const sdbus::Error&) {
-                    }
-                  }
-                  if (auto freqIt = apProperties.find("Frequency"); freqIt != apProperties.end()) {
-                    try {
-                      next->frequencyMhz = freqIt->second.get<std::uint32_t>();
-                    } catch (const sdbus::Error&) {
-                    }
-                  }
-                }
-                finish();
               }
-          );
+              if (auto strengthIt = apProperties.find("Strength");
+                  strengthIt != apProperties.end()) {
+                try {
+                  next->signalStrength = strengthIt->second.get<std::uint8_t>();
+                } catch (const sdbus::Error&) {
+                }
+              }
+              if (auto freqIt = apProperties.find("Frequency"); freqIt != apProperties.end()) {
+                try {
+                  next->frequencyMhz = freqIt->second.get<std::uint32_t>();
+                } catch (const sdbus::Error&) {
+                }
+              }
+            }
+            finish();
+          });
     } catch (const sdbus::Error&) {
       finish();
     }
   };
 
-  auto readDeviceState = [this, lifetimeToken, next, finish, readActiveAccessPoint, activeDevicePath] {
+  auto readDeviceState = [this,
+                          lifetimeToken,
+                          next,
+                          finish,
+                          readActiveAccessPoint,
+                          activeDevicePath] {
     if (activeDevicePath.empty() || activeDevicePath == "/") {
       finish();
       return;
@@ -2735,14 +3094,16 @@ void NetworkManagerService::readStateAsync(const std::function<void(NetworkState
             }
             if (!deviceErr.has_value()) {
               std::uint32_t deviceType = 0U;
-              if (auto typeIt = deviceProperties.find("DeviceType"); typeIt != deviceProperties.end()) {
+              if (auto typeIt = deviceProperties.find("DeviceType");
+                  typeIt != deviceProperties.end()) {
                 try {
                   deviceType = typeIt->second.get<std::uint32_t>();
                 } catch (const sdbus::Error&) {
                 }
               }
 
-              if (auto ifaceIt = deviceProperties.find("Interface"); ifaceIt != deviceProperties.end()) {
+              if (auto ifaceIt = deviceProperties.find("Interface");
+                  ifaceIt != deviceProperties.end()) {
                 try {
                   next->interfaceName = ifaceIt->second.get<std::string>();
                 } catch (const sdbus::Error&) {
@@ -2750,7 +3111,8 @@ void NetworkManagerService::readStateAsync(const std::function<void(NetworkState
               }
 
               std::string ip4ConfigPath;
-              if (auto ip4It = deviceProperties.find("Ip4Config"); ip4It != deviceProperties.end()) {
+              if (auto ip4It = deviceProperties.find("Ip4Config");
+                  ip4It != deviceProperties.end()) {
                 try {
                   ip4ConfigPath = ip4It->second.get<sdbus::ObjectPath>();
                 } catch (const sdbus::Error&) {
@@ -2790,9 +3152,11 @@ void NetworkManagerService::readStateAsync(const std::function<void(NetworkState
               }
 
               try {
-                auto ip4Proxy = std::shared_ptr<sdbus::IProxy>(
-                    sdbus::createProxy(m_bus.connection(), kNmBusName, sdbus::ObjectPath{ip4ConfigPath})
-                );
+                auto ip4Proxy = std::shared_ptr<sdbus::IProxy>(sdbus::createProxy(
+                    m_bus.connection(),
+                    kNmBusName,
+                    sdbus::ObjectPath{ip4ConfigPath}
+                ));
                 ip4Proxy->callMethodAsync("GetAll")
                     .onInterface(kPropertiesInterface)
                     .withArguments(k_nmIp4ConfigInterface)
@@ -2809,7 +3173,8 @@ void NetworkManagerService::readStateAsync(const std::function<void(NetworkState
                             addressDataIt != ip4Properties.end()) {
                           try {
                             const auto addressData =
-                                addressDataIt->second.get<std::vector<std::map<std::string, sdbus::Variant>>>();
+                                addressDataIt->second
+                                    .get<std::vector<std::map<std::string, sdbus::Variant>>>();
                             for (const auto& entry : addressData) {
                               auto addressIt = entry.find("address");
                               if (addressIt == entry.end()) {
@@ -2828,9 +3193,12 @@ void NetworkManagerService::readStateAsync(const std::function<void(NetworkState
                         }
 
                         if (next->ipv4.empty()) {
-                          if (auto addressesIt = ip4Properties.find("Addresses"); addressesIt != ip4Properties.end()) {
+                          if (auto addressesIt = ip4Properties.find("Addresses");
+                              addressesIt != ip4Properties.end()) {
                             try {
-                              const auto addresses = addressesIt->second.get<std::vector<std::vector<std::uint32_t>>>();
+                              const auto addresses =
+                                  addressesIt->second
+                                      .get<std::vector<std::vector<std::uint32_t>>>();
                               if (!addresses.empty() && !addresses.front().empty()) {
                                 next->ipv4 = ipv4FromUint(addresses.front().front());
                               }
@@ -2856,55 +3224,60 @@ void NetworkManagerService::readStateAsync(const std::function<void(NetworkState
     }
   };
 
-  auto readActiveConnectionState = [this, lifetimeToken, next, finish, readDeviceState, activeConnectionPath] {
-    if (activeConnectionPath.empty() || activeConnectionPath == "/") {
-      readDeviceState();
-      return;
-    }
+  auto readActiveConnectionState =
+      [this, lifetimeToken, next, finish, readDeviceState, activeConnectionPath] {
+        if (activeConnectionPath.empty() || activeConnectionPath == "/") {
+          readDeviceState();
+          return;
+        }
 
-    try {
-      auto connectionProxy = std::shared_ptr<sdbus::IProxy>(
-          sdbus::createProxy(m_bus.connection(), kNmBusName, sdbus::ObjectPath{activeConnectionPath})
-      );
-      connectionProxy->callMethodAsync("GetAll")
-          .onInterface(kPropertiesInterface)
-          .withArguments(kNmActiveConnectionInterface)
-          .uponReplyInvoke([lifetimeToken, next, readDeviceState, connectionProxy](
-                               const std::optional<sdbus::Error>& connErr,
+        try {
+          auto connectionProxy = std::shared_ptr<sdbus::IProxy>(sdbus::createProxy(
+              m_bus.connection(),
+              kNmBusName,
+              sdbus::ObjectPath{activeConnectionPath}
+          ));
+          connectionProxy->callMethodAsync("GetAll")
+              .onInterface(kPropertiesInterface)
+              .withArguments(kNmActiveConnectionInterface)
+              .uponReplyInvoke([lifetimeToken, next, readDeviceState, connectionProxy](
+                                   const std::optional<sdbus::Error>& connErr,
 
-                               std::map<std::string, sdbus::Variant> connectionProperties
-                           ) {
-            if (lifetimeToken.expired()) {
-              return;
-            }
-            if (!connErr.has_value()) {
-              std::string type;
-              if (auto typeIt = connectionProperties.find("Type"); typeIt != connectionProperties.end()) {
-                try {
-                  type = typeIt->second.get<std::string>();
-                } catch (const sdbus::Error&) {
+                                   std::map<std::string, sdbus::Variant> connectionProperties
+                               ) {
+                if (lifetimeToken.expired()) {
+                  return;
                 }
-              }
+                if (!connErr.has_value()) {
+                  std::string type;
+                  if (auto typeIt = connectionProperties.find("Type");
+                      typeIt != connectionProperties.end()) {
+                    try {
+                      type = typeIt->second.get<std::string>();
+                    } catch (const sdbus::Error&) {
+                    }
+                  }
 
-              std::uint32_t state = 0U;
-              if (auto stateIt = connectionProperties.find("State"); stateIt != connectionProperties.end()) {
-                try {
-                  state = stateIt->second.get<std::uint32_t>();
-                } catch (const sdbus::Error&) {
+                  std::uint32_t state = 0U;
+                  if (auto stateIt = connectionProperties.find("State");
+                      stateIt != connectionProperties.end()) {
+                    try {
+                      state = stateIt->second.get<std::uint32_t>();
+                    } catch (const sdbus::Error&) {
+                    }
+                  }
+
+                  next->vpnActive = (type == "vpn" || type == "wireguard");
+                  next->connected = state == kNmActiveConnectionStateActivated;
+                  next->resolving = state == kNmActiveConnectionStateActivating;
                 }
-              }
 
-              next->vpnActive = (type == "vpn" || type == "wireguard");
-              next->connected = state == kNmActiveConnectionStateActivated;
-              next->resolving = state == kNmActiveConnectionStateActivating;
-            }
-
-            readDeviceState();
-          });
-    } catch (const sdbus::Error&) {
-      readDeviceState();
-    }
-  };
+                readDeviceState();
+              });
+        } catch (const sdbus::Error&) {
+          readDeviceState();
+        }
+      };
 
   try {
     m_nm->callMethodAsync("GetAll")

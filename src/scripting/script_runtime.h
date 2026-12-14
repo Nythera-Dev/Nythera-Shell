@@ -41,8 +41,12 @@ namespace scripting {
     using TogglePanelCallback = std::function<void(std::string_view)>;
 
     explicit ScriptRuntime(
-        std::string runtimeName, ScriptSettings settings, ScriptApiContext& api, std::filesystem::path pluginDir,
-        HttpClient* httpClient = nullptr, ClipboardService* clipboard = nullptr,
+        std::string runtimeName,
+        ScriptSettings settings,
+        ScriptApiContext& api,
+        std::filesystem::path pluginDir,
+        HttpClient* httpClient = nullptr,
+        ClipboardService* clipboard = nullptr,
         TogglePanelCallback togglePanelCallback = {}
     );
     ~ScriptRuntime();
@@ -65,18 +69,28 @@ namespace scripting {
     [[nodiscard]] bool enqueueCall(std::string functionName, ScriptSnapshot snapshot);
     // Calls a global with an arbitrary argument list. Each ScriptArg arrives in
     // Luau as the value it holds (boolean, number, string), in order.
+    [[nodiscard]] bool enqueueCallArgs(
+        std::string functionName,
+        ScriptArgs args,
+        ScriptSnapshot snapshot,
+        ScriptCallOptions options = {}
+    );
     [[nodiscard]] bool
-    enqueueCallArgs(std::string functionName, ScriptArgs args, ScriptSnapshot snapshot, ScriptCallOptions options = {});
-    [[nodiscard]] bool enqueueCallBool(std::string functionName, bool value, ScriptSnapshot snapshot);
+    enqueueCallBool(std::string functionName, bool value, ScriptSnapshot snapshot);
     // `coalesceKey` names the coalescing stream when several callbacks must
     // supersede one another in order; empty means the callback's own name.
     [[nodiscard]] bool enqueueCallStrings(
-        std::string functionName, std::string first, std::string second, ScriptSnapshot snapshot, bool coalesce = false,
+        std::string functionName,
+        std::string first,
+        std::string second,
+        ScriptSnapshot snapshot,
+        bool coalesce = false,
         std::string coalesceKey = {}
     );
     // Swap the live settings snapshot and, if the script defines a global
     // onConfigChanged, invoke it without tearing down the runtime.
-    [[nodiscard]] bool enqueueSettingsChanged(ScriptSettings newSettings, ScriptSnapshot snapshot = {});
+    [[nodiscard]] bool
+    enqueueSettingsChanged(ScriptSettings newSettings, ScriptSnapshot snapshot = {});
     bool hasOnIpc() const;
     // True once the script has loaded and defines a global onConfigChanged handler.
     bool hasOnConfigChanged() const;

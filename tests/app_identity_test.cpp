@@ -110,8 +110,10 @@ namespace {
     TEST_CHECK(unresolved.id == luciole.id && unresolved.name == luciole.id);
     TEST_CHECK(unresolved.icon.empty() && unresolved.exec.empty());
 
-    const auto running =
-        app_identity::resolveRunningApps(std::array<std::string, 2>{noctalia.id, luciole.id}, shellOnly);
+    const auto running = app_identity::resolveRunningApps(
+        std::array<std::string, 2>{noctalia.id, luciole.id},
+        shellOnly
+    );
     TEST_CHECK(running.size() == 2);
     TEST_CHECK(running[0].entry.id == noctalia.id && running[1].entry.id == luciole.id);
     TEST_CHECK(running[0].entry.icon == noctalia.icon && running[1].entry.icon.empty());
@@ -128,15 +130,22 @@ namespace {
     TEST_CHECK(!app_identity::findDesktopEntry("luciole", shellOnly));
 
     const auto calculator = issueEntry("org.gnome.Calculator", "Calculator", "calculator");
-    TEST_CHECK(!app_identity::findDesktopEntry("org.gnome.Calendar", std::array<DesktopEntry, 1>{calculator}));
+    TEST_CHECK(!app_identity::findDesktopEntry(
+        "org.gnome.Calendar",
+        std::array<DesktopEntry, 1>{calculator}
+    ));
     const auto editor = issueEntry("com.github.example.Editor", "Editor", "editor");
-    TEST_CHECK(!app_identity::findDesktopEntry("com.github.other.Player", std::array<DesktopEntry, 1>{editor}));
+    TEST_CHECK(!app_identity::findDesktopEntry(
+        "com.github.other.Player",
+        std::array<DesktopEntry, 1>{editor}
+    ));
   }
 
   void testAppImageOriginDetection() {
     namespace fs = std::filesystem;
 
-    const fs::path root = fs::temp_directory_path() / ("nythera-appimage-origin-" + std::to_string(getpid()));
+    const fs::path root =
+        fs::temp_directory_path() / ("nythera-appimage-origin-" + std::to_string(getpid()));
     const fs::path applications = root / "data/applications";
     const fs::path systemApplications = root / "system/applications";
     const fs::path executable = root / "PortableApp";
@@ -166,11 +175,15 @@ namespace {
     }
     {
       std::ofstream entry(applications / "portable.desktop");
-      entry << "[Desktop Entry]\nType=Application\nName=Portable AppImage\nExec=" << executable.string() << "\n";
+      entry
+          << "[Desktop Entry]\nType=Application\nName=Portable AppImage\nExec="
+          << executable.string()
+          << "\n";
     }
     {
       std::ofstream entry(applications / "suffix.desktop");
-      entry << "[Desktop Entry]\nType=Application\nName=Suffixed AppImage\nExec=/opt/Suffixed.AppImage\n";
+      entry << "[Desktop Entry]\nType=Application\nName=Suffixed "
+               "AppImage\nExec=/opt/Suffixed.AppImage\n";
     }
     {
       std::ofstream entry(applications / "env-wrapped.desktop");
@@ -213,7 +226,8 @@ namespace {
     }
     {
       std::ofstream entry(systemApplications / "shadowed-native.desktop");
-      entry << "[Desktop Entry]\nType=Application\nName=Shadowed Native App\nExec=shadowed-native\n";
+      entry
+          << "[Desktop Entry]\nType=Application\nName=Shadowed Native App\nExec=shadowed-native\n";
     }
     {
       std::ofstream entry(inaccessibleApplications / "inaccessible.desktop");
@@ -258,8 +272,9 @@ namespace {
     const DesktopEntryOrigin optOutOrigin = findOrigin("appimage-opt-out");
     const DesktopEntryOrigin pathOrigin = findOrigin("path");
     const DesktopEntryOrigin shadowedNativeOrigin = findOrigin("shadowed-native");
-    const bool userappHidden =
-        std::ranges::none_of(entries, [](const DesktopEntry& entry) { return entry.id == "userapp-Firefox-ABCD"; });
+    const bool userappHidden = std::ranges::none_of(entries, [](const DesktopEntry& entry) {
+      return entry.id == "userapp-Firefox-ABCD";
+    });
     const DesktopEntry firefox = app_identity::resolveRunningDesktopEntry("firefox", entries);
 
     chmod(inaccessibleApplications.c_str(), 0700);
@@ -316,7 +331,8 @@ int main() {
   expectNoMatch(displayNameOnly, "risky.match");
 
   const std::vector<DesktopEntry> entries = {chat};
-  const DesktopEntry resolved = app_identity::resolveRunningDesktopEntry("Sample.ChatDesktop", entries);
+  const DesktopEntry resolved =
+      app_identity::resolveRunningDesktopEntry("Sample.ChatDesktop", entries);
 
   TEST_CHECK(resolved.id == "sample-chat-desktop");
   TEST_CHECK(resolved.exec == "sample-chat-desktop");
@@ -334,34 +350,47 @@ int main() {
   DesktopEntry hidden = sampleChatEntry();
   hidden.hidden = true;
   TEST_CHECK(
-      app_identity::resolveRunningDesktopEntry("Sample.ChatDesktop", std::array<DesktopEntry, 1>{hidden}).id
+      app_identity::resolveRunningDesktopEntry(
+          "Sample.ChatDesktop",
+          std::array<DesktopEntry, 1>{hidden}
+      )
+          .id
       == "sample-chat-desktop"
   );
 
   DesktopEntry noDisplay = sampleChatEntry();
   noDisplay.noDisplay = true;
   TEST_CHECK(
-      app_identity::resolveRunningDesktopEntry("Sample.ChatDesktop", std::array<DesktopEntry, 1>{noDisplay}).id
+      app_identity::resolveRunningDesktopEntry(
+          "Sample.ChatDesktop",
+          std::array<DesktopEntry, 1>{noDisplay}
+      )
+          .id
       == "sample-chat-desktop"
   );
 
   const std::vector<DesktopEntry> multipleEntries = {sampleChatEntry(), sampleMailEntry()};
   const auto resolvedApps = app_identity::resolveRunningApps(
-      std::array<std::string, 3>{"Sample.ChatDesktop", "sample-chat-desktop", "SampleMail"}, multipleEntries
+      std::array<std::string, 3>{"Sample.ChatDesktop", "sample-chat-desktop", "SampleMail"},
+      multipleEntries
   );
   TEST_CHECK(resolvedApps.size() == 2);
   TEST_CHECK(resolvedApps[0].entry.id == "sample-chat-desktop");
   TEST_CHECK(resolvedApps[1].entry.id == "sample-mail");
 
-  const auto unknownApps =
-      app_identity::resolveRunningApps(std::array<std::string, 2>{"Unknown.App", "unknown-app"}, multipleEntries);
+  const auto unknownApps = app_identity::resolveRunningApps(
+      std::array<std::string, 2>{"Unknown.App", "unknown-app"},
+      multipleEntries
+  );
   TEST_CHECK(unknownApps.size() == 2);
   TEST_CHECK(unknownApps[0].entry.id == "Unknown.App");
   TEST_CHECK(unknownApps[1].entry.id == "unknown-app");
 
   const DesktopEntry easyEffects = easyEffectsEntry();
-  const DesktopEntry kdeResolved =
-      app_identity::resolveRunningDesktopEntry("org.kde.easyeffects", std::array<DesktopEntry, 1>{easyEffects});
+  const DesktopEntry kdeResolved = app_identity::resolveRunningDesktopEntry(
+      "org.kde.easyeffects",
+      std::array<DesktopEntry, 1>{easyEffects}
+  );
   TEST_CHECK(kdeResolved.id == "com.github.wwmm.easyeffects");
   TEST_CHECK(kdeResolved.name == "Easy Effects");
   TEST_CHECK(kdeResolved.icon == "easyeffects");
@@ -370,21 +399,25 @@ int main() {
       duplicateTailEntry("com.foo.easyeffects", "foo-easyeffects"),
       duplicateTailEntry("com.bar.easyeffects", "bar-easyeffects"),
   };
-  const DesktopEntry ambiguousResolved = app_identity::resolveRunningDesktopEntry("org.kde.easyeffects", ambiguousTail);
+  const DesktopEntry ambiguousResolved =
+      app_identity::resolveRunningDesktopEntry("org.kde.easyeffects", ambiguousTail);
   TEST_CHECK(ambiguousResolved.id == "org.kde.easyeffects");
 
   const DesktopEntry iconlessFirefox = issueEntry("userapp-Firefox-ABCD", "Firefox", "");
   const DesktopEntry canonicalFirefox = issueEntry("firefox", "Firefox", "firefox");
   const DesktopEntry rankedFirefox = app_identity::resolveRunningDesktopEntry(
-      "firefox", std::array<DesktopEntry, 2>{iconlessFirefox, canonicalFirefox}
+      "firefox",
+      std::array<DesktopEntry, 2>{iconlessFirefox, canonicalFirefox}
   );
   TEST_CHECK(rankedFirefox.id == "firefox");
   TEST_CHECK(rankedFirefox.icon == "firefox");
 
-  const DesktopEntry threema = issueEntry("ch.threema.threema-desktop", "Threema Beta", "ch.threema.threema-desktop");
+  const DesktopEntry threema =
+      issueEntry("ch.threema.threema-desktop", "Threema Beta", "ch.threema.threema-desktop");
   const DesktopEntry eduVpn = issueEntry("nl.eduvpn.org.eduvpn", "eduVPN", "nl.eduvpn.org.eduvpn");
   const auto issueApps = app_identity::resolveRunningApps(
-      std::array<std::string, 2>{"Threema", ".eduvpn-gui-wrapped"}, std::array<DesktopEntry, 2>{threema, eduVpn}
+      std::array<std::string, 2>{"Threema", ".eduvpn-gui-wrapped"},
+      std::array<DesktopEntry, 2>{threema, eduVpn}
   );
   TEST_CHECK(issueApps.size() == 2);
   TEST_CHECK(issueApps[0].entry.id == "ch.threema.threema-desktop");
@@ -404,8 +437,10 @@ int main() {
   DesktopEntry steam = issueEntry("steam", "Steam", "steam");
   DesktopEntry steamGame = issueEntry("terraria", "Terraria", "terraria");
   steamGame.exec = "steam steam://rungameid/105600";
-  const DesktopEntry resolvedSteamGame =
-      app_identity::resolveRunningDesktopEntry("steam_app_105600", std::array<DesktopEntry, 2>{steam, steamGame});
+  const DesktopEntry resolvedSteamGame = app_identity::resolveRunningDesktopEntry(
+      "steam_app_105600",
+      std::array<DesktopEntry, 2>{steam, steamGame}
+  );
   TEST_CHECK(resolvedSteamGame.id == "terraria");
   TEST_CHECK(resolvedSteamGame.startupWmClass == "steam_app_105600");
 

@@ -37,8 +37,9 @@ public:
 private:
   std::vector<LauncherResult> evaluate(std::string_view text) const;
 
-  // The Calculator, built on first use and freed when the launcher closes: its unit and currency definitions take
-  // about 11 MB, which a session that is not calculating does not need. Building it takes about 30 ms.
+  // The Calculator, built on first use and freed when the launcher closes: its unit and currency
+  // definitions take about 11 MB, which a session that is not calculating does not need. Building
+  // it takes about 30 ms.
   Calculator* calculator() const;
 
   // Replace m_calc with a fresh Calculator loaded with exchange rates and global + user

@@ -12,7 +12,9 @@ namespace {
 
   using namespace std::chrono;
 
-  system_clock::time_point at(std::int64_t unixSeconds) { return system_clock::time_point{seconds{unixSeconds}}; }
+  system_clock::time_point at(std::int64_t unixSeconds) {
+    return system_clock::time_point{seconds{unixSeconds}};
+  }
 
   // An event whose source says nothing about reminders, so the configured default lead applies.
   CalendarEvent timedEvent(std::string id, system_clock::time_point start) {
@@ -25,7 +27,8 @@ namespace {
   }
 
   // An event carrying explicit reminder leads; an empty list means "explicitly no reminder".
-  CalendarEvent timedEvent(std::string id, system_clock::time_point start, std::vector<std::int32_t> leads) {
+  CalendarEvent
+  timedEvent(std::string id, system_clock::time_point start, std::vector<std::int32_t> leads) {
     CalendarEvent event = timedEvent(std::move(id), start);
     event.reminderLeadSeconds = std::move(leads);
     return event;
@@ -87,7 +90,9 @@ int main() {
     const CalendarEvent past = timedEvent("past", now - hours{1});
     const CalendarEvent future = timedEvent("future", now + hours{1});
     std::unordered_set<std::string> fired{
-        calendar::reminderKey(past, 900), calendar::reminderKey(future, 900), "garbage"
+        calendar::reminderKey(past, 900),
+        calendar::reminderKey(future, 900),
+        "garbage"
     };
     calendar::pruneFiredKeys(fired, now);
     TEST_CHECK(fired.size() == 1 && fired.contains(calendar::reminderKey(future, 900)));
@@ -130,7 +135,8 @@ int main() {
   // ---- an explicit "no reminder" stays silent, unless event reminders are turned off ----
   {
     const auto now = at(1'700'000'000);
-    const auto snapshot = snapshotOf({timedEvent("a", now + minutes{5}, std::vector<std::int32_t>{})});
+    const auto snapshot =
+        snapshotOf({timedEvent("a", now + minutes{5}, std::vector<std::int32_t>{})});
     const auto silent = calendar::planReminders(snapshot, defaultConfig(), {}, std::nullopt, now);
     TEST_CHECK(silent.due.empty() && !silent.nextWake.has_value());
 
@@ -170,7 +176,8 @@ int main() {
     for (const auto& due : first.due) {
       fired.insert(due.key);
     }
-    const auto second = calendar::planReminders(snapshot, defaultConfig(), fired, std::nullopt, now);
+    const auto second =
+        calendar::planReminders(snapshot, defaultConfig(), fired, std::nullopt, now);
     TEST_CHECK(second.due.empty());
   }
 
@@ -192,7 +199,8 @@ int main() {
     TEST_CHECK(plan.due.size() == 1);
 
     std::unordered_set<std::string> fired{calendar::reminderKey(event, 0)};
-    const auto repeat = calendar::planReminders(snapshot, defaultConfig(), fired, std::nullopt, now);
+    const auto repeat =
+        calendar::planReminders(snapshot, defaultConfig(), fired, std::nullopt, now);
     TEST_CHECK(repeat.due.empty());
   }
 
@@ -219,11 +227,13 @@ int main() {
     // Cold start: both the 30 and 10 minute reminders for this meeting are already past due.
     const auto snapshot = snapshotOf({timedEvent("a", now + minutes{5}, {600, 1800})});
     const auto plan = calendar::planReminders(snapshot, defaultConfig(), {}, std::nullopt, now);
-    const auto notifying = std::ranges::count_if(plan.due, [](const calendar::DueReminder& d) { return d.notify; });
+    const auto notifying =
+        std::ranges::count_if(plan.due, [](const calendar::DueReminder& d) { return d.notify; });
     TEST_CHECK(plan.due.size() == 2);
     TEST_CHECK(notifying == 1);
     // The one shown must be the closest to the event, so the wording is accurate.
-    const auto shown = std::ranges::find_if(plan.due, [](const calendar::DueReminder& d) { return d.notify; });
+    const auto shown =
+        std::ranges::find_if(plan.due, [](const calendar::DueReminder& d) { return d.notify; });
     TEST_CHECK(shown != plan.due.end() && shown->leadSeconds == 600);
   }
 
@@ -236,7 +246,8 @@ int main() {
     TEST_CHECK(first.due.size() == 1 && first.due.front().notify);
 
     std::unordered_set<std::string> fired{calendar::reminderKey(event, 1800)};
-    const auto second = calendar::planReminders(snapshot, defaultConfig(), fired, std::nullopt, now + minutes{15});
+    const auto second =
+        calendar::planReminders(snapshot, defaultConfig(), fired, std::nullopt, now + minutes{15});
     TEST_CHECK(second.due.size() == 1 && second.due.front().notify);
   }
 
@@ -248,9 +259,15 @@ int main() {
     auto viaCaldav = timedEvent("caldav-xyz789@example.com", now + minutes{5}, {600});
     viaGoogle.calendarName = "Work";
     viaCaldav.calendarName = "Personal";
-    const auto plan =
-        calendar::planReminders(snapshotOf({viaGoogle, viaCaldav}), defaultConfig(), {}, std::nullopt, now);
-    const auto notifying = std::ranges::count_if(plan.due, [](const calendar::DueReminder& d) { return d.notify; });
+    const auto plan = calendar::planReminders(
+        snapshotOf({viaGoogle, viaCaldav}),
+        defaultConfig(),
+        {},
+        std::nullopt,
+        now
+    );
+    const auto notifying =
+        std::ranges::count_if(plan.due, [](const calendar::DueReminder& d) { return d.notify; });
     TEST_CHECK(plan.due.size() == 2);
     TEST_CHECK(notifying == 1);
   }
@@ -261,8 +278,10 @@ int main() {
     const auto a = timedEvent("a", now + minutes{5}, {600});
     auto b = timedEvent("b", now + minutes{5}, {600});
     b.title = "Other meeting";
-    const auto plan = calendar::planReminders(snapshotOf({a, b}), defaultConfig(), {}, std::nullopt, now);
-    const auto notifying = std::ranges::count_if(plan.due, [](const calendar::DueReminder& d) { return d.notify; });
+    const auto plan =
+        calendar::planReminders(snapshotOf({a, b}), defaultConfig(), {}, std::nullopt, now);
+    const auto notifying =
+        std::ranges::count_if(plan.due, [](const calendar::DueReminder& d) { return d.notify; });
     TEST_CHECK(notifying == 2);
   }
 
@@ -271,7 +290,8 @@ int main() {
     const auto now = at(1'700'000'000);
     CalendarEvent allDay = timedEvent("allday", now + hours{2}, {900});
     allDay.allDay = true;
-    const auto plan = calendar::planReminders(snapshotOf({allDay}), defaultConfig(), {}, std::nullopt, now);
+    const auto plan =
+        calendar::planReminders(snapshotOf({allDay}), defaultConfig(), {}, std::nullopt, now);
     TEST_CHECK(plan.due.empty());
   }
 
@@ -292,8 +312,13 @@ int main() {
     const auto now = at(1'700'000'000);
     auto config = defaultConfig();
     config.enabled = false;
-    const auto plan =
-        calendar::planReminders(snapshotOf({timedEvent("a", now + minutes{5}, {900})}), config, {}, std::nullopt, now);
+    const auto plan = calendar::planReminders(
+        snapshotOf({timedEvent("a", now + minutes{5}, {900})}),
+        config,
+        {},
+        std::nullopt,
+        now
+    );
     TEST_CHECK(plan.due.empty() && !plan.nextWake.has_value());
   }
 
@@ -305,10 +330,22 @@ int main() {
     auto withDefault = timedEvent("b", now + minutes{5});
     withDefault.declined = true;
     auto config = defaultConfig();
-    const auto plan = calendar::planReminders(snapshotOf({withLeads, withDefault}), config, {}, std::nullopt, now);
+    const auto plan = calendar::planReminders(
+        snapshotOf({withLeads, withDefault}),
+        config,
+        {},
+        std::nullopt,
+        now
+    );
     TEST_CHECK(plan.due.empty() && !plan.nextWake.has_value());
     config.useEventReminders = false;
-    const auto forced = calendar::planReminders(snapshotOf({withLeads, withDefault}), config, {}, std::nullopt, now);
+    const auto forced = calendar::planReminders(
+        snapshotOf({withLeads, withDefault}),
+        config,
+        {},
+        std::nullopt,
+        now
+    );
     TEST_CHECK(forced.due.empty());
   }
 
@@ -341,7 +378,8 @@ int main() {
     const auto plan = calendar::planReminders(snapshotOf({allDay}), config, {}, std::nullopt, now);
     TEST_CHECK(plan.digestDue && plan.digest.size() == 1);
 
-    const auto repeat = calendar::planReminders(snapshotOf({allDay}), config, {}, calendar::localDateKey(now), now);
+    const auto repeat =
+        calendar::planReminders(snapshotOf({allDay}), config, {}, calendar::localDateKey(now), now);
     TEST_CHECK(!repeat.digestDue);
   }
 
@@ -377,10 +415,12 @@ int main() {
     const auto now = system_clock::now();
     auto config = defaultConfig();
     config.allDayDigestTime = "00:00";
-    const auto tomorrow = time_point_cast<system_clock::duration>(
-        current_zone()->to_sys(floor<days>(current_zone()->to_local(now)) + days{1}, choose::earliest)
-    );
-    const auto shown = calendar::planReminders(snapshotOf({}), config, {}, calendar::localDateKey(now), now);
+    const auto tomorrow = time_point_cast<system_clock::duration>(current_zone()->to_sys(
+        floor<days>(current_zone()->to_local(now)) + days{1},
+        choose::earliest
+    ));
+    const auto shown =
+        calendar::planReminders(snapshotOf({}), config, {}, calendar::localDateKey(now), now);
     TEST_CHECK(shown.nextWake == tomorrow);
     const auto empty = calendar::planReminders(snapshotOf({}), config, {}, std::nullopt, now);
     TEST_CHECK(empty.nextWake == tomorrow);
@@ -450,10 +490,12 @@ int main() {
     const auto midnight = [zone](local_days day) {
       return time_point_cast<system_clock::duration>(zone->to_sys(day, choose::earliest));
     };
-    // The last day of an all-day event spanning [firstDay, firstDay + 2): prefer a day that is shorter
-    // than 24 hours, since subtracting elapsed hours from the exclusive end lands on the wrong date.
+    // The last day of an all-day event spanning [firstDay, firstDay + 2): prefer a day that is
+    // shorter than 24 hours, since subtracting elapsed hours from the exclusive end lands on the
+    // wrong date.
     local_days lastDay{2026y / January / 2};
-    for (local_days day{2026y / January / 2}; day < local_days{2027y / January / 1}; day += days{1}) {
+    for (local_days day{2026y / January / 2}; day < local_days{2027y / January / 1};
+         day += days{1}) {
       if (midnight(day + days{1}) - midnight(day) < hours{24}) {
         lastDay = day;
         break;

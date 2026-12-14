@@ -9,9 +9,12 @@
 
 namespace nythera::ipc {
 
-  inline std::vector<std::string> splitWords(std::string_view text) { return StringUtils::splitWhitespace(text); }
+  inline std::vector<std::string> splitWords(std::string_view text) {
+    return StringUtils::splitWhitespace(text);
+  }
 
-  inline std::optional<float> parseNormalizedOrPercent(std::string_view token, float maxPercent = 100.0F) {
+  inline std::optional<float>
+  parseNormalizedOrPercent(std::string_view token, float maxPercent = 100.0F) {
     std::string value(token);
     bool isPercent = false;
     if (!value.empty() && value.back() == '%') {

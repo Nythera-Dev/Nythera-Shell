@@ -156,7 +156,8 @@ namespace {
 
   float toastBorderWidth(const ConfigService* config, Urgency urgency, float scale) {
     if (config == nullptr) {
-      return (urgency == Urgency::Critical ? Style::emphasizedBorderWidth : Style::borderWidth) * scale;
+      return (urgency == Urgency::Critical ? Style::emphasizedBorderWidth : Style::borderWidth)
+          * scale;
     }
     const auto& notification = config->config().notification;
     if (!notification.border) {
@@ -212,9 +213,12 @@ namespace {
 
   float bodyFontSize(float scale) { return kBodyFontSize * scale; }
 
-  [[nodiscard]] float maxToastCardHeight(float scale) { return static_cast<float>(kMaxToastCardHeight) * scale; }
+  [[nodiscard]] float maxToastCardHeight(float scale) {
+    return static_cast<float>(kMaxToastCardHeight) * scale;
+  }
   [[nodiscard]] float maxToastCardHeight(float scale, bool expandedJob) {
-    return static_cast<float>(expandedJob ? kMaxExpandedJobCardHeight : kMaxToastCardHeight) * scale;
+    return static_cast<float>(expandedJob ? kMaxExpandedJobCardHeight : kMaxToastCardHeight)
+        * scale;
   }
 
   std::uint32_t surfaceWidth(float scale, float width, float innerPadX) {
@@ -239,11 +243,17 @@ namespace {
   }
 
   float contentOffsetForReveal(float reveal, float scale) {
-    return std::round(static_cast<float>(kContentSlideOffset) * scale * (1.0F - std::clamp(reveal, 0.0F, 1.0F)));
+    return std::round(
+        static_cast<float>(kContentSlideOffset) * scale * (1.0F - std::clamp(reveal, 0.0F, 1.0F))
+    );
   }
 
   float cardRevealFromNode(
-      const Node* cardNode, NotificationToast::RevealDirection direction, float cardHeight, float scale, float width
+      const Node* cardNode,
+      NotificationToast::RevealDirection direction,
+      float cardHeight,
+      float scale,
+      float width
   ) {
     if (cardNode == nullptr) {
       return 0.0F;
@@ -273,8 +283,16 @@ namespace {
   }
 
   void applyCardRevealNodes(
-      Node* cardNode, Node* cardContent, Node* cardForeground, float reveal, float y,
-      NotificationToast::RevealDirection direction, float cardHeight, float scale, float width, float edgePadX
+      Node* cardNode,
+      Node* cardContent,
+      Node* cardForeground,
+      float reveal,
+      float y,
+      NotificationToast::RevealDirection direction,
+      float cardHeight,
+      float scale,
+      float width,
+      float edgePadX
   ) {
     if (cardNode == nullptr || cardContent == nullptr || cardForeground == nullptr) {
       return;
@@ -325,7 +343,9 @@ namespace {
     }
   }
 
-  std::int32_t outputLogicalHeight(const WaylandOutput& output) { return output.effectiveLogicalHeight(); }
+  std::int32_t outputLogicalHeight(const WaylandOutput& output) {
+    return output.effectiveLogicalHeight();
+  }
 
   float notificationTextMaxWidth(float scale, float width, bool showActions) {
     return std::max(
@@ -354,11 +374,15 @@ namespace {
   bool shouldShowCloseButton() { return Style::closeButtonsEnabled(); }
 
   std::unique_ptr<Button> makeNotificationActionButton(
-      std::string_view actionKey, std::string_view label, float scale, const NotificationPresentationHints& hints
+      std::string_view actionKey,
+      std::string_view label,
+      float scale,
+      const NotificationPresentationHints& hints
   ) {
     if (hints.compactActions) {
       std::string glyph;
-      if (const auto it = hints.actionGlyphs.find(std::string(actionKey)); it != hints.actionGlyphs.end()) {
+      if (const auto it = hints.actionGlyphs.find(std::string(actionKey));
+          it != hints.actionGlyphs.end()) {
         glyph = it->second;
       }
       return nythera::shell::makeJobControlButton(std::string(label), std::move(glyph), scale);
@@ -375,7 +399,8 @@ namespace {
     std::string statusLine;
   };
 
-  BodyWithStatusLine splitBodyStatusLine(std::string_view displayBody, const NotificationPresentationHints& hints) {
+  BodyWithStatusLine
+  splitBodyStatusLine(std::string_view displayBody, const NotificationPresentationHints& hints) {
     if (hints.statusLineGlyph.empty() && hints.statusLineTone.empty()) {
       return {std::string(displayBody), {}};
     }
@@ -401,8 +426,12 @@ namespace {
     return colorSpecFromRole(ColorRole::OnSurfaceVariant);
   }
 
-  std::unique_ptr<Flex>
-  makeStatusLineRow(std::string_view text, const NotificationPresentationHints& hints, float maxWidth, float scale) {
+  std::unique_ptr<Flex> makeStatusLineRow(
+      std::string_view text,
+      const NotificationPresentationHints& hints,
+      float maxWidth,
+      float scale
+  ) {
     const float glyphSize = bodyFontSize(scale);
     const float gap = Style::spaceXs * scale;
     const ColorSpec toneColor = presentationToneColor(hints.statusLineTone);
@@ -411,7 +440,9 @@ namespace {
         .gap = gap,
         .padding = 0.0F,
         .width = maxWidth,
-        .configure = [scale](Flex& r) { r.setPadding(Style::spaceXs * 0.5F * scale, 0.0F, 0.0F, 0.0F); },
+        .configure = [scale](Flex& r) {
+          r.setPadding(Style::spaceXs * 0.5F * scale, 0.0F, 0.0F, 0.0F);
+        },
     });
     const bool hasGlyph = !hints.statusLineGlyph.empty();
     if (hasGlyph) {
@@ -469,11 +500,13 @@ namespace {
                                        : i18n::tr("notifications.internal.job-in-progress");
     if (job.suspensionPending) {
       status = i18n::tr(
-          *job.suspensionPending ? "notifications.internal.job-pausing" : "notifications.internal.job-resuming"
+          *job.suspensionPending ? "notifications.internal.job-pausing"
+                                 : "notifications.internal.job-resuming"
       );
     }
     if (const auto fraction = job.fraction()) {
-      status += " · " + std::to_string(static_cast<unsigned>(std::lround(*fraction * 100.0F))) + "%";
+      status +=
+          " · " + std::to_string(static_cast<unsigned>(std::lround(*fraction * 100.0F))) + "%";
     }
     return status;
   }
@@ -488,8 +521,12 @@ namespace {
       return {};
     }
     const long double sum = std::accumulate(job.speedHistory.begin(), job.speedHistory.end(), 0.0L);
-    const auto average = static_cast<std::uint64_t>(sum / static_cast<long double>(job.speedHistory.size()));
-    return i18n::tr("notifications.internal.job-average-speed") + " " + formatJobBytes(average) + "/s";
+    const auto average =
+        static_cast<std::uint64_t>(sum / static_cast<long double>(job.speedHistory.size()));
+    return i18n::tr("notifications.internal.job-average-speed")
+        + " "
+        + formatJobBytes(average)
+        + "/s";
   }
 
   std::string currentJobSpeedDescription(const JobProgress& job) {
@@ -521,13 +558,16 @@ namespace {
       add(false, i18n::tr("notifications.internal.job-speed"), formatJobBytes(*speed) + "/s");
     }
     if (job.processedDirectories || job.totalDirectories) {
-      add(true, i18n::tr("notifications.internal.job-directories"),
+      add(true,
+          i18n::tr("notifications.internal.job-directories"),
           std::to_string(job.processedDirectories.value_or(0))
               + " / "
               + std::to_string(job.totalDirectories.value_or(0)));
     }
     if (job.elapsedTime) {
-      add(true, i18n::tr("notifications.internal.job-elapsed"), formatJobDuration(*job.elapsedTime));
+      add(true,
+          i18n::tr("notifications.internal.job-elapsed"),
+          formatJobDuration(*job.elapsedTime));
     }
     return rows;
   }
@@ -558,7 +598,9 @@ namespace {
     const auto scale = speedChartMaximum(job);
     samples.reserve(job.speedHistory.size());
     for (const auto sample : job.speedHistory) {
-      samples.push_back(static_cast<float>(static_cast<double>(sample) / static_cast<double>(scale)));
+      samples.push_back(
+          static_cast<float>(static_cast<double>(sample) / static_cast<double>(scale))
+      );
     }
     return samples;
   }
@@ -575,7 +617,8 @@ namespace {
     }
   }
 
-  bool showToastProgressAccent(const ConfigService* config, Urgency urgency, int displayDurationMs) {
+  bool
+  showToastProgressAccent(const ConfigService* config, Urgency urgency, int displayDurationMs) {
     if (config != nullptr && !config->config().notification.showProgressBar) {
       return false;
     }
@@ -583,7 +626,9 @@ namespace {
   }
 
   std::vector<std::unique_ptr<Button>> collectNotificationActionButtons(
-      const std::vector<std::string>& actions, float scale, const NotificationPresentationHints& hints
+      const std::vector<std::string>& actions,
+      float scale,
+      const NotificationPresentationHints& hints
   ) {
     std::vector<std::unique_ptr<Button>> buttons;
     const std::size_t limit = std::min(actions.size(), kMaxNotificationActions * 2);
@@ -602,7 +647,11 @@ namespace {
   }
 
   float layoutNotificationActionsRow(
-      Renderer& renderer, Flex& container, std::vector<std::unique_ptr<Button>>& buttons, float scale, float width,
+      Renderer& renderer,
+      Flex& container,
+      std::vector<std::unique_ptr<Button>>& buttons,
+      float scale,
+      float width,
       bool compact = false
   ) {
     const float maxRowWidth = notificationTextMaxWidth(scale, width, true);
@@ -633,9 +682,18 @@ namespace {
   }
 
   float measureToastCardHeight(
-      Renderer& renderer, const ConfigService* config, std::string_view appName, std::string_view summary,
-      std::string_view body, const std::vector<std::string>& actions, Urgency urgency, int displayDurationMs,
-      int summaryLines, int bodyLines, float scale, const NotificationPresentationHints& hints = {}
+      Renderer& renderer,
+      const ConfigService* config,
+      std::string_view appName,
+      std::string_view summary,
+      std::string_view body,
+      const std::vector<std::string>& actions,
+      Urgency urgency,
+      int displayDurationMs,
+      int summaryLines,
+      int bodyLines,
+      float scale,
+      const NotificationPresentationHints& hints = {}
   ) {
     const float width = notificationWidth(config);
     const float cardW = cardWidth(scale, width);
@@ -658,7 +716,9 @@ namespace {
               .orientation = ProgressBarOrientation::HorizontalCentered,
               .width = std::max(0.0F, cardW - topProgressInset(scale) * 2.0F),
               .height = progressHeight(scale),
-              .configure = [scale](ProgressBar& progress) { progress.setPosition(topProgressInset(scale), 0.0F); },
+              .configure = [scale](ProgressBar& progress) {
+                progress.setPosition(topProgressInset(scale), 0.0F);
+              },
           })
       );
     }
@@ -712,8 +772,9 @@ namespace {
       }
     }
 
-    auto buttons = shouldShowNotificationActions(config) ? collectNotificationActionButtons(actions, scale, hints)
-                                                         : std::vector<std::unique_ptr<Button>>{};
+    auto buttons = shouldShowNotificationActions(config)
+        ? collectNotificationActionButtons(actions, scale, hints)
+        : std::vector<std::unique_ptr<Button>>{};
     if (!buttons.empty()) {
       auto actionsRow = ui::column({
           .padding = hints.compactActions ? 0.0F : Style::spaceXs * scale,
@@ -723,7 +784,14 @@ namespace {
             }
           },
       });
-      layoutNotificationActionsRow(renderer, *actionsRow, buttons, scale, width, hints.compactActions);
+      layoutNotificationActionsRow(
+          renderer,
+          *actionsRow,
+          buttons,
+          scale,
+          width,
+          hints.compactActions
+      );
       textColumn->addChild(std::move(actionsRow));
     }
 
@@ -756,7 +824,9 @@ namespace {
 
   bool isRemoteIconUrl(std::string_view url) { return uri::isRemoteUrl(url); }
 
-  std::string normalizeLocalIconPath(std::string_view iconValue) { return uri::normalizeFileUrl(iconValue); }
+  std::string normalizeLocalIconPath(std::string_view iconValue) {
+    return uri::normalizeFileUrl(iconValue);
+  }
 
   bool isBottomPosition(std::string_view position) { return position.starts_with("bottom_"); }
 
@@ -777,8 +847,10 @@ namespace {
     std::int32_t left = 0;
   };
 
-  ToastSurfaceMargins toastSurfaceMargins(std::string_view position, int offsetX, int offsetY, float scale) {
-    const auto sideMargin = shell::surface_edge_inset::resolve(offsetX, paddingX(scale)).layerMargin;
+  ToastSurfaceMargins
+  toastSurfaceMargins(std::string_view position, int offsetX, int offsetY, float scale) {
+    const auto sideMargin =
+        shell::surface_edge_inset::resolve(offsetX, paddingX(scale)).layerMargin;
     const auto verticalMargin = static_cast<std::int32_t>(offsetY);
     ToastSurfaceMargins margins{
         .top = verticalMargin,
@@ -794,7 +866,8 @@ namespace {
   }
 
   std::filesystem::path remoteIconCachePath(std::string_view url) {
-    const std::filesystem::path cacheDir = std::filesystem::path("/tmp") / "nythera-notification-icons";
+    const std::filesystem::path cacheDir =
+        std::filesystem::path("/tmp") / "nythera-notification-icons";
     const std::size_t hash = std::hash<std::string_view>{}(url);
     return cacheDir / (std::to_string(hash) + ".img");
   }
@@ -819,8 +892,13 @@ NotificationToast::~NotificationToast() {
 }
 
 void NotificationToast::initialize(
-    WaylandConnection& wayland, CompositorPlatform& platform, ConfigService* config, NotificationManager* notifications,
-    RenderContext* renderContext, HttpClient* httpClient, JobProgressManager* jobs
+    WaylandConnection& wayland,
+    CompositorPlatform& platform,
+    ConfigService* config,
+    NotificationManager* notifications,
+    RenderContext* renderContext,
+    HttpClient* httpClient,
+    JobProgressManager* jobs
 ) {
   m_wayland = &wayland;
   m_platform = &platform;
@@ -833,9 +911,10 @@ void NotificationToast::initialize(
     m_jobs->setCallback(&NotificationToast::jobProgressCallback, this);
   }
 
-  m_callbackToken = m_notifications->addEventCallback([this](const Notification& n, NotificationEvent event) {
-    onNotificationEvent(n, event);
-  });
+  m_callbackToken =
+      m_notifications->addEventCallback([this](const Notification& n, NotificationEvent event) {
+        onNotificationEvent(n, event);
+      });
 }
 
 float NotificationToast::horizontalInnerPad(float scale) const {
@@ -869,7 +948,8 @@ void NotificationToast::onConfigReload() {
     if (entry.exiting || (!newestOnEdge && !wasPlaced[i])) {
       continue;
     }
-    if (const auto placement = findPlacementY(entry.height, entry.targetOutput); placement.has_value()) {
+    if (const auto placement = findPlacementY(entry.height, entry.targetOutput);
+        placement.has_value()) {
       entry.y = *placement;
       if (!wasPlaced[i]) {
         entry.remainingProgress = 1.0F;
@@ -919,7 +999,8 @@ void NotificationToast::hideDndSuppressed() {
     if (entry.rawTimeoutMs > 0 && m_notifications != nullptr) {
       const float remaining = std::clamp(entry.remainingProgress, 0.0F, 1.0F);
       const int32_t remainingMs = std::max<int32_t>(
-          0, static_cast<int32_t>(std::ceil(static_cast<float>(entry.displayDurationMs) * remaining))
+          0,
+          static_cast<int32_t>(std::ceil(static_cast<float>(entry.displayDurationMs) * remaining))
       );
       m_notifications->resumeExpiry(entry.notificationId, remainingMs);
     }
@@ -950,7 +1031,9 @@ void NotificationToast::requestRedraw() {
 // --- Notification events ---
 
 void NotificationToast::onNotificationEvent(const Notification& n, NotificationEvent event) {
-  const bool dnd = m_notifications && m_notifications->doNotDisturb() && n.dndPolicy == NotificationDndPolicy::Respect;
+  const bool dnd = m_notifications
+      && m_notifications->doNotDisturb()
+      && n.dndPolicy == NotificationDndPolicy::Respect;
   if ((!dnd || event == NotificationEvent::Closed) && m_interceptor && m_interceptor(n, event)) {
     return;
   }
@@ -980,7 +1063,8 @@ void NotificationToast::onNotificationEvent(const Notification& n, NotificationE
             || m_entries[i].summary != n.summary
             || m_entries[i].body != n.body
             || m_entries[i].presentationHints != nextHints;
-        const bool actionSetChanged = (m_entries[i].actions != n.actions) || (m_entries[i].icon != n.icon);
+        const bool actionSetChanged =
+            (m_entries[i].actions != n.actions) || (m_entries[i].icon != n.icon);
         const bool imageDataChanged = (m_entries[i].imageData != n.imageData);
         const float previousHeight = m_entries[i].height;
         const int prevToastBodyLines = m_entries[i].toastBodyLines;
@@ -1002,7 +1086,8 @@ void NotificationToast::onNotificationEvent(const Notification& n, NotificationE
         m_entries[i].rawTimeoutMs = n.timeout;
         m_entries[i].remainingProgress = 1.0F;
         refreshEntryGeometry(m_entries[i]);
-        const bool showAccent = showToastProgressAccent(m_config, m_entries[i].urgency, m_entries[i].displayDurationMs);
+        const bool showAccent =
+            showToastProgressAccent(m_config, m_entries[i].urgency, m_entries[i].displayDurationMs);
         const bool layoutChanged = contentChanged
             || actionSetChanged
             || imageDataChanged
@@ -1020,7 +1105,9 @@ void NotificationToast::onNotificationEvent(const Notification& n, NotificationE
           } else {
             m_entries[i].y = kQueuedY;
           }
-          if (!hasPlacement(m_entries[i]) && m_entries[i].rawTimeoutMs > 0 && m_notifications != nullptr) {
+          if (!hasPlacement(m_entries[i])
+              && m_entries[i].rawTimeoutMs > 0
+              && m_notifications != nullptr) {
             m_notifications->pauseExpiry(n.id);
           }
         }
@@ -1038,7 +1125,8 @@ void NotificationToast::onNotificationEvent(const Notification& n, NotificationE
 
           if (layoutChanged) {
             const float preservedReveal = cardReveal(cs, cs.clipHeight);
-            const float preservedContentOpacity = cs.cardForeground != nullptr ? cs.cardForeground->opacity() : 1.0F;
+            const float preservedContentOpacity =
+                cs.cardForeground != nullptr ? cs.cardForeground->opacity() : 1.0F;
             // If the entry reveal animation was still running when this update/replace
             // arrived (e.g. Thunar replacing its USB notification mid-reveal), the rebuilt
             // card would otherwise be frozen at the partial reveal forever — leaving it
@@ -1065,10 +1153,24 @@ void NotificationToast::onNotificationEvent(const Notification& n, NotificationE
 
             cs = {};
             InputArea* rebuilt = buildCard(
-                *inst, m_entries[i], &cs.cardContent, &cs.cardForeground, &cs.progressBar, &cs.actionsRowNode,
-                &cs.inlineReplyRowNode, &cs.inlineReplyInput, &cs.jobDetailsButton, &cs.jobPauseButton,
-                &cs.jobProgressLabel, &cs.jobTitleLabel, &cs.jobInfoLabel, &cs.jobEtaLabel, &cs.jobSpeedGraph,
-                &cs.jobSpeedAxisLabels, &cs.jobSpeedSummaryLabels, &cs.jobDetailValues
+                *inst,
+                m_entries[i],
+                &cs.cardContent,
+                &cs.cardForeground,
+                &cs.progressBar,
+                &cs.actionsRowNode,
+                &cs.inlineReplyRowNode,
+                &cs.inlineReplyInput,
+                &cs.jobDetailsButton,
+                &cs.jobPauseButton,
+                &cs.jobProgressLabel,
+                &cs.jobTitleLabel,
+                &cs.jobInfoLabel,
+                &cs.jobEtaLabel,
+                &cs.jobSpeedGraph,
+                &cs.jobSpeedAxisLabels,
+                &cs.jobSpeedSummaryLabels,
+                &cs.jobDetailValues
             );
             cs.cardNode = rebuilt;
             cs.clipHeight = rebuilt->height();
@@ -1077,7 +1179,8 @@ void NotificationToast::onNotificationEvent(const Notification& n, NotificationE
             if (cs.cardForeground != nullptr) {
               cs.cardForeground->setOpacity(preservedContentOpacity);
               cs.cardForeground->setPosition(
-                  contentOffsetForReveal(preservedReveal, notificationUiScale(m_config)), 0.0F
+                  contentOffsetForReveal(preservedReveal, notificationUiScale(m_config)),
+                  0.0F
               );
             }
             if (inst->sceneRoot != nullptr) {
@@ -1089,13 +1192,30 @@ void NotificationToast::onNotificationEvent(const Notification& n, NotificationE
               const float targetY = cardSurfaceY(*inst, i);
               Instance* instPtr = inst.get();
               cs.entryAnimId = inst->animations.animate(
-                  preservedReveal, 1.0F, Style::animNormal, Easing::EaseOutCubic,
-                  [this, viewport = cs.cardNode, content = cs.cardContent, foreground = cs.cardForeground, targetY,
-                   cardHeight = cs.clipHeight, scale = notificationUiScale(m_config),
+                  preservedReveal,
+                  1.0F,
+                  Style::animNormal,
+                  Easing::EaseOutCubic,
+                  [this,
+                   viewport = cs.cardNode,
+                   content = cs.cardContent,
+                   foreground = cs.cardForeground,
+                   targetY,
+                   cardHeight = cs.clipHeight,
+                   scale = notificationUiScale(m_config),
                    width = notificationWidth(m_config),
                    edgePad = horizontalInnerPad(notificationUiScale(m_config))](float v) {
                     applyCardRevealNodes(
-                        viewport, content, foreground, v, targetY, revealDirection(), cardHeight, scale, width, edgePad
+                        viewport,
+                        content,
+                        foreground,
+                        v,
+                        targetY,
+                        revealDirection(),
+                        cardHeight,
+                        scale,
+                        width,
+                        edgePad
                     );
                   },
                   [this, instPtr, id = n.id] {
@@ -1119,7 +1239,8 @@ void NotificationToast::onNotificationEvent(const Notification& n, NotificationE
             inst->animations.cancel(cs.countdownAnimId);
           }
           if (cs.progressBar != nullptr) {
-            const auto progress = m_entries[i].job ? m_entries[i].job->fraction() : std::optional<float>{1.0F};
+            const auto progress =
+                m_entries[i].job ? m_entries[i].job->fraction() : std::optional<float>{1.0F};
             const bool visible = m_entries[i].job ? progress.has_value() : showAccent;
             cs.progressBar->setVisible(visible);
             cs.progressBar->setParticipatesInLayout(visible);
@@ -1128,10 +1249,14 @@ void NotificationToast::onNotificationEvent(const Notification& n, NotificationE
           if (m_entries[i].job || newDuration < 0 || hovered) {
             cs.countdownAnimId = 0;
           } else {
-            const void* countdownOwner = cs.progressBar != nullptr ? static_cast<const void*>(cs.progressBar)
-                                                                   : static_cast<const void*>(cs.cardForeground);
+            const void* countdownOwner = cs.progressBar != nullptr
+                ? static_cast<const void*>(cs.progressBar)
+                : static_cast<const void*>(cs.cardForeground);
             cs.countdownAnimId = inst->animations.animateTimer(
-                1.0F, 0.0F, static_cast<float>(newDuration), Easing::Linear,
+                1.0F,
+                0.0F,
+                static_cast<float>(newDuration),
+                Easing::Linear,
                 [this, pb = cs.progressBar, notificationId = n.id](float v) {
                   if (pb != nullptr) {
                     pb->setProgress(v);
@@ -1140,7 +1265,9 @@ void NotificationToast::onNotificationEvent(const Notification& n, NotificationE
                     popup->remainingProgress = v;
                   }
                 },
-                [this, id = n.id] { DeferredCall::callLater([this, id] { requestClose(id, CloseReason::Expired); }); },
+                [this, id = n.id] {
+                  DeferredCall::callLater([this, id] { requestClose(id, CloseReason::Expired); });
+                },
                 countdownOwner
             );
           }
@@ -1149,8 +1276,13 @@ void NotificationToast::onNotificationEvent(const Notification& n, NotificationE
           if (cs.cardForeground != nullptr) {
             cs.cardForeground->setOpacity(0.7F);
             inst->animations.animate(
-                0.7F, 1.0F, Style::animFast, Easing::EaseOutCubic,
-                [content = cs.cardForeground](float v) { content->setOpacity(v); }, {}, cs.cardForeground
+                0.7F,
+                1.0F,
+                Style::animFast,
+                Easing::EaseOutCubic,
+                [content = cs.cardForeground](float v) { content->setOpacity(v); },
+                {},
+                cs.cardForeground
             );
           }
 
@@ -1179,13 +1311,19 @@ void NotificationToast::onNotificationEvent(const Notification& n, NotificationE
     break;
   }
   case NotificationEvent::Closed:
-    std::erase_if(m_pendingAdds, [id = n.id](const Notification& pending) { return pending.id == id; });
+    std::erase_if(m_pendingAdds, [id = n.id](const Notification& pending) {
+      return pending.id == id;
+    });
     removePopup(n.id);
     break;
   }
 }
 
-void NotificationToast::jobProgressCallback(void* context, const JobProgress& job, JobProgressEvent event) {
+void NotificationToast::jobProgressCallback(
+    void* context,
+    const JobProgress& job,
+    JobProgressEvent event
+) {
   static_cast<NotificationToast*>(context)->onJobProgressEvent(job, event);
 }
 
@@ -1210,7 +1348,9 @@ void NotificationToast::onJobProgressEvent(const JobProgress& job, JobProgressEv
         return true;
       }
       return m_notifications != nullptr
-          && std::ranges::any_of(m_notifications->all(), [id](const Notification& n) { return n.id == id; });
+          && std::ranges::any_of(m_notifications->all(), [id](const Notification& n) {
+               return n.id == id;
+             });
     };
     while (m_nextJobPopupId == 0 || isUsed(m_nextJobPopupId)) {
       --m_nextJobPopupId;
@@ -1243,7 +1383,8 @@ void NotificationToast::onJobProgressEvent(const JobProgress& job, JobProgressEv
   const bool primaryChanged = entry->summary != title || entry->body != job.infoMessage;
   const bool infoGeometryChanged = countTextLines(entry->body) != countTextLines(job.infoMessage);
   const auto progress = job.fraction();
-  const bool progressVisibilityChanged = (previous && previous->fraction().has_value()) != progress.has_value();
+  const bool progressVisibilityChanged =
+      (previous && previous->fraction().has_value()) != progress.has_value();
   const bool controlStateChanged = !previous
       || previous->suspended != job.suspended
       || previous->suspensionPending != job.suspensionPending
@@ -1251,13 +1392,18 @@ void NotificationToast::onJobProgressEvent(const JobProgress& job, JobProgressEv
       || previous->titleGlyph != job.titleGlyph
       || previous->titleGlyphTone != job.titleGlyphTone;
   const bool chartVisible = entry->jobExpanded && job.speedHistory.size() >= 2;
-  const bool previousChartVisible = entry->jobExpanded && previous && previous->speedHistory.size() >= 2;
-  const auto previousDetails = previous ? jobDetailRows(*previous, previousChartVisible) : std::vector<JobDetailRow>{};
+  const bool previousChartVisible =
+      entry->jobExpanded && previous && previous->speedHistory.size() >= 2;
+  const auto previousDetails =
+      previous ? jobDetailRows(*previous, previousChartVisible) : std::vector<JobDetailRow>{};
   const auto nextDetails = jobDetailRows(job, chartVisible);
-  const bool detailsShapeChanged =
-      !std::ranges::equal(previousDetails, nextDetails, [](const JobDetailRow& lhs, const JobDetailRow& rhs) {
+  const bool detailsShapeChanged = !std::ranges::equal(
+      previousDetails,
+      nextDetails,
+      [](const JobDetailRow& lhs, const JobDetailRow& rhs) {
         return lhs.statistics == rhs.statistics && lhs.label == rhs.label;
-      });
+      }
+  );
   const bool detailsChanged = !previous
       || previous->processedBytes != job.processedBytes
       || previous->totalBytes != job.totalBytes
@@ -1306,7 +1452,9 @@ void NotificationToast::onJobProgressEvent(const JobProgress& job, JobProgressEv
   if (entry->jobExpanded && detailsChanged) {
     for (auto& instance : m_instances) {
       if (auto* state = findCardState(*instance, popupId); state != nullptr) {
-        for (std::size_t index = 0; index < nextDetails.size() && index < state->jobDetailValues.size(); ++index) {
+        for (std::size_t index = 0;
+             index < nextDetails.size() && index < state->jobDetailValues.size();
+             ++index) {
           state->jobDetailValues[index]->setText(nextDetails[index].value);
         }
         if (instance->surface != nullptr) {
@@ -1331,8 +1479,11 @@ void NotificationToast::onJobProgressEvent(const JobProgress& job, JobProgressEv
           state->jobSpeedGraph->setValues(normalizedSpeedHistory(job));
           const auto maximum = speedChartMaximum(job);
           constexpr std::array<double, 5> kTicks{1.0, 0.75, 0.5, 0.25, 0.0};
-          for (std::size_t index = 0; index < kTicks.size() && index < state->jobSpeedAxisLabels.size(); ++index) {
-            const auto value = static_cast<std::uint64_t>(static_cast<double>(maximum) * kTicks[index]);
+          for (std::size_t index = 0;
+               index < kTicks.size() && index < state->jobSpeedAxisLabels.size();
+               ++index) {
+            const auto value =
+                static_cast<std::uint64_t>(static_cast<double>(maximum) * kTicks[index]);
             state->jobSpeedAxisLabels[index]->setText(
                 index == 0 || value > 0 ? formatJobBytes(value) + "/s" : std::string{}
             );
@@ -1385,10 +1536,24 @@ void NotificationToast::rebuildJobCard(std::uint32_t popupId) {
       continue;
     }
     InputArea* card = buildCard(
-        *instance, *it, &state.cardContent, &state.cardForeground, &state.progressBar, &state.actionsRowNode,
-        &state.inlineReplyRowNode, &state.inlineReplyInput, &state.jobDetailsButton, &state.jobPauseButton,
-        &state.jobProgressLabel, &state.jobTitleLabel, &state.jobInfoLabel, &state.jobEtaLabel, &state.jobSpeedGraph,
-        &state.jobSpeedAxisLabels, &state.jobSpeedSummaryLabels, &state.jobDetailValues
+        *instance,
+        *it,
+        &state.cardContent,
+        &state.cardForeground,
+        &state.progressBar,
+        &state.actionsRowNode,
+        &state.inlineReplyRowNode,
+        &state.inlineReplyInput,
+        &state.jobDetailsButton,
+        &state.jobPauseButton,
+        &state.jobProgressLabel,
+        &state.jobTitleLabel,
+        &state.jobInfoLabel,
+        &state.jobEtaLabel,
+        &state.jobSpeedGraph,
+        &state.jobSpeedAxisLabels,
+        &state.jobSpeedSummaryLabels,
+        &state.jobDetailValues
     );
     state.cardNode = card;
     state.clipHeight = card->height();
@@ -1406,7 +1571,8 @@ void NotificationToast::rebuildJobCard(std::uint32_t popupId) {
   const bool geometryChanged = std::abs(previousHeight - it->height) > 0.5F;
   if (geometryChanged) {
     if (hasPlacement(*it) && isBottomStacking()) {
-      it->y = std::max(paddingTop(notificationUiScale(m_config)), it->y + previousHeight - it->height);
+      it->y =
+          std::max(paddingTop(notificationUiScale(m_config)), it->y + previousHeight - it->height);
     }
     collapseStack();
     if (hasPlacement(*it) && it->y + it->height > maxPlacementBottom(it->targetOutput) + 0.5F) {
@@ -1435,7 +1601,9 @@ void NotificationToast::rebuildJobCard(std::uint32_t popupId) {
 }
 
 void NotificationToast::dismissJobPopup(std::uint32_t popupId) {
-  const auto it = std::ranges::find_if(m_jobPopupIds, [popupId](const auto& item) { return item.second == popupId; });
+  const auto it = std::ranges::find_if(m_jobPopupIds, [popupId](const auto& item) {
+    return item.second == popupId;
+  });
   if (it == m_jobPopupIds.end()) {
     return;
   }
@@ -1491,11 +1659,13 @@ void NotificationToast::addPopup(const Notification& n) {
   entry.rawTimeoutMs = n.timeout;
   entry.remainingProgress = 1.0F;
   if (m_notifications != nullptr) {
-    entry.presentationHints = m_notifications->presentationHints(n.id).value_or(NotificationPresentationHints{});
+    entry.presentationHints =
+        m_notifications->presentationHints(n.id).value_or(NotificationPresentationHints{});
   }
   if (m_jobs != nullptr) {
-    const auto jobEntry =
-        std::ranges::find_if(m_jobPopupIds, [id = n.id](const auto& item) { return item.second == id; });
+    const auto jobEntry = std::ranges::find_if(m_jobPopupIds, [id = n.id](const auto& item) {
+      return item.second == id;
+    });
     if (jobEntry != m_jobPopupIds.end()) {
       if (const auto* job = m_jobs->find(jobEntry->first); job != nullptr) {
         entry.job = *job;
@@ -1506,12 +1676,15 @@ void NotificationToast::addPopup(const Notification& n) {
   bool placed = false;
   if (isNewestOnEdge()) {
     const float placementBottom = maxPlacementBottom(entry.targetOutput);
-    const float edgeY = isBottomStacking() ? placementBottom - entry.height : paddingTop(notificationUiScale(m_config));
+    const float edgeY = isBottomStacking() ? placementBottom - entry.height
+                                           : paddingTop(notificationUiScale(m_config));
     if (edgeY >= 0.0F && edgeY + entry.height <= placementBottom + 0.5F) {
       entry.y = edgeY;
       placed = true;
     }
-  } else if (const auto placement = findPlacementY(entry.height, entry.targetOutput); placement.has_value()) {
+  } else if (
+      const auto placement = findPlacementY(entry.height, entry.targetOutput); placement.has_value()
+  ) {
     entry.y = *placement;
     placed = true;
   }
@@ -1591,7 +1764,8 @@ void NotificationToast::dismissPopup(std::size_t index) {
   }
   entry.exiting = true;
   entry.exitFallbackTimer.start(
-      std::chrono::milliseconds(Style::animNormal) + kExitFallbackGrace, [this, notificationId = entry.notificationId] {
+      std::chrono::milliseconds(Style::animNormal) + kExitFallbackGrace,
+      [this, notificationId = entry.notificationId] {
         if (findEntry(notificationId) != nullptr) {
           finishRemoval(notificationId);
           for (auto& inst : m_instances) {
@@ -1655,7 +1829,11 @@ void NotificationToast::finishRemoval(uint32_t notificationId) {
 
 // --- Per-instance card management ---
 
-void NotificationToast::addCardToInstance(Instance& inst, std::size_t entryIndex, bool fromSceneRebuild) {
+void NotificationToast::addCardToInstance(
+    Instance& inst,
+    std::size_t entryIndex,
+    bool fromSceneRebuild
+) {
   auto& entry = m_entries[entryIndex];
   if (!entryTargetsOutput(entry, inst.output)
       || !hasPlacement(entry)
@@ -1670,9 +1848,23 @@ void NotificationToast::addCardToInstance(Instance& inst, std::size_t entryIndex
   auto& cs = inst.cards[entryIndex];
   cs = {};
   InputArea* card = buildCard(
-      inst, entry, &cs.cardContent, &cs.cardForeground, &cs.progressBar, &cs.actionsRowNode, &cs.inlineReplyRowNode,
-      &cs.inlineReplyInput, &cs.jobDetailsButton, &cs.jobPauseButton, &cs.jobProgressLabel, &cs.jobTitleLabel,
-      &cs.jobInfoLabel, &cs.jobEtaLabel, &cs.jobSpeedGraph, &cs.jobSpeedAxisLabels, &cs.jobSpeedSummaryLabels,
+      inst,
+      entry,
+      &cs.cardContent,
+      &cs.cardForeground,
+      &cs.progressBar,
+      &cs.actionsRowNode,
+      &cs.inlineReplyRowNode,
+      &cs.inlineReplyInput,
+      &cs.jobDetailsButton,
+      &cs.jobPauseButton,
+      &cs.jobProgressLabel,
+      &cs.jobTitleLabel,
+      &cs.jobInfoLabel,
+      &cs.jobEtaLabel,
+      &cs.jobSpeedGraph,
+      &cs.jobSpeedAxisLabels,
+      &cs.jobSpeedSummaryLabels,
       &cs.jobDetailValues
   );
   cs.cardNode = card;
@@ -1688,12 +1880,30 @@ void NotificationToast::addCardToInstance(Instance& inst, std::size_t entryIndex
   if (playEntryAnimation) {
     const uint32_t notificationId = entry.notificationId;
     cs.entryAnimId = inst.animations.animate(
-        0.0F, 1.0F, Style::animNormal, Easing::EaseOutCubic,
-        [this, viewport = cs.cardNode, content = cs.cardContent, foreground = cs.cardForeground, targetY,
-         cardHeight = cs.clipHeight, scale = notificationUiScale(m_config), width = notificationWidth(m_config),
+        0.0F,
+        1.0F,
+        Style::animNormal,
+        Easing::EaseOutCubic,
+        [this,
+         viewport = cs.cardNode,
+         content = cs.cardContent,
+         foreground = cs.cardForeground,
+         targetY,
+         cardHeight = cs.clipHeight,
+         scale = notificationUiScale(m_config),
+         width = notificationWidth(m_config),
          edgePad = horizontalInnerPad(notificationUiScale(m_config))](float v) {
           applyCardRevealNodes(
-              viewport, content, foreground, v, targetY, revealDirection(), cardHeight, scale, width, edgePad
+              viewport,
+              content,
+              foreground,
+              v,
+              targetY,
+              revealDirection(),
+              cardHeight,
+              scale,
+              width,
+              edgePad
           );
         },
         [this, &inst, notificationId] {
@@ -1731,10 +1941,14 @@ void NotificationToast::addCardToInstance(Instance& inst, std::size_t entryIndex
     if (entry.replyInputFocused || entry.hovered) {
       cs.countdownAnimId = 0;
     } else {
-      const void* countdownOwner = cs.progressBar != nullptr ? static_cast<const void*>(cs.progressBar)
-                                                             : static_cast<const void*>(cs.cardForeground);
+      const void* countdownOwner = cs.progressBar != nullptr
+          ? static_cast<const void*>(cs.progressBar)
+          : static_cast<const void*>(cs.cardForeground);
       cs.countdownAnimId = inst.animations.animateTimer(
-          startProgress, 0.0F, static_cast<float>(entry.displayDurationMs) * startProgress, Easing::Linear,
+          startProgress,
+          0.0F,
+          static_cast<float>(entry.displayDurationMs) * startProgress,
+          Easing::Linear,
           [this, pb = cs.progressBar, notificationId = entry.notificationId](float v) {
             if (pb != nullptr) {
               pb->setProgress(v);
@@ -1757,9 +1971,12 @@ void NotificationToast::addCardToInstance(Instance& inst, std::size_t entryIndex
   InputArea* cardInput = card;
   const bool hasDefaultAction = hasNotificationAction(entry.actions, "default");
 
-  card->setOnEnter([this, notificationId, progressBarPtr, cardInput, hasDefaultAction](const InputArea::PointerData&) {
+  card->setOnEnter([this, notificationId, progressBarPtr, cardInput, hasDefaultAction](
+                       const InputArea::PointerData&
+                   ) {
     cardInput->setCursorShape(
-        hasDefaultAction ? WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_POINTER : WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_DEFAULT
+        hasDefaultAction ? WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_POINTER
+                         : WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_DEFAULT
     );
     beginPopupHover(notificationId, progressBarPtr);
   });
@@ -1802,8 +2019,13 @@ void NotificationToast::removeCardFromInstance(Instance& inst, std::size_t entry
     return;
   }
 
-  if (entryIndex < m_entries.size() && (m_entries[entryIndex].hovered || m_entries[entryIndex].hoverOwners > 0)) {
-    resetPopupHover(m_entries[entryIndex].notificationId, m_entries[entryIndex].displayDurationMs, false);
+  if (entryIndex < m_entries.size()
+      && (m_entries[entryIndex].hovered || m_entries[entryIndex].hoverOwners > 0)) {
+    resetPopupHover(
+        m_entries[entryIndex].notificationId,
+        m_entries[entryIndex].displayDurationMs,
+        false
+    );
   }
 
   if (inputAreaBelongsToCard(cs, inst.inputDispatcher.focusedArea())) {
@@ -1906,14 +2128,34 @@ void NotificationToast::dismissCardFromInstance(Instance& inst, std::size_t entr
   const float cardHeight = cs.clipHeight > 0.0F ? cs.clipHeight : card->height();
   const float startReveal = cardReveal(cs, cardHeight);
   const float targetY = card->y();
-  const uint32_t removingId = (entryIndex < m_entries.size()) ? m_entries[entryIndex].notificationId : 0;
+  const uint32_t removingId =
+      (entryIndex < m_entries.size()) ? m_entries[entryIndex].notificationId : 0;
 
   cs.exitAnimId = inst.animations.animate(
-      startReveal, 0.0F, Style::animNormal, Easing::EaseInOutQuad,
-      [this, card, content, foreground, targetY, cardHeight, scale = notificationUiScale(m_config),
-       width = notificationWidth(m_config), edgePad = horizontalInnerPad(notificationUiScale(m_config))](float v) {
+      startReveal,
+      0.0F,
+      Style::animNormal,
+      Easing::EaseInOutQuad,
+      [this,
+       card,
+       content,
+       foreground,
+       targetY,
+       cardHeight,
+       scale = notificationUiScale(m_config),
+       width = notificationWidth(m_config),
+       edgePad = horizontalInnerPad(notificationUiScale(m_config))](float v) {
         applyCardRevealNodes(
-            card, content, foreground, v, targetY, revealDirection(), cardHeight, scale, width, edgePad
+            card,
+            content,
+            foreground,
+            v,
+            targetY,
+            revealDirection(),
+            cardHeight,
+            scale,
+            width,
+            edgePad
         );
       },
       [this, &inst, removingId] {
@@ -1941,7 +2183,8 @@ NotificationToast::PopupEntry* NotificationToast::findEntry(uint32_t notificatio
   return &*it;
 }
 
-NotificationToast::Instance::CardState* NotificationToast::findCardState(Instance& inst, uint32_t notificationId) {
+NotificationToast::Instance::CardState*
+NotificationToast::findCardState(Instance& inst, uint32_t notificationId) {
   for (std::size_t i = 0; i < inst.cards.size() && i < m_entries.size(); ++i) {
     if (m_entries[i].notificationId == notificationId) {
       return &inst.cards[i];
@@ -1967,7 +2210,11 @@ void NotificationToast::beginPopupHover(uint32_t notificationId, const ProgressB
   }
 }
 
-void NotificationToast::endPopupHover(uint32_t notificationId, int totalDuration, const ProgressBar* progressBar) {
+void NotificationToast::endPopupHover(
+    uint32_t notificationId,
+    int totalDuration,
+    const ProgressBar* progressBar
+) {
   auto* popup = findEntry(notificationId);
   if (popup == nullptr) {
     return;
@@ -1997,7 +2244,11 @@ void NotificationToast::endPopupHover(uint32_t notificationId, int totalDuration
   });
 }
 
-void NotificationToast::resetPopupHover(uint32_t notificationId, int totalDuration, bool resumeTimer) {
+void NotificationToast::resetPopupHover(
+    uint32_t notificationId,
+    int totalDuration,
+    bool resumeTimer
+) {
   auto* popup = findEntry(notificationId);
   if (popup == nullptr) {
     return;
@@ -2058,8 +2309,10 @@ void NotificationToast::resumeTimeout(uint32_t notificationId, int totalDuration
     }
     return;
   }
-  const int32_t remainingMs =
-      std::max<int32_t>(1, static_cast<int32_t>(std::ceil(static_cast<float>(totalDuration) * remaining)));
+  const int32_t remainingMs = std::max<int32_t>(
+      1,
+      static_cast<int32_t>(std::ceil(static_cast<float>(totalDuration) * remaining))
+  );
   if (m_notifications != nullptr) {
     m_notifications->resumeExpiry(notificationId, remainingMs);
   }
@@ -2092,7 +2345,10 @@ void NotificationToast::pauseCountdowns(uint32_t notificationId) {
 
 void NotificationToast::resumeCountdowns(uint32_t notificationId) {
   auto* entry = findEntry(notificationId);
-  if (entry == nullptr || entry->displayDurationMs < 0 || entry->hovered || entry->replyInputFocused) {
+  if (entry == nullptr
+      || entry->displayDurationMs < 0
+      || entry->hovered
+      || entry->replyInputFocused) {
     return;
   }
 
@@ -2117,10 +2373,14 @@ void NotificationToast::resumeCountdowns(uint32_t notificationId) {
     }
     const bool isDriver = !driverChosen;
     driverChosen = true;
-    const void* countdownOwner = state->progressBar != nullptr ? static_cast<const void*>(state->progressBar)
-                                                               : static_cast<const void*>(state->cardForeground);
+    const void* countdownOwner = state->progressBar != nullptr
+        ? static_cast<const void*>(state->progressBar)
+        : static_cast<const void*>(state->cardForeground);
     state->countdownAnimId = inst->animations.animateTimer(
-        remaining, 0.0F, static_cast<float>(entry->displayDurationMs) * remaining, Easing::Linear,
+        remaining,
+        0.0F,
+        static_cast<float>(entry->displayDurationMs) * remaining,
+        Easing::Linear,
         [this, progressBar = state->progressBar, notificationId](float v) {
           if (progressBar != nullptr) {
             progressBar->setProgress(v);
@@ -2131,7 +2391,9 @@ void NotificationToast::resumeCountdowns(uint32_t notificationId) {
         },
         [this, notificationId, isDriver] {
           if (isDriver) {
-            DeferredCall::callLater([this, notificationId] { requestClose(notificationId, CloseReason::Expired); });
+            DeferredCall::callLater([this, notificationId] {
+              requestClose(notificationId, CloseReason::Expired);
+            });
           }
         },
         countdownOwner
@@ -2143,16 +2405,17 @@ void NotificationToast::resumeCountdowns(uint32_t notificationId) {
 }
 
 bool NotificationToast::revealQueuedEntries() {
-  // enforceMaxVisible() only runs on add, config reload and output change; other reveal paths must respect
-  // max_visible here.
+  // enforceMaxVisible() only runs on add, config reload and output change; other reveal paths must
+  // respect max_visible here.
   const int max = m_config != nullptr ? m_config->config().notification.maxVisible : 0;
   const auto stackIsFull = [this, max](const PopupEntry& entry) {
     if (max <= 0) {
       return false;
     }
-    const auto placedInStack = std::ranges::count_if(m_entries, [this, &entry](const PopupEntry& other) {
-      return hasPlacement(other) && entriesShareStack(entry, other);
-    });
+    const auto placedInStack =
+        std::ranges::count_if(m_entries, [this, &entry](const PopupEntry& other) {
+          return hasPlacement(other) && entriesShareStack(entry, other);
+        });
     return placedInStack >= max;
   };
   bool revealed = false;
@@ -2225,7 +2488,8 @@ void NotificationToast::enforceMaxVisible() {
     }
   }
 
-  // Close the slots left by evicted toasts, as a dismissal would, so new toasts stack after the rest.
+  // Close the slots left by evicted toasts, as a dismissal would, so new toasts stack after the
+  // rest.
   if (evicted && m_config->config().notification.collapseOnDismiss) {
     collapseStack();
     // The repacked stack may now fit on shorter monitors where some cards were skipped.
@@ -2254,8 +2518,8 @@ void NotificationToast::evictOverlappingEntries(std::size_t anchorIndex) {
 
     const float entryTop = m_entries[i].y;
     const float entryBottom = entryTop + m_entries[i].height;
-    const bool separated =
-        (entryBottom + layoutGap <= anchorTop + 0.5F) || (anchorBottom + layoutGap <= entryTop + 0.5F);
+    const bool separated = (entryBottom + layoutGap <= anchorTop + 0.5F)
+        || (anchorBottom + layoutGap <= entryTop + 0.5F);
     if (separated) {
       continue;
     }
@@ -2268,10 +2532,16 @@ void NotificationToast::evictOverlappingEntries(std::size_t anchorIndex) {
   }
 }
 
-bool NotificationToast::hasPlacement(const PopupEntry& entry) const { return !entry.exiting && entry.y >= 0.0F; }
+bool NotificationToast::hasPlacement(const PopupEntry& entry) const {
+  return !entry.exiting && entry.y >= 0.0F;
+}
 
-bool NotificationToast::canKeepPlacement(const PopupEntry& entry, std::optional<uint32_t> ignoreNotificationId) const {
-  if (!hasPlacement(entry) || entry.y + entry.height > maxPlacementBottom(entry.targetOutput) + 0.5F) {
+bool NotificationToast::canKeepPlacement(
+    const PopupEntry& entry,
+    std::optional<uint32_t> ignoreNotificationId
+) const {
+  if (!hasPlacement(entry)
+      || entry.y + entry.height > maxPlacementBottom(entry.targetOutput) + 0.5F) {
     return false;
   }
 
@@ -2291,7 +2561,8 @@ bool NotificationToast::canKeepPlacement(const PopupEntry& entry, std::optional<
 
     const float otherTop = other.y;
     const float otherBottom = other.y + other.height;
-    const bool separated = (bottom + layoutGap <= otherTop + 0.5F) || (otherBottom + layoutGap <= top + 0.5F);
+    const bool separated =
+        (bottom + layoutGap <= otherTop + 0.5F) || (otherBottom + layoutGap <= top + 0.5F);
     if (!separated) {
       return false;
     }
@@ -2310,7 +2581,8 @@ bool NotificationToast::fitsOnSurface(const PopupEntry& entry, float surfaceHeig
   if (isBottomStacking()) {
     // Placement Y is stored in the tallest monitor's coordinate space; map from the
     // bottom edge so shorter outputs still host the same stack.
-    return entryOffsetFromPlacementBottom(entry) <= layoutBottomForSurfaceHeight(surfaceHeight) + 0.5F;
+    return entryOffsetFromPlacementBottom(entry)
+        <= layoutBottomForSurfaceHeight(surfaceHeight) + 0.5F;
   }
   return entry.y + entry.height <= layoutBottomForSurfaceHeight(surfaceHeight) + 0.5F;
 }
@@ -2342,7 +2614,8 @@ std::vector<std::string> NotificationToast::notificationMonitors() const {
 
 bool NotificationToast::shouldRenderOnOutput(const WaylandOutput& output) const {
   if (m_followFocusedOutput) {
-    return output.output == m_focusedOutput || std::ranges::any_of(m_entries, [&output](const PopupEntry& entry) {
+    return output.output == m_focusedOutput
+        || std::ranges::any_of(m_entries, [&output](const PopupEntry& entry) {
              return entry.targetOutput == output.output;
            });
   }
@@ -2363,7 +2636,9 @@ bool NotificationToast::entriesShareStack(const PopupEntry& lhs, const PopupEntr
   return !m_followFocusedOutput || lhs.targetOutput == rhs.targetOutput;
 }
 
-bool NotificationToast::isBottomStacking() const { return isBottomPosition(notificationPosition()); }
+bool NotificationToast::isBottomStacking() const {
+  return isBottomPosition(notificationPosition());
+}
 
 bool NotificationToast::isNewestOnEdge() const {
   return m_config != nullptr && m_config->config().notification.newestOnEdge;
@@ -2377,7 +2652,8 @@ float NotificationToast::notificationScale() const {
   if (m_wayland != nullptr) {
     for (const auto& inst : m_instances) {
       if (inst != nullptr && inst->output != nullptr) {
-        if (const WaylandOutput* output = m_wayland->findOutputByWl(inst->output); output != nullptr) {
+        if (const WaylandOutput* output = m_wayland->findOutputByWl(inst->output);
+            output != nullptr) {
           return output->configuredScale();
         }
       }
@@ -2389,7 +2665,8 @@ float NotificationToast::notificationScale() const {
 void NotificationToast::refreshEntryGeometry(PopupEntry& entry) const {
   if (m_renderContext == nullptr) {
     entry.toastBodyLines = StringUtils::isBlank(entry.body) ? 0 : kToastMaxBodyLines;
-    entry.height = maxToastCardHeight(notificationUiScale(m_config), entry.job && entry.jobExpanded);
+    entry.height =
+        maxToastCardHeight(notificationUiScale(m_config), entry.job && entry.jobExpanded);
     if (entry.job) {
       const float scale = notificationUiScale(m_config);
       const bool chart = entry.jobExpanded && entry.job->speedHistory.size() >= 2;
@@ -2399,7 +2676,9 @@ void NotificationToast::refreshEntryGeometry(PopupEntry& entry) const {
         extra += Style::fontSizeMini * scale;
       }
       if (entry.jobExpanded) {
-        extra += static_cast<float>(rows.size()) * (Style::fontSizeCaption * 1.8F + Style::spaceXs) * scale;
+        extra += static_cast<float>(rows.size())
+            * (Style::fontSizeCaption * 1.8F + Style::spaceXs)
+            * scale;
         if (chart) {
           extra += 168.0F * scale;
         }
@@ -2415,8 +2694,18 @@ void NotificationToast::refreshEntryGeometry(PopupEntry& entry) const {
   entry.height = std::min(
       maxToastCardHeight(scale),
       measureToastCardHeight(
-          measureRenderer, m_config, entry.appName, entry.summary, entry.body, entry.actions, entry.urgency,
-          entry.displayDurationMs, kMaxSummaryLines, entry.toastBodyLines, scale, entry.presentationHints
+          measureRenderer,
+          m_config,
+          entry.appName,
+          entry.summary,
+          entry.body,
+          entry.actions,
+          entry.urgency,
+          entry.displayDurationMs,
+          kMaxSummaryLines,
+          entry.toastBodyLines,
+          scale,
+          entry.presentationHints
       )
   );
   if (entry.job) {
@@ -2427,7 +2716,9 @@ void NotificationToast::refreshEntryGeometry(PopupEntry& entry) const {
       extra += Style::fontSizeMini * scale;
     }
     if (entry.jobExpanded) {
-      extra += static_cast<float>(rows.size()) * (Style::fontSizeCaption * 1.8F + Style::spaceXs) * scale;
+      extra += static_cast<float>(rows.size())
+          * (Style::fontSizeCaption * 1.8F + Style::spaceXs)
+          * scale;
       if (chart) {
         extra += 168.0F * scale;
       }
@@ -2494,7 +2785,8 @@ float NotificationToast::cardSurfaceY(const Instance& inst, std::size_t entryInd
     // the real height so the next card sits exactly below/above the previous one.
     float gapAfter = layoutGap;
     if (k + 1 < items.size()) {
-      gapAfter = std::max(layoutGap, items[k + 1].primary - (items[k].primary + items[k].sharedHeight));
+      gapAfter =
+          std::max(layoutGap, items[k + 1].primary - (items[k].primary + items[k].sharedHeight));
     }
     cursor += realHeight + gapAfter;
   }
@@ -2525,7 +2817,8 @@ float NotificationToast::maxPlacementBottom(wl_output* targetOutput) const {
         continue;
       }
       haveSurfaceHeight = true;
-      maxSurfaceHeight = std::max(maxSurfaceHeight, static_cast<float>(surfaceHeightForOutput(output.output)));
+      maxSurfaceHeight =
+          std::max(maxSurfaceHeight, static_cast<float>(surfaceHeightForOutput(output.output)));
     }
   }
   if (!haveSurfaceHeight) {
@@ -2594,9 +2887,12 @@ void NotificationToast::collapseStack() {
       if (hasPlacement(m_entries[i])
           && !m_entries[i].exiting
           && (!m_followFocusedOutput || m_entries[i].targetOutput == targetOutput)) {
-        const float oldPrimary =
-            isBottomStacking() ? placementBottom - (m_entries[i].y + m_entries[i].height) : m_entries[i].y;
-        placed.push_back({i, oldPrimary, oldPrimary, m_entries[i].hovered || m_entries[i].replyInputFocused});
+        const float oldPrimary = isBottomStacking()
+            ? placementBottom - (m_entries[i].y + m_entries[i].height)
+            : m_entries[i].y;
+        placed.push_back(
+            {i, oldPrimary, oldPrimary, m_entries[i].hovered || m_entries[i].replyInputFocused}
+        );
       }
     }
     if (placed.empty()) {
@@ -2678,7 +2974,9 @@ void NotificationToast::collapseStack() {
         continue;
       }
       const float newY = m_entries[p.index].y;
-      const float oldY = isBottomStacking() ? placementBottom - p.oldPrimary - m_entries[p.index].height : p.oldPrimary;
+      const float oldY = isBottomStacking()
+          ? placementBottom - p.oldPrimary - m_entries[p.index].height
+          : p.oldPrimary;
       if (std::abs(newY - oldY) < 0.5F) {
         continue;
       }
@@ -2713,11 +3011,30 @@ void NotificationToast::collapseStack() {
           Node* content = cs.cardContent;
           Node* foreground = cs.cardForeground;
           cs.entryAnimId = inst->animations.animate(
-              currentReveal, 1.0F, Style::animNormal, Easing::EaseOutCubic,
-              [this, viewport, content, foreground, newSurfY, cardHeight, scale, width = notificationWidth(m_config),
+              currentReveal,
+              1.0F,
+              Style::animNormal,
+              Easing::EaseOutCubic,
+              [this,
+               viewport,
+               content,
+               foreground,
+               newSurfY,
+               cardHeight,
+               scale,
+               width = notificationWidth(m_config),
                edgePad = horizontalInnerPad(scale)](float v) {
                 applyCardRevealNodes(
-                    viewport, content, foreground, v, newSurfY, revealDirection(), cardHeight, scale, width, edgePad
+                    viewport,
+                    content,
+                    foreground,
+                    v,
+                    newSurfY,
+                    revealDirection(),
+                    cardHeight,
+                    scale,
+                    width,
+                    edgePad
                 );
               },
               [this, instPtr, entryId] {
@@ -2738,7 +3055,10 @@ void NotificationToast::collapseStack() {
         Node* cardNode = cs.cardNode;
 
         cs.slideAnimId = inst->animations.animate(
-            oldSurfY, newSurfY, Style::animNormal, Easing::EaseInOutQuad,
+            oldSurfY,
+            newSurfY,
+            Style::animNormal,
+            Easing::EaseInOutQuad,
             [cardNode, px](float v) { cardNode->setPosition(px, v); },
             [this, instPtr, entryId] {
               if (auto* state = findCardState(*instPtr, entryId); state != nullptr) {
@@ -2778,7 +3098,9 @@ void NotificationToast::reflowNewestOnEdge() {
 }
 
 std::optional<float> NotificationToast::findPlacementY(
-    float candidateHeight, wl_output* targetOutput, std::optional<uint32_t> ignoreNotificationId
+    float candidateHeight,
+    wl_output* targetOutput,
+    std::optional<uint32_t> ignoreNotificationId
 ) const {
   struct Interval {
     float top = 0.0F;
@@ -2861,9 +3183,12 @@ void NotificationToast::ensureSurfaces() {
   const std::string_view layer = notificationLayer();
   const bool wasFollowingFocusedOutput = m_followFocusedOutput;
   m_followFocusedOutput = m_config->config().notification.followFocusedOutput;
-  m_focusedOutput = m_followFocusedOutput && m_platform != nullptr ? m_platform->preferredInteractiveOutput() : nullptr;
+  m_focusedOutput = m_followFocusedOutput && m_platform != nullptr
+      ? m_platform->preferredInteractiveOutput()
+      : nullptr;
   const auto outputIsUsable = [this](wl_output* output) {
-    const WaylandOutput* waylandOutput = output != nullptr ? m_wayland->findOutputByWl(output) : nullptr;
+    const WaylandOutput* waylandOutput =
+        output != nullptr ? m_wayland->findOutputByWl(output) : nullptr;
     return waylandOutput != nullptr && waylandOutput->done && waylandOutput->hasUsableGeometry();
   };
   if (m_followFocusedOutput != wasFollowingFocusedOutput) {
@@ -2884,7 +3209,8 @@ void NotificationToast::ensureSurfaces() {
       }
     }
   }
-  const auto selectedMonitors = m_followFocusedOutput ? std::vector<std::string>{} : notificationMonitors();
+  const auto selectedMonitors =
+      m_followFocusedOutput ? std::vector<std::string>{} : notificationMonitors();
   const auto& notifCfg = m_config->config().notification;
   const int offX = std::max(0, notifCfg.offsetX);
   const int offY = std::max(0, notifCfg.offsetY);
@@ -2893,7 +3219,9 @@ void NotificationToast::ensureSurfaces() {
   const std::uint32_t anchor = toastSurfaceAnchor(position);
   const ToastSurfaceMargins margins = toastSurfaceMargins(position, offX, offY, scale);
   if (!m_instances.empty()
-      && (position != m_lastPosition || layer != m_lastLayer || selectedMonitors != m_lastMonitorSelectors)) {
+      && (position != m_lastPosition
+          || layer != m_lastLayer
+          || selectedMonitors != m_lastMonitorSelectors)) {
     for (auto& inst : m_instances) {
       inst->animations.cancelAll();
       inst->inputDispatcher.setSceneRoot(nullptr);
@@ -2908,11 +3236,15 @@ void NotificationToast::ensureSurfaces() {
   // currently connected (e.g. an external display was undocked), fall back to every available
   // output so notifications never silently disappear. Targeting is restored automatically when a
   // configured monitor reconnects via onOutputChange().
-  const bool anyConfiguredPresent =
-      selectedMonitors.empty()
-      || std::any_of(m_wayland->outputs().begin(), m_wayland->outputs().end(), [this](const WaylandOutput& o) {
-           return o.done && o.output != nullptr && o.hasUsableGeometry() && shouldRenderOnOutput(o);
-         });
+  const bool anyConfiguredPresent = selectedMonitors.empty()
+      || std::any_of(m_wayland->outputs().begin(),
+                     m_wayland->outputs().end(),
+                     [this](const WaylandOutput& o) {
+                       return o.done
+                           && o.output != nullptr
+                           && o.hasUsableGeometry()
+                           && shouldRenderOnOutput(o);
+                     });
 
   std::erase_if(m_instances, [this, anyConfiguredPresent](const auto& inst) {
     if (inst == nullptr || inst->output == nullptr) {
@@ -3074,7 +3406,10 @@ void NotificationToast::buildScene(Instance& inst, uint32_t width, uint32_t heig
   });
 
   inst.inputDispatcher.setSceneRoot(sceneRoot.get());
-  inst.inputDispatcher.setTextInputContext(inst.surface->wlSurface(), m_wayland->textInputService());
+  inst.inputDispatcher.setTextInputContext(
+      inst.surface->wlSurface(),
+      m_wayland->textInputService()
+  );
   inst.sceneRoot = std::move(sceneRoot);
   inst.inputDispatcher.setCursorShapeCallback([this](uint32_t serial, uint32_t shape) {
     m_wayland->setCursorShape(serial, shape);
@@ -3134,12 +3469,25 @@ void NotificationToast::updateInputRegion(Instance& inst) const {
     const int rw = std::max(1, static_cast<int>(std::ceil(card.cardNode->width())));
     const int rh = std::max(1, static_cast<int>(std::ceil(card.cardNode->height())));
     rects.push_back({rx, ry, rw, rh});
-    // Input rounds outward; blur rounds each edge to the nearest pixel so it does not overshoot the drawn card.
+    // Input rounds outward; blur rounds each edge to the nearest pixel so it does not overshoot the
+    // drawn card.
     const int bx = static_cast<int>(std::lround(card.cardNode->x()));
     const int by = static_cast<int>(std::lround(card.cardNode->y()));
-    const int bw = std::max(1, static_cast<int>(std::lround(card.cardNode->x() + card.cardNode->width())) - bx);
-    const int bh = std::max(1, static_cast<int>(std::lround(card.cardNode->y() + card.cardNode->height())) - by);
-    auto strips = Surface::tessellateRoundedRect(bx, by, bw, bh, Style::scaledRadiusXl(notificationUiScale(m_config)));
+    const int bw = std::max(
+        1,
+        static_cast<int>(std::lround(card.cardNode->x() + card.cardNode->width())) - bx
+    );
+    const int bh = std::max(
+        1,
+        static_cast<int>(std::lround(card.cardNode->y() + card.cardNode->height())) - by
+    );
+    auto strips = Surface::tessellateRoundedRect(
+        bx,
+        by,
+        bw,
+        bh,
+        Style::scaledRadiusXl(notificationUiScale(m_config))
+    );
     blurRects.insert(blurRects.end(), strips.begin(), strips.end());
   }
 
@@ -3149,25 +3497,55 @@ void NotificationToast::updateInputRegion(Instance& inst) const {
 
 float NotificationToast::cardReveal(const Instance::CardState& cs, float cardHeight) const {
   return cardRevealFromNode(
-      cs.cardNode, revealDirection(), cardHeight, notificationUiScale(m_config), notificationWidth(m_config)
+      cs.cardNode,
+      revealDirection(),
+      cardHeight,
+      notificationUiScale(m_config),
+      notificationWidth(m_config)
   );
 }
 
-void NotificationToast::applyCardReveal(Instance::CardState& cs, float reveal, float y, float cardHeight) const {
+void NotificationToast::applyCardReveal(
+    Instance::CardState& cs,
+    float reveal,
+    float y,
+    float cardHeight
+) const {
   const float scale = notificationUiScale(m_config);
   const float width = notificationWidth(m_config);
   applyCardRevealNodes(
-      cs.cardNode, cs.cardContent, cs.cardForeground, reveal, y, revealDirection(), cardHeight, scale, width,
+      cs.cardNode,
+      cs.cardContent,
+      cs.cardForeground,
+      reveal,
+      y,
+      revealDirection(),
+      cardHeight,
+      scale,
+      width,
       horizontalInnerPad(scale)
   );
 }
 
 InputArea* NotificationToast::buildCard(
-    Instance& outputInstance, const PopupEntry& entry, Node** outCardContent, Node** outCardForeground,
-    ProgressBar** outProgress, Node** outActionsRow, Node** outInlineReplyRow, Input** outInlineReplyInput,
-    Button** outJobDetails, Button** outJobPause, Label** outJobProgress, Label** outJobTitle, Label** outJobInfo,
-    Label** outJobEta, Graph** outJobSpeedGraph, std::vector<Label*>* outJobSpeedAxisLabels,
-    std::vector<Label*>* outJobSpeedSummaryLabels, std::vector<Label*>* outJobDetailValues
+    Instance& outputInstance,
+    const PopupEntry& entry,
+    Node** outCardContent,
+    Node** outCardForeground,
+    ProgressBar** outProgress,
+    Node** outActionsRow,
+    Node** outInlineReplyRow,
+    Input** outInlineReplyInput,
+    Button** outJobDetails,
+    Button** outJobPause,
+    Label** outJobProgress,
+    Label** outJobTitle,
+    Label** outJobInfo,
+    Label** outJobEta,
+    Graph** outJobSpeedGraph,
+    std::vector<Label*>* outJobSpeedAxisLabels,
+    std::vector<Label*>* outJobSpeedSummaryLabels,
+    std::vector<Label*>* outJobDetailValues
 ) {
   m_renderContext->makeCurrent(outputInstance.surface->renderTarget());
   Renderer& renderer = outputInstance.surface->renderTarget().renderer();
@@ -3198,9 +3576,12 @@ InputArea* NotificationToast::buildCard(
   auto viewport = ui::inputArea({});
   viewport->setAcceptedButtons(InputArea::buttonMask({BTN_LEFT, BTN_RIGHT}));
   wl_surface* const sourceSurface = outputInstance.surface->wlSurface();
-  viewport->setOnClick([this, id = entry.notificationId, sourceSurface,
-                        hasDefaultAction =
-                            hasNotificationAction(entry.actions, "default")](const InputArea::PointerData& data) {
+  viewport->setOnClick([this,
+                        id = entry.notificationId,
+                        sourceSurface,
+                        hasDefaultAction = hasNotificationAction(entry.actions, "default")](
+                           const InputArea::PointerData& data
+                       ) {
     if (data.button == BTN_RIGHT) {
       requestClose(id, CloseReason::Dismissed);
     } else if (data.button == BTN_LEFT && hasDefaultAction && m_notifications != nullptr) {
@@ -3222,12 +3603,14 @@ InputArea* NotificationToast::buildCard(
   });
   *outCardForeground = foreground.get();
 
-  const float bgAlpha = m_config != nullptr ? m_config->config().notification.backgroundOpacity : 0.97F;
+  const float bgAlpha =
+      m_config != nullptr ? m_config->config().notification.backgroundOpacity : 0.97F;
   const float borderWidth = toastBorderWidth(m_config, entry.urgency, scale);
   const ColorSpec borderColor = toastBorderColor(m_config, entry.urgency);
   const auto jobFraction = entry.job ? entry.job->fraction() : std::nullopt;
-  const bool showProgress =
-      entry.job ? jobFraction.has_value() : showToastProgressAccent(m_config, entry.urgency, entry.displayDurationMs);
+  const bool showProgress = entry.job
+      ? jobFraction.has_value()
+      : showToastProgressAccent(m_config, entry.urgency, entry.displayDurationMs);
   foreground->addChild(
       ui::progressBar({
           .out = outProgress,
@@ -3237,10 +3620,13 @@ InputArea* NotificationToast::buildCard(
           .orientation = ProgressBarOrientation::HorizontalCentered,
           .progress = jobFraction,
           .width = std::max(0.0F, cardW - topProgressInset(scale) * 2.0F),
-          .height = entry.job ? std::max(progressHeight(scale), 5.0F * scale) : progressHeight(scale),
+          .height =
+              entry.job ? std::max(progressHeight(scale), 5.0F * scale) : progressHeight(scale),
           .visible = showProgress,
           .participatesInLayout = showProgress,
-          .configure = [scale](ProgressBar& progress) { progress.setPosition(topProgressInset(scale), 0.0F); },
+          .configure = [scale](ProgressBar& progress) {
+            progress.setPosition(topProgressInset(scale), 0.0F);
+          },
       })
   );
 
@@ -3251,7 +3637,12 @@ InputArea* NotificationToast::buildCard(
       .width = cardW,
       .configure = [scale, isJob = entry.job.has_value()](Flex& row) {
         if (isJob) {
-          row.setPadding(cardInnerPad(scale), cardInnerPad(scale), Style::spaceXs * scale, cardInnerPad(scale));
+          row.setPadding(
+              cardInnerPad(scale),
+              cardInnerPad(scale),
+              Style::spaceXs * scale,
+              cardInnerPad(scale)
+          );
         }
       },
   });
@@ -3268,9 +3659,11 @@ InputArea* NotificationToast::buildCard(
   if (entry.icon.has_value()) {
     const std::string& rawIcon = *entry.icon;
     if (rawIcon.size() > kNytheraGlyphIconPrefix.size()
-        && std::string_view(rawIcon.data(), kNytheraGlyphIconPrefix.size()) == kNytheraGlyphIconPrefix) {
+        && std::string_view(rawIcon.data(), kNytheraGlyphIconPrefix.size())
+            == kNytheraGlyphIconPrefix) {
       const std::string_view glyphName(
-          rawIcon.data() + kNytheraGlyphIconPrefix.size(), rawIcon.size() - kNytheraGlyphIconPrefix.size()
+          rawIcon.data() + kNytheraGlyphIconPrefix.size(),
+          rawIcon.size() - kNytheraGlyphIconPrefix.size()
       );
       if (!glyphName.empty()) {
         iconSlot->addChild(
@@ -3281,7 +3674,8 @@ InputArea* NotificationToast::buildCard(
                 .configure = [iconSize, &renderer](Glyph& glyph) {
                   glyph.measure(renderer);
                   glyph.setPosition(
-                      std::round((iconSize - glyph.width()) * 0.5F), std::round((iconSize - glyph.height()) * 0.5F)
+                      std::round((iconSize - glyph.width()) * 0.5F),
+                      std::round((iconSize - glyph.height()) * 0.5F)
                   );
                 },
             })
@@ -3302,29 +3696,47 @@ InputArea* NotificationToast::buildCard(
             .configure = [](Image& control) { control.setPosition(0.0F, 0.0F); },
         });
         const bool validImageMetadata = image.bitsPerSample == 8
-            && ((image.channels == 4 && image.hasAlpha) || (image.channels == 3 && !image.hasAlpha));
+            && ((image.channels == 4 && image.hasAlpha)
+                || (image.channels == 3 && !image.hasAlpha));
         const PixmapFormat format = image.channels == 3 ? PixmapFormat::RGB : PixmapFormat::RGBA;
         if (validImageMetadata
             && appIcon->setSourceRaw(
-                renderer, image.data.data(), image.data.size(), image.width, image.height, image.rowStride, format, true
+                renderer,
+                image.data.data(),
+                image.data.size(),
+                image.width,
+                image.height,
+                image.rowStride,
+                format,
+                true
             )) {
           iconSlot->addChild(std::move(appIcon));
           iconAssigned = true;
         } else if (!validImageMetadata) {
           kLog.warn(
-              "notification toast: unsupported image-data avatar metadata for #{} (alpha={}, bits={}, channels={})",
-              entry.notificationId, image.hasAlpha, image.bitsPerSample, image.channels
+              "notification toast: unsupported image-data avatar metadata for #{} (alpha={}, "
+              "bits={}, channels={})",
+              entry.notificationId,
+              image.hasAlpha,
+              image.bitsPerSample,
+              image.channels
           );
         } else {
           kLog.warn(
-              "notification toast: failed to load image-data avatar for #{} ({}x{}, bytes={})", entry.notificationId,
-              image.width, image.height, image.data.size()
+              "notification toast: failed to load image-data avatar for #{} ({}x{}, bytes={})",
+              entry.notificationId,
+              image.width,
+              image.height,
+              image.data.size()
           );
         }
       } else {
         kLog.warn(
-            "notification toast: invalid image-data avatar for #{} ({}x{}, bytes={})", entry.notificationId,
-            image.width, image.height, image.data.size()
+            "notification toast: invalid image-data avatar for #{} ({}x{}, bytes={})",
+            entry.notificationId,
+            image.width,
+            image.height,
+            image.data.size()
         );
       }
     }
@@ -3341,15 +3753,24 @@ InputArea* NotificationToast::buildCard(
         });
         if (m_config != nullptr) {
           appIcon->setAppIconColorization(effectiveShellAppIconColorizationTint(
-              m_config->config().shell, entry.iconIsAppIcon && m_config->config().notification.colorizeIcons
+              m_config->config().shell,
+              entry.iconIsAppIcon && m_config->config().notification.colorizeIcons
           ));
         }
-        appIcon->setSourceFile(renderer, iconPath, {.targetSize = static_cast<int>(std::round(iconSize))});
+        appIcon->setSourceFile(
+            renderer,
+            iconPath,
+            {.targetSize = static_cast<int>(std::round(iconSize))}
+        );
         if (appIcon->loadState() != ImageLoadState::Failed) {
           fileIcon = static_cast<Image*>(iconSlot->addChild(std::move(appIcon)));
           iconAssigned = true;
         } else {
-          kLog.warn("notification toast: failed to load icon image for #{} from '{}'", entry.notificationId, iconPath);
+          kLog.warn(
+              "notification toast: failed to load icon image for #{} from '{}'",
+              entry.notificationId,
+              iconPath
+          );
         }
       }
     }
@@ -3365,17 +3786,22 @@ InputArea* NotificationToast::buildCard(
           .configure = [iconSize, &renderer](Glyph& glyph) {
             glyph.measure(renderer);
             glyph.setPosition(
-                std::round((iconSize - glyph.width()) * 0.5F), std::round((iconSize - glyph.height()) * 0.5F)
+                std::round((iconSize - glyph.width()) * 0.5F),
+                std::round((iconSize - glyph.height()) * 0.5F)
             );
           },
       })
   ));
   if (fileIcon != nullptr) {
-    fileIcon->setAsyncReadyCallback([fileIcon, fallbackGlyph, notificationId = entry.notificationId,
+    fileIcon->setAsyncReadyCallback([fileIcon,
+                                     fallbackGlyph,
+                                     notificationId = entry.notificationId,
                                      instance = &outputInstance] {
       if (fileIcon->loadState() == ImageLoadState::Failed) {
         kLog.warn(
-            "notification toast: failed to load icon image for #{} from '{}'", notificationId, fileIcon->sourcePath()
+            "notification toast: failed to load icon image for #{} from '{}'",
+            notificationId,
+            fileIcon->sourcePath()
         );
         fileIcon->setVisible(false);
         fallbackGlyph->setVisible(true);
@@ -3403,8 +3829,9 @@ InputArea* NotificationToast::buildCard(
   }
   auto textColumn = ui::column({.align = FlexAlign::Stretch, .width = textMaxWidth});
   if (entry.job) {
-    auto identityRow =
-        ui::row({.align = FlexAlign::Center, .justify = FlexJustify::SpaceBetween, .width = topTextMaxWidth});
+    auto identityRow = ui::row(
+        {.align = FlexAlign::Center, .justify = FlexJustify::SpaceBetween, .width = topTextMaxWidth}
+    );
     if (showAppName) {
       identityRow->addChild(
           ui::label(
@@ -3443,8 +3870,10 @@ InputArea* NotificationToast::buildCard(
         },
     });
   }
-  const std::string& titleGlyph = entry.job ? entry.job->titleGlyph : entry.presentationHints.titleGlyph;
-  const std::string& titleGlyphTone = entry.job ? entry.job->titleGlyphTone : entry.presentationHints.titleGlyphTone;
+  const std::string& titleGlyph =
+      entry.job ? entry.job->titleGlyph : entry.presentationHints.titleGlyph;
+  const std::string& titleGlyphTone =
+      entry.job ? entry.job->titleGlyphTone : entry.presentationHints.titleGlyphTone;
   const float titleAreaWidth = entry.job ? textMaxWidth : topTextMaxWidth;
   if (titleGlyph.empty()) {
     titleLabel->setMaxWidth(titleAreaWidth);
@@ -3487,7 +3916,8 @@ InputArea* NotificationToast::buildCard(
           actionLabel = fallbackActionLabel();
         }
 
-        auto actionButton = makeNotificationActionButton(actionKey, actionLabel, scale, entry.presentationHints);
+        auto actionButton =
+            makeNotificationActionButton(actionKey, actionLabel, scale, entry.presentationHints);
         actionButton->setCursorShape(WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_POINTER);
         actionButton->setOnEnter([this, notificationId] { beginPopupHover(notificationId); });
         actionButton->setOnLeave([this, notificationId, totalDuration] {
@@ -3501,8 +3931,9 @@ InputArea* NotificationToast::buildCard(
           if (m_notifications == nullptr) {
             return;
           }
-          const std::string activationToken =
-              m_wayland != nullptr ? m_wayland->requestActivationToken(sourceSurface) : std::string{};
+          const std::string activationToken = m_wayland != nullptr
+              ? m_wayland->requestActivationToken(sourceSurface)
+              : std::string{};
           if (!m_notifications->invokeAction(id, actionKey, activationToken, true)) {
             kLog.warn("notification toast: failed to invoke action '{}' for #{}", actionKey, id);
           }
@@ -3520,7 +3951,12 @@ InputArea* NotificationToast::buildCard(
             },
         });
         layoutNotificationActionsRow(
-            renderer, *actionsRow, buttons, scale, width, entry.presentationHints.compactActions
+            renderer,
+            *actionsRow,
+            buttons,
+            scale,
+            width,
+            entry.presentationHints.compactActions
         );
       }
     }
@@ -3546,8 +3982,9 @@ InputArea* NotificationToast::buildCard(
           .horizontalPadding = Style::spaceSm * scale,
           .frameVisible = true,
           .flexGrow = 1.0F,
-          .onSubmit = [this, id = entry.notificationId,
-                       sourceSurface](const std::string& text) { submitInlineReply(id, text, sourceSurface); },
+          .onSubmit = [this, id = entry.notificationId, sourceSurface](
+                          const std::string& text
+                      ) { submitInlineReply(id, text, sourceSurface); },
           .configure =
               [this, replyNotificationId, replyTotalDuration](Input& input) {
                 InputArea* const replyInputArea = input.inputArea();
@@ -3557,7 +3994,8 @@ InputArea* NotificationToast::buildCard(
                     for (auto& inst : m_instances) {
                       if (auto* state = findCardState(*inst, replyNotificationId);
                           state != nullptr && state->progressBar != nullptr) {
-                        popup->remainingProgress = std::clamp(state->progressBar->progress(), 0.0F, 1.0F);
+                        popup->remainingProgress =
+                            std::clamp(state->progressBar->progress(), 0.0F, 1.0F);
                         break;
                       }
                     }
@@ -3572,7 +4010,8 @@ InputArea* NotificationToast::buildCard(
                     for (auto& inst : m_instances) {
                       if (auto* state = findCardState(*inst, replyNotificationId);
                           state != nullptr && state->progressBar != nullptr) {
-                        popup->remainingProgress = std::clamp(state->progressBar->progress(), 0.0F, 1.0F);
+                        popup->remainingProgress =
+                            std::clamp(state->progressBar->progress(), 0.0F, 1.0F);
                         break;
                       }
                     }
@@ -3580,8 +4019,10 @@ InputArea* NotificationToast::buildCard(
                   }
                   resumeTimeout(replyNotificationId, replyTotalDuration);
                 });
-                // Pointer hover must not restyle the field; only real focus should show the active chrome.
-                replyInputArea->setOnEnter([this, replyNotificationId](const InputArea::PointerData&) {
+                // Pointer hover must not restyle the field; only real focus should show the active
+                // chrome.
+                replyInputArea->setOnEnter([this,
+                                            replyNotificationId](const InputArea::PointerData&) {
                   beginPopupHover(replyNotificationId);
                 });
                 replyInputArea->setOnLeave([this, replyNotificationId, replyTotalDuration] {
@@ -3599,10 +4040,17 @@ InputArea* NotificationToast::buildCard(
           .padding = Style::spaceXs * scale,
           .styleRadius = Style::radiusMd,
           .styleRadiusScale = scale,
-          .onClick = [this, id = entry.notificationId, sourceSurface] { submitInlineReply(id, {}, sourceSurface); },
-          .onEnter = [this, notificationId = entry.notificationId] { beginPopupHover(notificationId); },
-          .onLeave = [this, notificationId = entry.notificationId,
-                      totalDuration = entry.displayDurationMs] { endPopupHover(notificationId, totalDuration); },
+          .onClick = [this,
+                      id = entry.notificationId,
+                      sourceSurface] { submitInlineReply(id, {}, sourceSurface); },
+          .onEnter = [this,
+                      notificationId = entry.notificationId] { beginPopupHover(notificationId); },
+          .onLeave =
+              [this,
+               notificationId = entry.notificationId,
+               totalDuration = entry.displayDurationMs] {
+                endPopupHover(notificationId, totalDuration);
+              },
           .configure =
               [](Button& button) {
                 button.useForegroundHover();
@@ -3616,10 +4064,10 @@ InputArea* NotificationToast::buildCard(
     }
   }
 
-  const auto bodySplit =
-      entry.job ? BodyWithStatusLine{displayBody, {}} : splitBodyStatusLine(displayBody, entry.presentationHints);
-  const bool showMainBody =
-      (entry.job.has_value() || entry.toastBodyLines > 0) && !StringUtils::isBlank(bodySplit.mainBody);
+  const auto bodySplit = entry.job ? BodyWithStatusLine{displayBody, {}}
+                                   : splitBodyStatusLine(displayBody, entry.presentationHints);
+  const bool showMainBody = (entry.job.has_value() || entry.toastBodyLines > 0)
+      && !StringUtils::isBlank(bodySplit.mainBody);
   auto body = ui::label({
       .text = bodySplit.mainBody,
       .fontSize = bodyFontSize(scale),
@@ -3634,7 +4082,9 @@ InputArea* NotificationToast::buildCard(
   }
   textColumn->addChild(std::move(body));
   if (!entry.job && entry.toastBodyLines > 0 && !bodySplit.statusLine.empty()) {
-    textColumn->addChild(makeStatusLineRow(bodySplit.statusLine, entry.presentationHints, textMaxWidth, scale));
+    textColumn->addChild(
+        makeStatusLineRow(bodySplit.statusLine, entry.presentationHints, textMaxWidth, scale)
+    );
   }
 
   if (entry.job) {
@@ -3649,11 +4099,18 @@ InputArea* NotificationToast::buildCard(
     *outJobProgress = progressLabel.get();
     textColumn->addChild(std::move(progressLabel));
 
-    auto controls =
-        ui::row({.align = FlexAlign::Center, .justify = FlexJustify::SpaceBetween, .gap = Style::spaceXs * scale});
+    auto controls = ui::row(
+        {.align = FlexAlign::Center,
+         .justify = FlexJustify::SpaceBetween,
+         .gap = Style::spaceXs * scale}
+    );
     auto details = nythera::shell::makeJobControlButton(
-        i18n::tr(entry.jobExpanded ? "notifications.internal.job-collapse" : "notifications.internal.job-details"),
-        entry.jobExpanded ? "chevron-up" : "chevron-down", scale
+        i18n::tr(
+            entry.jobExpanded ? "notifications.internal.job-collapse"
+                              : "notifications.internal.job-details"
+        ),
+        entry.jobExpanded ? "chevron-up" : "chevron-down",
+        scale
     );
     details->setOnClick([this, popupId = entry.notificationId] {
       if (auto* popup = findEntry(popupId); popup != nullptr) {
@@ -3673,11 +4130,16 @@ InputArea* NotificationToast::buildCard(
     if ((job.capabilities & 2U) != 0) {
       const std::string pauseLabel = job.suspensionPending
           ? i18n::tr(
-                *job.suspensionPending ? "notifications.internal.job-pausing" : "notifications.internal.job-resuming"
+                *job.suspensionPending ? "notifications.internal.job-pausing"
+                                       : "notifications.internal.job-resuming"
             )
-          : i18n::tr(job.suspended ? "notifications.internal.job-resume" : "notifications.internal.job-pause");
+          : i18n::tr(
+                job.suspended ? "notifications.internal.job-resume"
+                              : "notifications.internal.job-pause"
+            );
       const std::string pauseGlyph =
-          (job.suspensionPending ? !*job.suspensionPending : job.suspended) ? "player-play" : "player-pause";
+          (job.suspensionPending ? !*job.suspensionPending : job.suspended) ? "player-play"
+                                                                            : "player-pause";
       auto pause = nythera::shell::makeJobControlButton(pauseLabel, pauseGlyph, scale);
       pause->setOnClick([this, id = job.id, suspended = job.suspended] {
         if (m_jobs != nullptr) {
@@ -3690,8 +4152,12 @@ InputArea* NotificationToast::buildCard(
       operationControls->addChild(std::move(pause));
     }
     if ((job.capabilities & 1U) != 0) {
-      auto cancel =
-          nythera::shell::makeJobControlButton(i18n::tr("notifications.internal.job-cancel"), "x", scale, true);
+      auto cancel = nythera::shell::makeJobControlButton(
+          i18n::tr("notifications.internal.job-cancel"),
+          "x",
+          scale,
+          true
+      );
       cancel->setOnClick([this, id = job.id] {
         if (m_jobs != nullptr) {
           m_jobs->request(id, JobProgressControl::Cancel);
@@ -3709,14 +4175,19 @@ InputArea* NotificationToast::buildCard(
       constexpr float kSpeedAxisWidth = 82.0F;
       constexpr float kSpeedPlotHeight = 148.0F;
       const auto maximum = speedChartMaximum(job);
-      auto chart = ui::row({.align = FlexAlign::Stretch, .gap = Style::spaceXs * scale, .width = textMaxWidth});
+      auto chart = ui::row(
+          {.align = FlexAlign::Stretch, .gap = Style::spaceXs * scale, .width = textMaxWidth}
+      );
       auto axis = ui::column(
-          {.justify = FlexJustify::SpaceBetween, .width = kSpeedAxisWidth * scale, .height = kSpeedPlotHeight * scale}
+          {.justify = FlexJustify::SpaceBetween,
+           .width = kSpeedAxisWidth * scale,
+           .height = kSpeedPlotHeight * scale}
       );
       constexpr std::array<double, 5> kTicks{1.0, 0.75, 0.5, 0.25, 0.0};
       for (std::size_t index = 0; index < kTicks.size(); ++index) {
         const auto value = static_cast<std::uint64_t>(static_cast<double>(maximum) * kTicks[index]);
-        const std::string text = index == 0 || value > 0 ? formatJobBytes(value) + "/s" : std::string{};
+        const std::string text =
+            index == 0 || value > 0 ? formatJobBytes(value) + "/s" : std::string{};
         auto label = ui::label(
             {.text = text,
              .fontSize = Style::fontSizeMini * scale,
@@ -3729,8 +4200,10 @@ InputArea* NotificationToast::buildCard(
         axis->addChild(std::move(label));
       }
       chart->addChild(std::move(axis));
-      const float plotWidth = std::max(0.0F, textMaxWidth - (kSpeedAxisWidth + Style::spaceXs) * scale);
-      auto plot = ui::node({.width = plotWidth, .height = kSpeedPlotHeight * scale, .clipChildren = true});
+      const float plotWidth =
+          std::max(0.0F, textMaxWidth - (kSpeedAxisWidth + Style::spaceXs) * scale);
+      auto plot =
+          ui::node({.width = plotWidth, .height = kSpeedPlotHeight * scale, .clipChildren = true});
       for (std::size_t index = 0; index < kTicks.size(); ++index) {
         auto gridLine = ui::separator(
             {.thickness = 1.0F * scale,
@@ -3754,10 +4227,12 @@ InputArea* NotificationToast::buildCard(
       chart->addChild(std::move(plot));
       textColumn->addChild(std::move(chart));
 
-      auto speedSummary =
-          ui::row({.align = FlexAlign::Center, .justify = FlexJustify::SpaceBetween, .width = textMaxWidth});
+      auto speedSummary = ui::row(
+          {.align = FlexAlign::Center, .justify = FlexJustify::SpaceBetween, .width = textMaxWidth}
+      );
       const std::array<std::string, 2> speedDescriptions{
-          currentJobSpeedDescription(job), averageJobSpeedDescription(job)
+          currentJobSpeedDescription(job),
+          averageJobSpeedDescription(job)
       };
       const std::array<float, 2> speedLabelWidths{textMaxWidth * 0.4F, textMaxWidth * 0.6F};
       for (std::size_t index = 0; index < speedDescriptions.size(); ++index) {
@@ -3877,15 +4352,24 @@ InputArea* NotificationToast::buildCard(
             .minWidth = closeButtonSize(scale),
             .minHeight = closeButtonSize(scale),
             .padding = 0.0F,
-            .onClick = [this, id = entry.notificationId] { requestClose(id, CloseReason::Dismissed); },
-            .onEnter = [this, notificationId = entry.notificationId] { beginPopupHover(notificationId); },
-            .onLeave = [this, notificationId = entry.notificationId,
-                        totalDuration = entry.displayDurationMs] { endPopupHover(notificationId, totalDuration); },
+            .onClick = [this,
+                        id = entry.notificationId] { requestClose(id, CloseReason::Dismissed); },
+            .onEnter = [this,
+                        notificationId = entry.notificationId] { beginPopupHover(notificationId); },
+            .onLeave =
+                [this,
+                 notificationId = entry.notificationId,
+                 totalDuration = entry.displayDurationMs] {
+                  endPopupHover(notificationId, totalDuration);
+                },
             .configure =
                 [cardW, scale](Button& button) {
                   button.useForegroundHover();
                   button.setCursorShape(WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_POINTER);
-                  button.setPosition(cardW - cardInnerPad(scale) - closeButtonSize(scale), cardInnerPad(scale));
+                  button.setPosition(
+                      cardW - cardInnerPad(scale) - closeButtonSize(scale),
+                      cardInnerPad(scale)
+                  );
                 },
         })
     );
@@ -3897,7 +4381,9 @@ InputArea* NotificationToast::buildCard(
 }
 
 void NotificationToast::submitInlineReply(
-    uint32_t notificationId, const std::string& replyText, wl_surface* sourceSurface
+    uint32_t notificationId,
+    const std::string& replyText,
+    wl_surface* sourceSurface
 ) {
   if (m_notifications == nullptr) {
     return;
@@ -3906,7 +4392,8 @@ void NotificationToast::submitInlineReply(
   std::string text = replyText;
   if (StringUtils::isBlank(text)) {
     for (auto& inst : m_instances) {
-      if (auto* state = findCardState(*inst, notificationId); state != nullptr && state->inlineReplyInput != nullptr) {
+      if (auto* state = findCardState(*inst, notificationId);
+          state != nullptr && state->inlineReplyInput != nullptr) {
         text = state->inlineReplyInput->value();
         break;
       }
@@ -3970,7 +4457,10 @@ void NotificationToast::clearInlineReplyFocus(Instance& inst) {
   }
 }
 
-bool NotificationToast::inputAreaBelongsToCard(const Instance::CardState& card, const InputArea* area) {
+bool NotificationToast::inputAreaBelongsToCard(
+    const Instance::CardState& card,
+    const InputArea* area
+) {
   if (area == nullptr || card.cardNode == nullptr) {
     return false;
   }
@@ -4012,7 +4502,9 @@ void NotificationToast::syncKeyboardInteractivity(Instance& inst) const {
     }
   }
 
-  inst.surface->setKeyboardInteractivity(needsKeyboard ? LayerShellKeyboard::OnDemand : LayerShellKeyboard::None);
+  inst.surface->setKeyboardInteractivity(
+      needsKeyboard ? LayerShellKeyboard::OnDemand : LayerShellKeyboard::None
+  );
 }
 
 bool NotificationToast::onKeyboardEvent(const KeyboardEvent& event) {
@@ -4052,7 +4544,8 @@ bool NotificationToast::onKeyboardEvent(const KeyboardEvent& event) {
     return false;
   }
 
-  target->inputDispatcher.keyEvent(event.sym, event.utf32, event.modifiers, event.pressed, event.preedit);
+  target->inputDispatcher
+      .keyEvent(event.sym, event.utf32, event.modifiers, event.pressed, event.preedit);
   if (target->sceneRoot != nullptr
       && (target->sceneRoot->paintDirty() || target->sceneRoot->layoutDirty())
       && target->surface != nullptr) {
@@ -4074,8 +4567,11 @@ bool NotificationToast::onPointerEvent(const PointerEvent& event) {
         continue;
       }
       if (inst->sceneRoot != nullptr) {
-        Node* const hit =
-            Node::hitTest(inst->sceneRoot.get(), static_cast<float>(event.sx), static_cast<float>(event.sy));
+        Node* const hit = Node::hitTest(
+            inst->sceneRoot.get(),
+            static_cast<float>(event.sx),
+            static_cast<float>(event.sy)
+        );
         if (!pointerHitsInlineReplyInput(*inst, hit)) {
           clearInlineReplyFocus(*inst);
         }
@@ -4092,7 +4588,8 @@ bool NotificationToast::onPointerEvent(const PointerEvent& event) {
         inst->pointerInside = true;
         inst->lastPointerX = static_cast<float>(event.sx);
         inst->lastPointerY = static_cast<float>(event.sy);
-        inst->inputDispatcher.pointerEnter(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
+        inst->inputDispatcher
+            .pointerEnter(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
       }
       break;
     case PointerEvent::Type::Leave:
@@ -4107,7 +4604,8 @@ bool NotificationToast::onPointerEvent(const PointerEvent& event) {
       if (inst->pointerInside) {
         inst->lastPointerX = static_cast<float>(event.sx);
         inst->lastPointerY = static_cast<float>(event.sy);
-        inst->inputDispatcher.pointerMotion(static_cast<float>(event.sx), static_cast<float>(event.sy), 0);
+        inst->inputDispatcher
+            .pointerMotion(static_cast<float>(event.sx), static_cast<float>(event.sy), 0);
       }
       break;
     case PointerEvent::Type::Button:
@@ -4115,9 +4613,18 @@ bool NotificationToast::onPointerEvent(const PointerEvent& event) {
         inst->lastPointerX = static_cast<float>(event.sx);
         inst->lastPointerY = static_cast<float>(event.sy);
         const bool pressed = event.pressed;
-        inst->inputDispatcher.pointerMotion(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
+        inst->inputDispatcher.pointerMotion(
+            static_cast<float>(event.sx),
+            static_cast<float>(event.sy),
+            event.serial
+        );
         inst->inputDispatcher.pointerButton(
-            static_cast<float>(event.sx), static_cast<float>(event.sy), event.button, pressed, event.serial, event.time,
+            static_cast<float>(event.sx),
+            static_cast<float>(event.sy),
+            event.button,
+            pressed,
+            event.serial,
+            event.time,
             event.touch
         );
         consumed = true;
@@ -4132,7 +4639,8 @@ bool NotificationToast::onPointerEvent(const PointerEvent& event) {
     // requestLayout() here would tear down the whole scene via buildScene(), killing
     // any in-flight entry/exit/slide/countdown animations. Treat pointer-driven dirt
     // as a redraw.
-    if (inst->sceneRoot != nullptr && (inst->sceneRoot->paintDirty() || inst->sceneRoot->layoutDirty())) {
+    if (inst->sceneRoot != nullptr
+        && (inst->sceneRoot->paintDirty() || inst->sceneRoot->layoutDirty())) {
       inst->surface->requestRedraw();
     }
   }
@@ -4144,7 +4652,8 @@ std::string NotificationToast::resolveNotificationIconPath(const PopupEntry& ent
     return {};
   }
   if (entry.icon->size() > kNytheraGlyphIconPrefix.size()
-      && std::string_view(entry.icon->data(), kNytheraGlyphIconPrefix.size()) == kNytheraGlyphIconPrefix) {
+      && std::string_view(entry.icon->data(), kNytheraGlyphIconPrefix.size())
+          == kNytheraGlyphIconPrefix) {
     return {};
   }
 
@@ -4153,15 +4662,24 @@ std::string NotificationToast::resolveNotificationIconPath(const PopupEntry& ent
   if (isRemoteIconUrl(iconValue)) {
     if (const auto it = m_remoteIconCache.find(iconValue); it != m_remoteIconCache.end()) {
       std::error_code ec;
-      if (std::filesystem::exists(it->second, ec) && std::filesystem::file_size(it->second, ec) > 0) {
+      if (std::filesystem::exists(it->second, ec)
+          && std::filesystem::file_size(it->second, ec) > 0) {
         return it->second;
       }
-      kLog.warn("notification toast: #{} remote cache entry stale path='{}'", entry.notificationId, it->second);
+      kLog.warn(
+          "notification toast: #{} remote cache entry stale path='{}'",
+          entry.notificationId,
+          it->second
+      );
       m_remoteIconCache.erase(it);
     }
 
     if (m_failedRemoteIconDownloads.contains(iconValue)) {
-      kLog.warn("notification toast: #{} remote icon URL marked failed url='{}'", entry.notificationId, iconValue);
+      kLog.warn(
+          "notification toast: #{} remote icon URL marked failed url='{}'",
+          entry.notificationId,
+          iconValue
+      );
       return {};
     }
 
@@ -4177,26 +4695,35 @@ std::string NotificationToast::resolveNotificationIconPath(const PopupEntry& ent
       std::filesystem::create_directories(cached.parent_path(), ec);
       if (ec) {
         kLog.warn(
-            "notification toast: #{} failed to create icon cache dir '{}' error='{}'", entry.notificationId,
-            cached.parent_path().string(), ec.message()
+            "notification toast: #{} failed to create icon cache dir '{}' error='{}'",
+            entry.notificationId,
+            cached.parent_path().string(),
+            ec.message()
         );
       }
 
       m_pendingRemoteIconDownloads.insert(iconValue);
-      m_httpClient->download(iconValue, cached, [this, url = iconValue, path = cached.string()](bool success) {
-        m_pendingRemoteIconDownloads.erase(url);
-        if (!success) {
-          kLog.warn("notification toast: remote icon download failed url='{}'", url);
-          m_failedRemoteIconDownloads.insert(url);
-          return;
-        }
+      m_httpClient->download(
+          iconValue,
+          cached,
+          [this, url = iconValue, path = cached.string()](bool success) {
+            m_pendingRemoteIconDownloads.erase(url);
+            if (!success) {
+              kLog.warn("notification toast: remote icon download failed url='{}'", url);
+              m_failedRemoteIconDownloads.insert(url);
+              return;
+            }
 
-        m_failedRemoteIconDownloads.erase(url);
-        m_remoteIconCache[url] = path;
-        requestLayout();
-      });
+            m_failedRemoteIconDownloads.erase(url);
+            m_remoteIconCache[url] = path;
+            requestLayout();
+          }
+      );
     } else if (m_httpClient == nullptr) {
-      kLog.warn("notification toast: cannot download remote icon url='{}' because HttpClient is null", iconValue);
+      kLog.warn(
+          "notification toast: cannot download remote icon url='{}' because HttpClient is null",
+          iconValue
+      );
     }
     return {};
   }
@@ -4206,7 +4733,11 @@ std::string NotificationToast::resolveNotificationIconPath(const PopupEntry& ent
     if (access(localPath.c_str(), R_OK) == 0) {
       return localPath;
     }
-    kLog.warn("notification toast: #{} local icon path not readable path='{}'", entry.notificationId, localPath);
+    kLog.warn(
+        "notification toast: #{} local icon path not readable path='{}'",
+        entry.notificationId,
+        localPath
+    );
     return {};
   }
 
@@ -4217,14 +4748,19 @@ std::string NotificationToast::resolveNotificationIconPath(const PopupEntry& ent
 
   const std::string& resolved = m_iconResolver.resolve(
       localPath,
-      static_cast<int>(
-          std::round(notificationIconSize(notificationUiScale(m_config), shouldShowNotificationActions(m_config)))
-      )
+      static_cast<int>(std::round(notificationIconSize(
+          notificationUiScale(m_config),
+          shouldShowNotificationActions(m_config)
+      )))
   );
   if (!resolved.empty()) {
     return resolved;
   }
 
-  kLog.warn("notification toast: #{} theme icon not found name='{}'", entry.notificationId, localPath);
+  kLog.warn(
+      "notification toast: #{} theme icon not found name='{}'",
+      entry.notificationId,
+      localPath
+  );
   return {};
 }

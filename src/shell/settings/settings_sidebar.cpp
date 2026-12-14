@@ -28,7 +28,11 @@ namespace settings {
     constexpr float kPrimaryNavGap = 6.0F;
     constexpr float kPrimaryNavPaddingH = 10.0F;
 
-    void addNavButton(RovingListNavHost& nav, std::unique_ptr<Button> button, std::function<void()> onClick) {
+    void addNavButton(
+        RovingListNavHost& nav,
+        std::unique_ptr<Button> button,
+        std::function<void()> onClick
+    ) {
       Button* raw = button.get();
       nav.registerItem(raw, std::move(onClick));
       nav.addChild(std::move(button));
@@ -41,7 +45,9 @@ namespace settings {
       if (trimmed.empty()) {
         return false;
       }
-      return std::ranges::all_of(trimmed, [](unsigned char c) { return std::isalnum(c) != 0 || c == '_' || c == '-'; });
+      return std::ranges::all_of(trimmed, [](unsigned char c) {
+        return std::isalnum(c) != 0 || c == '_' || c == '-';
+      });
     }
 
     bool barNameExists(const std::vector<std::string>& barNames, std::string_view name) {
@@ -65,7 +71,11 @@ namespace settings {
 
     // Primary sidebar nav style: top-level section rows with a bolder label.
     std::unique_ptr<Button> makePrimaryNavButton(
-        std::string_view glyph, std::string text, float scale, bool selected, std::function<void()> onClick
+        std::string_view glyph,
+        std::string text,
+        float scale,
+        bool selected,
+        std::function<void()> onClick
     ) {
       return ui::button({
           .text = std::move(text),
@@ -90,7 +100,11 @@ namespace settings {
 
     // Secondary sidebar nav style: indented compact rows for bars and monitors.
     std::unique_ptr<Button> makeSecondaryNavButton(
-        std::string_view glyph, std::string text, float scale, bool selected, std::function<void()> onClick
+        std::string_view glyph,
+        std::string text,
+        float scale,
+        bool selected,
+        std::function<void()> onClick
     ) {
       return ui::button({
           .text = std::move(text),
@@ -112,7 +126,8 @@ namespace settings {
       });
     }
 
-    std::unique_ptr<Button> makeCreateButton(std::string text, float scale, std::function<void()> onClick) {
+    std::unique_ptr<Button>
+    makeCreateButton(std::string text, float scale, std::function<void()> onClick) {
       return ui::button({
           .text = std::move(text),
           .fontSize = Style::fontSizeCaption * scale,
@@ -197,8 +212,14 @@ namespace settings {
       const bool selected = showActiveTab
           && sectionId == *selectedSection
           && (section != SettingsSection::Dock || selectedMonitorOverride->empty());
-      const auto onClick = [selectedSection, scroll, sectionId, searchActive, clearTransientState, clearSearchQuery,
-                            requestRebuild, selectedMonitorOverride] {
+      const auto onClick = [selectedSection,
+                            scroll,
+                            sectionId,
+                            searchActive,
+                            clearTransientState,
+                            clearSearchQuery,
+                            requestRebuild,
+                            selectedMonitorOverride] {
         if (searchActive || *selectedSection != sectionId) {
           scroll->offset = 0.0F;
         }
@@ -211,7 +232,11 @@ namespace settings {
       addNavButton(
           *nav,
           makePrimaryNavButton(
-              sectionGlyph(section), i18n::tr(settingsSectionLabelKey(section)), scale, selected, onClick
+              sectionGlyph(section),
+              i18n::tr(settingsSectionLabelKey(section)),
+              scale,
+              selected,
+              onClick
           ),
           onClick
       );
@@ -220,12 +245,19 @@ namespace settings {
         continue;
       }
       for (const auto& override : cfg.dock.monitorOverrides) {
-        const bool overrideSelected =
-            showActiveTab && *selectedSection == "dock" && *selectedMonitorOverride == override.tableName;
+        const bool overrideSelected = showActiveTab
+            && *selectedSection == "dock"
+            && *selectedMonitorOverride == override.tableName;
         const std::string tableName = override.tableName;
         const std::string label = override.match;
-        const auto onMonitorClick = [selectedSection, selectedMonitorOverride, scroll, tableName, searchActive,
-                                     clearTransientState, clearSearchQuery, requestRebuild] {
+        const auto onMonitorClick = [selectedSection,
+                                     selectedMonitorOverride,
+                                     scroll,
+                                     tableName,
+                                     searchActive,
+                                     clearTransientState,
+                                     clearSearchQuery,
+                                     requestRebuild] {
           if (searchActive || *selectedSection != "dock" || *selectedMonitorOverride != tableName) {
             scroll->offset = 0.0F;
           }
@@ -238,8 +270,11 @@ namespace settings {
         addNavButton(
             *nav,
             makeSecondaryNavButton(
-                "device-desktop", i18n::tr("settings.entities.monitor-override.label", "name", label), scale,
-                overrideSelected, onMonitorClick
+                "device-desktop",
+                i18n::tr("settings.entities.monitor-override.label", "name", label),
+                scale,
+                overrideSelected,
+                onMonitorClick
             ),
             onMonitorClick
         );
@@ -281,10 +316,19 @@ namespace settings {
     }
 
     for (const auto& barName : ctx.availableBars) {
-      const bool barSelected =
-          showActiveTab && *selectedSection == "bar" && *selectedBarName == barName && selectedMonitorOverride->empty();
-      const auto onBarClick = [selectedSection, selectedBarName, selectedMonitorOverride, scroll, barName, searchActive,
-                               clearTransientState, clearSearchQuery, requestRebuild] {
+      const bool barSelected = showActiveTab
+          && *selectedSection == "bar"
+          && *selectedBarName == barName
+          && selectedMonitorOverride->empty();
+      const auto onBarClick = [selectedSection,
+                               selectedBarName,
+                               selectedMonitorOverride,
+                               scroll,
+                               barName,
+                               searchActive,
+                               clearTransientState,
+                               clearSearchQuery,
+                               requestRebuild] {
         if (searchActive
             || *selectedSection != "bar"
             || *selectedBarName != barName
@@ -301,8 +345,11 @@ namespace settings {
       addNavButton(
           *nav,
           makePrimaryNavButton(
-              sectionGlyph(SettingsSection::Bar), i18n::tr("settings.entities.bar.label", "name", barName), scale,
-              barSelected, onBarClick
+              sectionGlyph(SettingsSection::Bar),
+              i18n::tr("settings.entities.bar.label", "name", barName),
+              scale,
+              barSelected,
+              onBarClick
           ),
           onBarClick
       );
@@ -318,8 +365,16 @@ namespace settings {
             && *selectedBarName == barName
             && *selectedMonitorOverride == ovr.match;
         auto match = ovr.match;
-        const auto onMonitorClick = [selectedSection, selectedBarName, selectedMonitorOverride, scroll, barName, match,
-                                     searchActive, clearTransientState, clearSearchQuery, requestRebuild] {
+        const auto onMonitorClick = [selectedSection,
+                                     selectedBarName,
+                                     selectedMonitorOverride,
+                                     scroll,
+                                     barName,
+                                     match,
+                                     searchActive,
+                                     clearTransientState,
+                                     clearSearchQuery,
+                                     requestRebuild] {
           if (searchActive
               || *selectedSection != "bar"
               || *selectedBarName != barName
@@ -336,8 +391,11 @@ namespace settings {
         addNavButton(
             *nav,
             makeSecondaryNavButton(
-                "device-desktop", i18n::tr("settings.entities.monitor-override.label", "name", ovr.match), scale,
-                ovrSelected, onMonitorClick
+                "device-desktop",
+                i18n::tr("settings.entities.monitor-override.label", "name", ovr.match),
+                scale,
+                ovrSelected,
+                onMonitorClick
             ),
             onMonitorClick
         );
@@ -458,7 +516,8 @@ namespace settings {
                   .gap = Style::spaceXs * scale,
               },
               makeCreateButton(
-                  i18n::tr("settings.entities.bar.create"), scale,
+                  i18n::tr("settings.entities.bar.create"),
+                  scale,
                   [doCreate, inputPtr] mutable { doCreate(inputPtr->value()); }
               ),
               makeCreateCancelButton(scale, [creatingBarName, requestRebuild] {

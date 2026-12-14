@@ -45,7 +45,11 @@ int main(int argc, char* argv[]) {
     const std::filesystem::path path = translationsDir / (std::string(language.code) + ".json");
     const bool hasCatalog = std::filesystem::is_regular_file(path);
     if (!hasCatalog) {
-      std::println(stderr, "i18n_supported_languages_test: supported language has no catalog: {}", language.code);
+      std::println(
+          stderr,
+          "i18n_supported_languages_test: supported language has no catalog: {}",
+          language.code
+      );
     }
     TEST_CHECK(hasCatalog);
   }
@@ -57,7 +61,11 @@ int main(int argc, char* argv[]) {
     const std::string code = entry.path().stem().string();
     const bool isSupported = supported.contains(code);
     if (!isSupported) {
-      std::println(stderr, "i18n_supported_languages_test: catalog is missing from kSupportedLanguages: {}", code);
+      std::println(
+          stderr,
+          "i18n_supported_languages_test: catalog is missing from kSupportedLanguages: {}",
+          code
+      );
     }
     TEST_CHECK(isSupported);
   }

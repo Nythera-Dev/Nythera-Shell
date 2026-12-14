@@ -51,7 +51,8 @@ namespace capture {
     AnnotationTool tool = AnnotationTool::Brush;
     double width = 6.0; // logical px; Text: font px; Numbering: circle diameter
     AnnotationColor stroke{};
-    AnnotationColor fill{.r = 0.0F, .g = 0.0F, .b = 0.0F, .a = 0.0F}; // Rectangle/Circle; a == 0 means no fill
+    AnnotationColor
+        fill{.r = 0.0F, .g = 0.0F, .b = 0.0F, .a = 0.0F}; // Rectangle/Circle; a == 0 means no fill
     std::vector<AnnotationPoint> points;
     std::string text; // Text: content; Numbering: label
   };
@@ -111,12 +112,22 @@ namespace capture {
   // Bounds include the stroke width and, for Arrow, the head. Text measures through
   // capture::measureText (annotation_raster.h).
   AnnotationRect annotationBounds(const Annotation& annotation);
-  bool annotationIntersectsSegment(const Annotation& annotation, AnnotationPoint a, AnnotationPoint b, double radius);
+  bool annotationIntersectsSegment(
+      const Annotation& annotation,
+      AnnotationPoint a,
+      AnnotationPoint b,
+      double radius
+  );
   AnnotationPoint snapAngle45(AnnotationPoint start, AnnotationPoint end);
   AnnotationPoint snapSquare(AnnotationPoint start, AnnotationPoint end);
   // True when `candidate` deviates less than `tolerance` from the anchor..next segment and
   // does not reverse direction, so it can be replaced by `next` instead of appended.
-  bool canSimplifyPoint(AnnotationPoint anchor, AnnotationPoint candidate, AnnotationPoint next, double tolerance);
+  bool canSimplifyPoint(
+      AnnotationPoint anchor,
+      AnnotationPoint candidate,
+      AnnotationPoint next,
+      double tolerance
+  );
   AnnotationRect unionRect(const AnnotationRect& a, const AnnotationRect& b);
 
 } // namespace capture

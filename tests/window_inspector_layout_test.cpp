@@ -18,7 +18,13 @@ namespace {
     // Fixed-advance shaping, so a wrap budget maps to an exact character count and the
     // resulting line count is predictable.
     TextMetrics measureText(
-        std::string_view text, float fontSize, const TextFont&, float maxWidth, int maxLines, TextAlign, TextEllipsize,
+        std::string_view text,
+        float fontSize,
+        const TextFont&,
+        float maxWidth,
+        int maxLines,
+        TextAlign,
+        TextEllipsize,
         bool
     ) override {
       constexpr float kAdvance = 10.0F;
@@ -41,14 +47,25 @@ namespace {
       };
     }
 
-    TextMetrics measureFont(float fontSize, const TextFont&) override { return TextMetrics{.bottom = fontSize}; }
+    TextMetrics measureFont(float fontSize, const TextFont&) override {
+      return TextMetrics{.bottom = fontSize};
+    }
 
     void measureTextCursorStops(
-        std::string_view, float, const std::vector<std::size_t>&, std::vector<float>&, const TextFont&
+        std::string_view,
+        float,
+        const std::vector<std::size_t>&,
+        std::vector<float>&,
+        const TextFont&
     ) override {}
 
     void measureTextCursorStopsWrapped(
-        std::string_view, float, const std::vector<std::size_t>&, float, std::vector<TextCursorStop>&, const TextFont&
+        std::string_view,
+        float,
+        const std::vector<std::size_t>&,
+        float,
+        std::vector<TextCursorStop>&,
+        const TextFont&
     ) override {}
 
     TextMetrics measureGlyph(char32_t, float) override {
@@ -70,7 +87,8 @@ namespace {
   };
 
   Button* findButton(Node& node, std::string_view text) {
-    if (auto* button = dynamic_cast<Button*>(&node); button && button->label() && button->label()->text() == text) {
+    if (auto* button = dynamic_cast<Button*>(&node);
+        button && button->label() && button->label()->text() == text) {
       return button;
     }
     for (const auto& child : node.children()) {
@@ -107,7 +125,8 @@ namespace {
 
   float buttonBottom(Node& node, std::string_view text, float top = 0.0F) {
     top += node.y();
-    if (auto* button = dynamic_cast<Button*>(&node); button && button->label() && button->label()->text() == text) {
+    if (auto* button = dynamic_cast<Button*>(&node);
+        button && button->label() && button->label()->text() == text) {
       return top + node.height();
     }
     for (const auto& child : node.children()) {
@@ -120,7 +139,8 @@ namespace {
 
   float buttonRight(Node& node, std::string_view text, float left = 0.0F) {
     left += node.x();
-    if (auto* button = dynamic_cast<Button*>(&node); button && button->label() && button->label()->text() == text) {
+    if (auto* button = dynamic_cast<Button*>(&node);
+        button && button->label() && button->label()->text() == text) {
       return left + node.width();
     }
     for (const auto& child : node.children()) {
@@ -131,7 +151,12 @@ namespace {
     return -1.0F;
   }
 
-  float checkContentFit(WindowInspectorPanel& panel, Renderer& renderer, ScrollView& viewport, float width) {
+  float checkContentFit(
+      WindowInspectorPanel& panel,
+      Renderer& renderer,
+      ScrollView& viewport,
+      float width
+  ) {
     // Match the host: lay out a bounded slot, measure intrinsic content, then
     // arrange at the measured target. Insets and wrapped rows must be included.
     panel.layout(renderer, width, 652.0F);
@@ -139,8 +164,13 @@ namespace {
     panel.layout(renderer, width, natural);
     TEST_CHECK(viewport.maxScrollOffset() <= 0.5F);
     for (const auto* const key :
-         {"window-inspector.focus", "common.minimize", "window-inspector.close", "window-inspector.floating",
-          "window-inspector.pinned", "window-inspector.fullscreen", "window-inspector.maximized"}) {
+         {"window-inspector.focus",
+          "common.minimize",
+          "window-inspector.close",
+          "window-inspector.floating",
+          "window-inspector.pinned",
+          "window-inspector.fullscreen",
+          "window-inspector.maximized"}) {
       const float bottom = buttonBottom(*panel.root(), i18n::tr(key));
       TEST_CHECK(bottom >= 0.0F && bottom <= natural - viewport.viewportPaddingV() + 0.5F);
       const float right = buttonRight(*panel.root(), i18n::tr(key));
@@ -181,11 +211,21 @@ int main() {
   TEST_CHECK(!findButton(*panel.root(), i18n::tr("window-inspector.details")));
   auto* technical = findLabelContaining(*panel.root(), i18n::tr("window-inspector.identity"));
   auto* application = findLabelContaining(*panel.root(), i18n::tr("window-inspector.window-gone"));
-  TEST_CHECK(technical && technical->visible() && application && technical->fontSize() < application->fontSize());
+  TEST_CHECK(
+      technical
+      && technical->visible()
+      && application
+      && technical->fontSize() < application->fontSize()
+  );
   auto* preview = findControl<Image>(*panel.root());
   TEST_CHECK(preview && preview->parent()->children().size() == 1);
   auto* image = findControl<ImageNode>(*preview);
-  TEST_CHECK(image && image->radius() > 0 && image->borderWidth() == 0 && image->fitMode() == ImageFitMode::Contain);
+  TEST_CHECK(
+      image
+      && image->radius() > 0
+      && image->borderWidth() == 0
+      && image->fitMode() == ImageFitMode::Contain
+  );
   auto* main = dynamic_cast<Flex*>(preview->parent()->parent()->parent());
   TEST_CHECK(main && main->align() == FlexAlign::Start);
 

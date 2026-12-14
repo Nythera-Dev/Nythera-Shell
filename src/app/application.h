@@ -173,7 +173,8 @@ public:
   static std::atomic<bool> s_shutdownRequested;
   static std::atomic<bool> s_restartRequested;
 
-  bool runShellCommand(const std::string& command, const std::vector<process::EnvOverride>& env = {});
+  bool
+  runShellCommand(const std::string& command, const std::vector<process::EnvOverride>& env = {});
   void triggerShellAction(const std::string& action, wl_output* output = nullptr);
   // Highest layer-shell layer occupied by any bar on the given output. Hot
   // corners place their trigger surfaces on this layer.
@@ -245,12 +246,13 @@ private:
   bool setOutputPower(bool on);
   void onIconThemeChanged();
   void refreshIconConsumers();
-  // Applies the effective shell font family and [accessibility] font_scale to the renderer; true if either
-  // changed. The settings window alone also follows the system font size and rebuilds itself when it changes.
+  // Applies the effective shell font family and [accessibility] font_scale to the renderer; true if
+  // either changed. The settings window alone also follows the system font size and rebuilds itself
+  // when it changes.
   bool syncShellFont();
   void refreshFontConsumers();
-  // Points SVG icons of a theme that follows the color scheme at the current palette; true when that changed
-  // what they draw, after reloading the cached textures.
+  // Points SVG icons of a theme that follows the color scheme at the current palette; true when
+  // that changed what they draw, after reloading the cached textures.
   bool updateIconColorScheme();
   // Finest time boundary the currently visible shell UI needs. Drives the time
   // poll source so it can park between boundaries instead of waking every second.
@@ -261,9 +263,14 @@ private:
   void releaseSleepDelayInhibitIfPending();
   void onUpowerStateChangedForHooks();
   void onNetworkStateChangedForEvents(const NetworkState& state, NetworkChangeOrigin origin);
-  void onBluetoothStateChangedForEvents(const BluetoothState& state, BluetoothStateChangeOrigin origin);
-  void onPowerProfileChangedForEvents(const PowerProfilesState& state, PowerProfilesChangeOrigin origin);
-  void deliverAppConfigurationNotice(std::string_view appName, const nythera::config::ConfigurationNotice& notice);
+  void
+  onBluetoothStateChangedForEvents(const BluetoothState& state, BluetoothStateChangeOrigin origin);
+  void
+  onPowerProfileChangedForEvents(const PowerProfilesState& state, PowerProfilesChangeOrigin origin);
+  void deliverAppConfigurationNotice(
+      std::string_view appName,
+      const nythera::config::ConfigurationNotice& notice
+  );
   [[nodiscard]] std::vector<PollSource*> currentPollSources();
   [[nodiscard]] std::vector<PollSource*> buildPollSources();
 
@@ -276,7 +283,8 @@ private:
   TextInputService m_textInputService;
   VirtualKeyboardService m_virtualKeyboardService;
   ConfigService m_configService{
-      nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()
+      nythera::config::shell::validator(),
+      nythera::config::shell::overrideEffectivenessChecker()
   };
   HttpClient m_httpClient;
   FileWatcher m_fileWatcher;
@@ -287,8 +295,13 @@ private:
   scripting::ScriptApiContext m_scriptApi;
   std::function<void()> m_syncScriptApiOutputs;
   scripting::PluginManager m_pluginManager{m_configService};
-  scripting::PluginRecommendations m_pluginRecommendations{m_configService, m_httpClient, m_pluginManager};
-  scripting::PluginServiceHost m_pluginServiceHost{m_scriptApi, &m_httpClient, &m_clipboardService, &m_fileWatcher};
+  scripting::PluginRecommendations m_pluginRecommendations{
+      m_configService,
+      m_httpClient,
+      m_pluginManager
+  };
+  scripting::PluginServiceHost
+      m_pluginServiceHost{m_scriptApi, &m_httpClient, &m_clipboardService, &m_fileWatcher};
   TimeService m_timeService;
   LockKeysService m_lockKeysService;
   NotificationManager m_notificationManager;
@@ -320,10 +333,17 @@ private:
   DependencyService m_dependencyService;
   GammaService m_gammaService;
   ScreenRecorderService m_screenRecorderService{
-      m_compositorPlatform, m_configService, m_notificationManager, m_clipboardService
+      m_compositorPlatform,
+      m_configService,
+      m_notificationManager,
+      m_clipboardService
   };
   ScreenshotService m_screenshotService{
-      m_wayland, m_compositorPlatform, m_configService, m_notificationManager, &m_clipboardService
+      m_wayland,
+      m_compositorPlatform,
+      m_configService,
+      m_notificationManager,
+      &m_clipboardService
   };
   std::unique_ptr<MprisService> m_mprisService;
   std::unique_ptr<PowerProfilesService> m_powerProfilesService;
@@ -403,9 +423,14 @@ private:
   std::vector<std::string> m_pluginPanelIds;
   PluginLayerHost m_pluginLayerHost{
       PluginLayerServices{
-          .platform = m_compositorPlatform, .renderContext = &m_renderContext, .config = &m_configService
+          .platform = m_compositorPlatform,
+          .renderContext = &m_renderContext,
+          .config = &m_configService
       },
-      m_scriptApi, &m_fileWatcher, &m_httpClient, &m_clipboardService
+      m_scriptApi,
+      &m_fileWatcher,
+      &m_httpClient,
+      &m_clipboardService
   };
   WindowSwitcher m_windowSwitcher;
   OverviewLauncherCapture m_overviewLauncherCapture;

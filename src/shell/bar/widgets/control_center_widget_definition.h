@@ -3,4 +3,5 @@
 #include "shell/bar/widget_definition.h"
 #include "shell/bar/widgets/control_center_widget.h"
 
-[[nodiscard]] const nythera::bar::WidgetDefinition<ControlCenterWidget::Options>& controlCenterWidgetDefinition();
+[[nodiscard]] const nythera::bar::WidgetDefinition<ControlCenterWidget::Options>&
+controlCenterWidgetDefinition();

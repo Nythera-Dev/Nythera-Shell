@@ -51,7 +51,8 @@ namespace {
     reindexLaneSelectionAfterRemoval(selection, "start", 0);
     TEST_CHECK(selection == std::vector<std::string>({"end#1", "end#2"}));
 
-    // Unparseable entries cannot address a card, so they are carried through rather than reinterpreted.
+    // Unparseable entries cannot address a card, so they are carried through rather than
+    // reinterpreted.
     std::vector<std::string> malformed = {"start", "start#1"};
     reindexLaneSelectionAfterRemoval(malformed, "start", 1);
     TEST_CHECK(malformed == std::vector<std::string>({"start"}));

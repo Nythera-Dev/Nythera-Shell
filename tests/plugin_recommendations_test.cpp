@@ -44,16 +44,23 @@ namespace {
     const std::string id = "CaseAuthor/Case.Plugin";
     const auto key = PluginRecommendations::pluginKey(sources[0], id);
     TEST_CHECK(key == "official:CaseAuthor/Case.Plugin");
-    TEST_CHECK(PluginRecommendations::pluginKey(sources[1], id) == "community:CaseAuthor/Case.Plugin");
+    TEST_CHECK(
+        PluginRecommendations::pluginKey(sources[1], id) == "community:CaseAuthor/Case.Plugin"
+    );
     sources[0].location += ".git";
     TEST_CHECK(!PluginRecommendations::pluginKey(sources[0], id).has_value());
     sources[1].name = "custom";
     TEST_CHECK(!PluginRecommendations::pluginKey(sources[1], id).has_value());
-    TEST_CHECK(!PluginRecommendations::pluginKey(defaultPluginSources()[0], "author/plugin/extra").has_value());
+    TEST_CHECK(!PluginRecommendations::pluginKey(defaultPluginSources()[0], "author/plugin/extra")
+                    .has_value());
 
-    // Independent Python hmac/SHA256 vector: bytes 0..31, exact NUL-delimited domain and case-preserved key.
+    // Independent Python hmac/SHA256 vector: bytes 0..31, exact NUL-delimited domain and
+    // case-preserved key.
     constexpr std::string_view secret = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8";
-    TEST_CHECK(PluginRecommendations::voterToken(secret, *key) == "3O8AtAsynuUo7PrrWG-amxnGAZ34sRgI533XftCNGVU");
+    TEST_CHECK(
+        PluginRecommendations::voterToken(secret, *key)
+        == "3O8AtAsynuUo7PrrWG-amxnGAZ34sRgI533XftCNGVU"
+    );
     TEST_CHECK(
         PluginRecommendations::voterToken(secret, *key)
         != PluginRecommendations::voterToken(secret, "community:CaseAuthor/Case.Plugin")
@@ -67,13 +74,17 @@ namespace {
     const auto metrics = PluginRecommendations::parseMetrics(doc);
     TEST_CHECK(metrics.has_value());
     TEST_CHECK(metrics->at(*key).recommendations == 0);
-    TEST_CHECK(std::abs(metrics->at(*key).trendingScore - 1.23456789) <= std::numeric_limits<double>::epsilon());
+    TEST_CHECK(
+        std::abs(metrics->at(*key).trendingScore - 1.23456789)
+        <= std::numeric_limits<double>::epsilon()
+    );
     TEST_CHECK(!metrics->contains("community:CaseAuthor/Case.Plugin"));
     auto invalid = nlohmann::json::parse(doc);
     invalid["schema"] = 2;
     TEST_CHECK(!PluginRecommendations::parseMetrics(invalid.dump()).has_value());
     invalid["schema"] = 1;
-    for (const auto& value : {nlohmann::json(nullptr), nlohmann::json(-1), nlohmann::json(1.5), nlohmann::json("1")}) {
+    for (const auto& value :
+         {nlohmann::json(nullptr), nlohmann::json(-1), nlohmann::json(1.5), nlohmann::json("1")}) {
       invalid["plugins"][0]["recommendations"] = value;
       TEST_CHECK(!PluginRecommendations::parseMetrics(invalid.dump()).has_value());
     }
@@ -111,9 +122,13 @@ namespace {
     TEST_CHECK(!config.stateContains("plugin_store", "recommendation_secret"));
 
     service.setRecommended(source, "Fixture/Uninstalled", true);
-    TEST_CHECK(service.state("official:Fixture/Uninstalled").error == RecommendationError::NotRecommendable);
+    TEST_CHECK(
+        service.state("official:Fixture/Uninstalled").error == RecommendationError::NotRecommendable
+    );
     service.setRecommended(source, "Fixture/Deprecated", true);
-    TEST_CHECK(service.state("official:Fixture/Deprecated").error == RecommendationError::NotRecommendable);
+    TEST_CHECK(
+        service.state("official:Fixture/Deprecated").error == RecommendationError::NotRecommendable
+    );
 
     service.setRecommended(source, id, true);
     TEST_CHECK(service.state(key).pending);
@@ -139,7 +154,9 @@ namespace {
 
     service.setRecommended(source, id, true);
     pump(http, [&] { return !service.state(key).pending; });
-    std::filesystem::remove_all(scripting::plugin_paths::gitMaterializedRoot(source) / "CasePlugin");
+    std::filesystem::remove_all(
+        scripting::plugin_paths::gitMaterializedRoot(source) / "CasePlugin"
+    );
     service.setRecommended(source, id, false);
     pump(http, [&] { return !service.state(key).pending; });
     TEST_CHECK(!service.state(key).recommended);
@@ -151,7 +168,9 @@ namespace {
     TEST_CHECK(service.state("official:Fixture/Delisted").recommended);
     TEST_CHECK(std::ranges::contains(service.recommendedKeys(), "official:Fixture/Delisted"));
     TEST_CHECK(!std::ranges::contains(
-        manager.list(scripting::CatalogAccess::LocalOnly), "Fixture/Delisted", &scripting::PluginStatus::id
+        manager.list(scripting::CatalogAccess::LocalOnly),
+        "Fixture/Delisted",
+        &scripting::PluginStatus::id
     ));
     service.setRecommended(source, "Fixture/Delisted", false);
     pump(http, [&] { return !service.state("official:Fixture/Delisted").pending; });
@@ -166,7 +185,8 @@ namespace {
 
     for (const auto& [plugin, expected] :
          {std::pair{"Conflict", RecommendationError::NotRecommendable},
-          std::pair{"Unavailable", RecommendationError::Unavailable}, std::pair{"Proxy", RecommendationError::Network},
+          std::pair{"Unavailable", RecommendationError::Unavailable},
+          std::pair{"Proxy", RecommendationError::Network},
           std::pair{"Limited", RecommendationError::RateLimited}}) {
       const auto pluginId = "Fixture/" + std::string(plugin);
       const auto pluginKey = "official:" + pluginId;
@@ -179,7 +199,9 @@ namespace {
     std::filesystem::remove_all(scripting::plugin_paths::gitMaterializedRoot(source) / "Conflict");
     service.setRecommended(source, "Fixture/Conflict", true);
     TEST_CHECK(!service.state("official:Fixture/Conflict").pending);
-    TEST_CHECK(service.state("official:Fixture/Conflict").error == RecommendationError::NotRecommendable);
+    TEST_CHECK(
+        service.state("official:Fixture/Conflict").error == RecommendationError::NotRecommendable
+    );
     const auto limited = service.state("official:Fixture/Limited");
     service.setRecommended(source, "Fixture/Limited", true);
     TEST_CHECK(!service.state("official:Fixture/Limited").pending);
@@ -228,10 +250,13 @@ namespace {
     const auto shadow = scripting::plugin_paths::localSourceRoot() / "Hidden";
     std::filesystem::create_directories(shadow);
     std::filesystem::copy_file(
-        scripting::plugin_paths::gitMaterializedRoot(source) / "Hidden/plugin.toml", shadow / "plugin.toml"
+        scripting::plugin_paths::gitMaterializedRoot(source) / "Hidden/plugin.toml",
+        shadow / "plugin.toml"
     );
     service.setRecommended(source, "Fixture/Hidden", false);
-    TEST_CHECK(service.state("official:Fixture/Hidden").error == RecommendationError::NotRecommendable);
+    TEST_CHECK(
+        service.state("official:Fixture/Hidden").error == RecommendationError::NotRecommendable
+    );
     TEST_CHECK(service.state("official:Fixture/Hidden").recommended);
     TEST_CHECK(!service.state("official:Fixture/Hidden").pending);
     std::filesystem::remove_all(shadow);

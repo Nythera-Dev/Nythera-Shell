@@ -31,13 +31,22 @@ namespace {
 } // namespace
 
 KeyboardLayoutWidget::KeyboardLayoutWidget(
-    CompositorPlatform& platform, const TrayService* tray, Options options,
+    CompositorPlatform& platform,
+    const TrayService* tray,
+    Options options,
     std::unordered_map<std::string, std::string> customLabels
 )
-    : m_platform(platform), m_tray(tray), m_displayMode(options.display), m_showGlyph(options.showGlyph),
-      m_showLabel(options.showLabel), m_hideWhenSingleLayout(options.hideWhenSingleLayout),
-      m_customLabels(std::move(customLabels)), m_glyphName(std::move(options.glyph)),
-      m_customImage(widget_custom_image::fromConfig(options.customImage, options.customImageColorize)),
+    : m_platform(platform),
+      m_tray(tray),
+      m_displayMode(options.display),
+      m_showGlyph(options.showGlyph),
+      m_showLabel(options.showLabel),
+      m_hideWhenSingleLayout(options.hideWhenSingleLayout),
+      m_customLabels(std::move(customLabels)),
+      m_glyphName(std::move(options.glyph)),
+      m_customImage(
+          widget_custom_image::fromConfig(options.customImage, options.customImageColorize)
+      ),
       m_glyphPosition(options.glyphPosition) {
   if (m_glyphName.empty()) {
     m_glyphName = "keyboard";
@@ -77,7 +86,11 @@ void KeyboardLayoutWidget::create() {
   // Click-initiated switches still use the short burst timer below for responsive feedback.
 }
 
-void KeyboardLayoutWidget::doLayout(Renderer& renderer, float containerWidth, float containerHeight) {
+void KeyboardLayoutWidget::doLayout(
+    Renderer& renderer,
+    float containerWidth,
+    float containerHeight
+) {
   if (m_label == nullptr || root() == nullptr) {
     return;
   }
@@ -99,7 +112,11 @@ void KeyboardLayoutWidget::doLayout(Renderer& renderer, float containerWidth, fl
   if (showGlyph) {
     if (m_image != nullptr) {
       widget_custom_image::sync(
-          *m_image, renderer, m_customImage, m_contentScale, widgetIconColorOr(colorSpecFromRole(ColorRole::OnSurface))
+          *m_image,
+          renderer,
+          m_customImage,
+          m_contentScale,
+          widgetIconColorOr(colorSpecFromRole(ColorRole::OnSurface))
       );
     } else {
       m_glyph->setGlyphSize(Style::baseGlyphSize * m_contentScale);
@@ -119,8 +136,12 @@ void KeyboardLayoutWidget::doLayout(Renderer& renderer, float containerWidth, fl
   if (m_showLabel) {
     const float stableLabelWidth = std::round(renderer
                                                   .measureText(
-                                                      kVerticalStableLabel, m_label->fontSize(),
-                                                      {labelFontWeight(), labelFontFamily()}, 0.0F, 0, TextAlign::Start
+                                                      kVerticalStableLabel,
+                                                      m_label->fontSize(),
+                                                      {labelFontWeight(), labelFontFamily()},
+                                                      0.0F,
+                                                      0,
+                                                      TextAlign::Start
                                                   )
                                                   .width);
     m_label->setMinWidth(m_isVertical ? std::min(containerWidth, stableLabelWidth) : 0.0F);
@@ -148,7 +169,9 @@ std::optional<FcitxInputMethodState> KeyboardLayoutWidget::inputMethodState() co
 
 std::string KeyboardLayoutWidget::resolvedLayoutName() const {
   const auto state = m_platform.keyboardLayoutState();
-  if (state.has_value() && state->currentIndex >= 0 && state->currentIndex < static_cast<int>(state->names.size())) {
+  if (state.has_value()
+      && state->currentIndex >= 0
+      && state->currentIndex < static_cast<int>(state->names.size())) {
     std::string actual = state->names[static_cast<std::size_t>(state->currentIndex)];
     if (!m_pendingLayoutName.empty() && (actual.empty() || actual == m_lastLayoutName)) {
       return m_pendingLayoutName;
@@ -175,10 +198,13 @@ void KeyboardLayoutWidget::sync(Renderer& renderer) {
   const auto inputMethod = inputMethodState();
 
   if (auto* node = root(); node != nullptr) {
-    // An active fcitx input method is its own source of layouts, so the compositor's count does not apply.
+    // An active fcitx input method is its own source of layouts, so the compositor's count does not
+    // apply.
     const auto layoutNames = m_platform.keyboardLayoutNames();
-    const bool shouldHide =
-        m_hideWhenSingleLayout && !inputMethod.has_value() && !layoutNames.empty() && layoutNames.size() <= 1;
+    const bool shouldHide = m_hideWhenSingleLayout
+        && !inputMethod.has_value()
+        && !layoutNames.empty()
+        && layoutNames.size() <= 1;
     node->setVisible(!shouldHide);
     if (shouldHide) {
       node->setSize(0.0F, 0.0F);
@@ -200,7 +226,9 @@ void KeyboardLayoutWidget::sync(Renderer& renderer) {
     layoutLabel = StringUtils::truncateUtf8CodePoints(layoutLabel, 3);
   }
 
-  if (layoutName == m_lastLayoutName && layoutLabel == m_lastLabel && m_isVertical == m_lastVertical) {
+  if (layoutName == m_lastLayoutName
+      && layoutLabel == m_lastLabel
+      && m_isVertical == m_lastVertical) {
     return;
   }
 
@@ -215,7 +243,9 @@ void KeyboardLayoutWidget::sync(Renderer& renderer) {
   }
   m_label->setVisible(m_showLabel);
   if (m_showLabel) {
-    m_label->setFontSize((m_isVertical ? Style::fontSizeCaption : Style::fontSizeBody) * fontScale());
+    m_label->setFontSize(
+        (m_isVertical ? Style::fontSizeCaption : Style::fontSizeBody) * fontScale()
+    );
     m_label->setText(layoutLabel);
     m_label->setColor(widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface)));
     m_label->measure(renderer);
@@ -234,8 +264,9 @@ void KeyboardLayoutWidget::sync(Renderer& renderer) {
     // Dim only when the click cannot do anything: the compositor backend is missing and the left
     // binding is still the one that needs it.
     const auto* left = gestureBindings().find(nythera::bar::Gesture::Left);
-    const bool needsBackend =
-        left != nullptr && left->kind == nythera::bar::WidgetAction::Kind::Ipc && left->verb == "keyboard-layout-cycle";
+    const bool needsBackend = left != nullptr
+        && left->kind == nythera::bar::WidgetAction::Kind::Ipc
+        && left->verb == "keyboard-layout-cycle";
     node->setOpacity(needsBackend && !m_platform.hasKeyboardLayoutBackend() ? 0.85F : 1.0F);
   }
 
@@ -244,9 +275,13 @@ void KeyboardLayoutWidget::sync(Renderer& renderer) {
 
 // The compositor reports the new layout on its own schedule, so show the layout the cycle is
 // about to land on and poll hard until reality catches up.
-void KeyboardLayoutWidget::onGestureDispatch(nythera::bar::Gesture gesture, const nythera::bar::WidgetAction& action) {
+void KeyboardLayoutWidget::onGestureDispatch(
+    nythera::bar::Gesture gesture,
+    const nythera::bar::WidgetAction& action
+) {
   (void)gesture;
-  if (action.kind != nythera::bar::WidgetAction::Kind::Ipc || action.verb != "keyboard-layout-cycle") {
+  if (action.kind != nythera::bar::WidgetAction::Kind::Ipc
+      || action.verb != "keyboard-layout-cycle") {
     return;
   }
 

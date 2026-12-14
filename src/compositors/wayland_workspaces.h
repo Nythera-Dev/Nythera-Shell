@@ -41,7 +41,8 @@ public:
   int pollTimeoutMs() const noexcept;
   void dispatchPoll(short revents);
   const char* backendName() const noexcept;
-  std::unordered_map<std::string, std::vector<std::string>> appIdsByWorkspace(wl_output* output) const;
+  std::unordered_map<std::string, std::vector<std::string>>
+  appIdsByWorkspace(wl_output* output) const;
   TaskbarAssignmentMode taskbarAssignmentMode() const noexcept;
   std::unordered_map<std::uintptr_t, WorkspaceWindow>
   assignTaskbarWindows(const std::vector<TaskbarWindowCandidate>& windows, wl_output* output) const;
@@ -53,9 +54,11 @@ public:
   std::vector<Workspace> forOutput(wl_output* output) const;
 
   wl_output* mangoIpcSelectedOutput() const;
-  std::optional<std::pair<std::string, std::string>> mangoIpcFocusedClientOnOutput(wl_output* output) const;
+  std::optional<std::pair<std::string, std::string>>
+  mangoIpcFocusedClientOnOutput(wl_output* output) const;
   wl_output* dwlIpcSelectedOutput() const;
-  std::optional<std::pair<std::string, std::string>> dwlIpcFocusedClientOnOutput(wl_output* output) const;
+  std::optional<std::pair<std::string, std::string>>
+  dwlIpcFocusedClientOnOutput(wl_output* output) const;
   std::optional<std::string> focusedWindowId() const;
   // Sway's ext-foreign-toplevel identifier for the focused view; see WorkspaceBackend for why
   // this is not the same namespace as focusedWindowId().

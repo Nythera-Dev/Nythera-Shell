@@ -44,9 +44,16 @@ namespace {
 
 } // namespace
 
-BluetoothWidget::BluetoothWidget(BluetoothService* bluetooth, wl_output* /*output*/, Options options)
-    : m_bluetooth(bluetooth), m_showLabel(options.showLabel), m_hideWhenAdapterOff(options.hideWhenAdapterOff),
-      m_hideWhenNoConnectedDevice(options.hideWhenNoConnectedDevice), m_glyphPosition(options.glyphPosition) {
+BluetoothWidget::BluetoothWidget(
+    BluetoothService* bluetooth,
+    wl_output* /*output*/,
+    Options options
+)
+    : m_bluetooth(bluetooth),
+      m_showLabel(options.showLabel),
+      m_hideWhenAdapterOff(options.hideWhenAdapterOff),
+      m_hideWhenNoConnectedDevice(options.hideWhenNoConnectedDevice),
+      m_glyphPosition(options.glyphPosition) {
   setPeek(options.peek, options.peekDelayMs);
 }
 
@@ -104,8 +111,8 @@ void BluetoothWidget::doLayout(Renderer& renderer, float containerWidth, float c
 void BluetoothWidget::doUpdate(Renderer& renderer) { syncState(renderer); }
 
 void BluetoothWidget::syncWidgetVisibility(bool showWidget) {
-  if (Node* rootNode = root();
-      rootNode != nullptr && (rootNode->visible() != showWidget || rootNode->participatesInLayout() != showWidget)) {
+  if (Node* rootNode = root(); rootNode != nullptr
+      && (rootNode->visible() != showWidget || rootNode->participatesInLayout() != showWidget)) {
     rootNode->setVisible(showWidget);
     rootNode->setParticipatesInLayout(showWidget);
     requestUpdate();
@@ -122,7 +129,10 @@ void BluetoothWidget::syncState(Renderer& renderer) {
   const int numConnected = connectedCount(devices);
   const std::string alias = m_showLabel ? firstConnectedAlias(devices) : std::string{};
 
-  if (m_haveLastState && s == m_lastState && numConnected == m_lastConnectedCount && alias == m_lastConnectedAlias) {
+  if (m_haveLastState
+      && s == m_lastState
+      && numConnected == m_lastConnectedCount
+      && alias == m_lastConnectedAlias) {
     return;
   }
   m_lastState = s;
@@ -131,8 +141,9 @@ void BluetoothWidget::syncState(Renderer& renderer) {
   m_lastConnectedAlias = alias;
 
   const bool hasConnectedDevice = numConnected > 0;
-  const bool showWidget =
-      s.adapterPresent && (!m_hideWhenAdapterOff || s.powered) && (!m_hideWhenNoConnectedDevice || hasConnectedDevice);
+  const bool showWidget = s.adapterPresent
+      && (!m_hideWhenAdapterOff || s.powered)
+      && (!m_hideWhenNoConnectedDevice || hasConnectedDevice);
   syncWidgetVisibility(showWidget);
   if (!showWidget) {
     if (Node* rootNode = root(); rootNode != nullptr) {
@@ -166,8 +177,8 @@ void BluetoothWidget::syncState(Renderer& renderer) {
       std::vector<TooltipRow> rows;
       for (const auto& d : devices) {
         if (d.connected) {
-          std::string value =
-              d.hasBattery ? std::to_string(d.batteryPercent) + "%" : i18n::tr("bar.widgets.bluetooth.connected");
+          std::string value = d.hasBattery ? std::to_string(d.batteryPercent) + "%"
+                                           : i18n::tr("bar.widgets.bluetooth.connected");
           rows.push_back({d.alias, std::move(value)});
         }
       }

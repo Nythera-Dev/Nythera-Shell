@@ -86,7 +86,9 @@ private:
   static std::chrono::seconds sumHourly(const DayRecord& day);
   static std::chrono::seconds appSecondsForKey(const DayRecord& day, const std::string& appKey);
   static void distributeSecondsAcrossHourly(
-      std::chrono::seconds amount, const DayRecord& profile, std::vector<std::chrono::seconds>& buckets
+      std::chrono::seconds amount,
+      const DayRecord& profile,
+      std::vector<std::chrono::seconds>& buckets
   );
 
   CompositorPlatform* m_platform = nullptr;

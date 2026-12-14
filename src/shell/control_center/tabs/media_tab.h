@@ -28,8 +28,12 @@ class WaylandConnection;
 class MediaTab : public Tab {
 public:
   MediaTab(
-      MprisService* mpris, HttpClient* httpClient, PipeWireSpectrum* spectrum, ConfigService* config,
-      WaylandConnection* wayland, RenderContext* renderContext
+      MprisService* mpris,
+      HttpClient* httpClient,
+      PipeWireSpectrum* spectrum,
+      ConfigService* config,
+      WaylandConnection* wayland,
+      RenderContext* renderContext
   );
   ~MediaTab() override;
 

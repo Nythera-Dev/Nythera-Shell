@@ -50,9 +50,11 @@ namespace scripting {
     PluginRecommendations(const PluginRecommendations&) = delete;
     PluginRecommendations& operator=(const PluginRecommendations&) = delete;
 
-    static std::optional<std::string> pluginKey(const PluginSourceConfig& source, std::string_view id);
+    static std::optional<std::string>
+    pluginKey(const PluginSourceConfig& source, std::string_view id);
     static std::optional<std::string> voterToken(std::string_view secret, std::string_view key);
-    static std::optional<std::unordered_map<std::string, PluginMetric>> parseMetrics(std::string_view body);
+    static std::optional<std::unordered_map<std::string, PluginMetric>>
+    parseMetrics(std::string_view body);
     bool metricsAvailable() const;
     std::optional<PluginMetric> metric(std::string_view key) const;
     std::optional<std::uint64_t> count(std::string_view key) const;

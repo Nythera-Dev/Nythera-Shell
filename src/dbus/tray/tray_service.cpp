@@ -46,7 +46,9 @@ namespace {
 
   bool starts_with_slash(std::string_view value) { return !value.empty() && value.front() == '/'; }
 
-  bool looks_like_dbus_name(std::string_view value) { return !value.empty() && value != "__path_only__"; }
+  bool looks_like_dbus_name(std::string_view value) {
+    return !value.empty() && value != "__path_only__";
+  }
 
   std::pair<std::string, std::string> parseRegisteredItemId(const std::string& service) {
     if (starts_with_slash(service)) {
@@ -80,7 +82,8 @@ namespace {
     if (value.empty()) {
       return {};
     }
-    if (const auto slash = value.find_last_of('/'); slash != std::string::npos && slash + 1 < value.size()) {
+    if (const auto slash = value.find_last_of('/');
+        slash != std::string::npos && slash + 1 < value.size()) {
       value = value.substr(slash + 1);
     }
     return value;
@@ -134,7 +137,8 @@ namespace {
     };
 
     std::string tail(objectPath);
-    if (const auto slash = tail.find_last_of('/'); slash != std::string::npos && slash + 1 < tail.size()) {
+    if (const auto slash = tail.find_last_of('/');
+        slash != std::string::npos && slash + 1 < tail.size()) {
       tail = tail.substr(slash + 1);
     }
 
@@ -150,7 +154,8 @@ namespace {
 
     for (const auto& suffix : {"_client", "-client", ".desktop"}) {
       for (const auto& candidate : std::vector<std::string>{tail, dashed, underscored}) {
-        if (candidate.size() > std::char_traits<char>::length(suffix) && candidate.ends_with(suffix)) {
+        if (candidate.size() > std::char_traits<char>::length(suffix)
+            && candidate.ends_with(suffix)) {
           push(candidate.substr(0, candidate.size() - std::char_traits<char>::length(suffix)));
         }
       }
@@ -175,8 +180,10 @@ namespace {
     return out;
   }
 
-  const sdbus::Variant*
-  findProperty(const std::map<std::string, sdbus::Variant>& properties, std::string_view propertyName) {
+  const sdbus::Variant* findProperty(
+      const std::map<std::string, sdbus::Variant>& properties,
+      std::string_view propertyName
+  ) {
     const auto it = properties.find(std::string(propertyName));
     if (it == properties.end()) {
       return nullptr;
@@ -185,7 +192,9 @@ namespace {
   }
 
   std::string get_item_property_string_from(
-      const std::map<std::string, sdbus::Variant>& properties, std::string_view propertyName, std::string fallback
+      const std::map<std::string, sdbus::Variant>& properties,
+      std::string_view propertyName,
+      std::string fallback
   ) {
     const auto* value = findProperty(properties, propertyName);
     if (value == nullptr) {
@@ -204,10 +213,12 @@ namespace {
 
   using IconPixmapTuple = std::tuple<std::int32_t, std::int32_t, std::vector<std::uint8_t>>;
   using IconPixmapStruct = sdbus::Struct<std::int32_t, std::int32_t, std::vector<std::uint8_t>>;
-  using StatusNotifierTextTuple = std::tuple<std::string, std::vector<IconPixmapTuple>, std::string, std::string>;
-  using StatusNotifierTextStruct = sdbus::Struct<std::string, std::vector<IconPixmapStruct>, std::string, std::string>;
-  using DbusMenuLayout =
-      sdbus::Struct<std::int32_t, std::map<std::string, sdbus::Variant>, std::vector<sdbus::Variant>>;
+  using StatusNotifierTextTuple =
+      std::tuple<std::string, std::vector<IconPixmapTuple>, std::string, std::string>;
+  using StatusNotifierTextStruct =
+      sdbus::Struct<std::string, std::vector<IconPixmapStruct>, std::string, std::string>;
+  using DbusMenuLayout = sdbus::
+      Struct<std::int32_t, std::map<std::string, sdbus::Variant>, std::vector<sdbus::Variant>>;
   using DbusMenuItemProperties = sdbus::Struct<std::int32_t, std::map<std::string, sdbus::Variant>>;
 
   std::optional<std::string> stringFromVariant(const sdbus::Variant& value) {
@@ -287,7 +298,9 @@ namespace {
   }
 
   void applyMenuEntryProperties(
-      TrayMenuEntry& out, const std::map<std::string, sdbus::Variant>& props, bool resetMissing = false,
+      TrayMenuEntry& out,
+      const std::map<std::string, sdbus::Variant>& props,
+      bool resetMissing = false,
       const std::vector<std::string>& removed = {}
   ) {
     if (const auto it = props.find("label"); it != props.end()) {
@@ -346,7 +359,8 @@ namespace {
 
     // Some providers omit children-display but still populate children ids.
     // Treat a non-empty children vector as submenu-capable to match qs behavior.
-    if (const auto it = props.find("children"); it != props.end() && hasInt32ChildrenInVariant(it->second)) {
+    if (const auto it = props.find("children");
+        it != props.end() && hasInt32ChildrenInVariant(it->second)) {
       out.hasSubmenu = true;
     }
 
@@ -478,7 +492,8 @@ namespace {
   }
 
   std::vector<IconPixmapTuple> get_icon_pixmaps_from(
-      const std::map<std::string, sdbus::Variant>& properties, std::string_view propertyName,
+      const std::map<std::string, sdbus::Variant>& properties,
+      std::string_view propertyName,
       const std::vector<IconPixmapTuple>& fallback
   ) {
     const auto* value = findProperty(properties, propertyName);
@@ -493,7 +508,8 @@ namespace {
   }
 
   std::pair<std::string, std::string> get_status_notifier_text_from(
-      const std::map<std::string, sdbus::Variant>& properties, std::string fallbackTitle,
+      const std::map<std::string, sdbus::Variant>& properties,
+      std::string fallbackTitle,
       std::string fallbackDescription
   ) {
     const auto* value = findProperty(properties, "ToolTip");
@@ -514,7 +530,9 @@ namespace {
   }
 
   bool pickBestPixmap(
-      const std::vector<IconPixmapTuple>& pixmaps, std::vector<std::uint8_t>& outArgb, std::int32_t& outW,
+      const std::vector<IconPixmapTuple>& pixmaps,
+      std::vector<std::uint8_t>& outArgb,
+      std::int32_t& outW,
       std::int32_t& outH
   ) {
     auto bestIndex = static_cast<std::size_t>(-1);
@@ -572,7 +590,11 @@ void TrayService::startWithWatcherDetection() {
   m_dbusProxy = sdbus::createProxy(m_bus.connection(), kDbusName, kDbusPath);
   m_dbusProxy->uponSignal("NameOwnerChanged")
       .onInterface(kDbusInterface)
-      .call([this](const std::string& name, const std::string& old_owner, const std::string& new_owner) {
+      .call([this](
+                const std::string& name,
+                const std::string& old_owner,
+                const std::string& new_owner
+            ) {
         if (name == std::string{kWatcherBusName}) {
           if (m_watcherRole == WatcherRole::Client) {
             if (!old_owner.empty()) {
@@ -589,7 +611,11 @@ void TrayService::startWithWatcherDetection() {
               try {
                 startAsWatcherOwner();
               } catch (const sdbus::Error& e) {
-                kLog.warn("tray failed to take over {}: {}", std::string{kWatcherBusName}, e.what());
+                kLog.warn(
+                    "tray failed to take over {}: {}",
+                    std::string{kWatcherBusName},
+                    e.what()
+                );
                 m_watcherObject.reset();
                 m_watcherRole = WatcherRole::Client;
                 m_hostRegistered = false;
@@ -653,7 +679,8 @@ void TrayService::startAsWatcherOwner() {
     msg >> serviceOrPath;
     const char* sender = msg.getSender();
     msg.createReply().send();
-    DeferredCall::callLater([this, serviceOrPath = std::move(serviceOrPath),
+    DeferredCall::callLater([this,
+                             serviceOrPath = std::move(serviceOrPath),
                              senderBusName = std::string(sender != nullptr ? sender : "")] {
       onRegisterStatusNotifierItem(serviceOrPath, senderBusName);
     });
@@ -665,18 +692,28 @@ void TrayService::startAsWatcherOwner() {
 
           sdbus::registerMethod("RegisterStatusNotifierHost")
               .withInputParamNames("service")
-              .implementedAs([this](const std::string& host) { onRegisterStatusNotifierHost(host); }),
+              .implementedAs([this](const std::string& host) {
+                onRegisterStatusNotifierHost(host);
+              }),
 
-          sdbus::registerMethod("GetRegisteredItems").withOutputParamNames("items").implementedAs([this] {
+          sdbus::registerMethod("GetRegisteredItems")
+              .withOutputParamNames("items")
+              .implementedAs([this] { return registeredItems(); }),
+
+          sdbus::registerProperty("RegisteredStatusNotifierItems").withGetter([this] {
             return registeredItems();
           }),
+          sdbus::registerProperty("IsStatusNotifierHostRegistered").withGetter([this] {
+            return m_hostRegistered;
+          }),
+          sdbus::registerProperty("ProtocolVersion").withGetter([] {
+            return static_cast<std::int32_t>(0);
+          }),
 
-          sdbus::registerProperty("RegisteredStatusNotifierItems").withGetter([this] { return registeredItems(); }),
-          sdbus::registerProperty("IsStatusNotifierHostRegistered").withGetter([this] { return m_hostRegistered; }),
-          sdbus::registerProperty("ProtocolVersion").withGetter([] { return static_cast<std::int32_t>(0); }),
-
-          sdbus::registerSignal("StatusNotifierItemRegistered").withParameters<std::string>("service"),
-          sdbus::registerSignal("StatusNotifierItemUnregistered").withParameters<std::string>("service"),
+          sdbus::registerSignal("StatusNotifierItemRegistered")
+              .withParameters<std::string>("service"),
+          sdbus::registerSignal("StatusNotifierItemUnregistered")
+              .withParameters<std::string>("service"),
           sdbus::registerSignal("StatusNotifierHostRegistered").withParameters<>()
       )
       .forInterface(kWatcherInterface);
@@ -817,9 +854,12 @@ void TrayService::notifyWatcherItemRegistered(const std::string& itemId) {
   if (m_watcherRole != WatcherRole::Owner || m_watcherObject == nullptr) {
     return;
   }
-  m_watcherObject->emitSignal("StatusNotifierItemRegistered").onInterface(kWatcherInterface).withArguments(itemId);
+  m_watcherObject->emitSignal("StatusNotifierItemRegistered")
+      .onInterface(kWatcherInterface)
+      .withArguments(itemId);
   m_watcherObject->emitPropertiesChangedSignal(
-      kWatcherInterface, std::vector<sdbus::PropertyName>{sdbus::PropertyName{"RegisteredStatusNotifierItems"}}
+      kWatcherInterface,
+      std::vector<sdbus::PropertyName>{sdbus::PropertyName{"RegisteredStatusNotifierItems"}}
   );
 }
 
@@ -827,9 +867,12 @@ void TrayService::notifyWatcherItemUnregistered(const std::string& itemId) {
   if (m_watcherRole != WatcherRole::Owner || m_watcherObject == nullptr) {
     return;
   }
-  m_watcherObject->emitSignal("StatusNotifierItemUnregistered").onInterface(kWatcherInterface).withArguments(itemId);
+  m_watcherObject->emitSignal("StatusNotifierItemUnregistered")
+      .onInterface(kWatcherInterface)
+      .withArguments(itemId);
   m_watcherObject->emitPropertiesChangedSignal(
-      kWatcherInterface, std::vector<sdbus::PropertyName>{sdbus::PropertyName{"RegisteredStatusNotifierItems"}}
+      kWatcherInterface,
+      std::vector<sdbus::PropertyName>{sdbus::PropertyName{"RegisteredStatusNotifierItems"}}
   );
 }
 
@@ -849,9 +892,13 @@ void TrayService::removeItemById(const std::string& itemId) {
 
 TrayService::~TrayService() = default;
 
-void TrayService::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void TrayService::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
-void TrayService::setMenuToggleCallback(MenuToggleCallback callback) { m_menuToggleCallback = std::move(callback); }
+void TrayService::setMenuToggleCallback(MenuToggleCallback callback) {
+  m_menuToggleCallback = std::move(callback);
+}
 
 void TrayService::requestMenuToggle(const std::string& itemId) const {
   if (m_menuToggleCallback) {
@@ -886,7 +933,8 @@ namespace {
   // Visibility is applied when entries are read for display, not while storing,
   // so later ItemsPropertiesUpdated patches can reveal previously hidden rows.
   void ingestLayoutNode(
-      const DbusMenuLayout& node, std::unordered_map<std::int32_t, TrayMenuEntry>& entriesById,
+      const DbusMenuLayout& node,
+      std::unordered_map<std::int32_t, TrayMenuEntry>& entriesById,
       std::unordered_map<std::int32_t, std::vector<std::int32_t>>& childrenByParent
   ) {
     const auto nodeId = std::get<0>(node);
@@ -912,7 +960,8 @@ namespace {
 
   std::vector<TrayMenuEntry> entriesForParent(
       const std::unordered_map<std::int32_t, TrayMenuEntry>& entriesById,
-      const std::unordered_map<std::int32_t, std::vector<std::int32_t>>& childrenByParent, std::int32_t parentId
+      const std::unordered_map<std::int32_t, std::vector<std::int32_t>>& childrenByParent,
+      std::int32_t parentId
   ) {
     std::vector<TrayMenuEntry> out;
     const auto childrenIt = childrenByParent.find(parentId);
@@ -934,7 +983,9 @@ namespace {
 } // namespace
 
 void TrayService::fetchMenuProperties(
-    const std::string& itemId, const std::vector<std::int32_t>& entryIds, std::function<void(bool)> callback
+    const std::string& itemId,
+    const std::vector<std::int32_t>& entryIds,
+    std::function<void(bool)> callback
 ) {
   if (entryIds.empty()) {
     callback(false);
@@ -954,7 +1005,8 @@ void TrayService::fetchMenuProperties(
         .withTimeout(std::chrono::milliseconds(1000))
         .withArguments(entryIds, requestedMenuProperties())
         .uponReplyInvoke([this, itemId, entryIds, callback = std::move(callback)](
-                             std::optional<sdbus::Error> error, const std::vector<DbusMenuItemProperties>& properties
+                             std::optional<sdbus::Error> error,
+                             const std::vector<DbusMenuItemProperties>& properties
                          ) {
           auto replyCacheIt = m_menuCache.find(itemId);
           if (replyCacheIt == m_menuCache.end() || replyCacheIt->second.proxy == nullptr) {
@@ -964,7 +1016,12 @@ void TrayService::fetchMenuProperties(
           auto& replyCache = replyCacheIt->second;
 
           if (error.has_value()) {
-            kLog.debug("GetGroupProperties failed id={} entries={} err={}", itemId, entryIds.size(), error->what());
+            kLog.debug(
+                "GetGroupProperties failed id={} entries={} err={}",
+                itemId,
+                entryIds.size(),
+                error->what()
+            );
             callback(false);
             return;
           }
@@ -979,11 +1036,13 @@ void TrayService::fetchMenuProperties(
           for (const auto entryId : entryIds) {
             TrayMenuEntry entry;
             entry.id = entryId;
-            if (const auto propsIt = propertiesById.find(entryId); propsIt != propertiesById.end()) {
+            if (const auto propsIt = propertiesById.find(entryId);
+                propsIt != propertiesById.end()) {
               applyMenuEntryProperties(entry, propsIt->second, true);
             }
-            // Note: This write is intentionally generation-agnostic. If the cache's generation has changed,
-            // a new layout fetch will soon clear or overwrite entriesById. The caller checks generation before acting.
+            // Note: This write is intentionally generation-agnostic. If the cache's generation has
+            // changed, a new layout fetch will soon clear or overwrite entriesById. The caller
+            // checks generation before acting.
             replyCache.entriesById[entryId] = entry;
             hasDisplayable = hasDisplayable || displayableMenuEntry(entry);
           }
@@ -991,7 +1050,12 @@ void TrayService::fetchMenuProperties(
           callback(hasDisplayable);
         });
   } catch (const sdbus::Error& e) {
-    kLog.debug("GetGroupProperties failed id={} entries={} err={}", itemId, entryIds.size(), e.what());
+    kLog.debug(
+        "GetGroupProperties failed id={} entries={} err={}",
+        itemId,
+        entryIds.size(),
+        e.what()
+    );
     callback(false);
   }
 }
@@ -1033,16 +1097,28 @@ void TrayService::requestMenuSubtree(const std::string& itemId, std::int32_t par
             .onInterface(kMenuInterface)
             .withTimeout(std::chrono::milliseconds(500))
             .withArguments(parentId)
-            .uponReplyInvoke([this, itemId, parentId,
+            .uponReplyInvoke([this,
+                              itemId,
+                              parentId,
                               generation](std::optional<sdbus::Error> error, bool /*needsUpdate*/) {
               if (error.has_value()) {
-                kLog.debug("root AboutToShow failed id={} parent={} err={}", itemId, parentId, error->what());
+                kLog.debug(
+                    "root AboutToShow failed id={} parent={} err={}",
+                    itemId,
+                    parentId,
+                    error->what()
+                );
               } else {
                 requestMenuLayoutAfterAboutToShow(itemId, parentId, generation);
               }
             });
       } catch (const sdbus::Error& e) {
-        kLog.debug("root AboutToShow async setup failed id={} parentId={} err={}", itemId, parentId, e.what());
+        kLog.debug(
+            "root AboutToShow async setup failed id={} parentId={} err={}",
+            itemId,
+            parentId,
+            e.what()
+        );
       }
     }
     return;
@@ -1053,20 +1129,35 @@ void TrayService::requestMenuSubtree(const std::string& itemId, std::int32_t par
         .onInterface(kMenuInterface)
         .withTimeout(std::chrono::milliseconds(500))
         .withArguments(parentId)
-        .uponReplyInvoke([this, itemId, parentId, generation](std::optional<sdbus::Error> error, bool /*needsUpdate*/) {
+        .uponReplyInvoke([this,
+                          itemId,
+                          parentId,
+                          generation](std::optional<sdbus::Error> error, bool /*needsUpdate*/) {
           if (error.has_value()) {
-            kLog.debug("AboutToShow failed id={} parent={} err={}", itemId, parentId, error->what());
+            kLog.debug(
+                "AboutToShow failed id={} parent={} err={}",
+                itemId,
+                parentId,
+                error->what()
+            );
           }
           requestMenuLayoutAfterAboutToShow(itemId, parentId, generation);
         });
   } catch (const sdbus::Error& e) {
     cache.loadingParents.erase(parentId);
-    kLog.debug("AboutToShow async setup failed id={} parentId={} err={}", itemId, parentId, e.what());
+    kLog.debug(
+        "AboutToShow async setup failed id={} parentId={} err={}",
+        itemId,
+        parentId,
+        e.what()
+    );
   }
 }
 
 void TrayService::requestMenuLayoutAfterAboutToShow(
-    const std::string& itemId, std::int32_t parentId, std::uint64_t generation
+    const std::string& itemId,
+    std::int32_t parentId,
+    std::uint64_t generation
 ) {
   auto cacheIt = m_menuCache.find(itemId);
   if (cacheIt == m_menuCache.end() || cacheIt->second.proxy == nullptr) {
@@ -1083,7 +1174,9 @@ void TrayService::requestMenuLayoutAfterAboutToShow(
         .withTimeout(std::chrono::milliseconds(2000))
         .withArguments(parentId, static_cast<std::int32_t>(-1), requestedMenuProperties())
         .uponReplyInvoke([this, itemId, parentId, generation](
-                             std::optional<sdbus::Error> error, std::uint32_t revision, DbusMenuLayout layout
+                             std::optional<sdbus::Error> error,
+                             std::uint32_t revision,
+                             DbusMenuLayout layout
                          ) {
           auto replyCacheIt = m_menuCache.find(itemId);
           if (replyCacheIt == m_menuCache.end() || replyCacheIt->second.proxy == nullptr) {
@@ -1094,7 +1187,8 @@ void TrayService::requestMenuLayoutAfterAboutToShow(
             return;
           }
 
-          const auto before = entriesForParent(replyCache.entriesById, replyCache.childrenByParent, parentId);
+          const auto before =
+              entriesForParent(replyCache.entriesById, replyCache.childrenByParent, parentId);
           replyCache.loadingParents.erase(parentId);
 
           if (error.has_value()) {
@@ -1104,8 +1198,12 @@ void TrayService::requestMenuLayoutAfterAboutToShow(
             const auto backoff = std::chrono::milliseconds(250 * (1 << exponent));
             replyCache.nextRetryAt[parentId] = std::chrono::steady_clock::now() + backoff;
             kLog.debug(
-                "GetLayout failed id={} parent={} err={} streak={} backoffMs={}", itemId, parentId, error->what(),
-                streak, backoff.count()
+                "GetLayout failed id={} parent={} err={} streak={} backoffMs={}",
+                itemId,
+                parentId,
+                error->what(),
+                streak,
+                backoff.count()
             );
             return;
           }
@@ -1124,7 +1222,8 @@ void TrayService::requestMenuLayoutAfterAboutToShow(
             }
           }
 
-          auto after = entriesForParent(replyCache.entriesById, replyCache.childrenByParent, parentId);
+          auto after =
+              entriesForParent(replyCache.entriesById, replyCache.childrenByParent, parentId);
           const bool needsPropertyFallback = after.empty();
           std::vector<std::int32_t> layoutChildIds;
           if (needsPropertyFallback) {
@@ -1138,28 +1237,40 @@ void TrayService::requestMenuLayoutAfterAboutToShow(
 
           if (needsPropertyFallback && !layoutChildIds.empty()) {
             replyCache.childrenByParent[parentId] = layoutChildIds;
-            fetchMenuProperties(itemId, layoutChildIds, [this, itemId, parentId, generation, before](bool fetched) {
-              auto postFetchCacheIt = m_menuCache.find(itemId);
-              if (postFetchCacheIt == m_menuCache.end() || postFetchCacheIt->second.proxy == nullptr) {
-                return;
-              }
-              auto& postFetchCache = postFetchCacheIt->second;
-              if (postFetchCache.generation != generation) {
-                return;
-              }
+            fetchMenuProperties(
+                itemId,
+                layoutChildIds,
+                [this, itemId, parentId, generation, before](bool fetched) {
+                  auto postFetchCacheIt = m_menuCache.find(itemId);
+                  if (postFetchCacheIt == m_menuCache.end()
+                      || postFetchCacheIt->second.proxy == nullptr) {
+                    return;
+                  }
+                  auto& postFetchCache = postFetchCacheIt->second;
+                  if (postFetchCache.generation != generation) {
+                    return;
+                  }
 
-              const auto afterFallback =
-                  entriesForParent(postFetchCache.entriesById, postFetchCache.childrenByParent, parentId);
-              if (fetched) {
-                kLog.debug(
-                    "dbusmenu children-property fallback id={} parentId={} children={} entries={}", itemId, parentId,
-                    postFetchCache.childrenByParent[parentId].size(), afterFallback.size()
-                );
-              }
-              if (before != afterFallback) {
-                emitChanged();
-              }
-            });
+                  const auto afterFallback = entriesForParent(
+                      postFetchCache.entriesById,
+                      postFetchCache.childrenByParent,
+                      parentId
+                  );
+                  if (fetched) {
+                    kLog.debug(
+                        "dbusmenu children-property fallback id={} parentId={} children={} "
+                        "entries={}",
+                        itemId,
+                        parentId,
+                        postFetchCache.childrenByParent[parentId].size(),
+                        afterFallback.size()
+                    );
+                  }
+                  if (before != afterFallback) {
+                    emitChanged();
+                  }
+                }
+            );
             return;
           }
 
@@ -1185,7 +1296,9 @@ std::vector<TrayMenuEntry> TrayService::menuEntries(const std::string& itemId) {
   }
   if (itemIt->second.busName.empty() || itemIt->second.menuObjectPath.empty()) {
     kLog.debug(
-        "menuEntries: missing bus/menu path id={} bus='{}' menu='{}'", itemId, itemIt->second.busName,
+        "menuEntries: missing bus/menu path id={} bus='{}' menu='{}'",
+        itemId,
+        itemIt->second.busName,
         itemIt->second.menuObjectPath
     );
     return {};
@@ -1211,7 +1324,8 @@ std::vector<TrayMenuEntry> TrayService::menuEntries(const std::string& itemId) {
   return entries;
 }
 
-std::vector<TrayMenuEntry> TrayService::menuEntriesForParent(const std::string& itemId, std::int32_t parentId) {
+std::vector<TrayMenuEntry>
+TrayService::menuEntriesForParent(const std::string& itemId, std::int32_t parentId) {
   auto cacheIt = m_menuCache.find(itemId);
   if (cacheIt == m_menuCache.end() || cacheIt->second.proxy == nullptr) {
     // Fall back to opening the root cache path — if a caller asks for a submenu
@@ -1238,7 +1352,11 @@ std::vector<TrayMenuEntry> TrayService::menuEntriesForParent(const std::string& 
   return entries;
 }
 
-void TrayService::ensureMenuCache(const std::string& itemId, const std::string& busName, const std::string& menuPath) {
+void TrayService::ensureMenuCache(
+    const std::string& itemId,
+    const std::string& busName,
+    const std::string& menuPath
+) {
   if (busName.empty() || menuPath.empty()) {
     return;
   }
@@ -1248,7 +1366,11 @@ void TrayService::ensureMenuCache(const std::string& itemId, const std::string& 
   }
 
   try {
-    auto proxy = sdbus::createProxy(m_bus.connection(), sdbus::ServiceName{busName}, sdbus::ObjectPath{menuPath});
+    auto proxy = sdbus::createProxy(
+        m_bus.connection(),
+        sdbus::ServiceName{busName},
+        sdbus::ObjectPath{menuPath}
+    );
 
     // LayoutUpdated(rev, parent): server is telling us the subtree rooted at
     // `parent` changed. Invalidate incrementally to avoid feedback loops where
@@ -1264,7 +1386,8 @@ void TrayService::ensureMenuCache(const std::string& itemId, const std::string& 
             }
 
             if (const auto revIt = cache.lastLayoutUpdatedRevisionByParent.find(parent);
-                revIt != cache.lastLayoutUpdatedRevisionByParent.end() && revIt->second == revision) {
+                revIt != cache.lastLayoutUpdatedRevisionByParent.end()
+                && revIt->second == revision) {
               return;
             }
             cache.lastLayoutUpdatedRevisionByParent[parent] = revision;
@@ -1310,7 +1433,8 @@ void TrayService::ensureMenuCache(const std::string& itemId, const std::string& 
     // Patch retained rows in place. This keeps checked/radio/visible state in
     // sync without forcing another GetLayout round-trip for every state change.
     // Signature matches the dbusmenu spec (a(ia{sv}) + a(ias)).
-    using PropertiesUpdate = std::vector<sdbus::Struct<std::int32_t, std::map<std::string, sdbus::Variant>>>;
+    using PropertiesUpdate =
+        std::vector<sdbus::Struct<std::int32_t, std::map<std::string, sdbus::Variant>>>;
     using PropertiesRemoved = std::vector<sdbus::Struct<std::int32_t, std::vector<std::string>>>;
     proxy->uponSignal("ItemsPropertiesUpdated")
         .onInterface(kMenuInterface)
@@ -1367,14 +1491,20 @@ void TrayService::ensureMenuCache(const std::string& itemId, const std::string& 
 
 void TrayService::dropMenuCache(const std::string& itemId) { m_menuCache.erase(itemId); }
 
-void TrayService::sendMenuEvent(const std::string& itemId, std::int32_t entryId, const std::string& eventName) {
+void TrayService::sendMenuEvent(
+    const std::string& itemId,
+    std::int32_t entryId,
+    const std::string& eventName
+) {
   auto it = m_menuCache.find(itemId);
   if (it == m_menuCache.end() || it->second.proxy == nullptr) {
     return;
   }
-  const auto timestamp = static_cast<std::uint32_t>(
-      std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count()
-  );
+  const auto timestamp =
+      static_cast<std::uint32_t>(std::chrono::duration_cast<std::chrono::seconds>(
+                                     std::chrono::system_clock::now().time_since_epoch()
+      )
+                                     .count());
   try {
     it->second.proxy->callMethodAsync("Event")
         .onInterface(kMenuInterface)
@@ -1383,12 +1513,22 @@ void TrayService::sendMenuEvent(const std::string& itemId, std::int32_t entryId,
         .uponReplyInvoke([itemId, entryId, eventName](std::optional<sdbus::Error> error) {
           if (error.has_value()) {
             kLog.debug(
-                "dbusmenu Event failed id={} entryId={} event={} err={}", itemId, entryId, eventName, error->what()
+                "dbusmenu Event failed id={} entryId={} event={} err={}",
+                itemId,
+                entryId,
+                eventName,
+                error->what()
             );
           }
         });
   } catch (const sdbus::Error& e) {
-    kLog.debug("dbusmenu Event dispatch failed id={} entryId={} event={} err={}", itemId, entryId, eventName, e.what());
+    kLog.debug(
+        "dbusmenu Event dispatch failed id={} entryId={} event={} err={}",
+        itemId,
+        entryId,
+        eventName,
+        e.what()
+    );
   }
 }
 
@@ -1423,9 +1563,11 @@ bool TrayService::activateMenuEntry(const std::string& itemId, std::int32_t entr
   if (it == m_menuCache.end() || it->second.proxy == nullptr) {
     return false;
   }
-  const auto timestamp = static_cast<std::uint32_t>(
-      std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count()
-  );
+  const auto timestamp =
+      static_cast<std::uint32_t>(std::chrono::duration_cast<std::chrono::seconds>(
+                                     std::chrono::system_clock::now().time_since_epoch()
+      )
+                                     .count());
   try {
     it->second.proxy->callMethodAsync("Event")
         .onInterface(kMenuInterface)
@@ -1433,13 +1575,23 @@ bool TrayService::activateMenuEntry(const std::string& itemId, std::int32_t entr
         .withArguments(entryId, std::string("clicked"), sdbus::Variant{std::int32_t{0}}, timestamp)
         .uponReplyInvoke([itemId, entryId](std::optional<sdbus::Error> error) {
           if (error.has_value()) {
-            kLog.debug("dbusmenu clicked failed id={} entryId={} err={}", itemId, entryId, error->what());
+            kLog.debug(
+                "dbusmenu clicked failed id={} entryId={} err={}",
+                itemId,
+                entryId,
+                error->what()
+            );
           }
         });
     // Async call: true means dispatch succeeded locally, not remote activation completion.
     return true;
   } catch (const sdbus::Error& e) {
-    kLog.debug("dbusmenu clicked dispatch failed id={} entryId={} err={}", itemId, entryId, e.what());
+    kLog.debug(
+        "dbusmenu clicked dispatch failed id={} entryId={} err={}",
+        itemId,
+        entryId,
+        e.what()
+    );
     return false;
   }
 }
@@ -1455,7 +1607,10 @@ std::vector<std::string> TrayService::registeredItems() const {
 }
 
 bool TrayService::activateItem(
-    const std::string& itemId, std::int32_t x, std::int32_t y, ActivateReplyCallback onReply
+    const std::string& itemId,
+    std::int32_t x,
+    std::int32_t y,
+    ActivateReplyCallback onReply
 ) {
   if (!ensureItemProxy(itemId)) {
     return false;
@@ -1476,7 +1631,9 @@ bool TrayService::activateItem(
           }
           if (onReply) {
             onReply(
-                error.has_value() && error->getName() == sdbus::Error::Name{"org.freedesktop.DBus.Error.UnknownMethod"}
+                error.has_value()
+                && error->getName()
+                    == sdbus::Error::Name{"org.freedesktop.DBus.Error.UnknownMethod"}
             );
           }
         });
@@ -1513,7 +1670,10 @@ bool TrayService::openContextMenu(const std::string& itemId, std::int32_t x, std
   }
 }
 
-void TrayService::onRegisterStatusNotifierItem(const std::string& serviceOrPath, const std::string& senderBusName) {
+void TrayService::onRegisterStatusNotifierItem(
+    const std::string& serviceOrPath,
+    const std::string& senderBusName
+) {
   const auto t0 = std::chrono::steady_clock::now();
   if (serviceOrPath.empty()) {
     kLog.debug("register item ignored: empty service/path");
@@ -1556,10 +1716,15 @@ void TrayService::onRegisterStatusNotifierItem(const std::string& serviceOrPath,
   // Metadata refresh is async; NameOwnerChanged removes items whose owner exits.
   registerOrRefreshItem(busName, objectPath);
   const auto elapsedMs =
-      std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+      std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0)
+          .count();
   kLog.debug(
-      "tray register service/path='{}' sender='{}' -> bus='{}' objectPath='{}' elapsed={}ms", serviceOrPath,
-      senderBusName, busName, objectPath, elapsedMs
+      "tray register service/path='{}' sender='{}' -> bus='{}' objectPath='{}' elapsed={}ms",
+      serviceOrPath,
+      senderBusName,
+      busName,
+      objectPath,
+      elapsedMs
   );
 }
 
@@ -1573,7 +1738,8 @@ void TrayService::onRegisterStatusNotifierHost(const std::string& host) {
   if (m_watcherObject != nullptr) {
     m_watcherObject->emitSignal("StatusNotifierHostRegistered").onInterface(kWatcherInterface);
     m_watcherObject->emitPropertiesChangedSignal(
-        kWatcherInterface, std::vector<sdbus::PropertyName>{sdbus::PropertyName{"IsStatusNotifierHostRegistered"}}
+        kWatcherInterface,
+        std::vector<sdbus::PropertyName>{sdbus::PropertyName{"IsStatusNotifierHostRegistered"}}
     );
   }
   emitChanged();
@@ -1585,24 +1751,29 @@ void TrayService::discoverExistingItems() {
     m_dbusProxy->callMethodAsync("ListNames")
         .onInterface(kDbusInterface)
         .withTimeout(kItemPropertyTimeout)
-        .uponReplyInvoke([this](std::optional<sdbus::Error> error, const std::vector<std::string>& names) {
-          if (error.has_value()) {
-            kLog.debug("tray discover failed: {}", error->what());
-            return;
-          }
+        .uponReplyInvoke(
+            [this](std::optional<sdbus::Error> error, const std::vector<std::string>& names) {
+              if (error.has_value()) {
+                kLog.debug("tray discover failed: {}", error->what());
+                return;
+              }
 
-          for (const auto& name : names) {
-            if (isStatusNotifierItemBusName(name)) {
-              tryRegisterItemForBusName(name);
+              for (const auto& name : names) {
+                if (isStatusNotifierItemBusName(name)) {
+                  tryRegisterItemForBusName(name);
+                }
+              }
             }
-          }
-        });
+        );
   } catch (const sdbus::Error& e) {
     kLog.debug("tray discover dispatch failed: {}", e.what());
   }
 }
 
-void TrayService::tryRegisterItemForBusName(const std::string& busName, std::function<void(bool)> callback) {
+void TrayService::tryRegisterItemForBusName(
+    const std::string& busName,
+    std::function<void(bool)> callback
+) {
   const auto t0 = std::chrono::steady_clock::now();
   if (!looks_like_dbus_name(busName)) {
     if (callback) {
@@ -1624,8 +1795,10 @@ void TrayService::tryRegisterItemForBusName(const std::string& busName, std::fun
     if (*registeredAny) {
       emitChanged();
     } else {
-      const auto elapsedMs =
-          std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+      const auto elapsedMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+                                 std::chrono::steady_clock::now() - t0
+      )
+                                 .count();
       kLog.debug("tray probe exhausted bus='{}' elapsed={}ms", busName, elapsedMs);
     }
 
@@ -1634,37 +1807,56 @@ void TrayService::tryRegisterItemForBusName(const std::string& busName, std::fun
     }
   };
 
-  // Note: This lambda captures 'this' without a lifetime guard. TrayService is application-lifetime,
-  // so this is safe in practice, but if that ever changes, a guard is needed to avoid use-after-free.
+  // Note: This lambda captures 'this' without a lifetime guard. TrayService is
+  // application-lifetime, so this is safe in practice, but if that ever changes, a guard is needed
+  // to avoid use-after-free.
   for (const auto candidatePath : candidatePaths) {
     const auto candidatePathString = std::string(candidatePath);
     try {
-      auto probe = std::shared_ptr<sdbus::IProxy>(
-          sdbus::createProxy(m_bus.connection(), sdbus::ServiceName{busName}, sdbus::ObjectPath{candidatePathString})
-      );
+      auto probe = std::shared_ptr<sdbus::IProxy>(sdbus::createProxy(
+          m_bus.connection(),
+          sdbus::ServiceName{busName},
+          sdbus::ObjectPath{candidatePathString}
+      ));
       probe->callMethodAsync("GetAll")
           .onInterface("org.freedesktop.DBus.Properties")
           .withTimeout(kItemPropertyTimeout)
           .withArguments(kItemInterface)
-          .uponReplyInvoke([this, busName, candidatePathString, pending, registeredAny, finish, probe](
-                               std::optional<sdbus::Error> error,
-                               const std::map<std::string, sdbus::Variant>& properties
-                           ) {
-            if (error.has_value()) {
-              kLog.debug("tray probe failed bus='{}' path='{}' err={}", busName, candidatePathString, error->what());
-            } else if (properties.empty()) {
-              kLog.debug("tray probe ignored bus='{}' path='{}': no item properties", busName, candidatePathString);
-            } else {
-              registerOrRefreshItem(busName, candidatePathString);
-              *registeredAny = true;
-            }
-            if (*pending > 0) {
-              --(*pending);
-            }
-            (*finish)();
-          });
+          .uponReplyInvoke(
+              [this, busName, candidatePathString, pending, registeredAny, finish, probe](
+                  std::optional<sdbus::Error> error,
+                  const std::map<std::string, sdbus::Variant>& properties
+              ) {
+                if (error.has_value()) {
+                  kLog.debug(
+                      "tray probe failed bus='{}' path='{}' err={}",
+                      busName,
+                      candidatePathString,
+                      error->what()
+                  );
+                } else if (properties.empty()) {
+                  kLog.debug(
+                      "tray probe ignored bus='{}' path='{}': no item properties",
+                      busName,
+                      candidatePathString
+                  );
+                } else {
+                  registerOrRefreshItem(busName, candidatePathString);
+                  *registeredAny = true;
+                }
+                if (*pending > 0) {
+                  --(*pending);
+                }
+                (*finish)();
+              }
+          );
     } catch (const sdbus::Error& e) {
-      kLog.debug("tray probe dispatch failed bus='{}' path='{}' err={}", busName, candidatePathString, e.what());
+      kLog.debug(
+          "tray probe dispatch failed bus='{}' path='{}' err={}",
+          busName,
+          candidatePathString,
+          e.what()
+      );
       if (*pending > 0) {
         --(*pending);
       }
@@ -1673,7 +1865,10 @@ void TrayService::tryRegisterItemForBusName(const std::string& busName, std::fun
   }
 }
 
-void TrayService::scheduleBusOnlyRegistrationProbe(const std::string& busName, int retriesRemaining) {
+void TrayService::scheduleBusOnlyRegistrationProbe(
+    const std::string& busName,
+    int retriesRemaining
+) {
   if (retriesRemaining <= 0 || busName.empty()) {
     return;
   }
@@ -1726,7 +1921,10 @@ bool TrayService::isMetadataReady(const TrayItemInfo& item) const {
 }
 
 void TrayService::requestProcessNameForItem(const std::string& itemId, const std::string& busName) {
-  if (itemId.empty() || busName.empty() || m_dbusProxy == nullptr || !looks_like_dbus_name(busName)) {
+  if (itemId.empty()
+      || busName.empty()
+      || m_dbusProxy == nullptr
+      || !looks_like_dbus_name(busName)) {
     return;
   }
 
@@ -1735,22 +1933,24 @@ void TrayService::requestProcessNameForItem(const std::string& itemId, const std
         .onInterface(kDbusInterface)
         .withTimeout(std::chrono::milliseconds(200))
         .withArguments(busName)
-        .uponReplyInvoke([this, itemId, busName](const std::optional<sdbus::Error>& error, std::uint32_t pid) {
-          if (error.has_value()) {
-            return;
-          }
+        .uponReplyInvoke(
+            [this, itemId, busName](const std::optional<sdbus::Error>& error, std::uint32_t pid) {
+              if (error.has_value()) {
+                return;
+              }
 
-          auto itemIt = m_items.find(itemId);
-          if (itemIt == m_items.end() || itemIt->second.busName != busName) {
-            return;
-          }
+              auto itemIt = m_items.find(itemId);
+              if (itemIt == m_items.end() || itemIt->second.busName != busName) {
+                return;
+              }
 
-          const auto processName = processNameForPid(pid);
-          if (!processName.empty() && processName != itemIt->second.processName) {
-            itemIt->second.processName = processName;
-            emitChanged();
-          }
-        });
+              const auto processName = processNameForPid(pid);
+              if (!processName.empty() && processName != itemIt->second.processName) {
+                itemIt->second.processName = processName;
+                emitChanged();
+              }
+            }
+        );
   } catch (const sdbus::Error& e) {
     kLog.debug("process-name dispatch failed item={} bus={} err={}", itemId, busName, e.what());
   }
@@ -1794,7 +1994,8 @@ std::string TrayService::busNameFromItemId(const std::string& itemId) {
   return itemId.substr(0, slash);
 }
 
-std::string TrayService::canonicalItemId(const std::string& busName, const std::string& objectPath) {
+std::string
+TrayService::canonicalItemId(const std::string& busName, const std::string& objectPath) {
   return busName + objectPath;
 }
 
@@ -1808,9 +2009,13 @@ void TrayService::registerOrRefreshItem(const std::string& busName, const std::s
     const auto pid = connectionPidForBusName(busName);
     if (pid != 0) {
       for (const auto& [existingId, existingItem] : m_items) {
-        if (existingItem.objectPath == objectPath && connectionPidForBusName(existingItem.busName) == pid) {
+        if (existingItem.objectPath == objectPath
+            && connectionPidForBusName(existingItem.busName) == pid) {
           kLog.debug(
-              "tray item duplicate ignored id={} existing={} bus='{}' path='{}'", itemId, existingId, busName,
+              "tray item duplicate ignored id={} existing={} bus='{}' path='{}'",
+              itemId,
+              existingId,
+              busName,
               objectPath
           );
           return;
@@ -1851,7 +2056,12 @@ void TrayService::registerOrRefreshItem(const std::string& busName, const std::s
 
     if (looks_like_dbus_name(busName)) {
       auto [proxyIt, _] = m_itemProxies.emplace(
-          itemId, sdbus::createProxy(m_bus.connection(), sdbus::ServiceName{busName}, sdbus::ObjectPath{objectPath})
+          itemId,
+          sdbus::createProxy(
+              m_bus.connection(),
+              sdbus::ServiceName{busName},
+              sdbus::ObjectPath{objectPath}
+          )
       );
       attachItemProxySignals(itemId, *proxyIt->second);
     }
@@ -1881,16 +2091,17 @@ void TrayService::attachItemProxySignals(const std::string& itemId, sdbus::IProx
   proxy.uponSignal("NewAttentionIcon").onInterface(kItemInterface).call(refreshFromOwner);
   proxy.uponSignal("NewOverlayIcon").onInterface(kItemInterface).call(refreshFromOwner);
   proxy.uponSignal("NewToolTip").onInterface(kItemInterface).call(refreshFromOwner);
-  proxy.uponSignal("NewStatus").onInterface(kItemInterface).call([refreshFromOwner](const std::string& /*status*/) {
-    refreshFromOwner();
-  });
-  proxy.uponSignal("NewTitle").onInterface(kItemInterface).call([refreshFromOwner](const std::string& /*title*/) {
-    refreshFromOwner();
-  });
+  proxy.uponSignal("NewStatus")
+      .onInterface(kItemInterface)
+      .call([refreshFromOwner](const std::string& /*status*/) { refreshFromOwner(); });
+  proxy.uponSignal("NewTitle")
+      .onInterface(kItemInterface)
+      .call([refreshFromOwner](const std::string& /*title*/) { refreshFromOwner(); });
   proxy.uponSignal("PropertiesChanged")
       .onInterface("org.freedesktop.DBus.Properties")
       .call([refreshFromOwner](
-                const std::string& iface, const std::map<std::string, sdbus::Variant>& /*changed*/,
+                const std::string& iface,
+                const std::map<std::string, sdbus::Variant>& /*changed*/,
                 const std::vector<std::string>& /*invalidated*/
             ) {
         if (iface == kItemInterface) {
@@ -1914,17 +2125,19 @@ void TrayService::resolveItemOwner(const std::string& itemId, const std::string&
         .onInterface(kDbusInterface)
         .withTimeout(kItemPropertyTimeout)
         .withArguments(busName)
-        .uponReplyInvoke([this, itemId, busName](std::optional<sdbus::Error> error, const std::string& owner) {
-          if (error.has_value()) {
-            kLog.debug("tray item owner lookup failed id={} err={}", itemId, error->what());
-            return;
-          }
-          const auto itemIt = m_items.find(itemId);
-          if (itemIt == m_items.end() || itemIt->second.busName != busName) {
-            return;
-          }
-          m_itemOwners[itemId] = owner;
-        });
+        .uponReplyInvoke(
+            [this, itemId, busName](std::optional<sdbus::Error> error, const std::string& owner) {
+              if (error.has_value()) {
+                kLog.debug("tray item owner lookup failed id={} err={}", itemId, error->what());
+                return;
+              }
+              const auto itemIt = m_items.find(itemId);
+              if (itemIt == m_items.end() || itemIt->second.busName != busName) {
+                return;
+              }
+              m_itemOwners[itemId] = owner;
+            }
+        );
   } catch (const sdbus::Error& e) {
     kLog.debug("tray item owner lookup dispatch failed id={} err={}", itemId, e.what());
   }
@@ -1958,10 +2171,16 @@ void TrayService::resolvePathOnlyItemProxy(const std::string& itemId) {
     m_dbusProxy->callMethodAsync("ListNames")
         .onInterface(kDbusInterface)
         .withTimeout(std::chrono::milliseconds(200))
-        .uponReplyInvoke([this, itemId, objectPath,
-                          hints](std::optional<sdbus::Error> error, const std::vector<std::string>& names) {
+        .uponReplyInvoke([this, itemId, objectPath, hints](
+                             std::optional<sdbus::Error> error,
+                             const std::vector<std::string>& names
+                         ) {
           if (error.has_value()) {
-            kLog.debug("lazy path-only resolve failed to list dbus names path={} err={}", objectPath, error->what());
+            kLog.debug(
+                "lazy path-only resolve failed to list dbus names path={} err={}",
+                objectPath,
+                error->what()
+            );
             m_pathOnlyResolutionsInFlight.erase(itemId);
             return;
           }
@@ -2006,7 +2225,9 @@ void TrayService::resolvePathOnlyItemProxy(const std::string& itemId) {
           *probeNext = [this, itemId, objectPath, candidates, index, probeNext, kProbeTimeout] {
             if (*index >= candidates->size()) {
               kLog.debug(
-                  "could not resolve bus name for path-only tray item path={} probes={}", objectPath, candidates->size()
+                  "could not resolve bus name for path-only tray item path={} probes={}",
+                  objectPath,
+                  candidates->size()
               );
               m_pathOnlyResolutionsInFlight.erase(itemId);
               *probeNext = nullptr; // break self-cycle
@@ -2019,12 +2240,15 @@ void TrayService::resolvePathOnlyItemProxy(const std::string& itemId) {
               return;
             }
 
-            // Note: This lambda captures 'this' without a lifetime guard. TrayService is application-lifetime,
-            // so this is safe in practice, but if that ever changes, a guard is needed to avoid use-after-free.
+            // Note: This lambda captures 'this' without a lifetime guard. TrayService is
+            // application-lifetime, so this is safe in practice, but if that ever changes, a guard
+            // is needed to avoid use-after-free.
             try {
-              auto probe = std::shared_ptr<sdbus::IProxy>(
-                  sdbus::createProxy(m_bus.connection(), sdbus::ServiceName{candidate}, sdbus::ObjectPath{objectPath})
-              );
+              auto probe = std::shared_ptr<sdbus::IProxy>(sdbus::createProxy(
+                  m_bus.connection(),
+                  sdbus::ServiceName{candidate},
+                  sdbus::ObjectPath{objectPath}
+              ));
               probe->callMethodAsync("GetAll")
                   .onInterface("org.freedesktop.DBus.Properties")
                   .withTimeout(kProbeTimeout)
@@ -2050,12 +2274,16 @@ void TrayService::resolvePathOnlyItemProxy(const std::string& itemId) {
                     auto [proxyIt, inserted] = m_itemProxies.emplace(
                         itemId,
                         sdbus::createProxy(
-                            m_bus.connection(), sdbus::ServiceName{candidate}, sdbus::ObjectPath{objectPath}
+                            m_bus.connection(),
+                            sdbus::ServiceName{candidate},
+                            sdbus::ObjectPath{objectPath}
                         )
                     );
                     if (!inserted) {
                       proxyIt->second = sdbus::createProxy(
-                          m_bus.connection(), sdbus::ServiceName{candidate}, sdbus::ObjectPath{objectPath}
+                          m_bus.connection(),
+                          sdbus::ServiceName{candidate},
+                          sdbus::ObjectPath{objectPath}
                       );
                     }
 
@@ -2112,68 +2340,89 @@ void TrayService::refreshItemMetadata(const std::string& itemId) {
         .onInterface("org.freedesktop.DBus.Properties")
         .withTimeout(kItemPropertyTimeout)
         .withArguments(kItemInterface)
-        .uponReplyInvoke(
-            [this, itemId](std::optional<sdbus::Error> error, const std::map<std::string, sdbus::Variant>& properties) {
-              auto currentItemIt = m_items.find(itemId);
-              if (currentItemIt == m_items.end()) {
-                return;
-              }
+        .uponReplyInvoke([this, itemId](
+                             std::optional<sdbus::Error> error,
+                             const std::map<std::string, sdbus::Variant>& properties
+                         ) {
+          auto currentItemIt = m_items.find(itemId);
+          if (currentItemIt == m_items.end()) {
+            return;
+          }
 
-              if (error.has_value()) {
-                kLog.debug("metadata GetAll failed id={} err={}", itemId, error->what());
-                ensureMenuCache(itemId, currentItemIt->second.busName, currentItemIt->second.menuObjectPath);
-                emitChanged();
-                return;
-              }
+          if (error.has_value()) {
+            kLog.debug("metadata GetAll failed id={} err={}", itemId, error->what());
+            ensureMenuCache(
+                itemId,
+                currentItemIt->second.busName,
+                currentItemIt->second.menuObjectPath
+            );
+            emitChanged();
+            return;
+          }
 
-              const auto& cur = currentItemIt->second;
-              auto next = cur;
-              // Use current values as fallback so transient DBus failures don't wipe data.
-              next.iconName = get_item_property_string_from(properties, "IconName", cur.iconName);
-              next.iconThemePath = get_item_property_string_from(properties, "IconThemePath", cur.iconThemePath);
-              next.overlayIconName = get_item_property_string_from(properties, "OverlayIconName", cur.overlayIconName);
-              next.attentionIconName =
-                  get_item_property_string_from(properties, "AttentionIconName", cur.attentionIconName);
-              next.menuObjectPath = get_item_property_string_from(properties, "Menu", cur.menuObjectPath);
-              next.itemName = get_item_property_string_from(properties, "Id", cur.itemName);
-              next.title = get_item_property_string_from(properties, "Title", cur.title);
-              auto [statusNotifierTitle, statusNotifierDescription] =
-                  get_status_notifier_text_from(properties, cur.statusNotifierTitle, cur.statusNotifierDescription);
-              next.statusNotifierTitle = std::move(statusNotifierTitle);
-              next.statusNotifierDescription = std::move(statusNotifierDescription);
-              next.status = get_item_property_string_from(properties, "Status", cur.status);
-              next.needsAttention = (StringUtils::toLower(next.status) == "needsattention");
+          const auto& cur = currentItemIt->second;
+          auto next = cur;
+          // Use current values as fallback so transient DBus failures don't wipe data.
+          next.iconName = get_item_property_string_from(properties, "IconName", cur.iconName);
+          next.iconThemePath =
+              get_item_property_string_from(properties, "IconThemePath", cur.iconThemePath);
+          next.overlayIconName =
+              get_item_property_string_from(properties, "OverlayIconName", cur.overlayIconName);
+          next.attentionIconName =
+              get_item_property_string_from(properties, "AttentionIconName", cur.attentionIconName);
+          next.menuObjectPath =
+              get_item_property_string_from(properties, "Menu", cur.menuObjectPath);
+          next.itemName = get_item_property_string_from(properties, "Id", cur.itemName);
+          next.title = get_item_property_string_from(properties, "Title", cur.title);
+          auto [statusNotifierTitle, statusNotifierDescription] = get_status_notifier_text_from(
+              properties,
+              cur.statusNotifierTitle,
+              cur.statusNotifierDescription
+          );
+          next.statusNotifierTitle = std::move(statusNotifierTitle);
+          next.statusNotifierDescription = std::move(statusNotifierDescription);
+          next.status = get_item_property_string_from(properties, "Status", cur.status);
+          next.needsAttention = (StringUtils::toLower(next.status) == "needsattention");
 
-              if (next.itemName == "chrome_status_icon_1" && !next.statusNotifierTitle.empty()) {
-                next.itemName = next.itemName + "::" + next.statusNotifierTitle;
-              }
+          if (next.itemName == "chrome_status_icon_1" && !next.statusNotifierTitle.empty()) {
+            next.itemName = next.itemName + "::" + next.statusNotifierTitle;
+          }
 
-              const auto iconPixmaps = get_icon_pixmaps_from(properties, "IconPixmap", {});
-              pickBestPixmap(iconPixmaps, next.iconArgb32, next.iconWidth, next.iconHeight);
+          const auto iconPixmaps = get_icon_pixmaps_from(properties, "IconPixmap", {});
+          pickBestPixmap(iconPixmaps, next.iconArgb32, next.iconWidth, next.iconHeight);
 
-              const auto overlayPixmaps = get_icon_pixmaps_from(properties, "OverlayIconPixmap", {});
-              pickBestPixmap(overlayPixmaps, next.overlayArgb32, next.overlayWidth, next.overlayHeight);
+          const auto overlayPixmaps = get_icon_pixmaps_from(properties, "OverlayIconPixmap", {});
+          pickBestPixmap(overlayPixmaps, next.overlayArgb32, next.overlayWidth, next.overlayHeight);
 
-              const auto attentionPixmaps = get_icon_pixmaps_from(properties, "AttentionIconPixmap", {});
-              pickBestPixmap(attentionPixmaps, next.attentionArgb32, next.attentionWidth, next.attentionHeight);
+          const auto attentionPixmaps =
+              get_icon_pixmaps_from(properties, "AttentionIconPixmap", {});
+          pickBestPixmap(
+              attentionPixmaps,
+              next.attentionArgb32,
+              next.attentionWidth,
+              next.attentionHeight
+          );
 
-              if (next == currentItemIt->second) {
-                // Menu path unchanged — make sure the cache/subscription exists (may not have
-                // been set up yet if the Menu property was empty on first registration).
-                ensureMenuCache(itemId, next.busName, next.menuObjectPath);
-                return;
-              }
+          if (next == currentItemIt->second) {
+            // Menu path unchanged — make sure the cache/subscription exists (may not have
+            // been set up yet if the Menu property was empty on first registration).
+            ensureMenuCache(itemId, next.busName, next.menuObjectPath);
+            return;
+          }
 
-              // If the menu path changed, drop the cache so it gets recreated against the new endpoint.
-              if (next.menuObjectPath != currentItemIt->second.menuObjectPath) {
-                dropMenuCache(itemId);
-              }
+          // If the menu path changed, drop the cache so it gets recreated against the new endpoint.
+          if (next.menuObjectPath != currentItemIt->second.menuObjectPath) {
+            dropMenuCache(itemId);
+          }
 
-              currentItemIt->second = std::move(next);
-              ensureMenuCache(itemId, currentItemIt->second.busName, currentItemIt->second.menuObjectPath);
-              emitChanged();
-            }
-        );
+          currentItemIt->second = std::move(next);
+          ensureMenuCache(
+              itemId,
+              currentItemIt->second.busName,
+              currentItemIt->second.menuObjectPath
+          );
+          emitChanged();
+        });
   } catch (const sdbus::Error& e) {
     kLog.debug("metadata GetAll dispatch failed id={} err={}", itemId, e.what());
   }

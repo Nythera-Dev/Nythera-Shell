@@ -78,8 +78,13 @@ namespace settings {
   bool pluginHasSettings(const scripting::PluginManifest& manifest);
 
   void buildPluginSettingsEditor(
-      Flex& body, const Config& cfg, SettingsControlFactory& factory, const std::string& pluginId,
-      const scripting::PluginManifest& manifest, bool showAdvanced, float scale
+      Flex& body,
+      const Config& cfg,
+      SettingsControlFactory& factory,
+      const std::string& pluginId,
+      const scripting::PluginManifest& manifest,
+      bool showAdvanced,
+      float scale
   );
 
 } // namespace settings

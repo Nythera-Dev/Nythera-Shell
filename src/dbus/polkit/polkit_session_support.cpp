@@ -13,6 +13,8 @@ namespace polkit_session {
     return hasXdgSessionId() || logindOnSystemBus;
   }
 
-  bool isNoSessionForPidError(const std::string_view error) noexcept { return error.contains("No session for pid"); }
+  bool isNoSessionForPidError(const std::string_view error) noexcept {
+    return error.contains("No session for pid");
+  }
 
 } // namespace polkit_session

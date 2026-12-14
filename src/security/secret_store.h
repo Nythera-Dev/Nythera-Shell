@@ -37,7 +37,10 @@ namespace security {
   [[nodiscard]] SecretStoreAttributes secretStoreAttributes(const SecretId& id);
   [[nodiscard]] bool isValidSecretId(const SecretId& id);
   // Explicit one-shot import; never used as a runtime lookup fallback.
-  bool migrateLegacySecrets(const std::vector<SecretId>& ids, const std::function<void(const std::string&)>& log);
+  bool migrateLegacySecrets(
+      const std::vector<SecretId>& ids,
+      const std::function<void(const std::string&)>& log
+  );
 
   enum class SecretStoreStatus {
     Success,
@@ -95,7 +98,9 @@ namespace security {
     virtual SecretStoreBackendResult
     lookup(const SecretStoreAttributes& attributes, SecretStoreCancellation& cancellation) = 0;
     virtual SecretStoreBackendResult store(
-        const SecretStoreAttributes& attributes, std::span<const std::uint8_t> value, const std::string& label,
+        const SecretStoreAttributes& attributes,
+        std::span<const std::uint8_t> value,
+        const std::string& label,
         SecretStoreCancellation& cancellation
     ) = 0;
     virtual SecretStoreBackendResult
@@ -129,7 +134,8 @@ namespace security {
     SecretStore& operator=(const SecretStore&) = delete;
 
     SecretStoreOperation lookup(const SecretId& id, LookupCallback callback);
-    SecretStoreOperation store(const SecretId& id, SecureBuffer value, std::string label, StatusCallback callback);
+    SecretStoreOperation
+    store(const SecretId& id, SecureBuffer value, std::string label, StatusCallback callback);
     SecretStoreOperation erase(const SecretId& id, StatusCallback callback);
     SecretStoreOperation retryAvailabilityCheck(StatusCallback callback = {});
 

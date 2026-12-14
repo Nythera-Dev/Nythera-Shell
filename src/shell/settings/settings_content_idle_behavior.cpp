@@ -22,7 +22,10 @@
 namespace settings {
 
   void buildIdleBehaviorEntryDetailContent(
-      Flex& parent, SettingsContentContext& ctx, IdleBehaviorConfig& row, const std::function<void()>& persist
+      Flex& parent,
+      SettingsContentContext& ctx,
+      IdleBehaviorConfig& row,
+      const std::function<void()>& persist
   ) {
     const float scale = ctx.scale;
 
@@ -52,40 +55,45 @@ namespace settings {
         .visible = showCustomCommands,
     });
 
-    const auto addCommandInput = [&](Flex& section, const std::string& label, std::string placeholder,
-                                     std::string& target) {
-      auto block = ui::column(
-          {.align = FlexAlign::Stretch, .gap = Style::spaceXs * scale},
-          makeLabel(
-              label, Style::fontSizeCaption * scale, colorSpecFromRole(ColorRole::OnSurfaceVariant), FontWeight::Normal
-          )
-      );
-      Input* inputPtr = nullptr;
-      auto input = ui::input({
-          .out = &inputPtr,
-          .value = target,
-          .placeholder = placeholder,
-          .fontSize = Style::fontSizeBody * scale,
-          .controlHeight = Style::controlHeight * scale,
-          .horizontalPadding = Style::spaceSm * scale,
-      });
-      auto* targetPtr = &target;
-      const auto commit = [targetPtr, persist, inputPtr] {
-        *targetPtr = StringUtils::trim(inputPtr->value());
-        inputPtr->setInvalid(false);
-        inputPtr->setValue(*targetPtr);
-        persist();
-      };
-      input->setOnChange([inputPtr](const std::string& /*t*/) { inputPtr->setInvalid(false); });
-      input->setOnSubmit([commit](const std::string& /*text*/) { commit(); });
-      input->setOnFocusLoss(commit);
-      block->addChild(std::move(input));
-      section.addChild(std::move(block));
-    };
+    const auto addCommandInput =
+        [&](Flex& section, const std::string& label, std::string placeholder, std::string& target) {
+          auto block = ui::column(
+              {.align = FlexAlign::Stretch, .gap = Style::spaceXs * scale},
+              makeLabel(
+                  label,
+                  Style::fontSizeCaption * scale,
+                  colorSpecFromRole(ColorRole::OnSurfaceVariant),
+                  FontWeight::Normal
+              )
+          );
+          Input* inputPtr = nullptr;
+          auto input = ui::input({
+              .out = &inputPtr,
+              .value = target,
+              .placeholder = placeholder,
+              .fontSize = Style::fontSizeBody * scale,
+              .controlHeight = Style::controlHeight * scale,
+              .horizontalPadding = Style::spaceSm * scale,
+          });
+          auto* targetPtr = &target;
+          const auto commit = [targetPtr, persist, inputPtr] {
+            *targetPtr = StringUtils::trim(inputPtr->value());
+            inputPtr->setInvalid(false);
+            inputPtr->setValue(*targetPtr);
+            persist();
+          };
+          input->setOnChange([inputPtr](const std::string& /*t*/) { inputPtr->setInvalid(false); });
+          input->setOnSubmit([commit](const std::string& /*text*/) { commit(); });
+          input->setOnFocusLoss(commit);
+          block->addChild(std::move(input));
+          section.addChild(std::move(block));
+        };
 
     addCommandInput(
-        *customCommandsGrp, i18n::tr("settings.idle.behavior.command-label"),
-        i18n::tr("settings.idle.behavior.command-placeholder"), row.command
+        *customCommandsGrp,
+        i18n::tr("settings.idle.behavior.command-label"),
+        i18n::tr("settings.idle.behavior.command-placeholder"),
+        row.command
     );
 
     auto resumeCommandGrp = ui::column({
@@ -93,8 +101,10 @@ namespace settings {
         .gap = Style::spaceMd * scale,
     });
     addCommandInput(
-        *resumeCommandGrp, i18n::tr("settings.idle.behavior.resume-command-label"),
-        i18n::tr("settings.idle.behavior.resume-command-placeholder"), row.resumeCommand
+        *resumeCommandGrp,
+        i18n::tr("settings.idle.behavior.resume-command-label"),
+        i18n::tr("settings.idle.behavior.resume-command-placeholder"),
+        row.resumeCommand
     );
 
     Flex* nameBlockRaw = nullptr;
@@ -104,16 +114,20 @@ namespace settings {
          .gap = Style::spaceXs * scale,
          .visible = showCustomCommands},
         makeLabel(
-            i18n::tr("settings.idle.behavior.name-label"), Style::fontSizeCaption * scale,
-            colorSpecFromRole(ColorRole::OnSurfaceVariant), FontWeight::Normal
+            i18n::tr("settings.idle.behavior.name-label"),
+            Style::fontSizeCaption * scale,
+            colorSpecFromRole(ColorRole::OnSurfaceVariant),
+            FontWeight::Normal
         )
     );
 
     auto kindBlock = ui::column(
         {.align = FlexAlign::Stretch, .gap = Style::spaceXs * scale},
         makeLabel(
-            i18n::tr("settings.idle.behavior.kind-section-label"), Style::fontSizeCaption * scale,
-            colorSpecFromRole(ColorRole::OnSurfaceVariant), FontWeight::Normal
+            i18n::tr("settings.idle.behavior.kind-section-label"),
+            Style::fontSizeCaption * scale,
+            colorSpecFromRole(ColorRole::OnSurfaceVariant),
+            FontWeight::Normal
         )
     );
     const auto selectedKindIndex = optionIndex(idleActionOptions, norm.action);
@@ -125,15 +139,19 @@ namespace settings {
         .controlHeight = Style::controlHeight * scale,
         .glyphSize = Style::fontSizeBody * scale,
         .onSelectionChanged =
-            [&row, persist, idleActionOptions, customCommandsRaw,
+            [&row,
+             persist,
+             idleActionOptions,
+             customCommandsRaw,
              nameBlockRaw](std::size_t index, std::string_view /*label*/) {
               if (index < idleActionOptions.size()) {
                 row.action = idleActionOptions[index].value;
                 if (row.action != "command") {
                   row.command.clear();
                 }
-                // "suspend" and "lock_and_suspend" are distinct choices; pin lockBeforeSuspend so the
-                // explicit selection wins over normalizeIdleBehaviorAction's suspend -> lock_and_suspend fold.
+                // "suspend" and "lock_and_suspend" are distinct choices; pin lockBeforeSuspend so
+                // the explicit selection wins over normalizeIdleBehaviorAction's suspend ->
+                // lock_and_suspend fold.
                 row.lockBeforeSuspend = (row.action == "lock_and_suspend");
               }
               IdleBehaviorConfig n = row;
@@ -176,8 +194,10 @@ namespace settings {
     auto timeoutBlock = ui::column(
         {.align = FlexAlign::Stretch, .gap = Style::spaceXs * scale},
         makeLabel(
-            i18n::tr("settings.idle.behavior.timeout-label"), Style::fontSizeCaption * scale,
-            colorSpecFromRole(ColorRole::OnSurfaceVariant), FontWeight::Normal
+            i18n::tr("settings.idle.behavior.timeout-label"),
+            Style::fontSizeCaption * scale,
+            colorSpecFromRole(ColorRole::OnSurfaceVariant),
+            FontWeight::Normal
         )
     );
     Input* timeoutPtr = nullptr;
@@ -191,7 +211,8 @@ namespace settings {
     });
     const auto commitTimeout = [&row, persist, timeoutPtr] {
       const auto parsed = parseDoubleInput(timeoutPtr->value());
-      constexpr double kMaxIdleTimeoutSeconds = static_cast<double>(std::numeric_limits<std::uint32_t>::max()) / 1000.0;
+      constexpr double kMaxIdleTimeoutSeconds =
+          static_cast<double>(std::numeric_limits<std::uint32_t>::max()) / 1000.0;
       if (!parsed.has_value() || *parsed < 0.0 || *parsed > kMaxIdleTimeoutSeconds) {
         timeoutPtr->setInvalid(true);
         return;
@@ -201,7 +222,9 @@ namespace settings {
       timeoutPtr->setValue(StringUtils::formatDotDecimal(row.timeoutSeconds));
       persist();
     };
-    timeoutIn->setOnChange([timeoutPtr](const std::string& /*t*/) { timeoutPtr->setInvalid(false); });
+    timeoutIn->setOnChange([timeoutPtr](const std::string& /*t*/) {
+      timeoutPtr->setInvalid(false);
+    });
     timeoutIn->setOnSubmit([commitTimeout](const std::string& /*text*/) { commitTimeout(); });
     timeoutIn->setOnFocusLoss(commitTimeout);
     timeoutBlock->addChild(std::move(timeoutIn));
@@ -211,8 +234,10 @@ namespace settings {
       auto lockedTimeoutBlock = ui::column(
           {.align = FlexAlign::Stretch, .gap = Style::spaceXs * scale},
           makeLabel(
-              i18n::tr("settings.idle.behavior.locked-timeout-label"), Style::fontSizeCaption * scale,
-              colorSpecFromRole(ColorRole::OnSurfaceVariant), FontWeight::Normal
+              i18n::tr("settings.idle.behavior.locked-timeout-label"),
+              Style::fontSizeCaption * scale,
+              colorSpecFromRole(ColorRole::OnSurfaceVariant),
+              FontWeight::Normal
           )
       );
       Input* lockedTimeoutPtr = nullptr;
@@ -240,7 +265,9 @@ namespace settings {
       lockedTimeoutIn->setOnChange([lockedTimeoutPtr](const std::string& /*t*/) {
         lockedTimeoutPtr->setInvalid(false);
       });
-      lockedTimeoutIn->setOnSubmit([commitLockedTimeout](const std::string& /*text*/) { commitLockedTimeout(); });
+      lockedTimeoutIn->setOnSubmit([commitLockedTimeout](const std::string& /*text*/) {
+        commitLockedTimeout();
+      });
       lockedTimeoutIn->setOnFocusLoss(commitLockedTimeout);
       lockedTimeoutBlock->addChild(std::move(lockedTimeoutIn));
       body->addChild(std::move(lockedTimeoutBlock));
@@ -265,7 +292,9 @@ namespace settings {
             .styleRadius = Style::radiusMd,
             .styleRadiusScale = scale,
             .flexGrow = 1.0F,
-            .onClick = [commitName, commitTimeout, applyHostedEditor = ctx.afterIdleBehaviorApply,
+            .onClick = [commitName,
+                        commitTimeout,
+                        applyHostedEditor = ctx.afterIdleBehaviorApply,
                         closeHostedEditor = ctx.closeHostedEditor] {
               commitName();
               commitTimeout();

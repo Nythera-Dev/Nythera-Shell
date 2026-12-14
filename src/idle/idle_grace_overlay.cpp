@@ -34,7 +34,10 @@ void IdleGraceOverlay::onOutputChange() {
   }
 }
 
-void IdleGraceOverlay::show(std::chrono::milliseconds fadeIn, std::function<void()> onFadeComplete) {
+void IdleGraceOverlay::show(
+    std::chrono::milliseconds fadeIn,
+    std::function<void()> onFadeComplete
+) {
   if (m_wayland == nullptr || m_renderContext == nullptr) {
     if (onFadeComplete) {
       DeferredCall::callLater(std::move(onFadeComplete));
@@ -109,7 +112,10 @@ void IdleGraceOverlay::ensureSurfaces() {
     auto surfaceConfig = LayerSurfaceConfig{
         .nameSpace = "nythera-idle-grace",
         .layer = LayerShellLayer::Overlay,
-        .anchor = LayerShellAnchor::Top | LayerShellAnchor::Bottom | LayerShellAnchor::Left | LayerShellAnchor::Right,
+        .anchor = LayerShellAnchor::Top
+            | LayerShellAnchor::Bottom
+            | LayerShellAnchor::Left
+            | LayerShellAnchor::Right,
         .width = 0,
         .height = 0,
         // -1: extend over exclusive zones (e.g. bar) so the dim reads as a true fullscreen overlay.
@@ -121,9 +127,11 @@ void IdleGraceOverlay::ensureSurfaces() {
 
     inst->surface = std::make_unique<LayerSurface>(*m_wayland, std::move(surfaceConfig));
     auto* instPtr = inst.get();
-    inst->surface->setConfigureCallback([instPtr](std::uint32_t /*width*/, std::uint32_t /*height*/) {
-      instPtr->surface->requestLayout();
-    });
+    inst->surface->setConfigureCallback(
+        [instPtr](std::uint32_t /*width*/, std::uint32_t /*height*/) {
+          instPtr->surface->requestLayout();
+        }
+    );
     inst->surface->setPrepareFrameCallback([this, instPtr](bool needsUpdate, bool needsLayout) {
       prepareFrame(*instPtr, needsUpdate, needsLayout);
     });
@@ -147,7 +155,8 @@ bool IdleGraceOverlay::surfacesMatchOutputs() const {
     return m_instances.empty();
   }
   const auto& outputs = m_wayland->outputs();
-  const auto eligibleCount = static_cast<std::size_t>(std::ranges::count_if(outputs, outputEligible));
+  const auto eligibleCount =
+      static_cast<std::size_t>(std::ranges::count_if(outputs, outputEligible));
   if (m_instances.size() != eligibleCount) {
     return false;
   }
@@ -248,7 +257,11 @@ void IdleGraceOverlay::startFadeIn(Instance& inst, std::chrono::milliseconds fad
   Instance* instPtr = &inst;
   Box* dimPtr = inst.dim;
   inst.fadeAnimId = inst.animations.animate(
-      start, 1.0F, durationMs, Easing::EaseInOutCubic, [dimPtr](float v) { dimPtr->setOpacity(v); },
+      start,
+      1.0F,
+      durationMs,
+      Easing::EaseInOutCubic,
+      [dimPtr](float v) { dimPtr->setOpacity(v); },
       [this, instPtr] {
         instPtr->fadeAnimId = 0;
         onFadeInstanceComplete();

@@ -33,7 +33,9 @@ void ScreenRecorderWidget::create() {
     }
   });
   area->addChild(ui::glyph({.out = &m_glyph, .glyph = "video"}));
-  auto status = ui::row({.out = &m_status, .align = FlexAlign::Center, .gap = Style::spaceXs * contentScale()});
+  auto status = ui::row(
+      {.out = &m_status, .align = FlexAlign::Center, .gap = Style::spaceXs * contentScale()}
+  );
   const float size = 6.0F * contentScale();
   status->addChild(
       ui::box({
@@ -67,7 +69,8 @@ void ScreenRecorderWidget::onFrameTick(float /*deltaMs*/) {
     return;
   }
   constexpr float periodMs = 2200.0F;
-  const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(m_recorder.recordingElapsed());
+  const auto elapsed =
+      std::chrono::duration_cast<std::chrono::milliseconds>(m_recorder.recordingElapsed());
   const float phase = static_cast<float>(elapsed.count() % 2200) / periodMs;
   m_dot->setOpacity(0.65F + 0.35F * std::cos(2.0F * std::numbers::pi_v<float> * phase));
   requestRedraw();
@@ -117,7 +120,8 @@ void ScreenRecorderWidget::doLayout(Renderer& renderer, float width, float heigh
     m_status->setDirection(vertical ? FlexDirection::Vertical : FlexDirection::Horizontal);
     m_elapsed->setText(
         capture::recorder::elapsedLabel(
-            std::chrono::duration_cast<std::chrono::seconds>(m_recorder.recordingElapsed()), vertical
+            std::chrono::duration_cast<std::chrono::seconds>(m_recorder.recordingElapsed()),
+            vertical
         )
     );
     m_status->layout(renderer);

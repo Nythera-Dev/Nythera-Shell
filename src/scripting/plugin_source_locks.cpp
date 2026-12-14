@@ -11,7 +11,8 @@ namespace scripting::plugin_source_locks {
     std::unordered_map<std::string, std::shared_ptr<std::recursive_mutex>> gLocks;
   } // namespace
 
-  SourceLock::SourceLock(std::shared_ptr<std::recursive_mutex> mutex) : m_mutex(std::move(mutex)), m_lock(*m_mutex) {}
+  SourceLock::SourceLock(std::shared_ptr<std::recursive_mutex> mutex)
+      : m_mutex(std::move(mutex)), m_lock(*m_mutex) {}
 
   SourceLock acquire(std::string_view sourceName) {
     std::shared_ptr<std::recursive_mutex> sourceMutex;

@@ -12,7 +12,9 @@ namespace nythera::theme {
   };
 
   [[nodiscard]] bool mergeKdeColorScheme(
-      const std::filesystem::path& schemePath, const std::filesystem::path& kdeGlobalsPath, std::string* error
+      const std::filesystem::path& schemePath,
+      const std::filesystem::path& kdeGlobalsPath,
+      std::string* error
   );
 
   KdeColorSchemeApplyResult applyKdeColorScheme(const std::filesystem::path& schemePath);

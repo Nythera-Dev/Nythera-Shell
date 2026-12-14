@@ -10,5 +10,6 @@ struct BatteryWidgetDefinitionContext {
   UPowerService* upower = nullptr;
 };
 
-[[nodiscard]] const nythera::bar::WidgetDefinition<BatteryWidget::Options, BatteryWidgetDefinitionContext>&
-batteryWidgetDefinition();
+[[nodiscard]] const nythera::bar::
+    WidgetDefinition<BatteryWidget::Options, BatteryWidgetDefinitionContext>&
+    batteryWidgetDefinition();

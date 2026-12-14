@@ -28,7 +28,8 @@ namespace nythera::bar {
   class WidgetActionDispatcher;
 }
 
-// Which side of the value the glyph sits on (`glyph_position`). With peek on, the value reveals on the other side.
+// Which side of the value the glyph sits on (`glyph_position`). With peek on, the value reveals on
+// the other side.
 enum class GlyphPosition : std::uint8_t { Before, After };
 
 class Widget {
@@ -40,8 +41,11 @@ public:
   using RedrawCallback = std::function<void()>;
   using FrameTickRequestCallback = std::function<void()>;
   using PanelToggleCallback = std::function<void(
-      std::string_view panelId, std::string_view context, std::optional<float> anchorSurfaceX,
-      std::optional<float> anchorSurfaceY, PanelActivation activation
+      std::string_view panelId,
+      std::string_view context,
+      std::optional<float> anchorSurfaceX,
+      std::optional<float> anchorSurfaceY,
+      PanelActivation activation
   )>;
 
   virtual ~Widget();
@@ -72,7 +76,8 @@ public:
   }
 
   virtual bool noGapAroundMe() const noexcept { return false; }
-  // Takes a share of its lane's free space (start and end lanes only; the center lane sizes to its content).
+  // Takes a share of its lane's free space (start and end lanes only; the center lane sizes to its
+  // content).
   [[nodiscard]] virtual bool expandsInLane() const noexcept { return false; }
   // A section must follow this widget's animated bounds directly instead of easing them again.
   [[nodiscard]] virtual bool animatesBarSize() const noexcept { return false; }
@@ -95,16 +100,22 @@ public:
 
   // Merges the four binding layers and installs handlers on the gesture area. Re-runs on reload.
   void resolveGestureBindings(
-      std::string_view widgetType, const WidgetConfig* widgetConfig,
-      const nythera::bar::WidgetActionBindings::ActionTable* barActions, std::string_view barContext,
+      std::string_view widgetType,
+      const WidgetConfig* widgetConfig,
+      const nythera::bar::WidgetActionBindings::ActionTable* barActions,
+      std::string_view barContext,
       const nythera::bar::WidgetActionDispatcher* dispatcher
   );
   void applyCommonOptions(
-      const CommonWidgetOptions& options, FontWeight barFontWeight, const std::string& barFontFamily,
+      const CommonWidgetOptions& options,
+      FontWeight barFontWeight,
+      const std::string& barFontFamily,
       std::string_view logContext
   );
   void setActionContext(IpcInvocationContext context) { m_actionContext = std::move(context); }
-  [[nodiscard]] const nythera::bar::WidgetActionBindings& gestureBindings() const noexcept { return m_gestureBindings; }
+  [[nodiscard]] const nythera::bar::WidgetActionBindings& gestureBindings() const noexcept {
+    return m_gestureBindings;
+  }
 
   void setAnimationManager(AnimationManager* mgr) noexcept;
   void setUpdateCallback(UpdateCallback callback);
@@ -124,7 +135,8 @@ public:
   std::string_view configName() const noexcept { return m_configName; }
   void setAnchor(bool anchor) noexcept { m_anchor = anchor; }
   bool isAnchor() const noexcept { return m_anchor; }
-  // Bar-owned gate: when false the bar never shows this widget's tooltips; widgets keep setting their content.
+  // Bar-owned gate: when false the bar never shows this widget's tooltips; widgets keep setting
+  // their content.
   bool showsTooltip() const noexcept { return m_showTooltip; }
 
   void setBarCapsuleSpec(WidgetBarCapsuleSpec spec) noexcept { m_barCapsuleSpec = std::move(spec); }
@@ -145,7 +157,8 @@ public:
   float barHoverProgress() const noexcept { return m_hoverProgress; }
   bool peekEnabled() const noexcept { return m_peekEnabled; }
   float peekDelayMs() const noexcept { return m_peekDelayMs; }
-  // Bar-owned peek state: whether the value is (being) revealed, and the eased 0..1 reveal progress.
+  // Bar-owned peek state: whether the value is (being) revealed, and the eased 0..1 reveal
+  // progress.
   bool peekExpanded() const noexcept { return m_peekExpanded; }
   void setPeekExpanded(bool expanded) noexcept { m_peekExpanded = expanded; }
   float peekProgress() const noexcept { return m_peekProgress; }
@@ -153,14 +166,17 @@ public:
   // Owner token for the bar's peek animation; ~Widget cancels it.
   const void* peekAnimationOwner() const noexcept { return &m_peekProgress; }
   // Outermost node for flex layout / anchor alignment (capsule shell when enabled).
-  Node* layoutBoundsNode() const noexcept { return m_capsuleShell != nullptr ? m_capsuleShell : outerNode(); }
+  Node* layoutBoundsNode() const noexcept {
+    return m_capsuleShell != nullptr ? m_capsuleShell : outerNode();
+  }
   float resolvedBarCapsuleRadius(float width, float height) const noexcept;
 
-  // Whether the bar should paint the decorative capsule for this frame (spec enabled + visible ink).
+  // Whether the bar should paint the decorative capsule for this frame (spec enabled + visible
+  // ink).
   virtual bool shouldShowBarCapsule() const;
 
-  // Resolved primary label color: `[widget.*] color` when set, else `capsule_foreground` when capsule styling is
-  // enabled, else `fallback` (e.g. colorSpecFromRole(OnSurface)).
+  // Resolved primary label color: `[widget.*] color` when set, else `capsule_foreground` when
+  // capsule styling is enabled, else `fallback` (e.g. colorSpecFromRole(OnSurface)).
   ColorSpec widgetForegroundOr(const ColorSpec& fallback) const noexcept;
   // Resolved icon color: `[widget.*] icon_color` when set, else the foreground chain
   // (`color` → `capsule_foreground` → `fallback`), so a bare `color` still tints icons.
@@ -171,8 +187,11 @@ protected:
   void requestRedraw();
   void requestFrameTick();
   void requestPanelToggle(
-      std::string_view panelId, std::string_view context = {}, std::optional<float> anchorSurfaceX = std::nullopt,
-      std::optional<float> anchorSurfaceY = std::nullopt, PanelActivation activation = PanelActivation::Toggle
+      std::string_view panelId,
+      std::string_view context = {},
+      std::optional<float> anchorSurfaceX = std::nullopt,
+      std::optional<float> anchorSurfaceY = std::nullopt,
+      PanelActivation activation = PanelActivation::Toggle
   );
   // Widgets that render the shared `custom_label` themselves (sysmon) opt out of the base
   // wrapper; their own options resolve the same `custom_label` key.
@@ -187,7 +206,8 @@ protected:
   bool dispatchGesture(nythera::bar::Gesture gesture);
   // Called just before a bound action runs, so a widget can snapshot state for an optimistic
   // update. Match on `action` when the update only makes sense for one verb.
-  virtual void onGestureDispatch(nythera::bar::Gesture gesture, const nythera::bar::WidgetAction& action) {
+  virtual void
+  onGestureDispatch(nythera::bar::Gesture gesture, const nythera::bar::WidgetAction& action) {
     (void)gesture;
     (void)action;
   }
@@ -204,10 +224,12 @@ protected:
     float horizontalGap = 0.0F; // applied only when both nodes are shown
     float verticalGap = 0.0F;
   };
-  // Places glyph and value (direct children of root()) along the bar's main axis, sizes root(), applies peek.
+  // Places glyph and value (direct children of root()) along the bar's main axis, sizes root(),
+  // applies peek.
   void layoutGlyphValue(const GlyphValueLayout& layout);
-  // root() must already be sized to the full content laid out from 0 along the main axis. Clips root() to the
-  // glyph plus the revealed share of the rest; returns the main-axis offset to add to every content position.
+  // root() must already be sized to the full content laid out from 0 along the main axis. Clips
+  // root() to the glyph plus the revealed share of the rest; returns the main-axis offset to add to
+  // every content position.
   float applyPeek(float contentMain, float glyphMain, GlyphPosition glyphPosition, bool vertical);
 
   float m_contentScale = 1.0F;

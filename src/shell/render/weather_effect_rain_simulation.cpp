@@ -5,7 +5,8 @@
 namespace {
   constexpr float kMinRadius = 0.018F;
   constexpr float kMaxRadius = 0.038F;
-  // A drop clears the card in under a second, so spawns must outpace that to keep the pane populated.
+  // A drop clears the card in under a second, so spawns must outpace that to keep the pane
+  // populated.
   constexpr float kSpawnRatePerSecond = 5.0F;
   constexpr float kBaseMomentum = 0.05F;
   constexpr float kGravity = 0.4F;

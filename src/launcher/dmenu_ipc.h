@@ -45,7 +45,7 @@ private:
     bool sending = false;  // response bytes are pending (polled for POLLOUT)
     std::string response;
     std::size_t responseSent = 0;
-    std::string providerId;                                // set when the ephemeral provider has been added
+    std::string providerId; // set when the ephemeral provider has been added
     std::chrono::steady_clock::time_point receiveDeadline; // EOF must arrive by then
   };
 

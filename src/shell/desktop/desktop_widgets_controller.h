@@ -44,7 +44,11 @@ public:
   void requestUpdate();
   void requestLayout();
   void requestRedraw();
-  void setWallpaperMask(std::uint64_t ownerId, const std::string& outputName, std::optional<OutputWallpaperMask> mask);
+  void setWallpaperMask(
+      std::uint64_t ownerId,
+      const std::string& outputName,
+      std::optional<OutputWallpaperMask> mask
+  );
   void clearWallpaperMasks(std::uint64_t ownerId);
 
   void enterEdit();
@@ -53,17 +57,19 @@ public:
   void setOnEnterEditCallback(std::function<void()> callback);
   void setOnExitEditCallback(std::function<void()> callback);
 
-  /// Hides on-screen desktop widgets while another overlay editor (e.g. lockscreen layout) is active.
+  /// Hides on-screen desktop widgets while another overlay editor (e.g. lockscreen layout) is
+  /// active.
   void suppressDisplay();
   void unsuppressDisplay();
 
   /// Ephemeral, IPC-driven runtime visibility override layered on top of the saved
-  /// `desktop_widgets.enabled` setting (in the spirit of the bar's bar-show/bar-hide/bar-toggle, but
-  /// bidirectional). The override is never persisted and resets to FollowConfig on restart, leaving
-  /// the user's saved preference untouched. ForceShown reveals widgets even when the setting is
-  /// disabled -- this is what lets opt-in workflows (saved default off, revealed on demand by e.g. a
-  /// peek-desktop keybind) work without rewriting settings.toml. Hiding tears down the widget
-  /// instances (applyVisibility -> host->hide()), so it also stops their rendering/compute.
+  /// `desktop_widgets.enabled` setting (in the spirit of the bar's bar-show/bar-hide/bar-toggle,
+  /// but bidirectional). The override is never persisted and resets to FollowConfig on restart,
+  /// leaving the user's saved preference untouched. ForceShown reveals widgets even when the
+  /// setting is disabled -- this is what lets opt-in workflows (saved default off, revealed on
+  /// demand by e.g. a peek-desktop keybind) work without rewriting settings.toml. Hiding tears down
+  /// the widget instances (applyVisibility -> host->hide()), so it also stops their
+  /// rendering/compute.
   enum class RuntimeVisibility : std::uint8_t { FollowConfig, ForceShown, ForceHidden };
   void setRuntimeVisibility(RuntimeVisibility visibility);
   void toggleRuntimeVisibility();

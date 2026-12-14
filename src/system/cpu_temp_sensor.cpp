@@ -49,8 +49,12 @@ namespace nythera::system::cpu_temp {
       if (!fileName.starts_with(prefix) || !fileName.ends_with(suffix)) {
         return false;
       }
-      const std::string_view number{fileName.data() + prefix.size(), fileName.size() - prefix.size() - suffix.size()};
-      return !number.empty() && std::ranges::all_of(number, [](char ch) { return ch >= '0' && ch <= '9'; });
+      const std::string_view number{
+          fileName.data() + prefix.size(),
+          fileName.size() - prefix.size() - suffix.size()
+      };
+      return !number.empty()
+          && std::ranges::all_of(number, [](char ch) { return ch >= '0' && ch <= '9'; });
     }
 
     int tempInputIndex(const std::string& fileName) {
@@ -60,7 +64,10 @@ namespace nythera::system::cpu_temp {
 
       constexpr std::string_view prefix = "temp";
       constexpr std::string_view suffix = "_input";
-      const std::string_view number{fileName.data() + prefix.size(), fileName.size() - prefix.size() - suffix.size()};
+      const std::string_view number{
+          fileName.data() + prefix.size(),
+          fileName.size() - prefix.size() - suffix.size()
+      };
       int index = 0;
       const auto [ptr, ec] = std::from_chars(number.data(), number.data() + number.size(), index);
       if (ec != std::errc{} || ptr != number.data() + number.size()) {
@@ -77,8 +84,11 @@ namespace nythera::system::cpu_temp {
           .value_or("temp" + std::to_string(index));
     }
 
-    std::string
-    formatHwmonSource(const std::string& hwmonName, const std::string& label, const std::filesystem::path& inputPath) {
+    std::string formatHwmonSource(
+        const std::string& hwmonName,
+        const std::string& label,
+        const std::filesystem::path& inputPath
+    ) {
       const std::string name = hwmonName.empty() ? "unknown" : hwmonName;
       if (label.empty()) {
         return std::format("hwmon:{} {}", name, inputPath.string());
@@ -86,12 +96,15 @@ namespace nythera::system::cpu_temp {
       return std::format("hwmon:{} label=\"{}\" {}", name, label, inputPath.string());
     }
 
-    std::string formatThermalSource(const std::string& zoneType, const std::filesystem::path& inputPath) {
+    std::string
+    formatThermalSource(const std::string& zoneType, const std::filesystem::path& inputPath) {
       const std::string type = zoneType.empty() ? "unknown" : zoneType;
       return std::format("thermal_zone:{} {}", type, inputPath.string());
     }
 
-    bool labelStartsWith(const std::string& label, std::string_view prefix) { return label.starts_with(prefix); }
+    bool labelStartsWith(const std::string& label, std::string_view prefix) {
+      return label.starts_with(prefix);
+    }
 
     int knownDriverPriority(const std::string& hwmonName) {
       const std::string name = StringUtils::toLower(hwmonName);
@@ -110,7 +123,11 @@ namespace nythera::system::cpu_temp {
       return -1;
     }
 
-    int sensorPriorityForDriver(const std::string& hwmonName, const std::string& label, int inputIndex) {
+    int sensorPriorityForDriver(
+        const std::string& hwmonName,
+        const std::string& label,
+        int inputIndex
+    ) {
       const std::string name = StringUtils::toLower(hwmonName);
       const std::string lowerLabel = StringUtils::toLower(label);
 
@@ -185,8 +202,8 @@ namespace nythera::system::cpu_temp {
 
       std::vector<Sensor> sensors;
       for (const auto& hwmonPath : sortedDirectories(hwmonRoot)) {
-        const std::string hwmonName =
-            FileUtils::readSmallTextFile(hwmonPath / "name").value_or(hwmonPath.filename().string());
+        const std::string hwmonName = FileUtils::readSmallTextFile(hwmonPath / "name")
+                                          .value_or(hwmonPath.filename().string());
         const int driverPriority = knownDriverPriority(hwmonName);
         if (driverPriority < 0) {
           continue;
@@ -232,7 +249,8 @@ namespace nythera::system::cpu_temp {
         return std::nullopt;
       }
 
-      const bool hasNonZero = std::ranges::any_of(sensors, [](const Sensor& sensor) { return sensor.tempC > 0.0; });
+      const bool hasNonZero =
+          std::ranges::any_of(sensors, [](const Sensor& sensor) { return sensor.tempC > 0.0; });
       if (hasNonZero) {
         std::erase_if(sensors, [](const Sensor& sensor) { return sensor.tempC <= 0.0; });
       }
@@ -250,7 +268,10 @@ namespace nythera::system::cpu_temp {
         return std::nullopt;
       }
 
-      return Reading{.tempC = best->tempC, .source = formatHwmonSource(best->hwmonName, best->label, best->inputPath)};
+      return Reading{
+          .tempC = best->tempC,
+          .source = formatHwmonSource(best->hwmonName, best->label, best->inputPath)
+      };
     }
 
     int knownThermalZonePriority(const std::string& zoneType) {
@@ -287,30 +308,42 @@ namespace nythera::system::cpu_temp {
         if (!tempC.has_value()) {
           continue;
         }
-        sensors.push_back(ThermalSensor{.type = type, .inputPath = tempPath, .tempC = *tempC, .priority = priority});
+        sensors.push_back(
+            ThermalSensor{
+                .type = type,
+                .inputPath = tempPath,
+                .tempC = *tempC,
+                .priority = priority
+            }
+        );
       }
 
       if (sensors.empty()) {
         return std::nullopt;
       }
 
-      const bool hasNonZero =
-          std::ranges::any_of(sensors, [](const ThermalSensor& sensor) { return sensor.tempC > 0.0; });
+      const bool hasNonZero = std::ranges::any_of(sensors, [](const ThermalSensor& sensor) {
+        return sensor.tempC > 0.0;
+      });
       if (hasNonZero) {
         std::erase_if(sensors, [](const ThermalSensor& sensor) { return sensor.tempC <= 0.0; });
       }
 
-      const auto best = std::ranges::min_element(sensors, [](const ThermalSensor& lhs, const ThermalSensor& rhs) {
-        if (lhs.priority != rhs.priority) {
-          return lhs.priority < rhs.priority;
-        }
-        return lhs.inputPath.string() < rhs.inputPath.string();
-      });
+      const auto best =
+          std::ranges::min_element(sensors, [](const ThermalSensor& lhs, const ThermalSensor& rhs) {
+            if (lhs.priority != rhs.priority) {
+              return lhs.priority < rhs.priority;
+            }
+            return lhs.inputPath.string() < rhs.inputPath.string();
+          });
       if (best == sensors.end()) {
         return std::nullopt;
       }
 
-      return Reading{.tempC = best->tempC, .source = formatThermalSource(best->type, best->inputPath)};
+      return Reading{
+          .tempC = best->tempC,
+          .source = formatThermalSource(best->type, best->inputPath)
+      };
     }
 
     ProbeResult readConfiguredSensor(const std::filesystem::path& configuredPath) {
@@ -320,8 +353,10 @@ namespace nythera::system::cpu_temp {
       if (!isTempInputFileName(fileName)) {
         return ProbeResult{
             .reading = std::nullopt,
-            .error =
-                std::format("configured CPU temperature sensor is not a temp*_input file: {}", configuredPath.string())
+            .error = std::format(
+                "configured CPU temperature sensor is not a temp*_input file: {}",
+                configuredPath.string()
+            )
         };
       }
 
@@ -329,14 +364,18 @@ namespace nythera::system::cpu_temp {
       if (!fs::exists(configuredPath, ec) || ec) {
         return ProbeResult{
             .reading = std::nullopt,
-            .error = std::format("configured CPU temperature sensor does not exist: {}", configuredPath.string())
+            .error = std::format(
+                "configured CPU temperature sensor does not exist: {}",
+                configuredPath.string()
+            )
         };
       }
       if (!fs::is_regular_file(configuredPath, ec) || ec) {
         return ProbeResult{
             .reading = std::nullopt,
             .error = std::format(
-                "configured CPU temperature sensor is not readable as a regular file: {}", configuredPath.string()
+                "configured CPU temperature sensor is not readable as a regular file: {}",
+                configuredPath.string()
             )
         };
       }
@@ -345,12 +384,16 @@ namespace nythera::system::cpu_temp {
       if (!tempC.has_value()) {
         return ProbeResult{
             .reading = std::nullopt,
-            .error = std::format("configured CPU temperature sensor could not be parsed: {}", configuredPath.string())
+            .error = std::format(
+                "configured CPU temperature sensor could not be parsed: {}",
+                configuredPath.string()
+            )
         };
       }
 
       const std::string label = labelForInputPath(configuredPath);
-      const std::string hwmonName = FileUtils::readSmallTextFile(configuredPath.parent_path() / "name").value_or("");
+      const std::string hwmonName =
+          FileUtils::readSmallTextFile(configuredPath.parent_path() / "name").value_or("");
       return ProbeResult{
           .reading =
               Reading{
@@ -364,7 +407,8 @@ namespace nythera::system::cpu_temp {
   } // namespace
 
   ProbeResult read(
-      const std::filesystem::path& hwmonRoot, const std::filesystem::path& thermalRoot,
+      const std::filesystem::path& hwmonRoot,
+      const std::filesystem::path& thermalRoot,
       const std::string& configuredSensorPath
   ) {
     if (!configuredSensorPath.empty()) {

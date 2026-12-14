@@ -53,7 +53,10 @@ namespace settings {
         setGap(Style::spaceXs * scale);
         setPadding(Style::spaceSm * scale);
         setFill(colorSpecFromRole(ColorRole::SurfaceContainerLow));
-        setBorder(colorSpecFromRole(ColorRole::OutlineVariant, Style::disabledOutlineAlpha), Style::borderWidth);
+        setBorder(
+            colorSpecFromRole(ColorRole::OutlineVariant, Style::disabledOutlineAlpha),
+            Style::borderWidth
+        );
         setStyleRadius(Style::radiusMd, scale);
         addChild(
             ui::row(
@@ -87,7 +90,10 @@ namespace settings {
         );
         addChild(
             ui::row(
-                {.align = FlexAlign::Center, .gap = Style::spaceXs * scale, .fillWidth = true, .height = 32.0F * scale},
+                {.align = FlexAlign::Center,
+                 .gap = Style::spaceXs * scale,
+                 .fillWidth = true,
+                 .height = 32.0F * scale},
                 ui::label({
                     .out = &m_name,
                     .fontSize = Style::fontSizeCaption * scale,
@@ -111,7 +117,10 @@ namespace settings {
         );
         addChild(
             ui::row(
-                {.align = FlexAlign::Center, .gap = Style::spaceXs * scale, .fillWidth = true, .height = 28.0F * scale},
+                {.align = FlexAlign::Center,
+                 .gap = Style::spaceXs * scale,
+                 .fillWidth = true,
+                 .height = 28.0F * scale},
                 ui::label({
                     .out = &m_hex,
                     .fontSize = Style::fontSizeCaption * scale,
@@ -136,18 +145,29 @@ namespace settings {
 
       void bind(const PaletteColor& color, const std::function<void(std::string)>& copy) {
         m_name->setText(color.name);
-        m_swatch->setFill(color.argb.has_value() ? fixedColorSpec(rgbHex(*color.argb)) : clearColorSpec());
+        m_swatch->setFill(
+            color.argb.has_value() ? fixedColorSpec(rgbHex(*color.argb)) : clearColorSpec()
+        );
         const auto ansiIndex = terminalAnsiIndex(color.name);
         m_terminalBadge->setVisible(ansiIndex.has_value());
         m_terminalBadge->setParticipatesInLayout(ansiIndex.has_value());
         m_terminalNumber->setText(
-            ansiIndex.has_value()
-                ? i18n::tr("settings.palette-inspector.terminal-number", "number", *ansiIndex + 1, "index", *ansiIndex)
-                : std::string{}
+            ansiIndex.has_value() ? i18n::tr(
+                                        "settings.palette-inspector.terminal-number",
+                                        "number",
+                                        *ansiIndex + 1,
+                                        "index",
+                                        *ansiIndex
+                                    )
+                                  : std::string{}
         );
-        m_copyName->setTooltip(i18n::tr("settings.palette-inspector.copy-name") + ": " + color.name);
+        m_copyName->setTooltip(
+            i18n::tr("settings.palette-inspector.copy-name") + ": " + color.name
+        );
         m_copyName->setOnClick([copy, name = color.name] { copy(name); });
-        m_hex->setText(color.argb.has_value() ? color.hex : i18n::tr("settings.palette-inspector.missing"));
+        m_hex->setText(
+            color.argb.has_value() ? color.hex : i18n::tr("settings.palette-inspector.missing")
+        );
         m_copyHex->setEnabled(color.argb.has_value());
         m_copyHex->setOnClick([copy, value = color.hex] { copy(value); });
       }
@@ -169,7 +189,8 @@ namespace settings {
     PaletteInspectorContent(float scale, std::function<void(std::string)> copy)
         : m_scale(scale), m_copy(std::move(copy)) {}
 
-    void setColors(const std::unordered_map<std::string, std::uint32_t>& colors, std::string_view mode) {
+    void
+    setColors(const std::unordered_map<std::string, std::uint32_t>& colors, std::string_view mode) {
       m_colors.clear();
       m_colors.reserve(nythera::theme::kTokenCount);
       for (const auto token : nythera::theme::kTokens) {
@@ -200,7 +221,8 @@ namespace settings {
           })
       );
       syncDescription();
-      auto toolbar = ui::row({.align = FlexAlign::Center, .gap = Style::spaceSm * m_scale, .fillWidth = true});
+      auto toolbar =
+          ui::row({.align = FlexAlign::Center, .gap = Style::spaceSm * m_scale, .fillWidth = true});
       toolbar->addChild(
           ui::input({
               .value = m_search,
@@ -279,8 +301,12 @@ namespace settings {
       if (m_description != nullptr) {
         m_description->setText(
             i18n::tr(
-                "settings.palette-inspector.description", "mode",
-                i18n::tr(m_mode == "light" ? "settings.options.theme.mode.light" : "settings.options.theme.mode.dark")
+                "settings.palette-inspector.description",
+                "mode",
+                i18n::tr(
+                    m_mode == "light" ? "settings.options.theme.mode.light"
+                                      : "settings.options.theme.mode.dark"
+                )
             )
         );
       }
@@ -322,7 +348,10 @@ namespace settings {
 
 } // namespace settings
 
-void SettingsWindow::setResolvedPalette(const nythera::theme::GeneratedPalette& generated, std::string_view mode) {
+void SettingsWindow::setResolvedPalette(
+    const nythera::theme::GeneratedPalette& generated,
+    std::string_view mode
+) {
   const auto& colors = mode == "light" ? generated.light : generated.dark;
   if (m_templateColorMode == mode && m_templateColors == colors) {
     return;
@@ -347,13 +376,20 @@ void SettingsWindow::openPaletteInspector() {
     m_editorSheetModal->initialize(m_modalHost, [this] { dismissOpenSelectDropdown(); });
   }
   const float scale = uiScale();
-  auto content = std::make_shared<settings::PaletteInspectorContent>(scale, [this](const std::string& value) {
-    if (m_clipboardService != nullptr && m_clipboardService->copyText(value)) {
-      m_editorSheetModal->setStatusMessage(i18n::tr("settings.palette-inspector.copied", "value", value), false);
-    } else {
-      m_editorSheetModal->setStatusMessage(i18n::tr("settings.palette-inspector.copy-failed"), true);
-    }
-  });
+  auto content =
+      std::make_shared<settings::PaletteInspectorContent>(scale, [this](const std::string& value) {
+        if (m_clipboardService != nullptr && m_clipboardService->copyText(value)) {
+          m_editorSheetModal->setStatusMessage(
+              i18n::tr("settings.palette-inspector.copied", "value", value),
+              false
+          );
+        } else {
+          m_editorSheetModal->setStatusMessage(
+              i18n::tr("settings.palette-inspector.copy-failed"),
+              true
+          );
+        }
+      });
   content->setColors(m_templateColors, m_templateColorMode);
   m_paletteInspectorContent = content;
   m_editorSheetModal->open(

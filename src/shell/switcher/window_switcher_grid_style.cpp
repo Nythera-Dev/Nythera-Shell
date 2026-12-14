@@ -5,7 +5,8 @@
 #include <algorithm>
 #include <cmath>
 
-WindowSwitcherStyleLayout computeWindowSwitcherGridLayout(const WindowSwitcherStyleContext& context) {
+WindowSwitcherStyleLayout
+computeWindowSwitcherGridLayout(const WindowSwitcherStyleContext& context) {
   WindowSwitcherStyleLayout layout;
   layout.grid = true;
   layout.gridColumns = std::max<std::size_t>(1, std::min<std::size_t>(5, context.windowCount));
@@ -19,7 +20,8 @@ WindowSwitcherStyleLayout computeWindowSwitcherGridLayout(const WindowSwitcherSt
   float cardWidth = Style::windowSwitcherCompactCardWidth * context.scale;
   const float frameInset = Style::spaceXs * context.scale;
 
-  float cardHeight = std::max(0.0F, cardWidth - frameInset * 2.0F) / Style::windowSwitcherPreviewAspect
+  float cardHeight =
+      std::max(0.0F, cardWidth - frameInset * 2.0F) / Style::windowSwitcherPreviewAspect
       + frameInset * 2.0F
       + (context.showCaption ? Style::windowSwitcherCaptionHeight * context.scale : 0.0F);
 
@@ -46,8 +48,10 @@ WindowSwitcherStyleLayout computeWindowSwitcherGridLayout(const WindowSwitcherSt
   const std::size_t count = std::max<std::size_t>(1, context.windowCount);
   const std::size_t totalRows = (count + layout.gridColumns - 1) / layout.gridColumns;
 
-  layout.gridRows =
-      std::min(totalRows, static_cast<std::size_t>(std::max(1.0F, std::floor((availableHeight + gap) / rowStride))));
+  layout.gridRows = std::min(
+      totalRows,
+      static_cast<std::size_t>(std::max(1.0F, std::floor((availableHeight + gap) / rowStride)))
+  );
 
   layout.stripWidth = columnStride * static_cast<float>(layout.gridColumns) - gap;
   layout.stripHeight = rowStride * static_cast<float>(layout.gridRows) - gap;
@@ -56,7 +60,8 @@ WindowSwitcherStyleLayout computeWindowSwitcherGridLayout(const WindowSwitcherSt
   layout.panelWidth = layout.stripWidth + padding * 2.0F;
   layout.panelHeight = layout.stripY + layout.stripHeight + padding;
   const float scale = context.scale * layout.contentScale;
-  layout.countWidth = context.showCount ? std::min(layout.stripWidth, Style::controlHeightLg * scale * 2.0F) : 0.0F;
+  layout.countWidth =
+      context.showCount ? std::min(layout.stripWidth, Style::controlHeightLg * scale * 2.0F) : 0.0F;
   layout.countX = (layout.panelWidth - layout.countWidth) * 0.5F;
   layout.countY = padding;
 
@@ -77,15 +82,18 @@ WindowSwitcherStyleLayout computeWindowSwitcherGridLayout(const WindowSwitcherSt
   layout.gridContentY = -static_cast<float>(layout.gridFirstRow) * rowStride;
   for (std::size_t index = 0; index < context.windowCount; ++index) {
     const std::size_t row = index / layout.gridColumns;
-    const std::size_t rowColumns = std::min(layout.gridColumns, context.windowCount - row * layout.gridColumns);
-    const float rowOffset = static_cast<float>(layout.gridColumns - rowColumns) * columnStride * 0.5F;
+    const std::size_t rowColumns =
+        std::min(layout.gridColumns, context.windowCount - row * layout.gridColumns);
+    const float rowOffset =
+        static_cast<float>(layout.gridColumns - rowColumns) * columnStride * 0.5F;
     auto& target = layout.cards[index];
 
     // The scrolling content node translates these fixed positions into the viewport.
     target.visible = true;
     target.showCaption = context.showCaption;
     target.wideCaption = true;
-    target.depth = index == selected ? WindowSwitcherTileDepth::Selected : WindowSwitcherTileDepth::Near;
+    target.depth =
+        index == selected ? WindowSwitcherTileDepth::Selected : WindowSwitcherTileDepth::Near;
     target.x = rowOffset + static_cast<float>(index % layout.gridColumns) * columnStride;
     target.y = static_cast<float>(row) * rowStride;
     target.width = cardWidth;

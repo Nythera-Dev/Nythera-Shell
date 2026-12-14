@@ -10,7 +10,8 @@ namespace {
 
   using namespace nythera::theme;
 
-  const std::filesystem::path kRoot = std::filesystem::temp_directory_path() / "nythera_gtk_extensions_test";
+  const std::filesystem::path kRoot =
+      std::filesystem::temp_directory_path() / "nythera_gtk_extensions_test";
   const std::filesystem::path kGtk3 = kRoot / "gtk-3.0";
   const std::filesystem::path kGtk4 = kRoot / "gtk-4.0";
 
@@ -50,7 +51,8 @@ namespace {
 
   void test_prepare_assigns_owned_outputs_and_drops_invalid_entries() {
     toml::table root = manifest();
-    const auto files = prepareGtkExtensions(root, "thunar", GtkToolkits{.gtk3 = true, .gtk4 = true}, kGtk3, kGtk4);
+    const auto files =
+        prepareGtkExtensions(root, "thunar", GtkToolkits{.gtk3 = true, .gtk4 = true}, kGtk3, kGtk4);
 
     TEST_CHECK(files.size() == 2);
     TEST_CHECK(
@@ -66,13 +68,20 @@ namespace {
     TEST_CHECK(!root["templates"]["unknown"]);
     // Ordinary entries are untouched.
     TEST_CHECK(
-        root["templates"]["plain"]["output_path"].value_or(std::string{}) == "$XDG_CONFIG_HOME/plain/plain.conf"
+        root["templates"]["plain"]["output_path"].value_or(std::string{})
+        == "$XDG_CONFIG_HOME/plain/plain.conf"
     );
   }
 
   void test_prepare_skips_extensions_of_disabled_toolkits() {
     toml::table root = manifest();
-    const auto files = prepareGtkExtensions(root, "thunar", GtkToolkits{.gtk3 = false, .gtk4 = true}, kGtk3, kGtk4);
+    const auto files = prepareGtkExtensions(
+        root,
+        "thunar",
+        GtkToolkits{.gtk3 = false, .gtk4 = true},
+        kGtk3,
+        kGtk4
+    );
 
     TEST_CHECK(files.size() == 1);
     TEST_CHECK(files.front().toolkit == GtkToolkit::Gtk4);

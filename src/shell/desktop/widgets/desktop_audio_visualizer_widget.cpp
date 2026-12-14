@@ -21,10 +21,19 @@ namespace {
 
 } // namespace
 
-DesktopAudioVisualizerWidget::DesktopAudioVisualizerWidget(PipeWireSpectrum* spectrum, Options options)
-    : m_spectrum(spectrum), m_bands(std::max(1, options.bands)), m_mirrored(options.mirrored),
-      m_reversed(options.reversed), m_centered(options.centered), m_wave(options.wave),
-      m_showWhenIdle(options.showWhenIdle), m_color1(options.color1), m_color2(options.color2) {}
+DesktopAudioVisualizerWidget::DesktopAudioVisualizerWidget(
+    PipeWireSpectrum* spectrum,
+    Options options
+)
+    : m_spectrum(spectrum),
+      m_bands(std::max(1, options.bands)),
+      m_mirrored(options.mirrored),
+      m_reversed(options.reversed),
+      m_centered(options.centered),
+      m_wave(options.wave),
+      m_showWhenIdle(options.showWhenIdle),
+      m_color1(options.color1),
+      m_color2(options.color2) {}
 
 DesktopAudioVisualizerWidget::~DesktopAudioVisualizerWidget() {
   cancelVisibilityAnimation();
@@ -53,8 +62,10 @@ void DesktopAudioVisualizerWidget::create() {
 }
 
 bool DesktopAudioVisualizerWidget::applySetting(
-    const std::string& key, const WidgetSettingValue& value,
-    const std::unordered_map<std::string, WidgetSettingValue>& allSettings, Renderer& renderer
+    const std::string& key,
+    const WidgetSettingValue& value,
+    const std::unordered_map<std::string, WidgetSettingValue>& allSettings,
+    Renderer& renderer
 ) {
   if (m_visualizer == nullptr) {
     return false;
@@ -299,7 +310,10 @@ void DesktopAudioVisualizerWidget::setVisibilityCollapsed(bool collapsed) {
   }
 }
 
-void DesktopAudioVisualizerWidget::startOpacityAnimation(float targetOpacity, bool collapseOnComplete) {
+void DesktopAudioVisualizerWidget::startOpacityAnimation(
+    float targetOpacity,
+    bool collapseOnComplete
+) {
   if (root() == nullptr) {
     return;
   }
@@ -316,7 +330,10 @@ void DesktopAudioVisualizerWidget::startOpacityAnimation(float targetOpacity, bo
   }
 
   m_visibilityAnimId = m_animations->animate(
-      root()->opacity(), targetOpacity, Style::animNormal, Easing::EaseOutCubic,
+      root()->opacity(),
+      targetOpacity,
+      Style::animNormal,
+      Easing::EaseOutCubic,
       [this](float opacity) {
         if (root() != nullptr) {
           root()->setOpacity(opacity);

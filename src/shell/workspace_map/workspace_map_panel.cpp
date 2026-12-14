@@ -16,7 +16,11 @@
 #include <unordered_set>
 #include <utility>
 
-WorkspaceMapPanel::WorkspaceMapPanel(CompositorPlatform& platform, ConfigService* config, bool expanded)
+WorkspaceMapPanel::WorkspaceMapPanel(
+    CompositorPlatform& platform,
+    ConfigService* config,
+    bool expanded
+)
     : m_platform(platform), m_config(config), m_expanded(expanded), m_capture(platform.wayland()) {}
 
 std::string WorkspaceMapPanel::outputStateKey(std::string_view output, std::string_view dimension) {
@@ -35,7 +39,9 @@ std::string WorkspaceMapPanel::outputStateKey(std::string_view output, std::stri
 std::pair<float, float> WorkspaceMapPanel::preferredOutputSize() const {
   // PanelManager sets this context before asking for the surface size. onOpen
   // runs later, so using m_output alone would size for the previous monitor.
-  const std::string outputName(pendingOpenContext().empty() ? std::string_view(m_output) : pendingOpenContext());
+  const std::string outputName(
+      pendingOpenContext().empty() ? std::string_view(m_output) : pendingOpenContext()
+  );
   if (const auto found = m_outputSizes.find(outputName); found != m_outputSizes.end()) {
     return found->second;
   }
@@ -60,7 +66,10 @@ std::pair<float, float> WorkspaceMapPanel::preferredOutputSize() const {
     }
     const auto visible = m_platform.workspaces(output.output);
     const LayoutRect bounds{
-        0, 0, static_cast<float>(output.effectiveLogicalWidth()), static_cast<float>(output.effectiveLogicalHeight())
+        0,
+        0,
+        static_cast<float>(output.effectiveLogicalWidth()),
+        static_cast<float>(output.effectiveLogicalHeight())
     };
     const bool portrait = bounds.height > bounds.width;
     float contentHeight = 0;
@@ -72,27 +81,37 @@ std::pair<float, float> WorkspaceMapPanel::preferredOutputSize() const {
       const bool active = std::ranges::any_of(visible, [&](const Workspace& current) {
         return current.id == workspace.id && current.active;
       });
-      const float extent = occupied.contains(workspace.id) || active ? monitorMapHeight(bounds, 1) : 28;
+      const float extent =
+          occupied.contains(workspace.id) || active ? monitorMapHeight(bounds, 1) : 28;
       contentHeight = portrait ? std::max(contentHeight, extent) : contentHeight + extent;
       ++count;
     }
     if (count > 1 && !portrait) {
       contentHeight += static_cast<float>(count - 1) * Style::spaceXs;
     }
-    size = initialPanelSize(bounds.width / contentScale(), bounds.height / contentScale(), contentHeight + 100);
+    size = initialPanelSize(
+        bounds.width / contentScale(),
+        bounds.height / contentScale(),
+        contentHeight + 100
+    );
     break;
   }
   if (m_config && !outputName.empty()) {
     const auto restore = [&](std::string_view suffix, float fallback) {
       const auto saved = m_config->stateString(
-          m_expanded ? "workspace_map_expanded" : "workspace_map", outputStateKey(outputName, suffix)
+          m_expanded ? "workspace_map_expanded" : "workspace_map",
+          outputStateKey(outputName, suffix)
       );
       if (!saved) {
         return fallback;
       }
       int value = 0;
-      const auto [end, error] = std::from_chars(saved->data(), saved->data() + saved->size(), value);
-      return error == std::errc{} && end == saved->data() + saved->size() && value >= 280 && value <= 16384
+      const auto [end, error] =
+          std::from_chars(saved->data(), saved->data() + saved->size(), value);
+      return error == std::errc{}
+              && end == saved->data() + saved->size()
+              && value >= 280
+              && value <= 16384
           ? static_cast<float>(value)
           : fallback;
     };
@@ -144,11 +163,13 @@ void WorkspaceMapPanel::onResizeFinished(float width, float height) {
   m_outputSizes[m_output] = size;
   if (m_config) {
     m_config->setStateString(
-        m_expanded ? "workspace_map_expanded" : "workspace_map", outputStateKey(m_output, "width"),
+        m_expanded ? "workspace_map_expanded" : "workspace_map",
+        outputStateKey(m_output, "width"),
         std::to_string(static_cast<int>(std::lround(size.first)))
     );
     m_config->setStateString(
-        m_expanded ? "workspace_map_expanded" : "workspace_map", outputStateKey(m_output, "height"),
+        m_expanded ? "workspace_map_expanded" : "workspace_map",
+        outputStateKey(m_output, "height"),
         std::to_string(static_cast<int>(std::lround(size.second)))
     );
   }
@@ -236,7 +257,8 @@ bool WorkspaceMapPanel::storeSnapshot(const std::string& id, ScreencopyImage ima
   return true;
 }
 
-std::chrono::milliseconds WorkspaceMapPanel::previewDelay(std::chrono::milliseconds elapsed, bool initialFill) {
+std::chrono::milliseconds
+WorkspaceMapPanel::previewDelay(std::chrono::milliseconds elapsed, bool initialFill) {
   if (initialFill) {
     return std::chrono::milliseconds::zero();
   }
@@ -344,8 +366,9 @@ void WorkspaceMapPanel::captureNextSnapshot() {
         retryAt = std::min(retryAt, snapshot.retryAt);
         continue;
       }
-      auto* handle =
-          m_platform.inspectorWindowDetails(tile.id) ? m_platform.extHandleForCompositorWindowId(tile.id) : nullptr;
+      auto* handle = m_platform.inspectorWindowDetails(tile.id)
+          ? m_platform.extHandleForCompositorWindowId(tile.id)
+          : nullptr;
       if (!handle) {
         snapshot.retryAt = now + std::chrono::seconds(5);
         retryAt = std::min(retryAt, snapshot.retryAt);
@@ -367,8 +390,13 @@ void WorkspaceMapPanel::captureNextSnapshot() {
   snapshot.lastCaptured = now;
   const auto generation = m_snapshotGeneration;
   m_capture.capture(
-      candidateHandle, 320, 200,
-      [this, id = candidate->id, generation, started = now](std::optional<ScreencopyImage> image, const std::string&) {
+      candidateHandle,
+      320,
+      200,
+      [this,
+       id = candidate->id,
+       generation,
+       started = now](std::optional<ScreencopyImage> image, const std::string&) {
         if (!m_snapshotOpen || generation != m_snapshotGeneration) {
           return;
         }
@@ -398,8 +426,9 @@ void WorkspaceMapPanel::captureNextSnapshot() {
           m_snapshots[id].retryAt = std::chrono::steady_clock::now() + std::chrono::seconds(5);
         }
         // Keep a 250ms idle gap between captures. Slow capture paths back off further.
-        const auto elapsed =
-            std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started);
+        const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now() - started
+        );
         schedulePreview(previewDelay(elapsed, hasVisibleSnapshotGap()));
         if (changed) {
           requestRefresh();
@@ -428,7 +457,8 @@ void WorkspaceMapPanel::doUpdate(Renderer&) {
       return false; // A normal close may wait for the application's confirmation dialog.
     }
     for (auto& workspace : m_workspaces) {
-      changed |= std::erase_if(workspace.tiles, [&](const Tile& tile) { return tile.id == id; }) > 0;
+      changed |=
+          std::erase_if(workspace.tiles, [&](const Tile& tile) { return tile.id == id; }) > 0;
     }
     if (const auto snapshot = m_snapshots.find(id); snapshot != m_snapshots.end()) {
       if (snapshot->second.image) {
@@ -469,12 +499,16 @@ void WorkspaceMapPanel::onOpen(std::string_view context) {
       continue;
     }
     m_outputBounds = {
-        static_cast<float>(output.logicalX), static_cast<float>(output.logicalY),
-        static_cast<float>(output.effectiveLogicalWidth()), static_cast<float>(output.effectiveLogicalHeight())
+        static_cast<float>(output.logicalX),
+        static_cast<float>(output.logicalY),
+        static_cast<float>(output.effectiveLogicalWidth()),
+        static_cast<float>(output.effectiveLogicalHeight())
     };
     if (const auto area = m_platform.outputWorkArea(output.output)) {
       m_outputBounds = {
-          static_cast<float>(area->x), static_cast<float>(area->y), static_cast<float>(area->width),
+          static_cast<float>(area->x),
+          static_cast<float>(area->y),
+          static_cast<float>(area->width),
           static_cast<float>(area->height)
       };
     }
@@ -492,7 +526,8 @@ void WorkspaceMapPanel::onOpen(std::string_view context) {
         continue;
       }
       const auto app = app_identity::resolveRunningDesktopEntry(window.appId, entries);
-      const std::string appName = app.name.empty() ? i18n::tr("window-inspector.application") : app.name;
+      const std::string appName =
+          app.name.empty() ? i18n::tr("window-inspector.application") : app.name;
       std::string iconPath = m_iconResolver.resolve(app.icon.empty() ? window.appId : app.icon);
       if (iconPath.empty()) {
         iconPath = m_iconResolver.resolve("application-x-executable");
@@ -525,7 +560,8 @@ void WorkspaceMapPanel::onOpen(std::string_view context) {
 
 void WorkspaceMapPanel::create() {
   auto root = ui::node({});
-  auto header = ui::row({.out = &m_header, .align = FlexAlign::Center, .justify = FlexJustify::SpaceBetween});
+  auto header =
+      ui::row({.out = &m_header, .align = FlexAlign::Center, .justify = FlexJustify::SpaceBetween});
   header->addChild(
       ui::label({
           .out = &m_heading,
@@ -563,7 +599,9 @@ void WorkspaceMapPanel::create() {
           .out = &m_previewToggle,
           .glyph = m_livePreviews ? "media-pause" : "media-play",
           .glyphSize = scaled(Style::fontSizeBody),
-          .tooltip = i18n::tr(m_livePreviews ? "window-inspector.pause-short" : "window-inspector.resume-short"),
+          .tooltip = i18n::tr(
+              m_livePreviews ? "window-inspector.pause-short" : "window-inspector.resume-short"
+          ),
           .minWidth = scaled(Style::controlHeightSm),
           .minHeight = scaled(Style::controlHeightSm),
           .onClick = [this] { toggleLivePreviews(); },
@@ -625,7 +663,9 @@ void WorkspaceMapPanel::create() {
   m_horizontalBar = horizontalBar.get();
   horizontalBar->setOrientation(ScrollOrientation::Horizontal);
   horizontalBar->setContentScale(contentScale());
-  horizontalBar->setOnScrollChanged([this](float offset) { m_horizontal->setScrollOffset(offset); });
+  horizontalBar->setOnScrollChanged([this](float offset) {
+    m_horizontal->setScrollOffset(offset);
+  });
   root->addChild(std::move(horizontalBar));
   auto grip = ui::inputArea({
       .out = &m_resizeGrip,
@@ -656,7 +696,10 @@ void WorkspaceMapPanel::create() {
   m_rebuildPending = true;
 }
 
-bool WorkspaceMapPanel::includesWindow(const InspectorWindowDetails& details, std::string_view output) {
+bool WorkspaceMapPanel::includesWindow(
+    const InspectorWindowDetails& details,
+    std::string_view output
+) {
   // `visible` is false on inactive workspaces. It must not be used as an
   // enumeration filter: each workspace owns its own coordinate plane below.
   return details.output == output
@@ -669,7 +712,8 @@ bool WorkspaceMapPanel::includesWindow(const InspectorWindowDetails& details, st
       && *details.height > 0;
 }
 
-WorkspaceMapPanel::WorkspaceMap& WorkspaceMapPanel::ensureWorkspace(std::string_view id, std::string_view name) {
+WorkspaceMapPanel::WorkspaceMap&
+WorkspaceMapPanel::ensureWorkspace(std::string_view id, std::string_view name) {
   const auto found = std::ranges::find(m_workspaces, id, &WorkspaceMap::id);
   if (found != m_workspaces.end()) {
     return *found;
@@ -727,16 +771,21 @@ void WorkspaceMapPanel::rebuildMap() {
       area->addChild(
           ui::box({
               .out = &tile.box,
-              .fill = colorSpecFromRole(tile.focused ? ColorRole::PrimaryContainer : ColorRole::SurfaceContainer),
-              .border = colorSpecFromRole(tile.focused ? ColorRole::Primary : ColorRole::OutlineVariant),
+              .fill = colorSpecFromRole(
+                  tile.focused ? ColorRole::PrimaryContainer : ColorRole::SurfaceContainer
+              ),
+              .border =
+                  colorSpecFromRole(tile.focused ? ColorRole::Primary : ColorRole::OutlineVariant),
               .borderWidth = scaled(tile.focused ? 2.0F : 1.0F),
               .radius = scaled(3.0F),
           })
       );
       tile.previewUploadAttempted = false;
-      area->addChild(ui::image({.out = &tile.preview, .fit = ImageFit::Cover, .configure = [](Image& image) {
-                                  image.setHitTestVisible(false);
-                                }}));
+      area->addChild(
+          ui::image({.out = &tile.preview, .fit = ImageFit::Cover, .configure = [](Image& image) {
+                       image.setHitTestVisible(false);
+                     }})
+      );
       tile.iconAttempted = false;
       area->addChild(ui::image({.out = &tile.icon, .fit = ImageFit::Contain}));
       area->addChild(
@@ -744,7 +793,9 @@ void WorkspaceMapPanel::rebuildMap() {
               .out = &tile.fallbackIcon,
               .glyph = "window",
               .glyphSize = scaled(16.0F),
-              .color = colorSpecFromRole(tile.focused ? ColorRole::OnPrimaryContainer : ColorRole::OnSurfaceVariant),
+              .color = colorSpecFromRole(
+                  tile.focused ? ColorRole::OnPrimaryContainer : ColorRole::OnSurfaceVariant
+              ),
           })
       );
       area->addChild(
@@ -752,7 +803,9 @@ void WorkspaceMapPanel::rebuildMap() {
               .out = &tile.label,
               .text = tile.appName,
               .fontSize = scaled(Style::fontSizeCaption),
-              .color = colorSpecFromRole(tile.focused ? ColorRole::OnPrimaryContainer : ColorRole::OnSurface),
+              .color = colorSpecFromRole(
+                  tile.focused ? ColorRole::OnPrimaryContainer : ColorRole::OnSurface
+              ),
               .maxLines = 1,
           })
       );
@@ -770,7 +823,9 @@ void WorkspaceMapPanel::rebuildMap() {
               .out = &tile.closeGlyph,
               .glyph = "close",
               .glyphSize = scaled(14.0F),
-              .color = colorSpecFromRole(tile.focused ? ColorRole::OnPrimaryContainer : ColorRole::OnSurface),
+              .color = colorSpecFromRole(
+                  tile.focused ? ColorRole::OnPrimaryContainer : ColorRole::OnSurface
+              ),
           })
       );
       area->addChild(std::move(close));
@@ -814,8 +869,9 @@ void WorkspaceMapPanel::doLayout(Renderer& renderer, float width, float height) 
     m_resizeGrip->setPosition(width - scaled(4.0F), height - scaled(4.0F));
   } else if (auto* manager = PanelManager::current()) {
     m_resizeGrip->setCursorShape(
-        manager->resizeFromLeft() == manager->resizeFromTop() ? WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_NWSE_RESIZE
-                                                              : WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_NESW_RESIZE
+        manager->resizeFromLeft() == manager->resizeFromTop()
+            ? WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_NWSE_RESIZE
+            : WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_NESW_RESIZE
     );
     m_resizeGrip->setPosition(
         manager->resizeFromLeft() ? -scaled(16.0F) : width - scaled(4.0F),
@@ -836,7 +892,8 @@ void WorkspaceMapPanel::doLayout(Renderer& renderer, float width, float height) 
   const float mapHeight = std::max(1.0F, height - top - barHeight);
   m_horizontalBar->setPosition(0, top + mapHeight + scaled(Style::spaceXs));
   m_horizontalBar->setFrameSize(
-      std::max(1.0F, width - m_scroll->scrollbarGutter()), m_horizontalBar->reservedThickness()
+      std::max(1.0F, width - m_scroll->scrollbarGutter()),
+      m_horizontalBar->reservedThickness()
   );
   m_scroll->setPosition(0, top);
   m_scroll->setFrameSize(width, mapHeight);
@@ -845,7 +902,9 @@ void WorkspaceMapPanel::doLayout(Renderer& renderer, float width, float height) 
   std::vector<Tile> projectedTiles;
   for (const auto& workspace : m_workspaces) {
     for (const auto& tile : workspace.tiles) {
-      projectedTiles.push_back({.x = tile.x, .y = tile.y, .width = tile.width, .height = tile.height});
+      projectedTiles.push_back(
+          {.x = tile.x, .y = tile.y, .width = tile.width, .height = tile.height}
+      );
     }
   }
   if (projectedTiles.empty()) {
@@ -863,7 +922,11 @@ void WorkspaceMapPanel::doLayout(Renderer& renderer, float width, float height) 
   const float mapPadding = scaled(3.0F);
   const bool portrait = m_outputBounds.height > m_outputBounds.width;
   const auto viewport = normalizeTiles(
-      projectedTiles, m_outputBounds, portrait || m_expanded ? scaled(32.0F) : sectionWidth, targetHeight, mapPadding,
+      projectedTiles,
+      m_outputBounds,
+      portrait || m_expanded ? scaled(32.0F) : sectionWidth,
+      targetHeight,
+      mapPadding,
       true
   );
   const float workspaceWidth = (viewport.x + viewport.width * 0.5F) * 2;
@@ -871,10 +934,14 @@ void WorkspaceMapPanel::doLayout(Renderer& renderer, float width, float height) 
   const auto count = static_cast<float>(m_workspaces.size());
   const float gutter = scaled(Style::spaceXs);
   const float rawWidth = count * workspaceWidth + std::max(0.0F, count - 1) * gutter;
-  const float sidePadding =
-      portrait ? std::max(0.0F, (sectionWidth - (rawWidth > sectionWidth ? workspaceWidth : rawWidth)) * 0.5F) : 0;
-  const float workspaceCanvasWidth =
-      portrait ? std::max(sectionWidth, rawWidth + sidePadding * 2) : std::max(sectionWidth, workspaceWidth);
+  const float sidePadding = portrait
+      ? std::max(
+            0.0F,
+            (sectionWidth - (rawWidth > sectionWidth ? workspaceWidth : rawWidth)) * 0.5F
+        )
+      : 0;
+  const float workspaceCanvasWidth = portrait ? std::max(sectionWidth, rawWidth + sidePadding * 2)
+                                              : std::max(sectionWidth, workspaceWidth);
   // Keep grab space on every side, even when the complete map fits. These
   // margins belong to the canvas, never to the compositor geometry transform.
   const float panPaddingX = sectionWidth * 0.5F;
@@ -886,12 +953,16 @@ void WorkspaceMapPanel::doLayout(Renderer& renderer, float width, float height) 
     m_scroll->requestScrollToOffset(m_scroll->scrollOffset() + panPaddingY - m_verticalPanPadding);
   }
   m_verticalPanPadding = panPaddingY;
-  m_horizontal->content()->setDirection(portrait ? FlexDirection::Horizontal : FlexDirection::Vertical);
+  m_horizontal->content()->setDirection(
+      portrait ? FlexDirection::Horizontal : FlexDirection::Vertical
+  );
   m_horizontal->content()->setAlign(portrait ? FlexAlign::Start : FlexAlign::Stretch);
-  m_horizontal->content()->setPadding(panPaddingY, sidePadding + panPaddingX, panPaddingY, sidePadding + panPaddingX);
+  m_horizontal->content()
+      ->setPadding(panPaddingY, sidePadding + panPaddingX, panPaddingY, sidePadding + panPaddingX);
   float contentHeight = 0;
   for (auto& workspace : m_workspaces) {
-    const float rowHeight = workspace.tiles.empty() && !workspace.visible ? scaled(28.0F) : compactHeight;
+    const float rowHeight =
+        workspace.tiles.empty() && !workspace.visible ? scaled(28.0F) : compactHeight;
     workspace.scene->setFrameSize(portrait ? workspaceWidth : workspaceCanvasWidth, rowHeight);
     contentHeight = portrait ? std::max(contentHeight, rowHeight) : contentHeight + rowHeight;
   }
@@ -907,9 +978,11 @@ void WorkspaceMapPanel::doLayout(Renderer& renderer, float width, float height) 
   if (m_centerPending || std::abs(previousViewportWidth - sectionWidth) > 0.5F) {
     float centeredOffset = (m_canvasWidth - sectionWidth) * 0.5F;
     if (portrait && rawWidth > sectionWidth) {
-      const auto active =
-          std::ranges::find_if(m_workspaces, [](const WorkspaceMap& workspace) { return workspace.visible; });
-      const auto index = active == m_workspaces.end() ? 0 : std::distance(m_workspaces.begin(), active);
+      const auto active = std::ranges::find_if(m_workspaces, [](const WorkspaceMap& workspace) {
+        return workspace.visible;
+      });
+      const auto index =
+          active == m_workspaces.end() ? 0 : std::distance(m_workspaces.begin(), active);
       centeredOffset = panPaddingX
           + sidePadding
           + static_cast<float>(index) * (workspaceWidth + gutter)
@@ -945,7 +1018,8 @@ void WorkspaceMapPanel::doLayout(Renderer& renderer, float width, float height) 
       tile.close->setVisible(closeSize >= scaled(16.0F));
       tile.closeGlyph->measure(renderer);
       tile.closeGlyph->setPosition(
-          (closeSize - tile.closeGlyph->width()) * 0.5F, (closeSize - tile.closeGlyph->height()) * 0.5F
+          (closeSize - tile.closeGlyph->width()) * 0.5F,
+          (closeSize - tile.closeGlyph->height()) * 0.5F
       );
       const float padding = scaled(8.0F);
       const float iconSize = scaled(16.0F);
@@ -954,24 +1028,35 @@ void WorkspaceMapPanel::doLayout(Renderer& renderer, float width, float height) 
       const float previewInset = scaled(tile.focused ? 2.0F : 1.0F);
       tile.preview->setPosition(previewInset, previewInset);
       tile.preview->setFrameSize(
-          std::max(0.0F, frame.width - previewInset * 2), std::max(0.0F, frame.height - previewInset * 2)
+          std::max(0.0F, frame.width - previewInset * 2),
+          std::max(0.0F, frame.height - previewInset * 2)
       );
       if (const auto snapshot = m_snapshots.find(tile.id);
           snapshot != m_snapshots.end() && snapshot->second.image && !tile.previewUploadAttempted) {
         tile.previewUploadAttempted = true;
         const auto& image = *snapshot->second.image;
         tile.preview->setSourceRaw(
-            renderer, image.rgba.data(), image.rgba.size(), image.width, image.height, image.width * 4,
-            PixmapFormat::RGBA, false
+            renderer,
+            image.rgba.data(),
+            image.rgba.size(),
+            image.width,
+            image.height,
+            image.width * 4,
+            PixmapFormat::RGBA,
+            false
         );
       }
       tile.preview->setVisible(tile.preview->hasImage());
-      const bool fitsIcon = frame.width >= padding * 2 + iconSize + closeSize && frame.height >= titleHeight;
-      const bool fitsName = fitsIcon && frame.width >= padding * 2 + iconSize + gap + scaled(32.0F) + closeSize;
+      const bool fitsIcon =
+          frame.width >= padding * 2 + iconSize + closeSize && frame.height >= titleHeight;
+      const bool fitsName =
+          fitsIcon && frame.width >= padding * 2 + iconSize + gap + scaled(32.0F) + closeSize;
       if (!tile.iconAttempted && !tile.iconPath.empty()) {
         tile.iconAttempted = true;
         tile.icon->setSourceFile(
-            renderer, tile.iconPath, static_cast<int>(std::ceil(iconSize * renderer.renderScale()))
+            renderer,
+            tile.iconPath,
+            static_cast<int>(std::ceil(iconSize * renderer.renderScale()))
         );
       }
       const float iconX = fitsName ? padding : (frame.width - closeSize - iconSize) * 0.5F;
@@ -1005,7 +1090,11 @@ void WorkspaceMapPanel::syncHorizontalScroll(float offset) {
 }
 
 LayoutRect WorkspaceMapPanel::normalizeTiles(
-    std::vector<Tile>& tiles, const LayoutRect& outputBounds, float width, float height, float padding,
+    std::vector<Tile>& tiles,
+    const LayoutRect& outputBounds,
+    float width,
+    float height,
+    float padding,
     bool scrollCanvas
 ) {
   if (tiles.empty()) {
@@ -1040,15 +1129,19 @@ LayoutRect WorkspaceMapPanel::normalizeTiles(
   const double scale = scrollCanvas
       ? (height - padding * 2) / (outputBounds.height > 0 ? outputBounds.height : bottom - upper)
       : std::min((width - padding * 2) / (right - left), (height - padding * 2) / (bottom - upper));
-  const float canvasWidth =
-      scrollCanvas ? std::max(width, static_cast<float>((right - left) * scale) + padding * 2) : width;
-  const float canvasHeight = scrollCanvas ? static_cast<float>((bottom - upper) * scale) + padding * 2 : height;
+  const float canvasWidth = scrollCanvas
+      ? std::max(width, static_cast<float>((right - left) * scale) + padding * 2)
+      : width;
+  const float canvasHeight =
+      scrollCanvas ? static_cast<float>((bottom - upper) * scale) + padding * 2 : height;
   const float offsetX = (canvasWidth - static_cast<float>((right - left) * scale)) * 0.5F;
   const float offsetY = (canvasHeight - static_cast<float>((bottom - upper) * scale)) * 0.5F;
   const auto project = [&](double x, double y, double w, double h) -> LayoutRect {
     return {
-        offsetX + static_cast<float>((x - left) * scale), offsetY + static_cast<float>((y - upper) * scale),
-        static_cast<float>(w * scale), static_cast<float>(h * scale)
+        offsetX + static_cast<float>((x - left) * scale),
+        offsetY + static_cast<float>((y - upper) * scale),
+        static_cast<float>(w * scale),
+        static_cast<float>(h * scale)
     };
   };
   for (auto& tile : tiles) {

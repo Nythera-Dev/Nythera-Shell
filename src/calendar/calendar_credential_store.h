@@ -68,8 +68,16 @@ namespace calendar {
 
     void lookupPassword(const std::string& accountId, LookupCallback callback);
     void lookupRefreshToken(const std::string& accountId, LookupCallback callback);
-    void storePassword(const std::string& accountId, security::SecureBuffer value, StatusCallback callback);
-    void storeRefreshToken(const std::string& accountId, security::SecureBuffer value, StatusCallback callback);
+    void storePassword(
+        const std::string& accountId,
+        security::SecureBuffer value,
+        StatusCallback callback
+    );
+    void storeRefreshToken(
+        const std::string& accountId,
+        security::SecureBuffer value,
+        StatusCallback callback
+    );
     void erasePassword(const std::string& accountId, StatusCallback callback);
     void eraseRefreshToken(const std::string& accountId, StatusCallback callback);
     void eraseAccount(const std::string& accountId, StatusCallback callback);
@@ -91,13 +99,20 @@ namespace calendar {
     static CredentialState stateForStatus(security::SecretStoreStatus status);
 
     void setState(CredentialState state, bool migrationPending, bool forceNotify = false);
-    bool
-    updateRefreshTokenStatus(CredentialKind kind, const std::string& accountId, security::SecretStoreStatus status);
+    bool updateRefreshTokenStatus(
+        CredentialKind kind,
+        const std::string& accountId,
+        security::SecretStoreStatus status
+    );
     void runMigration(CredentialMigration migration, StatusCallback callback);
     void storeNextMigrationCredential(const std::shared_ptr<MigrationContext>& context);
     void lookup(CredentialKind kind, const std::string& accountId, LookupCallback callback);
-    void
-    store(CredentialKind kind, const std::string& accountId, security::SecureBuffer value, StatusCallback callback);
+    void store(
+        CredentialKind kind,
+        const std::string& accountId,
+        security::SecureBuffer value,
+        StatusCallback callback
+    );
     void erase(CredentialKind kind, const std::string& accountId, StatusCallback callback);
     security::SecretId secretId(CredentialKind kind, const std::string& accountId) const;
 

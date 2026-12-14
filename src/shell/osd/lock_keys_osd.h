@@ -9,7 +9,10 @@ class LockKeysOsd {
 public:
   void bindOverlay(OsdOverlay& overlay);
   void primeFromService(const LockKeysService& service);
-  void onLockKeysChanged(const WaylandSeat::LockKeysState& previous, const WaylandSeat::LockKeysState& current);
+  void onLockKeysChanged(
+      const WaylandSeat::LockKeysState& previous,
+      const WaylandSeat::LockKeysState& current
+  );
 
 private:
   OsdOverlay* m_overlay = nullptr;

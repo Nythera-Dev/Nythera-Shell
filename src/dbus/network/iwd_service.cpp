@@ -45,7 +45,9 @@ namespace {
 
   constexpr auto kPropertiesInterface = "org.freedesktop.DBus.Properties";
 
-  std::uint8_t signalFromIwdStrength(std::int16_t centiDbm) { return iwd_diagnostics::signalToPercent(centiDbm / 100); }
+  std::uint8_t signalFromIwdStrength(std::int16_t centiDbm) {
+    return iwd_diagnostics::signalToPercent(centiDbm / 100);
+  }
 
   std::optional<std::string> stringProp(const VariantMap& props, std::string_view name) {
     const auto it = props.find(std::string{name});
@@ -96,7 +98,9 @@ IwdService::IwdService(SystemBus& bus) : m_bus(bus) {
 
 IwdService::~IwdService() = default;
 
-void IwdService::setChangeCallback(ChangeCallback callback) { m_changeCallback = std::move(callback); }
+void IwdService::setChangeCallback(ChangeCallback callback) {
+  m_changeCallback = std::move(callback);
+}
 
 void IwdService::setSecretAgent(IwdSecretAgent* agent) {
   m_secretAgent = agent;
@@ -128,7 +132,11 @@ void IwdService::subscribeObject(const std::string& path, const ObjectInterfaces
     auto proxy = sdbus::createProxy(m_bus.connection(), kIwdBusName, sdbus::ObjectPath{path});
     proxy->uponSignal("PropertiesChanged")
         .onInterface(kPropertiesInterface)
-        .call([this](const std::string& interfaceName, const VariantMap&, const std::vector<std::string>&) {
+        .call([this](
+                  const std::string& interfaceName,
+                  const VariantMap&,
+                  const std::vector<std::string>&
+              ) {
           if (interfaceName == kDeviceInterface
               || interfaceName == kStationInterface
               || interfaceName == kNetworkInterface
@@ -151,7 +159,9 @@ void IwdService::refresh() {
 
   ManagedObjects objects;
   try {
-    m_iwd->callMethod("GetManagedObjects").onInterface(kObjectManagerInterface).storeResultsTo(objects);
+    m_iwd->callMethod("GetManagedObjects")
+        .onInterface(kObjectManagerInterface)
+        .storeResultsTo(objects);
   } catch (const sdbus::Error& e) {
     kLog.warn("GetManagedObjects failed: {}", e.what());
     m_refreshInFlight = false;
@@ -201,7 +211,8 @@ void IwdService::refresh() {
     auto stationProxy = sdbus::createProxy(m_bus.connection(), kIwdBusName, stationPath);
     const auto state = stringProp(stationIt->second, "State").value_or("");
     const bool connected = state == "connected";
-    const bool connecting = state == "connecting" || state == "associating" || state == "authenticating";
+    const bool connecting =
+        state == "connecting" || state == "associating" || state == "authenticating";
     next.scanning = next.scanning || boolProp(stationIt->second, "Scanning").value_or(false);
 
     std::string connectedNetworkPath;
@@ -219,7 +230,9 @@ void IwdService::refresh() {
 
     std::vector<OrderedNetwork> orderedNetworks;
     try {
-      stationProxy->callMethod("GetOrderedNetworks").onInterface(kStationInterface).storeResultsTo(orderedNetworks);
+      stationProxy->callMethod("GetOrderedNetworks")
+          .onInterface(kStationInterface)
+          .storeResultsTo(orderedNetworks);
     } catch (const sdbus::Error& e) {
       kLog.debug("GetOrderedNetworks failed on {}: {}", std::string(stationPath), e.what());
     }
@@ -268,7 +281,9 @@ void IwdService::refresh() {
     if (connected) {
       try {
         VariantMap diagnostics;
-        stationProxy->callMethod("GetDiagnostics").onInterface(kStationDiagnosticInterface).storeResultsTo(diagnostics);
+        stationProxy->callMethod("GetDiagnostics")
+            .onInterface(kStationDiagnosticInterface)
+            .storeResultsTo(diagnostics);
         iwd_diagnostics::applyStationDiagnostics(next, diagnostics);
       } catch (const sdbus::Error& e) {
         kLog.debug("GetDiagnostics failed on {}: {}", std::string(stationPath), e.what());
@@ -297,7 +312,8 @@ void IwdService::requestScan() {
   for (const auto& [stationPath, ifname] : m_deviceNames) {
     (void)ifname;
     try {
-      auto station = sdbus::createProxy(m_bus.connection(), kIwdBusName, sdbus::ObjectPath{stationPath});
+      auto station =
+          sdbus::createProxy(m_bus.connection(), kIwdBusName, sdbus::ObjectPath{stationPath});
       station->callMethod("Scan").onInterface(kStationInterface);
     } catch (const sdbus::Error& e) {
       kLog.debug("Scan failed on {}: {}", stationPath, e.what());
@@ -309,7 +325,8 @@ void IwdService::requestScan() {
 bool IwdService::activateAccessPoint(const AccessPointInfo& ap) {
   try {
     // Starting a new connect supersedes any previous in-flight one.
-    m_connectProxy = sdbus::createProxy(m_bus.connection(), kIwdBusName, sdbus::ObjectPath{ap.path});
+    m_connectProxy =
+        sdbus::createProxy(m_bus.connection(), kIwdBusName, sdbus::ObjectPath{ap.path});
     m_connectProxy->callMethodAsync("Connect")
         .onInterface(kNetworkInterface)
         .uponReplyInvoke([this, ssid = ap.ssid](std::optional<sdbus::Error> error) {
@@ -376,7 +393,8 @@ void IwdService::setWirelessEnabled(bool enabled, WirelessEnabledCompletion onCo
   for (const auto& [stationPath, ifname] : m_deviceNames) {
     (void)ifname;
     try {
-      auto device = sdbus::createProxy(m_bus.connection(), kIwdBusName, sdbus::ObjectPath{stationPath});
+      auto device =
+          sdbus::createProxy(m_bus.connection(), kIwdBusName, sdbus::ObjectPath{stationPath});
       device->setProperty("Powered").onInterface(kDeviceInterface).toValue(enabled);
       poweredUpdated = true;
     } catch (const sdbus::Error& e) {
@@ -394,7 +412,8 @@ void IwdService::disconnect() {
   for (const auto& [stationPath, ifname] : m_deviceNames) {
     (void)ifname;
     try {
-      auto station = sdbus::createProxy(m_bus.connection(), kIwdBusName, sdbus::ObjectPath{stationPath});
+      auto station =
+          sdbus::createProxy(m_bus.connection(), kIwdBusName, sdbus::ObjectPath{stationPath});
       station->callMethod("Disconnect").onInterface(kStationInterface);
     } catch (const sdbus::Error& e) {
       kLog.debug("Disconnect failed on {}: {}", stationPath, e.what());
@@ -409,7 +428,8 @@ void IwdService::forgetSsid(const std::string& ssid) {
     return;
   }
   try {
-    auto knownNetwork = sdbus::createProxy(m_bus.connection(), kIwdBusName, sdbus::ObjectPath{it->second});
+    auto knownNetwork =
+        sdbus::createProxy(m_bus.connection(), kIwdBusName, sdbus::ObjectPath{it->second});
     knownNetwork->callMethod("Forget").onInterface(kKnownNetworkInterface);
     m_knownNetworks.erase(it);
     refresh();
@@ -418,7 +438,9 @@ void IwdService::forgetSsid(const std::string& ssid) {
   }
 }
 
-bool IwdService::hasSavedConnection(const std::string& ssid) const { return m_knownNetworks.contains(ssid); }
+bool IwdService::hasSavedConnection(const std::string& ssid) const {
+  return m_knownNetworks.contains(ssid);
+}
 
 void IwdService::emitChangedIfNeeded(NetworkState next) {
   const bool firstSnapshot = !m_hasStateSnapshot;

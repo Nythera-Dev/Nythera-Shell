@@ -17,11 +17,19 @@
 #include <utility>
 
 VolumeWidget::VolumeWidget(PipeWireService* audio, EasyEffectsService* easyEffects, Options options)
-    : m_audio(audio), m_easyEffects(easyEffects), m_showGlyph(options.showGlyph), m_showLabel(options.showLabel),
-      m_hideLabelWhenMuted(options.hideLabelWhenMuted), m_target(options.device), m_muteColor(options.muteColor),
-      m_glyphOverride(std::move(options.glyph)), m_muteGlyphOverride(std::move(options.muteGlyph)),
+    : m_audio(audio),
+      m_easyEffects(easyEffects),
+      m_showGlyph(options.showGlyph),
+      m_showLabel(options.showLabel),
+      m_hideLabelWhenMuted(options.hideLabelWhenMuted),
+      m_target(options.device),
+      m_muteColor(options.muteColor),
+      m_glyphOverride(std::move(options.glyph)),
+      m_muteGlyphOverride(std::move(options.muteGlyph)),
       m_effectsProfileGlyphs(std::move(options.effectsProfileGlyphs)),
-      m_customImage(widget_custom_image::fromConfig(options.customImage, options.customImageColorize)),
+      m_customImage(
+          widget_custom_image::fromConfig(options.customImage, options.customImageColorize)
+      ),
       m_hideWhenInactive(options.hideWhenInactive && options.device == VolumeWidgetTarget::Input),
       m_glyphPosition(options.glyphPosition) {
   setPeek(options.peek, options.peekDelayMs);
@@ -81,8 +89,8 @@ void VolumeWidget::doLayout(Renderer& renderer, float containerWidth, float cont
 void VolumeWidget::doUpdate(Renderer& renderer) { syncState(renderer); }
 
 void VolumeWidget::syncWidgetVisibility(bool showWidget) {
-  if (Node* rootNode = root();
-      rootNode != nullptr && (rootNode->visible() != showWidget || rootNode->participatesInLayout() != showWidget)) {
+  if (Node* rootNode = root(); rootNode != nullptr
+      && (rootNode->visible() != showWidget || rootNode->participatesInLayout() != showWidget)) {
     rootNode->setVisible(showWidget);
     rootNode->setParticipatesInLayout(showWidget);
     requestUpdate();
@@ -94,21 +102,22 @@ void VolumeWidget::syncState(Renderer& renderer) {
     return;
   }
 
-  const auto* node = m_target == VolumeWidgetTarget::Input ? m_audio->defaultSource() : m_audio->defaultSink();
+  const auto* node =
+      m_target == VolumeWidgetTarget::Input ? m_audio->defaultSource() : m_audio->defaultSink();
   const std::optional<std::string> deviceLabel =
       node != nullptr ? std::optional{audioDeviceLabel(*node)} : std::nullopt;
   float volume = node != nullptr ? node->volume : 0.0F;
   bool muted = node != nullptr ? node->muted : false;
-  const auto kind =
-      m_target == VolumeWidgetTarget::Input ? AudioEffectsProfileKind::Input : AudioEffectsProfileKind::Output;
+  const auto kind = m_target == VolumeWidgetTarget::Input ? AudioEffectsProfileKind::Input
+                                                          : AudioEffectsProfileKind::Output;
   const std::string effectsProfile =
       m_easyEffects != nullptr ? m_easyEffects->activeEffectsProfile(kind) : std::string{};
   // Reuses the privacy signal: a microphone capture exists while an application is linked to a
   // source. Skipped entirely for the output widget, where m_hideWhenInactive is always false.
-  const bool micActive =
-      m_hideWhenInactive && std::ranges::any_of(m_audio->privacyState().captures, [](const PrivacyCapture& capture) {
-        return capture.kind == PrivacyCaptureKind::Microphone;
-      });
+  const bool micActive = m_hideWhenInactive
+      && std::ranges::any_of(m_audio->privacyState().captures, [](const PrivacyCapture& capture) {
+                           return capture.kind == PrivacyCaptureKind::Microphone;
+                         });
 
   if (volume == m_lastVolume
       && muted == m_lastMuted
@@ -134,13 +143,18 @@ void VolumeWidget::syncState(Renderer& renderer) {
 
   if (m_image != nullptr) {
     widget_custom_image::sync(
-        *m_image, renderer, m_customImage, m_contentScale,
+        *m_image,
+        renderer,
+        m_customImage,
+        m_contentScale,
         muted ? m_muteColor : widgetIconColorOr(colorSpecFromRole(ColorRole::OnSurface))
     );
   } else if (m_glyph != nullptr) {
     m_glyph->setGlyph(glyphName(volume, muted, effectsProfile));
     m_glyph->setGlyphSize(Style::baseGlyphSize * m_contentScale);
-    m_glyph->setColor(muted ? m_muteColor : widgetIconColorOr(colorSpecFromRole(ColorRole::OnSurface)));
+    m_glyph->setColor(
+        muted ? m_muteColor : widgetIconColorOr(colorSpecFromRole(ColorRole::OnSurface))
+    );
     m_glyph->measure(renderer);
   }
 
@@ -148,9 +162,13 @@ void VolumeWidget::syncState(Renderer& renderer) {
   m_label->setVisible(showLabel);
   if (showLabel) {
     int pct = static_cast<int>(std::round(volume * 100.0F));
-    m_label->setFontSize((m_isVertical ? Style::fontSizeCaption : Style::fontSizeBody) * fontScale());
+    m_label->setFontSize(
+        (m_isVertical ? Style::fontSizeCaption : Style::fontSizeBody) * fontScale()
+    );
     m_label->setText(m_isVertical ? std::to_string(pct) : std::to_string(pct) + "%");
-    m_label->setColor(muted ? m_muteColor : widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface)));
+    m_label->setColor(
+        muted ? m_muteColor : widgetForegroundOr(colorSpecFromRole(ColorRole::OnSurface))
+    );
     m_label->measure(renderer);
   }
 
@@ -160,11 +178,16 @@ void VolumeWidget::syncState(Renderer& renderer) {
       int pct = static_cast<int>(std::round(volume * 100.0F));
       std::vector<TooltipRow> rows;
       rows.push_back(
-          {i18n::tr(m_target == VolumeWidgetTarget::Input ? "bar.widgets.volume.mic" : "bar.widgets.volume.volume"),
+          {i18n::tr(
+               m_target == VolumeWidgetTarget::Input ? "bar.widgets.volume.mic"
+                                                     : "bar.widgets.volume.volume"
+           ),
            std::to_string(pct) + "%"}
       );
       if (deviceLabel && !deviceLabel->empty()) {
-        rows.push_back({i18n::tr("bar.widgets.volume.device"), *deviceLabel, TextEllipsize::Middle});
+        rows.push_back(
+            {i18n::tr("bar.widgets.volume.device"), *deviceLabel, TextEllipsize::Middle}
+        );
       }
       if (!effectsProfile.empty()) {
         rows.push_back({i18n::tr("control-center.audio.effects-profile"), effectsProfile});
@@ -178,9 +201,11 @@ void VolumeWidget::syncState(Renderer& renderer) {
   requestRedraw();
 }
 
-std::string VolumeWidget::glyphName(float volume, bool muted, const std::string& effectsProfile) const {
+std::string
+VolumeWidget::glyphName(float volume, bool muted, const std::string& effectsProfile) const {
   const char* dynamicGlyph = audioVolumeGlyph(volume, muted, m_target == VolumeWidgetTarget::Input);
-  const std::string_view muteGlyph = m_target == VolumeWidgetTarget::Input ? "microphone-mute" : "volume-mute";
+  const std::string_view muteGlyph =
+      m_target == VolumeWidgetTarget::Input ? "microphone-mute" : "volume-mute";
   const bool usingMuteGlyph = std::string_view{dynamicGlyph} == muteGlyph;
   if (usingMuteGlyph && !m_muteGlyphOverride.empty()) {
     return m_muteGlyphOverride;

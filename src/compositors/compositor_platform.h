@@ -102,33 +102,49 @@ public:
   // backend, active toplevel, keyboard/fresh-pointer surface). Returns nullptr
   // when no such source is available; callers that need an output regardless
   // should use preferredInteractiveOutput() or probeFocusedOutput().
-  wl_output* focusedInteractiveOutput(std::chrono::milliseconds pointerMaxAge = std::chrono::milliseconds(1200)) const;
+  wl_output* focusedInteractiveOutput(
+      std::chrono::milliseconds pointerMaxAge = std::chrono::milliseconds(1200)
+  ) const;
 
-  wl_output*
-  preferredInteractiveOutput(std::chrono::milliseconds pointerMaxAge = std::chrono::milliseconds(1200)) const;
+  wl_output* preferredInteractiveOutput(
+      std::chrono::milliseconds pointerMaxAge = std::chrono::milliseconds(1200)
+  ) const;
 
   // Asks the compositor which output a NULL-output layer surface lands on (the
   // focused one) by mapping a throwaway 1x1 probe surface, then reports it. For
   // compositors with no focus source, where focusedInteractiveOutput() is null.
   // The callback receives the probed output, or nullptr on timeout. Only one
   // probe runs at a time; a new call cancels any in-flight probe.
-  void probeFocusedOutput(std::function<void(wl_output*)> callback, std::chrono::milliseconds timeout);
-  // True when the probe's output (labwc places unpinned layer surfaces on the pointer's output) is a
-  // better interactive target than focusedInteractiveOutput(), whose only source there is window focus.
+  void
+  probeFocusedOutput(std::function<void(wl_output*)> callback, std::chrono::milliseconds timeout);
+  // True when the probe's output (labwc places unpinned layer surfaces on the pointer's output) is
+  // a better interactive target than focusedInteractiveOutput(), whose only source there is window
+  // focus.
   bool prefersOutputProbe() const noexcept;
 
   [[nodiscard]] std::optional<ActiveToplevel> activeToplevel() const;
-  [[nodiscard]] std::optional<InspectorWindowDetails> inspectorWindowDetails(std::string_view windowId) const;
+  [[nodiscard]] std::optional<InspectorWindowDetails>
+  inspectorWindowDetails(std::string_view windowId) const;
   [[nodiscard]] std::vector<InspectorWorkspace> inspectorWorkspaces() const;
-  [[nodiscard]] InspectorWindowCapabilities inspectorWindowCapabilities(std::string_view windowId) const;
-  bool runInspectorWindowAction(std::string_view id, InspectorWindowAction action, std::string_view destination = {});
+  [[nodiscard]] InspectorWindowCapabilities
+  inspectorWindowCapabilities(std::string_view windowId) const;
+  bool runInspectorWindowAction(
+      std::string_view id,
+      InspectorWindowAction action,
+      std::string_view destination = {}
+  );
   [[nodiscard]] wl_output* activeToplevelOutput() const;
   [[nodiscard]] std::vector<std::string> runningAppIds(wl_output* outputFilter = nullptr) const;
-  [[nodiscard]] std::vector<ToplevelInfo>
-  windowsForApp(const std::string& idLower, const std::string& wmClassLower, wl_output* outputFilter = nullptr) const;
+  [[nodiscard]] std::vector<ToplevelInfo> windowsForApp(
+      const std::string& idLower,
+      const std::string& wmClassLower,
+      wl_output* outputFilter = nullptr
+  ) const;
   std::vector<ToplevelInfo> windowsWithoutAppId(wl_output* outputFilter = nullptr) const;
   std::vector<ToplevelInfo> enrichedWindowsForApp(
-      const std::string& idLower, const std::string& wmClassLower, wl_output* outputFilter = nullptr
+      const std::string& idLower,
+      const std::string& wmClassLower,
+      wl_output* outputFilter = nullptr
   ) const;
   std::vector<ToplevelInfo> enrichedWindowsWithoutAppId(wl_output* outputFilter = nullptr) const;
   // True when taskbar windows carry exact compositor-assigned identities.
@@ -152,15 +168,22 @@ public:
   // Move a toplevel onto `output` when supported (Hyprland).
   void moveToplevelToOutput(const ToplevelInfo& window, wl_output* output);
 
-  void activateKdeWindow(const std::string& title, const std::string& appId, const std::string& uuid = {});
+  void activateKdeWindow(
+      const std::string& title,
+      const std::string& appId,
+      const std::string& uuid = {}
+  );
 
   void setToplevelChangeCallback(ChangeCallback callback);
   void bindHyprlandToplevelMappingManager(hyprland_toplevel_mapping_manager_v1* manager);
   void syncHyprlandToplevelMappings();
-  std::optional<std::string> compositorWindowIdForToplevel(zwlr_foreign_toplevel_handle_v1* handle) const;
-  std::optional<std::string> compositorWindowIdForExtToplevel(ext_foreign_toplevel_handle_v1* handle) const;
+  std::optional<std::string>
+  compositorWindowIdForToplevel(zwlr_foreign_toplevel_handle_v1* handle) const;
+  std::optional<std::string>
+  compositorWindowIdForExtToplevel(ext_foreign_toplevel_handle_v1* handle) const;
   std::optional<std::string> compositorWindowIdForToplevelInfo(const ToplevelInfo& info) const;
-  zwlr_foreign_toplevel_handle_v1* toplevelHandleForCompositorWindowId(std::string_view windowId) const;
+  zwlr_foreign_toplevel_handle_v1*
+  toplevelHandleForCompositorWindowId(std::string_view windowId) const;
   bool isCompositorWindowIdKnown(std::string_view windowId) const;
   std::optional<std::string> focusedCompositorWindowId() const;
   // Live ext handle for a compositor window id (Hyprland mapping, or the committed ext identifier
@@ -185,17 +208,19 @@ public:
   [[nodiscard]] std::vector<Workspace> workspaces(wl_output* output) const;
   [[nodiscard]] std::unordered_map<std::string, std::vector<std::string>>
   appIdsByWorkspace(wl_output* outputFilter = nullptr) const;
-  [[nodiscard]] std::vector<std::string> workspaceDisplayKeys(wl_output* outputFilter = nullptr) const;
+  [[nodiscard]] std::vector<std::string>
+  workspaceDisplayKeys(wl_output* outputFilter = nullptr) const;
   [[nodiscard]] std::vector<WorkspaceWindowAssignment>
   workspaceWindowAssignments(wl_output* outputFilter = nullptr) const;
-  [[nodiscard]] bool hasVisibleLeftUnderlap(wl_output* output, int reservedLeft, int reservedRight) const;
+  [[nodiscard]] bool
+  hasVisibleLeftUnderlap(wl_output* output, int reservedLeft, int reservedRight) const;
   // Workspace keys of the overlay workspaces currently open on `outputFilter`
   // (nullptr = every output). Empty unless the active workspace backend tracks them.
   std::vector<std::string> openOverlayWorkspaceKeys(wl_output* outputFilter = nullptr) const;
   // True while an overlay that is hidden from the workspace lists holds a visible window on
   // `outputFilter` (an Umbriel scratchpad). An overlay with nothing in it leaves the output empty.
-  // Overlay *workspaces*, which the workspace backend names instead (openOverlayWorkspaceKeys), are a
-  // separate concept and are not covered.
+  // Overlay *workspaces*, which the workspace backend names instead (openOverlayWorkspaceKeys), are
+  // a separate concept and are not covered.
   bool hasOnScreenOverlay(wl_output* outputFilter = nullptr) const;
 
   // Workspace alerts: user-requested "attention" markers overlaid onto the
@@ -207,8 +232,10 @@ public:
   std::size_t clearActiveWorkspaceAlerts();
   TaskbarAssignmentMode taskbarAssignmentMode() const noexcept;
   bool supportsTaskbarWorkspaceGrouping() const noexcept;
-  std::unordered_map<std::uintptr_t, WorkspaceWindow>
-  assignTaskbarWindows(const std::vector<TaskbarWindowCandidate>& windows, wl_output* outputFilter = nullptr) const;
+  std::unordered_map<std::uintptr_t, WorkspaceWindow> assignTaskbarWindows(
+      const std::vector<TaskbarWindowCandidate>& windows,
+      wl_output* outputFilter = nullptr
+  ) const;
 
   bool cycleKeyboardLayout() const;
   bool hasKeyboardLayoutBackend() const noexcept;
@@ -238,8 +265,11 @@ public:
   compositors::umbriel::UmbrielRuntime& umbrielRuntime() noexcept;
   const compositors::umbriel::UmbrielRuntime& umbrielRuntime() const noexcept;
 
-  // Plugin event-stream subscriptions (noctalia.compositor.subscribe()); also the poll source for their sockets.
-  compositors::CompositorEventSubscriptions& eventSubscriptions() noexcept { return *m_eventSubscriptions; }
+  // Plugin event-stream subscriptions (noctalia.compositor.subscribe()); also the poll source for
+  // their sockets.
+  compositors::CompositorEventSubscriptions& eventSubscriptions() noexcept {
+    return *m_eventSubscriptions;
+  }
 
 private:
   struct WorkspaceModelSnapshot {
@@ -251,8 +281,8 @@ private:
   void bindExtWorkspace(ext_workspace_manager_v1* manager);
   void bindKdeVirtualDesktop(org_kde_plasma_virtual_desktop_management* management);
   void bindDwlIpcWorkspace(zdwl_ipc_manager_v2* manager);
-  // Coalesces to one dispatch per main-loop iteration: one window change arrives through both the wlr
-  // and ext toplevel lists, and a burst of changes needs only one refresh.
+  // Coalesces to one dispatch per main-loop iteration: one window change arrives through both the
+  // wlr and ext toplevel lists, and a burst of changes needs only one refresh.
   void notifyToplevelsChanged();
   void dispatchToplevelsChanged();
   bool syncLabwcMetadata() const;
@@ -262,7 +292,8 @@ private:
   std::string connectorNameForOutput(wl_output* output) const;
   std::vector<WorkspaceModelSnapshot> workspaceModelSnapshot() const;
   static bool sameWorkspaceModelSnapshot(
-      const std::vector<WorkspaceModelSnapshot>& lhs, const std::vector<WorkspaceModelSnapshot>& rhs
+      const std::vector<WorkspaceModelSnapshot>& lhs,
+      const std::vector<WorkspaceModelSnapshot>& rhs
   );
   bool extToplevelIsLive(const ext_foreign_toplevel_handle_v1* handle) const;
 

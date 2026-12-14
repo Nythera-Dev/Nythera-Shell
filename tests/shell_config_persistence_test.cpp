@@ -56,7 +56,10 @@ namespace {
     const fs::path legacySettings = env.state() / "nythera" / "settings.toml";
 
     TEST_CHECK(!fs::exists(shellDir));
-    ConfigService config{nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()};
+    ConfigService config{
+        nythera::config::shell::validator(),
+        nythera::config::shell::overrideEffectivenessChecker()
+    };
     TEST_CHECK(config.activeConfigDir() == shellDir);
     TEST_CHECK(!fs::exists(shellDir));
     TEST_CHECK(!fs::exists(legacySettings));
@@ -78,9 +81,14 @@ namespace {
     TEST_CHECK(config.hasOverride({"accessibility", "ui_scale"}));
     TEST_CHECK(config.hasEffectiveOverride({"accessibility", "ui_scale"}));
 
-    ConfigService reopened{nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()};
+    ConfigService reopened{
+        nythera::config::shell::validator(),
+        nythera::config::shell::overrideEffectivenessChecker()
+    };
     TEST_CHECK(reopened.config().accessibility.uiScale == 1.25F);
-    TEST_CHECK(toml::parse_file(configPath.string())["accessibility"]["ui_scale"].value<double>() == 1.25);
+    TEST_CHECK(
+        toml::parse_file(configPath.string())["accessibility"]["ui_scale"].value<double>() == 1.25
+    );
   }
 
   void testIncludesPrecedenceAndSessionActionMerging() {
@@ -133,7 +141,10 @@ files = ["../../../work/inc-dir", "../../../work/symlink-theme.toml"]
 ui_scale = 1.15
 )");
 
-    ConfigService config{nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()};
+    ConfigService config{
+        nythera::config::shell::validator(),
+        nythera::config::shell::overrideEffectivenessChecker()
+    };
     TEST_CHECK(config.config().bars.at(0).thickness == 38);
     TEST_CHECK(config.config().theme.mode == ThemeMode::Light);
     TEST_CHECK(config.config().accessibility.uiScale == 1.15F);
@@ -147,20 +158,26 @@ ui_scale = 1.15
     TEST_CHECK(actions[0].label == "Base Lock");
     TEST_CHECK(actions[0].command == "loginctl lock-session");
 
-    // Editing an existing setting updates its winning definition (through the symlink to externalTarget)
-    // and preserves comments + symlink integrity.
+    // Editing an existing setting updates its winning definition (through the symlink to
+    // externalTarget) and preserves comments + symlink integrity.
     TEST_CHECK(config.setOverride({"theme", "mode"}, std::string("dark")));
     TEST_CHECK(fs::is_symlink(symlinkInclude));
     const std::string extContent = readFile(externalTarget);
     TEST_CHECK(extContent.contains("# External symlinked include"));
     TEST_CHECK(extContent.contains("# User mode preference"));
-    TEST_CHECK(toml::parse_file(externalTarget.string())["theme"]["mode"].value<std::string>() == "dark");
+    TEST_CHECK(
+        toml::parse_file(externalTarget.string())["theme"]["mode"].value<std::string>() == "dark"
+    );
     TEST_CHECK(!toml::parse_file(host.string()).contains("theme"));
 
     // Writing a new setting inside an existing table routes to that owning table's file.
-    TEST_CHECK(config.setOverride({"bar", "default", "monitor", "DP.1", "padding"}, std::int64_t{22}));
     TEST_CHECK(
-        toml::parse_file(externalTarget.string())["bar"]["default"]["monitor"]["DP.1"]["padding"].value<int>() == 22
+        config.setOverride({"bar", "default", "monitor", "DP.1", "padding"}, std::int64_t{22})
+    );
+    TEST_CHECK(
+        toml::parse_file(externalTarget.string())["bar"]["default"]["monitor"]["DP.1"]["padding"]
+            .value<int>()
+        == 22
     );
     TEST_CHECK(!toml::parse_file(host.string()).contains("bar"));
 
@@ -170,7 +187,8 @@ ui_scale = 1.15
     TEST_CHECK(fs::exists(defaultFile));
     TEST_CHECK(toml::parse_file(defaultFile.string())["dock"]["enabled"].value<bool>() == true);
 
-    // Autoload opt-out ignores 00-base.toml and config.toml when 90-host.toml sets autoload = false.
+    // Autoload opt-out ignores 00-base.toml and config.toml when 90-host.toml sets autoload =
+    // false.
     writeFile(host, R"(
 [include]
 autoload = false
@@ -227,11 +245,15 @@ enabled = true
 enabled = true
 )");
 
-    ConfigService config{nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()};
+    ConfigService config{
+        nythera::config::shell::validator(),
+        nythera::config::shell::overrideEffectivenessChecker()
+    };
     TEST_CHECK(config.config().bars.at(0).thickness == 42);
     TEST_CHECK(findBar(config.config(), "extra") != nullptr);
 
-    // Resetting bar.default.thickness removes BOTH contributing definitions and restores built-in default.
+    // Resetting bar.default.thickness removes BOTH contributing definitions and restores built-in
+    // default.
     TEST_CHECK(config.clearOverride({"bar", "default", "thickness"}));
     TEST_CHECK(config.config().bars.at(0).thickness == BarConfig{}.thickness);
     TEST_CHECK(!toml::parse_file(f1.string())["bar"]["default"]["thickness"]);
@@ -262,7 +284,10 @@ enabled = true
 
   void testValidationAndBatchRollback() {
     const nythera::test::ScopedTestEnv env({.prefix = "nythera-shell-rollback"});
-    const nythera::test::ScopedEnvVar waylandDisplay("WAYLAND_DISPLAY", "nythera-shell-config-test");
+    const nythera::test::ScopedEnvVar waylandDisplay(
+        "WAYLAND_DISPLAY",
+        "nythera-shell-config-test"
+    );
     const fs::path shellDir = env.config() / "nythera" / "shell";
     const fs::path base = shellDir / "00-base.toml";
     const fs::path lockedDir = env.work() / "locked";
@@ -270,23 +295,32 @@ enabled = true
     const fs::path link = shellDir / "10-override.toml";
 
     constexpr std::string_view kBaseOriginal =
-        "# Keep base comment\n[calendar.account.work]\ntype = \"ics\"\nserver_url = \"https://a.example/old.ics\"\n";
+        "# Keep base comment\n[calendar.account.work]\ntype = \"ics\"\nserver_url = "
+        "\"https://a.example/old.ics\"\n";
     constexpr std::string_view kSecondOriginal =
-        "# Keep second comment\n[calendar.account.work]\nserver_url = \"https://b.example/new.ics\"\n";
+        "# Keep second comment\n[calendar.account.work]\nserver_url = "
+        "\"https://b.example/new.ics\"\n";
 
     writeFile(base, kBaseOriginal);
     writeFile(second, kSecondOriginal);
     fs::create_symlink(second, link);
 
-    ConfigService config{nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()};
+    ConfigService config{
+        nythera::config::shell::validator(),
+        nythera::config::shell::overrideEffectivenessChecker()
+    };
     IpcService ipc;
     config.registerIpc(ipc);
 
     // Schema validation rejects invalid widget timezone before any write.
     TEST_CHECK(config.setOverride({"widget", "clock", "type"}, std::string("clock")));
-    TEST_CHECK(!config.setOverride({"widget", "clock", "timezone"}, std::string("Invalid/NoSuchZone")));
+    TEST_CHECK(
+        !config.setOverride({"widget", "clock", "timezone"}, std::string("Invalid/NoSuchZone"))
+    );
     TEST_CHECK(!config.lastMutationError().empty());
-    TEST_CHECK(!toml::parse_file((shellDir / "config.toml").string())["widget"]["clock"]["timezone"]);
+    TEST_CHECK(
+        !toml::parse_file((shellDir / "config.toml").string())["widget"]["clock"]["timezone"]
+    );
 
     // IPC config-set rejects warnings (unknown setting) without writing.
     const std::string ipcErr = ipc.execute("config-set accessibility.no_such_key 2.0");
@@ -294,7 +328,8 @@ enabled = true
     TEST_CHECK(ipc.execute("config-set accessibility.ui_scale 1.2") == "ok\n");
     TEST_CHECK(config.config().accessibility.uiScale == 1.2F);
 
-    // Multi-file atomic batch rollback: first file writes, second fails because lockedDir is read-only.
+    // Multi-file atomic batch rollback: first file writes, second fails because lockedDir is
+    // read-only.
     fs::permissions(base, fs::perms::owner_read | fs::perms::owner_write | fs::perms::group_read);
     const fs::perms basePerms = fs::status(base).permissions();
     const fs::perms lockedDirPerms = fs::status(lockedDir).permissions();
@@ -323,7 +358,10 @@ enabled = true
     writeFile(legacySettings, kLegacySettings);
 
     {
-      ConfigService config{nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()};
+      ConfigService config{
+          nythera::config::shell::validator(),
+          nythera::config::shell::overrideEffectivenessChecker()
+      };
       TEST_CHECK(config.activeConfigDir() == env.config() / "nythera");
       TEST_CHECK(config.config().accessibility.uiScale == 1.1F);
       TEST_CHECK(config.config().dock.enabled);
@@ -340,7 +378,10 @@ enabled = true
     // Once ~/.config/nythera/shell/ contains a TOML file, it becomes authoritative.
     writeFile(shellConfig, "[accessibility]\nui_scale = 1.4\n");
     {
-      ConfigService config{nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()};
+      ConfigService config{
+          nythera::config::shell::validator(),
+          nythera::config::shell::overrideEffectivenessChecker()
+      };
       TEST_CHECK(config.activeConfigDir() == env.config() / "nythera" / "shell");
       TEST_CHECK(config.config().accessibility.uiScale == 1.4F);
       TEST_CHECK(!config.config().dock.enabled);
@@ -352,7 +393,10 @@ enabled = true
     const fs::path shellDir = env.config() / "nythera" / "shell";
     const fs::path configPath = shellDir / "config.toml";
 
-    ConfigService config{nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()};
+    ConfigService config{
+        nythera::config::shell::validator(),
+        nythera::config::shell::overrideEffectivenessChecker()
+    };
     int reloadCount = 0;
     config.addReloadCallback([&] { ++reloadCount; }, "structural-test");
 
@@ -362,7 +406,9 @@ enabled = true
     TEST_CHECK(config.moveBarOverride("secondary", -1));
     TEST_CHECK(config.config().bars.at(0).name == "secondary");
     TEST_CHECK(config.createMonitorOverride("secondary", "DP-1"));
-    TEST_CHECK(config.setOverride({"bar", "secondary", "monitor", "DP-1", "thickness"}, std::int64_t{46}));
+    TEST_CHECK(
+        config.setOverride({"bar", "secondary", "monitor", "DP-1", "thickness"}, std::int64_t{46})
+    );
     TEST_CHECK(config.renameMonitorOverride("secondary", "DP-1", "HDMI-2"));
     TEST_CHECK(config.renameBarOverride("secondary", "aux"));
     TEST_CHECK(config.config().bars.at(0).name == "aux");
@@ -380,15 +426,23 @@ enabled = true
     TEST_CHECK(config.config().theme.mode == ThemeMode::Light);
     TEST_CHECK(config.config().theme.builtinPalette == "Ayu");
     TEST_CHECK(fs::exists(sharedThemePath));
-    TEST_CHECK(toml::parse_file(sharedThemePath.string())["theme"]["mode"].value<std::string>() == "light");
-    TEST_CHECK(toml::parse_file(sharedThemePath.string())["theme"]["builtin"].value<std::string>() == "Ayu");
+    TEST_CHECK(
+        toml::parse_file(sharedThemePath.string())["theme"]["mode"].value<std::string>() == "light"
+    );
+    TEST_CHECK(
+        toml::parse_file(sharedThemePath.string())["theme"]["builtin"].value<std::string>() == "Ayu"
+    );
     TEST_CHECK(!toml::parse_file(configPath.string()).contains("theme"));
     TEST_CHECK(config.config().dock.enabled);
     TEST_CHECK(config.config().plugins.autoUpdate == PluginAutoUpdateMode::Official);
     TEST_CHECK(config.config().plugins.enabled == std::vector<std::string>{"nythera/demo"});
 
     IdleBehaviorConfig dim{
-        .name = "dim", .enabled = true, .timeoutSeconds = 90.0, .action = "dim", .command = "brightnessctl set 20%"
+        .name = "dim",
+        .enabled = true,
+        .timeoutSeconds = 90.0,
+        .action = "dim",
+        .command = "brightnessctl set 20%"
     };
     TEST_CHECK(config.setOverride({"idle", "behavior"}, std::vector<IdleBehaviorConfig>{dim}));
     TEST_CHECK(
@@ -405,7 +459,13 @@ enabled = true
     dw.grid.visible = true;
     dw.grid.cellSize = 32;
     dw.widgets.push_back(
-        DesktopWidgetState{.id = "clk1", .type = "clock", .outputName = "DP-1", .cx = 100.0F, .cy = 200.0F}
+        DesktopWidgetState{
+            .id = "clk1",
+            .type = "clock",
+            .outputName = "DP-1",
+            .cx = 100.0F,
+            .cy = 200.0F
+        }
     );
     TEST_CHECK(config.setDesktopWidgetsState(dw));
     TEST_CHECK(config.config().desktopWidgets.widgets.size() == 1);
@@ -414,7 +474,8 @@ enabled = true
     TEST_CHECK(config.config().desktopWidgets.widgets.empty());
     TEST_CHECK(!toml::parse_file(configPath.string())["desktop_widgets"]["widget"]["clk1"]);
 
-    // Self-write echo suppression: draining watchFd after internal writes must not fire extra reloads.
+    // Self-write echo suppression: draining watchFd after internal writes must not fire extra
+    // reloads.
     const int reloadsBeforePoll = reloadCount;
     pollfd pfd{.fd = config.watchFd(), .events = POLLIN, .revents = 0};
     if (pfd.fd >= 0 && ::poll(&pfd, 1, 50) > 0 && (pfd.revents & POLLIN) != 0) {
@@ -446,17 +507,23 @@ enabled = true
       const fs::path themePath = nytheraDir / "shared" / "theme.toml";
       const fs::path shellConfig = nytheraDir / "shell" / "config.toml";
 
-      ConfigService config{nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()};
+      ConfigService config{
+          nythera::config::shell::validator(),
+          nythera::config::shell::overrideEffectivenessChecker()
+      };
       TEST_CHECK(config.sharedThemeConfigPath() == themePath);
       config.setThemeMode(ThemeMode::Light);
       TEST_CHECK(config.config().theme.mode == ThemeMode::Light);
       TEST_CHECK(fs::exists(themePath));
       TEST_CHECK(!fs::exists(nytheraDir / "shell"));
-      TEST_CHECK(toml::parse_file(themePath.string())["theme"]["mode"].value<std::string>() == "light");
+      TEST_CHECK(
+          toml::parse_file(themePath.string())["theme"]["mode"].value<std::string>() == "light"
+      );
 
       // Re-opening when only theme.toml exists keeps split layout active (not legacy mode).
       ConfigService reopened{
-          nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()
+          nythera::config::shell::validator(),
+          nythera::config::shell::overrideEffectivenessChecker()
       };
       TEST_CHECK(reopened.activeConfigDir() == nytheraDir / "shell");
       TEST_CHECK(reopened.sharedThemeConfigPath() == themePath);
@@ -480,13 +547,17 @@ enabled = true
       writeFile(themeInclude, "# Included palette\n[theme]\nbuiltin = \"Ayu\"\n");
       writeFile(
           realTheme,
-          "# Shared theme header\n[include]\nfiles = [\"../../../work/theme-include.toml\"]\n\n[theme]\nmode = "
+          "# Shared theme header\n[include]\nfiles = "
+          "[\"../../../work/theme-include.toml\"]\n\n[theme]\nmode = "
           "\"light\"\n"
       );
       fs::create_directories(themePath.parent_path());
       fs::create_symlink(realTheme.lexically_relative(themePath.parent_path()), themePath);
 
-      ConfigService config{nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()};
+      ConfigService config{
+          nythera::config::shell::validator(),
+          nythera::config::shell::overrideEffectivenessChecker()
+      };
       TEST_CHECK(config.config().theme.mode == ThemeMode::Light);
       TEST_CHECK(config.config().theme.builtinPalette == "Ayu");
 
@@ -497,7 +568,9 @@ enabled = true
       TEST_CHECK(!fs::exists(shellConfig));
       const std::string realContent = readFile(realTheme);
       TEST_CHECK(realContent.contains("# Shared theme header"));
-      TEST_CHECK(toml::parse_file(realTheme.string())["theme"]["pure_black_dark"].value<bool>() == true);
+      TEST_CHECK(
+          toml::parse_file(realTheme.string())["theme"]["pure_black_dark"].value<bool>() == true
+      );
 
       // Shell config under shell/ overrides shared theme.toml; winning edits hit shell/config.toml;
       // reset removes across both shared theme.toml and shell/config.toml.
@@ -506,8 +579,12 @@ enabled = true
       TEST_CHECK(config.config().theme.mode == ThemeMode::Dark);
       TEST_CHECK(config.config().theme.builtinPalette == "Ayu");
       config.setThemeMode(ThemeMode::Auto);
-      TEST_CHECK(toml::parse_file(shellConfig.string())["theme"]["mode"].value<std::string>() == "auto");
-      TEST_CHECK(toml::parse_file(realTheme.string())["theme"]["mode"].value<std::string>() == "light");
+      TEST_CHECK(
+          toml::parse_file(shellConfig.string())["theme"]["mode"].value<std::string>() == "auto"
+      );
+      TEST_CHECK(
+          toml::parse_file(realTheme.string())["theme"]["mode"].value<std::string>() == "light"
+      );
       TEST_CHECK(config.clearOverride({"theme", "mode"}));
       TEST_CHECK(config.config().theme.mode == ThemeMode::Dark);
       TEST_CHECK(!toml::parse_file(shellConfig.string())["theme"]["mode"]);
@@ -521,12 +598,15 @@ enabled = true
       writeFile(filesTheme, kFilesTheme);
       TEST_CHECK(config.setOverride({"theme", "templates", "enable_builtin_templates"}, false));
       TEST_CHECK(
-          toml::parse_file(realTheme.string())["theme"]["templates"]["enable_builtin_templates"].value<bool>() == false
+          toml::parse_file(realTheme.string())["theme"]["templates"]["enable_builtin_templates"]
+              .value<bool>()
+          == false
       );
       TEST_CHECK(readFile(filesTheme) == kFilesTheme);
 
       // Merged export, support report, and CLI validation all include shared theme.toml.
-      const std::string merged = config.buildMergedUserConfig(nythera::config::CredentialExportMode::Keep);
+      const std::string merged =
+          config.buildMergedUserConfig(nythera::config::CredentialExportMode::Keep);
       TEST_CHECK(toml::parse(merged)["theme"]["pure_black_dark"].value<bool>() == true);
       const std::string report = config.buildSupportReport();
       const auto reportTbl = toml::parse(report);
@@ -534,7 +614,8 @@ enabled = true
       bool sawThemeSource = false;
       if (const auto* srcs = reportTbl["config_sources"].as_array()) {
         for (const auto& entry : *srcs) {
-          if (const auto* tbl = entry.as_table(); tbl && ((*tbl)["path"].value<std::string>() == themePath.string())) {
+          if (const auto* tbl = entry.as_table();
+              tbl && ((*tbl)["path"].value<std::string>() == themePath.string())) {
             sawThemeSource = true;
           }
         }
@@ -542,8 +623,11 @@ enabled = true
       TEST_CHECK(sawThemeSource);
 
       const auto loc = ConfigService::resolveActiveConfigLocation();
-      const auto validDiag =
-          nythera::config::validateConfigSources(loc.configDir, loc.legacySettingsPath, loc.sharedThemePath);
+      const auto validDiag = nythera::config::validateConfigSources(
+          loc.configDir,
+          loc.legacySettingsPath,
+          loc.sharedThemePath
+      );
       TEST_CHECK(validDiag.entries.empty());
 
       // External update through theme.toml is detected via watchFd and reloads cleanly.
@@ -561,7 +645,8 @@ enabled = true
     }
 
     // 3. Cross-file selection: applyWallpaperSelection with preset writes [theme] to theme.toml
-    //    and active wallpaper paths to state/nythera/shell/state.toml without creating shell/config.toml.
+    //    and active wallpaper paths to state/nythera/shell/state.toml without creating
+    //    shell/config.toml.
     {
       const nythera::test::ScopedTestEnv env({.prefix = "nythera-shell-shared-theme-crossfile"});
       const fs::path nytheraDir = env.config() / "nythera";
@@ -569,7 +654,10 @@ enabled = true
       const fs::path shellConfig = nytheraDir / "shell" / "config.toml";
       const fs::path shellState = env.state() / "nythera" / "shell" / "state.toml";
 
-      ConfigService config{nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()};
+      ConfigService config{
+          nythera::config::shell::validator(),
+          nythera::config::shell::overrideEffectivenessChecker()
+      };
       WallpaperFavorite preset{
           .path = "/tmp/wp.png",
           .themeMode = ThemeMode::Light,
@@ -607,9 +695,14 @@ enabled = true
           "[wallpaper]\nenabled = true\ndirectory = \"/walls\"\ntransition_on_startup = true\n"
           "[wallpaper.automation]\nenabled = true\ninterval_seconds = 900\n"
       );
-      TEST_CHECK(ConfigService::resolveActiveStateDir() == (env.state() / "nythera" / "shell").string());
+      TEST_CHECK(
+          ConfigService::resolveActiveStateDir() == (env.state() / "nythera" / "shell").string()
+      );
 
-      ConfigService config{nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()};
+      ConfigService config{
+          nythera::config::shell::validator(),
+          nythera::config::shell::overrideEffectivenessChecker()
+      };
       int wallpaperCallbacks = 0;
       config.addReloadCallback([] {}, "noop");
       config.setWallpaperChangeCallback([&] { ++wallpaperCallbacks; });
@@ -629,7 +722,8 @@ enabled = true
       TEST_CHECK(fs::exists(setupMarker));
       TEST_CHECK(!config.shouldRunSetupWizard());
 
-      // Config preferences stay untouched in shell/config.toml without [wallpaper.default]/[wallpaper.last].
+      // Config preferences stay untouched in shell/config.toml without
+      // [wallpaper.default]/[wallpaper.last].
       const auto cfgTbl = toml::parse_file(shellConfig.string());
       TEST_CHECK(cfgTbl["wallpaper"]["transition_on_startup"].value<bool>() == true);
       TEST_CHECK(cfgTbl["wallpaper"]["automation"]["interval_seconds"].value<int>() == 900);
@@ -639,7 +733,8 @@ enabled = true
 
       // Re-opening restores state-stored wallpaper selections, setup completion, and panel state.
       ConfigService reopened{
-          nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()
+          nythera::config::shell::validator(),
+          nythera::config::shell::overrideEffectivenessChecker()
       };
       TEST_CHECK(!reopened.shouldRunSetupWizard());
       TEST_CHECK(reopened.stateBool("wallpaper_panel", "flatten") == true);
@@ -652,7 +747,8 @@ enabled = true
       TEST_CHECK(reopened.config().wallpaper.directory == "/walls");
     }
 
-    // 2. Unmigrated live compatibility: legacy config without shell/ keeps using ~/.local/state/nythera/
+    // 2. Unmigrated live compatibility: legacy config without shell/ keeps using
+    // ~/.local/state/nythera/
     //    and respects legacy .setup-complete and settings.toml without migrating them.
     {
       const nythera::test::ScopedTestEnv env({.prefix = "nythera-shell-legacy-state"});
@@ -662,11 +758,17 @@ enabled = true
       const fs::path legacyMarker = env.state() / "nythera" / ".setup-complete";
 
       writeFile(legacyConfig, "[wallpaper]\ntransition_on_startup = true\n");
-      writeFile(legacySettings, "config_version = 14\n[wallpaper.default]\npath = \"/legacy/wall.png\"\n");
+      writeFile(
+          legacySettings,
+          "config_version = 14\n[wallpaper.default]\npath = \"/legacy/wall.png\"\n"
+      );
       writeFile(legacyMarker, "");
 
       TEST_CHECK(ConfigService::resolveActiveStateDir() == (env.state() / "nythera").string());
-      ConfigService config{nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()};
+      ConfigService config{
+          nythera::config::shell::validator(),
+          nythera::config::shell::overrideEffectivenessChecker()
+      };
       TEST_CHECK(!config.shouldRunSetupWizard());
       TEST_CHECK(config.getDefaultWallpaperPath() == "/legacy/wall.png");
       TEST_CHECK(!fs::exists(env.state() / "nythera" / "shell"));
@@ -675,7 +777,8 @@ enabled = true
       TEST_CHECK(fs::exists(legacyState));
       TEST_CHECK(!fs::exists(env.state() / "nythera" / "shell"));
       TEST_CHECK(
-          toml::parse_file(legacyState.string())["wallpaper"]["monitors"]["DP-2"].value<std::string>()
+          toml::parse_file(legacyState.string())["wallpaper"]["monitors"]["DP-2"]
+              .value<std::string>()
           == "/legacy/dp2.png"
       );
       TEST_CHECK(readFile(legacySettings).contains("/legacy/wall.png"));
@@ -716,12 +819,17 @@ enabled = true
         "\"https://example.com/work.ics\"\n"
     );
 
-    ConfigService config{nythera::config::shell::validator(), nythera::config::shell::overrideEffectivenessChecker()};
+    ConfigService config{
+        nythera::config::shell::validator(),
+        nythera::config::shell::overrideEffectivenessChecker()
+    };
 
     // 1. Modified indicators reflect differences from built-in defaults across files.
     TEST_CHECK(!config.hasEffectiveOverride({"theme", "mode"})); // matches built-in "dark"
     TEST_CHECK(config.hasEffectiveOverride({"theme", "pure_black_dark"}));
-    TEST_CHECK(config.validateOverride({"theme", "mode"}, ConfigOverrideValue{std::string("light")}));
+    TEST_CHECK(
+        config.validateOverride({"theme", "mode"}, ConfigOverrideValue{std::string("light")})
+    );
     TEST_CHECK(config.hasEffectiveOverride({"bar", "default", "auto_hide"}));
     TEST_CHECK(config.hasEffectiveOverride({"bar", "default", "thickness"}));
     TEST_CHECK(config.hasEffectiveBarLaneOverride({"bar", "default", "start"}));
@@ -735,7 +843,10 @@ enabled = true
 
     // 2. Multi-file reset removes all contributing definitions and restores built-in defaults.
     changed = false;
-    TEST_CHECK(config.clearOverrides({{"bar", "default", "thickness"}, {"theme", "pure_black_dark"}}, &changed));
+    TEST_CHECK(config.clearOverrides(
+        {{"bar", "default", "thickness"}, {"theme", "pure_black_dark"}},
+        &changed
+    ));
     TEST_CHECK(changed);
     TEST_CHECK(config.config().bars.front().thickness == BarConfig{}.thickness);
     TEST_CHECK(!config.config().theme.pureBlackDark);
@@ -754,7 +865,8 @@ enabled = true
 
     // Invalid batch rollback keeps [widget.custom_clock] and lane references intact.
     TEST_CHECK(!config.renameOverrideTable(
-        {"widget", "custom_clock"}, {"widget", "main_clock"},
+        {"widget", "custom_clock"},
+        {"widget", "main_clock"},
         {{{"bar", "default", "start"}, std::vector<std::string>{"main_clock"}},
          {{"widget", "clock", "timezone"}, std::string("Invalid/NoSuchZone")}}
     ));
@@ -763,20 +875,28 @@ enabled = true
 
     // Valid atomic widget rename updates widget definition and lane reference in one commit.
     TEST_CHECK(config.renameOverrideTable(
-        {"widget", "custom_clock"}, {"widget", "main_clock"},
+        {"widget", "custom_clock"},
+        {"widget", "main_clock"},
         {{{"bar", "default", "start"}, std::vector<std::string>{"main_clock"}}}
     ));
     TEST_CHECK(!config.hasOverride({"widget", "custom_clock"}));
     TEST_CHECK(config.hasOverride({"widget", "main_clock"}));
     TEST_CHECK(
-        toml::parse_file(widgetsFile.string())["widget"]["main_clock"]["format"].value<std::string>() == "%H:%M"
+        toml::parse_file(widgetsFile.string())["widget"]["main_clock"]["format"]
+            .value<std::string>()
+        == "%H:%M"
     );
-    TEST_CHECK(toml::parse_file(barsFile.string())["bar"]["default"]["start"][0].value<std::string>() == "main_clock");
+    TEST_CHECK(
+        toml::parse_file(barsFile.string())["bar"]["default"]["start"][0].value<std::string>()
+        == "main_clock"
+    );
 
     // Atomic widget delete clears reference and removes [widget.<name>] together.
     changed = false;
     TEST_CHECK(config.mutateOverrides(
-        {{{"bar", "default", "start"}, std::vector<std::string>{}}}, {{"widget", "main_clock"}}, &changed
+        {{{"bar", "default", "start"}, std::vector<std::string>{}}},
+        {{"widget", "main_clock"}},
+        &changed
     ));
     TEST_CHECK(changed && !config.hasOverride({"widget", "main_clock"}));
     TEST_CHECK(config.config().bars.front().startWidgets.empty());
@@ -788,7 +908,8 @@ enabled = true
     TEST_CHECK(config.renameMonitorOverride("default", "DP-1", "eDP-1"));
     TEST_CHECK(config.deleteMonitorOverride("default", "eDP-1"));
 
-    // 4. ExternalReloadGate ignores self-mutations, defers during active edits, and flushes on completion.
+    // 4. ExternalReloadGate ignores self-mutations, defers during active edits, and flushes on
+    // completion.
     nythera::settings::ExternalReloadGate gate;
     bool windowOpen = true;
     bool activeUserEdit = true;

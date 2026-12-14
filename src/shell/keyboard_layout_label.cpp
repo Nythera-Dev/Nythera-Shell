@@ -82,12 +82,23 @@ namespace {
 
   const std::vector<std::pair<std::string_view, std::string_view>>& variantMap() {
     static const std::vector<std::pair<std::string_view, std::string_view>> kMap = {
-        {"programmer dvorak", "Dvk-P"}, {"colemak", "Colemak"}, {"dvorak", "Dvorak"},
-        {"workman", "Workman"},         {"norman", "Norman"},   {"altgr-intl", "Intl"},
-        {"international", "Intl"},      {"intl", "Intl"},       {"with dead keys", "Dead"},
-        {"phonetic", "Phon"},           {"extended", "Ext"},    {"ergonomic", "Ergo"},
-        {"legacy", "Legacy"},           {"pinyin", "Pinyin"},   {"cangjie", "Cangjie"},
-        {"romaji", "Romaji"},           {"kana", "Kana"},
+        {"programmer dvorak", "Dvk-P"},
+        {"colemak", "Colemak"},
+        {"dvorak", "Dvorak"},
+        {"workman", "Workman"},
+        {"norman", "Norman"},
+        {"altgr-intl", "Intl"},
+        {"international", "Intl"},
+        {"intl", "Intl"},
+        {"with dead keys", "Dead"},
+        {"phonetic", "Phon"},
+        {"extended", "Ext"},
+        {"ergonomic", "Ergo"},
+        {"legacy", "Legacy"},
+        {"pinyin", "Pinyin"},
+        {"cangjie", "Cangjie"},
+        {"romaji", "Romaji"},
+        {"kana", "Kana"},
     };
     return kMap;
   }
@@ -281,7 +292,8 @@ namespace {
   }
 } // namespace
 
-std::string formatKeyboardLayoutLabel(const std::string& layoutName, KeyboardLayoutDisplayMode displayMode) {
+std::string
+formatKeyboardLayoutLabel(const std::string& layoutName, KeyboardLayoutDisplayMode displayMode) {
   if (layoutName.empty()) {
     return std::string(kUnknownLabel);
   }
@@ -293,17 +305,20 @@ std::string formatKeyboardLayoutLabel(const std::string& layoutName, KeyboardLay
 }
 
 std::string resolveKeyboardLayoutLabel(
-    const std::string& layoutName, KeyboardLayoutDisplayMode displayMode,
+    const std::string& layoutName,
+    KeyboardLayoutDisplayMode displayMode,
     const std::unordered_map<std::string, std::string>& customLabels
 ) {
-  if (const auto it = customLabels.find(layoutName); it != customLabels.end() && !it->second.empty()) {
+  if (const auto it = customLabels.find(layoutName);
+      it != customLabels.end() && !it->second.empty()) {
     return it->second;
   }
   return formatKeyboardLayoutLabel(layoutName, displayMode);
 }
 
 std::string resolveInputMethodLabel(
-    const std::string& inputMethodName, KeyboardLayoutDisplayMode displayMode,
+    const std::string& inputMethodName,
+    KeyboardLayoutDisplayMode displayMode,
     const std::unordered_map<std::string, std::string>& customLabels
 ) {
   std::string label = resolveKeyboardLayoutLabel(inputMethodName, displayMode, customLabels);

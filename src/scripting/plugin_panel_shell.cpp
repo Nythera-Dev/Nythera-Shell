@@ -9,7 +9,9 @@ namespace scripting {
   namespace {
 
     bool hasSettingKey(const PluginEntry& entry, std::string_view key) {
-      return std::ranges::any_of(entry.settings, [&](const ManifestField& field) { return field.key == key; });
+      return std::ranges::any_of(entry.settings, [&](const ManifestField& field) {
+        return field.key == key;
+      });
     }
 
     ManifestField makePlacementField(std::string_view entryId, std::string_view defaultValue) {
@@ -45,7 +47,8 @@ namespace scripting {
     }
 
     std::string settingString(
-        const std::unordered_map<std::string, WidgetSettingValue>& settings, std::string_view key,
+        const std::unordered_map<std::string, WidgetSettingValue>& settings,
+        std::string_view key,
         std::string_view fallback
     ) {
       const auto it = settings.find(std::string(key));
@@ -59,7 +62,9 @@ namespace scripting {
     }
 
     bool settingBool(
-        const std::unordered_map<std::string, WidgetSettingValue>& settings, std::string_view key, bool fallback
+        const std::unordered_map<std::string, WidgetSettingValue>& settings,
+        std::string_view key,
+        bool fallback
     ) {
       const auto it = settings.find(std::string(key));
       if (it == settings.end()) {
@@ -109,7 +114,8 @@ namespace scripting {
     }
   }
 
-  PanelPlacement panelPlacementFromString(std::string_view value, PanelPlacement fallback) noexcept {
+  PanelPlacement
+  panelPlacementFromString(std::string_view value, PanelPlacement fallback) noexcept {
     if (value == "attached") {
       return PanelPlacement::Attached;
     }
@@ -119,15 +125,21 @@ namespace scripting {
     return fallback;
   }
 
-  bool isValidPanelPosition(std::string_view value) noexcept { return std::ranges::contains(kPanelPositions, value); }
+  bool isValidPanelPosition(std::string_view value) noexcept {
+    return std::ranges::contains(kPanelPositions, value);
+  }
 
   bool isValidPanelKeyboardFocus(std::string_view value) noexcept {
     return std::ranges::contains(kPanelKeyboardFocusModes, value);
   }
 
-  bool isValidPanelLayer(std::string_view value) noexcept { return std::ranges::contains(kPanelLayers, value); }
+  bool isValidPanelLayer(std::string_view value) noexcept {
+    return std::ranges::contains(kPanelLayers, value);
+  }
 
-  bool panelLayerFollowsFloating(std::string_view value) noexcept { return value == kPanelLayerFollow; }
+  bool panelLayerFollowsFloating(std::string_view value) noexcept {
+    return value == kPanelLayerFollow;
+  }
 
   bool isPanelShellSettingKey(std::string_view entryId, std::string_view key) noexcept {
     return key == panelShellSettingKey(entryId, "placement")
@@ -137,7 +149,8 @@ namespace scripting {
   }
 
   PluginPanelShellConfig resolvePluginPanelShellConfig(
-      const PluginEntry& entry, const std::unordered_map<std::string, WidgetSettingValue>& settings
+      const PluginEntry& entry,
+      const std::unordered_map<std::string, WidgetSettingValue>& settings
   ) {
     PluginPanelShellConfig config;
     const std::string placementKey = panelShellSettingKey(entry.id, "placement");
@@ -145,7 +158,8 @@ namespace scripting {
     const std::string openNearClickKey = panelShellSettingKey(entry.id, "open_near_click");
     const std::string layerKey = panelShellSettingKey(entry.id, "layer");
     config.placement = panelPlacementFromString(
-        settingString(settings, placementKey, entry.panelPlacementDefault), PanelPlacement::Floating
+        settingString(settings, placementKey, entry.panelPlacementDefault),
+        PanelPlacement::Floating
     );
     config.position = settingString(settings, positionKey, entry.panelPositionDefault);
     if (!isValidPanelPosition(config.position)) {

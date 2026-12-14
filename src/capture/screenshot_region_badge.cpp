@@ -11,7 +11,14 @@ namespace capture {
   } // namespace
 
   RegionBadgePosition placeRegionBadge(
-      float surfaceW, float surfaceH, float selX0, float selY0, float selX1, float selY1, float badgeW, float badgeH
+      float surfaceW,
+      float surfaceH,
+      float selX0,
+      float selY0,
+      float selX1,
+      float selY1,
+      float badgeW,
+      float badgeH
   ) {
     const float minX = kBadgeSurfaceMargin;
     const float minY = kBadgeSurfaceMargin;

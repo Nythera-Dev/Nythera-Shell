@@ -69,8 +69,12 @@ namespace lockscreen_login_box {
     bool showWeather = false;
   };
 
-  InfoExtrasVisibility
-  resolveInfoExtrasVisibility(bool regular, const LoginBoxStyle& style, bool mediaReady, bool weatherReady);
+  InfoExtrasVisibility resolveInfoExtrasVisibility(
+      bool regular,
+      const LoginBoxStyle& style,
+      bool mediaReady,
+      bool weatherReady
+  );
   float infoExtraBudget(float contentWidth, bool showSelf, bool showOther);
 
   bool isLoginBoxWidget(const DesktopWidgetState& state);
@@ -104,7 +108,8 @@ namespace lockscreen_login_box {
     float scale = 1.0F;
   };
 
-  RegularRowHeights regularRowHeights(float panelHeight, bool showSessionButtons, bool showInfoExtras = true);
+  RegularRowHeights
+  regularRowHeights(float panelHeight, bool showSessionButtons, bool showInfoExtras = true);
 
   struct PanelContentLayout {
     float contentLeft = 0.0F;
@@ -115,23 +120,42 @@ namespace lockscreen_login_box {
   };
 
   float defaultPanelWidth(float screenWidth, LayoutMode layout);
-  float defaultPanelHeight(LayoutMode layout, bool showSessionButtons = true, bool showInfoExtras = true);
+  float
+  defaultPanelHeight(LayoutMode layout, bool showSessionButtons = true, bool showInfoExtras = true);
   float minPanelWidth(LayoutMode layout);
-  float minPanelHeight(LayoutMode layout, bool showSessionButtons = true, bool showInfoExtras = true);
+  float
+  minPanelHeight(LayoutMode layout, bool showSessionButtons = true, bool showInfoExtras = true);
   float maxPanelHeight(LayoutMode layout);
   float resolvePanelWidth(float screenWidth, float boxWidth, LayoutMode layout);
-  float
-  resolvePanelHeight(float boxHeight, LayoutMode layout, bool showSessionButtons = true, bool showInfoExtras = true);
+  float resolvePanelHeight(
+      float boxHeight,
+      LayoutMode layout,
+      bool showSessionButtons = true,
+      bool showInfoExtras = true
+  );
   void defaultPanelSize(
-      float screenWidth, float& boxWidth, float& boxHeight, LayoutMode layout, bool showSessionButtons = true,
+      float screenWidth,
+      float& boxWidth,
+      float& boxHeight,
+      LayoutMode layout,
+      bool showSessionButtons = true,
       bool showInfoExtras = true
   );
   void clampPanelSize(
-      float screenWidth, float& boxWidth, float& boxHeight, LayoutMode layout, bool showSessionButtons = true,
+      float screenWidth,
+      float& boxWidth,
+      float& boxHeight,
+      LayoutMode layout,
+      bool showSessionButtons = true,
       bool showInfoExtras = true
   );
   void defaultPanelCenter(
-      float screenWidth, float screenHeight, float& cx, float& cy, LayoutMode layout, bool showSessionButtons = true,
+      float screenWidth,
+      float screenHeight,
+      float& cx,
+      float& cy,
+      LayoutMode layout,
+      bool showSessionButtons = true,
       bool showInfoExtras = true
   );
 
@@ -139,15 +163,19 @@ namespace lockscreen_login_box {
   bool styleShowsInfoExtras(const LoginBoxStyle& style) noexcept;
 
   const DesktopWidgetState* findForOutput(
-      const std::vector<DesktopWidgetState>& widgets, std::span<const WaylandOutput> outputs, std::string_view outputKey
+      const std::vector<DesktopWidgetState>& widgets,
+      std::span<const WaylandOutput> outputs,
+      std::string_view outputKey
   );
 
   LoginBoxStyle resolveStyle(const std::unordered_map<std::string, WidgetSettingValue>& settings);
   void applyDefaultSettings(
-      std::unordered_map<std::string, WidgetSettingValue>& settings, desktop_settings::DesktopWidgetSettingsScope scope
+      std::unordered_map<std::string, WidgetSettingValue>& settings,
+      desktop_settings::DesktopWidgetSettingsScope scope
   );
   void normalizeSettings(std::unordered_map<std::string, WidgetSettingValue>& settings);
 
-  void ensureWidgets(std::vector<DesktopWidgetState>& widgets, std::span<const WaylandOutput> outputs);
+  void
+  ensureWidgets(std::vector<DesktopWidgetState>& widgets, std::span<const WaylandOutput> outputs);
 
 } // namespace lockscreen_login_box

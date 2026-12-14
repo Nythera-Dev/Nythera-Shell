@@ -57,7 +57,12 @@ public:
     bool focusedOutputOnly = false;
   };
 
-  WorkspacesWidget(CompositorPlatform& platform, ConfigService& config, wl_output* output, Options options);
+  WorkspacesWidget(
+      CompositorPlatform& platform,
+      ConfigService& config,
+      wl_output* output,
+      Options options
+  );
   ~WorkspacesWidget() override;
 
   void create() override;
@@ -91,31 +96,46 @@ private:
   [[nodiscard]] static std::string
   workspaceTooltipText(const Workspace& workspace, const std::string& label, bool showLabel);
   [[nodiscard]] std::string activeWindowAppId(wl_output* output) const;
-  [[nodiscard]] static bool activeWindowMatchesOutput(wl_output* focused, wl_output* workspace) noexcept;
+  [[nodiscard]] static bool
+  activeWindowMatchesOutput(wl_output* focused, wl_output* workspace) noexcept;
   [[nodiscard]] std::string resolveIconPath(const std::string& appId);
   [[nodiscard]] float focusedPillIconSize() const noexcept;
   [[nodiscard]] float focusedPillDotSize() const noexcept;
   [[nodiscard]] float focusedPillActiveMainAxisSize(
-      float textWidth, float textHeight, bool showLabel, bool hasIcon, float baseSize, float padding
+      float textWidth,
+      float textHeight,
+      bool showLabel,
+      bool hasIcon,
+      float baseSize,
+      float padding
   ) const noexcept;
   void buildDesktopIconIndex();
   void syncActiveWindowIcon(Renderer& renderer, Item& item);
-  [[nodiscard]] bool
-  shouldShowWorkspaceLabel(const Workspace& workspace, std::string_view label, wl_output* output) const noexcept;
+  [[nodiscard]] bool shouldShowWorkspaceLabel(
+      const Workspace& workspace,
+      std::string_view label,
+      wl_output* output
+  ) const noexcept;
   [[nodiscard]] bool isMinimal() const noexcept { return m_style == WorkspacesStyle::Minimal; }
   [[nodiscard]] bool isFocusHint() const noexcept { return m_style == WorkspacesStyle::FocusHint; }
   // FocusHint is the only style that draws the focused app icon.
   bool showsActiveIcon() const noexcept { return isFocusHint() && m_showIcons; }
   bool isWorkspaceHidden(const Workspace& workspace) const noexcept;
   void syncWidgetVisibility(bool showWidget);
-  void recalculateItemMetrics(Renderer& renderer, Item& item, const Workspace& workspace, std::size_t displayIndex);
+  void recalculateItemMetrics(
+      Renderer& renderer,
+      Item& item,
+      const Workspace& workspace,
+      std::size_t displayIndex
+  );
   void ensureItemLabel(Renderer& renderer, Item& item, const Workspace& workspace);
   void syncItemTooltip(Item& item, const Workspace& workspace);
   void setWorkspaceClickHandler(InputArea& area, wl_output* output, const Workspace& workspace);
   void applyItemVisualStyle(Item& item);
   void updateHoverOverlay();
   bool shouldHoldPreviousVisualWorkspace(
-      const Workspace& previousVisualWorkspace, const Workspace& currentWorkspace
+      const Workspace& previousVisualWorkspace,
+      const Workspace& currentWorkspace
   ) const noexcept;
   bool releaseHeldVisualStyles();
 

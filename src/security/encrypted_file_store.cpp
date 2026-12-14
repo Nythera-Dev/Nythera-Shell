@@ -41,7 +41,9 @@ namespace security {
 
     std::optional<ByteVector> associatedData(const EncryptionContext& context) {
       ByteVector output;
-      output.reserve(EncryptedFileMagic.size() + 2 + 16 + context.purpose.size() + context.objectId.size());
+      output.reserve(
+          EncryptedFileMagic.size() + 2 + 16 + context.purpose.size() + context.objectId.size()
+      );
       output.insert(output.end(), EncryptedFileMagic.begin(), EncryptedFileMagic.end());
       output.push_back(EncryptedFileFormatVersion);
       output.push_back(EncryptedFileAlgorithmXChaCha20Poly1305);
@@ -51,7 +53,8 @@ namespace security {
       return output;
     }
 
-    [[nodiscard]] bool writePrivateEnvelope(const std::filesystem::path& path, std::span<const std::uint8_t> bytes) {
+    [[nodiscard]] bool
+    writePrivateEnvelope(const std::filesystem::path& path, std::span<const std::uint8_t> bytes) {
       const auto target = resolveAtomicWriteTarget(path);
       if (!target.has_value() || target->path.parent_path().empty()) {
         return false;
@@ -62,7 +65,8 @@ namespace security {
         return false;
       }
 
-      const auto content = std::string_view(reinterpret_cast<const char*>(bytes.data()), bytes.size());
+      const auto content =
+          std::string_view(reinterpret_cast<const char*>(bytes.data()), bytes.size());
       return writeTextFileAtomic(path, content, FileUtils::privateFileMode());
     }
 
@@ -79,11 +83,14 @@ namespace security {
   } // namespace
 
   bool writeEncryptedFile(
-      const std::filesystem::path& path, std::span<const std::uint8_t> plaintext, const SecureKey& key,
+      const std::filesystem::path& path,
+      std::span<const std::uint8_t> plaintext,
+      const SecureKey& key,
       const EncryptionContext& context
   ) {
     if (!securityPrimitivesReady()
-        || plaintext.size() > static_cast<std::size_t>(crypto_aead_xchacha20poly1305_ietf_MESSAGEBYTES_MAX)) {
+        || plaintext.size()
+            > static_cast<std::size_t>(crypto_aead_xchacha20poly1305_ietf_MESSAGEBYTES_MAX)) {
       return false;
     }
     const auto aad = associatedData(context);
@@ -101,8 +108,15 @@ namespace security {
 
     unsigned long long ciphertextSize = 0;
     const int encrypted = crypto_aead_xchacha20poly1305_ietf_encrypt(
-        envelope.data() + EncryptedFileHeaderSize, &ciphertextSize, plaintext.data(), plaintext.size(), aad->data(),
-        aad->size(), nullptr, nonce, key.bytes().data()
+        envelope.data() + EncryptedFileHeaderSize,
+        &ciphertextSize,
+        plaintext.data(),
+        plaintext.size(),
+        aad->data(),
+        aad->size(),
+        nullptr,
+        nonce,
+        key.bytes().data()
     );
     if (encrypted != 0 || ciphertextSize != plaintext.size() + EncryptedFileTagSize) {
       return false;
@@ -111,7 +125,9 @@ namespace security {
   }
 
   EncryptedReadResult readEncryptedFile(
-      const std::filesystem::path& path, const SecureKey& key, const EncryptionContext& context,
+      const std::filesystem::path& path,
+      const SecureKey& key,
+      const EncryptionContext& context,
       std::size_t maxPlaintextBytes
   ) {
     if (!securityPrimitivesReady()) {
@@ -154,7 +170,10 @@ namespace security {
     if (!readExact(input, header)) {
       return {.status = EncryptedReadStatus::Truncated};
     }
-    if (!std::ranges::equal(EncryptedFileMagic, std::span(header).first(EncryptedFileMagic.size()))) {
+    if (!std::ranges::equal(
+            EncryptedFileMagic,
+            std::span(header).first(EncryptedFileMagic.size())
+        )) {
       return {.status = EncryptedReadStatus::InvalidHeader};
     }
     if (header[EncryptedFileMagic.size()] != EncryptedFileFormatVersion) {
@@ -179,10 +198,18 @@ namespace security {
 
     ByteVector plaintext(static_cast<std::size_t>(plaintextSize));
     unsigned long long decryptedSize = 0;
-    const auto nonce = std::span(header).subspan(EncryptedFileMagic.size() + 2, EncryptedFileNonceSize);
+    const auto nonce =
+        std::span(header).subspan(EncryptedFileMagic.size() + 2, EncryptedFileNonceSize);
     const int decrypted = crypto_aead_xchacha20poly1305_ietf_decrypt(
-        plaintext.data(), &decryptedSize, nullptr, ciphertext.data(), ciphertext.size(), aad->data(), aad->size(),
-        nonce.data(), key.bytes().data()
+        plaintext.data(),
+        &decryptedSize,
+        nullptr,
+        ciphertext.data(),
+        ciphertext.size(),
+        aad->data(),
+        aad->size(),
+        nonce.data(),
+        key.bytes().data()
     );
     if (decrypted != 0 || decryptedSize != plaintext.size()) {
       return {.status = EncryptedReadStatus::AuthenticationFailed};
