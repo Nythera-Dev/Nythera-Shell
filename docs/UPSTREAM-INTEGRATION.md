@@ -11,12 +11,12 @@ See [NYTHERA-CUSTOMISATIONS.md](NYTHERA-CUSTOMISATIONS.md), [../ARCHITECTURE.md]
 - Do not trigger shell restart, install packages, edit live configuration or use force-push without explicit permission.
 - Do not assume an `upstream` Git remote exists locally; inspect `git remote -v`. Expected official source: `https://github.com/noctalia-dev/noctalia.git`. Establish/confirm the correct tracking branch before fetching or integrating.
 - Keep external service identities, plugin compatibility, license/attribution and Nythera-owned rebranding boundaries from `REBRAND.md`.
-- The shared ancestor for the **first** upstream integration is verified below. It is the *divergence baseline*, not evidence of an upstream merge after the fork. For later updates distinguish the last upstream target merged into Git history from changes actually adopted, intentionally excluded or deferred. Never misrepresent cherry-picked changes as a complete merge.
+- Use the last accepted upstream target as the comparison baseline. Track merged ancestry separately from changes adopted, intentionally excluded or deferred. Record partial imports and preserve the reasons for exclusions.
 
 ## Phase 1 — Read-only discovery
 
-1. Record local branch, status, remotes and relevant upstream refs. For the first integration, confirm the recorded divergence SHA remains the merge base of local `dev` and the selected upstream branch (`git merge-base dev upstream/main`, after fetching). For later integrations, consult the last integration report and history for the last merged upstream target and any deferred changes. If records disagree, investigate before continuing.
-2. Choose an explicit upstream target SHA/release. For the first integration set `OLD` to the verified divergence SHA below; for later integrations use the appropriate recorded upstream comparison baseline, while carrying forward deferred items. Collect bounded summaries first: `git log --oneline OLD..NEW`, `git diff --stat OLD NEW`, and `git diff --name-status OLD NEW`. Expand only as needed.
+1. Record local branch, status, remotes and relevant upstream refs. Confirm the last accepted target against the integration record and current Git ancestry. Check the merge base against the freshly fetched official upstream ref and investigate disagreements before continuing.
+2. Freeze the chosen upstream target SHA as `NEW`. Set `OLD` to the verified accepted comparison baseline and carry forward deferred items. Collect bounded summaries first: `git log --oneline OLD..NEW`, `git diff --stat OLD NEW`, and `git diff --name-status OLD NEW`. Expand only as needed.
 3. Classify changes by subsystem and risk: ordinary additions/fixes; feature overlap; renamed/deleted symbols; API, event, state, config, compositor, rendering and surface lifecycle changes.
 4. Map changed upstream interfaces to **Nythera callers, overrides and dependent files**, including locally customised files unchanged upstream. Use the customisation register and inspect relevant source to avoid semantic conflicts that Git cannot detect.
 5. Present a short integration scope: target, baseline confidence, impacted behaviour, known risks, intended merge method, and any unresolved design decisions.
@@ -46,17 +46,15 @@ See [NYTHERA-CUSTOMISATIONS.md](NYTHERA-CUSTOMISATIONS.md), [../ARCHITECTURE.md]
    - Included, intentionally excluded, blocked and deferred items, with upstream references.
    - Build/test/manual checks actually performed and remaining uncertainty.
    - Whether the target was **merged and accounted for**, **partially imported**, or **not integrated**. A full Git merge can still have documented Nythera-specific exclusions; it does not guarantee every upstream feature is enabled.
-5. Only after review, merge the integration into `dev` through the normal review workflow. Promote `dev` to `main` separately when stable.
+5. After maintainer review and publication authorisation, merge the integration into `dev` through the normal review workflow. Leave application `main` untouched.
 
 ## Baseline tracking
 
-**First-integration divergence baseline (verified 8 November 2026):** `03b9e9a0649c90485c16a6dc2a67db7105cf4d72`.
+- **Original fork divergence:** `03b9e9a0649c90485c16a6dc2a67db7105cf4d72`.
+- **First controlled integration:** Shell merge `586c8dd2a` records upstream target `2ddbb8b640534d74821305731b39848ed922d26f`.
+- **Latest accepted baseline:** `16e4fbe501dfc93813905a981a6b9e8724870577`, recorded by Shell merge `dab7b684c`. The shared glyph-picker fix is in NytheraLib commit `95577684857c34d7395673490ef0e7459a648606`. The 11 December evidence run used this baseline.
 
-GitHub's cross-fork comparison of `Kangy1103/Nythera:dev` against `noctalia-dev/noctalia:main` returned that SHA as their common ancestor. The repository owner confirms there has been **no upstream merge since the fork**. This is therefore the starting point for the first upstream comparison, not a previously completed integration. Both Nythera `main` and `dev` shared this ancestor when checked. GitHub's ahead/behind numbers change as new commits arrive, so do not treat them as a permanent record.
-
-**First integration target:** not selected. **Upstream updates integrated since divergence:** none confirmed.
-
-For later updates, record the chosen upstream target and how it was integrated, plus any excluded or deferred changes. A normal merge may advance the Git ancestry while intentionally retaining Nythera behaviour; a selective import does not make the entire upstream range part of Git ancestry. Subsequent reviews must carry outstanding deferred items forward, even when the target is already an ancestor.
+After each accepted integration, record the upstream target, ancestry, method and dispositions. Future reviews must carry deferred items forward even when the target is already an ancestor. Scheduled evidence collection does not advance the accepted baseline.
 
 ## Completion criteria
 
