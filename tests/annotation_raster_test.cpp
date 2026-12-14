@@ -4,6 +4,7 @@
 #include <cairo.h>
 #include <cmath>
 #include <cstdint>
+#include <pango/pangocairo.h>
 #include <vector>
 
 namespace {
@@ -192,5 +193,7 @@ int main() {
     cairo_surface_destroy(surface);
   }
 
+  // Release the thread's default font map created by the text measurements.
+  pango_cairo_font_map_set_default(nullptr);
   return 0;
 }

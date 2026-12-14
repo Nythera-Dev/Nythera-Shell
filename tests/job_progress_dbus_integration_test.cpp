@@ -1,3 +1,4 @@
+#include "core/deferred_call.h"
 #include "dbus/notification/job_progress_service.h"
 #include "dbus/notification/notification_service.h"
 #include "dbus/session_bus.h"
@@ -144,6 +145,15 @@ int main() {
     auto service = std::make_unique<JobProgressService>(bus, jobs, notifications);
     TEST_CHECK(service->ownsService());
     bus.connection().enterEventLoopAsync();
+
+    // The test runs D-Bus without the Shell main loop. Finish dispatch before
+    // draining callbacks that release terminated job views.
+    const auto drainDeferred = [&] {
+      bus.connection().leaveEventLoop();
+      for (auto& callback : DeferredCall::takePending()) {
+        callback();
+      }
+    };
 
     auto inspector = clientConnection();
     auto introspection = sdbus::createProxy(
@@ -306,6 +316,8 @@ int main() {
     TEST_CHECK(
         addedNotifications.load() == 2
     ); // Ordinary notification plus successful job completion.
+    drainDeferred();
+    bus.connection().enterEventLoopAsync();
     bool terminalPathRemoved = false;
     try {
       std::string terminalXml;
@@ -425,12 +437,15 @@ int main() {
     disconnectingClient.reset();
     TEST_CHECK(waitFor([&] { return jobs.jobs().empty(); }));
 
+    drainDeferred();
     service.reset();
     auto restartedService = std::make_unique<JobProgressService>(bus, jobs, notifications);
     TEST_CHECK(restartedService->ownsService());
+    bus.connection().enterEventLoopAsync();
     auto reconnectingClient = clientConnection();
     (void)registerJob(*reconnectingClient, 1);
     TEST_CHECK(waitFor([&] { return jobs.jobs().size() == 1; }));
+    bus.connection().leaveEventLoop();
     restartedService.reset();
     TEST_CHECK(waitFor([&] { return !servicePresent(*inspector); }));
 

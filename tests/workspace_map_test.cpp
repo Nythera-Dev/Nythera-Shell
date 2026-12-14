@@ -207,7 +207,9 @@ public:
     panel.ensureWorkspace("one").tiles = {
         {.id = "gone", .x = 0, .y = 0, .width = 3200, .height = 900}
     };
-    panel.ensureWorkspace("two").tiles = panel.m_workspaces.front().tiles;
+    // ensureWorkspace may grow m_workspaces and invalidate references into it.
+    const auto firstWorkspaceTiles = panel.m_workspaces.front().tiles;
+    panel.ensureWorkspace("two").tiles = firstWorkspaceTiles;
     panel.layout(renderer, 800, 240);
     panel.m_horizontal->setScrollOffset(0);
     panel.m_scroll->setScrollOffset(0);
@@ -285,7 +287,10 @@ public:
                 {.x = -800, .y = 0, .width = 800, .height = 900},
                 {.x = 2400, .y = 0, .width = 1600, .height = 900}
             };
-      panel.ensureWorkspace("two").tiles = first.tiles;
+      // Adding another workspace can reallocate m_workspaces, invalidating
+      // `first` while the right-hand side is evaluated.
+      const auto firstTiles = first.tiles;
+      panel.ensureWorkspace("two").tiles = firstTiles;
       panel.ensureWorkspace("empty");
       panel.layout(renderer, portrait ? 600 : 1100, portrait ? 1000 : 650);
       TEST_CHECK(panel.panelPlacement() == PanelPlacement::Floating);

@@ -122,7 +122,11 @@ nlohmann_dep        = dependency('nlohmann_json')
 tomlplusplus_dep    = dependency('tomlplusplus')
 dl_dep              = cpp.find_library('dl', required: false)
 
-jemalloc_option = get_option('jemalloc')
+# ASan must own allocation interception, including during library startup.
+jemalloc_option = get_option('jemalloc').require(
+  not get_option('b_sanitize').contains('address'),
+  error_message: 'jemalloc is incompatible with AddressSanitizer',
+)
 is_glibc = cpp.get_define('__GLIBC__', prefix: '#include <features.h>') != ''
 jemalloc_deps = []
 jemalloc_cpp_args = []
@@ -962,189 +966,109 @@ if build_tests
     dependencies: [nythera_core_dep, wayland_server_dep],
     override_options: ['b_ndebug=false'],
   )
-  test('toplevel_live_capture', inspector_capture_test)
+  test('toplevel_live_capture', inspector_capture_test, suite: 'wayland')
 
-  _cpp_test_names = [
-    'annotation_document',
-    'annotation_raster',
-    'annotation_view',
-    'surface_haze',
-    'app_identity',
-    'audio_glyphs',
-    'audio_media_class',
-    'audio_route_selection',
-    'battery_health',
-    'battery_hook_state',
-    'battery_warning_threshold',
-    'bluetooth_uuid_names',
-    'caldav_client',
-    'calendar_cache',
-    'calendar_cache_permissions',
-    'calendar_credential_store',
-    'calendar_discovery_state',
-    'calendar_reminder_monitor',
-    'calendar_reminders',
-    'capsule_group_lane_override',
-    'capsule_group_style_persist',
-    'clipboard_service',
-    'clipboard_storage_permissions',
-    'config_override_mutation',
-    'config_schema_roundtrip',
-    'config_set_ipc',
-    'config_system_layer',
-    'config_wallpaper_precedence',
-    'context_menu_popup',
-    'cpu_freq',
-    'cpu_stat',
-    'cpu_temp_sensor',
-    'desktop_entry_launch',
-    'desktop_entry_localization',
-    'desktop_entry_symlink',
-    'desktop_entry_watch',
-    'desktop_widget_output',
-    'disk_mounts',
-    'dock_edge_overlap',
-    'dock_icon_shadow',
-    'dock_pinned_apps',
-    'enterprise_credentials',
-    'event_link',
-    'event_merge',
-    'ext_toplevel_capture_target',
-    'fcitx_status',
-    'format_units',
-    'firefox_theme_manifest',
-    'font_family_catalog',
-    'google_client_calendar_list',
-    'google_client_reminders',
-    'greeter_appearance_sync',
-    'gtk_extensions',
-    'hook_manager',
-    'hyprland_workspace_backend',
-    'i18n_supported_languages',
-    'ical_parser',
-    'image_orientation',
-    'ipc_service',
-    'iwd_diagnostics',
-    'job_progress',
-    'kde_color_scheme',
-    'keyboard_layout_label',
-    'labwc_occupancy',
-    'lane_selection_token',
-    'legacy_profile_migration',
-    'launcher_category_state',
-    'location_service',
-    'lockscreen_session_actions',
-    'math_provider',
-    'network_display',
-    'network_manager_security',
-    'network_secret_keyring',
-    'niri_workspace_backend',
-    'night_light_temperature_override',
-    'notification_dnd',
-    'notification_history_dismiss',
-    'notification_history_encryption',
-    'notification_history_image_bounds',
-    'notification_history_utf8',
-    'notification_inline_reply',
-    'notification_icon_source',
-    'notification_internal_history',
-    'path_browse',
-    'pipewire_error',
-    'umbriel_audio_provider',
-    'privacy_capture_classification',
-    'plugin_app_icon_path',
-    'plugin_bindings',
-    'plugin_catalog',
-    'plugin_file_cache',
-    'plugin_file_privacy',
-    'plugin_git_export',
-    'plugin_gpu_monitoring',
-    'plugin_i18n',
-    'plugin_lifecycle',
-    'plugin_manifest',
-    'plugin_process',
-    'plugin_recommendations',
-    'plugin_source_locks',
-    'plugin_source_paths',
-    'pixel_stream_client',
-    'screenshot_region_badge',
-    'screenshot_ipc_request',
-    'screenshot_backdrop',
-    'screenshot_region_gesture',
-    'screenshot_cursor',
-    'screen_recorder',
-    'screen_wrap_geometry',
-    'smart_auto_hide',
-    'dynamic_island',
-    'secret_store',
-    'security_primitives',
-    'settings_search',
-    'shell_config_persistence',
-    'sway_ipc',
-    'sway_workspace_backend',
-    'system_monitor_service',
-    'taskbar_widget',
-    'template_apply_notify',
-    'template_apply_shutdown',
-    'template_hook_async',
-    'template_hook_runner',
-    'template_output',
-    'toplevel_thumbnail_capture',
-    'tray_identifier',
-    'tray_theme_path_index',
-    'ui_tree_reconciler',
-    'upower_charge_limit',
-    'upower_device_catalog',
-    'uri',
-    'upstream_plugin_source',
-    'v4l2_camera',
-    'vdir_reader',
-    'vpn_auth_dialog',
-    'wallpaper_scan_symlink',
-    'wallpaper_shuffle_state',
-    'wayland_toplevels_identity',
-    'widget_action',
-    'widget_definition',
-    'widget_settings_schema',
-    'window_minimize_state',
-    'window_inspector_target',
-    'window_inspector_layout',
-    'window_inspector_backend',
-    'window_switcher_membership',
-    'window_switcher_shortcut_state',
-    'workspace_alert_service',
-    'workspace_map',
-    'panel_resize',
-    'workspaces_widget',
-  ]
+  _cpp_tests_by_suite = {
+    'rendering': [
+      'annotation_document', 'annotation_raster', 'annotation_view', 'surface_haze',
+      'font_family_catalog', 'image_orientation', 'kde_color_scheme', 'pixel_stream_client',
+      'screenshot_region_badge', 'screenshot_ipc_request', 'screenshot_backdrop', 'screenshot_region_gesture',
+      'screenshot_cursor', 'screen_recorder',
+    ],
+    'services': [
+      'app_identity', 'calendar_cache', 'calendar_cache_permissions', 'calendar_discovery_state',
+      'calendar_reminder_monitor', 'calendar_reminders', 'event_link', 'event_merge',
+      'format_units', 'greeter_appearance_sync', 'hook_manager', 'i18n_supported_languages',
+      'ipc_service', 'job_progress', 'math_provider', 'night_light_temperature_override',
+      'privacy_capture_classification', 'tray_identifier', 'tray_theme_path_index', 'ui_tree_reconciler',
+    ],
+    'audio': [
+      'audio_glyphs', 'audio_media_class', 'audio_route_selection', 'pipewire_error',
+      'umbriel_audio_provider',
+    ],
+    'power': [
+      'battery_health', 'battery_hook_state', 'battery_warning_threshold', 'cpu_freq',
+      'cpu_stat', 'cpu_temp_sensor', 'disk_mounts', 'system_monitor_service',
+      'upower_charge_limit', 'upower_device_catalog',
+    ],
+    'network': [
+      'bluetooth_uuid_names', 'caldav_client', 'google_client_calendar_list', 'google_client_reminders',
+      'ical_parser', 'iwd_diagnostics', 'location_service', 'network_display',
+      'network_manager_security', 'network_secret_keyring', 'uri', 'vdir_reader',
+    ],
+    'authentication': [
+      'calendar_credential_store', 'enterprise_credentials', 'secret_store', 'security_primitives',
+      'vpn_auth_dialog',
+    ],
+    'widgets': [
+      'capsule_group_lane_override', 'capsule_group_style_persist', 'clipboard_service', 'clipboard_storage_permissions',
+      'context_menu_popup', 'desktop_widget_output', 'dock_edge_overlap', 'dock_icon_shadow',
+      'dock_pinned_apps', 'fcitx_status', 'keyboard_layout_label', 'lane_selection_token',
+      'launcher_category_state', 'lockscreen_session_actions', 'smart_auto_hide', 'dynamic_island',
+      'taskbar_widget', 'widget_action', 'widget_definition', 'widget_settings_schema',
+      'window_minimize_state', 'window_inspector_target', 'window_inspector_layout', 'window_inspector_backend',
+      'window_switcher_membership', 'window_switcher_shortcut_state', 'panel_resize', 'workspaces_widget',
+    ],
+    'configuration': [
+      'config_override_mutation', 'config_schema_roundtrip', 'config_set_ipc', 'config_system_layer',
+      'config_wallpaper_precedence', 'legacy_profile_migration', 'settings_search', 'shell_config_persistence',
+    ],
+    'filesystem': [
+      'desktop_entry_launch', 'desktop_entry_localization', 'desktop_entry_symlink', 'desktop_entry_watch',
+      'firefox_theme_manifest', 'gtk_extensions', 'path_browse', 'v4l2_camera',
+      'wallpaper_scan_symlink', 'wallpaper_shuffle_state',
+    ],
+    'wayland': [
+      'ext_toplevel_capture_target', 'hyprland_workspace_backend', 'labwc_occupancy', 'niri_workspace_backend',
+      'screen_wrap_geometry', 'sway_ipc', 'sway_workspace_backend', 'toplevel_thumbnail_capture',
+      'wayland_toplevels_identity', 'workspace_alert_service', 'workspace_map',
+    ],
+    'notifications': [
+      'notification_dnd', 'notification_history_dismiss', 'notification_history_encryption', 'notification_history_image_bounds',
+      'notification_history_utf8', 'notification_inline_reply', 'notification_icon_source', 'notification_internal_history',
+    ],
+    'plugins': [
+      'plugin_app_icon_path', 'plugin_bindings', 'plugin_catalog', 'plugin_file_cache',
+      'plugin_file_privacy', 'plugin_git_export', 'plugin_gpu_monitoring', 'plugin_i18n',
+      'plugin_lifecycle', 'plugin_manifest', 'plugin_process', 'plugin_recommendations',
+      'plugin_source_locks', 'plugin_source_paths', 'upstream_plugin_source',
+    ],
+    'templates': [
+      'template_apply_notify', 'template_apply_shutdown', 'template_hook_async', 'template_hook_runner',
+      'template_output',
+    ],
+  }
 
   test_python = find_program('python3', required: false)
-  foreach test_name : _cpp_test_names
-    if test_name == 'plugin_git_export' and not git_program.found()
-      continue
-    endif
-    test_exe = executable(test_name + '_test',
-      sources: files('tests' / (test_name + '_test.cpp')),
-      dependencies: nythera_core_dep,
-      override_options: ['b_ndebug=false'],
-    )
-    test_args = []
-    if test_name in ['desktop_entry_localization', 'config_system_layer', 'config_wallpaper_precedence', 'settings_search']
-      test_args = [meson.project_source_root() / 'assets']
-    elif test_name == 'i18n_supported_languages'
-      test_args = [meson.project_source_root() / 'assets' / 'translations']
-    endif
-    test(test_name, test_exe, args: test_args)
-    if test_name == 'plugin_recommendations' and git_program.found()
-      recommendations_openssl = find_program('openssl', required: false)
-      if test_python.found() and recommendations_openssl.found()
-        test('plugin_recommendations_http', test_python,
-          args: [files('tests/plugin_recommendations_http_test.py'), test_exe],
-          workdir: meson.project_source_root(),
-          timeout: 90,
-        )
+  foreach suite_name, suite_test_names : _cpp_tests_by_suite
+    foreach test_name : suite_test_names
+      if test_name == 'plugin_git_export' and not git_program.found()
+        continue
       endif
-    endif
+      test_exe = executable(test_name + '_test',
+        sources: files('tests' / (test_name + '_test.cpp')),
+        dependencies: nythera_core_dep,
+        override_options: ['b_ndebug=false'],
+      )
+      test_args = []
+      if test_name in ['desktop_entry_localization', 'config_system_layer', 'config_wallpaper_precedence', 'settings_search']
+        test_args = [meson.project_source_root() / 'assets']
+      elif test_name == 'i18n_supported_languages'
+        test_args = [meson.project_source_root() / 'assets' / 'translations']
+      endif
+      test(test_name, test_exe, args: test_args, suite: suite_name)
+      if test_name == 'plugin_recommendations' and git_program.found()
+        recommendations_openssl = find_program('openssl', required: false)
+        if test_python.found() and recommendations_openssl.found()
+          test('plugin_recommendations_http', test_python,
+            args: [files('tests/plugin_recommendations_http_test.py'), test_exe],
+            workdir: meson.project_source_root(),
+            timeout: 90,
+            suite: suite_name,
+          )
+        endif
+      endif
+    endforeach
   endforeach
 
   screencopy_connection_isolation_exe = executable('screencopy_connection_isolation_test',
@@ -1152,14 +1076,14 @@ if build_tests
     dependencies: [nythera_core_dep, wayland_server_dep],
     override_options: ['b_ndebug=false'],
   )
-  test('screencopy_connection_isolation', screencopy_connection_isolation_exe)
+  test('screencopy_connection_isolation', screencopy_connection_isolation_exe, suite: 'wayland')
 
   idle_manager_exe = executable('idle_manager_test',
     sources: files('tests/idle_manager_test.cpp') + [_idle_test_server_h],
     dependencies: [nythera_core_dep, wayland_server_dep],
     override_options: ['b_ndebug=false'],
   )
-  test('idle_manager', idle_manager_exe)
+  test('idle_manager', idle_manager_exe, suite: 'wayland')
 
   route_cache_exe = executable('pipewire_route_cache_test',
     sources: files('tests/pipewire_route_cache_test.cpp'),
@@ -1171,14 +1095,14 @@ if build_tests
       '-Wl,--wrap=pw_proxy_destroy',
     ],
   )
-  test('pipewire_route_cache', route_cache_exe)
+  test('pipewire_route_cache', route_cache_exe, suite: 'audio')
 
   brightness_service_exe = executable('brightness_service_test',
     sources: files('tests/brightness_service_test.cpp'),
     dependencies: [nythera_core_dep, wayland_server_dep],
     override_options: ['b_ndebug=false'],
   )
-  test('brightness_service', brightness_service_exe, timeout: 60)
+  test('brightness_service', brightness_service_exe, timeout: 60, suite: 'power')
 
   upower_integration_exe = executable('upower_charge_limit_integration_test',
     sources: files('tests/upower_charge_limit_integration_test.cpp'),
@@ -1230,6 +1154,7 @@ if build_tests
         'NYTHERA_TEST_PRIVATE_DBUS': '1',
         'NYTHERA_ASSETS_DIR': meson.project_source_root() / 'assets',
       },
+      suite: 'authentication',
     )
     test('upower_charge_limit_integration',
       dbus_run_session,
@@ -1239,11 +1164,13 @@ if build_tests
         'sh', upower_integration_exe.full_path(),
       ],
       depends: upower_integration_exe,
+      suite: 'power',
     )
     test('secret_collection_probe_integration',
       dbus_run_session,
       args: ['--', secret_collection_probe_integration_exe.full_path()],
       depends: secret_collection_probe_integration_exe,
+      suite: 'authentication',
     )
     foreach mode : ['registration', 'discovery', 'external-watcher']
       foreach scenario : ['default', 'ayatana', 'both']
@@ -1251,6 +1178,7 @@ if build_tests
           dbus_run_session,
           args: ['--', tray_registration_integration_exe.full_path(), mode, scenario],
           depends: tray_registration_integration_exe,
+          suite: 'widgets',
         )
       endforeach
     endforeach
@@ -1258,6 +1186,7 @@ if build_tests
       dbus_run_session,
       args: ['--', tray_signal_sender_integration_exe.full_path()],
       depends: tray_signal_sender_integration_exe,
+      suite: 'widgets',
     )
     test('fingerprint_authenticator_integration',
       dbus_run_session,
@@ -1267,6 +1196,7 @@ if build_tests
         'sh', fingerprint_integration_exe.full_path(),
       ],
       depends: fingerprint_integration_exe,
+      suite: 'authentication',
     )
   endif
 
@@ -1284,6 +1214,7 @@ if build_tests
         'sh', bluetooth_property_integration_exe.full_path(),
       ],
       depends: bluetooth_property_integration_exe,
+      suite: 'network',
     )
   endif
 
@@ -1302,6 +1233,7 @@ if build_tests
       ],
       depends: bluetooth_connect_pass_integration_exe,
       timeout: 60,
+      suite: 'network',
     )
   endif
 
@@ -1315,6 +1247,7 @@ if build_tests
       dbus_run_session,
       args: ['--', notification_reply_integration_exe.full_path()],
       depends: notification_reply_integration_exe,
+      suite: 'notifications',
     )
   endif
 
@@ -1330,6 +1263,7 @@ if build_tests
       depends: job_progress_dbus_integration_exe,
       env: {'NYTHERA_TEST_PRIVATE_DBUS': '1'},
       timeout: 30,
+      suite: 'services',
     )
   endif
 
@@ -1345,6 +1279,7 @@ if build_tests
     args: ['tests/config_validate_cli_test.sh', nythera_exe.full_path()],
     depends: nythera_exe,
     workdir: meson.current_source_dir(),
+    suite: 'configuration',
   )
 
   bash_program = find_program('bash')
@@ -1356,26 +1291,29 @@ if build_tests
     if not dbus_run_session.found()
       registration_args += ['--without-dbus']
     endif
-    test('test_registration', test_python, args: registration_args)
+    test('test_registration', test_python, args: registration_args, suite: 'infrastructure')
     test('discord_template', test_python,
       args: ['tests/discord_template_test.py', nythera_exe.full_path()],
       depends: nythera_exe,
       workdir: meson.current_source_dir(),
-    )
+      suite: 'templates')
   endif
   test('template_undo_signal',
     bash_program,
     args: ['tests/template_undo_signal_test.sh', meson.current_source_dir() / 'assets/templates'],
     workdir: meson.current_source_dir(),
+    suite: 'templates',
   )
   test('umbriel_apply_include_comment',
     bash_program,
     args: ['tests/umbriel_apply_include_comment_test.sh', meson.current_source_dir() / 'assets/templates/umbriel/apply.sh'],
     workdir: meson.current_source_dir(),
+    suite: 'templates',
   )
   test('compositor_template_config',
     bash_program,
     args: ['tests/compositor_template_config_test.sh', meson.current_source_dir() / 'assets/templates'],
     workdir: meson.current_source_dir(),
+    suite: 'templates',
   )
 endif # build_tests

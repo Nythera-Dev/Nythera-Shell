@@ -198,8 +198,14 @@ int main(int argc, char** argv) {
   }));
 
   if (!discovery) {
+    std::atomic<bool> changed = false;
+    tray.setChangeCallback([&] { changed = true; });
     registerItem();
-    TEST_CHECK(drainUntil(bus, [&]() { return tray.itemCount() == expectedCount; }));
+    // The item is already present, so itemCount cannot show that this second
+    // bus-only registration probe finished. Wait for its completion signal
+    // before destroying the service and its D-Bus connection.
+    TEST_CHECK(drainUntil(bus, [&]() { return changed.load(); }));
+    tray.setChangeCallback({});
   }
   TEST_CHECK(tray.registeredItems().size() == expectedCount);
   for (const auto& item : tray.items()) {

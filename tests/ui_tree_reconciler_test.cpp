@@ -1555,10 +1555,12 @@ int main() {
   // The retained controls drive the full drag lifecycle: threshold arming,
   // accepted/rejected hit testing, callback payloads, and pre-callback cleanup.
   {
+    // The reconciler closes an active pointer session during destruction and
+    // can emit its final callback. Keep the sink's capture alive through that.
+    std::vector<ui::UiTreeReconciler::ControlCallback> callbacks;
     ui::UiTreeReconciler reconciler;
     reconciler.setDragDropEnabled(true);
     Flex host;
-    std::vector<ui::UiTreeReconciler::ControlCallback> callbacks;
     bool callbackSawCleanState = false;
     DragSource* source = nullptr;
     DropZone* accepted = nullptr;
@@ -1650,6 +1652,8 @@ int main() {
       TEST_CHECK(callbacks.empty());
       TEST_CHECK(controller->state() == DragDropController::State::Idle && !source->dragging());
     }
+    // Tear down while both the callback captures and host controls are alive.
+    reconciler.reset();
   }
 
   // hitSlop expands only drag targeting, not layout. A pointer can therefore
@@ -2559,8 +2563,8 @@ int main() {
   // content area [0,1], coalesced so a fast pointer never floods the plugin
   // queue; onEnter reports the same way as onMotion for the first position.
   {
-    ui::UiTreeReconciler reconciler;
     std::vector<ui::UiTreeReconciler::ControlCallback> fired;
+    ui::UiTreeReconciler reconciler;
     reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
       fired.push_back(cb);
     });
@@ -2602,8 +2606,8 @@ int main() {
   // Graph: onPointerLeave is wired independently of onPointerMove and fires
   // with no arguments.
   {
-    ui::UiTreeReconciler reconciler;
     std::vector<ui::UiTreeReconciler::ControlCallback> fired;
+    ui::UiTreeReconciler reconciler;
     reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
       fired.push_back(cb);
     });
@@ -2625,8 +2629,8 @@ int main() {
 
   // Graph: resizing changes the normalization basis for the same raw pixel.
   {
-    ui::UiTreeReconciler reconciler;
     std::vector<ui::UiTreeReconciler::ControlCallback> fired;
+    ui::UiTreeReconciler reconciler;
     reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
       fired.push_back(cb);
     });
@@ -2655,8 +2659,8 @@ int main() {
   // Graph: removing the callback prop tears down wiring on the retained
   // wrapper instead of leaving a stale handler.
   {
-    ui::UiTreeReconciler reconciler;
     std::vector<ui::UiTreeReconciler::ControlCallback> fired;
+    ui::UiTreeReconciler reconciler;
     reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
       fired.push_back(cb);
     });
@@ -2677,8 +2681,8 @@ int main() {
 
   // Graph: onPointerLeave alone still wraps the graph and reports the exit.
   {
-    ui::UiTreeReconciler reconciler;
     std::vector<ui::UiTreeReconciler::ControlCallback> fired;
+    ui::UiTreeReconciler reconciler;
     reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
       fired.push_back(cb);
     });
@@ -2713,8 +2717,8 @@ int main() {
     };
 
     {
-      ui::UiTreeReconciler reconciler;
       std::vector<ui::UiTreeReconciler::ControlCallback> fired;
+      ui::UiTreeReconciler reconciler;
       reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
         fired.push_back(cb);
       });
@@ -2731,8 +2735,8 @@ int main() {
     }
 
     {
-      ui::UiTreeReconciler reconciler;
       std::vector<ui::UiTreeReconciler::ControlCallback> fired;
+      ui::UiTreeReconciler reconciler;
       reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
         fired.push_back(cb);
       });
@@ -2750,8 +2754,8 @@ int main() {
     }
 
     {
-      ui::UiTreeReconciler reconciler;
       std::vector<ui::UiTreeReconciler::ControlCallback> fired;
+      ui::UiTreeReconciler reconciler;
       reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
         fired.push_back(cb);
       });
@@ -2768,8 +2772,8 @@ int main() {
     }
 
     {
-      ui::UiTreeReconciler reconciler;
       std::vector<ui::UiTreeReconciler::ControlCallback> fired;
+      ui::UiTreeReconciler reconciler;
       reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
         fired.push_back(cb);
       });
@@ -2789,8 +2793,8 @@ int main() {
   // newest of the two always wins in the script queue, and two graphs never
   // supersede each other even when they name the same handler.
   {
-    ui::UiTreeReconciler reconciler;
     std::vector<ui::UiTreeReconciler::ControlCallback> fired;
+    ui::UiTreeReconciler reconciler;
     reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
       fired.push_back(cb);
     });

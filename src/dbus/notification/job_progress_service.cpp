@@ -1,5 +1,6 @@
 #include "dbus/notification/job_progress_service.h"
 
+#include "core/deferred_call.h"
 #include "core/log.h"
 #include "dbus/session_bus.h"
 #include "i18n/i18n.h"
@@ -102,6 +103,9 @@ JobProgressService::JobProgressService(
                               if (!m_manager.finish(id, code, message)) {
                                 return;
                               }
+                              // sd-bus still reads the method table after this callback returns.
+                              // Keep the retiring view alive through the end of dispatch.
+                              DeferredCall::callLater([viewObject] {});
                               const auto* finished = m_manager.find(id);
                               // The application may already have delivered an actionable completion
                               // notification.

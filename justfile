@@ -39,14 +39,14 @@ _resolve-pkg-config-path local_pc_dir=nythera-lib-pkgconfig:
     fi
     printf '%s\n' "${PKG_CONFIG_PATH:-}"
 
-configure m=mode install_prefix=prefix: (_validate-mode m)
+configure m=mode install_prefix=prefix tests="auto": (_validate-mode m)
     #!/usr/bin/env bash
     set -euo pipefail
     resolved_pkg_config_path="$(just _resolve-pkg-config-path "{{nythera-lib-pkgconfig}}")"
     if [[ -n "$resolved_pkg_config_path" ]]; then
         export PKG_CONFIG_PATH="$resolved_pkg_config_path"
     fi
-    args=(--buildtype={{ if m == "release" { "release" } else if m == "asan" { "debug" } else { debug-buildtype } }} -Dcpp_std={{cpp-std}} -Dtests=auto)
+    args=(--buildtype={{ if m == "release" { "release" } else if m == "asan" { "debug" } else { debug-buildtype } }} -Dcpp_std={{cpp-std}} -Dtests={{tests}})
     [[ "{{m}}" == "release" ]] && args+=(-Db_lto=true)
     [[ "{{m}}" == "asan"    ]] && args+=(-Db_sanitize=address,undefined)
     if [[ -d "build-{{m}}" ]]; then
@@ -65,7 +65,7 @@ build m=mode: (_ensure-configured m)
     fi
     meson compile -C "build-{{m}}" nythera nythera-pam-helper
 
-_ensure-configured m=mode: (_validate-mode m)
+_ensure-configured m=mode tests="auto": (_validate-mode m)
     #!/usr/bin/env bash
     set -euo pipefail
     resolved_pkg_config_path="$(just _resolve-pkg-config-path "{{nythera-lib-pkgconfig}}")"
@@ -73,7 +73,7 @@ _ensure-configured m=mode: (_validate-mode m)
         export PKG_CONFIG_PATH="$resolved_pkg_config_path"
     fi
     if [[ ! -f "build-{{m}}/build.ninja" ]]; then
-        just configure {{m}}
+        just configure {{m}} "{{prefix}}" "{{tests}}"
         exit 0
     fi
     configure_output="$(meson configure "build-{{m}}")"
@@ -84,24 +84,21 @@ _ensure-configured m=mode: (_validate-mode m)
     args=()
     [[ "$current_buildtype" != "$desired_buildtype" ]] && args+=(-Dbuildtype="$desired_buildtype")
     [[ "$current_cpp_std" != "{{cpp-std}}" ]] && args+=(-Dcpp_std={{cpp-std}})
-    [[ "$current_tests" != "auto" ]] && args+=(-Dtests=auto)
+    [[ "$current_tests" != "{{tests}}" ]] && args+=(-Dtests={{tests}})
     if (( ${#args[@]} > 0 )); then
-        meson configure "build-{{m}}" "${args[@]}"
+        meson setup "build-{{m}}" --reconfigure "${args[@]}" >/dev/null
     fi
 
 run m=mode: (build m)
     ./build-{{m}}/nythera
 
 # Build and run the unit tests, enabling their targets when auto mode omits them.
-test m=mode *args: (_ensure-configured m)
+test m=mode *args: (_ensure-configured m if m == "debug" { "auto" } else { "enabled" })
     #!/usr/bin/env bash
     set -euo pipefail
     resolved_pkg_config_path="$(just _resolve-pkg-config-path "{{nythera-lib-pkgconfig}}")"
     if [[ -n "$resolved_pkg_config_path" ]]; then
         export PKG_CONFIG_PATH="$resolved_pkg_config_path"
-    fi
-    if [[ "{{m}}" == "release" || "{{m}}" == "asan" ]]; then
-        meson setup "build-{{m}}" -Dtests=enabled --reconfigure >/dev/null
     fi
     meson test -C build-{{m}} {{args}}
 
