@@ -1,16 +1,10 @@
-#include "pipewire/audio_glyphs.h"
-#include "system/v4l2_camera.h"
-#include "tests/test_check.h"
+#include "pipewire/pipewire_service.h"
+#include "tests/test_isolation.h"
 
 #include <algorithm>
 #include <array>
-#include <chrono>
 #include <cstdint>
-#include <cstdlib>
 #include <filesystem>
-#include <functional>
-#include <future>
-#include <memory>
 #include <optional>
 #include <pipewire/pipewire.h>
 #include <spa/param/props.h>
@@ -19,13 +13,20 @@
 #include <spa/pod/parser.h>
 #include <string>
 #include <string_view>
-#include <unordered_map>
-#include <utility>
 #include <vector>
 
-#define private public
-#include "pipewire/pipewire_service.h"
-#undef private
+// Supply the camera backend here instead of linking the archive's V4L2 implementation.
+// Route changes must not attach watches to /dev or inspect real camera users.
+V4l2CameraWatch::V4l2CameraWatch() = default;
+bool V4l2CameraWatch::drain() { return false; }
+std::vector<std::string> v4l2CameraApps(
+    const std::filesystem::path&,
+    const std::filesystem::path&,
+    const std::filesystem::path&
+) {
+  return {};
+}
+bool v4l2CameraSameApp(std::string_view, std::string_view) { return false; }
 
 namespace {
 
@@ -33,31 +34,6 @@ namespace {
   constexpr std::uint32_t kInputId = 42;
   constexpr std::uint32_t kOutputId = 43;
   constexpr std::uint32_t kOtherInputId = 44;
-
-  class EnvironmentVariable {
-  public:
-    EnvironmentVariable(std::string name, const std::string& value) : m_name(std::move(name)) {
-      if (const char* previous = std::getenv(m_name.c_str())) {
-        m_previous = previous;
-      }
-      TEST_CHECK(setenv(m_name.c_str(), value.c_str(), 1) == 0);
-    }
-
-    ~EnvironmentVariable() {
-      if (m_previous) {
-        TEST_CHECK(setenv(m_name.c_str(), m_previous->c_str(), 1) == 0);
-      } else {
-        TEST_CHECK(unsetenv(m_name.c_str()) == 0);
-      }
-    }
-
-    EnvironmentVariable(const EnvironmentVariable&) = delete;
-    EnvironmentVariable& operator=(const EnvironmentVariable&) = delete;
-
-  private:
-    std::string m_name;
-    std::optional<std::string> m_previous;
-  };
 
   struct NodeProxy {
     spa_interface interface;
@@ -128,30 +104,73 @@ namespace {
     pw_device* handle() { return reinterpret_cast<pw_device*>(&interface); }
   };
 
+  // Only the input and its card need writable proxies. Other nodes still
+  // participate in route selection through their registry properties.
+  struct Remote {
+    // The wrapped C connection function has no caller data.
+    static inline Remote* active = nullptr;
+    NodeProxy input;
+    DeviceProxy card;
+    spa_interface registry;
+    spa_interface core;
+
+    Remote(const Remote&) = delete;
+    Remote& operator=(const Remote&) = delete;
+    ~Remote() { active = nullptr; }
+
+    Remote() {
+      TEST_CHECK(active == nullptr);
+      active = this;
+      static const pw_registry_methods registryMethods{
+          .version = PW_VERSION_REGISTRY_METHODS,
+          .bind =
+              [](void* object, std::uint32_t id, const char*, std::uint32_t, std::size_t) -> void* {
+            auto& remote = *static_cast<Remote*>(object);
+            if (id == kInputId) {
+              return remote.input.handle();
+            }
+            if (id == kDeviceId) {
+              return remote.card.handle();
+            }
+            return nullptr;
+          },
+      };
+      static const pw_core_methods coreMethods{
+          .version = PW_VERSION_CORE_METHODS,
+          .sync = [](void*, std::uint32_t, int) { return 1; },
+          .get_registry =
+              [](void* object, std::uint32_t, std::size_t) {
+                return reinterpret_cast<pw_registry*>(&static_cast<Remote*>(object)->registry);
+              },
+      };
+      registry = SPA_INTERFACE_INIT(
+          PW_TYPE_INTERFACE_Registry,
+          PW_VERSION_REGISTRY,
+          &registryMethods,
+          this
+      );
+      core = SPA_INTERFACE_INIT(PW_TYPE_INTERFACE_Core, PW_VERSION_CORE, &coreMethods, this);
+    }
+  };
+
   class Fixture {
   public:
+    Remote remote;
+    PipeWireService service;
+
     Fixture() {
-      TEST_CHECK(service.coreHandle() == nullptr);
-      addNode(kInputId, "test-input", "Audio/Source", 1, input.handle());
-      addNode(kOutputId, "test-output", "Audio/Sink", 0, nullptr);
-      addNode(kOtherInputId, "test-other-input", "Audio/Source", 2, nullptr);
-      service.m_defaultSourceName = "test-input";
-      service.m_defaultSinkName = "test-output";
-      PipeWireService::DeviceData device;
-      device.service = &service;
-      device.id = kDeviceId;
-      device.proxy = card.handle();
-      service.m_devices.emplace(kDeviceId, std::move(device));
-      service.rebuildState();
+      TEST_CHECK(service.coreHandle() == reinterpret_cast<pw_core*>(&remote.core));
+      service.onRegistryGlobal(kDeviceId, PW_TYPE_INTERFACE_Device, PW_VERSION_DEVICE, nullptr);
+      addNode(kInputId, "test-input", "Audio/Source", "1");
+      addNode(kOutputId, "test-output", "Audio/Sink", "0");
+      addNode(kOtherInputId, "test-other-input", "Audio/Source", "2");
+      const spa_dict_item items[] = {
+          {"default.audio.source", "test-input"},
+          {"default.audio.sink", "test-output"}
+      };
+      const spa_dict defaults = SPA_DICT_INIT_ARRAY(items);
+      service.parseDefaultNodes(&defaults);
     }
-
-    ~Fixture() {
-      service.m_nodes.at(kInputId)->proxy = nullptr;
-      service.m_devices.at(kDeviceId).proxy = nullptr;
-    }
-
-    Fixture(const Fixture&) = delete;
-    Fixture& operator=(const Fixture&) = delete;
 
     void deviceInfo(std::optional<std::uint32_t> routeFlags) {
       spa_param_info route{.id = SPA_PARAM_Route, .flags = routeFlags.value_or(0)};
@@ -219,27 +238,17 @@ namespace {
       return source->muted;
     }
 
-    PipeWireService service;
-    NodeProxy input;
-    DeviceProxy card;
-
   private:
-    void addNode(
-        std::uint32_t id,
-        std::string name,
-        std::string mediaClass,
-        std::int32_t profile,
-        pw_node* proxy
-    ) {
-      auto node = std::make_unique<PipeWireService::NodeData>();
-      node->service = &service;
-      node->id = id;
-      node->name = std::move(name);
-      node->mediaClass = std::move(mediaClass);
-      node->profileDevice = profile;
-      node->deviceId = kDeviceId;
-      node->proxy = proxy;
-      service.m_nodes.emplace(id, std::move(node));
+    void addNode(std::uint32_t id, const char* name, const char* mediaClass, const char* profile) {
+      const auto cardId = std::to_string(kDeviceId);
+      const spa_dict_item items[] = {
+          {PW_KEY_NODE_NAME, name},
+          {PW_KEY_MEDIA_CLASS, mediaClass},
+          {PW_KEY_DEVICE_ID, cardId.c_str()},
+          {"card.profile.device", profile}
+      };
+      const spa_dict props = SPA_DICT_INIT_ARRAY(items);
+      service.onRegistryGlobal(id, PW_TYPE_INTERFACE_Node, PW_VERSION_NODE, &props);
     }
   };
 
@@ -281,13 +290,13 @@ namespace {
     fixture.route(true, 9, kOtherInputRoute);
     fixture.service.onMixerVolumeChanged(kInputId, 1.0F, false);
     TEST_CHECK(!fixture.inputMuted());
-    TEST_CHECK(fixture.service.defaultSink()->muted);
+    TEST_CHECK(fixture.service.defaultSink() != nullptr && fixture.service.defaultSink()->muted);
     TEST_CHECK(fixture.otherInputMuted());
-    TEST_CHECK(fixture.card.routeEnumerations == 2);
+    TEST_CHECK(fixture.remote.card.routeEnumerations == 2);
 
     fixture.service.setMicMuted(!fixture.inputMuted());
     fixture.service.setMicMuted(!fixture.inputMuted());
-    TEST_CHECK(fixture.input.muteWrites == std::vector<bool>({true, false}));
+    TEST_CHECK(fixture.remote.input.muteWrites == std::vector<bool>({true, false}));
     TEST_CHECK(!fixture.inputMuted());
 
     fixture.route(true, 7, kOldInputRoute);
@@ -314,7 +323,7 @@ namespace {
     fixture.route(false, 7, kNewInputRoute);
     fixture.service.onMixerVolumeChanged(kInputId, 1.0F, false);
     TEST_CHECK(!fixture.inputMuted());
-    TEST_CHECK(fixture.input.routeEnumerations == 2);
+    TEST_CHECK(fixture.remote.input.routeEnumerations == 2);
 
     fixture.route(false, 7, kOldInputRoute);
     fixture.nodeInfo(SPA_PARAM_INFO_READ);
@@ -331,16 +340,22 @@ namespace {
 
 } // namespace
 
+// These handles are SPA interfaces owned by Remote, never daemon connections.
+extern "C" pw_core* __wrap_pw_context_connect(pw_context*, pw_properties*, std::size_t) {
+  return Remote::active ? reinterpret_cast<pw_core*>(&Remote::active->core) : nullptr;
+}
+extern "C" int __wrap_pw_core_disconnect(pw_core*) { return 0; }
+extern "C" void __wrap_pw_proxy_destroy(pw_proxy*) {}
+
 int main() {
-  std::array<char, 64> directory{};
-  constexpr std::string_view pattern = "/tmp/noctalia-pipewire-route-test.XXXXXX";
-  std::ranges::copy(pattern, directory.begin());
-  TEST_CHECK(mkdtemp(directory.data()) != nullptr);
-  {
-    const EnvironmentVariable runtime("PIPEWIRE_RUNTIME_DIR", directory.data());
-    const EnvironmentVariable remote("PIPEWIRE_REMOTE", std::string(directory.data()) + "/absent");
+  return nythera::test::runTest([] {
+    const nythera::test::ScopedTestEnv env({.prefix = "nythera-route-cache", .setXdgDirs = true});
+    const nythera::test::ScopedEnvVar runtime("PIPEWIRE_RUNTIME_DIR", env.runtime().string());
+    const nythera::test::ScopedEnvVar remote(
+        "PIPEWIRE_REMOTE",
+        (env.runtime() / "absent").string()
+    );
     verifyDeviceRoutes();
     verifyNodeRoutes();
-  }
-  TEST_CHECK(std::filesystem::remove(directory.data()));
+  });
 }

@@ -1,60 +1,27 @@
 #include "config/config_service.h"
 #include "config/config_types.h"
 #include "tests/test_check.h"
+#include "tests/test_isolation.h"
 
-#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <string>
 #include <string_view>
-#include <unistd.h>
 
 namespace {
 
   class TestRoot {
   public:
-    explicit TestRoot(const std::string_view name)
-        : m_root(
-              std::filesystem::temp_directory_path()
-              / (std::string(name) + "-" + std::to_string(::getpid()))
-          ) {
-      std::filesystem::remove_all(m_root);
-      std::filesystem::create_directories(userDir());
-      std::filesystem::create_directories(m_root / "state" / "noctalia");
-      std::filesystem::create_directories(m_root / "data");
-      ::setenv("NOCTALIA_CONFIG_HOME", (m_root / "config").c_str(), 1);
-      ::setenv("NOCTALIA_STATE_HOME", (m_root / "state").c_str(), 1);
-      ::setenv("NOCTALIA_DATA_HOME", (m_root / "data").c_str(), 1);
-    }
-
-    ~TestRoot() {
-      ::unsetenv("XDG_CONFIG_DIRS");
-      ::unsetenv("NOCTALIA_CONFIG_HOME");
-      ::unsetenv("NOCTALIA_STATE_HOME");
-      ::unsetenv("NOCTALIA_DATA_HOME");
-      std::filesystem::remove_all(m_root);
-    }
-
-    TestRoot(const TestRoot&) = delete;
-    TestRoot& operator=(const TestRoot&) = delete;
-
-    [[nodiscard]] std::filesystem::path base(const std::string_view name) const {
-      return m_root / name;
-    }
-    [[nodiscard]] std::filesystem::path userDir() const { return m_root / "config" / "noctalia"; }
-
-  private:
-    std::filesystem::path m_root;
+    explicit TestRoot(std::string_view name) : env({.prefix = name, .setXdgDirs = true}) {}
+    std::filesystem::path base(std::string_view name) const { return env.work() / name; }
+    std::filesystem::path userDir() const { return env.config() / "nythera" / "shell"; }
+    nythera::test::ScopedTestEnv env;
   };
-
-  void setSystemBases(const std::string_view bases) {
-    ::setenv("XDG_CONFIG_DIRS", std::string(bases).c_str(), 1);
-  }
 
   void writeFile(const std::filesystem::path& path, const std::string_view content) {
     std::filesystem::create_directories(path.parent_path());
     std::ofstream out(path, std::ios::trunc);
-    out << content;
+    TEST_CHECK(out << content);
   }
 
   void writeWallpaper(const std::filesystem::path& path, const std::string_view wallpaper) {
@@ -65,10 +32,10 @@ namespace {
   }
 
   void checkSystemLayerKeepsBuiltinDefaults() {
-    const TestRoot root("noctalia-system-layer-defaults");
-    setSystemBases(root.base("vendor").string());
+    const TestRoot root("nythera-system-layer-defaults");
+    const nythera::test::ScopedEnvVar dirs("XDG_CONFIG_DIRS", root.base("vendor").string());
     writeWallpaper(
-        root.base("vendor") / "noctalia" / "10-vendor.toml",
+        root.base("vendor") / "nythera" / "shell" / "10-vendor.toml",
         "/usr/share/backgrounds/vendor.png"
     );
 
@@ -80,30 +47,36 @@ namespace {
   }
 
   void checkFirstSystemBaseIsMostImportant() {
-    const TestRoot root("noctalia-system-layer-order");
-    setSystemBases(root.base("admin").string() + ":" + root.base("vendor").string());
-    writeWallpaper(root.base("admin") / "noctalia" / "config.toml", "/admin.png");
-    writeWallpaper(root.base("vendor") / "noctalia" / "config.toml", "/vendor.png");
+    const TestRoot root("nythera-system-layer-order");
+    const nythera::test::ScopedEnvVar dirs(
+        "XDG_CONFIG_DIRS",
+        root.base("admin").string() + ":" + root.base("vendor").string()
+    );
+    writeWallpaper(root.base("admin") / "nythera" / "shell" / "config.toml", "/admin.png");
+    writeWallpaper(root.base("vendor") / "nythera" / "shell" / "config.toml", "/vendor.png");
 
     const ConfigService config;
     TEST_CHECK(config.getWallpaperPath("DP-1") == "/admin.png");
   }
 
   void checkRepeatedSystemBaseKeepsFirstPosition() {
-    const TestRoot root("noctalia-system-layer-repeat");
+    const TestRoot root("nythera-system-layer-repeat");
     const std::string admin = root.base("admin").string();
-    setSystemBases(admin + ":" + root.base("vendor").string() + ":" + admin + "/");
-    writeWallpaper(root.base("admin") / "noctalia" / "config.toml", "/admin.png");
-    writeWallpaper(root.base("vendor") / "noctalia" / "config.toml", "/vendor.png");
+    const nythera::test::ScopedEnvVar dirs(
+        "XDG_CONFIG_DIRS",
+        admin + ":" + root.base("vendor").string() + ":" + admin + "/"
+    );
+    writeWallpaper(root.base("admin") / "nythera" / "shell" / "config.toml", "/admin.png");
+    writeWallpaper(root.base("vendor") / "nythera" / "shell" / "config.toml", "/vendor.png");
 
     const ConfigService config;
     TEST_CHECK(config.getWallpaperPath("DP-1") == "/admin.png");
   }
 
   void checkUserAndSettingsOutrankSystem() {
-    const TestRoot root("noctalia-system-layer-precedence");
-    setSystemBases(root.base("vendor").string());
-    writeWallpaper(root.base("vendor") / "noctalia" / "config.toml", "/vendor.png");
+    const TestRoot root("nythera-system-layer-precedence");
+    const nythera::test::ScopedEnvVar dirs("XDG_CONFIG_DIRS", root.base("vendor").string());
+    writeWallpaper(root.base("vendor") / "nythera" / "shell" / "config.toml", "/vendor.png");
     writeWallpaper(root.userDir() / "config.toml", "/user.png");
 
     ConfigService config;
@@ -114,9 +87,12 @@ namespace {
   }
 
   void checkUserAutoloadOptOutKeepsSystemLayer() {
-    const TestRoot root("noctalia-system-layer-autoload");
-    setSystemBases(root.base("vendor").string());
-    writeFile(root.base("vendor") / "noctalia" / "config.toml", "[theme]\nmode = \"light\"\n");
+    const TestRoot root("nythera-system-layer-autoload");
+    const nythera::test::ScopedEnvVar dirs("XDG_CONFIG_DIRS", root.base("vendor").string());
+    writeFile(
+        root.base("vendor") / "nythera" / "shell" / "config.toml",
+        "[theme]\nmode = \"light\"\n"
+    );
     writeFile(root.userDir() / "config.toml", "[include]\nautoload = false\n");
     writeWallpaper(root.userDir() / "other.toml", "/skipped.png");
 
@@ -126,9 +102,12 @@ namespace {
   }
 
   void checkUserDirListedAsSystemBaseKeepsUserPrecedence() {
-    const TestRoot root("noctalia-system-layer-user-dir");
-    setSystemBases(root.base("vendor").string() + ":" + root.userDir().parent_path().string());
-    writeWallpaper(root.base("vendor") / "noctalia" / "config.toml", "/vendor.png");
+    const TestRoot root("nythera-system-layer-user-dir");
+    const nythera::test::ScopedEnvVar dirs(
+        "XDG_CONFIG_DIRS",
+        root.base("vendor").string() + ":" + root.env.config().string()
+    );
+    writeWallpaper(root.base("vendor") / "nythera" / "shell" / "config.toml", "/vendor.png");
     writeWallpaper(root.userDir() / "config.toml", "/user.png");
 
     const ConfigService config;
@@ -139,12 +118,13 @@ namespace {
 
 int main(const int argc, char** argv) {
   TEST_CHECK(argc == 2);
-  ::setenv("NOCTALIA_ASSETS_DIR", argv[1], 1);
-  checkSystemLayerKeepsBuiltinDefaults();
-  checkFirstSystemBaseIsMostImportant();
-  checkRepeatedSystemBaseKeepsFirstPosition();
-  checkUserAndSettingsOutrankSystem();
-  checkUserAutoloadOptOutKeepsSystemLayer();
-  checkUserDirListedAsSystemBaseKeepsUserPrecedence();
-  return 0;
+  return nythera::test::runTest([&] {
+    const nythera::test::ScopedEnvVar assets("NYTHERA_ASSETS_DIR", argv[1]);
+    checkSystemLayerKeepsBuiltinDefaults();
+    checkFirstSystemBaseIsMostImportant();
+    checkRepeatedSystemBaseKeepsFirstPosition();
+    checkUserAndSettingsOutrankSystem();
+    checkUserAutoloadOptOutKeepsSystemLayer();
+    checkUserDirListedAsSystemBaseKeepsUserPrecedence();
+  });
 }

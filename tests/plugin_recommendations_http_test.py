@@ -20,10 +20,54 @@ import tempfile
 import threading
 
 
+def isolated_environment(root):
+    directories = {
+        "home": root / "home",
+        "config": root / "config",
+        "state": root / "state",
+        "data": root / "data",
+        "cache": root / "cache",
+        "runtime": root / "runtime",
+    }
+    for directory in directories.values():
+        directory.mkdir(parents=True, exist_ok=True)
+    directories["runtime"].chmod(0o700)
+
+    env = dict(os.environ)
+    for name in [name for name in env if name.startswith("GIT_")]:
+        env.pop(name)
+    env.update(
+        HOME=str(directories["home"]),
+        NYTHERA_CONFIG_HOME=str(directories["config"]),
+        NYTHERA_STATE_HOME=str(directories["state"]),
+        NYTHERA_DATA_HOME=str(directories["data"]),
+        XDG_CONFIG_HOME=str(directories["config"]),
+        XDG_CONFIG_DIRS=str(directories["config"]),
+        XDG_STATE_HOME=str(directories["state"]),
+        XDG_DATA_HOME=str(directories["data"]),
+        XDG_CACHE_HOME=str(directories["cache"]),
+        XDG_RUNTIME_DIR=str(directories["runtime"]),
+        GIO_USE_VFS="local",
+        GVFS_DISABLE_FUSE="1",
+        DBUS_SESSION_BUS_ADDRESS=f"unix:path={directories['runtime'] / 'disabled-bus'}",
+        GIT_CONFIG_NOSYSTEM="1",
+        GIT_CONFIG_GLOBAL=str(root / "gitconfig"),
+    )
+    env.pop("NYTHERA_CACHE_HOME", None)
+    env.pop("DBUS_STARTER_ADDRESS", None)
+    env.pop("DBUS_STARTER_BUS_TYPE", None)
+    return env
+
+
 def run(binary):
     with tempfile.TemporaryDirectory(prefix="nythera-recommendations-") as directory:
         root = Path(directory)
-        api = int(subprocess.check_output([str(Path(binary).resolve()), "--api"]))
+        env = isolated_environment(root)
+        env.update(
+            NYTHERA_RECOMMENDATION_FIXTURE="1",
+            NYTHERA_ASSETS_DIR=str(Path("assets").resolve()),
+        )
+        api = int(subprocess.check_output([str(Path(binary).resolve()), "--api"], env=env))
         names = ["CasePlugin", "Hidden", "Lost", "Conflict", "Limited", "Unavailable", "Proxy", "Uninstalled", "Deprecated", "Delisted"]
         state_root = root / "state/nythera/shell"
         config_dir = root / "config/nythera"
@@ -44,11 +88,11 @@ def run(binary):
                     (plugin / "plugin.toml").write_text(row)
             (repo / "catalog.toml").write_text(catalog)
             for args in [["init", "-q"], ["add", "catalog.toml"], ["-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture"]]:
-                subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
+                subprocess.run(["git", "-C", str(repo), *args], env=env, check=True, capture_output=True)
 
         key = root / "key.pem"
         cert = root / "cert.pem"
-        subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", str(key), "-out", str(cert), "-days", "1", "-subj", "/CN=api.noctalia.dev", "-addext", "subjectAltName=DNS:api.noctalia.dev", "-addext", "basicConstraints=critical,CA:TRUE"], check=True, capture_output=True)
+        subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", str(key), "-out", str(cert), "-days", "1", "-subj", "/CN=api.noctalia.dev", "-addext", "subjectAltName=DNS:api.noctalia.dev", "-addext", "basicConstraints=critical,CA:TRUE"], env=env, check=True, capture_output=True)
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.load_cert_chain(cert, key)
         database = sqlite3.connect(":memory:", check_same_thread=False)
@@ -126,8 +170,8 @@ def run(binary):
                         repo = state_root / "plugins/sources/official/repo"
                         catalog_file = repo / "catalog.toml"
                         catalog_file.write_text(re.sub(r'\[\[plugin\]\]\nid = "Fixture/Delisted"\n.*?(?=\n\[\[plugin\]\]|\Z)', '', catalog_file.read_text(), flags=re.DOTALL))
-                        subprocess.run(["git", "-C", str(repo), "add", "catalog.toml"], check=True, capture_output=True)
-                        subprocess.run(["git", "-C", str(repo), "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "delist"], check=True, capture_output=True)
+                        subprocess.run(["git", "-C", str(repo), "add", "catalog.toml"], env=env, check=True, capture_output=True)
+                        subprocess.run(["git", "-C", str(repo), "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "delist"], env=env, check=True, capture_output=True)
                     if name == "Lost" and name not in lost_once:
                         lost_once.add(name)
                         self.close_connection = True
@@ -156,10 +200,9 @@ def run(binary):
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Proxy)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
-        env = dict(os.environ)
         for name in ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy", "NO_PROXY", "no_proxy"]:
             env.pop(name, None)
-        env.update(NYTHERA_RECOMMENDATION_FIXTURE="1", NYTHERA_CONFIG_HOME=str(root / "config"), NYTHERA_STATE_HOME=str(root / "state"), NYTHERA_DATA_HOME=str(root / "data"), HTTPS_PROXY=f"http://127.0.0.1:{server.server_port}", NYTHERA_ASSETS_DIR=str(Path("assets").resolve()))
+        env["HTTPS_PROXY"] = f"http://127.0.0.1:{server.server_port}"
         try:
             subprocess.run([str(Path(binary).resolve()), "--http", str(cert)], env=env, check=True, timeout=60)
             if violations:

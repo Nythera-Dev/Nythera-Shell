@@ -967,6 +967,7 @@ if build_tests
   _cpp_test_names = [
     'annotation_document',
     'annotation_raster',
+    'annotation_view',
     'surface_haze',
     'app_identity',
     'audio_glyphs',
@@ -977,6 +978,7 @@ if build_tests
     'battery_warning_threshold',
     'bluetooth_uuid_names',
     'caldav_client',
+    'calendar_cache',
     'calendar_cache_permissions',
     'calendar_credential_store',
     'calendar_discovery_state',
@@ -988,6 +990,8 @@ if build_tests
     'clipboard_storage_permissions',
     'config_override_mutation',
     'config_schema_roundtrip',
+    'config_set_ipc',
+    'config_system_layer',
     'config_wallpaper_precedence',
     'context_menu_popup',
     'cpu_freq',
@@ -1035,6 +1039,7 @@ if build_tests
     'network_manager_security',
     'network_secret_keyring',
     'niri_workspace_backend',
+    'night_light_temperature_override',
     'notification_dnd',
     'notification_history_dismiss',
     'notification_history_encryption',
@@ -1047,8 +1052,10 @@ if build_tests
     'pipewire_error',
     'umbriel_audio_provider',
     'privacy_capture_classification',
+    'plugin_app_icon_path',
     'plugin_bindings',
     'plugin_catalog',
+    'plugin_file_cache',
     'plugin_file_privacy',
     'plugin_git_export',
     'plugin_gpu_monitoring',
@@ -1111,6 +1118,7 @@ if build_tests
     'workspaces_widget',
   ]
 
+  test_python = find_program('python3', required: false)
   foreach test_name : _cpp_test_names
     if test_name == 'plugin_git_export' and not git_program.found()
       continue
@@ -1121,17 +1129,16 @@ if build_tests
       override_options: ['b_ndebug=false'],
     )
     test_args = []
-    if test_name in ['desktop_entry_localization', 'config_wallpaper_precedence', 'settings_search']
+    if test_name in ['desktop_entry_localization', 'config_system_layer', 'config_wallpaper_precedence', 'settings_search']
       test_args = [meson.project_source_root() / 'assets']
     elif test_name == 'i18n_supported_languages'
       test_args = [meson.project_source_root() / 'assets' / 'translations']
     endif
     test(test_name, test_exe, args: test_args)
     if test_name == 'plugin_recommendations' and git_program.found()
-      recommendations_python = find_program('python3', required: false)
       recommendations_openssl = find_program('openssl', required: false)
-      if recommendations_python.found() and recommendations_openssl.found()
-        test('plugin_recommendations_http', recommendations_python,
+      if test_python.found() and recommendations_openssl.found()
+        test('plugin_recommendations_http', test_python,
           args: [files('tests/plugin_recommendations_http_test.py'), test_exe],
           workdir: meson.project_source_root(),
           timeout: 90,
@@ -1153,6 +1160,18 @@ if build_tests
     override_options: ['b_ndebug=false'],
   )
   test('idle_manager', idle_manager_exe)
+
+  route_cache_exe = executable('pipewire_route_cache_test',
+    sources: files('tests/pipewire_route_cache_test.cpp'),
+    dependencies: nythera_core_dep,
+    override_options: ['b_ndebug=false'],
+    link_args: [
+      '-Wl,--wrap=pw_context_connect',
+      '-Wl,--wrap=pw_core_disconnect',
+      '-Wl,--wrap=pw_proxy_destroy',
+    ],
+  )
+  test('pipewire_route_cache', route_cache_exe)
 
   brightness_service_exe = executable('brightness_service_test',
     sources: files('tests/brightness_service_test.cpp'),
@@ -1188,6 +1207,30 @@ if build_tests
   )
   dbus_run_session = find_program('dbus-run-session', required: false)
   if dbus_run_session.found()
+    polkit_agent_test_exe = executable('polkit_agent_test',
+      sources: files('tests/polkit_agent_test.cpp'),
+      dependencies: nythera_core_dep,
+      override_options: ['b_ndebug=false'],
+      link_args: [
+        '-Wl,--wrap=polkit_agent_listener_register',
+        '-Wl,--wrap=polkit_agent_listener_unregister',
+        '-Wl,--wrap=polkit_agent_session_initiate',
+        '-Wl,--wrap=polkit_agent_session_response',
+        '-Wl,--wrap=polkit_agent_session_cancel',
+      ],
+    )
+    test('polkit_agent', dbus_run_session,
+      args: [
+        '--', 'sh', '-c',
+        'export DBUS_SYSTEM_BUS_ADDRESS="$DBUS_SESSION_BUS_ADDRESS"; exec "$1"',
+        'sh', polkit_agent_test_exe.full_path(),
+      ],
+      depends: polkit_agent_test_exe,
+      env: {
+        'NYTHERA_TEST_PRIVATE_DBUS': '1',
+        'NYTHERA_ASSETS_DIR': meson.project_source_root() / 'assets',
+      },
+    )
     test('upower_charge_limit_integration',
       dbus_run_session,
       args: [
@@ -1296,24 +1339,25 @@ if build_tests
     install: false,
   )
 
-  config_validate_env = environment()
-  config_validate_env.set('NYTHERA_CONFIG_HOME', meson.current_source_dir() / 'tests/config_validate/config-home')
-  config_validate_env.set('NYTHERA_STATE_HOME', meson.current_source_dir() / 'tests/config_validate/state-home')
-  config_validate_env.set('NYTHERA_DATA_HOME', meson.current_source_dir() / 'tests/config_validate/data-home')
-
   sh_program = find_program('sh')
   test('config_validate_cli',
     sh_program,
     args: ['tests/config_validate_cli_test.sh', nythera_exe.full_path()],
     depends: nythera_exe,
     workdir: meson.current_source_dir(),
-    env: config_validate_env,
   )
 
   bash_program = find_program('bash')
-  discord_python = find_program('python3', required: false)
-  if discord_python.found()
-    test('discord_template', discord_python,
+  if test_python.found()
+    registration_args = [files('tests/check_test_registration.py'), meson.current_build_dir()]
+    if not git_program.found()
+      registration_args += ['--without-git']
+    endif
+    if not dbus_run_session.found()
+      registration_args += ['--without-dbus']
+    endif
+    test('test_registration', test_python, args: registration_args)
+    test('discord_template', test_python,
       args: ['tests/discord_template_test.py', nythera_exe.full_path()],
       depends: nythera_exe,
       workdir: meson.current_source_dir(),

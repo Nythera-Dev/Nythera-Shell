@@ -1,12 +1,12 @@
-#include "core/files/resource_paths.h"
 #include "dbus/polkit/polkit_agent.h"
 #include "dbus/system_bus.h"
 #include "i18n/i18n.h"
-#include "tests/test_check.h"
+#include "tests/test_isolation.h"
 
 #include <cstdlib>
 #include <functional>
 #include <string>
+#include <string_view>
 #include <unistd.h>
 
 #define POLKIT_AGENT_I_KNOW_API_IS_SUBJECT_TO_CHANGE
@@ -14,9 +14,9 @@
 
 namespace {
 
-  // Use real Polkit session objects and signals, but never register with the
-  // host authority or launch a privileged helper. The linker wraps only those
-  // side effects so the production agent handles the entire conversation.
+  // Use real Polkit session objects and signals. Linker wrappers intercept
+  // listener registration, session start, response, cancellation and teardown,
+  // so the test never registers with an authority or launches a helper.
   PolkitAgentListener* gListener = nullptr;
   PolkitAgentSession* gSession = nullptr;
   int gStarts = 0;
@@ -26,6 +26,17 @@ namespace {
 
   constexpr auto kHelperError =
       "Incorrect permissions on polkit-agent-helper-1 (needs to be setuid root)";
+
+  void requirePrivateSystemBus() {
+    const char* sessionAddress = std::getenv("DBUS_SESSION_BUS_ADDRESS");
+    const char* systemAddress = std::getenv("DBUS_SYSTEM_BUS_ADDRESS");
+    TEST_CHECK(sessionAddress != nullptr && *sessionAddress != '\0');
+    TEST_CHECK(systemAddress != nullptr && *systemAddress != '\0');
+    TEST_CHECK(std::string_view(sessionAddress) == systemAddress);
+
+    const std::string_view address(sessionAddress);
+    TEST_CHECK(!address.contains("/run/dbus/system_bus_socket"));
+  }
 
   void pump() {
     while (g_main_context_iteration(nullptr, FALSE)) {
@@ -63,7 +74,7 @@ namespace {
     GList* identities = g_list_append(nullptr, identity);
     polkit_agent_listener_initiate_authentication(
         gListener,
-        "org.noctalia.test",
+        "org.nythera.test",
         "Authenticate",
         "",
         nullptr,
@@ -182,7 +193,7 @@ namespace {
     TEST_CHECK(agent.supplementaryMessage().empty());
   }
 
-  void authorityCanCancelFailedRequest(PolkitAgent& agent) {
+  void cancellableCanCancelFailedRequest(PolkitAgent& agent) {
     RequestResult outcome;
     auto* cancellable = g_cancellable_new();
     beginRequest(outcome, cancellable);
@@ -234,26 +245,38 @@ extern "C" void __wrap_polkit_agent_session_cancel(PolkitAgentSession* session) 
 }
 // NOLINTEND(readability-identifier-naming)
 
-int main(int argc, char* argv[]) {
-  TEST_CHECK(argc == 3);
-  paths::setAssetRoots({.application = argv[1], .library = argv[2]});
-  i18n::Service::instance().init("en");
-  TEST_CHECK(setenv("XDG_SESSION_ID", "polkit-test", 1) == 0);
-  SystemBus bus;
-  {
-    PolkitAgent agent(bus);
-    bool ready = false;
-    agent.setReadyCallback([&](bool ok, const std::string&) { ready = ok; });
-    agent.start();
-    TEST_CHECK(ready && gListener != nullptr);
-    helperFailureDoesNotLoop(agent);
-    failureWithoutDiagnosticIsGeneric(agent);
-    emptySubmissionDoesNotEnableRetry(agent);
-    submittedResponseAllowsRetryButNotFailureLoop(agent);
-    retryCanSucceed(agent);
-    authorityCanCancelFailedRequest(agent);
-  }
-  g_clear_object(&gSession);
-  pump();
-  TEST_CHECK(gListener == nullptr);
+int main() {
+  return nythera::test::runTest([] {
+    const nythera::test::ScopedTestEnv env({
+        .prefix = "nythera-polkit-agent",
+        .isolateDbusSession = false,
+        .requirePrivateDbusSession = true,
+        .setXdgDirs = true,
+    });
+    // The fixture checks the private session bus marker and endpoint. Require
+    // the system bus used by SystemBus to resolve to that same private bus.
+    requirePrivateSystemBus();
+    const nythera::test::ScopedEnvVar starterAddress("DBUS_STARTER_ADDRESS", nullptr);
+    const nythera::test::ScopedEnvVar starterType("DBUS_STARTER_BUS_TYPE", nullptr);
+    const nythera::test::ScopedEnvVar sessionId("XDG_SESSION_ID", "polkit-test");
+
+    i18n::Service::instance().init("en");
+    SystemBus bus;
+    {
+      PolkitAgent agent(bus);
+      bool ready = false;
+      agent.setReadyCallback([&](bool ok, const std::string&) { ready = ok; });
+      agent.start();
+      TEST_CHECK(ready && gListener != nullptr);
+      helperFailureDoesNotLoop(agent);
+      failureWithoutDiagnosticIsGeneric(agent);
+      emptySubmissionDoesNotEnableRetry(agent);
+      submittedResponseAllowsRetryButNotFailureLoop(agent);
+      retryCanSucceed(agent);
+      cancellableCanCancelFailedRequest(agent);
+    }
+    g_clear_object(&gSession);
+    pump();
+    TEST_CHECK(gListener == nullptr);
+  });
 }

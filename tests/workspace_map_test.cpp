@@ -8,6 +8,7 @@
 #include "render/scene/rect_node.h"
 #include "shell/workspace_map/workspace_map_panel.h"
 #include "test_check.h"
+#include "test_isolation.h"
 #include "ui/controls/box.h"
 #include "ui/controls/flex.h"
 #include "ui/controls/image.h"
@@ -16,11 +17,7 @@
 #include "wayland/toplevel_surface.h"
 #include "xdg-shell-client-protocol.h"
 
-#include <chrono>
 #include <cmath>
-#include <cstdlib>
-#include <filesystem>
-#include <fstream>
 #include <limits>
 
 namespace {
@@ -553,11 +550,6 @@ public:
     TEST_CHECK(!WorkspaceMapPanel::includesWindow(details, "DP-3"));
   }
   static void checkRememberedSize() {
-    const auto unique = std::chrono::steady_clock::now().time_since_epoch().count();
-    const auto directory =
-        std::filesystem::temp_directory_path() / ("nythera-map-state-" + std::to_string(unique));
-    TEST_CHECK(setenv("NYTHERA_CONFIG_HOME", directory.c_str(), 1) == 0);
-    TEST_CHECK(setenv("NYTHERA_STATE_HOME", directory.c_str(), 1) == 0);
     {
       ConfigService config;
       WaylandConnection wayland;
@@ -618,7 +610,6 @@ public:
       invalid.setPendingOpenContext("DP-2");
       TEST_CHECK(invalid.preferredWidth() == 960 && invalid.preferredHeight() == 640);
     }
-    std::filesystem::remove_all(directory);
   }
   static void checkPortraitProjection() {
     const LayoutRect portrait{256, -1100, 1440, 2560};
@@ -767,7 +758,10 @@ public:
   }
 };
 
-int main() {
+static void runChecks() {
+  const nythera::test::ScopedTestEnv testEnv(
+      {.prefix = "nythera-workspace-map", .setXdgDirs = true}
+  );
   WorkspaceMapPanelTestAccess::checkGeometry();
   WorkspaceMapPanelTestAccess::checkInactiveWindowInclusion();
   WorkspaceMapPanelTestAccess::checkWorkspaceProjection();
@@ -783,3 +777,5 @@ int main() {
   WorkspaceMapPanelTestAccess::checkBlankCanvasPanning();
   WorkspaceMapPanelTestAccess::checkRememberedSize();
 }
+
+int main() { return nythera::test::runTest(runChecks); }

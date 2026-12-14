@@ -9,6 +9,7 @@
 #include "scripting/script_api_context.h"
 #include "scripting/script_runtime.h"
 #include "tests/test_check.h"
+#include "tests/test_isolation.h"
 
 #include <algorithm>
 #include <chrono>
@@ -22,15 +23,10 @@
 #include <string>
 #include <string_view>
 #include <thread>
-#include <unistd.h>
 #include <utility>
 #include <vector>
 
 namespace {
-
-  std::filesystem::path gRoot;
-
-  void removeRoot() { std::filesystem::remove_all(gRoot); }
 
   bool waitForState(std::string_view pluginId, std::string_view key) {
     constexpr auto timeout = std::chrono::seconds(2);
@@ -73,7 +69,11 @@ namespace {
 
 } // namespace
 
-int main() {
+static void runChecks() {
+  const nythera::test::ScopedTestEnv testEnv(
+      {.prefix = "nythera-plugin-lifecycle", .setXdgDirs = true}
+  );
+  const auto& root = testEnv.root();
   scripting::ScriptApiContext api;
 
   {
@@ -274,17 +274,6 @@ int main() {
           == R"("shutdown")"
   );
 
-  gRoot = std::filesystem::temp_directory_path()
-      / ("nythera-plugin-lifecycle-test-" + std::to_string(::getpid()));
-  const auto& root = gRoot;
-  std::filesystem::remove_all(root);
-  std::atexit(removeRoot);
-  std::filesystem::create_directories(root / "config");
-  std::filesystem::create_directories(root / "state");
-  std::filesystem::create_directories(root / "data");
-  ::setenv("NYTHERA_CONFIG_HOME", (root / "config").c_str(), 1);
-  ::setenv("NYTHERA_STATE_HOME", (root / "state").c_str(), 1);
-  ::setenv("NYTHERA_DATA_HOME", (root / "data").c_str(), 1);
   const auto modulePluginDir = root / "module-plugin";
   TEST_CHECK(
       writeText(modulePluginDir / "main.luau", "return true\n")
@@ -1103,9 +1092,6 @@ int main() {
   }
   TEST_CHECK(drainUntil([&] { return clearedWallpaperMaskOwners.size() == 1; }));
   TEST_CHECK(clearedWallpaperMaskOwners.front() == wallpaperMaskRequests.front().ownerId);
-
-  ::unsetenv("NYTHERA_CONFIG_HOME");
-  ::unsetenv("NYTHERA_STATE_HOME");
-  ::unsetenv("NYTHERA_DATA_HOME");
-  return 0;
 }
+
+int main() { return nythera::test::runTest(runChecks); }

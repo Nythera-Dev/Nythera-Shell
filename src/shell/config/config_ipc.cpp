@@ -5,7 +5,30 @@
 #include <format>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <utility>
+
+namespace {
+  // Both arguments are TOML. Only whitespace outside a quoted key separates them.
+  std::size_t configPathEnd(std::string_view args) {
+    char quote = 0;
+    for (std::size_t i = 0; i < args.size(); ++i) {
+      const char ch = args[i];
+      if (quote != 0) {
+        if (quote == '"' && ch == '\\') {
+          ++i;
+        } else if (ch == quote) {
+          quote = 0;
+        }
+      } else if (ch == '"' || ch == '\'') {
+        quote = ch;
+      } else if (ch == ' ' || ch == '\t') {
+        return i;
+      }
+    }
+    return std::string_view::npos;
+  }
+} // namespace
 
 void ConfigService::registerIpc(IpcService& ipc) {
   ipc.bind(nythera::cli::msg::configReload, [this](const std::string&) -> std::string {
@@ -29,14 +52,12 @@ void ConfigService::registerIpc(IpcService& ipc) {
   });
 
   ipc.bind(nythera::cli::msg::configSet, [this](const std::string& args) -> std::string {
-    auto tokens = StringUtils::splitShellWords(args);
-    if (!tokens || tokens->size() < 2) {
+    std::string deltaString = StringUtils::trim(args);
+    const auto end = configPathEnd(deltaString);
+    if (end == std::string::npos) {
       return "error: expected arguments: <path> <value>\n";
     }
-    const std::string path = (*tokens)[0];
-    const std::string value = StringUtils::trim(args.substr(path.size()));
-
-    const std::string deltaString = path + "=" + value;
+    deltaString[end] = '=';
     toml::table delta;
     try {
       delta = toml::parse(deltaString);

@@ -9,6 +9,27 @@ fail() {
   exit 1
 }
 
+isolation_root=$(mktemp -d "${TMPDIR:-/tmp}/nythera-config-validate-XXXXXX")
+trap 'rm -rf "$isolation_root"' EXIT
+mkdir -p "$isolation_root/home" "$isolation_root/config" "$isolation_root/state" \
+  "$isolation_root/data" "$isolation_root/cache" "$isolation_root/runtime"
+chmod 700 "$isolation_root/runtime"
+export HOME="$isolation_root/home"
+export NYTHERA_CONFIG_HOME="$isolation_root/config"
+export NYTHERA_STATE_HOME="$isolation_root/state"
+export NYTHERA_DATA_HOME="$isolation_root/data"
+unset NYTHERA_CACHE_HOME
+export XDG_CONFIG_HOME="$isolation_root/config"
+export XDG_STATE_HOME="$isolation_root/state"
+export XDG_DATA_HOME="$isolation_root/data"
+export XDG_CACHE_HOME="$isolation_root/cache"
+export XDG_CONFIG_DIRS="$isolation_root/config"
+export XDG_RUNTIME_DIR="$isolation_root/runtime"
+export GIO_USE_VFS=local
+export GVFS_DISABLE_FUSE=1
+export DBUS_SESSION_BUS_ADDRESS="unix:path=$isolation_root/runtime/disabled-bus"
+unset DBUS_STARTER_ADDRESS DBUS_STARTER_BUS_TYPE
+
 if valid_output=$("$nythera_bin" config validate tests/config_validate/generated-config 2>&1); then
   :
 else
@@ -85,14 +106,10 @@ esac
 # The exporter and the validator must agree on every section: whatever `config export
 # full` emits, `config validate` has to recognize. A section wired into one but not the
 # other (the historical failure mode) shows up here as an unknown section/setting.
-export_dir=$(mktemp -d)
-trap 'rm -rf "$export_dir"' EXIT
-mkdir -p "$export_dir/config" "$export_dir/state"
-XDG_CONFIG_HOME="$export_dir/config" XDG_STATE_HOME="$export_dir/state" \
-  "$nythera_bin" config export full > "$export_dir/full.toml" \
+"$nythera_bin" config export full > "$isolation_root/full.toml" \
   || fail "config export full failed"
 
-if export_output=$("$nythera_bin" config validate "$export_dir/full.toml" 2>&1); then
+if export_output=$("$nythera_bin" config validate "$isolation_root/full.toml" 2>&1); then
   :
 else
   status=$?
