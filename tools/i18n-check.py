@@ -61,7 +61,7 @@ def resolve_shared_translations_default() -> Path | None:
 
     try:
         res = subprocess.run(
-            ["pkg-config", "--variable=assetsdir", "nythera-lib"],
+            ["pkg-config", "--variable=assetsdir", "nythera-core"],
             capture_output=True,
             text=True,
             check=False,

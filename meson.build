@@ -106,23 +106,23 @@ pam_dep             = cc.find_library('pam')
 sndfile_dep = dependency('sndfile', required: true)
 
 nythera_lib_theme_dep = dependency('nythera-theme', method: 'pkg-config',
-  version: '>=0.1.0', static: false, allow_fallback: false)
+  version: '>=0.7.0', static: false, allow_fallback: false)
 nythera_lib_gui_dep = dependency('nythera-gui', method: 'pkg-config',
-  version: '>=0.1.0', static: false, allow_fallback: false)
+  version: '>=0.7.0', static: false, allow_fallback: false)
 nythera_lib_widgets_dep = dependency('nythera-widgets', method: 'pkg-config',
-  version: '>=0.1.0', static: false, allow_fallback: false)
+  version: '>=0.7.0', static: false, allow_fallback: false)
 nythera_lib_filedialogs_dep = dependency('nythera-filedialogs', method: 'pkg-config',
-  version: '>=0.1.0', static: false, allow_fallback: false)
+  version: '>=0.7.0', static: false, allow_fallback: false)
 nythera_lib_filesystem_dep = dependency('nythera-filesystem', method: 'pkg-config',
-  static: false, allow_fallback: false)
+  version: '>=0.7.0', static: false, allow_fallback: false)
 nythera_lib_network_dep = dependency('nythera-network', method: 'pkg-config',
-  static: false, allow_fallback: false)
+  version: '>=0.7.0', static: false, allow_fallback: false)
 nythera_lib_imaging_dep = dependency('nythera-imaging', method: 'pkg-config',
-  static: false, allow_fallback: false)
+  version: '>=0.7.0', static: false, allow_fallback: false)
 nythera_lib_config_dep = dependency('nythera-config', method: 'pkg-config',
-  static: false, allow_fallback: false)
+  version: '>=0.7.0', static: false, allow_fallback: false)
 nythera_lib_core_dep = dependency('nythera-core', method: 'pkg-config',
-  static: false, allow_fallback: false)
+  version: '>=0.7.0', static: false, allow_fallback: false)
 wayland_client_dep  = dependency('wayland-client')
 wayland_protos_dep  = dependency('wayland-protocols')
 cairo_dep           = dependency('cairo')

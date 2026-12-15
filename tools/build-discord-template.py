@@ -27,7 +27,7 @@ def shared_assets_dir():
 
     try:
         res = subprocess.run(
-            ["pkg-config", "--variable=assetsdir", "nythera-lib"],
+            ["pkg-config", "--variable=assetsdir", "nythera-core"],
             capture_output=True,
             text=True,
             check=False,
