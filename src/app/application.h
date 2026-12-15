@@ -288,7 +288,7 @@ private:
   };
   HttpClient m_httpClient;
   FileWatcher m_fileWatcher;
-  nythera::theme::CommunityPaletteService m_communityPaletteService{m_httpClient};
+  nythera::theme::CommunityPaletteService m_communityPaletteService{m_httpClient.downloader()};
   nythera::theme::CommunityTemplateService m_communityTemplateService{m_httpClient};
   nythera::theme::ShellThemeService m_themeService{m_configService, m_httpClient};
   nythera::theme::TemplateApplyService m_templateApplyService{m_configService};

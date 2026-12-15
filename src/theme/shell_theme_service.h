@@ -3,6 +3,7 @@
 #include "theme/theme_service.h"
 
 class ConfigService;
+class HttpClient;
 class IpcService;
 
 namespace nythera::theme {

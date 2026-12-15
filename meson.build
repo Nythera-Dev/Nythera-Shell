@@ -105,7 +105,13 @@ libical_dep         = dependency('libical')
 pam_dep             = cc.find_library('pam')
 sndfile_dep = dependency('sndfile', required: true)
 
-nythera_lib_dep = dependency('nythera-lib', method: 'pkg-config',
+nythera_lib_theme_dep = dependency('nythera-theme', method: 'pkg-config',
+  version: '>=0.1.0', static: false, allow_fallback: false)
+nythera_lib_gui_dep = dependency('nythera-gui', method: 'pkg-config',
+  version: '>=0.1.0', static: false, allow_fallback: false)
+nythera_lib_widgets_dep = dependency('nythera-widgets', method: 'pkg-config',
+  version: '>=0.1.0', static: false, allow_fallback: false)
+nythera_lib_filedialogs_dep = dependency('nythera-filedialogs', method: 'pkg-config',
   version: '>=0.1.0', static: false, allow_fallback: false)
 nythera_lib_filesystem_dep = dependency('nythera-filesystem', method: 'pkg-config',
   static: false, allow_fallback: false)
@@ -815,7 +821,10 @@ _nythera_inc = [
 
 # ── Application library and executable ────────────────────────────────────────
 _nythera_system_dependencies = [
-  nythera_lib_dep,
+  nythera_lib_theme_dep,
+  nythera_lib_gui_dep,
+  nythera_lib_widgets_dep,
+  nythera_lib_filedialogs_dep,
   nythera_lib_core_dep,
   nythera_lib_config_dep,
   nythera_lib_filesystem_dep,

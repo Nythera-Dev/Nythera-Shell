@@ -1,4 +1,6 @@
 #include "config/config_service.h"
+#include "net/http_client.h"
+#include "render/wallpaper_palette_decoder.h"
 #include "theme/custom_palettes.h"
 #include "theme/fixed_palette.h"
 #include "theme/scheme.h"
@@ -10,7 +12,8 @@
 namespace nythera::theme {
 
   ShellThemeService::ShellThemeService(ConfigService& config, HttpClient& httpClient)
-      : ThemeService(config, httpClient), m_shellConfig(config) {}
+      : ThemeService(config, httpClient.downloader(), decodeWallpaperPalette),
+        m_shellConfig(config) {}
 
   void ShellThemeService::toggleLightDark() {
     const auto next = isLightMode() ? ThemeMode::Dark : ThemeMode::Light;

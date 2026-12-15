@@ -6,7 +6,6 @@
 #include "core/deferred_call.h"
 #include "core/log_file.h"
 #include "core/timer_manager.h"
-#include "net/http_client.h"
 #include "tests/test_check.h"
 #include "tests/test_isolation.h"
 #include "theme/builtin_palettes.h"
@@ -42,8 +41,7 @@ namespace {
     }
 
     ConfigService config;
-    HttpClient http;
-    nythera::theme::ThemeService theme(config, http);
+    nythera::theme::ThemeService theme(config);
 
     Resolution result;
     theme.setResolvedCallback(
@@ -240,8 +238,7 @@ int main() {
       // Live reload from empty state when shared theme.toml is created externally.
       std::filesystem::remove_all(nytheraDir);
       ConfigService watched(ConfigService::SettingsAccess::InheritanceOnly);
-      HttpClient http;
-      nythera::theme::ThemeService theme(watched, http);
+      nythera::theme::ThemeService theme(watched);
       std::string latestMode;
       theme.setResolvedCallback(
           [&latestMode](const nythera::theme::GeneratedPalette&, std::string_view mode) {
