@@ -2,7 +2,6 @@
 #include "config/config_service.h"
 #include "config/config_types.h"
 #include "config/config_validate.h"
-#include "core/timer_manager.h"
 #include "core/toml.h"
 #include "ipc/ipc_service.h"
 #include "launcher/usage_tracker.h"
@@ -10,16 +9,15 @@
 #include "shell/settings/settings_reload_gate.h"
 #include "test_check.h"
 #include "test_isolation.h"
+#include "test_timers.h"
 
 #include <algorithm>
-#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <poll.h>
 #include <string>
 #include <string_view>
-#include <thread>
 #include <utility>
 #include <vector>
 
@@ -481,8 +479,7 @@ enabled = true
     if (pfd.fd >= 0 && ::poll(&pfd, 1, 50) > 0 && (pfd.revents & POLLIN) != 0) {
       config.checkReload();
     }
-    std::this_thread::sleep_for(std::chrono::milliseconds(170));
-    TimerManager::instance().tick();
+    nythera::test::drainOneShotTimers();
     TEST_CHECK(reloadCount == reloadsBeforePoll);
 
     // External write to config.toml IS detected via watchFd and triggers reload.
@@ -492,8 +489,7 @@ enabled = true
     pfd.revents = 0;
     TEST_CHECK(pfd.fd >= 0 && ::poll(&pfd, 1, 500) == 1 && (pfd.revents & POLLIN) != 0);
     config.checkReload();
-    std::this_thread::sleep_for(std::chrono::milliseconds(170));
-    TimerManager::instance().tick();
+    nythera::test::drainOneShotTimers();
     TEST_CHECK(reloadCount == reloadsBeforePoll + 1);
     TEST_CHECK(config.config().accessibility.uiScale == 1.6F);
   }
@@ -637,8 +633,7 @@ enabled = true
       pollfd pfd{.fd = config.watchFd(), .events = POLLIN, .revents = 0};
       TEST_CHECK(pfd.fd >= 0 && ::poll(&pfd, 1, 500) == 1 && (pfd.revents & POLLIN) != 0);
       config.checkReload();
-      std::this_thread::sleep_for(std::chrono::milliseconds(170));
-      TimerManager::instance().tick();
+      nythera::test::drainOneShotTimers();
       TEST_CHECK(reloadCount == 1);
       TEST_CHECK(config.config().theme.mode == ThemeMode::Light);
       TEST_CHECK(!config.config().theme.pureBlackDark);
@@ -943,8 +938,7 @@ enabled = true
     pollfd pfd{.fd = config.watchFd(), .events = POLLIN, .revents = 0};
     TEST_CHECK(pfd.fd >= 0 && ::poll(&pfd, 1, 500) == 1 && (pfd.revents & POLLIN) != 0);
     config.checkReload();
-    std::this_thread::sleep_for(std::chrono::milliseconds(170));
-    TimerManager::instance().tick();
+    nythera::test::drainOneShotTimers();
     TEST_CHECK(config.config().bars.front().thickness == 44);
     TEST_CHECK(appliedReloads == 0);
     TEST_CHECK(uiRenderedThickness == 38);
@@ -968,8 +962,7 @@ enabled = true
     pfd = {.fd = config.watchFd(), .events = POLLIN, .revents = 0};
     TEST_CHECK(::poll(&pfd, 1, 500) == 1 && (pfd.revents & POLLIN) != 0);
     config.checkReload();
-    std::this_thread::sleep_for(std::chrono::milliseconds(170));
-    TimerManager::instance().tick();
+    nythera::test::drainOneShotTimers();
     TEST_CHECK(appliedReloads == 2);
     TEST_CHECK(uiRenderedThickness == 50);
   }

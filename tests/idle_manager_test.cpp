@@ -1,7 +1,7 @@
 #include "core/deferred_call.h"
-#include "core/timer_manager.h"
 #include "ext-idle-notify-v1-test-server-protocol.h"
 #include "idle/idle_manager.h"
+#include "test_timers.h"
 #include "tests/test_check.h"
 #include "wayland/wayland_connection.h"
 
@@ -416,9 +416,8 @@ namespace {
     TEST_CHECK(fixture.server.notification(5000) != screen);
   }
 
-  void outlastInhibitReleaseDebounce(Fixture& fixture) {
-    std::this_thread::sleep_for(std::chrono::milliseconds(1100));
-    TimerManager::instance().tick();
+  void dispatchInhibitRelease(Fixture& fixture) {
+    nythera::test::drainOneShotTimers();
     fixture.sync();
   }
 
@@ -432,13 +431,13 @@ namespace {
     // A renewal inside the debounce keeps the countdown instead of restarting it.
     fixture.idle.setScreenSaverInhibitLocks(0);
     fixture.idle.setScreenSaverInhibitLocks(1);
-    outlastInhibitReleaseDebounce(fixture);
+    dispatchInhibitRelease(fixture);
     TEST_CHECK(fixture.server.notification(60000) == screen);
 
     // The cancelled fade left an already-idled notification; the release must re-arm it.
     fixture.idle.setScreenSaverInhibitLocks(0);
     TEST_CHECK(fixture.server.notification(60000) == screen);
-    outlastInhibitReleaseDebounce(fixture);
+    dispatchInhibitRelease(fixture);
     TEST_CHECK(fixture.server.notifications()[screen].resource == nullptr);
     const auto restarted = fixture.server.notification(60000);
     fixture.send(restarted);
