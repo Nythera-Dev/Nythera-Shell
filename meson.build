@@ -107,6 +107,8 @@ sndfile_dep = dependency('sndfile', required: true)
 
 nythera_lib_dep = dependency('nythera-lib', method: 'pkg-config',
   version: '>=0.1.0', static: false, allow_fallback: false)
+nythera_lib_core_dep = dependency('nythera-core', method: 'pkg-config',
+  static: false, allow_fallback: false)
 wayland_client_dep  = dependency('wayland-client')
 wayland_protos_dep  = dependency('wayland-protocols')
 cairo_dep           = dependency('cairo')
@@ -795,6 +797,7 @@ _nythera_inc = [
 # ── Application library and executable ────────────────────────────────────────
 _nythera_system_dependencies = [
   nythera_lib_dep,
+  nythera_lib_core_dep,
   wayland_client_dep,
   cairo_dep,
   pango_dep,
