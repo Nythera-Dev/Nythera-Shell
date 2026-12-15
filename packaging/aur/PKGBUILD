@@ -1,30 +1,33 @@
 # Maintainer: Nythera Dev <https://github.com/Nythera-Dev>
 _pkgname=nythera
 pkgname=${_pkgname}-git
-pkgver=0.1.0.r0.g000000000000
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='Nythera Wayland Shell'
 arch=(x86_64)
 url='https://github.com/Nythera-Dev/Nythera-Shell'
 license=(MIT)
-depends=('nythera-lib-git>=0.1.0' libnythera_lib.so
-         cairo curl glib2 jemalloc libgcc libical libpipewire libqalculate
+depends=('nythera-lib-core-git>=0.7.0' libnythera_core.so
+         'nythera-lib-config-git>=0.7.0' libnythera_config.so
+         'nythera-lib-filesystem-git>=0.7.0' libnythera_filesystem.so
+         'nythera-lib-network-git>=0.7.0' libnythera_network.so
+         'nythera-lib-imaging-git>=0.7.0' libnythera_imaging.so
+         'nythera-lib-theme-git>=0.7.0' libnythera_theme.so
+         'nythera-lib-gui-git>=0.7.0' libnythera_gui.so
+         'nythera-lib-widgets-git>=0.7.0' libnythera_widgets.so
+         'nythera-lib-filedialogs-git>=0.7.0' libnythera_filedialogs.so
+         cairo curl glib2 glibc libglvnd libwireplumber jemalloc libgcc libical libpipewire libqalculate
          libsecret libsndfile libsodium libstdc++ libwebp libxkbcommon libxml2
          nlohmann-json pam pango polkit sdbus-cpp tomlplusplus wayland
          wireplumber)
 optdepends=('gpu-screen-recorder: native screen recording and replay buffer'
             'slurp: region selection for screen recording')
 makedepends=(git meson ninja pkgconf wayland-protocols)
-provides=("${_pkgname}=${pkgver%%.r*}")
+provides=("${_pkgname}=${pkgver}")
 conflicts=("$_pkgname")
 options=(!debug)
 source=("${_pkgname}::git+${url}.git#branch=testing")
 sha256sums=(SKIP)
-
-pkgver() {
-  cd "$srcdir/$_pkgname"
-  printf '%s.r%s.g%s' "$(cat VERSION)" "$(git rev-list --count HEAD)" "$(git rev-parse --short=12 HEAD)"
-}
 
 build() {
   arch-meson "$srcdir/$_pkgname" "$srcdir/build" -Dtests=disabled -Dnative_optimizations=false

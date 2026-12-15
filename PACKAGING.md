@@ -4,7 +4,7 @@ Nythera is an experimental fork of [Noctalia](https://github.com/noctalia-dev/no
 
 ## Current packaging status
 
-Separate Arch package recipes exist for [NytheraLib](https://github.com/Nythera-Dev/NytheraLib), Nythera Shell (`packaging/arch/PKGBUILD`), and [Nythera Files](https://github.com/Nythera-Dev/Nythera-Files). Stable packages are built from their respective `main` branches and development builds use `dev`. See [BUILDING.md](BUILDING.md) for source builds.
+Separate Arch package recipes exist for [NytheraLib](https://github.com/Nythera-Dev/NytheraLib), Nythera Shell (`packaging/arch/PKGBUILD`), and [Nythera Files](https://github.com/Nythera-Dev/Nythera-Files). Development uses `dev`. Lib and Files publish from approved `testing` revisions. Shell AUR publication remains disabled. See [BUILDING.md](BUILDING.md) for source builds.
 
 ## Current technical identity
 
@@ -51,7 +51,7 @@ No special linker is required. The default linker from the compiler driver is fi
 
 - Build system: [Meson](https://mesonbuild.com/) + Ninja. The repo’s [`justfile`](justfile) is convenience only; packaging can call Meson directly.
 - Language / toolchain: see [Compilers / linkers](#compilers--linkers).
-- Install NytheraLib before configuring. The Arch package declares `nythera-lib>=0.1.0` and `libnythera_lib.so`, matching the Meson minimum constraint.
+- Install NytheraLib before configuring. The Arch package declares versioned package and SONAME dependencies for the nine NytheraLib modules required by Meson. Each module requires version `0.7.0` or newer.
 - Recommended: `meson setup build --buildtype=release`, then compile/install.
 - Do **not** enable `-Dnative_optimizations=true` for distro packages (CPU-local codegen; not portable).
 - Tests: `-Dtests=disabled` (or leave `auto`, which skips tests for release).

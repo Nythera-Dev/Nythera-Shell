@@ -12,10 +12,10 @@
 #include "shell/tray/tray_identifier.h"
 #include "shell/tray/tray_theme_path_index.h"
 #include "system/desktop_entry.h"
-#include "ui/app_icon_colorization.h"
 #include "ui/builders.h"
 #include "ui/controls/image.h"
 #include "ui/palette.h"
+#include "ui/shell_icon_colorization.h"
 #include "ui/style.h"
 #include "util/string_utils.h"
 

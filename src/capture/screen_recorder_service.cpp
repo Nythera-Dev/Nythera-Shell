@@ -1,5 +1,6 @@
 #include "capture/screen_recorder_service.h"
 
+#include "app/shell_identity.h"
 #include "cli/schema_msg.h"
 #include "compositors/compositor_platform.h"
 #include "config/application_paths.h"
@@ -92,7 +93,7 @@ void ScreenRecorderService::initialize(
   m_indicator.initialize(wayland, renderContext);
   m_onChange = std::move(onChange);
   m_lifetime = std::make_shared<int>(0);
-  m_logPath = std::filesystem::path(FileUtils::applicationStateDir(FileUtils::Application::Shell))
+  m_logPath = std::filesystem::path(FileUtils::applicationStateDir(kShellApplicationPathScope))
       / "screen_recorder"
       / "gpu-screen-recorder.log";
   m_available = process::commandExists("gpu-screen-recorder")

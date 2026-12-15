@@ -1,5 +1,6 @@
 #include "shell/profile/avatar_path.h"
 
+#include "app/shell_identity.h"
 #include "config/application_paths.h"
 #include "config/config_service.h"
 #include "config/config_types.h"
@@ -25,7 +26,7 @@ namespace {
   constexpr int kAvatarSourceWarnSize = 4 * kAccountsAvatarMaxSize;
 
   [[nodiscard]] std::filesystem::path avatarCacheDirectory() {
-    const auto cache = FileUtils::applicationCacheDir(FileUtils::Application::Shell);
+    const auto cache = FileUtils::applicationCacheDir(kShellApplicationPathScope);
     return std::filesystem::path(cache);
   }
 

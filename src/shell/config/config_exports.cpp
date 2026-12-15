@@ -7,6 +7,7 @@
 #include "config/config_service.h"
 #include "config/schema/config_schema.h"
 #include "config/schema/diagnostics.h"
+#include "config/shell_merge.h"
 #include "config/widget_config.h"
 #include "core/build_info.h"
 #include "core/log.h"
@@ -61,7 +62,12 @@ namespace {
     if (!sharedThemePath.empty()) {
       baseFiles.emplace_back(sharedThemePath);
     }
-    auto mergeResult = nythera::config::mergeConfigWithIncludes(configDir, baseFiles);
+    auto mergeResult = nythera::config::mergeConfigWithIncludes(
+        configDir,
+        baseFiles,
+        {},
+        nythera::config::kSessionActions
+    );
     toml::table merged = std::move(mergeResult.merged);
     if (!mergeResult.firstError.empty()) {
       const std::string located = mergeResult.firstErrorOrigin.prefixed(mergeResult.firstError);

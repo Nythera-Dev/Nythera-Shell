@@ -1,5 +1,6 @@
 #include "scripting/plugin_file_cache.h"
 
+#include "app/shell_identity.h"
 #include "config/application_paths.h"
 #include "config/config_types.h"
 #include "core/deferred_call.h"
@@ -65,7 +66,7 @@ namespace scripting {
       const std::string& pluginSubdir,
       const std::string& filename
   ) {
-    const std::string base = FileUtils::applicationCacheDir(FileUtils::Application::Shell);
+    const std::string base = FileUtils::applicationCacheDir(kShellApplicationPathScope);
     if (base.empty()) {
       return {};
     }
@@ -88,7 +89,7 @@ namespace scripting {
     // Drop the git-fetched on-disk copies too: cacheFilePath() is keyed only by source
     // name and filename, not revision, so a source that advanced HEAD would keep serving
     // its previous thumbnail/README until the cache file is removed.
-    const std::string base = FileUtils::applicationCacheDir(FileUtils::Application::Shell);
+    const std::string base = FileUtils::applicationCacheDir(kShellApplicationPathScope);
     if (!base.empty()) {
       const std::filesystem::path cacheRoot = std::filesystem::path(base) / "plugin-cache";
       plugin_paths::removeTreeUnder(cacheRoot / sourceName, cacheRoot);

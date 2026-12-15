@@ -35,7 +35,7 @@ class WeatherService;
 class GammaService;
 
 namespace nythera::theme {
-  class ThemeService;
+  class ShellThemeService;
 }
 namespace scripting {
   class ScriptApiContext;
@@ -63,7 +63,7 @@ struct ControlCenterServices {
   SystemMonitorService* sysmon = nullptr;
   ScreenTimeService* screenTime = nullptr;
   GammaService* nightLight = nullptr;
-  nythera::theme::ThemeService* theme = nullptr;
+  nythera::theme::ShellThemeService* theme = nullptr;
   IdleInhibitor* idleInhibitor = nullptr;
   DependencyService* dependencies = nullptr;
   CompositorPlatform* platform = nullptr;

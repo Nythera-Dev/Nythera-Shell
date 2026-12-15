@@ -1,6 +1,7 @@
 #include "config/config_merge.h"
 #include "config/config_service.h"
 #include "config/schema/ranges.h"
+#include "config/shell_merge.h"
 #include "config/widget_config.h"
 #include "core/files/resource_paths.h"
 #include "core/input/key_chord.h"
@@ -1254,7 +1255,13 @@ bool ConfigService::validateOverride(
   if (!m_sharedThemePath.empty()) {
     baseFiles.emplace_back(m_sharedThemePath);
   }
-  auto current = nythera::config::mergeConfigWithSources(m_configDir, {}, baseFiles);
+  auto current = nythera::config::mergeConfigWithSources(
+      m_configDir,
+      {},
+      baseFiles,
+      {},
+      nythera::config::kSessionActions
+  );
   if (!current.config.firstError.empty()) {
     m_lastMutationError =
         current.config.firstErrorOrigin.prefixedShort(m_configDir, current.config.firstError);

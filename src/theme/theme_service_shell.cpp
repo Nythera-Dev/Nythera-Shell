@@ -1,23 +1,29 @@
 #include "config/config_service.h"
+#include "net/http_client.h"
+#include "render/wallpaper_palette_decoder.h"
 #include "theme/custom_palettes.h"
 #include "theme/fixed_palette.h"
 #include "theme/scheme.h"
-#include "theme/theme_service.h"
+#include "theme/shell_theme_service.h"
 
 #include <string>
 #include <utility>
 
 namespace nythera::theme {
 
-  void ThemeService::toggleLightDark() {
-    const auto next = m_isLightMode ? ThemeMode::Dark : ThemeMode::Light;
+  ShellThemeService::ShellThemeService(ConfigService& config, HttpClient& httpClient)
+      : ThemeService(config, httpClient.downloader(), decodeWallpaperPalette),
+        m_shellConfig(config) {}
+
+  void ShellThemeService::toggleLightDark() {
+    const auto next = isLightMode() ? ThemeMode::Dark : ThemeMode::Light;
     // Persist via ConfigService → StateService. The resulting overrides-change
     // callback rebuilds the Config and fires the reload callbacks, which call
     // ThemeService::onConfigReload() to transition to the new palette.
-    m_config.setThemeMode(next);
+    m_shellConfig.setThemeMode(next);
   }
 
-  void ThemeService::cycleMode() {
+  void ShellThemeService::cycleMode() {
     ThemeMode next = ThemeMode::Dark;
     switch (configuredMode()) {
     case ThemeMode::Dark:
@@ -30,11 +36,13 @@ namespace nythera::theme {
       next = ThemeMode::Dark;
       break;
     }
-    m_config.setThemeMode(next);
+    m_shellConfig.setThemeMode(next);
   }
 
-  bool
-  ThemeService::saveWallpaperPaletteAsCustom(std::string* paletteNameOut, std::string* errorOut) {
+  bool ShellThemeService::saveWallpaperPaletteAsCustom(
+      std::string* paletteNameOut,
+      std::string* errorOut
+  ) {
     auto fail = [errorOut](std::string message) {
       if (errorOut != nullptr) {
         *errorOut = std::move(message);
@@ -42,12 +50,12 @@ namespace nythera::theme {
       return false;
     };
 
-    const auto& cfg = m_config.config().theme;
+    const auto& cfg = m_shellConfig.config().theme;
     if (cfg.source != PaletteSource::Wallpaper) {
       return fail("palette source is not wallpaper");
     }
 
-    const std::string wallpaperPath = m_config.getPaletteWallpaperPath();
+    const std::string wallpaperPath = m_shellConfig.getPaletteWallpaperPath();
     auto generated = resolveWallpaperGenerated(cfg, wallpaperPath);
     if (!generated) {
       return fail("failed to generate palette from wallpaper");
@@ -66,7 +74,7 @@ namespace nythera::theme {
       return false;
     }
 
-    if (!m_config.setThemeColorScheme(PaletteSource::Custom, name)) {
+    if (!m_shellConfig.setThemeColorScheme(PaletteSource::Custom, name)) {
       return fail("failed to switch palette source to custom");
     }
 

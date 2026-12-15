@@ -1,5 +1,6 @@
 #include "theme/template_apply_service.h"
 
+#include "app/shell_identity.h"
 #include "config/application_paths.h"
 #include "config/config_export.h"
 #include "config/config_service.h"
@@ -52,7 +53,7 @@ namespace nythera::theme {
     }
 
     std::filesystem::path userTemplateConfigPath() {
-      const std::string configDir = FileUtils::applicationConfigDir(FileUtils::Application::Shell);
+      const std::string configDir = FileUtils::applicationConfigDir(kShellApplicationPathScope);
       if (configDir.empty()) {
         return "nythera.toml";
       }

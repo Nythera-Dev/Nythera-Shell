@@ -2,7 +2,7 @@
 #include "config/config_service.h"
 #include "config/config_types.h"
 #include "ipc/ipc_service.h"
-#include "theme/theme_service.h"
+#include "theme/shell_theme_service.h"
 #include "util/string_utils.h"
 
 #include <string_view>
@@ -68,7 +68,7 @@ namespace nythera::theme {
     }
   } // namespace
 
-  void ThemeService::registerIpc(IpcService& ipc) {
+  void ShellThemeService::registerIpc(IpcService& ipc) {
     ipc.bind(nythera::cli::msg::themeModeToggle, [this](const std::string&) -> std::string {
       toggleLightDark();
       return "ok\n";
@@ -90,13 +90,13 @@ namespace nythera::theme {
       if (!mode.has_value()) {
         return "error: expected dark, light, or auto\n";
       }
-      m_config.setThemeMode(*mode);
+      m_shellConfig.setThemeMode(*mode);
       return "ok\n";
     });
     ipc.bind(
         nythera::cli::msg::colorSchemeGet,
         [this](const std::string&) -> std::string {
-          return formatColorSchemeLine(m_config.config().theme);
+          return formatColorSchemeLine(m_shellConfig.config().theme);
         },
         IpcService::HandlerOptions{
             .actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden
@@ -109,7 +109,7 @@ namespace nythera::theme {
       if (!parseColorSchemeSetArgs(args, source, value, error)) {
         return error;
       }
-      if (!m_config.setThemeColorScheme(source, value)) {
+      if (!m_shellConfig.setThemeColorScheme(source, value)) {
         return "error: unknown scheme/palette or settings not writable\n";
       }
       return "ok\n";

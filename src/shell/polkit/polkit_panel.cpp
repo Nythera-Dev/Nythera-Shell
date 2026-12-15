@@ -11,11 +11,11 @@
 #include "render/scene/input_area.h"
 #include "shell/panel/panel_manager.h"
 #include "system/desktop_entry.h"
-#include "ui/app_icon_colorization.h"
 #include "ui/builders.h"
 #include "ui/controls/glyph.h"
 #include "ui/controls/image.h"
 #include "ui/palette.h"
+#include "ui/shell_icon_colorization.h"
 #include "ui/style.h"
 
 #include <algorithm>

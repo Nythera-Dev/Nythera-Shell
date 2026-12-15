@@ -14,11 +14,11 @@
 #include "system/internal_app_metadata.h"
 #include "system/screen_time_service.h"
 #include "time/time_format.h"
-#include "ui/app_icon_colorization.h"
 #include "ui/builders.h"
 #include "ui/controls/image.h"
 #include "ui/controls/scroll_view.h"
 #include "ui/palette.h"
+#include "ui/shell_icon_colorization.h"
 #include "ui/style.h"
 #include "ui/tooltip/tooltip_content.h"
 

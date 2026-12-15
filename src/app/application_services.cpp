@@ -78,8 +78,8 @@
 #include "system/easyeffects_service.h"
 #include "system/keyboard_backlight_service.h"
 #include "system/system_monitor_service.h"
-#include "ui/app_icon_colorization.h"
 #include "ui/controls/input.h"
+#include "ui/shell_icon_colorization.h"
 #include "ui/style.h"
 #include "ui/tooltip/tooltip_manager.h"
 

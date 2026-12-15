@@ -14,12 +14,12 @@
 #include "system/desktop_entry.h"
 #include "system/easyeffects_service.h"
 #include "system/icon_resolver.h"
-#include "ui/app_icon_colorization.h"
 #include "ui/builders.h"
 #include "ui/controls/context_menu.h"
 #include "ui/controls/context_menu_popup.h"
 #include "ui/controls/image.h"
 #include "ui/palette.h"
+#include "ui/shell_icon_colorization.h"
 #include "util/string_utils.h"
 
 #include <algorithm>

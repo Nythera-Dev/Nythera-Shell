@@ -1,5 +1,6 @@
 #include "calendar/calendar_service.h"
 
+#include "app/shell_identity.h"
 #include "calendar/caldav_client.h"
 #include "calendar/caldav_discovery.h"
 #include "calendar/calendar_cache.h"
@@ -1802,7 +1803,7 @@ CalendarService::operationResult(security::SecretStoreStatus status) {
 }
 
 std::filesystem::path CalendarService::cacheFilePath() {
-  const auto cache = FileUtils::applicationCacheDir(FileUtils::Application::Shell);
+  const auto cache = FileUtils::applicationCacheDir(kShellApplicationPathScope);
   return std::filesystem::path(cache.empty() ? "/tmp/nythera" : cache) / "calendar" / "events.enc";
 }
 

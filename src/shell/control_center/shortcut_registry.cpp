@@ -21,7 +21,7 @@
 #include "shell/panel/panel_manager.h"
 #include "system/gamma_service.h"
 #include "system/weather_service.h"
-#include "theme/theme_service.h"
+#include "theme/shell_theme_service.h"
 
 #include <array>
 #include <cmath>
@@ -215,7 +215,7 @@ namespace {
 
   class DarkModeShortcut final : public Shortcut {
   public:
-    explicit DarkModeShortcut(nythera::theme::ThemeService* svc) : m_svc(svc) {}
+    explicit DarkModeShortcut(nythera::theme::ShellThemeService* svc) : m_svc(svc) {}
     std::string_view id() const override { return "dark_mode"; }
     std::string defaultLabel() const override {
       return i18n::tr("control-center.shortcuts.dark-mode.dark");
@@ -248,7 +248,7 @@ namespace {
     }
 
   private:
-    nythera::theme::ThemeService* m_svc;
+    nythera::theme::ShellThemeService* m_svc;
   };
 
   class IdleInhibitorShortcut final : public Shortcut {

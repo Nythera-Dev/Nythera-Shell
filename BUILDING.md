@@ -139,9 +139,9 @@ The sources are built as C++23, which requires GCC 13+ or Clang 16+. Current rol
 
 Requires [just](https://github.com/casey/just) and [meson](https://mesonbuild.com/).
 
-Install a compatible [NytheraLib](https://github.com/Nythera-Dev/NytheraLib) first (`just build && just install debug` in that checkout installs into `~/.local/opt/nythera-lib`). Nythera Shell requires the installed `nythera-lib` pkg-config module at version 0.1.x (0.1.0 or newer). On Arch, install the library package with Pacman. For coordinated development, build the library from its `dev` branch and follow the installation and rebuild discipline in NytheraLib's `README.md`.
+Install a compatible [NytheraLib](https://github.com/Nythera-Dev/NytheraLib) first (`just build && just install debug` in that checkout installs into `~/.local/opt/nythera-lib`). Nythera Shell requires the `nythera-core`, `nythera-config`, `nythera-filesystem`, `nythera-network`, `nythera-imaging`, `nythera-theme`, `nythera-gui`, `nythera-widgets`, and `nythera-filedialogs` pkg-config modules, each at version 0.7.0 or newer. On Arch, install the corresponding NytheraLib module packages with Pacman. For coordinated development, build the library from its `dev` branch and follow the installation and rebuild discipline in NytheraLib's `README.md`.
 
-When `nythera-lib` is not already resolvable via system `pkg-config` or an explicit `PKG_CONFIG_PATH`, `just configure`, `just build`, and `just test` automatically check `~/.local/opt/nythera-lib/lib/pkgconfig` without modifying your shell configuration. Explicit `PKG_CONFIG_PATH` settings and system installations retain precedence.
+When the full module set is unavailable via system `pkg-config` or an explicit `PKG_CONFIG_PATH`, `just configure`, `just build`, and `just test` automatically check `~/.local/opt/nythera-lib/lib/pkgconfig` without modifying your shell configuration. A complete module set on the existing search path retains precedence. Otherwise a complete local installation takes priority over partial sets.
 
 If invoking Meson directly without `just`, or switching an existing build directory to a different NytheraLib prefix, pass `PKG_CONFIG_PATH` or point Meson at that installation and clear cached dependency paths:
 

@@ -1037,7 +1037,7 @@ void Application::initNotificationAndOsd() {
     m_osdOverlay.show(customOsdContent(icon, value, progress, inactive));
   });
   {
-    const std::string configDir = FileUtils::applicationConfigDir(FileUtils::Application::Files);
+    const std::string configDir = FileUtils::applicationConfigDir("files");
     auto& filesMonitor = m_appConfigMonitors.addMonitor({
         .appId = "files",
         .displayName = "Nythera Files",

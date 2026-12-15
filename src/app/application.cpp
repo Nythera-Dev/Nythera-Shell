@@ -1,6 +1,7 @@
 #include "application.h"
 
 #include "app/main_loop.h"
+#include "app/shell_identity.h"
 #include "compositors/umbriel/umbriel_audio_provider.h"
 #include "config/application_paths.h"
 #include "config/config_types.h"
@@ -109,7 +110,7 @@ namespace {
   }
 
   std::filesystem::path shellThumbnailCacheDir() {
-    const auto cache = FileUtils::applicationCacheDir(FileUtils::Application::Shell);
+    const auto cache = FileUtils::applicationCacheDir(kShellApplicationPathScope);
     return cache.empty() ? std::filesystem::path{} : std::filesystem::path(cache) / "thumbnails";
   }
 } // namespace
@@ -180,7 +181,7 @@ Application::~Application() {
 }
 
 void Application::run(const std::function<void()>& startupReadyCallback) {
-  initLogFile({.application = "shell", .basename = "nythera"});
+  initLogFile({.application = kShellApplicationPathScope, .basename = "nythera"});
   initLogLevelFromEnvironment();
   kLog.info("nythera {}", nythera::build_info::displayVersion());
   // Claim the tray watcher name first. The tray UI itself is wired up later.
