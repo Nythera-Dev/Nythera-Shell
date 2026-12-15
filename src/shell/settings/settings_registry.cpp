@@ -19,8 +19,8 @@
 #include "system/sysmon_threshold_profile.h"
 #include "theme/builtin_palettes.h"
 #include "theme/builtin_templates.h"
-#include "ui/app_icon_colorization.h"
 #include "ui/palette_swatch_preview.h"
+#include "ui/shell_icon_colorization.h"
 #include "util/file_utils.h"
 #include "util/string_utils.h"
 

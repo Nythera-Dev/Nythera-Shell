@@ -1,5 +1,6 @@
 #include "system/weather_service.h"
 
+#include "app/shell_identity.h"
 #include "config/application_paths.h"
 #include "config/config_service.h"
 #include "core/log.h"
@@ -732,7 +733,7 @@ std::filesystem::path WeatherService::transportCacheDir() {
 }
 
 std::filesystem::path WeatherService::stateCacheFilePath() {
-  if (const auto cache = FileUtils::applicationCacheDir(FileUtils::Application::Shell);
+  if (const auto cache = FileUtils::applicationCacheDir(kShellApplicationPathScope);
       !cache.empty()) {
     return std::filesystem::path(cache) / "weather.json";
   }

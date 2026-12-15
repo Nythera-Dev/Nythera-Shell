@@ -107,6 +107,8 @@ sndfile_dep = dependency('sndfile', required: true)
 
 nythera_lib_dep = dependency('nythera-lib', method: 'pkg-config',
   version: '>=0.1.0', static: false, allow_fallback: false)
+nythera_lib_config_dep = dependency('nythera-config', method: 'pkg-config',
+  static: false, allow_fallback: false)
 nythera_lib_core_dep = dependency('nythera-core', method: 'pkg-config',
   static: false, allow_fallback: false)
 wayland_client_dep  = dependency('wayland-client')
@@ -322,6 +324,16 @@ _nythera_shell_sources = files(
   'src/theme/template_engine.cpp',
   'src/theme/cli.cpp',
   'src/shell/tooltip/tooltip_shell_policy.cpp',
+  'src/config/config_export.cpp',
+  'src/config/config_migrations.cpp',
+  'src/config/config_overrides.cpp',
+  'src/config/config_service.cpp',
+  'src/config/config_types.cpp',
+  'src/config/schema/config_schema.cpp',
+  'src/config/schema/config_sections.cpp',
+  'src/config/widget_config.cpp',
+  'src/notification/notification_filter.cpp',
+  'src/ui/shell_icon_colorization.cpp',
   'src/config/config_credentials.cpp',
   'src/theme/theme_service_ipc.cpp',
   'src/theme/theme_service_shell.cpp',
@@ -330,6 +342,7 @@ _nythera_shell_sources = files(
   'src/shell/config/config_validation_hooks.cpp',
   'src/config/config_validate.cpp',
   'src/config/cli.cpp',
+  'src/cli/shell_completions.cpp',
   'src/shell/config/config_ipc.cpp',
   'src/ipc/ipc_service.cpp',
   'src/notification/notification_manager.cpp',
@@ -798,6 +811,7 @@ _nythera_inc = [
 _nythera_system_dependencies = [
   nythera_lib_dep,
   nythera_lib_core_dep,
+  nythera_lib_config_dep,
   wayland_client_dep,
   cairo_dep,
   pango_dep,
@@ -991,6 +1005,14 @@ if build_tests
     'capsule_group_style_persist',
     'clipboard_service',
     'clipboard_storage_permissions',
+    'cli_schema',
+    'capsule_group_reconcile',
+    'config_migration',
+    'config_path_resolution',
+    'config_widget',
+    'monitor_selector',
+    'notification_filter',
+    'theme_shell_mode',
     'config_override_mutation',
     'config_schema_roundtrip',
     'config_set_ipc',
@@ -1122,12 +1144,17 @@ if build_tests
   ]
 
   test_python = find_program('python3', required: false)
+  test_identity = static_library('test_identity', 'tests/test_identity.cpp',
+    dependencies: nythera_lib_core_dep,
+    include_directories: _nythera_inc,
+  )
   foreach test_name : _cpp_test_names
     if test_name == 'plugin_git_export' and not git_program.found()
       continue
     endif
     test_exe = executable(test_name + '_test',
       sources: files('tests' / (test_name + '_test.cpp')),
+      link_whole: test_identity,
       dependencies: nythera_core_dep,
       override_options: ['b_ndebug=false'],
     )

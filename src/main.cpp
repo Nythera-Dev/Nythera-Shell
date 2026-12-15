@@ -1,10 +1,13 @@
 #include "app/application.h"
+#include "app/application_identity.h"
+#include "app/shell_identity.h"
 #include "app/shell_library.h"
 #include "app/single_instance_lock.h"
 #include "cli/completions.h"
 #include "cli/help.h"
 #include "cli/parse.h"
 #include "cli/schema_root.h"
+#include "cli/shell_completions.h"
 #include "config/cli.h"
 #include "core/build_info.h"
 #include "core/files/resource_paths.h"
@@ -286,7 +289,7 @@ namespace {
 
     // Claim the single-instance lock before any shell/Wayland init so the answer
     // is settled before bars or surfaces are created. Held for the process lifetime.
-    SingleInstanceLock instanceLock;
+    SingleInstanceLock instanceLock(applicationIdentity().lockScope);
     const char* inheritedLockFd = std::getenv("NYTHERA_RESTART_LOCK_FD");
     bool lockAcquired = false;
     if (inheritedLockFd != nullptr && inheritedLockFd[0] != '\0') {
@@ -387,6 +390,7 @@ int main(int argc, char* argv[]) {
 #endif
 
   paths::setInstallPaths(NYTHERA_INSTALL_PREFIX, NYTHERA_INSTALL_DATADIR);
+  setApplicationRuntimeIdentity(shellApplicationIdentity());
   HttpClient::setUserAgent("nythera/" NYTHERA_VERSION);
 
   std::setlocale(LC_ALL, "");

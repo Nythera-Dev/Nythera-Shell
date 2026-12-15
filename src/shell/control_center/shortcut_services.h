@@ -19,7 +19,7 @@ class ClipboardService;
 class ScreenRecorderService;
 
 namespace nythera::theme {
-  class ThemeService;
+  class ShellThemeService;
 }
 namespace scripting {
   class ScriptApiContext;
@@ -29,7 +29,7 @@ struct ShortcutServices {
   INetworkService* network = nullptr;
   BluetoothService* bluetooth = nullptr;
   GammaService* nightLight = nullptr;
-  nythera::theme::ThemeService* theme = nullptr;
+  nythera::theme::ShellThemeService* theme = nullptr;
   NotificationManager* notifications = nullptr;
   IdleInhibitor* idleInhibitor = nullptr;
   PipeWireService* audio = nullptr;

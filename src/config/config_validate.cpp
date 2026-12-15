@@ -1,5 +1,6 @@
 #include "config/config_validate.h"
 
+#include "app/shell_identity.h"
 #include "config/application_paths.h"
 #include "config/config_merge.h"
 #include "config/config_migrations.h"
@@ -8,6 +9,7 @@
 #include "config/schema/config_schema.h"
 #include "config/schema/config_sections.h"
 #include "config/schema/engine.h"
+#include "config/shell_merge.h"
 #include "config/widget_config.h"
 #include "launcher/launcher_provider.h"
 #include "scripting/plugin_id.h"
@@ -61,8 +63,12 @@ namespace nythera::config {
       if (!sharedThemePath.empty()) {
         baseFiles.emplace_back(sharedThemePath);
       }
-      auto mergeResult =
-          mergeConfigWithIncludes(configDir, baseFiles, FileUtils::kShellSystemConfigSubdir);
+      auto mergeResult = mergeConfigWithIncludes(
+          configDir,
+          baseFiles,
+          kShellSystemConfigSubdir,
+          nythera::config::kSessionActions
+      );
       toml::table merged = std::move(mergeResult.merged);
       loadedFilesOut = std::move(mergeResult.loadedFiles);
       originsOut = std::move(mergeResult.origins);

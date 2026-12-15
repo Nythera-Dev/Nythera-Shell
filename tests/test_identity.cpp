@@ -5,7 +5,7 @@
 namespace {
 
   const bool kIdentitySet = [] {
-    setApplicationIdentity(shellApplicationIdentity());
+    setApplicationRuntimeIdentity(shellApplicationIdentity());
     return true;
   }();
 

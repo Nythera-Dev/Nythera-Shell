@@ -91,8 +91,8 @@
 #include "system/weather_service.h"
 #include "theme/community_palettes.h"
 #include "theme/community_templates.h"
+#include "theme/shell_theme_service.h"
 #include "theme/template_apply_service.h"
-#include "theme/theme_service.h"
 #include "time/time_poll_source.h"
 #include "time/time_service.h"
 #include "ui/dialogs/color_picker_dialog_popup.h"
@@ -290,7 +290,7 @@ private:
   FileWatcher m_fileWatcher;
   nythera::theme::CommunityPaletteService m_communityPaletteService{m_httpClient};
   nythera::theme::CommunityTemplateService m_communityTemplateService{m_httpClient};
-  nythera::theme::ThemeService m_themeService{m_configService, m_httpClient};
+  nythera::theme::ShellThemeService m_themeService{m_configService, m_httpClient};
   nythera::theme::TemplateApplyService m_templateApplyService{m_configService};
   scripting::ScriptApiContext m_scriptApi;
   std::function<void()> m_syncScriptApiOutputs;
@@ -462,7 +462,7 @@ private:
   NotificationPollSource m_notificationPollSource{m_notificationManager};
   DeferredCallPollSource m_deferredCallPollSource;
   TimePollSource m_timePollSource{m_timeService};
-  ConfigPollSource m_configPollSource{m_configService};
+  ConfigPollSource<ConfigService> m_configPollSource{m_configService};
   nythera::config::ApplicationConfigMonitorRegistry m_appConfigMonitors;
   DesktopEntryPollSource m_desktopEntryPollSource;
   IconThemePollSource m_iconThemePollSource;

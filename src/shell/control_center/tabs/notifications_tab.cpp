@@ -18,7 +18,6 @@
 #include "shell/panel/panel_button_style.h"
 #include "shell/panel/panel_manager.h"
 #include "time/time_format.h"
-#include "ui/app_icon_colorization.h"
 #include "ui/builders.h"
 #include "ui/controls/button.h"
 #include "ui/controls/flex.h"
@@ -26,6 +25,7 @@
 #include "ui/controls/image.h"
 #include "ui/controls/label.h"
 #include "ui/palette.h"
+#include "ui/shell_icon_colorization.h"
 #include "ui/style.h"
 #include "util/string_utils.h"
 

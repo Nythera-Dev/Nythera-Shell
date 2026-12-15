@@ -1,5 +1,6 @@
 #include "scripting/plugin_source_paths.h"
 
+#include "app/shell_identity.h"
 #include "config/application_paths.h"
 #include "config/config_types.h"
 #include "util/file_utils.h"
@@ -41,7 +42,7 @@ namespace scripting::plugin_paths {
   }
 
   std::filesystem::path localSourceRoot() {
-    const std::string data = FileUtils::applicationDataDir(FileUtils::Application::Shell);
+    const std::string data = FileUtils::applicationDataDir(kShellApplicationPathScope);
     if (data.empty()) {
       return {};
     }
@@ -49,7 +50,7 @@ namespace scripting::plugin_paths {
   }
 
   std::filesystem::path stateRoot() {
-    const auto state = FileUtils::applicationStateDir(FileUtils::Application::Shell);
+    const auto state = FileUtils::applicationStateDir(kShellApplicationPathScope);
     return state.empty() ? std::filesystem::path{} : std::filesystem::path(state) / "plugins";
   }
 

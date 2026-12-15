@@ -10,10 +10,10 @@
 #include "system/app_identity.h"
 #include "system/desktop_entry.h"
 #include "system/internal_app_metadata.h"
-#include "ui/app_icon_colorization.h"
 #include "ui/builders.h"
 #include "ui/controls/image.h"
 #include "ui/palette.h"
+#include "ui/shell_icon_colorization.h"
 #include "ui/style.h"
 #include "util/string_utils.h"
 

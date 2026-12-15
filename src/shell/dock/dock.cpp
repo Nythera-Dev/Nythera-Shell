@@ -19,7 +19,7 @@
 #include "shell/wayland/wayland_toplevels.h"
 #include "system/desktop_entry.h"
 #include "system/desktop_entry_launch.h"
-#include "ui/app_icon_colorization.h"
+#include "ui/shell_icon_colorization.h"
 #include "ui/style.h"
 #include "ui/tooltip/tooltip_manager.h"
 #include "wayland/surface.h"
