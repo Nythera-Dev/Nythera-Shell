@@ -107,6 +107,12 @@ sndfile_dep = dependency('sndfile', required: true)
 
 nythera_lib_dep = dependency('nythera-lib', method: 'pkg-config',
   version: '>=0.1.0', static: false, allow_fallback: false)
+nythera_lib_filesystem_dep = dependency('nythera-filesystem', method: 'pkg-config',
+  static: false, allow_fallback: false)
+nythera_lib_network_dep = dependency('nythera-network', method: 'pkg-config',
+  static: false, allow_fallback: false)
+nythera_lib_imaging_dep = dependency('nythera-imaging', method: 'pkg-config',
+  static: false, allow_fallback: false)
 nythera_lib_config_dep = dependency('nythera-config', method: 'pkg-config',
   static: false, allow_fallback: false)
 nythera_lib_core_dep = dependency('nythera-core', method: 'pkg-config',
@@ -812,6 +818,9 @@ _nythera_system_dependencies = [
   nythera_lib_dep,
   nythera_lib_core_dep,
   nythera_lib_config_dep,
+  nythera_lib_filesystem_dep,
+  nythera_lib_network_dep,
+  nythera_lib_imaging_dep,
   wayland_client_dep,
   cairo_dep,
   pango_dep,
