@@ -1,10 +1,10 @@
 # Installation
 
-Nythera Shell (currently `0.1.1`) is a source-built project. Clean-environment Arch packaging and AUR release validation are currently deferred, and packages published for Noctalia do not install Nythera Shell.
+Nythera Shell (currently `0.1.1`) is a source-built project. Shell AUR publication remains disabled. Packages published for Noctalia do not install Nythera Shell.
 
 ## Prerequisites
 
-Nythera Shell links dynamically against **NytheraLib** (`nythera-lib` pkg-config dependency `>=0.1.0`). Build and install NytheraLib first into `/usr/local` or the local development prefix `~/.local/opt/nythera-lib`.
+Nythera Shell links dynamically against **NytheraLib's shared modules** through the `nythera-core`, `nythera-config`, `nythera-filesystem`, `nythera-network`, `nythera-imaging`, `nythera-theme`, `nythera-gui`, `nythera-widgets`, and `nythera-filedialogs` pkg-config modules, each at version `>=0.7.0`. Build and install NytheraLib first into `/usr/local` or the local development prefix `~/.local/opt/nythera-lib`.
 
 See [BUILDING.md](https://github.com/Nythera-Dev/Nythera/blob/dev/BUILDING.md) in the Nythera Shell repository for the full dependency list.
 

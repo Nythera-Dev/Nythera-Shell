@@ -992,9 +992,19 @@ if build_tests
       command: [wayland_scanner, 'server-header', '@INPUT@', '@OUTPUT@'],
     )
   endforeach
+  test_identity = static_library('test_identity', 'tests/test_identity.cpp',
+    dependencies: nythera_lib_core_dep,
+    include_directories: _nythera_inc,
+  )
+  # Custom integration tests need the same private asset identity as the unit tests.
+  shell_test_dep = declare_dependency(
+    dependencies: nythera_core_dep,
+    link_whole: test_identity,
+  )
+
   inspector_capture_test = executable('toplevel_live_capture_test',
     sources: files('tests/toplevel_live_capture_test.cpp') + inspector_capture_server_headers,
-    dependencies: [nythera_core_dep, wayland_server_dep],
+    dependencies: [shell_test_dep, wayland_server_dep],
     override_options: ['b_ndebug=false'],
   )
   test('toplevel_live_capture', inspector_capture_test)
@@ -1162,18 +1172,13 @@ if build_tests
   ]
 
   test_python = find_program('python3', required: false)
-  test_identity = static_library('test_identity', 'tests/test_identity.cpp',
-    dependencies: nythera_lib_core_dep,
-    include_directories: _nythera_inc,
-  )
   foreach test_name : _cpp_test_names
     if test_name == 'plugin_git_export' and not git_program.found()
       continue
     endif
     test_exe = executable(test_name + '_test',
       sources: files('tests' / (test_name + '_test.cpp')),
-      link_whole: test_identity,
-      dependencies: nythera_core_dep,
+      dependencies: shell_test_dep,
       override_options: ['b_ndebug=false'],
     )
     test_args = []
@@ -1197,21 +1202,21 @@ if build_tests
 
   screencopy_connection_isolation_exe = executable('screencopy_connection_isolation_test',
     sources: files('tests/screencopy_connection_isolation_test.cpp') + [_wlr_screencopy_test_server_h],
-    dependencies: [nythera_core_dep, wayland_server_dep],
+    dependencies: [shell_test_dep, wayland_server_dep],
     override_options: ['b_ndebug=false'],
   )
   test('screencopy_connection_isolation', screencopy_connection_isolation_exe)
 
   idle_manager_exe = executable('idle_manager_test',
     sources: files('tests/idle_manager_test.cpp') + [_idle_test_server_h],
-    dependencies: [nythera_core_dep, wayland_server_dep],
+    dependencies: [shell_test_dep, wayland_server_dep],
     override_options: ['b_ndebug=false'],
   )
   test('idle_manager', idle_manager_exe)
 
   route_cache_exe = executable('pipewire_route_cache_test',
     sources: files('tests/pipewire_route_cache_test.cpp'),
-    dependencies: nythera_core_dep,
+    dependencies: shell_test_dep,
     override_options: ['b_ndebug=false'],
     link_args: [
       '-Wl,--wrap=pw_context_connect',
@@ -1223,41 +1228,41 @@ if build_tests
 
   brightness_service_exe = executable('brightness_service_test',
     sources: files('tests/brightness_service_test.cpp'),
-    dependencies: [nythera_core_dep, wayland_server_dep],
+    dependencies: [shell_test_dep, wayland_server_dep],
     override_options: ['b_ndebug=false'],
   )
   test('brightness_service', brightness_service_exe, timeout: 60)
 
   upower_integration_exe = executable('upower_charge_limit_integration_test',
     sources: files('tests/upower_charge_limit_integration_test.cpp'),
-    dependencies: nythera_core_dep,
+    dependencies: shell_test_dep,
     override_options: ['b_ndebug=false'],
   )
   secret_collection_probe_integration_exe = executable('secret_collection_probe_integration_test',
     sources: files('tests/secret_collection_probe_integration_test.cpp'),
-    dependencies: nythera_core_dep,
+    dependencies: shell_test_dep,
     override_options: ['b_ndebug=false'],
   )
   tray_registration_integration_exe = executable('tray_registration_integration_test',
     sources: files('tests/tray_registration_integration_test.cpp'),
-    dependencies: nythera_core_dep,
+    dependencies: shell_test_dep,
     override_options: ['b_ndebug=false'],
   )
   tray_signal_sender_integration_exe = executable('tray_signal_sender_integration_test',
     sources: files('tests/tray_signal_sender_integration_test.cpp'),
-    dependencies: nythera_core_dep,
+    dependencies: shell_test_dep,
     override_options: ['b_ndebug=false'],
   )
   fingerprint_integration_exe = executable('fingerprint_authenticator_integration_test',
     sources: files('tests/fingerprint_authenticator_integration_test.cpp'),
-    dependencies: nythera_core_dep,
+    dependencies: shell_test_dep,
     override_options: ['b_ndebug=false'],
   )
   dbus_run_session = find_program('dbus-run-session', required: false)
   if dbus_run_session.found()
     polkit_agent_test_exe = executable('polkit_agent_test',
       sources: files('tests/polkit_agent_test.cpp'),
-      dependencies: nythera_core_dep,
+      dependencies: shell_test_dep,
       override_options: ['b_ndebug=false'],
       link_args: [
         '-Wl,--wrap=polkit_agent_listener_register',
@@ -1320,7 +1325,7 @@ if build_tests
 
   bluetooth_property_integration_exe = executable('bluetooth_property_integration_test',
     sources: files('tests/bluetooth_property_integration_test.cpp'),
-    dependencies: nythera_core_dep,
+    dependencies: shell_test_dep,
     override_options: ['b_ndebug=false'],
   )
   if dbus_run_session.found()
@@ -1337,7 +1342,7 @@ if build_tests
 
   bluetooth_connect_pass_integration_exe = executable('bluetooth_connect_pass_integration_test',
     sources: files('tests/bluetooth_connect_pass_integration_test.cpp'),
-    dependencies: nythera_core_dep,
+    dependencies: shell_test_dep,
     override_options: ['b_ndebug=false'],
   )
   if dbus_run_session.found()
@@ -1355,7 +1360,7 @@ if build_tests
 
   notification_reply_integration_exe = executable('notification_reply_integration_test',
     sources: files('tests/notification_reply_integration_test.cpp'),
-    dependencies: nythera_core_dep,
+    dependencies: shell_test_dep,
     override_options: ['b_ndebug=false'],
   )
   if dbus_run_session.found()
@@ -1368,7 +1373,7 @@ if build_tests
 
   job_progress_dbus_integration_exe = executable('job_progress_dbus_integration_test',
     sources: files('tests/job_progress_dbus_integration_test.cpp'),
-    dependencies: nythera_core_dep,
+    dependencies: shell_test_dep,
     override_options: ['b_ndebug=false'],
   )
   if dbus_run_session.found()

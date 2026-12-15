@@ -15,7 +15,7 @@ namespace {
 int main() {
   using shell::dock::makeIconShadow;
   for (float alpha : {-1.0F, 0.0F, 0.55F, 1.0F, 2.0F}) {
-    const ShellConfig::ShadowConfig config{.direction = ShadowDirection::UpLeft, .alpha = alpha};
+    const ShadowConfig config{.direction = ShadowDirection::UpLeft, .alpha = alpha};
     const auto style = shell::surface_shadow::style(config, 1.0F, {});
     TEST_CHECK(style.fill == rgba(0, 0, 0, std::clamp(alpha, 0.0F, 1.0F)));
     TEST_CHECK(style.shadowCutoutOffsetX == -2.0F);

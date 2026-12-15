@@ -4,7 +4,7 @@ This file describes the architecture inherited from Noctalia and the technical i
 
 ## Build Targets
 
-[NytheraLib](https://github.com/Nythera-Dev/NytheraLib) provides shared infrastructure, including rendering, UI controls, configuration reads, and common Wayland protocols. Nythera Shell and [Nythera Files](https://github.com/Nythera-Dev/Nythera-Files) live in separate repositories and both resolve the installed shared library through the `nythera-lib` pkg-config module. This repository owns Shell's application archive, plugin UI, compositor backends, and extra Wayland bindings.
+[NytheraLib](https://github.com/Nythera-Dev/NytheraLib) provides shared infrastructure, including rendering, UI controls, configuration reads, and common Wayland protocols. Nythera Shell and [Nythera Files](https://github.com/Nythera-Dev/Nythera-Files) live in separate repositories and select their required NytheraLib modules through individual pkg-config interfaces. This repository owns Shell's application archive, plugin UI, compositor backends, and extra Wayland bindings.
 
 ## Event Loop
 
