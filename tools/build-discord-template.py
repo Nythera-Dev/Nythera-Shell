@@ -59,6 +59,22 @@ def assemble():
         # Nythera overrides both font families with the client's fonts. System24's
         # ASCII font remains bundled for its headings. No runtime CSS/font fetches.
         css = re.sub(r"^@import[^\n]*\n", "", css, flags=re.MULTILINE)
+        if name == "midnight":
+            # The pinned colour map cycles through diagnostic colours for
+            # unmapped Discord tokens. Leave those to Discord or Nythera.
+            css = re.sub(r"(?m)^[ \t]+--[\w-]+: (?:lime|blue|magenta|red|yellow);[ \t]*\n", "", css)
+            # Settings updates inline styles on every scroll. A [style] test
+            # inside :has() invalidates unrelated ancestors across Discord.
+            # Use the pressed state and the moderator panel's own structure.
+            css = css.replace("&:has(> svg:not([style='left: 1px;']))", "&:active")
+            css = css.replace("> [style^='width'] > :is(.guildSidebar_", "> * > :is(.guildSidebar_")
+        elif name == "system24":
+            # Even the inactive square-avatar rules trigger invalidations.
+            # Nythera uses Discord's native rounded avatars and indicators.
+            css = css.replace(
+                ",\n    .container_pfDcF-:has(> .mask_PlwcO5 .status_PlwcO5[style='background-color: rgb(69, 163, 102);'])::after",
+                "",
+            )
         replacements = {
             "https://refact0r.github.io/system24/assets/asciid.woff": data_url(TEMPLATE / "vendor/asciid.woff", "font/woff"),
             "https://raw.githubusercontent.com/refact0r/system24/refs/heads/main/assets/cats.gif": data_url(TEMPLATE / "vendor/cats.gif", "image/gif"),

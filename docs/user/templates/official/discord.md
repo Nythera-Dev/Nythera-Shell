@@ -7,6 +7,8 @@ Nythera ships a System24-based Discord theme with its styles, artwork and requir
 1. Open **Nythera Settings → Templates** and enable **Discord / Vesktop** under the built-in templates. The built-in catalogue must also be enabled.
 2. Open **Vesktop/Vencord Settings → Themes → Local Themes** and select **Nythera System24**. Disable other full themes that would compete with it.
 
+The template includes translucent surfaces and follows the Shell palette. If you previously added Midnight background or transparency overrides in Quick CSS, back them up and remove those overrides. Quick CSS can override the generated colours and stays active when you disable the template.
+
 An existing Vesktop or Vencord configuration directory is required. If the client has never been started, start it first, then reapply Nythera templates. Unmodified Discord needs a compatible theme loader such as Vencord; Nythera does not install one.
 
 The following destinations receive `nythera.theme.css` when the corresponding client configuration exists:

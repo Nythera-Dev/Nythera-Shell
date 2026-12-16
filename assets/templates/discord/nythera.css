@@ -20,8 +20,10 @@ body {
   --divider-thickness: 1px;
   --border-thickness: 1px;
 
-  --animations: on;
-  --list-item-transition: 0.1s ease;
+  /* Midnight animates list margins. Keep rows stationary and tint them instead. */
+  --animations: off;
+  --panel-blur: off;
+  --border-hover-transition: .16s ease;
 
   --top-bar-height: var(--gap);
   --top-bar-title-position: off;
@@ -58,19 +60,26 @@ body {
   --text-4: color-mix(in srgb, {{colors.on_surface.default.hex}} 60%, transparent);
   --text-5: color-mix(in srgb, {{colors.on_surface.default.hex}} 45%, transparent);
 
-  --bg-1: {{colors.surface.default.hex}};
-  --bg-2: {{colors.surface_variant.default.hex}};
-  --bg-3: {{colors.surface_variant.default.hex}};
-  --bg-4: {{colors.surface.default.hex}};
+  /* The template owns glass opacity, including when QuickCSS is empty. */
+  --ny-surface: {{colors.surface.default.hex}};
+  --ny-container: {{colors.surface_variant.default.hex}};
+  --ny-error: {{colors.error.default.hex}};
+  --ny-floating: rgba({{colors.surface.default.rgb_csv}}, .97);
+  --bg-1: rgba({{colors.surface.default.rgb_csv}}, .68);
+  --bg-2: rgba({{colors.surface_variant.default.rgb_csv}}, .62);
+  --bg-3: rgba({{colors.surface_variant.default.rgb_csv}}, .58);
+  --bg-4: rgba({{colors.surface.default.rgb_csv}}, .55);
+  --bg-floating: var(--ny-floating);
 
-  --hover: {{colors.surface_variant.default.hex}};
-  --active: {{colors.surface_variant.default.hex}};
-  --message-hover: {{colors.surface_variant.default.hex}};
+  --hover: rgba({{colors.primary.default.rgb_csv}}, .09);
+  --active: rgba({{colors.primary.default.rgb_csv}}, .23);
+  --ny-selected: rgba({{colors.primary.default.rgb_csv}}, .14);
+  --message-hover: rgba({{colors.surface_variant.default.rgb_csv}}, .25);
 
   --accent-1: {{colors.primary.default.hex}};
   --accent-2: var(--accent-1);
   --accent-3: {{colors.secondary.default.hex}};
-  --accent-4: {{colors.surface_variant.default.hex}};
+  --accent-4: color-mix(in srgb, var(--accent-3) 80%, var(--text-1));
   --accent-5: {{colors.tertiary.default.hex}};
   --accent-6: var(--accent-1);
 
@@ -90,74 +99,40 @@ body {
   --dnd: #f23f43;
   --streaming: #9146FF;
   --offline: #80848e;
-}
 
-/* Nythera geometry: rounded controls against sharper, softly illuminated panels.
-   Keep System24 panel layout and wallpaper transparency untouched. */
-
-
-/* --- SELECTIONS & HIGHLIGHTS --- */
-.modeSelected-3DmyhH .content-1gYQeQ,
-.selected-1-Z6gm {
-  background: color-mix(in srgb, var(--accent-1) 16%, transparent) !important;
-}
-
-.modeSelected-3DmyhH:not(.focused-3qFvc8) .content-1gYQeQ {
-  background: var(--accent-muted) !important;
-}
-
-.activityItem-1Z9CTr,
-.friendSelected-3cwmD7 {
-  background: color-mix(in srgb, var(--accent-1) 18%, transparent) !important;
-}
-
-/* --- GENERAL UI ELEMENTS --- */
-.title-31SJ6t {
-  border-bottom: 1px solid var(--border-light) !important;
-}
-
-.tutorialContainer-1pL9QS svg {
-  color: var(--icon-muted) !important;
-}
-
-.tutorialContainer-1pL9QS.selected-1Drb7Z svg {
-  color: var(--accent-1) !important;
-}
-
-[class*="divider"]:not([class*="isUnread"]) {
-  border-color: transparent !important;
-}
-
-[class*="divider"][class*="hasContent"]:not([class*="isUnread"]) {
-  border-color: transparent !important;
-}
-
-
-/* ===========================================================
-   NYTHERA / SCARLET PROTOTYPE
-   Presentation layer only. Codex will handle palette generation
-   and first-party template registration.
-   =========================================================== */
-:root {
   --ny-accent: var(--accent-1);
   --ny-line: color-mix(in srgb, var(--ny-accent) 46%, transparent);
   --ny-line-quiet: color-mix(in srgb, var(--ny-accent) 19%, transparent);
   --ny-glow: color-mix(in srgb, var(--ny-accent) 14%, transparent);
-  --ny-glass: rgba(12, 13, 20, .57);
-  --ny-glass-strong: rgba(16, 17, 26, .83);
-  --ny-raised: rgba(31, 29, 42, .76);
   --ny-curve: 13px;
-  --ny-cut: 12px;
+  --ny-control-radius: 8px;
+  --ny-header: linear-gradient(95deg,
+    color-mix(in srgb, var(--ny-accent) 8%, var(--ny-soft-surface)),
+    rgba({{colors.surface.default.rgb_csv}}, .88));
+  --ny-header-mask: url("https://raw.githubusercontent.com/Nythera-Dev/Nythera/dev/assets/nythera-header-accent.svg");
 }
 
-/* Allow System24 to manage avatars/indicators. Don't use a
-   universal border-radius or background override. */
-body {
-  --border-hover-transition: .22s ease;
-  --list-item-transition: .18s ease;
-  --radius-xs: 3px;
-  --radius-sm: 5px;
-  --radius-md: 8px;
+/* Preserve custom profile palettes. Keep feedback distinct from presence colours. */
+body, :is(.theme-dark, .theme-light):not(.custom-user-profile-theme) {
+  --interactive-background-selected: var(--ny-selected);
+  --background-mod-normal: var(--ny-selected);
+  --background-mod-strong: var(--active);
+  --panel-bg: var(--ny-floating);
+  --card-secondary-bg: var(--bg-3);
+  --card-primary-pressed-bg: var(--active);
+  --card-secondary-pressed-bg: var(--active);
+  --input-border-readonly: var(--ny-line-quiet);
+  --input-icon-default: var(--text-3);
+  --input-foreground-placeholder: var(--text-4);
+  --input-border-error-default: var(--ny-error);
+  --input-border-error-hover: var(--ny-error);
+  --text-feedback-critical: var(--ny-error);
+  --icon-feedback-critical: var(--ny-error);
+  --border-feedback-critical: var(--ny-error);
+  --status-positive-text: var(--green-1);
+  --status-warning-text: var(--yellow-1);
+  --status-warning-background: var(--yellow-2);
+  --border-focus: var(--ny-accent);
   --radius-lg: 12px;
   --radius-xl: 14px;
   --radius-xxl: 18px;
@@ -181,9 +156,9 @@ body {
    stronger separation from the conversation. */
 :is(.sidebarList_pog62O, [class*="sidebarList_"]) {
   background: linear-gradient(165deg,
-    rgba(12, 12, 19, .29),
-    rgba(10, 10, 16, .10) 58%,
-    rgba(21, 12, 22, .22)) !important;
+    rgba({{colors.surface.default.rgb_csv}}, .29),
+    rgba({{colors.surface.default.rgb_csv}}, .10) 58%,
+    rgba({{colors.surface_variant.default.rgb_csv}}, .22)) !important;
   border: 1px solid var(--ny-line-quiet) !important;
   border-top-color: var(--ny-line) !important;
 }
@@ -191,43 +166,15 @@ body {
 /* The server rail remains dark and translucent, not a wall of pink. */
 :is(.guilds_pog62O, [class*="guilds_"]) {
   border: 1px solid var(--ny-line-quiet) !important;
-  background: linear-gradient(180deg, rgba(38, 16, 33, .4), rgba(9, 9, 16, .58) 24%) !important;
-}
-
-/* NYTHERA CHANNEL HEADER — polished, contained, no floating labels or
-   artificial highlight strip. The shape comes from the container itself. */
-:is(.subtitleContainer_z_gUBg, [class*="subtitleContainer_"]) {
-  position: relative;
-  isolation: isolate;
-  border: 1px solid var(--ny-line-quiet) !important;
-  border-top-color: color-mix(in srgb, var(--ny-accent) 38%, transparent) !important;
-  border-radius: 10px !important;
-  background: linear-gradient(100deg,
-      rgba(36, 19, 36, .72) 0%,
-      rgba(21, 18, 29, .68) 35%,
-      rgba(12, 13, 21, .68) 100%) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.035),
-              inset 0 -1px 0 rgba(0,0,0,.12) !important;
-}
-/* System24 already places the "channel" caption above the container.
-   For this compact header it collides with the app's top frame, so suppress
-   only that caption; leave other labels alone. */
-:is(.subtitleContainer_z_gUBg, [class*="subtitleContainer_"])::after {
-  display: none !important;
-  content: none !important;
-}
-/* Don't add decorative pseudo-elements into a live Discord toolbar. */
-:is(.subtitleContainer_z_gUBg, [class*="subtitleContainer_"])::before {
-  content: none !important;
-  display: none !important;
+  background: linear-gradient(180deg, rgba({{colors.surface_variant.default.rgb_csv}}, .4), rgba({{colors.surface.default.rgb_csv}}, .58) 24%) !important;
 }
 
 /* CHAT: a recessed, *transparent* viewport. Wallpaper remains visible. */
 :is(.messagesWrapper_8AE1Qq, [class*="messagesWrapper_"]) {
   background: linear-gradient(165deg,
-    rgba(12, 12, 19, .29),
-    rgba(10, 10, 16, .10) 58%,
-    rgba(21, 12, 22, .22)) !important;
+    rgba({{colors.surface.default.rgb_csv}}, .29),
+    rgba({{colors.surface.default.rgb_csv}}, .10) 58%,
+    rgba({{colors.surface_variant.default.rgb_csv}}, .22)) !important;
   border: 1px solid var(--ny-line-quiet) !important;
   border-top-color: var(--ny-line) !important;
   box-shadow: inset 0 1px 0 var(--ny-glow),
@@ -236,8 +183,8 @@ body {
 
 /* FLOATING INPUT: one of the shell's central interaction surfaces. */
 :is(.channelTextArea_z_gUBg, [class*="channelTextArea_"]) {
-  background: linear-gradient(90deg, rgba(22, 18, 29, .77),
-    rgba(12, 13, 20, .70)) !important;
+  background: linear-gradient(90deg, rgba({{colors.surface_variant.default.rgb_csv}}, .77),
+    rgba({{colors.surface.default.rgb_csv}}, .70)) !important;
   border: 1px solid var(--ny-line-quiet) !important;
   border-radius: 12px !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.035) !important;
@@ -257,20 +204,18 @@ body {
   box-shadow: 0 0 0 1px var(--ny-glow) !important;
 }
 :is([class*="searchBar_"], [class*="searchBarComponent_"]) {
-  border-radius: 8px !important;
+  border-radius: var(--ny-control-radius) !important;
   border: 1px solid var(--ny-line-quiet) !important;
-  background: rgba(11, 12, 19, .63) !important;
+  background: var(--bg-2) !important;
 }
 
-/* SELECTED CHANNEL / DM: style the selected row itself, not both the
-   row and its inner content. The previous version added two nested rails;
-   the following revision accidentally removed the Nythera rail entirely. */
+/* Draw a single selection rail on the outer channel or DM row. */
 :is([class*="interactiveSelected_"], [class*="modeSelected_"]) {
-  border-radius: 8px !important;
+  border-radius: var(--ny-control-radius) !important;
   background: linear-gradient(90deg,
-    color-mix(in srgb, var(--ny-accent) 24%, rgba(21, 20, 30, .80)) 0%,
-    color-mix(in srgb, var(--ny-accent) 7%, rgba(21, 20, 30, .70)) 72%,
-    rgba(21, 20, 30, .46) 100%) !important;
+    color-mix(in srgb, var(--ny-accent) 24%, rgba({{colors.surface_variant.default.rgb_csv}}, .80)) 0%,
+    color-mix(in srgb, var(--ny-accent) 7%, rgba({{colors.surface_variant.default.rgb_csv}}, .70)) 72%,
+    rgba({{colors.surface_variant.default.rgb_csv}}, .46) 100%) !important;
   box-shadow: inset 3px 0 0 var(--ny-accent) !important;
 }
 /* Remove only a competing inner fill on selected rows, not the row highlight. */
@@ -281,8 +226,8 @@ body {
 }
 /* Some Discord builds attach the selection class to the channel row itself. */
 [class*="channel_"][class*="selected_"]:not(:has([class*="interactiveSelected_"])) {
-  border-radius: 8px !important;
-  background: color-mix(in srgb, var(--ny-accent) 16%, rgba(21, 20, 30, .65)) !important;
+  border-radius: var(--ny-control-radius) !important;
+  background: color-mix(in srgb, var(--ny-accent) 16%, rgba({{colors.surface_variant.default.rgb_csv}}, .65)) !important;
   box-shadow: inset 3px 0 0 var(--ny-accent) !important;
 }
 
@@ -290,60 +235,21 @@ body {
 :is([class*="modeDefault_"], [class*="interactive_"]):not([class*="interactiveSelected_"]):not([class*="modeSelected_"]):hover
 :is([class*="link_"], [class*="content_"]) {
   background: color-mix(in srgb, var(--ny-accent) 9%, transparent) !important;
-  border-radius: 8px !important;
+  border-radius: var(--ny-control-radius) !important;
 }
 
-/* Small section labels: more deliberate instrument-panel typography.
-   Don't globally replace fonts or names. */
+/* Restore label styling when System24 panel labels are enabled. */
 :is(.guilds_pog62O, .sidebarList_pog62O, .panels_pog62O,
     .messagesWrapper_8AE1Qq, .channelTextArea_z_gUBg)::after {
   font-family: inherit;
-  font-size: 11px !important;
-  font-weight: 600 !important;
-  letter-spacing: .11em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--ny-accent) 80%, {{colors.on_surface.default.hex}}) !important;
-  background: rgba(13, 12, 19, .96) !important;
-  padding-inline: 7px !important;
   border-radius: 5px !important;
-}
-
-/* Settings overlays must be readable. Only the pop-out settings surface
-   is made more opaque; the main chat does NOT lose transparency. */
-:is([class*="standardSidebarView_"], [class*="layer_"][class*="baseLayer_"])
-  [class*="contentRegion_"],
-:is([class*="standardSidebarView_"] [class*="sidebarRegion_"]) {
-  background: var(--ny-glass-strong) !important;
-}
-:is([class*="standardSidebarView_"]) {
-  background: rgba(11, 12, 19, .88) !important;
-}
-
-/* Preserve circular avatars, server icons, statuses and reaction pills.
-   Do not apply clip-path to the actual Discord UI containers. */
-@media (prefers-reduced-motion: reduce) {
-  :is(.channelTextArea_z_gUBg, [class*="channelTextArea_"]) {
-    transition: none !important;
-  }
-}
-
-
-/* ============================================================
-   NYTHERA FINAL VISUAL POLISH
-   Targeted finishing rules; no global opacity/background reset.
-   ============================================================ */
-
-/* PANEL CAPTIONS
-   Retain System24's section markers, but treat them as quiet
-   instrument labels rather than bright pink headings. */
-:is(.guilds_pog62O, .sidebarList_pog62O, .panels_pog62O,
-    .messagesWrapper_8AE1Qq, .channelTextArea_z_gUBg)::after {
   font-size: 9px !important;
   font-weight: 500 !important;
   letter-spacing: .075em !important;
   line-height: 1.25 !important;
   color: color-mix(in srgb, var(--text-1) 58%, var(--ny-accent) 42%) !important;
-  background: rgba(13, 12, 19, .93) !important;
+  background: var(--ny-floating) !important;
   padding: 0 5px !important;
   opacity: .72;
 }
@@ -358,81 +264,36 @@ body {
   display: none !important;
 }
 
-/* HEADER: visual polish only, without extra pseudo-elements or
-   clipping the controls. Keeps the working pill-like contour. */
-:is(.subtitleContainer_z_gUBg, [class*="subtitleContainer_"]) {
-  border-radius: 11px !important;
-  border: 1px solid var(--ny-line-quiet) !important;
-  border-top-color: color-mix(in srgb, var(--ny-accent) 32%, transparent) !important;
-  background: linear-gradient(100deg,
-      rgba(34, 19, 35, .70) 0%,
-      rgba(22, 19, 30, .72) 45%,
-      rgba(14, 14, 22, .74) 100%) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.045),
-              inset 0 -1px 0 rgba(0,0,0,.13) !important;
-}
 /* Keep search box inside header visibly separate without excessive glow. */
 :is(.subtitleContainer_z_gUBg, [class*="subtitleContainer_"])
 :is([class*="searchBar_"], [class*="search_"] [class*="searchBarComponent_"]) {
   border-radius: 7px !important;
 }
 
-/* SETTINGS LEGIBILITY
-   Use a near-opaque charcoal glass surface ONLY inside Discord's
-   settings layout, leaving the conversation background untouched.
-   Both standard full settings and its scrollable regions are covered. */
-:is([class*="standardSidebarView_"]) {
-  background: rgba(14, 15, 23, .96) !important;
+/* Full-screen server settings and older settings overlays. */
+[class*="standardSidebarView_"],
+[role="dialog"] :is([class*="settingsPage_"], [class*="settingsContainer_"]) {
+  background: var(--ny-floating) !important;
   border: 1px solid var(--ny-line-quiet) !important;
-  border-radius: 13px !important;
+  border-radius: var(--ny-curve) !important;
   box-shadow: 0 24px 80px rgba(0,0,0,.48) !important;
 }
-:is([class*="standardSidebarView_"]) :is(
-  [class*="contentRegion_"],
-  [class*="contentRegionScroller_"],
-  [class*="contentColumn_"]
-) {
-  background-color: rgba(20, 20, 29, .93) !important;
+[class*="standardSidebarView_"] :is([class*="contentRegion_"], [class*="contentColumn_"]) {
+  background-color: var(--ny-container) !important;
 }
-:is([class*="standardSidebarView_"]) :is(
-  [class*="sidebarRegion_"],
-  [class*="sidebarRegionScroller_"]
-) {
-  background-color: rgba(14, 15, 23, .96) !important;
-}
-:is([class*="standardSidebarView_"]) :is(
-  [class*="contentRegion_"],
-  [class*="sidebarRegion_"]
-) {
-  border-color: var(--ny-line-quiet) !important;
+[class*="standardSidebarView_"] [class*="sidebarRegion_"] {
+  background-color: var(--ny-surface) !important;
 }
 
-/* Some Vesktop/Vencord versions show settings in an overlay
-   rather than Discord's standard full-screen settings layout.
-   Restrict these rules to those overlays, not ordinary modals
-   such as image previews or pop-outs. */
-:is([role="dialog"]):has(
-  [class*="standardSidebarView_"],
-  [class*="settingsPage_"],
-  [class*="settingsContainer_"]
-) {
-  background: rgba(15, 16, 24, .97) !important;
-  border: 1px solid var(--ny-line-quiet) !important;
-  border-radius: 13px !important;
-  box-shadow: 0 22px 70px rgba(0,0,0,.52) !important;
+/* Match focus directly. A dialog-wide ancestor :has() here made each
+   scroll-driven change to Settings navigation invalidate the whole subtree. */
+:is(.modal__F9ieB, [class*="standardSidebarView_"], [class*="settingsPage_"],
+    [class*="settingsContainer_"], [role="menu"], [role="listbox"])
+  :is(input, textarea, button, [role="combobox"], [role="option"], [role^="menuitem"],
+      .item_xyJHva, .item_8qMUr2):focus-visible {
+  outline: 2px solid var(--ny-accent) !important;
+  outline-offset: -2px;
 }
-
-/* Inputs and select rows stay rounded, and focus is easy to spot. */
-:is([class*="standardSidebarView_"], [role="dialog"]):has(
-  [class*="settingsPage_"],
-  [class*="standardSidebarView_"],
-  [class*="settingsContainer_"]
-) :is(input, textarea, [role="combobox"]):focus-visible {
-  outline: 1px solid var(--ny-accent) !important;
-  outline-offset: 1px;
-}
-
-/* Reduced motion remains respected. */
 
 /* ------------------------------------------------------------
    DETACHED VC HEADER — left-anchored partial-width accent, compact height.
@@ -446,12 +307,12 @@ body {
     height: 44px !important;
     min-height: 44px !important;
     max-height: 44px !important;
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
+    padding-block: 0 !important;
+    padding-inline: 12px 16px !important;
     border-radius: 10px !important;
-    border: 1px solid var(--ny-line-quiet) !important;
-    background: linear-gradient(95deg,
-      rgba(32, 18, 34, .82), rgba(13, 13, 21, .88)) !important;
+    border: none !important;
+    outline: none !important;
+    background: var(--ny-header) !important;
     box-shadow: none !important;
   }
 
@@ -469,8 +330,8 @@ body {
     z-index: 0;
     pointer-events: none;
     background: var(--ny-accent) !important;
-    -webkit-mask-image: url("https://raw.githubusercontent.com/Nythera-Dev/Nythera/dev/assets/nythera-header-accent.svg");
-    mask-image: url("https://raw.githubusercontent.com/Nythera-Dev/Nythera/dev/assets/nythera-header-accent.svg");
+    -webkit-mask-image: var(--ny-header-mask);
+    mask-image: var(--ny-header-mask);
     -webkit-mask-size: contain;
     mask-size: contain;
     -webkit-mask-position: left center;
@@ -490,38 +351,13 @@ body {
     content: none !important;
     display: none !important;
   }
-}
 
-
-/* POP-OUT FINISH: preserve the approved Nythera SVG exactly as above.
-   Remove the redundant outer VC frame; keep the decorated title row. */
-@supports selector(body:has([class*="callContainer_"])) {
   .popout_9Aa-7R [class*="callContainer_"] {
     border: 0 !important;
     outline: 0 !important;
     box-shadow: none !important;
   }
-
-  /* Put breathing room between the voice icon/title and the frame edge.
-     Do not change header height, width, SVG geometry or positioning. */
-  .popout_9Aa-7R .titleBar_9Aa-7R {
-    padding-inline-start: 12px !important;
-  }
 }
-
-
-/* Final pop-out adjustment: remove the non-SVG outline of the header,
-   and inset the right-hand controls. The ::before SVG mask above is unchanged. */
-@supports selector(body:has([class*="callContainer_"])) {
-  .popout_9Aa-7R .titleBar_9Aa-7R {
-    border: none !important;
-    outline: none !important;
-    box-shadow: none !important;
-    padding-inline-end: 16px !important;
-    box-sizing: border-box !important;
-  }
-}
-
 
 /* DETACHED VC OUTER FRAME — System24's 12px margin on
    .popout_9Aa-7R .content_9Aa-7R exposes the pop-out's
@@ -560,7 +396,7 @@ body {
         position: relative;
         padding: 24px 28px;
         border-radius: 14px;
-        background: rgba(14, 15, 22, 0.84);
+        background: rgba({{colors.surface.default.rgb_csv}}, .84);
         border: 1px solid rgba({{colors.primary.default.rgb_csv}}, 0.22);
         box-shadow:
             0 18px 48px rgba(0, 0, 0, 0.38),
@@ -629,8 +465,7 @@ body {
     border: 0 !important;
     outline: 0 !important;
     border-radius: 10px !important;
-    background: linear-gradient(95deg,
-      rgba(32, 18, 34, .82), rgba(13, 13, 21, .88)) !important;
+    background: var(--ny-header) !important;
     box-shadow: none !important;
   }
 
@@ -648,8 +483,8 @@ body {
     z-index: 0;
     pointer-events: none;
     background: var(--ny-accent) !important;
-    -webkit-mask-image: url("https://raw.githubusercontent.com/Nythera-Dev/Nythera/dev/assets/nythera-header-accent.svg");
-    mask-image: url("https://raw.githubusercontent.com/Nythera-Dev/Nythera/dev/assets/nythera-header-accent.svg");
+    -webkit-mask-image: var(--ny-header-mask);
+    mask-image: var(--ny-header-mask);
     -webkit-mask-size: contain;
     mask-size: contain;
     -webkit-mask-position: left center;
@@ -666,63 +501,43 @@ body {
   }
 }
 
-/* ============================================================
-   NYTHERA FLOATING MENUS — settings-style dark surfaces
-   Menu roots only; do not recolour user profile banners/cards,
-   avatar decorations, Nitro profile themes or the chat canvas.
-   Avoid body:has() to preserve the verified hover performance.
-   ============================================================ */
-:is(
-  [role="menu"],
-  [class^="menu_"][class*="menu_"],
-  [class^="submenu_"],
-  [class*="submenu_"][role="menu"]
-) {
-  background: rgba(14, 15, 23, .97) !important;
-  background-image: none !important;
+/* Floating surfaces. Avoid role-only listbox styling on inline lists. */
+:is([role="menu"], [class^="menu_"], [class^="submenu_"],
+    [class*="orbWalletContainer_"], .tooltipPrimary_3_v8qp, .selectDropdown_vWC4bk,
+    [class*="popout_"][role="listbox"], [class*="popout_"] [role="listbox"]) {
+  background: var(--ny-floating) !important;
   border: 1px solid var(--ny-line-quiet) !important;
   border-radius: 11px !important;
   box-shadow: 0 16px 46px rgba(0, 0, 0, .54) !important;
   backdrop-filter: none !important;
 }
-
-/* Some Discord profile/account menus paint their own scrolling
-   inner surface. Match it without touching decorated profiles. */
-:is([role="menu"], [class^="menu_"])
-  :is([class^="scroller_"], [class*="scrollerBase_"]) {
+.tooltipPrimary_3_v8qp {
+  --background-surface-high: var(--ny-floating);
+  --tooltip-pointer-bg: var(--ny-floating);
+}
+:is([role="menu"], [class^="menu_"]) :is([class^="scroller_"], [class*="scrollerBase_"]) {
   background-color: transparent !important;
 }
-
-/* Keep menu hover feedback subtle; don't add layout-changing movement. */
-[role="menu"] :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]):hover {
-  background-color: color-mix(in srgb, var(--ny-accent) 12%, rgba(30, 28, 39, .92)) !important;
+[role="menu"] [role="separator"] {
+  border-color: var(--ny-line-quiet) !important;
+}
+[role="menu"] .colorDefault_M3qk4j:not([aria-disabled="true"], .nonInteractive_M3qk4j):hover,
+[role="listbox"] [role="option"]:not([aria-disabled="true"]):hover {
+  background-color: var(--hover) !important;
+}
+[role="listbox"] [role="option"][aria-selected="true"] {
+  background-color: var(--ny-selected) !important;
+  box-shadow: inset 3px 0 var(--ny-accent);
+}
+[role="menu"] .colorDefault_M3qk4j:not([aria-disabled="true"], .nonInteractive_M3qk4j):active {
+  background-color: var(--active) !important;
+}
+[role="menu"] .colorDanger_M3qk4j:not([aria-disabled="true"]):hover {
+  background-color: var(--background-feedback-critical) !important;
+  color: var(--ny-error) !important;
 }
 
-/* Menus nested in the account popout should carry the same charcoal
-   treatment, while custom user profile colours remain untouched. */
-[class*="accountProfilePopoutWrapper_"] :is([role="menu"], [class^="menu_"], [class^="submenu_"]) {
-  background: rgba(14, 15, 23, .97) !important;
-}
-
-/* ORB WALLET FLYOUT — verified from Vesktop's element inspector.
-   Its original #0000008c paint lets chat bleed through. Target the
-   wallet surface itself, not generic menus or unrelated profiles. */
-div[class*="orbWalletContainer_"] {
-  background: rgba(14, 15, 23, .98) !important;
-  border: 1px solid var(--ny-line-quiet) !important;
-  border-radius: 11px !important;
-  box-shadow: 0 18px 46px rgba(0, 0, 0, .54) !important;
-  backdrop-filter: none !important;
-}
-
-/* ============================================================
-   NYTHERA SOFT SURFACES — actual Scarlet-Protocol colour roles
-   Nythera palette surface and surface variant.
-   The inner 40% layer over the 80% app surface produces the
-   equivalent of 88% combined opacity, without purple tinting.
-   Keep the existing crimson outlines/selected-row highlights.
-   No new blur, hover transitions or broad :has() selectors.
-   ============================================================ */
+/* Translucent Shell panels */
 :root {
   --ny-soft-surface: rgba({{colors.surface.default.rgb_csv}}, .80);   /* Resolved palette surface */
   --ny-soft-card: rgba({{colors.surface_variant.default.rgb_csv}}, .40);     /* SurfaceContainer: 88% effective */
@@ -740,16 +555,7 @@ div[class*="orbWalletContainer_"] {
   background-image: none !important;
 }
 
-/* ================================================================
-   NYTHERA SETTINGS V4 — live Vesktop 1.6.8 / Discord Account DOM
-   Verified by the local CDP audit (10 Nov 2026).
-   All selectors are rooted in the modal's own component structure.
-   Do not use document-wide :has(), alter chat/DM layout or hide the
-   native account profile/branding artwork.
-   ================================================================ */
-
-/* The real Settings modal, not the old fullscreen standardSidebarView.
-   Keep a single coherent floating frame and a strong workspace base. */
+/* User Settings. Keep layout changes inside the modal. */
 [role="dialog"] .modal__F9ieB {
   --ny-settings-stroke: rgba({{colors.outline.default.rgb_csv}}, .72);
   --ny-settings-surface: {{colors.surface.default.rgb_csv}};
@@ -757,7 +563,7 @@ div[class*="orbWalletContainer_"] {
   --ny-settings-card: rgba(var(--ny-settings-container), .46);
   background: rgba(var(--ny-settings-surface), .81) !important;
   border: 1px solid var(--ny-settings-stroke) !important;
-  border-radius: 13px !important;
+  border-radius: var(--ny-curve) !important;
   box-shadow: 0 24px 70px rgba(0, 0, 0, .36) !important;
 }
 [role="dialog"] .modal__F9ieB .modalContent__F9ieB,
@@ -788,26 +594,37 @@ div[class*="orbWalletContainer_"] {
   box-sizing: border-box !important;
   align-self: stretch !important;
   padding-inline-start: 13px !important;
-  border-radius: 7px !important;
   border-left: 0 !important;
-  transition: background-color 120ms ease, border-color 120ms ease !important;
-}
-[role="dialog"] .modal__F9ieB .item_8qMUr2:hover:not(.active_8qMUr2) {
-  background-color: rgba({{colors.outline.default.rgb_csv}}, .20) !important;
-}
-[role="dialog"] .modal__F9ieB .item_8qMUr2.active_8qMUr2 {
-  /* Keep the rail inside the pill, without affecting row geometry. */
-  border-left: 0 !important;
-  box-shadow: inset 3px 0 0 {{colors.primary.default.hex}} !important;
-  padding-inline-start: 13px !important;
-  background: rgba({{colors.primary.default.rgb_csv}}, .14) !important;
-  color: {{colors.on_surface.default.hex}} !important;
-  /* Keep the label on the vertical centreline of the crimson pill. */
-  display: flex !important;
-  align-items: center !important;
   min-height: 28px !important;
-  box-sizing: border-box !important;
 }
+[role="dialog"] .modal__F9ieB :is(.item_xyJHva, .item_8qMUr2) {
+  border-radius: var(--ny-control-radius) !important;
+  transition: background-color 110ms ease !important;
+}
+[role="dialog"] .modal__F9ieB :is(.item_xyJHva, .item_8qMUr2):hover {
+  background-color: var(--hover) !important;
+}
+[role="dialog"] .modal__F9ieB :is(.item_xyJHva.active_xyJHva, .item_8qMUr2.active_8qMUr2) {
+  box-shadow: inset 3px 0 0 var(--ny-accent) !important;
+  background-color: var(--ny-selected) !important;
+  color: var(--text-1) !important;
+}
+[role="dialog"] .modal__F9ieB :is(.item_xyJHva, .item_8qMUr2):active {
+  background-color: var(--active) !important;
+}
+[role="dialog"] .modal__F9ieB .item_xyJHva.destructive_xyJHva {
+  color: var(--ny-error) !important;
+}
+[role="dialog"] .modal__F9ieB .item_xyJHva.destructive_xyJHva:hover {
+  background-color: var(--background-feedback-critical) !important;
+}
+[role="dialog"] .modal__F9ieB .fixedContent_cR4ic2::after {
+  background: linear-gradient(var(--ny-surface), transparent);
+}
+[role="dialog"] .modal__F9ieB .decorationWrapper_nNq2Vb.sticky_nNq2Vb::before {
+  background: var(--ny-surface);
+}
+
 
 /* The real right-hand panel and 48px header. */
 [role="dialog"] .modal__F9ieB .content_3Rvb29,
@@ -852,8 +669,7 @@ div[class*="orbWalletContainer_"] {
   margin-bottom: 12px !important;
   border-bottom: 1px solid rgba({{colors.outline.default.rgb_csv}}, .60) !important;
 }
-/* The old theme globally hides dividers. Restore them ONLY inside
-   the Settings content, and reduce Discord's 40px vertical gaps. */
+/* Compact spacing between Settings sections. */
 [role="dialog"] .modal__F9ieB .divider_ZaYWLb.divider_nNq2Vb {
   border-color: var(--ny-settings-stroke) !important;
   background-color: var(--ny-settings-stroke) !important;
@@ -863,13 +679,13 @@ div[class*="orbWalletContainer_"] {
 /* One row per field. Keep Discord's label/trailing controls intact;
    add only subtle hover indication and aligned row gutters. */
 [role="dialog"] .modal__F9ieB .baseControlItem_FiiQ6I {
-  border-radius: 8px !important;
+  border-radius: var(--ny-control-radius) !important;
   padding: 10px 12px !important;
   background: transparent !important;
   transition: background-color 110ms ease !important;
 }
 [role="dialog"] .modal__F9ieB .baseControlItem_FiiQ6I:hover {
-  background: rgba({{colors.on_surface_variant.default.rgb_csv}}, .065) !important;
+  background: var(--hover) !important;
 }
 [role="dialog"] .modal__F9ieB .baseControlItemTitle_FiiQ6I {
   color: {{colors.on_surface.default.hex}} !important;
@@ -949,4 +765,19 @@ div[class*="orbWalletContainer_"] {
   border: 0 !important;
   outline: 0 !important;
   box-shadow: none !important;
+}
+
+/* Keep interaction feedback without moving channels, DMs or members. */
+:is(.wrapper_TNyK-N .link_TNyK-N, .container_J1Adu_, .channel_zln_tS, .side_6zZYhF .item_6zZYhF) {
+  transition: background-color 110ms ease, color 110ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body { --border-hover-transition: 0s; }
+  #app-mount :is(.modal__F9ieB, [class*="standardSidebarView_"], [role="menu"], [role="listbox"]) *,
+  .switchIndicator_9AraPt, .switchIndicator_9AraPt .thumb_9AraPt > rect,
+  :is(.wrapper_TNyK-N .link_TNyK-N, .container_J1Adu_, .channel_zln_tS, [class*="channelTextArea_"]) {
+    transition: none !important;
+  }
+  .content_oDjP9R::before { animation: none !important; }
 }

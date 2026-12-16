@@ -23,10 +23,11 @@ class DiscordTemplateTest(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.home = Path(self.temp.name)
         self.config = self.home / "relocated-config"
-        self.env = dict(os.environ, HOME=str(self.home), NYTHERA_ASSETS_DIR=str(ROOT / "assets"))
+        self.env = dict(os.environ, HOME=str(self.home), NYTHERA_ASSETS_DIR=str(ROOT / "assets"),
+                        GIO_USE_VFS="local", DBUS_SESSION_BUS_ADDRESS="disabled:")
         for name in ("CONFIG", "STATE", "DATA", "CACHE"):
             self.env[f"XDG_{name}_HOME"] = str(self.home / f"relocated-{name.lower()}")
-            self.env.pop(f"NYTHERA_{name}_HOME", None)
+            self.env[f"NYTHERA_{name}_HOME"] = str(self.home / f"nythera-{name.lower()}")
         self.env["XDG_CONFIG_HOME"] = str(self.config)
         self.entry = tomllib.loads((TEMPLATES / "builtin.toml").read_text())["templates"]["discord"]
 
@@ -47,7 +48,7 @@ class DiscordTemplateTest(unittest.TestCase):
         palette = self.home / "palette.json"
         roles = {"surface": "#101116", "on_surface": "#e5e5e5", "surface_variant": "#1a1b21",
                  "primary": "#e41951", "secondary": "#b9415b", "tertiary": "#a64b55",
-                 "outline": "#454149", "on_surface_variant": "#b9b2b6"}
+                 "outline": "#454149", "on_surface_variant": "#b9b2b6", "error": "#ff6e67"}
         palette.write_text(json.dumps({"dark": roles, "light": dict(roles, primary="#123456", surface="#fefefe")}))
         self.run_cli("--theme-json", str(palette), "--config", str(self.manifest()), "--default-mode", mode)
 
@@ -61,7 +62,8 @@ class DiscordTemplateTest(unittest.TestCase):
         self.assertFalse(any(p.exists() for p in self.destinations()))
 
     def test_offline_bundle_is_current(self):
-        result = subprocess.run([sys.executable, str(ROOT / "tools/build-discord-template.py"), "--check"], capture_output=True)
+        result = subprocess.run([sys.executable, str(ROOT / "tools/build-discord-template.py"), "--check"],
+                                env=self.env, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_render_gates_missing_clients_and_updates_palette(self):
@@ -75,6 +77,16 @@ class DiscordTemplateTest(unittest.TestCase):
         css = native.read_text()
         self.assertIn("--accent-1: #e41951", css)
         self.assertIn("--ny-settings-surface: 16,17,22", css)
+        self.assertIn("--ny-error: #ff6e67", css)
+        self.assertIn("--ny-selected: rgba(228,25,81, .14)", css)
+        self.assertIn("--bg-4: rgba(16,17,22, .55)", css)
+        rules = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+        self.assertNotRegex(rules, r"--[\w-]+: (?:lime|magenta|yellow|red|blue);")
+        self.assertNotRegex(rules, r":has\([^{}]*\[style\b")
+        focus = [selector for selector in re.split(r"[{}]", rules) if ":focus-visible" in selector]
+        self.assertTrue(any("input" in selector and "combobox" in selector for selector in focus))
+        for selector in focus:
+            self.assertNotIn(":has(", selector)
         self.assertNotIn("{{", css)
         self.assertNotRegex(css, r"@import\b|url\(\s*['\"]?(?:https?:)?//")
         self.assertIn("Copyright (c) 2025 refact0r", css)
@@ -82,7 +94,8 @@ class DiscordTemplateTest(unittest.TestCase):
             self.assertTrue(base64.b64decode(payload, validate=True), mime)
         self.render("light")
         self.assertIn("--accent-1: #123456", native.read_text())
-        self.assertIn("--bg-1: #fefefe", native.read_text())
+        self.assertIn("--bg-1: rgba(254,254,254, .68)", native.read_text())
+        self.assertIn("--ny-selected: rgba(18,52,86, .14)", native.read_text())
 
     def test_all_destinations_and_repeatable_cleanup_preserve_other_files(self):
         destinations = self.destinations()
@@ -92,6 +105,7 @@ class DiscordTemplateTest(unittest.TestCase):
         for path in destinations:
             self.assertTrue(path.exists(), path)
             (path.parent / "my-theme.css").write_text("keep")
+            (path.parent.parent / "quickCss.css").write_text("keep")
             (path.parent.parent / "settings.json").write_text('{"enabledThemes":["nythera.theme.css"]}')
         for _ in range(2):
             result = subprocess.run(["bash", str(TEMPLATES / "discord/undo.sh")], env=self.env, capture_output=True)
@@ -100,6 +114,10 @@ class DiscordTemplateTest(unittest.TestCase):
             self.assertFalse(path.exists())
             self.assertEqual((path.parent / "my-theme.css").read_text(), "keep")
             self.assertIn("nythera.theme.css", (path.parent.parent / "settings.json").read_text())
+        self.render("light")
+        for path in destinations:
+            self.assertIn("--accent-1: #123456", path.read_text())
+            self.assertEqual((path.parent.parent / "quickCss.css").read_text(), "keep")
 
 
 if __name__ == "__main__":
