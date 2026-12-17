@@ -32,6 +32,8 @@ Before editing, check `git status --short` and inspect the owning code and relev
 
 Follow the mandatory [shared architectural guardrails](../nythera-knowledge-base/shared/engineering.md#architectural-guardrails) for new features and extensions to existing features. Use the [Shell architecture](ARCHITECTURE.md) for Shell-specific boundaries alongside the compositor integration and ownership rules above.
 
+Shell is **not** part of the general Files/Resonance embedded-control rollout (`Style::setEmbeddedControls(true)` remains disabled by default for Shell); wider Shell adoption of the shared UI controls and typography requires a separate decision.
+
 ## Shell development
 
 - Shell links the installed NytheraLib via `pkg-config` and stays independent of Nythera Files. The `justfile` can find the user-local Lib prefix when the system or explicit search path does not resolve it. Read the [Lib rebuild rules](../nythera-lib/README.md#coordinated-development-and-rebuild-discipline-0x) before coordinated work.
