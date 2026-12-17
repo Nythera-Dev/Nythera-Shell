@@ -28,6 +28,10 @@ Before editing, check `git status --short` and inspect the owning code and relev
 
 - **Shell restart safety (NoNewPrivs):** Before any authorised live Nythera Shell restart, including coordinated downstream restarts, check `NoNewPrivs` in `/proc/<pid>/status` for the actual launching process/environment. Never launch or restart live Shell from an environment with `NoNewPrivs: 1`; this restriction is inherited and cannot be cleared by exec or disown. If the launch environment is restricted or cannot be verified, leave the restart to the maintainer from an unrestricted terminal or use an explicitly authorised, verified unrestricted launch mechanism. After restarting, verify `NoNewPrivs: 0` in `/proc/<nythera-pid>/status` for the actual running Shell before declaring deployment successful or asking the maintainer to test locking. Keep PAM and authentication permissions intact.
 
+## Architectural guardrails
+
+Follow the mandatory [shared architectural guardrails](../nythera-knowledge-base/shared/engineering.md#architectural-guardrails) for new features and extensions to existing features. Use the [Shell architecture](ARCHITECTURE.md) for Shell-specific boundaries alongside the compositor integration and ownership rules above.
+
 ## Shell development
 
 - Shell links the installed NytheraLib via `pkg-config` and stays independent of Nythera Files. The `justfile` can find the user-local Lib prefix when the system or explicit search path does not resolve it. Read the [Lib rebuild rules](../nythera-lib/README.md#coordinated-development-and-rebuild-discipline-0x) before coordinated work.
