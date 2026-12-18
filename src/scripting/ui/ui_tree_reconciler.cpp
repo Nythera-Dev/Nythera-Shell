@@ -30,7 +30,7 @@
 #include "ui/controls/separator.h"
 #include "ui/controls/slider.h"
 #include "ui/controls/spacer.h"
-#include "ui/controls/toggle.h"
+#include "ui/controls/standard_toggle.h"
 #include "ui/drag_drop_controller.h"
 #include "ui/palette.h"
 #include "ui/style.h"
@@ -1119,7 +1119,10 @@ namespace ui {
       return std::make_unique<Slider>();
     }
     if (desired.type == "toggle") {
-      return std::make_unique<Toggle>();
+      return std::make_unique<StandardToggle>(
+          StandardToggleVariant::Horizontal,
+          StandardToggleSize::Compact
+      );
     }
     if (desired.type == "scroll") {
       auto scroll = std::make_unique<ScrollView>();
@@ -2559,7 +2562,7 @@ namespace ui {
     }
 
     if (desired.type == "toggle") {
-      auto* toggle = static_cast<Toggle*>(node);
+      auto* toggle = static_cast<StandardToggle*>(node);
       if (const bool* checked = boolProp(desired, "checked")) {
         const double v = *checked ? 1.0 : 0.0;
         if (!slot.lastScalar.has_value() || *slot.lastScalar != v) {

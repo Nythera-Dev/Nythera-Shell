@@ -11,8 +11,8 @@
 #include "ui/controls/flex.h"
 #include "ui/controls/label.h"
 #include "ui/controls/select.h"
+#include "ui/controls/standard_toggle.h"
 #include "ui/controls/stepper.h"
-#include "ui/controls/toggle.h"
 #include "ui/style.h"
 
 #include <algorithm>
@@ -106,22 +106,16 @@ void ScreenRecorderPanel::create() {
           },
       })
   );
-  addRow(
-      i18n::tr("screen-recorder.replay_enabled.label"),
-      ui::toggle({
-          .out = &m_replay,
-          .scale = scale,
-          .onChange = [set](bool value) { set("replay_enabled", value); },
-      })
-  );
-  addRow(
-      i18n::tr("screen-recorder.show_cursor.label"),
-      ui::toggle({
-          .out = &m_cursor,
-          .scale = scale,
-          .onChange = [set](bool value) { set("show_cursor", value); },
-      })
-  );
+  const auto makeToggle = [&](StandardToggle*& out, std::string name) {
+    auto toggle = std::make_unique<StandardToggle>(
+        StandardToggleVariant::Horizontal, StandardToggleSize::Compact
+    );
+    out = toggle.get();
+    toggle->setOnChange([set, name = std::move(name)](bool value) { set(name, value); });
+    return toggle;
+  };
+  addRow(i18n::tr("screen-recorder.replay_enabled.label"), makeToggle(m_replay, "replay_enabled"));
+  addRow(i18n::tr("screen-recorder.show_cursor.label"), makeToggle(m_cursor, "show_cursor"));
   auto actions = ui::row({.align = FlexAlign::Center, .gap = scaled(Style::spaceSm)});
   actions->addChild(
       ui::button({

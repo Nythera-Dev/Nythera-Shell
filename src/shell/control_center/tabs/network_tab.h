@@ -25,7 +25,7 @@ class ModemManagerService;
 class ScrollView;
 class Select;
 class Spinner;
-class Toggle;
+class StandardToggle;
 class INetworkService;
 
 class NetworkTab : public Tab {
@@ -119,7 +119,7 @@ private:
   Flex* m_list = nullptr;
 
   Button* m_rescanButton = nullptr;
-  Toggle* m_wifiToggle = nullptr;
+  StandardToggle* m_wifiToggle = nullptr;
   Flex* m_currentRow = nullptr;
   Button* m_disconnectButton = nullptr;
   Spinner* m_scanSpinner = nullptr;
@@ -127,7 +127,7 @@ private:
 
   std::unordered_map<std::string, AccessPointRow*> m_apRows;
 
-  Toggle* m_cellularToggle = nullptr;
+  StandardToggle* m_cellularToggle = nullptr;
   std::vector<CellularRow*> m_cellularRows;
 
   std::string m_lastStructureKey;

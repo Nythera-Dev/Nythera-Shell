@@ -63,6 +63,7 @@
 #include "ui/dialogs/file_dialog.h"
 #include "ui/dialogs/glyph_picker_dialog.h"
 #include "ui/dialogs/search_picker_popup.h"
+#include "ui/style.h"
 #include "ui/tooltip/tooltip_manager.h"
 
 #include <chrono>
@@ -128,6 +129,7 @@ Application::Application()
       m_thumbnailService(shellThumbnailCacheDir()),
       m_locationService(m_configService, m_httpClient),
       m_weatherService(m_configService, m_httpClient) {
+  Style::setEmbeddedControls(true);
   m_notificationManager.loadPersistedHistory();
   notify::setInstance(&m_notificationManager);
 

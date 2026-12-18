@@ -26,7 +26,7 @@ class Label;
 class Segmented;
 class Select;
 class Spinner;
-class Toggle;
+class StandardToggle;
 class VirtualGridView;
 class WallpaperGridAdapter;
 class WaylandConnection;
@@ -153,7 +153,7 @@ private:
   Input* m_filterInput = nullptr;
   Button* m_favoriteCurrentButton = nullptr;
   Select* m_fillModeSelect = nullptr;
-  Toggle* m_flattenToggle = nullptr;
+  StandardToggle* m_flattenToggle = nullptr;
   Label* m_flattenLabel = nullptr;
   Button* m_sortButton = nullptr;
   Button* m_refreshButton = nullptr;

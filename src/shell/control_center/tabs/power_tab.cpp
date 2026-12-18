@@ -6,8 +6,9 @@
 #include "render/core/renderer.h"
 #include "time/time_format.h"
 #include "ui/builders.h"
-#include "ui/controls/toggle.h"
+#include "ui/controls/standard_toggle.h"
 #include "ui/palette.h"
+#include "ui/settings_layout.h"
 
 #include <algorithm>
 #include <chrono>
@@ -538,6 +539,18 @@ void PowerTab::rebuildChargeLimits() {
               .visible = false,
           })
       );
+      auto chargeLimitToggle = ui::makeSettingsToggle({
+          .checked = battery.chargeLimit.enabled,
+          .size = StandardToggleSize::Compact,
+          .onChange =
+              [this, path = battery.path](bool checked) {
+                if (m_upower != nullptr) {
+                  (void)m_upower->enableChargeThreshold(path, checked);
+                }
+              },
+      });
+      chargeLimitToggle->setScale(scale);
+      entry.toggle = chargeLimitToggle.get();
       row->addChild(
           ui::row(
               {.out = &entry.controlRow,
@@ -551,17 +564,7 @@ void PowerTab::rebuildChargeLimits() {
                   .color = colorSpecFromRole(ColorRole::OnSurface),
                   .flexGrow = 1.0F,
               }),
-              ui::toggle({
-                  .out = &entry.toggle,
-                  .checkedImmediate = battery.chargeLimit.enabled,
-                  .toggleSize = ToggleSize::Small,
-                  .scale = scale,
-                  .onChange = [this, path = battery.path](bool checked) {
-                    if (m_upower != nullptr) {
-                      (void)m_upower->enableChargeThreshold(path, checked);
-                    }
-                  },
-              })
+              std::move(chargeLimitToggle)
           )
       );
       row->addChild(

@@ -10,6 +10,7 @@
 #include "ui/controls/input.h"
 #include "ui/controls/stepper.h"
 #include "ui/palette.h"
+#include "ui/settings_layout.h"
 #include "ui/style.h"
 #include "util/string_utils.h"
 
@@ -43,9 +44,9 @@ namespace settings {
           FontWeight::Normal
       ));
       row->addChild(
-          ui::toggle({
+          ui::makeSettingsToggle({
               .checked = checked,
-              .scale = scale,
+              .size = StandardToggleSize::Compact,
               .onChange = onChange,
           })
       );
@@ -299,9 +300,9 @@ namespace settings {
     );
 
     durationControls->addChild(
-        ui::toggle({
+        ui::makeSettingsToggle({
             .checked = row.overrideDuration.has_value(),
-            .scale = scale,
+            .size = StandardToggleSize::Compact,
             .onChange = [&row, persistDraft, overrideStepper](bool checked) {
               if (checked) {
                 row.overrideDuration = overrideStepper->value();

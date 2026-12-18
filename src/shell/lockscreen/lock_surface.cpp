@@ -12,6 +12,7 @@
 #include "render/core/shared_texture_cache.h"
 #include "render/render_context.h"
 #include "render/scene/wallpaper_node.h"
+#include "shell/lockscreen/lockscreen_button_style.h"
 #include "shell/lockscreen/lockscreen_login_box.h"
 #include "shell/lockscreen/lockscreen_session_actions.h"
 #include "shell/lockscreen/lockscreen_widgets_host.h"
@@ -323,6 +324,7 @@ LockSurface::LockSurface(WaylandConnection& connection, ConfigService* config)
           .glyph = "media-prev",
           .glyphSize = 14.0F,
           .variant = ButtonVariant::Ghost,
+          .customPalette = lockscreen::lockscreenGhostButtonPalette(),
           .minWidth = 24.0F,
           .minHeight = 24.0F,
           .padding = 4.0F,
@@ -348,6 +350,7 @@ LockSurface::LockSurface(WaylandConnection& connection, ConfigService* config)
           .glyph = "media-play",
           .glyphSize = 14.0F,
           .variant = ButtonVariant::Ghost,
+          .customPalette = lockscreen::lockscreenGhostButtonPalette(),
           .minWidth = 24.0F,
           .minHeight = 24.0F,
           .padding = 4.0F,
@@ -373,6 +376,7 @@ LockSurface::LockSurface(WaylandConnection& connection, ConfigService* config)
           .glyph = "media-next",
           .glyphSize = 14.0F,
           .variant = ButtonVariant::Ghost,
+          .customPalette = lockscreen::lockscreenGhostButtonPalette(),
           .minWidth = 24.0F,
           .minHeight = 24.0F,
           .padding = 4.0F,
@@ -623,6 +627,7 @@ LockSurface::LockSurface(WaylandConnection& connection, ConfigService* config)
           .glyph = "eye",
           .glyphSize = 16.0F,
           .variant = ButtonVariant::Ghost,
+          .customPalette = lockscreen::lockscreenGhostButtonPalette(),
           .onClick =
               [this] {
                 if (m_passwordField == nullptr) {
@@ -649,6 +654,7 @@ LockSurface::LockSurface(WaylandConnection& connection, ConfigService* config)
           .glyph = "check",
           .glyphSize = 16.0F,
           .variant = ButtonVariant::Primary,
+          .customPalette = lockscreen::lockscreenPrimaryButtonPalette(),
           .onClick =
               [this] {
                 if (m_onLogin) {
@@ -1995,6 +2001,7 @@ void LockSurface::rebuildSessionButtons() {
         .glyphSize = 16.0F,
         .contentAlign = ButtonContentAlign::Center,
         .variant = lockscreenSessionVariant(cfg.variant),
+        .customPalette = lockscreen::lockscreenSessionButtonPalette(cfg.variant),
         .minHeight = 0.0F,
         .maxHeight = 0.0F,
         .paddingV = Style::spaceXs,

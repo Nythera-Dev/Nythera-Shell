@@ -9,6 +9,7 @@
 #include "render/scene/node.h"
 #include "shell/settings/widget_settings_registry.h"
 #include "ui/builders.h"
+#include "ui/settings_layout.h"
 #include "ui/style.h"
 #include "util/string_utils.h"
 #include "wayland/wayland_connection.h"
@@ -382,9 +383,9 @@ namespace settings {
       );
 
       header->addChild(
-          ui::toggle({
+          ui::makeSettingsToggle({
               .checked = m_instanceModeEnabled,
-              .scale = m_scale,
+              .size = StandardToggleSize::Compact,
               .onChange = [this](bool value) {
                 m_instanceModeEnabled = value;
                 m_createFormVisible = false;

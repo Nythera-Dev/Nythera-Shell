@@ -18,7 +18,7 @@ class Input;
 class Label;
 class ScrollView;
 class Spinner;
-class Toggle;
+class StandardToggle;
 
 class BluetoothTab : public Tab {
 public:
@@ -78,8 +78,8 @@ private:
   // First child of m_list, kept across list rebuilds so the scan spinner keeps spinning.
   Flex* m_adapterCard = nullptr;
 
-  Toggle* m_powerToggle = nullptr;
-  Toggle* m_discoverableToggle = nullptr;
+  StandardToggle* m_powerToggle = nullptr;
+  StandardToggle* m_discoverableToggle = nullptr;
   Button* m_rescanButton = nullptr;
   Spinner* m_scanSpinner = nullptr;
 

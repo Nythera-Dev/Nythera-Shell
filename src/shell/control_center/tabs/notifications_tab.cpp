@@ -83,7 +83,8 @@ namespace {
       Renderer& renderer,
       const std::vector<std::string>& actions,
       float cardTextWidth,
-      float scale
+      float scale,
+      const std::optional<NotificationPresentationHints>& hints
   ) {
     if (actions.empty()) {
       return 0.0F;
@@ -100,17 +101,30 @@ namespace {
       if (actionKey.empty()) {
         continue;
       }
+      const std::string actionLabel = historyActionLabel(actionKey, actions[i + 1]);
+      const auto presentation = nythera::shell::resolveNotificationActionPresentation(
+          actionKey,
+          actionLabel,
+          hints ? &hints->actionGlyphs : nullptr
+      );
       buttons.push_back(
-          ui::button({
-              .text = historyActionLabel(actionKey, actions[i + 1]),
-              .fontSize = Style::fontSizeCaption * scale,
-              .variant = ButtonVariant::Default,
-          })
+          nythera::shell::makeNotificationControlButton(
+              actionLabel,
+              presentation.glyph,
+              scale,
+              presentation.destructive
+          )
       );
     }
 
-    auto rows = wrapButtonsIntoRows(renderer, buttons, cardTextWidth, Style::spaceXs * scale);
-    populateRowContainer(*container, std::move(rows), cardTextWidth, Style::spaceXs * scale);
+    nythera::shell::populateNotificationActionRows(
+        renderer,
+        *container,
+        buttons,
+        cardTextWidth,
+        nythera::shell::kNotificationActionGap * scale,
+        Style::spaceXs * scale
+    );
 
     if (container->children().empty()) {
       return 0.0F;
@@ -398,7 +412,8 @@ namespace {
                                                             renderer,
                                                             entry.notification.actions,
                                                             metrics.cardTextWidth,
-                                                            scale
+                                                            scale,
+                                                            hints
                                                         )
                                                       : 0.0F;
 
@@ -736,23 +751,31 @@ namespace {
           if (actionKey.empty()) {
             continue;
           }
-          auto button = ui::button({
-              .text = historyActionLabel(actionKey, entry.notification.actions[i + 1]),
-              .fontSize = Style::fontSizeCaption * m_scale,
-              .variant = ButtonVariant::Default,
-          });
+          const std::string actionLabel =
+              historyActionLabel(actionKey, entry.notification.actions[i + 1]);
+          const auto presentation = nythera::shell::resolveNotificationActionPresentation(
+              actionKey,
+              actionLabel,
+              hints ? &hints->actionGlyphs : nullptr
+          );
+          auto button = nythera::shell::makeNotificationControlButton(
+              actionLabel,
+              presentation.glyph,
+              m_scale,
+              presentation.destructive
+          );
           button->setOnClick([onAction, id = entry.notification.id, key = std::string(actionKey)] {
             onAction(id, key);
           });
           buttons.push_back(std::move(button));
         }
 
-        auto rows =
-            wrapButtonsIntoRows(renderer, buttons, metrics.cardTextWidth, Style::spaceXs * m_scale);
-        populateRowContainer(
+        nythera::shell::populateNotificationActionRows(
+            renderer,
             *m_actionsRow,
-            std::move(rows),
+            buttons,
             metrics.cardTextWidth,
+            nythera::shell::kNotificationActionGap * m_scale,
             Style::spaceXs * m_scale
         );
 

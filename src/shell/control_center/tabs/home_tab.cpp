@@ -15,6 +15,7 @@
 #include "render/animation/animation_manager.h"
 #include "render/scene/input_area.h"
 #include "scripting/plugin_id.h"
+#include "shell/control_center/control_center_tile_style.h"
 #include "shell/control_center/shortcut_registry.h"
 #include "shell/panel/panel_button_style.h"
 #include "shell/panel/panel_manager.h"
@@ -142,7 +143,7 @@ namespace {
 
   void applyShortcutButtonStyle(Button& button, bool enabled, bool active, float fillOpacity) {
     const bool on = enabled && active;
-    button.setVariant(on ? ButtonVariant::Primary : ButtonVariant::Default);
+    button.setCustomPalette(control_center::quickTilePalette(on));
     button.setSurfaceOpacity(on ? 1.0F : fillOpacity);
     button.setEnabled(enabled);
   }

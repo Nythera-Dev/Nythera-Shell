@@ -8,6 +8,7 @@
 #include "shell/panel/panel_manager.h"
 #include "shell/session/session_action_meta.h"
 #include "shell/session/session_action_runner.h"
+#include "shell/session/session_button_style.h"
 #include "ui/builders.h"
 #include "ui/controls/box.h"
 #include "ui/controls/button.h"
@@ -202,6 +203,7 @@ Button* SessionPanel::createActionButton(
       .glyphSize = 28.0F * scale,
       .contentAlign = ButtonContentAlign::Center,
       .variant = buttonVariantFor(cfg.variant),
+      .customPalette = session_panel::buttonPaletteFor(cfg.variant),
       .surfaceOpacity = panelCardOpacity(),
       .badge = badge,
       .minWidth = kButtonMinWidth * scale,
@@ -268,7 +270,7 @@ void SessionPanel::syncCountdownOverlayColors(std::size_t index) {
   }
   ActionCountdownOverlay& overlay = m_countdownOverlays[index];
   const SessionActionButtonVariant variant = m_visibleEntries[index].variant;
-  const Button::ButtonPalette buttonPalette = Button::defaultPalette(buttonVariantFor(variant));
+  const Button::ButtonPalette buttonPalette = session_panel::buttonPaletteFor(variant);
   const Button::ButtonStateColors& state = buttonPalette.pressed;
 
   ColorSpec scrimFill = state.bg;

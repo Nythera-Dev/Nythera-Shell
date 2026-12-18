@@ -12,7 +12,7 @@ class Label;
 class ProgressBar;
 class Renderer;
 class Segmented;
-class Toggle;
+class StandardToggle;
 class UPowerService;
 class PowerProfilesService;
 class PowerTabTestAccess;
@@ -93,7 +93,7 @@ private:
     Label* errorLabel = nullptr;
     Flex* controlRow = nullptr;
     Label* controlLabel = nullptr;
-    Toggle* toggle = nullptr;
+    StandardToggle* toggle = nullptr;
   };
   std::vector<ChargeLimitRow> m_chargeLimitRows;
   std::string m_lastChargeLimitKey;

@@ -16,10 +16,11 @@
 #include "ui/controls/segmented.h"
 #include "ui/controls/select.h"
 #include "ui/controls/slider.h"
+#include "ui/controls/standard_toggle.h"
 #include "ui/controls/stepper.h"
-#include "ui/controls/toggle.h"
 #include "ui/dialogs/file_dialog.h"
 #include "ui/palette.h"
+#include "ui/settings_layout.h"
 #include "ui/style.h"
 #include "util/string_utils.h"
 
@@ -96,12 +97,10 @@ namespace settings {
               .visible = hidden,
           })
       );
-      ui::ToggleProps toggleProps{
+      ui::SettingsToggleProps toggleProps{
           .checked = *inverted,
           .enabled = enabled,
-          .toggleSize = ToggleSize::Small,
-          .scale = scale,
-          .visible = hidden,
+          .size = StandardToggleSize::Compact,
       };
       if (!placeholder && enabled) {
         toggleProps.onChange =
@@ -110,7 +109,11 @@ namespace settings {
               commitValue(sliderPtr->value());
             };
       }
-      row->addChild(ui::toggle(std::move(toggleProps)));
+      auto invertToggle = ui::makeSettingsToggle(std::move(toggleProps));
+      if (hidden.has_value()) {
+        invertToggle->setVisible(*hidden);
+      }
+      row->addChild(std::move(invertToggle));
       return row;
     }
 
@@ -376,44 +379,39 @@ namespace settings {
     section.addChild(std::move(row));
   }
 
-  std::unique_ptr<Toggle> SettingsControlFactory::makeToggle(
+  std::unique_ptr<StandardToggle> SettingsControlFactory::makeToggle(
       bool checked,
       bool enabled,
       const std::vector<std::string>& path,
       std::optional<bool> clearWhenValue
   ) {
     auto& ctx = m_ctx;
-    const float scale = m_scale;
-    if (enabled) {
-      return ui::toggle({
-          .checked = checked,
-          .enabled = enabled,
-          .scale = scale,
-          .onChange = [configService = ctx.configService,
-                       setOverride = ctx.setOverride,
-                       clearOverride = ctx.clearOverride,
-                       requestRebuild = ctx.requestRebuild,
-                       path,
-                       clearWhenValue](bool value) {
-            if (clearWhenValue.has_value()
-                && value == *clearWhenValue
-                && configService != nullptr
-                && configService->hasOverride(path)) {
-              clearOverride(path);
-            } else {
-              setOverride(path, value);
-            }
-            if (requestRebuild) {
-              requestRebuild();
-            }
-          },
-      });
-    }
-    return ui::toggle({
+    ui::SettingsToggleProps props{
         .checked = checked,
         .enabled = enabled,
-        .scale = scale,
-    });
+        .size = StandardToggleSize::Compact,
+    };
+    if (enabled) {
+      props.onChange = [configService = ctx.configService,
+                        setOverride = ctx.setOverride,
+                        clearOverride = ctx.clearOverride,
+                        requestRebuild = ctx.requestRebuild,
+                        path,
+                        clearWhenValue](bool value) {
+        if (clearWhenValue.has_value()
+            && value == *clearWhenValue
+            && configService != nullptr
+            && configService->hasOverride(path)) {
+          clearOverride(path);
+        } else {
+          setOverride(path, value);
+        }
+        if (requestRebuild) {
+          requestRebuild();
+        }
+      };
+    }
+    return ui::makeSettingsToggle(std::move(props));
   }
 
   std::unique_ptr<Node> SettingsControlFactory::makeSelect(

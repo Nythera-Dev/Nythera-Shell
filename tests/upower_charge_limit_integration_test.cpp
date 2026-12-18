@@ -4,7 +4,7 @@
 #include "shell/control_center/tabs/power_tab.h"
 #include "tests/test_check.h"
 #include "ui/controls/label.h"
-#include "ui/controls/toggle.h"
+#include "ui/controls/standard_toggle.h"
 
 #include <chrono>
 #include <cstdint>
@@ -357,7 +357,7 @@ public:
     return tab.m_chargeLimitRows.at(index).toggle->checked();
   }
   static bool toggleEnabled(const PowerTab& tab, std::size_t index) {
-    return tab.m_chargeLimitRows.at(index).toggle->enabled();
+    return tab.m_chargeLimitRows.at(index).toggle->opacity() > 0.9F;
   }
   static bool errorVisible(const PowerTab& tab, std::size_t index) {
     return tab.m_chargeLimitRows.at(index).errorLabel->visible();

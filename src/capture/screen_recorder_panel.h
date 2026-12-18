@@ -7,8 +7,8 @@ class ConfigService;
 class Flex;
 class ScreenRecorderService;
 class Select;
+class StandardToggle;
 class Stepper;
-class Toggle;
 
 class ScreenRecorderPanel final : public Panel {
 public:
@@ -33,8 +33,8 @@ private:
   Select* m_mode = nullptr;
   Stepper* m_fps = nullptr;
   Select* m_audio = nullptr;
-  Toggle* m_replay = nullptr;
-  Toggle* m_cursor = nullptr;
+  StandardToggle* m_replay = nullptr;
+  StandardToggle* m_cursor = nullptr;
   Button* m_replayToggle = nullptr;
   Button* m_replaySave = nullptr;
 };

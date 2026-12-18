@@ -1,5 +1,8 @@
 #include "notification/notification_manager.h"
+#include "shell/notification/job_control_button.h"
 #include "tests/test_check.h"
+#include "ui/controls/glyph.h"
+#include "ui/controls/label.h"
 
 #include <cstdint>
 #include <string>
@@ -189,6 +192,111 @@ int main() {
   TEST_CHECK(replies[4].sender == ":1.100");
   TEST_CHECK(replies[5].id == diff2);
   TEST_CHECK(replies[5].sender == ":1.101");
+
+  // 11. Borderless notification control buttons omit empty glyph/label children
+  {
+    auto countVisibleChildGlyphs = [](const Button& button) {
+      int count = 0;
+      for (const auto& child : button.children()) {
+        if (const auto* glyph = dynamic_cast<const Glyph*>(child.get());
+            glyph != nullptr && glyph->visible()) {
+          ++count;
+        }
+      }
+      return count;
+    };
+    auto countNonEmptyChildLabels = [](const Button& button) {
+      int count = 0;
+      for (const auto& child : button.children()) {
+        if (const auto* label = dynamic_cast<const Label*>(child.get());
+            label != nullptr && label->visible() && !label->text().empty()) {
+          ++count;
+        }
+      }
+      return count;
+    };
+
+    auto textOnly = nythera::shell::makeNotificationControlButton("Open", {}, 1.0F);
+    TEST_CHECK(countVisibleChildGlyphs(*textOnly) == 0);
+    TEST_CHECK(countNonEmptyChildLabels(*textOnly) == 1);
+
+    auto glyphOnly = nythera::shell::makeNotificationControlButton({}, "send", 1.0F);
+    TEST_CHECK(countVisibleChildGlyphs(*glyphOnly) == 1);
+    TEST_CHECK(countNonEmptyChildLabels(*glyphOnly) == 0);
+
+    auto both = nythera::shell::makeNotificationControlButton("Pause", "player-pause", 1.0F);
+    TEST_CHECK(countVisibleChildGlyphs(*both) == 1);
+    TEST_CHECK(countNonEmptyChildLabels(*both) == 1);
+  }
+
+  // 12. Semantic action presentation resolves identifiable icons, destructive tone, and neutral fallback
+  {
+    const auto openAction = nythera::shell::resolveNotificationActionPresentation("open", "Open");
+    TEST_CHECK(openAction.glyph == "external-link");
+    TEST_CHECK(!openAction.destructive);
+
+    const auto revealAction =
+        nythera::shell::resolveNotificationActionPresentation("reveal", "Show in folder");
+    TEST_CHECK(revealAction.glyph == "folder");
+    TEST_CHECK(!revealAction.destructive);
+
+    const auto replyAction =
+        nythera::shell::resolveNotificationActionPresentation("inline-reply", "Reply");
+    TEST_CHECK(replyAction.glyph == "arrow-back-up");
+    TEST_CHECK(!replyAction.destructive);
+
+    const auto cancelAction =
+        nythera::shell::resolveNotificationActionPresentation("cancel", "Cancel");
+    TEST_CHECK(cancelAction.glyph == "x");
+    TEST_CHECK(cancelAction.destructive);
+
+    const auto deleteAction =
+        nythera::shell::resolveNotificationActionPresentation("delete", "Delete");
+    TEST_CHECK(deleteAction.glyph == "trash");
+    TEST_CHECK(deleteAction.destructive);
+
+    const auto denyAction = nythera::shell::resolveNotificationActionPresentation("deny", "Deny");
+    TEST_CHECK(denyAction.glyph == "ban");
+    TEST_CHECK(denyAction.destructive);
+
+    const auto labelFallback =
+        nythera::shell::resolveNotificationActionPresentation("action-1", "Show in folder");
+    TEST_CHECK(labelFallback.glyph == "folder");
+    TEST_CHECK(!labelFallback.destructive);
+
+    const std::unordered_map<std::string, std::string> explicitGlyphs{
+        {"open-destination", "folder"},
+    };
+    const auto hinted = nythera::shell::resolveNotificationActionPresentation(
+        "open-destination",
+        "Open destination",
+        &explicitGlyphs
+    );
+    TEST_CHECK(hinted.glyph == "folder");
+    TEST_CHECK(!hinted.destructive);
+
+    const auto arbitrary = nythera::shell::resolveNotificationActionPresentation(
+        "custom-foo",
+        "Do something custom"
+    );
+    TEST_CHECK(arbitrary.glyph.empty());
+    TEST_CHECK(!arbitrary.destructive);
+
+    auto arbitraryBtn = nythera::shell::makeNotificationControlButton(
+        "Do something custom",
+        arbitrary.glyph,
+        1.0F,
+        arbitrary.destructive
+    );
+    int visibleGlyphs = 0;
+    for (const auto& child : arbitraryBtn->children()) {
+      if (const auto* glyph = dynamic_cast<const Glyph*>(child.get());
+          glyph != nullptr && glyph->visible()) {
+        ++visibleGlyphs;
+      }
+    }
+    TEST_CHECK(visibleGlyphs == 0);
+  }
 
   return 0;
 }

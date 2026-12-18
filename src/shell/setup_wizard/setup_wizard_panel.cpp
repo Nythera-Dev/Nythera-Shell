@@ -10,8 +10,10 @@
 #include "theme/builtin_palettes.h"
 #include "ui/builders.h"
 #include "ui/controls/image.h"
+#include "ui/controls/standard_toggle.h"
 #include "ui/dialogs/file_dialog.h"
 #include "ui/palette.h"
+#include "ui/settings_layout.h"
 #include "ui/style.h"
 
 #include <cstdlib>
@@ -219,13 +221,11 @@ void SetupWizardPanel::create() {
       row->addChild(std::move(col));
     }
     {
-      row->addChild(
-          ui::toggle({
-              .out = &m_telemetryToggle,
-              .checked = cfg.shell.telemetryEnabled,
-              .scale = scale,
-          })
-      );
+      auto telemetryToggle = ui::makeSettingsToggle({
+          .checked = cfg.shell.telemetryEnabled,
+      });
+      telemetryToggle->setScale(scale);
+      m_telemetryToggle = static_cast<StandardToggle*>(row->addChild(std::move(telemetryToggle)));
     }
     card->addChild(std::move(row));
     content->addChild(std::move(card));

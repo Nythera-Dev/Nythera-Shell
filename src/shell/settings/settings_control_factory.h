@@ -15,7 +15,7 @@ class Input;
 class ListEditor;
 class Node;
 class Stepper;
-class Toggle;
+class StandardToggle;
 
 namespace settings {
 
@@ -39,7 +39,7 @@ namespace settings {
 
     void makeRow(Flex& section, const SettingEntry& entry, std::unique_ptr<Node> control);
 
-    [[nodiscard]] std::unique_ptr<Toggle> makeToggle(
+    [[nodiscard]] std::unique_ptr<StandardToggle> makeToggle(
         bool checked,
         bool enabled,
         const std::vector<std::string>& path,

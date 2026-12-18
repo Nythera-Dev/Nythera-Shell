@@ -1848,7 +1848,6 @@ void LauncherPanel::create() {
             .compact = true,
             .surfaceOpacity = panelCardOpacity(),
             .equalSegmentWidths = false,
-            .configure = [](Segmented& segmented) { segmented.setQuietActiveStyle(true); },
         })
     );
     auto navigationActions = ui::row(

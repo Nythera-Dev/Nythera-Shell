@@ -19,6 +19,7 @@
 #include "ui/dialogs/file_dialog.h"
 #include "ui/dialogs/glyph_picker_dialog.h"
 #include "ui/palette.h"
+#include "ui/settings_layout.h"
 #include "ui/style.h"
 
 #include <algorithm>
@@ -280,7 +281,7 @@ namespace {
   ) {
     return makeRow(
         labelText,
-        ui::toggle({
+        ui::makeSettingsToggle({
             .checked = getBool(s, key, fallback),
             .onChange = [editor, key](bool checked) { editor->applySettingChange(key, checked); },
         })

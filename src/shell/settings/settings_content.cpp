@@ -17,11 +17,12 @@
 #include "ui/controls/list_drag.h"
 #include "ui/controls/segmented.h"
 #include "ui/controls/select.h"
-#include "ui/controls/toggle.h"
+#include "ui/controls/standard_toggle.h"
 #include "ui/dialogs/glyph_picker_dialog.h"
 #include "ui/palette.h"
 #include "ui/settings/settings_disclosure.h"
 #include "ui/settings/settings_navigation.h"
+#include "ui/settings_layout.h"
 #include "ui/style.h"
 
 #include <algorithm>
@@ -1004,21 +1005,18 @@ namespace settings {
             });
             row->addChild(std::move(entrySettings));
 
-            auto enabledToggle = ui::toggle({
+            auto enabledToggle = ui::makeSettingsToggle({
                 .checked = (*state)[idx].enabled,
-                .scale = scale,
+                .size = StandardToggleSize::Compact,
                 .onChange =
                     [state, rowIndex = idx, commit](bool v) {
                       (*state)[rowIndex].enabled = v;
                       commit();
                     },
-                .configure =
-                    [idx](Toggle& toggle) {
-                      toggle.setTabFocusKey(
-                          "settings.session-actions." + std::to_string(idx) + ".enabled"
-                      );
-                    },
             });
+            enabledToggle->setTabFocusKey(
+                "settings.session-actions." + std::to_string(idx) + ".enabled"
+            );
             row->addChild(std::move(enabledToggle));
 
             itemNodes->push_back(rowPtr);
@@ -1136,21 +1134,18 @@ namespace settings {
             });
             row->addChild(std::move(entrySettings));
 
-            auto enabledToggle = ui::toggle({
+            auto enabledToggle = ui::makeSettingsToggle({
                 .checked = (*state)[idx].enabled,
-                .scale = scale,
+                .size = StandardToggleSize::Compact,
                 .onChange =
                     [state, rowIndex = idx, commit](bool v) {
                       (*state)[rowIndex].enabled = v;
                       commit();
                     },
-                .configure =
-                    [idx](Toggle& toggle) {
-                      toggle.setTabFocusKey(
-                          "settings.idle.behavior." + std::to_string(idx) + ".enabled"
-                      );
-                    },
             });
+            enabledToggle->setTabFocusKey(
+                "settings.idle.behavior." + std::to_string(idx) + ".enabled"
+            );
             row->addChild(std::move(enabledToggle));
 
             itemNodes->push_back(rowPtr);
@@ -1234,21 +1229,18 @@ namespace settings {
             });
             row->addChild(std::move(entrySettings));
 
-            auto enabledToggle = ui::toggle({
+            auto enabledToggle = ui::makeSettingsToggle({
                 .checked = (*state)[idx].enabled,
-                .scale = scale,
+                .size = StandardToggleSize::Compact,
                 .onChange =
                     [state, rowIndex = idx, commit](bool v) {
                       (*state)[rowIndex].enabled = v;
                       commit();
                     },
-                .configure =
-                    [idx](Toggle& toggle) {
-                      toggle.setTabFocusKey(
-                          "settings.notifications.filter." + std::to_string(idx) + ".enabled"
-                      );
-                    },
             });
+            enabledToggle->setTabFocusKey(
+                "settings.notifications.filter." + std::to_string(idx) + ".enabled"
+            );
             row->addChild(std::move(enabledToggle));
 
             block->addChild(std::move(row));

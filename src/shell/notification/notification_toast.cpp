@@ -62,10 +62,8 @@ namespace {
   constexpr float kCardInnerPad = Style::spaceMd;
   constexpr float kCloseButtonSize = 20.0F;
   constexpr float kCloseGlyphSize = 12.0F;
-  constexpr float kNotificationIconSize = 45.0F;
-  constexpr float kNotificationIconSizeCompact = 38.0F;
-  constexpr float kNotificationIconGlyphSize = 24.0F;
-  constexpr float kNotificationIconGlyphSizeCompact = 20.0F;
+  constexpr float kNotificationHeaderIconSize = 24.0F;
+  constexpr float kNotificationHeaderGlyphSize = 24.0F;
   constexpr float kNotificationIconReferenceSize = 36.0F;
   constexpr float kTopProgressInset = Style::spaceMd;
   constexpr auto kExitFallbackGrace = std::chrono::milliseconds(50);
@@ -189,13 +187,9 @@ namespace {
 
   float closeButtonSize(float scale) { return kCloseButtonSize * scale; }
 
-  float notificationIconSize(float scale, bool showActions) {
-    return (showActions ? kNotificationIconSize : kNotificationIconSizeCompact) * scale;
-  }
+  float notificationHeaderIconSize(float scale) { return kNotificationHeaderIconSize * scale; }
 
-  float notificationIconGlyphSize(float scale, bool showActions) {
-    return (showActions ? kNotificationIconGlyphSize : kNotificationIconGlyphSizeCompact) * scale;
-  }
+  float notificationHeaderGlyphSize(float scale) { return kNotificationHeaderGlyphSize * scale; }
 
   float iconTextGap(float scale) { return kIconTextGap * scale; }
 
@@ -347,14 +341,22 @@ namespace {
     return output.effectiveLogicalHeight();
   }
 
-  float notificationTextMaxWidth(float scale, float width, bool showActions) {
-    return std::max(
+  bool shouldShowCloseButton() { return Style::closeButtonsEnabled(); }
+
+  float notificationBodyMaxWidth(float scale, float width) {
+    return std::max(0.0F, cardWidth(scale, width) - cardInnerPad(scale) * 2.0F);
+  }
+
+  float notificationHeaderTextMaxWidth(float scale, float width) {
+    const float base = std::max(
         0.0F,
-        cardWidth(scale, width)
-            - cardInnerPad(scale) * 2.0F
-            - notificationIconSize(scale, showActions)
+        notificationBodyMaxWidth(scale, width)
+            - notificationHeaderIconSize(scale)
             - iconTextGap(scale)
     );
+    return shouldShowCloseButton()
+        ? std::max(0.0F, base - closeButtonSize(scale) - Style::spaceSm * scale)
+        : base;
   }
 
   bool shouldShowNotificationAppName(const ConfigService* config, std::string_view appName) {
@@ -371,27 +373,23 @@ namespace {
     return config == nullptr || config->config().notification.showActions;
   }
 
-  bool shouldShowCloseButton() { return Style::closeButtonsEnabled(); }
-
   std::unique_ptr<Button> makeNotificationActionButton(
       std::string_view actionKey,
       std::string_view label,
       float scale,
       const NotificationPresentationHints& hints
   ) {
-    if (hints.compactActions) {
-      std::string glyph;
-      if (const auto it = hints.actionGlyphs.find(std::string(actionKey));
-          it != hints.actionGlyphs.end()) {
-        glyph = it->second;
-      }
-      return nythera::shell::makeJobControlButton(std::string(label), std::move(glyph), scale);
-    }
-    return ui::button({
-        .text = std::string(label),
-        .fontSize = Style::fontSizeCaption * scale,
-        .variant = ButtonVariant::Default,
-    });
+    const auto presentation = nythera::shell::resolveNotificationActionPresentation(
+        actionKey,
+        label,
+        &hints.actionGlyphs
+    );
+    return nythera::shell::makeNotificationControlButton(
+        std::string(label),
+        presentation.glyph,
+        scale,
+        presentation.destructive
+    );
   }
 
   struct BodyWithStatusLine {
@@ -651,32 +649,18 @@ namespace {
       Flex& container,
       std::vector<std::unique_ptr<Button>>& buttons,
       float scale,
-      float width,
-      bool compact = false
+      float width
   ) {
-    const float maxRowWidth = notificationTextMaxWidth(scale, width, true);
-    if (compact) {
-      container.setDirection(FlexDirection::Horizontal);
-      container.setWrap(true);
-      container.setAlign(FlexAlign::Center);
-      container.setJustify(FlexJustify::Start);
-      container.setGap(actionGap(scale));
-      for (auto& btn : buttons) {
-        container.addChild(std::move(btn));
-      }
-      container.setSize(maxRowWidth, 0.0F);
-      container.layout(renderer);
-      return container.height() + actionRowGap(scale);
-    }
-    container.setDirection(FlexDirection::Vertical);
-    container.setAlign(FlexAlign::Stretch);
-    container.setJustify(FlexJustify::Start);
-    container.setGap(actionGap(scale));
-
-    auto rows = wrapButtonsIntoRows(renderer, buttons, maxRowWidth, actionGap(scale));
-    populateRowContainer(container, std::move(rows), maxRowWidth, actionGap(scale));
-
-    container.setSize(maxRowWidth, 0.0F);
+    const float bodyMaxWidth = notificationBodyMaxWidth(scale, width);
+    nythera::shell::populateNotificationActionRows(
+        renderer,
+        container,
+        buttons,
+        bodyMaxWidth,
+        nythera::shell::kNotificationActionGap * scale,
+        actionGap(scale)
+    );
+    container.setSize(bodyMaxWidth, 0.0F);
     container.layout(renderer);
     return container.height() + actionRowGap(scale);
   }
@@ -698,12 +682,9 @@ namespace {
     const float width = notificationWidth(config);
     const float cardW = cardWidth(scale, width);
     const float maxCardHeight = maxToastCardHeight(scale);
-    const bool showActions = shouldShowNotificationActions(config);
-    const float iconSize = notificationIconSize(scale, showActions);
-    const float textMaxWidth = notificationTextMaxWidth(scale, width, showActions);
-    const float topTextMaxWidth = shouldShowCloseButton()
-        ? std::max(0.0F, textMaxWidth - closeButtonSize(scale) - Style::spaceSm * scale)
-        : textMaxWidth;
+    const float iconSize = notificationHeaderIconSize(scale);
+    const float bodyMaxWidth = notificationBodyMaxWidth(scale, width);
+    const float headerTextMaxWidth = notificationHeaderTextMaxWidth(scale, width);
     const bool showAppName = shouldShowNotificationAppName(config, appName);
 
     auto card = ui::column({.maxHeight = maxCardHeight, .clipChildren = true, .width = cardW});
@@ -723,26 +704,54 @@ namespace {
       );
     }
 
-    auto content = ui::row(
+    auto headerRow = ui::row(
         {
-            .align = FlexAlign::Start,
+            .align = FlexAlign::Center,
             .gap = iconTextGap(scale),
-            .padding = cardInnerPad(scale),
             .width = cardW,
+            .configure = [scale](Flex& row) {
+              row.setPadding(
+                  cardInnerPad(scale),
+                  cardInnerPad(scale),
+                  Style::spaceXs * scale,
+                  cardInnerPad(scale)
+              );
+            },
         },
         ui::node({
             .width = iconSize,
             .height = iconSize,
         })
     );
+    if (showAppName) {
+      headerRow->addChild(
+          ui::label({
+              .text = std::string(appName),
+              .fontSize = metaFontSize(scale),
+              .color = colorSpecFromRole(ColorRole::OnSurfaceVariant),
+              .maxWidth = headerTextMaxWidth,
+              .maxLines = 1,
+          })
+      );
+    }
+    card->addChild(std::move(headerRow));
 
     const float summaryMaxWidth = !hints.titleGlyph.empty()
-        ? std::max(0.0F, topTextMaxWidth - summaryFontSize(scale) - Style::spaceXs * scale)
-        : topTextMaxWidth;
-    auto textColumn = ui::column(
+        ? std::max(0.0F, bodyMaxWidth - summaryFontSize(scale) - Style::spaceXs * scale)
+        : bodyMaxWidth;
+    auto bodyColumn = ui::column(
         {
             .align = FlexAlign::Stretch,
-            .width = textMaxWidth,
+            .gap = Style::spaceXs * scale,
+            .width = cardW,
+            .configure = [scale](Flex& column) {
+              column.setPadding(
+                  0.0F,
+                  cardInnerPad(scale),
+                  cardInnerPad(scale),
+                  cardInnerPad(scale)
+              );
+            },
         },
         ui::label({
             .text = StringUtils::trimLeadingBlankLines(summary),
@@ -757,18 +766,18 @@ namespace {
     if (bodyLines > 0 && !StringUtils::isBlank(body)) {
       const auto split = splitBodyStatusLine(StringUtils::trimLeadingBlankLines(body), hints);
       if (!split.mainBody.empty()) {
-        textColumn->addChild(
+        bodyColumn->addChild(
             ui::label({
                 .text = split.mainBody,
                 .fontSize = bodyFontSize(scale),
                 .color = colorSpecFromRole(ColorRole::OnSurfaceVariant),
-                .maxWidth = textMaxWidth,
+                .maxWidth = bodyMaxWidth,
                 .maxLines = std::max(1, bodyLines),
             })
         );
       }
       if (!split.statusLine.empty()) {
-        textColumn->addChild(makeStatusLineRow(split.statusLine, hints, textMaxWidth, scale));
+        bodyColumn->addChild(makeStatusLineRow(split.statusLine, hints, bodyMaxWidth, scale));
       }
     }
 
@@ -776,48 +785,12 @@ namespace {
         ? collectNotificationActionButtons(actions, scale, hints)
         : std::vector<std::unique_ptr<Button>>{};
     if (!buttons.empty()) {
-      auto actionsRow = ui::column({
-          .padding = hints.compactActions ? 0.0F : Style::spaceXs * scale,
-          .configure = [compact = hints.compactActions, scale](Flex& row) {
-            if (compact) {
-              row.setPadding(Style::spaceXs * scale, 0.0F, 0.0F, 0.0F);
-            }
-          },
-      });
-      layoutNotificationActionsRow(
-          renderer,
-          *actionsRow,
-          buttons,
-          scale,
-          width,
-          hints.compactActions
-      );
-      textColumn->addChild(std::move(actionsRow));
+      auto actionsRow = ui::column({.padding = 0.0F});
+      layoutNotificationActionsRow(renderer, *actionsRow, buttons, scale, width);
+      bodyColumn->addChild(std::move(actionsRow));
     }
 
-    if (showAppName) {
-      textColumn->addChild(
-          ui::row(
-              {
-                  .align = FlexAlign::Center,
-                  .justify = FlexJustify::End,
-                  .padding = Style::spaceXs * scale,
-                  .width = textMaxWidth,
-              },
-              ui::label({
-                  .text = std::string(appName),
-                  .fontSize = metaFontSize(scale),
-                  .color = colorSpecFromRole(ColorRole::OnSurfaceVariant),
-                  .maxWidth = textMaxWidth,
-                  .maxLines = 1,
-                  .textAlign = TextAlign::End,
-              })
-          )
-      );
-    }
-
-    content->addChild(std::move(textColumn));
-    card->addChild(std::move(content));
+    card->addChild(std::move(bodyColumn));
     card->layout(renderer);
     return std::ceil(std::min(maxCardHeight, card->height()));
   }
@@ -2672,9 +2645,6 @@ void NotificationToast::refreshEntryGeometry(PopupEntry& entry) const {
       const bool chart = entry.jobExpanded && entry.job->speedHistory.size() >= 2;
       const auto rows = jobDetailRows(*entry.job, chart);
       float extra = Style::controlHeightSm * scale + Style::fontSizeCaption * scale;
-      if (!entry.appName.empty()) {
-        extra += Style::fontSizeMini * scale;
-      }
       if (entry.jobExpanded) {
         extra += static_cast<float>(rows.size())
             * (Style::fontSizeCaption * 1.8F + Style::spaceXs)
@@ -2712,9 +2682,6 @@ void NotificationToast::refreshEntryGeometry(PopupEntry& entry) const {
     const bool chart = entry.jobExpanded && entry.job->speedHistory.size() >= 2;
     const auto rows = jobDetailRows(*entry.job, chart);
     float extra = Style::controlHeightSm * scale + Style::fontSizeCaption * scale;
-    if (!entry.appName.empty()) {
-      extra += Style::fontSizeMini * scale;
-    }
     if (entry.jobExpanded) {
       extra += static_cast<float>(rows.size())
           * (Style::fontSizeCaption * 1.8F + Style::spaceXs)
@@ -3552,15 +3519,13 @@ InputArea* NotificationToast::buildCard(
   const float scale = notificationUiScale(m_config);
   const bool hasInlineReply = hasInlineReplyAction(entry.actions);
   const bool showActions = shouldShowNotificationActions(m_config);
-  const float iconSize = entry.job ? 24.0F * scale : notificationIconSize(scale, showActions);
-  const float iconGlyphSize = notificationIconGlyphSize(scale, showActions);
+  const float iconSize = notificationHeaderIconSize(scale);
+  const float iconGlyphSize = notificationHeaderGlyphSize(scale);
   const float width = notificationWidth(m_config);
   const float cardW = cardWidth(scale, width);
   const float maxCardHeight = maxToastCardHeight(scale, entry.job && entry.jobExpanded);
-  float textMaxWidth = notificationTextMaxWidth(scale, width, showActions);
-  const float topTextMaxWidth = shouldShowCloseButton()
-      ? std::max(0.0F, textMaxWidth - closeButtonSize(scale) - Style::spaceSm * scale)
-      : textMaxWidth;
+  const float textMaxWidth = notificationBodyMaxWidth(scale, width);
+  const float headerTextMaxWidth = notificationHeaderTextMaxWidth(scale, width);
   const bool showAppName = shouldShowNotificationAppName(m_config, entry.appName);
   *outJobDetails = nullptr;
   *outJobPause = nullptr;
@@ -3631,19 +3596,16 @@ InputArea* NotificationToast::buildCard(
   );
 
   auto contentRowNode = ui::row({
-      .align = FlexAlign::Start,
+      .align = FlexAlign::Center,
       .gap = iconTextGap(scale),
-      .padding = cardInnerPad(scale),
       .width = cardW,
-      .configure = [scale, isJob = entry.job.has_value()](Flex& row) {
-        if (isJob) {
-          row.setPadding(
-              cardInnerPad(scale),
-              cardInnerPad(scale),
-              Style::spaceXs * scale,
-              cardInnerPad(scale)
-          );
-        }
+      .configure = [scale](Flex& row) {
+        row.setPadding(
+            cardInnerPad(scale),
+            cardInnerPad(scale),
+            Style::spaceXs * scale,
+            cardInnerPad(scale)
+        );
       },
   });
   auto* contentRow = contentRowNode.get();
@@ -3821,60 +3783,57 @@ InputArea* NotificationToast::buildCard(
       .fontSize = summaryFontSize(scale),
       .fontWeight = FontWeight::Bold,
       .color = colorSpecFromRole(ColorRole::OnSurface),
-      .maxWidth = topTextMaxWidth,
+      .maxWidth = textMaxWidth,
       .maxLines = kMaxSummaryLines,
   });
   if (entry.job) {
     *outJobTitle = titleLabel.get();
   }
-  auto textColumn = ui::column({.align = FlexAlign::Stretch, .width = textMaxWidth});
+  auto identityRow = ui::row({
+      .align = FlexAlign::Center,
+      .justify = FlexJustify::SpaceBetween,
+      .width = headerTextMaxWidth,
+  });
+  if (showAppName) {
+    identityRow->addChild(
+        ui::label({
+            .text = entry.appName,
+            .fontSize = metaFontSize(scale),
+            .color = colorSpecFromRole(ColorRole::OnSurfaceVariant),
+            .maxWidth =
+                entry.job ? std::max(0.0F, headerTextMaxWidth - 110.0F * scale) : headerTextMaxWidth,
+            .maxLines = 1,
+            .flexGrow = 1.0F,
+        })
+    );
+  }
   if (entry.job) {
-    auto identityRow = ui::row(
-        {.align = FlexAlign::Center, .justify = FlexJustify::SpaceBetween, .width = topTextMaxWidth}
-    );
-    if (showAppName) {
-      identityRow->addChild(
-          ui::label(
-              {.text = entry.appName,
-               .fontSize = metaFontSize(scale),
-               .color = colorSpecFromRole(ColorRole::OnSurfaceVariant),
-               .maxWidth = topTextMaxWidth - 110.0F * scale,
-               .maxLines = 1,
-               .flexGrow = 1.0F}
-          )
-      );
-    }
-    auto eta = ui::label(
-        {.text = jobEtaDescription(*entry.job),
-         .fontSize = metaFontSize(scale),
-         .color = colorSpecFromRole(ColorRole::OnSurfaceVariant),
-         .maxWidth = 110.0F * scale,
-         .maxLines = 1,
-         .textAlign = TextAlign::End}
-    );
+    auto eta = ui::label({
+        .text = jobEtaDescription(*entry.job),
+        .fontSize = metaFontSize(scale),
+        .color = colorSpecFromRole(ColorRole::OnSurfaceVariant),
+        .maxWidth = 110.0F * scale,
+        .maxLines = 1,
+        .textAlign = TextAlign::End,
+    });
     *outJobEta = eta.get();
     identityRow->addChild(std::move(eta));
-    textColumn->addChild(std::move(identityRow));
-    // Only the identity header shares a row with the application icon. Job
-    // content uses the card's full inner width, like the transfer delegate.
-    contentRow->addChild(std::move(textColumn));
-    textMaxWidth = std::max(0.0F, cardW - cardInnerPad(scale) * 2.0F);
-    titleLabel->setMaxWidth(textMaxWidth);
-    textColumn = ui::column({
-        .align = FlexAlign::Stretch,
-        .gap = Style::spaceXs * scale,
-        .paddingH = cardInnerPad(scale),
-        .width = cardW,
-        .configure = [scale](Flex& column) {
-          column.setPadding(0.0F, cardInnerPad(scale), cardInnerPad(scale), cardInnerPad(scale));
-        },
-    });
   }
+  contentRow->addChild(std::move(identityRow));
+
+  auto textColumn = ui::column({
+      .align = FlexAlign::Stretch,
+      .gap = Style::spaceXs * scale,
+      .width = cardW,
+      .configure = [scale](Flex& column) {
+        column.setPadding(0.0F, cardInnerPad(scale), cardInnerPad(scale), cardInnerPad(scale));
+      },
+  });
   const std::string& titleGlyph =
       entry.job ? entry.job->titleGlyph : entry.presentationHints.titleGlyph;
   const std::string& titleGlyphTone =
       entry.job ? entry.job->titleGlyphTone : entry.presentationHints.titleGlyphTone;
-  const float titleAreaWidth = entry.job ? textMaxWidth : topTextMaxWidth;
+  const float titleAreaWidth = textMaxWidth;
   if (titleGlyph.empty()) {
     titleLabel->setMaxWidth(titleAreaWidth);
     textColumn->addChild(std::move(titleLabel));
@@ -3942,22 +3901,8 @@ InputArea* NotificationToast::buildCard(
       }
 
       if (!buttons.empty()) {
-        actionsRow = ui::column({
-            .padding = entry.presentationHints.compactActions ? 0.0F : Style::spaceXs * scale,
-            .configure = [compact = entry.presentationHints.compactActions, scale](Flex& row) {
-              if (compact) {
-                row.setPadding(Style::spaceXs * scale, 0.0F, 0.0F, 0.0F);
-              }
-            },
-        });
-        layoutNotificationActionsRow(
-            renderer,
-            *actionsRow,
-            buttons,
-            scale,
-            width,
-            entry.presentationHints.compactActions
-        );
+        actionsRow = ui::column({.padding = 0.0F});
+        layoutNotificationActionsRow(renderer, *actionsRow, buttons, scale, width);
       }
     }
 
@@ -3968,7 +3913,7 @@ InputArea* NotificationToast::buildCard(
       inlineReplyRow = ui::row({
           .align = FlexAlign::Center,
           .gap = kInlineReplyGap * scale,
-          .padding = Style::spaceXs * scale,
+          .padding = 0.0F,
           .width = textMaxWidth,
           .visible = false,
           .participatesInLayout = false,
@@ -4031,32 +3976,26 @@ InputArea* NotificationToast::buildCard(
               },
       });
 
-      inlineReplySendButton = ui::button({
-          .glyph = "send",
-          .glyphSize = Style::fontSizeBody * scale,
-          .variant = ButtonVariant::Default,
-          .minWidth = kInlineReplySendButtonSize * scale,
-          .minHeight = kInlineReplySendButtonSize * scale,
-          .padding = Style::spaceXs * scale,
-          .styleRadius = Style::radiusMd,
-          .styleRadiusScale = scale,
-          .onClick = [this,
-                      id = entry.notificationId,
-                      sourceSurface] { submitInlineReply(id, {}, sourceSurface); },
-          .onEnter = [this,
-                      notificationId = entry.notificationId] { beginPopupHover(notificationId); },
-          .onLeave =
-              [this,
-               notificationId = entry.notificationId,
-               totalDuration = entry.displayDurationMs] {
-                endPopupHover(notificationId, totalDuration);
-              },
-          .configure =
-              [](Button& button) {
-                button.useForegroundHover();
-                button.setCursorShape(WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_POINTER);
-              },
-      });
+      inlineReplySendButton =
+          nythera::shell::makeNotificationControlButton({}, "send", scale);
+      inlineReplySendButton->setGlyphSize(Style::fontSizeBody * scale);
+      inlineReplySendButton->setMinWidth(kInlineReplySendButtonSize * scale);
+      inlineReplySendButton->setMinHeight(kInlineReplySendButtonSize * scale);
+      inlineReplySendButton->setPadding(Style::spaceXs * scale);
+      inlineReplySendButton->setOnClick(
+          [this, id = entry.notificationId, sourceSurface] {
+            submitInlineReply(id, {}, sourceSurface);
+          }
+      );
+      inlineReplySendButton->setOnEnter(
+          [this, notificationId = entry.notificationId] { beginPopupHover(notificationId); }
+      );
+      inlineReplySendButton->setOnLeave(
+          [this, notificationId = entry.notificationId, totalDuration = entry.displayDurationMs] {
+            endPopupHover(notificationId, totalDuration);
+          }
+      );
+      inlineReplySendButton->setCursorShape(WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_POINTER);
 
       inlineReplyRow->addChild(std::move(inlineReplyInput));
       inlineReplyRow->addChild(std::move(inlineReplySendButton));
@@ -4125,7 +4064,9 @@ InputArea* NotificationToast::buildCard(
     details->setCursorShape(WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_POINTER);
     *outJobDetails = details.get();
     controls->addChild(std::move(details));
-    auto operationControls = ui::row({.align = FlexAlign::Center, .gap = Style::spaceSm * scale});
+    auto operationControls = ui::row(
+        {.align = FlexAlign::Center, .gap = nythera::shell::kNotificationActionGap * scale}
+    );
 
     if ((job.capabilities & 2U) != 0) {
       const std::string pauseLabel = job.suspensionPending
@@ -4296,31 +4237,7 @@ InputArea* NotificationToast::buildCard(
     *outInlineReplyInput = nullptr;
   }
 
-  if (showAppName && !entry.job) {
-    auto footerRow = ui::row(
-        {
-            .align = FlexAlign::Center,
-            .justify = FlexJustify::End,
-            .padding = Style::spaceXs * scale,
-            .width = textMaxWidth,
-        },
-        ui::label({
-            .text = entry.appName,
-            .fontSize = metaFontSize(scale),
-            .color = colorSpecFromRole(ColorRole::OnSurfaceVariant),
-            .maxWidth = textMaxWidth,
-            .maxLines = 1,
-            .textAlign = TextAlign::End,
-        })
-    );
-    textColumn->addChild(std::move(footerRow));
-  }
-
-  if (entry.job) {
-    foreground->addChild(std::move(textColumn));
-  } else {
-    contentRow->addChild(std::move(textColumn));
-  }
+  foreground->addChild(std::move(textColumn));
   foreground->layout(renderer);
 
   const float cardHeight = std::min(maxCardHeight, foreground->height());
@@ -4748,10 +4665,7 @@ std::string NotificationToast::resolveNotificationIconPath(const PopupEntry& ent
 
   const std::string& resolved = m_iconResolver.resolve(
       localPath,
-      static_cast<int>(std::round(notificationIconSize(
-          notificationUiScale(m_config),
-          shouldShowNotificationActions(m_config)
-      )))
+      static_cast<int>(std::round(notificationHeaderIconSize(notificationUiScale(m_config))))
   );
   if (!resolved.empty()) {
     return resolved;

@@ -7,7 +7,9 @@
 #include "shell/panel/panel_manager.h"
 #include "ui/builders.h"
 #include "ui/controls/collapsible.h"
+#include "ui/controls/standard_toggle.h"
 #include "ui/palette.h"
+#include "ui/settings_layout.h"
 #include "ui/style.h"
 
 #include <algorithm>
@@ -254,19 +256,20 @@ public:
     auto bodyColumn = makeExpandableRowBody(scale);
 
     if (m_device.paired) {
+      auto autoReconnectToggle = ui::makeSettingsToggle({
+          .checked = m_device.trusted,
+          .size = StandardToggleSize::Compact,
+          .onChange =
+              [this](bool checked) {
+                if (m_service != nullptr) {
+                  m_service->setTrusted(m_device.path, checked);
+                }
+              },
+      });
+      autoReconnectToggle->setScale(scale);
       bodyColumn->addChild(makeExpandableRowDetail(
           i18n::tr("control-center.bluetooth.auto-reconnect"),
-          ui::toggle({
-              .checkedImmediate = m_device.trusted,
-              .toggleSize = ToggleSize::Small,
-              .scale = scale,
-              .onChange =
-                  [this](bool checked) {
-                    if (m_service != nullptr) {
-                      m_service->setTrusted(m_device.path, checked);
-                    }
-                  },
-          }),
+          std::move(autoReconnectToggle),
           scale
       ));
     }
@@ -930,22 +933,36 @@ void BluetoothTab::rebuildDeviceList(Renderer& renderer) {
         })
     );
 
-    powerRow->addChild(
-        ui::toggle({
-            .out = &m_powerToggle,
-            .checkedImmediate = s.powered,
-            .enabled = s.adapterPresent,
-            .toggleSize = ToggleSize::Medium,
-            .scale = scale,
-            .onChange = [this](bool checked) {
+    auto powerToggle = ui::makeSettingsToggle({
+        .checked = s.powered,
+        .enabled = s.adapterPresent,
+        .size = StandardToggleSize::Compact,
+        .onChange =
+            [this](bool checked) {
               if (m_service != nullptr) {
                 m_service->setPowered(checked);
               }
             },
-        })
-    );
+    });
+    powerToggle->setScale(scale);
+    m_powerToggle = powerToggle.get();
+    powerRow->addChild(std::move(powerToggle));
 
     adapterCard->addChild(std::move(powerRow));
+
+    auto discoverableToggle = ui::makeSettingsToggle({
+        .checked = s.discoverable,
+        .enabled = s.adapterPresent && s.powered,
+        .size = StandardToggleSize::Compact,
+        .onChange =
+            [this](bool checked) {
+              if (m_service != nullptr) {
+                m_service->setDiscoverable(checked);
+              }
+            },
+    });
+    discoverableToggle->setScale(scale);
+    m_discoverableToggle = discoverableToggle.get();
 
     auto visibleRow = ui::row(
         {.align = FlexAlign::Center,
@@ -958,18 +975,7 @@ void BluetoothTab::rebuildDeviceList(Renderer& renderer) {
             .color = colorSpecFromRole(ColorRole::OnSurface),
             .flexGrow = 1.0F,
         }),
-        ui::toggle({
-            .out = &m_discoverableToggle,
-            .checkedImmediate = s.discoverable,
-            .enabled = s.adapterPresent && s.powered,
-            .toggleSize = ToggleSize::Medium,
-            .scale = scale,
-            .onChange = [this](bool checked) {
-              if (m_service != nullptr) {
-                m_service->setDiscoverable(checked);
-              }
-            },
-        })
+        std::move(discoverableToggle)
     );
 
     adapterCard->addChild(std::move(visibleRow));

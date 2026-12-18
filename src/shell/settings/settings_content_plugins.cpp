@@ -15,6 +15,7 @@
 #include "ui/controls/flex.h"
 #include "ui/dialogs/glyph_picker_dialog.h"
 #include "ui/palette.h"
+#include "ui/settings_layout.h"
 #include "ui/style.h"
 #include "util/string_utils.h"
 
@@ -222,9 +223,9 @@ namespace settings {
           })
       );
       r->addChild(
-          ui::toggle({
+          ui::makeSettingsToggle({
               .checked = source.enabled,
-              .scale = scale,
+              .size = StandardToggleSize::Compact,
               .onChange = [cb = ctx.setSourceEnabled, source](bool on) {
                 if (cb) {
                   cb(source, on);
@@ -432,10 +433,10 @@ namespace settings {
         );
       } else {
         r->addChild(
-            ui::toggle({
+            ui::makeSettingsToggle({
                 .checked = enabled,
                 .enabled = enabled || plugin.compatible,
-                .scale = scale,
+                .size = StandardToggleSize::Compact,
                 .onChange = [cb = ctx.setEnabled, id = plugin.id](bool on) {
                   if (cb) {
                     cb(id, on);

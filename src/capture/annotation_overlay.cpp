@@ -29,7 +29,7 @@
 #include "ui/controls/segmented.h"
 #include "ui/controls/separator.h"
 #include "ui/controls/slider.h"
-#include "ui/controls/toggle.h"
+#include "ui/controls/standard_toggle.h"
 #include "ui/palette.h"
 #include "ui/style.h"
 #include "ui/tooltip/tooltip_manager.h"
@@ -3183,11 +3183,12 @@ namespace capture {
               .flexGrow = 1.0F,
           })
       );
-      row->addChild(
-          ui::toggle(
-              {.checked = checked, .toggleSize = ToggleSize::Small, .onChange = std::move(onChange)}
-          )
+      auto toggle = std::make_unique<StandardToggle>(
+          StandardToggleVariant::Horizontal, StandardToggleSize::Compact
       );
+      toggle->setCheckedImmediate(checked);
+      toggle->setOnChange(std::move(onChange));
+      row->addChild(std::move(toggle));
       return row;
     };
 
@@ -3827,22 +3828,21 @@ namespace capture {
         .participatesInLayout = false,
     });
 
-    const auto addGhostButton =
-        [&](const char* glyph, const char* tooltipKey, std::function<void()> onClick) {
-          panel->addChild(
-              ui::button({
-                  .glyph = std::string(glyph),
-                  .variant = ButtonVariant::Ghost,
-                  .tooltip = i18n::tr(tooltipKey),
-                  .onClick = std::move(onClick),
-                  .configure = &Button::useForegroundHover,
-              })
-          );
-        };
-    addGhostButton("screenshot", "bar.annotate.capture-new-region", [this] {
-      requestCaptureRegion();
+    auto segmented = std::make_unique<Segmented>();
+    segmented->setCompact(true);
+    segmented->addOption("", "screenshot");
+    segmented->setOptionTooltip(0, i18n::tr("bar.annotate.capture-new-region"));
+    segmented->addOption("", "app-window");
+    segmented->setOptionTooltip(1, i18n::tr("bar.annotate.capture-window"));
+    segmented->setSelectedIndexSilently(0);
+    segmented->setOnChange([this](std::size_t index) {
+      if (index == 0) {
+        requestCaptureRegion();
+      } else if (index == 1) {
+        requestCaptureWindow();
+      }
     });
-    addGhostButton("app-window", "bar.annotate.capture-window", [this] { requestCaptureWindow(); });
+    panel->addChild(std::move(segmented));
 
     inst.capturePanel = panel.get();
     refreshCapturePanel(inst, nullptr);

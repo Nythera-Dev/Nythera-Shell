@@ -33,6 +33,7 @@
 #include "ui/controls/segmented.h"
 #include "ui/dialogs/file_dialog.h"
 #include "ui/popup_parent.h"
+#include "ui/settings_layout.h"
 #include "util/file_utils.h"
 #include "util/string_utils.h"
 #include "wayland/toplevel_surface.h"
@@ -1773,9 +1774,9 @@ void SettingsWindow::openCalendarAccountEditor(std::optional<std::string> accoun
         }
         row->addChild(std::move(info));
         row->addChild(
-            ui::toggle({
+            ui::makeSettingsToggle({
                 .checked = checked,
-                .scale = scale,
+                .size = StandardToggleSize::Compact,
                 .onChange = [this, draft, sourceId = source.id](bool on) {
                   draft->calendars = calendar::setCalendarSourceChecked(
                       draft->discoveredCalendars,

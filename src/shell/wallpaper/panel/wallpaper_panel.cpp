@@ -19,6 +19,7 @@
 #include "theme/custom_palettes.h"
 #include "theme/theme_service.h"
 #include "ui/builders.h"
+#include "ui/controls/standard_toggle.h"
 #include "ui/dialogs/color_picker_dialog.h"
 #include "ui/dialogs/search_picker_popup.h"
 #include "ui/palette.h"
@@ -551,24 +552,24 @@ void WallpaperPanel::create() {
       })
   );
 
-  toolbar->addChild(
-      ui::toggle({
-          .out = &m_flattenToggle,
-          .checked = m_flatten,
-          .onChange = [this](bool checked) {
-            m_flatten = checked;
-            if (m_config != nullptr) {
-              m_config->setStateBool("wallpaper_panel", "flatten", checked);
-            }
-            refreshVisibleEntries();
-            resetSelection();
-            rebindGrid();
-            syncBrowseChrome();
-            m_dirty = true;
-            PanelManager::instance().refresh();
-          },
-      })
+  auto flattenToggle = std::make_unique<StandardToggle>(
+      StandardToggleVariant::Horizontal, StandardToggleSize::Compact
   );
+  m_flattenToggle = flattenToggle.get();
+  flattenToggle->setCheckedImmediate(m_flatten);
+  flattenToggle->setOnChange([this](bool checked) {
+    m_flatten = checked;
+    if (m_config != nullptr) {
+      m_config->setStateBool("wallpaper_panel", "flatten", checked);
+    }
+    refreshVisibleEntries();
+    resetSelection();
+    rebindGrid();
+    syncBrowseChrome();
+    m_dirty = true;
+    PanelManager::instance().refresh();
+  });
+  toolbar->addChild(std::move(flattenToggle));
 
   toolbar->addChild(
       ui::select({

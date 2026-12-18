@@ -23,6 +23,7 @@
 #include "ui/dialogs/file_dialog.h"
 #include "ui/dialogs/glyph_picker_dialog.h"
 #include "ui/palette.h"
+#include "ui/settings_layout.h"
 #include "ui/style.h"
 
 #include <algorithm>
@@ -2837,9 +2838,9 @@ namespace settings {
       ctx.makeRow(
           *panelPtr,
           groupEntry("accordion"),
-          ui::toggle({
+          ui::makeSettingsToggle({
               .checked = style.accordion,
-              .scale = ctx.scale,
+              .size = StandardToggleSize::Compact,
               .onChange = [mutateGroup](bool checked) {
                 mutateGroup([&](BarCapsuleGroupStyle& g) { g.accordion = checked; });
               },

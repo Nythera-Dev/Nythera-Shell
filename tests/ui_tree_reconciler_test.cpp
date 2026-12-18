@@ -27,7 +27,7 @@
 #include "ui/controls/separator.h"
 #include "ui/controls/slider.h"
 #include "ui/controls/spacer.h"
-#include "ui/controls/toggle.h"
+#include "ui/controls/standard_toggle.h"
 #include "ui/drag_drop_controller.h"
 #include "ui/palette.h"
 #include "ui/scroll_into_view.h"
@@ -188,6 +188,7 @@ int main() {
 
   // Build: column{ label, box, spacer } reconciled as the host's single child.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
 
@@ -231,6 +232,7 @@ int main() {
 
   // Host label/glyph colors apply only while the tree leaves color unset.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
     const Color labelDefault = rgbHex(0x112233);
@@ -271,6 +273,7 @@ int main() {
 
   // Keyed reorder reuses control instances.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
 
@@ -291,6 +294,7 @@ int main() {
 
   // Type change replaces the control; unknown types are skipped without crashing.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
 
@@ -321,6 +325,7 @@ int main() {
 
   // Content scale affects every size-like prop; font scale affects text only.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setScale(2.0F);
     reconciler.setFontScale(1.5F);
@@ -341,6 +346,7 @@ int main() {
 
   // Button onClick routes through the callback sink.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     std::string fired;
     reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
@@ -366,6 +372,7 @@ int main() {
   // A declarative button's right-click callback carries host-only pointer
   // metadata so a native popup can use the exact originating event.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     std::optional<ui::UiTreeReconciler::ControlCallback> fired;
     reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& callback) {
@@ -401,6 +408,7 @@ int main() {
 
   // The global button-border style updates existing buttons and preserves custom widths.
   {
+    Style::setEmbeddedControls(false);
     Style::setButtonBordersEnabled(true);
     Button button;
     auto backgroundBorderWidth = [&button] {
@@ -429,6 +437,7 @@ int main() {
   // Toggling a box's onClick across reconciles rebuilds it: a clickable box is
   // wrapped in an InputArea (so it is not directly a Box), a bare box is not.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
 
@@ -456,7 +465,8 @@ int main() {
   // forward its content measurement, and route pointer callbacks.
   for (const char* type : {"row", "column"}) {
     {
-      ui::UiTreeReconciler reconciler;
+      Style::setEmbeddedControls(true);
+    ui::UiTreeReconciler reconciler;
       Flex host;
 
       ui::UiTreeNode tree = makeNode(type);
@@ -487,7 +497,8 @@ int main() {
     }
 
     {
-      ui::UiTreeReconciler reconciler;
+      Style::setEmbeddedControls(true);
+    ui::UiTreeReconciler reconciler;
       Flex host;
 
       ui::UiTreeNode tree = makeNode(type);
@@ -515,7 +526,8 @@ int main() {
     }
 
     {
-      ui::UiTreeReconciler reconciler;
+      Style::setEmbeddedControls(true);
+    ui::UiTreeReconciler reconciler;
       Flex host;
 
       ui::UiTreeNode tree = makeNode(type);
@@ -536,7 +548,8 @@ int main() {
     // focus. (The retained-node route to the same state — onClick removed
     // while onHover stays — is covered by the clearing test above.)
     {
-      ui::UiTreeReconciler reconciler;
+      Style::setEmbeddedControls(true);
+    ui::UiTreeReconciler reconciler;
       Flex host;
 
       ui::UiTreeNode tree = makeNode(type);
@@ -549,7 +562,8 @@ int main() {
     }
 
     {
-      ui::UiTreeReconciler reconciler;
+      Style::setEmbeddedControls(true);
+    ui::UiTreeReconciler reconciler;
       std::string fired;
       reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
         fired = cb.fn;
@@ -605,7 +619,8 @@ int main() {
     // slot's empty default, so it could never fire — wrapping anyway would
     // swallow ancestor clicks/hover and add a dead tab stop.
     {
-      ui::UiTreeReconciler reconciler;
+      Style::setEmbeddedControls(true);
+    ui::UiTreeReconciler reconciler;
       Flex host;
 
       ui::UiTreeNode tree = makeNode(type);
@@ -617,7 +632,8 @@ int main() {
     }
 
     {
-      ui::UiTreeReconciler reconciler;
+      Style::setEmbeddedControls(true);
+    ui::UiTreeReconciler reconciler;
       std::string callbackName;
       std::string callbackArg;
       std::string callbackKey;
@@ -641,7 +657,8 @@ int main() {
     }
 
     {
-      ui::UiTreeReconciler reconciler;
+      Style::setEmbeddedControls(true);
+    ui::UiTreeReconciler reconciler;
       Flex host;
 
       ui::UiTreeNode tree = makeNode(type);
@@ -665,6 +682,7 @@ int main() {
   // reconcile is destroyed without the dispatcher ever sending leave, so the
   // reconciler emits the closing "false" itself.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     std::vector<std::pair<std::string, std::string>> fired;
     reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
@@ -703,6 +721,7 @@ int main() {
   // dispatcher: the callback is rewired or dropped, and the whole host tree is
   // torn down and reset out from under the reconciler.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     std::vector<std::pair<std::string, std::string>> fired;
     reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
@@ -746,6 +765,7 @@ int main() {
   // Siblings sharing one onHover handler are told apart by node, not by callback
   // name: dropping the unhovered sibling must not close the hovered one.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     std::vector<std::pair<std::string, std::string>> fired;
     reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
@@ -785,6 +805,7 @@ int main() {
   // Button hover callbacks clear on removal rather than being retained, and an
   // empty callback name counts as unset.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     std::string fired;
     reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
@@ -825,6 +846,7 @@ int main() {
 
   // Interactive controls build and apply their value props.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
 
@@ -848,7 +870,7 @@ int main() {
     reconciler.reconcile(host, tree, renderer);
     auto* column = dynamic_cast<Flex*>(host.children().front().get());
     TEST_CHECK(column != nullptr && column->children().size() == 3);
-    auto* tog = dynamic_cast<Toggle*>(column->children()[0].get());
+    auto* tog = dynamic_cast<StandardToggle*>(column->children()[0].get());
     TEST_CHECK(tog != nullptr && tog->checked());
     auto* sld = dynamic_cast<Slider*>(column->children()[1].get());
     TEST_CHECK(sld != nullptr && sld->value() == 3.0 && sld->maxValue() == 10.0);
@@ -858,6 +880,7 @@ int main() {
 
   // Select callbacks report the host's 0-based option index and selected text.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
     std::string callbackName;
@@ -901,6 +924,7 @@ int main() {
   // value is the string itself); a changed option set rebuilds the retained
   // control's segments in place and re-wires the callback against the new values.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
     std::string callbackName;
@@ -1014,6 +1038,7 @@ int main() {
 
   // Input is uncontrolled: `value` seeds once and later renders never overwrite it.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
 
@@ -1042,6 +1067,7 @@ int main() {
   // instance survives re-renders like any other input. A frame-free field keeps
   // the editor interactions while allowing its parent surface to show through.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
 
@@ -1070,6 +1096,7 @@ int main() {
   // reset() discards retained slots so a reconciler survives its host tree being
   // destroyed and rebuilt (a panel reopened after close), with no use-after-free.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     ui::UiTreeNode tree = makeNode("column");
     tree.children.push_back(makeLabel("A"));
@@ -1087,6 +1114,7 @@ int main() {
 
   // ScrollView hosts declared children in its inner content Flex.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
 
@@ -1108,6 +1136,7 @@ int main() {
   // revealKey scrolls the keyed child into view by the minimum distance and
   // re-applies only when the key changes or the child reappears.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
 
@@ -1173,6 +1202,7 @@ int main() {
   // A button tooltip reaches the InputArea, and dropping the prop clears it on
   // the retained control.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
 
@@ -1198,6 +1228,7 @@ int main() {
   // the only wrapper-requiring prop unwraps it. Alongside onClick, dropping just
   // the tooltip keeps the wrapper and clears the tooltip on the retained node.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
 
@@ -1238,6 +1269,7 @@ int main() {
 
   // The `size` tier pins the control height, scaled by the content scale.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setScale(2.0F);
     Flex host;
@@ -1260,6 +1292,7 @@ int main() {
 
   // The controlSize tier drives input, select and slider through setControlHeight().
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
 
@@ -1284,6 +1317,7 @@ int main() {
   // An explicit numeric height wins over the controlSize tier; an unknown tier is a
   // warn-and-ignore that leaves the default height.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
 
@@ -1343,6 +1377,7 @@ int main() {
   // Drag-and-drop controls are panel-only. With the capability disabled both
   // wrappers (and their subtrees) are skipped; enabling it builds the same tree.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
 
@@ -1372,6 +1407,7 @@ int main() {
   // and clear a retained keyed control rather than preserving its previous data.
   // An explicitly empty string-array accepts list remains valid and accepts nothing.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setDragDropEnabled(true);
     Flex host;
@@ -1558,6 +1594,7 @@ int main() {
     // The reconciler closes an active pointer session during destruction and
     // can emit its final callback. Keep the sink's capture alive through that.
     std::vector<ui::UiTreeReconciler::ControlCallback> callbacks;
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setDragDropEnabled(true);
     Flex host;
@@ -1660,6 +1697,7 @@ int main() {
   // select a 3px insertion marker from the adjacent row without adding visible
   // whitespace or changing ordinary input hit testing.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setDragDropEnabled(true);
     Flex host;
@@ -1737,6 +1775,7 @@ int main() {
   // single full-height placeholder to the next boundary; there is never a
   // frame where both boundaries are collapsed.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setDragDropEnabled(true);
     Node overlay;
@@ -1850,6 +1889,7 @@ int main() {
   // row from layout while preserving it as the proxy source, then restores it
   // before the drop callback returns.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setDragDropEnabled(true);
     Node overlay;
@@ -1981,6 +2021,7 @@ int main() {
   // using it as a proxy source would make the renderer encounter the proxy
   // recursively while painting its own source.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setDragDropEnabled(true);
 
@@ -2036,6 +2077,7 @@ int main() {
   // Ancestor walking selects the deepest accepting nested zone. Empty space
   // between nested zones belongs to the accepting outer container instead.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setDragDropEnabled(true);
     Flex host;
@@ -2123,6 +2165,7 @@ int main() {
   // Releases outside every zone or over a disabled zone cancel cleanly and do
   // not dispatch callbacks.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setDragDropEnabled(true);
     Flex host;
@@ -2180,6 +2223,7 @@ int main() {
   // Scene hit testing ignores hidden zones and descendants outside a clipped
   // scroll viewport, while the visible portion of the same zone remains valid.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setDragDropEnabled(true);
     Flex host;
@@ -2258,6 +2302,7 @@ int main() {
   // The drop state is cleared before the sink runs, so a sink may synchronously
   // replace and destroy the source subtree without a second callback or UAF.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setDragDropEnabled(true);
     Flex host;
@@ -2321,6 +2366,7 @@ int main() {
   // Structural removal of a current target and reset() both cancel an active
   // drag, restore transient visuals, and never dispatch a drop callback.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setDragDropEnabled(true);
     Flex host;
@@ -2414,6 +2460,7 @@ int main() {
   }
 
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setDragDropEnabled(true);
     Flex host;
@@ -2522,6 +2569,7 @@ int main() {
   // Graph: no pointer callback declared -> plain Graph, no InputArea wrapper
   // (existing values/size behavior is unaffected by the new capability).
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
 
@@ -2540,6 +2588,7 @@ int main() {
   // Graph: onPointerMove wraps the control in a hover-only InputArea (no
   // clicks accepted, not focusable) that forwards its size to the graph.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
 
@@ -2564,6 +2613,7 @@ int main() {
   // queue; onEnter reports the same way as onMotion for the first position.
   {
     std::vector<ui::UiTreeReconciler::ControlCallback> fired;
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
       fired.push_back(cb);
@@ -2607,6 +2657,7 @@ int main() {
   // with no arguments.
   {
     std::vector<ui::UiTreeReconciler::ControlCallback> fired;
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
       fired.push_back(cb);
@@ -2630,6 +2681,7 @@ int main() {
   // Graph: resizing changes the normalization basis for the same raw pixel.
   {
     std::vector<ui::UiTreeReconciler::ControlCallback> fired;
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
       fired.push_back(cb);
@@ -2660,6 +2712,7 @@ int main() {
   // wrapper instead of leaving a stale handler.
   {
     std::vector<ui::UiTreeReconciler::ControlCallback> fired;
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
       fired.push_back(cb);
@@ -2682,6 +2735,7 @@ int main() {
   // Graph: onPointerLeave alone still wraps the graph and reports the exit.
   {
     std::vector<ui::UiTreeReconciler::ControlCallback> fired;
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
       fired.push_back(cb);
@@ -2718,7 +2772,8 @@ int main() {
 
     {
       std::vector<ui::UiTreeReconciler::ControlCallback> fired;
-      ui::UiTreeReconciler reconciler;
+      Style::setEmbeddedControls(true);
+    ui::UiTreeReconciler reconciler;
       reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
         fired.push_back(cb);
       });
@@ -2736,7 +2791,8 @@ int main() {
 
     {
       std::vector<ui::UiTreeReconciler::ControlCallback> fired;
-      ui::UiTreeReconciler reconciler;
+      Style::setEmbeddedControls(true);
+    ui::UiTreeReconciler reconciler;
       reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
         fired.push_back(cb);
       });
@@ -2755,7 +2811,8 @@ int main() {
 
     {
       std::vector<ui::UiTreeReconciler::ControlCallback> fired;
-      ui::UiTreeReconciler reconciler;
+      Style::setEmbeddedControls(true);
+    ui::UiTreeReconciler reconciler;
       reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
         fired.push_back(cb);
       });
@@ -2773,7 +2830,8 @@ int main() {
 
     {
       std::vector<ui::UiTreeReconciler::ControlCallback> fired;
-      ui::UiTreeReconciler reconciler;
+      Style::setEmbeddedControls(true);
+    ui::UiTreeReconciler reconciler;
       reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
         fired.push_back(cb);
       });
@@ -2794,6 +2852,7 @@ int main() {
   // supersede each other even when they name the same handler.
   {
     std::vector<ui::UiTreeReconciler::ControlCallback> fired;
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setCallbackSink([&fired](const ui::UiTreeReconciler::ControlCallback& cb) {
       fired.push_back(cb);
@@ -2846,6 +2905,7 @@ int main() {
   // whole-item source with grabCursor = false keeps the plain pointer until
   // the drag starts, and a tap on it is a click, not a drag.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setDragDropEnabled(true);
     std::vector<std::string> fired;
@@ -2944,6 +3004,7 @@ int main() {
   // Ring: progress clamps at both endpoints, props scale with the surface, and a retained ring
   // updates in place, with dropped props returning to their defaults.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     reconciler.setScale(1.5F);
     Flex host;
@@ -3000,6 +3061,7 @@ int main() {
   // (noctalia-dev/noctalia#5100): an error box disappears and the next
   // section of the same kind takes its place, unstyled.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
 
@@ -3092,6 +3154,7 @@ int main() {
 
   // Same reset for a box: fill, radius, border, and softness.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
 
@@ -3140,6 +3203,7 @@ int main() {
   // constructor defaults, and a scroll with no radius keeps its rounded
   // corners instead of squaring off.
   {
+    Style::setEmbeddedControls(true);
     ui::UiTreeReconciler reconciler;
     Flex host;
 

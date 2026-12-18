@@ -11,7 +11,9 @@
 #include "shell/panel/panel_manager.h"
 #include "ui/builders.h"
 #include "ui/controls/collapsible.h"
+#include "ui/controls/standard_toggle.h"
 #include "ui/palette.h"
+#include "ui/settings_layout.h"
 #include "ui/style.h"
 
 #include <algorithm>
@@ -1595,12 +1597,11 @@ void NetworkTab::rebuildApList(Renderer& renderer) {
       });
 
       auto vpnHeader = makeCardHeaderRow(i18n::tr("control-center.network.vpns"), scale);
-      vpnHeader->addChild(
-          ui::toggle({
-              .checkedImmediate = m_vpnVisible,
-              .toggleSize = ToggleSize::Medium,
-              .scale = scale,
-              .onChange = [this, vpns](bool checked) {
+      auto vpnToggle = ui::makeSettingsToggle({
+          .checked = m_vpnVisible,
+          .size = StandardToggleSize::Compact,
+          .onChange =
+              [this, vpns](bool checked) {
                 if (!checked && m_network != nullptr) {
                   for (const auto& vpn : vpns) {
                     if (vpn.active) {
@@ -1611,8 +1612,9 @@ void NetworkTab::rebuildApList(Renderer& renderer) {
                 m_vpnVisible = checked;
                 PanelManager::instance().refresh();
               },
-          })
-      );
+      });
+      vpnToggle->setScale(scale);
+      vpnHeader->addChild(std::move(vpnToggle));
       vpnCard->addChild(std::move(vpnHeader));
 
       if (m_vpnVisible) {
@@ -1648,15 +1650,14 @@ void NetworkTab::rebuildApList(Renderer& renderer) {
       });
 
       auto cellularHeader = makeCardHeaderRow(i18n::tr("control-center.network.cellular"), scale);
-      cellularHeader->addChild(
-          ui::toggle({
-              .out = &m_cellularToggle,
-              .checkedImmediate = cellularToggleDisplayChecked(),
-              .toggleSize = ToggleSize::Medium,
-              .scale = scale,
-              .onChange = [this](bool checked) { requestCellularEnabled(checked); },
-          })
-      );
+      auto cellularToggle = ui::makeSettingsToggle({
+          .checked = cellularToggleDisplayChecked(),
+          .size = StandardToggleSize::Compact,
+          .onChange = [this](bool checked) { requestCellularEnabled(checked); },
+      });
+      cellularToggle->setScale(scale);
+      m_cellularToggle = cellularToggle.get();
+      cellularHeader->addChild(std::move(cellularToggle));
       cellularCard->addChild(std::move(cellularHeader));
 
       for (const auto& modem : m_modem->modems()) {
@@ -1704,15 +1705,14 @@ void NetworkTab::rebuildApList(Renderer& renderer) {
           })
       );
 
-      wifiHeader->addChild(
-          ui::toggle({
-              .out = &m_wifiToggle,
-              .checkedImmediate = m_network->state().wirelessEnabled,
-              .toggleSize = ToggleSize::Medium,
-              .scale = scale,
-              .onChange = [this](bool checked) { requestWirelessEnabled(checked); },
-          })
-      );
+      auto wifiToggle = ui::makeSettingsToggle({
+          .checked = m_network->state().wirelessEnabled,
+          .size = StandardToggleSize::Compact,
+          .onChange = [this](bool checked) { requestWirelessEnabled(checked); },
+      });
+      wifiToggle->setScale(scale);
+      m_wifiToggle = wifiToggle.get();
+      wifiHeader->addChild(std::move(wifiToggle));
       wifiCard->addChild(std::move(wifiHeader));
 
       wifiCard->addChild(buildApRows());

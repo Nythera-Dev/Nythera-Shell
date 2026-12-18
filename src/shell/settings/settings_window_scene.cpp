@@ -42,6 +42,7 @@
 #include "ui/palette.h"
 #include "ui/palette_swatch_preview.h"
 #include "ui/scroll_into_view.h"
+#include "ui/settings_layout.h"
 #include "ui/style.h"
 #include "ui/tooltip/tooltip_manager.h"
 #include "util/string_utils.h"
@@ -1366,9 +1367,9 @@ void SettingsWindow::rebuildHeaderActions(float scale) {
     );
 
     actions->addChild(
-        ui::toggle({
+        ui::makeSettingsToggle({
             .checked = m_forceEnTranslation,
-            .scale = scale,
+            .size = StandardToggleSize::Compact,
             .onChange = [this, requestRebuild](bool value) {
               m_forceEnTranslation = value;
               if (value) {
@@ -1392,9 +1393,9 @@ void SettingsWindow::rebuildHeaderActions(float scale) {
   );
 
   actions->addChild(
-      ui::toggle({
+      ui::makeSettingsToggle({
           .checked = m_showAdvanced,
-          .scale = scale,
+          .size = StandardToggleSize::Compact,
           .onChange = [this, requestRebuild](bool value) {
             bool wrote = true;
             if (m_config != nullptr) {
@@ -1431,9 +1432,9 @@ void SettingsWindow::rebuildHeaderActions(float scale) {
   );
 
   actions->addChild(
-      ui::toggle({
+      ui::makeSettingsToggle({
           .checked = m_showOverriddenOnly,
-          .scale = scale,
+          .size = StandardToggleSize::Compact,
           .onChange = [this, requestRebuild](bool value) {
             m_showOverriddenOnly = value;
             const bool hadPendingReset =
