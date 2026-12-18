@@ -121,7 +121,14 @@ void SettingsWindow::finishSettingsWrite(
 void SettingsWindow::showTransientStatus(std::string message, bool isError) {
   m_statusMessage = std::move(message);
   m_statusIsError = isError;
-  requestSceneRebuild();
+  if (m_frame.statusBanner() != nullptr) {
+    syncStatusBanner();
+    if (m_surface != nullptr) {
+      m_surface->requestLayout();
+    }
+  } else {
+    requestSceneRebuild();
+  }
 }
 
 void SettingsWindow::setSettingOverride(std::vector<std::string> path, ConfigOverrideValue value) {

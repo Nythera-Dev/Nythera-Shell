@@ -434,29 +434,33 @@ namespace settings {
     case SettingsSection::Appearance:
     case SettingsSection::Templates:
     case SettingsSection::Launcher:
-    case SettingsSection::Security:
+    case SettingsSection::Privacy:
     case SettingsSection::Location:
     case SettingsSection::Calendar:
+    case SettingsSection::Weather:
       return true;
-    case SettingsSection::Services:
     case SettingsSection::Wallpaper:
     case SettingsSection::Desktop:
-    case SettingsSection::LockScreen:
+    case SettingsSection::Bar:
     case SettingsSection::Dock:
-    case SettingsSection::Haze:
     case SettingsSection::Panels:
     case SettingsSection::ControlCenter:
+    case SettingsSection::LockScreen:
     case SettingsSection::Notifications:
     case SettingsSection::Osd:
+    case SettingsSection::Clipboard:
+    case SettingsSection::WindowSwitcher:
     case SettingsSection::Screenshot:
-    case SettingsSection::Shell:
-    case SettingsSection::Keybinds:
-    case SettingsSection::System:
+    case SettingsSection::General:
+    case SettingsSection::Audio:
+    case SettingsSection::Display:
     case SettingsSection::Power:
+    case SettingsSection::Bluetooth:
+    case SettingsSection::SystemMonitor:
+    case SettingsSection::Authentication:
+    case SettingsSection::Keybinds:
     case SettingsSection::Hooks:
-    case SettingsSection::Niri:
-    case SettingsSection::Umbriel:
-    case SettingsSection::Bar:
+    case SettingsSection::Compositor:
     case SettingsSection::Plugins:
       return false;
     }
@@ -471,31 +475,35 @@ namespace settings {
       return i18n::tr("settings.window.offline-mode-notice.templates");
     case SettingsSection::Launcher:
       return i18n::tr("settings.window.offline-mode-notice.launcher");
-    case SettingsSection::Security:
+    case SettingsSection::Privacy:
       return i18n::tr("settings.window.offline-mode-notice.security");
     case SettingsSection::Calendar:
       return i18n::tr("settings.window.offline-mode-notice.calendar");
     case SettingsSection::Location:
+    case SettingsSection::Weather:
       return i18n::tr("settings.window.offline-mode-notice.location");
-    case SettingsSection::Services:
     case SettingsSection::Wallpaper:
     case SettingsSection::Desktop:
-    case SettingsSection::LockScreen:
+    case SettingsSection::Bar:
     case SettingsSection::Dock:
-    case SettingsSection::Haze:
     case SettingsSection::Panels:
     case SettingsSection::ControlCenter:
+    case SettingsSection::LockScreen:
     case SettingsSection::Notifications:
     case SettingsSection::Osd:
+    case SettingsSection::Clipboard:
+    case SettingsSection::WindowSwitcher:
     case SettingsSection::Screenshot:
-    case SettingsSection::Shell:
-    case SettingsSection::Keybinds:
-    case SettingsSection::System:
+    case SettingsSection::General:
+    case SettingsSection::Audio:
+    case SettingsSection::Display:
     case SettingsSection::Power:
+    case SettingsSection::Bluetooth:
+    case SettingsSection::SystemMonitor:
+    case SettingsSection::Authentication:
+    case SettingsSection::Keybinds:
     case SettingsSection::Hooks:
-    case SettingsSection::Niri:
-    case SettingsSection::Umbriel:
-    case SettingsSection::Bar:
+    case SettingsSection::Compositor:
     case SettingsSection::Plugins:
       return {};
     }

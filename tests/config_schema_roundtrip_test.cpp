@@ -1637,8 +1637,10 @@ widget_spacing = 8
       const auto entry = std::ranges::find(entries, path, &settings::SettingEntry::path);
       if (entry == entries.end()) {
         fail(std::string("panel haze setting missing from Settings: ") + name);
-      } else if (entry->section != settings::SettingsSection::Haze || entry->group != "general") {
-        fail(std::string("panel haze setting must remain in the dedicated Haze section: ") + name);
+      } else if (entry->section != settings::SettingsSection::Appearance
+                 || entry->subsection != "nebula-haze"
+                 || entry->group != "general") {
+        fail(std::string("panel haze setting must remain in Appearance -> Nebula Haze: ") + name);
       } else if (std::string_view(name) != "haze_enabled") {
         Config disabled;
         disabled.shell.panel.hazeEnabled = false;

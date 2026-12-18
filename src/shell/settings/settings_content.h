@@ -1,6 +1,8 @@
 #pragma once
 
 #include "shell/settings/settings_registry.h"
+#include "ui/settings/settings_disclosure.h"
+#include "ui/settings/settings_navigation.h"
 
 #include <cstddef>
 #include <functional>
@@ -44,7 +46,10 @@ namespace settings {
     float scale = 1.0F;
     std::string_view searchQuery;
     std::string_view selectedSection;
+    std::string_view selectedSubsection;
     std::string_view targetGroup;
+    std::string_view targetSettingKey;
+    std::string compositorName;
     const BarConfig* selectedBar = nullptr;
     std::string_view selectedMonitorOverride;
     bool showAdvanced = false;
@@ -62,10 +67,9 @@ namespace settings {
     std::string& pendingGestureVerb;
     std::unordered_map<std::string, std::unordered_set<std::string>>& expandedWidgetGroups;
     std::unordered_map<std::string, std::unordered_set<std::string>>& expandedGroupsByPage;
-    // Fixed page title row above the group pills, null when no host exists.
+    ui::SettingsDisclosureState* disclosureState = nullptr;
+    // Fixed page title row above the section selector, null when no host exists.
     Flex* pageTitleRow = nullptr;
-    // Sticky pill row above the content scroll view, null when no host exists.
-    Flex* groupJumpRow = nullptr;
     // Bindable IPC commands for the gesture action picker: value = command, label = usage,
     // description = the command's --help text.
     std::vector<GestureActionOption> actionCatalog;
@@ -73,6 +77,7 @@ namespace settings {
     std::function<void()> requestRebuild;
     std::function<void()> requestContentRebuild;
     std::function<void()> resetContentScroll;
+    std::function<void(const ui::SettingsDestination&)> navigateToDestination;
     std::function<void(Node*)> setScrollTarget;
     std::function<void(const Node&)> scrollContentToTop;
     std::function<void(InputArea*)> focusArea;

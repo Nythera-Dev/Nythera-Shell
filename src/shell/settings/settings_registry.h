@@ -24,42 +24,67 @@
 
 namespace settings {
 
+  enum class SettingsSidebarGroupId : std::uint8_t {
+    Personalisation,
+    DesktopAndInterface,
+    Tools,
+    System,
+    PrivacyAndSecurity,
+    Advanced,
+  };
+
   enum class SettingsSection : std::uint8_t {
+    // Personalisation
     Appearance,
     Wallpaper,
     Templates,
+    // Desktop & Interface
     Desktop,
-    LockScreen,
+    Bar,
     Dock,
     Panels,
     Launcher,
     ControlCenter,
+    LockScreen,
     Notifications,
     Osd,
+    // Tools
+    Clipboard,
+    WindowSwitcher,
     Screenshot,
-    Shell,
-    Keybinds,
-    Security,
-    System,
-    Services,
-    Location,
     Calendar,
+    Weather,
+    // System
+    General,
+    Audio,
+    Display,
     Power,
+    Bluetooth,
+    Location,
+    SystemMonitor,
+    // Privacy & Security
+    Privacy,
+    Authentication,
+    // Advanced
+    Keybinds,
     Hooks,
-    Niri,
-    Umbriel,
-    Bar,
+    Compositor,
     Plugins,
-    Haze,
   };
 
   struct SettingsSectionDescriptor {
     SettingsSection section;
+    SettingsSidebarGroupId sidebarGroup;
     std::string_view id;
     std::string_view glyph;
     bool sidebar = true;
     // Show in the sidebar even with no registry entries (fully custom-content section).
     bool alwaysShow = false;
+  };
+
+  struct SettingsSubsectionDescriptor {
+    std::string_view id;
+    std::string_view labelKey;
   };
 
   struct ToggleSetting {
@@ -338,6 +363,7 @@ namespace settings {
 
   struct SettingEntry {
     SettingsSection section = SettingsSection::Appearance;
+    std::string subsection;
     std::string group;
     std::string title;
     std::string subtitle;
@@ -375,6 +401,7 @@ namespace settings {
     std::vector<SelectOption> fontFamilies;
     std::string shellAvatarPath;
     std::vector<std::string> keyboardLayoutNames;
+    std::string compositorName;
   };
 
   const BarConfig* findBar(const Config& cfg, std::string_view name);
@@ -404,10 +431,19 @@ namespace settings {
   );
   std::string barSettingContentSectionKey(const SettingEntry& entry);
   std::span<const SettingsSectionDescriptor> settingsSectionDescriptors();
+  std::span<const SettingsSidebarGroupId> settingsSidebarGroups();
+  std::string_view settingsSidebarGroupId(SettingsSidebarGroupId group);
+  std::string settingsSidebarGroupLabelKey(SettingsSidebarGroupId group);
+  SettingsSidebarGroupId settingsSectionSidebarGroup(SettingsSection section);
   std::string_view settingsSectionId(SettingsSection section);
   std::string settingsSectionLabelKey(SettingsSection section);
   std::string_view sectionGlyph(SettingsSection section);
   std::optional<SettingsSection> settingsSectionFromId(std::string_view id);
+  std::vector<SettingsSubsectionDescriptor>
+  settingsSubsectionsFor(SettingsSection section, const RegistryEnvironment& env = {});
+  std::string settingsSubsectionLabel(SettingsSection section, std::string_view subsectionId);
+  std::string effectiveCompositorName(const RegistryEnvironment& env);
+  std::pair<std::string, std::string> resolveLegacySettingsContext(std::string_view context);
 
   // Returns a permutation of [0, count) that coalesces items sharing a group key so a group renders
   // exactly once, regardless of the order items were declared in. The first-appearance order of

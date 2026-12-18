@@ -20,6 +20,8 @@
 #include "ui/controls/toggle.h"
 #include "ui/dialogs/glyph_picker_dialog.h"
 #include "ui/palette.h"
+#include "ui/settings/settings_disclosure.h"
+#include "ui/settings/settings_navigation.h"
 #include "ui/style.h"
 
 #include <algorithm>
@@ -1423,6 +1425,12 @@ namespace settings {
           && !settingEntryMatchesDockNavigation(entry, selectedMonitorMatch)) {
         return false;
       }
+      if (ctx.searchQuery.empty()
+          && !ctx.selectedSubsection.empty()
+          && !entry.subsection.empty()
+          && entry.subsection != ctx.selectedSubsection) {
+        return false;
+      }
       if (!ctx.showAdvanced && entry.advanced) {
         return false;
       }
@@ -1448,6 +1456,10 @@ namespace settings {
         }
         if (pageKey.empty()) {
           pageKey = barSettingContentSectionKey(entry);
+          if (!ctx.selectedSubsection.empty()) {
+            pageKey += ':';
+            pageKey += ctx.selectedSubsection;
+          }
         }
         if (seenGroupKeys.insert(entry.group).second) {
           pageGroupKeys.push_back(entry.group);
@@ -1457,36 +1469,25 @@ namespace settings {
     const bool collapsibleGroups = ctx.searchQuery.empty() && !pageGroupKeys.empty();
     std::unordered_set<std::string>* expandedGroups = nullptr;
     if (collapsibleGroups) {
-      auto [pageIt, fresh] = ctx.expandedGroupsByPage.try_emplace(pageKey);
-      if (fresh) {
-        if (ctx.config.shell.settingsExpandAllGroups) {
-          pageIt->second.insert(pageGroupKeys.begin(), pageGroupKeys.end());
-        } else {
-          pageIt->second.insert(pageGroupKeys.front());
+      if (ctx.disclosureState != nullptr) {
+        ctx.disclosureState->setExpandAllByDefault(ctx.config.shell.settingsExpandAllGroups);
+        ctx.disclosureState->ensureScopeInitialized(pageKey, pageGroupKeys);
+        if (!ctx.targetGroup.empty()) {
+          ctx.disclosureState->setExpanded(pageKey, ctx.targetGroup, true);
         }
-      }
-      if (!ctx.targetGroup.empty()) {
-        pageIt->second.emplace(ctx.targetGroup);
-      }
-      expandedGroups = &pageIt->second;
-    }
-
-    std::unordered_map<std::string, Button*> pillByGroup;
-    if (collapsibleGroups && ctx.groupJumpRow != nullptr) {
-      for (const auto& group : pageGroupKeys) {
-        Button* pill = nullptr;
-        ctx.groupJumpRow->addChild(
-            ui::button({
-                .out = &pill,
-                .text = groupLabel(group),
-                .fontSize = Style::fontSizeCaption * scale,
-                .variant = expandedGroups->contains(group) ? ButtonVariant::Primary
-                                                           : ButtonVariant::Default,
-                .styleRadius = Style::radiusMd,
-                .styleRadiusScale = scale,
-            })
-        );
-        pillByGroup.emplace(group, pill);
+      } else {
+        auto [pageIt, fresh] = ctx.expandedGroupsByPage.try_emplace(pageKey);
+        if (fresh) {
+          if (ctx.config.shell.settingsExpandAllGroups) {
+            pageIt->second.insert(pageGroupKeys.begin(), pageGroupKeys.end());
+          } else {
+            pageIt->second.insert(pageGroupKeys.front());
+          }
+        }
+        if (!ctx.targetGroup.empty()) {
+          pageIt->second.emplace(ctx.targetGroup);
+        }
+        expandedGroups = &pageIt->second;
       }
     }
 
@@ -1517,13 +1518,15 @@ namespace settings {
           }
         } else if (isDockMonitorOverrideSettingPath(entry.path)) {
           displayTitle = sectionLabel(entry.section) + " / " + entry.path[2];
+        } else if (entry.section == SettingsSection::Compositor && !ctx.compositorName.empty()) {
+          displayTitle = sectionLabel(entry.section) + " — " + ctx.compositorName;
         } else {
           displayTitle = sectionLabel(entry.section);
         }
         activeSection = makeSection(displayTitle, entry.section);
         activeGroupBody = activeSection;
         if (ctx.config.shell.offlineMode && settingsSectionNeedsOfflineModeNotice(entry.section)) {
-          const bool showDisableHint = entry.section != SettingsSection::Security;
+          const bool showDisableHint = entry.section != SettingsSection::Privacy;
           activeSection->addChild(
               makeOfflineModeNotice(scale, offlineModeNoticeMessage(entry.section), showDisableHint)
           );
@@ -1536,18 +1539,45 @@ namespace settings {
           activeKeybindRow = nullptr;
           activeKeybindRowCount = 0;
           if (collapsibleGroups && !entry.group.empty()) {
-            activeGroupBody = addSettingsGroupCard(
-                SettingsGroupCardProps{
-                    .parent = *activeSection,
-                    .group = entry.group,
-                    .title = groupLabel(entry.group),
-                    .scale = scale,
-                    .expandedGroups = *expandedGroups,
-                    .pill = pillByGroup[entry.group],
-                    .scrollToTop = ctx.scrollContentToTop,
-                    .hazeEnabled = settingsHazeEnabled(ctx.config),
-                }
-            );
+            if (ctx.disclosureState != nullptr) {
+              const bool isExpanded = ctx.disclosureState->isExpanded(pageKey, entry.group);
+              auto card = ui::addSettingsCollapsibleCard(
+                  *activeSection,
+                  {
+                      .scopeKey = pageKey,
+                      .groupId = entry.group,
+                      .title = groupLabel(entry.group),
+                      .tabFocusKey = "settings.group." + pageKey + "." + entry.group,
+                      .scale = scale,
+                      .fillOpacity = settingsHazeEnabled(ctx.config) ? 0.35F : 0.45F,
+                      .expanded = isExpanded,
+                      .onToggle =
+                          [disclosure = ctx.disclosureState,
+                           pageKey,
+                           group = entry.group,
+                           requestContentRebuild = ctx.requestContentRebuild] {
+                            disclosure->toggle(pageKey, group);
+                            if (requestContentRebuild) {
+                              requestContentRebuild();
+                            }
+                          },
+                  }
+              );
+              activeGroupBody = card.body;
+            } else {
+              activeGroupBody = addSettingsGroupCard(
+                  SettingsGroupCardProps{
+                      .parent = *activeSection,
+                      .group = entry.group,
+                      .title = groupLabel(entry.group),
+                      .scale = scale,
+                      .expandedGroups = *expandedGroups,
+                      .pill = nullptr,
+                      .scrollToTop = ctx.scrollContentToTop,
+                      .hazeEnabled = settingsHazeEnabled(ctx.config),
+                  }
+              );
+            }
           } else if (!entry.group.empty()) {
             activeGroupBody = addSettingsCard(
                 *activeSection,
@@ -1555,6 +1585,39 @@ namespace settings {
                 scale,
                 settingsHazeEnabled(ctx.config)
             );
+            if (!ctx.searchQuery.empty() && ctx.navigateToDestination) {
+              ui::SettingsDestination dest{
+                  .categoryId = std::string(settingsSectionId(entry.section)),
+                  .sectionId = entry.subsection,
+                  .groupId = entry.group,
+                  .settingKey = entry.path.empty() ? std::string{} : entry.path.back(),
+                  .requiresAdvanced = entry.advanced,
+              };
+              const std::string jumpLabel = entry.subsection.empty()
+                  ? sectionLabel(entry.section) + " → " + groupLabel(entry.group)
+                  : sectionLabel(entry.section)
+                      + " → "
+                      + settingsSubsectionLabel(entry.section, entry.subsection)
+                      + " → "
+                      + groupLabel(entry.group);
+              activeGroupBody->addChild(
+                  ui::row(
+                      {.align = FlexAlign::Center, .justify = FlexJustify::End, .fillWidth = true},
+                      ui::button({
+                          .text = jumpLabel,
+                          .glyph = "arrow-right",
+                          .fontSize = Style::fontSizeCaption * scale,
+                          .variant = ButtonVariant::Ghost,
+                          .styleRadius = Style::radiusSm,
+                          .styleRadiusScale = scale,
+                          .onClick =
+                              [nav = ctx.navigateToDestination, dest = std::move(dest)] {
+                                nav(dest);
+                              },
+                      })
+                  )
+              );
+            }
           } else {
             addGroupLabel(*activeSection, groupLabel(entry.group), isFirstGroup);
             activeGroupBody = activeSection;
@@ -1629,6 +1692,95 @@ namespace settings {
       while (activeKeybindRowCount < kKeybindsPerRow) {
         activeKeybindRow->addChild(ui::row({.fillWidth = true, .flexGrow = 1.0F}));
         ++activeKeybindRowCount;
+      }
+    }
+
+    if (ctx.searchQuery.empty() && ctx.navigateToDestination) {
+      const auto addRelatedLinks = [&](std::vector<ui::SettingsRelatedLink> links) {
+        if (activeSection == nullptr) {
+          const auto sectionOpt = settingsSectionFromId(ctx.selectedSection);
+          if (!sectionOpt.has_value()) {
+            return;
+          }
+          activeSection = makeSection(sectionLabel(*sectionOpt), *sectionOpt);
+        }
+        activeSection->addChild(
+            ui::makeSettingsRelatedLinksRow(
+                i18n::tr("settings.navigation.related-links.heading"),
+                links,
+                ctx.navigateToDestination,
+                scale
+            )
+        );
+      };
+
+      if (ctx.selectedSection == "appearance" && ctx.selectedSubsection == "transparency") {
+        if (activeSection == nullptr) {
+          activeSection =
+              makeSection(sectionLabel(SettingsSection::Appearance), SettingsSection::Appearance);
+        }
+        Flex* infoCard = addSettingsCard(
+            *activeSection,
+            i18n::tr("settings.navigation.transparency-overview.title"),
+            scale,
+            settingsHazeEnabled(ctx.config)
+        );
+        infoCard->addChild(
+            makeSettingSubtitleLabel(
+                i18n::tr("settings.navigation.transparency-overview.description"),
+                scale
+            )
+        );
+        ++visibleEntries;
+        addRelatedLinks({
+            {i18n::tr("settings.navigation.related-links.bars-effects"),
+             {.categoryId = "bar", .sectionId = "effects", .groupId = "effects"}},
+            {i18n::tr("settings.navigation.related-links.dock-effects"),
+             {.categoryId = "dock", .sectionId = "effects", .groupId = "effects"}},
+            {i18n::tr("settings.navigation.related-links.panels-effects"),
+             {.categoryId = "panels", .sectionId = "effects", .groupId = "effects"}},
+            {i18n::tr("settings.navigation.related-links.notifications-appearance"),
+             {.categoryId = "notifications", .sectionId = "appearance", .groupId = "toasts"}},
+            {i18n::tr("settings.navigation.related-links.osd-appearance"),
+             {.categoryId = "osd", .sectionId = "appearance", .groupId = "osd"}},
+            {i18n::tr("settings.navigation.related-links.settings-behaviour"),
+             {.categoryId = "general", .sectionId = "settings-behaviour", .groupId = "general"}},
+        });
+      } else if (ctx.selectedSection == "panels" && ctx.selectedSubsection == "placement") {
+        addRelatedLinks({
+            {i18n::tr("settings.navigation.related-links.clipboard-placement"),
+             {.categoryId = "clipboard", .sectionId = "placement", .groupId = "clipboard"}},
+            {i18n::tr("settings.navigation.related-links.wallpaper-general"),
+             {.categoryId = "wallpaper", .sectionId = "general", .groupId = "wallpaper"}},
+            {i18n::tr("settings.navigation.related-links.authentication-placement"),
+             {.categoryId = "authentication", .sectionId = "placement", .groupId = "polkit"}},
+            {i18n::tr("settings.navigation.related-links.power-session-panel"),
+             {.categoryId = "power", .sectionId = "session-panel", .groupId = "session-panel"}},
+            {i18n::tr("settings.navigation.related-links.screen-capture-screenshots"),
+             {.categoryId = "screenshot",
+              .sectionId = "screenshots",
+              .groupId = "screenshot-capture"}},
+        });
+      } else if (ctx.selectedSection == "display"
+                 && ctx.selectedSubsection == "scheduled-brightness") {
+        addRelatedLinks({
+            {i18n::tr("settings.navigation.related-links.location-sunrise-sunset"),
+             {.categoryId = "location", .sectionId = "sunrise-sunset", .groupId = "location"}},
+        });
+      } else if (ctx.selectedSection == "location" && ctx.selectedSubsection == "sunrise-sunset") {
+        addRelatedLinks({
+            {i18n::tr("settings.navigation.related-links.display-scheduled-brightness"),
+             {.categoryId = "display",
+              .sectionId = "scheduled-brightness",
+              .groupId = "night-light"}},
+        });
+      } else if (ctx.selectedSection == "authentication" && ctx.selectedSubsection == "polkit") {
+        addRelatedLinks({
+            {i18n::tr("settings.navigation.related-links.lock-screen-authentication"),
+             {.categoryId = "lock-screen",
+              .sectionId = "authentication",
+              .groupId = "authentication"}},
+        });
       }
     }
 

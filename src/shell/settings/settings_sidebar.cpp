@@ -1,13 +1,15 @@
 #include "shell/settings/settings_sidebar.h"
 
 #include "i18n/i18n.h"
-#include "render/core/renderer.h"
 #include "shell/settings/settings_content_common.h"
 #include "shell/settings/settings_registry.h"
 #include "ui/builders.h"
-#include "ui/controls/roving_list_nav.h"
-#include "ui/palette.h"
+#include "ui/controls/button.h"
+#include "ui/controls/flex.h"
+#include "ui/controls/input.h"
+#include "ui/controls/scroll_view.h"
 #include "ui/style.h"
+#include "ui/views/sidebar_pane.h"
 #include "util/string_utils.h"
 
 #include <algorithm>
@@ -20,23 +22,6 @@
 
 namespace settings {
   namespace {
-
-    constexpr float kSidebarWidth = 200.0F;
-    constexpr float kSidebarPadding = 6.0F;
-    constexpr float kSidebarGap = 2.0F;
-    constexpr float kPrimaryNavGlyphSize = 18.0F;
-    constexpr float kPrimaryNavGap = 6.0F;
-    constexpr float kPrimaryNavPaddingH = 10.0F;
-
-    void addNavButton(
-        RovingListNavHost& nav,
-        std::unique_ptr<Button> button,
-        std::function<void()> onClick
-    ) {
-      Button* raw = button.get();
-      nav.registerItem(raw, std::move(onClick));
-      nav.addChild(std::move(button));
-    }
 
     std::string normalizedConfigId(std::string_view text) { return StringUtils::trim(text); }
 
@@ -61,69 +46,6 @@ namespace settings {
           return candidate;
         }
       }
-    }
-
-    void makeButtonLabelBold(Button& button) {
-      if (button.label() != nullptr) {
-        button.label()->setFontWeight(FontWeight::Bold);
-      }
-    }
-
-    // Primary sidebar nav style: top-level section rows with a bolder label.
-    std::unique_ptr<Button> makePrimaryNavButton(
-        std::string_view glyph,
-        std::string text,
-        float scale,
-        bool selected,
-        std::function<void()> onClick
-    ) {
-      return ui::button({
-          .text = std::move(text),
-          .glyph = std::string(glyph),
-          .fontSize = Style::fontSizeCaption * scale,
-          .glyphSize = kPrimaryNavGlyphSize * scale,
-          .contentAlign = ButtonContentAlign::Start,
-          .variant = selected ? ButtonVariant::TabActive : ButtonVariant::Tab,
-          .minHeight = Style::controlHeightSm * scale,
-          .paddingV = Style::spaceXs * scale,
-          .paddingH = kPrimaryNavPaddingH * scale,
-          .gap = kPrimaryNavGap * scale,
-          .styleRadius = Style::radiusMd,
-          .styleRadiusScale = scale,
-          .onClick = std::move(onClick),
-          .configure = [](Button& button) {
-            makeButtonLabelBold(button);
-            button.setTabStop(false);
-          },
-      });
-    }
-
-    // Secondary sidebar nav style: indented compact rows for bars and monitors.
-    std::unique_ptr<Button> makeSecondaryNavButton(
-        std::string_view glyph,
-        std::string text,
-        float scale,
-        bool selected,
-        std::function<void()> onClick
-    ) {
-      return ui::button({
-          .text = std::move(text),
-          .glyph = std::string(glyph),
-          .fontSize = Style::fontSizeCaption * scale,
-          .glyphSize = Style::fontSizeCaption * scale,
-          .contentAlign = ButtonContentAlign::Start,
-          .variant = selected ? ButtonVariant::TabActive : ButtonVariant::Tab,
-          .minHeight = Style::controlHeightSm * scale,
-          .paddingTop = Style::spaceXs * scale,
-          .paddingRight = Style::spaceMd * scale,
-          .paddingBottom = Style::spaceXs * scale,
-          .paddingLeft = Style::spaceLg * scale,
-          .gap = Style::spaceXs * scale,
-          .styleRadius = Style::radiusMd,
-          .styleRadiusScale = scale,
-          .onClick = std::move(onClick),
-          .configure = [](Button& button) { button.setTabStop(false); },
-      });
     }
 
     std::unique_ptr<Button>
@@ -158,319 +80,336 @@ namespace settings {
 
   } // namespace
 
-  std::unique_ptr<Flex> buildSettingsSidebar(SettingsSidebarContext ctx) {
+  std::vector<ui::SettingsSidebarGroup> buildSettingsSidebarGroups(SettingsSidebarContext ctx) {
     const Config& cfg = ctx.config;
     std::vector<std::string> existingBarNames = ctx.availableBars;
-    const std::string nextBarName = nextAvailableBarName(existingBarNames);
 
     auto* scroll = &ctx.contentScrollState;
     auto* selectedSection = &ctx.selectedSection;
+    auto* selectedSubsection = &ctx.selectedSubsection;
     auto* selectedBarName = &ctx.selectedBarName;
     auto* selectedMonitorOverride = &ctx.selectedMonitorOverride;
-    auto* creatingBarName = &ctx.creatingBarName;
+    auto* expandedSidebarGroups = &ctx.expandedSidebarGroups;
 
     const auto clearTransientState = std::move(ctx.clearTransientState);
+    const auto clearTemporaryReveal = std::move(ctx.clearTemporaryReveal);
     const auto clearSearchQuery = std::move(ctx.clearSearchQuery);
     const auto requestRebuild = std::move(ctx.requestRebuild);
-    const auto createBar = std::move(ctx.createBar);
     const auto openMonitorOverrideCreate = std::move(ctx.openMonitorOverrideCreate);
     const auto openDockMonitorOverrideCreate = std::move(ctx.openDockMonitorOverrideCreate);
-    const float scale = ctx.scale;
     const bool searchActive = ctx.globalSearchActive;
     const bool showActiveTab = !searchActive;
 
-    auto sidebarScroll = ui::scrollView({
-        .state = &ctx.sidebarScrollState,
-        .contentScale = scale,
-        .scrollbarVisible = true,
-        .viewportPaddingH = 0.0F,
-        .viewportPaddingV = 0.0F,
-        .fill = settingsSidebarFill(ctx.config),
-        .styleRadius = Style::radiusXl,
-        .styleRadiusScale = scale,
-        .minWidth = kSidebarWidth * scale,
-        .fillHeight = true,
-        .width = kSidebarWidth * scale,
-        .height = 0.0F,
-        .configure = [](ScrollView& scrollView) { scrollView.clearBorder(); },
-    });
+    std::vector<ui::SettingsSidebarGroup> groups;
 
-    auto sidebarNav = std::make_unique<RovingListNavHost>(RovingListNavController::Options{
-        .axis = RovingListNavAxis::Vertical,
-        .mode = RovingListNavMode::FollowFocus,
-        .keepItemsInTabOrder = false,
-        .scrollIntoView = std::move(ctx.scrollSidebarNodeIntoView),
-        .syncIndexFromSelection = {},
-    });
-    sidebarNav->setTabFocusKey("settings.sidebar");
-    sidebarNav->setGap(kSidebarGap * scale);
-    sidebarNav->setPadding(kSidebarPadding * scale);
-    RovingListNavHost* nav = sidebarNav.get();
-
-    for (const auto& section : ctx.sections) {
-      const std::string sectionId(settingsSectionId(section));
-      const bool selected = showActiveTab
-          && sectionId == *selectedSection
-          && (section != SettingsSection::Dock || selectedMonitorOverride->empty());
-      const auto onClick = [selectedSection,
-                            scroll,
-                            sectionId,
-                            searchActive,
-                            clearTransientState,
-                            clearSearchQuery,
-                            requestRebuild,
-                            selectedMonitorOverride] {
-        if (searchActive || *selectedSection != sectionId) {
-          scroll->offset = 0.0F;
+    for (const SettingsSidebarGroupId groupId : settingsSidebarGroups()) {
+      std::vector<SettingsSection> groupSections;
+      for (const auto& section : ctx.sections) {
+        if (settingsSectionSidebarGroup(section) == groupId) {
+          groupSections.push_back(section);
         }
-        *selectedSection = sectionId;
-        selectedMonitorOverride->clear();
-        clearSearchQuery();
-        clearTransientState();
-        requestRebuild();
-      };
-      addNavButton(
-          *nav,
-          makePrimaryNavButton(
-              sectionGlyph(section),
-              i18n::tr(settingsSectionLabelKey(section)),
-              scale,
-              selected,
-              onClick
-          ),
-          onClick
-      );
-
-      if (section != SettingsSection::Dock) {
+      }
+      if (groupSections.empty()) {
         continue;
       }
-      for (const auto& override : cfg.dock.monitorOverrides) {
-        const bool overrideSelected = showActiveTab
-            && *selectedSection == "dock"
-            && *selectedMonitorOverride == override.tableName;
-        const std::string tableName = override.tableName;
-        const std::string label = override.match;
-        const auto onMonitorClick = [selectedSection,
-                                     selectedMonitorOverride,
-                                     scroll,
-                                     tableName,
-                                     searchActive,
-                                     clearTransientState,
-                                     clearSearchQuery,
-                                     requestRebuild] {
-          if (searchActive || *selectedSection != "dock" || *selectedMonitorOverride != tableName) {
-            scroll->offset = 0.0F;
-          }
-          *selectedSection = "dock";
-          *selectedMonitorOverride = tableName;
-          clearSearchQuery();
-          clearTransientState();
-          requestRebuild();
-        };
-        addNavButton(
-            *nav,
-            makeSecondaryNavButton(
-                "device-desktop",
-                i18n::tr("settings.entities.monitor-override.label", "name", label),
-                scale,
-                overrideSelected,
-                onMonitorClick
-            ),
-            onMonitorClick
-        );
-      }
-      if (*selectedSection == "dock") {
-        const auto onNewDockMonitorClick = [openDockMonitorOverrideCreate, clearTransientState] {
-          clearTransientState();
-          if (openDockMonitorOverrideCreate) {
-            openDockMonitorOverrideCreate();
-          }
-        };
-        addNavButton(
-            *nav,
-            ui::button({
-                .text = i18n::tr("settings.entities.monitor-override.new"),
-                .glyph = "add",
-                .fontSize = Style::fontSizeCaption * scale,
-                .glyphSize = Style::fontSizeCaption * scale,
-                .contentAlign = ButtonContentAlign::Start,
-                .variant = ButtonVariant::Ghost,
-                .minHeight = Style::controlHeightSm * scale,
-                .paddingTop = Style::spaceXs * scale,
-                .paddingRight = Style::spaceMd * scale,
-                .paddingBottom = Style::spaceXs * scale,
-                .paddingLeft = Style::spaceLg * scale,
-                .gap = Style::spaceXs * scale,
-                .styleRadius = Style::radiusMd,
-                .styleRadiusScale = scale,
-                .onClick = onNewDockMonitorClick,
-                .configure =
-                    [](Button& button) {
-                      button.useForegroundHover();
-                      button.setTabStop(false);
+
+      const std::string groupKey(settingsSidebarGroupId(groupId));
+      const bool groupExpanded =
+          expandedSidebarGroups->contains(groupKey) ? (*expandedSidebarGroups)[groupKey] : true;
+
+      ui::SettingsSidebarGroup group{
+          .id = groupKey,
+          .title = i18n::tr(settingsSidebarGroupLabelKey(groupId)),
+          .expanded = groupExpanded,
+          .onToggle =
+              [expandedSidebarGroups, groupKey, requestRebuild](bool expanded) {
+                (*expandedSidebarGroups)[groupKey] = expanded;
+                requestRebuild();
+              },
+      };
+
+      for (const auto& section : groupSections) {
+        const std::string sectionId(settingsSectionId(section));
+        const bool isBarParent = section == SettingsSection::Bar;
+        const bool isDockParent = section == SettingsSection::Dock;
+        const bool selected = showActiveTab
+            && sectionId == *selectedSection
+            && (!isDockParent || selectedMonitorOverride->empty())
+            && (!isBarParent || (ctx.availableBars.empty() && selectedMonitorOverride->empty()));
+
+        group.items.push_back(
+            ui::SettingsSidebarItem{
+                .id = sectionId,
+                .label = i18n::tr(settingsSectionLabelKey(section)),
+                .glyph = std::string(sectionGlyph(section)),
+                .tabFocusKey = "settings.sidebar." + sectionId,
+                .selected = selected,
+                .indented = false,
+                .onSelect =
+                    [selectedSection,
+                     selectedSubsection,
+                     selectedBarName,
+                     scroll,
+                     sectionId,
+                     isBarParent,
+                     existingBarNames,
+                     searchActive,
+                     clearTransientState,
+                     clearTemporaryReveal,
+                     clearSearchQuery,
+                     requestRebuild,
+                     selectedMonitorOverride] {
+                      if (searchActive
+                          || *selectedSection != sectionId
+                          || !selectedMonitorOverride->empty()) {
+                        scroll->offset = 0.0F;
+                      }
+                      if (*selectedSection != sectionId) {
+                        selectedSubsection->clear();
+                      }
+                      *selectedSection = sectionId;
+                      if (isBarParent && selectedBarName->empty() && !existingBarNames.empty()) {
+                        *selectedBarName = existingBarNames.front();
+                      }
+                      selectedMonitorOverride->clear();
+                      if (clearTemporaryReveal) {
+                        clearTemporaryReveal();
+                      }
+                      clearSearchQuery();
+                      clearTransientState();
+                      requestRebuild();
                     },
-            }),
-            onNewDockMonitorClick
+            }
         );
-      }
-    }
 
-    for (const auto& barName : ctx.availableBars) {
-      const bool barSelected = showActiveTab
-          && *selectedSection == "bar"
-          && *selectedBarName == barName
-          && selectedMonitorOverride->empty();
-      const auto onBarClick = [selectedSection,
-                               selectedBarName,
-                               selectedMonitorOverride,
-                               scroll,
-                               barName,
-                               searchActive,
-                               clearTransientState,
-                               clearSearchQuery,
-                               requestRebuild] {
-        if (searchActive
-            || *selectedSection != "bar"
-            || *selectedBarName != barName
-            || !selectedMonitorOverride->empty()) {
-          scroll->offset = 0.0F;
-        }
-        *selectedSection = "bar";
-        *selectedBarName = barName;
-        selectedMonitorOverride->clear();
-        clearSearchQuery();
-        clearTransientState();
-        requestRebuild();
-      };
-      addNavButton(
-          *nav,
-          makePrimaryNavButton(
-              sectionGlyph(SettingsSection::Bar),
-              i18n::tr("settings.entities.bar.label", "name", barName),
-              scale,
-              barSelected,
-              onBarClick
-          ),
-          onBarClick
-      );
-
-      const auto* bar = settings::findBar(cfg, barName);
-      if (bar == nullptr) {
-        continue;
-      }
-
-      for (const auto& ovr : bar->monitorOverrides) {
-        const bool ovrSelected = showActiveTab
-            && *selectedSection == "bar"
-            && *selectedBarName == barName
-            && *selectedMonitorOverride == ovr.match;
-        auto match = ovr.match;
-        const auto onMonitorClick = [selectedSection,
-                                     selectedBarName,
-                                     selectedMonitorOverride,
-                                     scroll,
-                                     barName,
-                                     match,
-                                     searchActive,
-                                     clearTransientState,
-                                     clearSearchQuery,
-                                     requestRebuild] {
-          if (searchActive
-              || *selectedSection != "bar"
-              || *selectedBarName != barName
-              || *selectedMonitorOverride != match) {
-            scroll->offset = 0.0F;
+        if (section == SettingsSection::Dock) {
+          for (const auto& override : cfg.dock.monitorOverrides) {
+            const bool overrideSelected = showActiveTab
+                && *selectedSection == "dock"
+                && *selectedMonitorOverride == override.tableName;
+            const std::string tableName = override.tableName;
+            const std::string label = override.match;
+            group.items.push_back(
+                ui::SettingsSidebarItem{
+                    .id = "dock.monitor." + tableName,
+                    .label = i18n::tr("settings.entities.monitor-override.label", "name", label),
+                    .glyph = "device-desktop",
+                    .tabFocusKey = "settings.sidebar.dock.monitor." + tableName,
+                    .selected = overrideSelected,
+                    .indented = true,
+                    .onSelect =
+                        [selectedSection,
+                         selectedSubsection,
+                         selectedMonitorOverride,
+                         scroll,
+                         tableName,
+                         searchActive,
+                         clearTransientState,
+                         clearTemporaryReveal,
+                         clearSearchQuery,
+                         requestRebuild] {
+                          if (searchActive
+                              || *selectedSection != "dock"
+                              || *selectedMonitorOverride != tableName) {
+                            scroll->offset = 0.0F;
+                          }
+                          if (*selectedSection != "dock") {
+                            selectedSubsection->clear();
+                          }
+                          *selectedSection = "dock";
+                          *selectedMonitorOverride = tableName;
+                          if (clearTemporaryReveal) {
+                            clearTemporaryReveal();
+                          }
+                          clearSearchQuery();
+                          clearTransientState();
+                          requestRebuild();
+                        },
+                }
+            );
           }
-          *selectedSection = "bar";
-          *selectedBarName = barName;
-          *selectedMonitorOverride = match;
-          clearSearchQuery();
-          clearTransientState();
-          requestRebuild();
-        };
-        addNavButton(
-            *nav,
-            makeSecondaryNavButton(
-                "device-desktop",
-                i18n::tr("settings.entities.monitor-override.label", "name", ovr.match),
-                scale,
-                ovrSelected,
-                onMonitorClick
-            ),
-            onMonitorClick
-        );
-      }
-
-      if (*selectedSection != "bar" || *selectedBarName != barName) {
-        continue;
-      }
-
-      // Secondary sidebar action style: same compact indentation as monitor rows. Opens the create
-      // flow in a modal (wide enough for the output picker) rather than expanding it inline here.
-      const auto onNewMonitorClick = [openMonitorOverrideCreate, barName, clearTransientState] {
-        clearTransientState();
-        if (openMonitorOverrideCreate) {
-          openMonitorOverrideCreate(barName);
+          if (*selectedSection == "dock") {
+            group.items.push_back(
+                ui::SettingsSidebarItem{
+                    .id = "dock.monitor.new",
+                    .label = i18n::tr("settings.entities.monitor-override.new"),
+                    .glyph = "add",
+                    .tabFocusKey = "settings.sidebar.dock.monitor.new",
+                    .indented = true,
+                    .muted = true,
+                    .onSelect =
+                        [openDockMonitorOverrideCreate, clearTransientState] {
+                          clearTransientState();
+                          if (openDockMonitorOverrideCreate) {
+                            openDockMonitorOverrideCreate();
+                          }
+                        },
+                }
+            );
+          }
         }
-      };
-      addNavButton(
-          *nav,
-          ui::button({
-              .text = i18n::tr("settings.entities.monitor-override.new"),
-              .glyph = "add",
-              .fontSize = Style::fontSizeCaption * scale,
-              .glyphSize = Style::fontSizeCaption * scale,
-              .contentAlign = ButtonContentAlign::Start,
-              .variant = ButtonVariant::Ghost,
-              .minHeight = Style::controlHeightSm * scale,
-              .paddingTop = Style::spaceXs * scale,
-              .paddingRight = Style::spaceMd * scale,
-              .paddingBottom = Style::spaceXs * scale,
-              .paddingLeft = Style::spaceLg * scale,
-              .gap = Style::spaceXs * scale,
-              .styleRadius = Style::radiusMd,
-              .styleRadiusScale = scale,
-              .onClick = onNewMonitorClick,
-              .configure =
-                  [](Button& button) {
-                    button.useForegroundHover();
-                    button.setTabStop(false);
-                  },
-          }),
-          onNewMonitorClick
-      );
+
+        if (section == SettingsSection::Bar) {
+          for (const auto& barName : ctx.availableBars) {
+            const bool barSelected = showActiveTab
+                && *selectedSection == "bar"
+                && *selectedBarName == barName
+                && selectedMonitorOverride->empty();
+            group.items.push_back(
+                ui::SettingsSidebarItem{
+                    .id = "bar." + barName,
+                    .label = i18n::tr("settings.entities.bar.label", "name", barName),
+                    .glyph = std::string(sectionGlyph(SettingsSection::Bar)),
+                    .tabFocusKey = "settings.sidebar.bar." + barName,
+                    .selected = barSelected,
+                    .indented = true,
+                    .onSelect =
+                        [selectedSection,
+                         selectedSubsection,
+                         selectedBarName,
+                         selectedMonitorOverride,
+                         scroll,
+                         barName,
+                         searchActive,
+                         clearTransientState,
+                         clearTemporaryReveal,
+                         clearSearchQuery,
+                         requestRebuild] {
+                          if (searchActive
+                              || *selectedSection != "bar"
+                              || *selectedBarName != barName
+                              || !selectedMonitorOverride->empty()) {
+                            scroll->offset = 0.0F;
+                          }
+                          if (*selectedSection != "bar") {
+                            selectedSubsection->clear();
+                          }
+                          *selectedSection = "bar";
+                          *selectedBarName = barName;
+                          selectedMonitorOverride->clear();
+                          if (clearTemporaryReveal) {
+                            clearTemporaryReveal();
+                          }
+                          clearSearchQuery();
+                          clearTransientState();
+                          requestRebuild();
+                        },
+                }
+            );
+
+            const auto* bar = settings::findBar(cfg, barName);
+            if (bar == nullptr) {
+              continue;
+            }
+
+            for (const auto& ovr : bar->monitorOverrides) {
+              const bool ovrSelected = showActiveTab
+                  && *selectedSection == "bar"
+                  && *selectedBarName == barName
+                  && *selectedMonitorOverride == ovr.match;
+              auto match = ovr.match;
+              group.items.push_back(
+                  ui::SettingsSidebarItem{
+                      .id = "bar." + barName + ".monitor." + ovr.match,
+                      .label =
+                          i18n::tr("settings.entities.monitor-override.label", "name", ovr.match),
+                      .glyph = "device-desktop",
+                      .tabFocusKey = "settings.sidebar.bar." + barName + ".monitor." + ovr.match,
+                      .selected = ovrSelected,
+                      .indented = true,
+                      .onSelect =
+                          [selectedSection,
+                           selectedSubsection,
+                           selectedBarName,
+                           selectedMonitorOverride,
+                           scroll,
+                           barName,
+                           match,
+                           searchActive,
+                           clearTransientState,
+                           clearTemporaryReveal,
+                           clearSearchQuery,
+                           requestRebuild] {
+                            if (searchActive
+                                || *selectedSection != "bar"
+                                || *selectedBarName != barName
+                                || *selectedMonitorOverride != match) {
+                              scroll->offset = 0.0F;
+                            }
+                            if (*selectedSection != "bar") {
+                              selectedSubsection->clear();
+                            }
+                            *selectedSection = "bar";
+                            *selectedBarName = barName;
+                            *selectedMonitorOverride = match;
+                            if (clearTemporaryReveal) {
+                              clearTemporaryReveal();
+                            }
+                            clearSearchQuery();
+                            clearTransientState();
+                            requestRebuild();
+                          },
+                  }
+              );
+            }
+
+            if (*selectedSection == "bar" && *selectedBarName == barName) {
+              group.items.push_back(
+                  ui::SettingsSidebarItem{
+                      .id = "bar." + barName + ".monitor.new",
+                      .label = i18n::tr("settings.entities.monitor-override.new"),
+                      .glyph = "add",
+                      .tabFocusKey = "settings.sidebar.bar." + barName + ".monitor.new",
+                      .indented = true,
+                      .muted = true,
+                      .onSelect =
+                          [openMonitorOverrideCreate, barName, clearTransientState] {
+                            clearTransientState();
+                            if (openMonitorOverrideCreate) {
+                              openMonitorOverrideCreate(barName);
+                            }
+                          },
+                  }
+              );
+            }
+          }
+        }
+      }
+
+      groups.push_back(std::move(group));
     }
 
-    // Primary sidebar action style: same scale as top-level section rows.
-    const auto onNewBarClick = [creatingBarName, nextBarName, clearTransientState, requestRebuild] {
-      clearTransientState();
-      *creatingBarName = nextBarName;
-      requestRebuild();
-    };
-    addNavButton(
-        *nav,
-        ui::button({
-            .text = i18n::tr("settings.entities.bar.new"),
-            .glyph = "add",
-            .fontSize = Style::fontSizeCaption * scale,
-            .glyphSize = kPrimaryNavGlyphSize * scale,
-            .contentAlign = ButtonContentAlign::Start,
-            .variant = ButtonVariant::Ghost,
-            .minHeight = Style::controlHeightSm * scale,
-            .paddingV = Style::spaceXs * scale,
-            .paddingH = kPrimaryNavPaddingH * scale,
-            .gap = kPrimaryNavGap * scale,
-            .styleRadius = Style::radiusMd,
-            .styleRadiusScale = scale,
-            .onClick = onNewBarClick,
-            .configure =
-                [](Button& button) {
-                  button.useForegroundHover();
-                  makeButtonLabelBold(button);
-                  button.setTabStop(false);
+    return groups;
+  }
+
+  void populateSettingsSidebarFooter(Flex& footer, const SettingsSidebarContext& ctx) {
+    while (!footer.children().empty()) {
+      footer.removeChild(footer.children().back().get());
+    }
+
+    const float scale = ctx.scale;
+    const std::vector<std::string>& existingBarNames = ctx.availableBars;
+    const std::string nextBarName = nextAvailableBarName(existingBarNames);
+    auto* creatingBarName = &ctx.creatingBarName;
+    const auto clearTransientState = ctx.clearTransientState;
+    const auto requestRebuild = ctx.requestRebuild;
+    const auto createBar = ctx.createBar;
+
+    footer.addChild(
+        ui::makeSidebarNavRow({
+            .label = i18n::tr("settings.entities.bar.new"),
+            .icon = "add",
+            .tabFocusKey = "settings.sidebar.bar.new",
+            .muted = true,
+            .submenu = false,
+            .scale = scale,
+            .onClick =
+                [creatingBarName, nextBarName, clearTransientState, requestRebuild] {
+                  clearTransientState();
+                  *creatingBarName = nextBarName;
+                  requestRebuild();
                 },
-        }),
-        onNewBarClick
+        })
     );
 
     if (!creatingBarName->empty()) {
@@ -526,19 +465,11 @@ namespace settings {
               })
           )
       );
-      sidebarNav->addChild(std::move(createPanel));
+      footer.addChild(std::move(createPanel));
     }
 
-    auto* sidebar = sidebarScroll->content();
-    sidebar->setDirection(FlexDirection::Vertical);
-    sidebar->setAlign(FlexAlign::Stretch);
-    sidebar->addChild(std::move(sidebarNav));
-
-    if (ctx.outNav != nullptr) {
-      *ctx.outNav = nav;
-    }
-
-    return sidebarScroll;
+    footer.setVisible(true);
+    footer.setParticipatesInLayout(true);
   }
 
 } // namespace settings

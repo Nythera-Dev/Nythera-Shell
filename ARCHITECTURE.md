@@ -87,7 +87,11 @@ Nythera Files' local operation engine (`file_operation_engine`), `FileOperationM
 - Native surface hosts own haze profile IDs and per-instance pattern/time state. `SurfaceHaze` uses one shared TimerManager timer and normal Wayland frame readiness; static, disabled, closed and suspended hosts do not request haze frames. Haze redraws bypass unrelated content frame-tick callbacks.
 - Existing background materials opt in through Box/Flex or screen-frame style flags. RenderContext supplies neutral `SurfaceHazeStyle` data; GLES rectangle and contour programs reuse one shader function. Foreground alpha and native shape coverage remain independent.
 - Bars and islands are excluded. A bar/screen-wrap contour that includes an attached panel may shade only the explicit panel-body bounds under that panel's profile. Transparent input/capture planes do not gain synthetic backgrounds.
-- Configuration retains `shell.panel.haze_*` paths and an independent `haze_surfaces` map; the Settings UI owns a dedicated Haze section. See [Nebula panel background](docs/nebula-background-poc.md) for coverage and lifecycle details.
+- Configuration retains `shell.panel.haze_*` paths and an independent `haze_surfaces` map; the Settings UI places Nebula Haze under `Personalisation -> Appearance -> Nebula Haze`. See [Nebula panel background](docs/nebula-background-poc.md) for coverage and lifecycle details.
+
+## Settings Architecture
+
+Shell Settings (`src/shell/settings/`) consumes NytheraLib's shared `ui::SettingsFrame` (`ui/settings/settings_frame.h`), `ui::SettingsDisclosureState`, `ui::addSettingsCollapsibleCard`, `ui::SettingsNavigationController`, `ui::makeSettingsRelatedLinksRow`, and `ui/views/` (`ui::makeSidebarSection`, `ui::makeSidebarNavRow`, `ui::PaneDivider`) for its sidebar-top search, neutral resizable sidebar, 6 collapsible sidebar groups (`Personalisation`, `Desktop & Interface`, `Tools`, `System`, `Privacy & Security`, and always-visible `Advanced` with unified `Compositor`), animated mutually exclusive `Segmented` section selector (`setEmbeddedStyle(true)`), header filter/actions, and cross-category related links with temporary Advanced reveal. Global `Style::setEmbeddedControls(false)` remains unchanged until Stage 5.
 
 ### Fractional Scaling
 

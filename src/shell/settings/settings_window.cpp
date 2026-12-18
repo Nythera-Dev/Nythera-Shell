@@ -237,6 +237,7 @@ void SettingsWindow::initialize(
   m_upower = upower;
   m_accounts = accounts;
   m_showAdvanced = m_config != nullptr ? m_config->config().shell.settingsShowAdvanced : false;
+  m_navController.setSavedShowAdvanced(m_showAdvanced);
   m_modalHost.initialize(
       m_inputDispatcher,
       [this] {
@@ -315,7 +316,7 @@ float SettingsWindow::uiScale() const {
 }
 
 bool SettingsWindow::headerDragRegionContains(float sceneX, float sceneY) const {
-  if (m_sceneRoot == nullptr || m_headerRow == nullptr) {
+  if (m_sceneRoot == nullptr || m_frame.headerRow() == nullptr) {
     return false;
   }
 
@@ -323,7 +324,7 @@ bool SettingsWindow::headerDragRegionContains(float sceneX, float sceneY) const 
   float top = 0.0F;
   float right = 0.0F;
   float bottom = 0.0F;
-  Node::transformedBounds(m_headerRow, left, top, right, bottom);
+  Node::transformedBounds(m_frame.headerRow(), left, top, right, bottom);
 
   const float sceneWidth = m_sceneRoot->width();
   const float sceneHeight = m_sceneRoot->height();
@@ -510,7 +511,12 @@ void SettingsWindow::open(std::string context) {
     m_showOverriddenOnly = false;
   }
   if (!context.empty()) {
-    m_selectedSection = std::move(context);
+    auto [cat, sub] = settings::resolveLegacySettingsContext(context);
+    m_selectedSection = std::move(cat);
+    m_selectedSubsection = std::move(sub);
+    if (m_pendingRecorderSettings && m_selectedSubsection.empty()) {
+      m_selectedSubsection = "recording";
+    }
   }
 
   if (m_wayland == nullptr || m_renderContext == nullptr || !m_wayland->hasXdgShell()) {
@@ -536,6 +542,8 @@ void SettingsWindow::open(std::string context) {
   }
 
   m_showAdvanced = m_config != nullptr ? m_config->config().shell.settingsShowAdvanced : false;
+  m_navController.setSavedShowAdvanced(m_showAdvanced);
+  (void)m_navController.clearTemporaryReveal();
 
   wl_output* output = m_wayland->lastPointerOutput();
   if (output == nullptr) {
@@ -711,15 +719,15 @@ void SettingsWindow::destroyWindow() {
     m_surface->setSceneRoot(nullptr);
   }
   m_idleLiveStatusLabel = nullptr;
+  m_frame.detach();
   m_mainContainer = nullptr;
-  m_headerRow = nullptr;
-  m_filterRow = nullptr;
   m_contentContainer = nullptr;
-  m_pageTitleRow = nullptr;
-  m_groupJumpRow = nullptr;
+  m_sectionSelectorCategory.clear();
+  m_sectionSelectorIds.clear();
   m_contentScrollView = nullptr;
   m_sidebarScrollView = nullptr;
   m_sidebarNav = nullptr;
+  m_settingsSearchInput = nullptr;
   m_actionsMenuButton = nullptr;
   if (m_actionsMenuPopup != nullptr) {
     m_actionsMenuPopup->close();
@@ -892,7 +900,7 @@ void SettingsWindow::prepareFrame(bool needsUpdate, bool needsLayout) {
         m_settingsRegistryRefreshRequested = false;
       }
       if (m_filterRowRefreshRequested) {
-        rebuildFilterRow(uiScale());
+        rebuildHeaderActions(uiScale());
         m_filterRowRefreshRequested = false;
       }
       rebuildSettingsContent();
@@ -1070,6 +1078,7 @@ void SettingsWindow::refreshPluginListIfNeeded() {
 void SettingsWindow::clearStatusMessage() {
   m_statusMessage.clear();
   m_statusIsError = false;
+  m_frame.clearStatusMessage();
 }
 
 void SettingsWindow::clearTransientSettingsState() {
@@ -1158,91 +1167,115 @@ bool SettingsWindow::onPointerEvent(const PointerEvent& event) {
   const bool onThis = (event.surface != nullptr && event.surface == ws);
   bool consumed = false;
 
-  switch (event.type) {
-  case PointerEvent::Type::Enter:
-    if (onThis) {
-      m_pointerInside = true;
-      m_inputDispatcher
-          .pointerEnter(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
-    }
-    break;
-  case PointerEvent::Type::Leave:
-    if (onThis) {
-      m_pointerInside = false;
-      m_inputDispatcher.pointerLeave();
-    }
-    break;
-  case PointerEvent::Type::Motion:
-    if (onThis || m_pointerInside) {
-      if (onThis) {
-        m_pointerInside = true;
-      }
-      const std::uint32_t serial = m_wayland != nullptr ? m_wayland->lastInputSerial() : 0;
-      m_inputDispatcher
-          .pointerMotion(static_cast<float>(event.sx), static_cast<float>(event.sy), serial);
-      consumed = m_pointerInside;
-    }
-    break;
-  case PointerEvent::Type::Button: {
-    const bool pressed = event.pressed;
-    if (onThis || m_pointerInside) {
-      if (onThis) {
-        m_pointerInside = true;
-      }
-      m_inputDispatcher
-          .pointerMotion(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
-      if (pressed
-          && event.button == BTN_LEFT
-          && m_inputDispatcher.hoveredArea() == nullptr
-          && headerDragRegionContains(static_cast<float>(event.sx), static_cast<float>(event.sy))) {
-        m_surface->beginMove(event.serial);
-        consumed = true;
-        break;
-      }
-      // A click that neither confirms nor moves a pending reset (empty space, labels, header)
-      // cancels it. Buttons act on release, so compare the pending state across the release
-      // dispatch.
-      const bool releaseLeft = !pressed && event.button == BTN_LEFT;
-      const auto pendingPageScope = releaseLeft ? m_pendingResetPageScope : std::string{};
-      const auto pendingSettingPaths =
-          releaseLeft ? m_pendingResetSettingPaths : decltype(m_pendingResetSettingPaths){};
-      m_inputDispatcher.pointerButton(
-          static_cast<float>(event.sx),
-          static_cast<float>(event.sy),
-          event.button,
-          pressed,
-          event.serial,
-          event.time,
-          event.touch
-      );
-      if (releaseLeft
-          && (!pendingPageScope.empty() || !pendingSettingPaths.empty())
-          && m_pendingResetPageScope == pendingPageScope
-          && m_pendingResetSettingPaths == pendingSettingPaths) {
-        m_pendingResetPageScope.clear();
-        m_pendingResetSettingPaths.clear();
-        m_rebuildRequested = true;
-        m_surface->requestLayout();
-      }
-      consumed = m_pointerInside;
-    }
-    break;
+  const bool modalOrPopupActive = m_modalHost.isOpen()
+      || (m_widgetAddPopup != nullptr && m_widgetAddPopup->isOpen())
+      || (m_searchPickerPopup != nullptr && m_searchPickerPopup->isOpen())
+      || (m_selectPopup != nullptr && m_selectPopup->isSelectDropdownOpen())
+      || (m_actionsMenuPopup != nullptr && m_actionsMenuPopup->isOpen());
+
+  if (modalOrPopupActive) {
+    m_frame.sidebarDivider().cancel();
+  } else if (event.type != PointerEvent::Type::Leave
+             && (onThis || m_pointerInside || m_frame.sidebarDivider().resizing())
+             && m_frame.handlePointer(
+                 event,
+                 static_cast<float>(event.sx),
+                 static_cast<float>(event.sy)
+             )) {
+    consumed = true;
   }
-  case PointerEvent::Type::Axis:
-    if (m_pointerInside) {
-      m_inputDispatcher.pointerAxis(
-          static_cast<float>(event.sx),
-          static_cast<float>(event.sy),
-          event.axis,
-          event.axisSource,
-          event.axisValue,
-          event.axisDiscrete,
-          event.axisValue120,
-          event.axisLines
-      );
-      consumed = true;
+
+  if (!consumed) {
+    switch (event.type) {
+    case PointerEvent::Type::Enter:
+      if (onThis) {
+        m_pointerInside = true;
+        m_inputDispatcher
+            .pointerEnter(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
+      }
+      break;
+    case PointerEvent::Type::Leave:
+      if (onThis) {
+        m_pointerInside = false;
+        m_frame.sidebarDivider().cancel();
+        m_inputDispatcher.pointerLeave();
+      }
+      break;
+    case PointerEvent::Type::Motion:
+      if (onThis || m_pointerInside) {
+        if (onThis) {
+          m_pointerInside = true;
+        }
+        const std::uint32_t serial = m_wayland != nullptr ? m_wayland->lastInputSerial() : 0;
+        m_inputDispatcher
+            .pointerMotion(static_cast<float>(event.sx), static_cast<float>(event.sy), serial);
+        consumed = m_pointerInside;
+      }
+      break;
+    case PointerEvent::Type::Button: {
+      const bool pressed = event.pressed;
+      if (onThis || m_pointerInside) {
+        if (onThis) {
+          m_pointerInside = true;
+        }
+        m_inputDispatcher
+            .pointerMotion(static_cast<float>(event.sx), static_cast<float>(event.sy), event.serial);
+        if (pressed
+            && event.button == BTN_LEFT
+            && m_inputDispatcher.hoveredArea() == nullptr
+            && headerDragRegionContains(
+                static_cast<float>(event.sx),
+                static_cast<float>(event.sy)
+            )) {
+          m_surface->beginMove(event.serial);
+          consumed = true;
+          break;
+        }
+        // A click that neither confirms nor moves a pending reset (empty space, labels, header)
+        // cancels it. Buttons act on release, so compare the pending state across the release
+        // dispatch.
+        const bool releaseLeft = !pressed && event.button == BTN_LEFT;
+        const auto pendingPageScope = releaseLeft ? m_pendingResetPageScope : std::string{};
+        const auto pendingSettingPaths =
+            releaseLeft ? m_pendingResetSettingPaths : decltype(m_pendingResetSettingPaths){};
+        m_inputDispatcher.pointerButton(
+            static_cast<float>(event.sx),
+            static_cast<float>(event.sy),
+            event.button,
+            pressed,
+            event.serial,
+            event.time,
+            event.touch
+        );
+        if (releaseLeft
+            && (!pendingPageScope.empty() || !pendingSettingPaths.empty())
+            && m_pendingResetPageScope == pendingPageScope
+            && m_pendingResetSettingPaths == pendingSettingPaths) {
+          m_pendingResetPageScope.clear();
+          m_pendingResetSettingPaths.clear();
+          m_rebuildRequested = true;
+          m_surface->requestLayout();
+        }
+        consumed = m_pointerInside;
+      }
+      break;
     }
-    break;
+    case PointerEvent::Type::Axis:
+      if (m_pointerInside) {
+        m_inputDispatcher.pointerAxis(
+            static_cast<float>(event.sx),
+            static_cast<float>(event.sy),
+            event.axis,
+            event.axisSource,
+            event.axisValue,
+            event.axisDiscrete,
+            event.axisValue120,
+            event.axisLines
+        );
+        consumed = true;
+      }
+      break;
+    }
   }
 
   if (m_sceneRoot != nullptr && (m_sceneRoot->paintDirty() || m_sceneRoot->layoutDirty())) {
@@ -1499,6 +1532,7 @@ void SettingsWindow::applyExternalConfigReload() {
   if (m_config != nullptr) {
     const Config& cfg = m_config->config();
     m_showAdvanced = cfg.shell.settingsShowAdvanced;
+    m_navController.setSavedShowAdvanced(m_showAdvanced);
     syncSelectedBarState(cfg, settings::barNames(cfg));
   }
   m_pendingResetPageScope.clear();

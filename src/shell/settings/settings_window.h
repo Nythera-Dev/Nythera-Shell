@@ -19,6 +19,10 @@
 #include "ui/controls/select_dropdown_popup.h"
 #include "ui/dialogs/layer_popup_host.h"
 #include "ui/dialogs/search_picker_popup.h"
+#include "ui/settings/settings_disclosure.h"
+#include "ui/settings/settings_frame.h"
+#include "ui/settings/settings_navigation.h"
+#include "ui/views/sidebar_pane.h"
 #include "wayland/toplevel_surface.h"
 
 #include <cstdint>
@@ -52,6 +56,7 @@ class Input;
 class Label;
 class RenderContext;
 class ScreenSaverService;
+class Segmented;
 class ThumbnailService;
 class UPowerService;
 class WaylandConnection;
@@ -191,19 +196,8 @@ private:
   std::vector<settings::SelectOption> availableOutputs() const;
   void refreshSettingsRegistry(const Config& cfg);
   void syncSelectedBarState(const Config& cfg, const std::vector<std::string>& availableBars);
-  [[nodiscard]] std::unique_ptr<Flex> buildHeaderRow(float scale);
-  [[nodiscard]] std::unique_ptr<Flex> buildFilterRow(
-      float scale,
-      const std::string& resetPageScope,
-      std::vector<std::vector<std::string>> resetPagePaths
-  );
-  [[nodiscard]] std::unique_ptr<Flex> buildStatusRow(float scale);
-  [[nodiscard]] std::unique_ptr<Flex> buildBody(
-      float scale,
-      const Config& cfg,
-      const std::vector<settings::SettingsSection>& sections,
-      const std::vector<std::string>& availableBars
-  );
+  void rebuildHeaderActions(float scale);
+  void syncStatusBanner();
   std::vector<settings::SelectOption> batteryDeviceOptions() const;
   // Bindable IPC commands, for the bar widget gesture action picker.
   std::vector<settings::GestureActionOption> gestureActionCatalog() const;
@@ -222,7 +216,8 @@ private:
   );
   [[nodiscard]] bool
   tryPatchSettingsRegistryResetValues(const std::vector<std::vector<std::string>>& paths);
-  void rebuildFilterRow(float scale);
+  void syncSectionSelector(float scale);
+  void navigateToDestination(const ui::SettingsDestination& dest);
   void requestSceneRebuild();
   void requestContentRebuild(
       bool refreshRegistry = false,
@@ -360,17 +355,17 @@ private:
   std::unique_ptr<ToplevelSurface> m_surface;
   float m_textScale = 1.0F;
   std::unique_ptr<Node> m_sceneRoot;
+  ui::SettingsFrame m_frame;
   Flex* m_mainContainer = nullptr; // Outer Flex inside m_sceneRoot, sized to the window
   Box* m_panelBackground = nullptr;
-  Node* m_headerRow = nullptr;
-  Node* m_filterRow = nullptr;
   Button* m_actionsMenuButton = nullptr;
   Flex* m_contentContainer = nullptr;
-  Flex* m_pageTitleRow = nullptr;
-  Flex* m_groupJumpRow = nullptr;
+  std::string m_sectionSelectorCategory;
+  std::vector<std::string> m_sectionSelectorIds;
   ScrollView* m_contentScrollView = nullptr;
   ScrollView* m_sidebarScrollView = nullptr;
   RovingListNavHost* m_sidebarNav = nullptr;
+  float m_sidebarWidth = ui::kSettingsSidebarDefaultWidth;
   std::unique_ptr<ContextMenuPopup> m_actionsMenuPopup;
   std::unique_ptr<settings::WidgetAddPopup> m_widgetAddPopup;
   std::unique_ptr<settings::ConfigExportDialogModal> m_configExportDialogModal;
@@ -434,6 +429,11 @@ private:
   // first rendered; changing settings_expand_all_groups drops this state so every page re-seeds.
   std::unordered_map<std::string, std::unordered_set<std::string>> m_expandedSettingGroups;
   bool m_expandedSettingGroupsSeededExpandAll = false;
+  std::unordered_map<std::string, bool> m_expandedSidebarGroups;
+  ui::SettingsDisclosureState m_disclosureState{
+      ui::SettingsDisclosureState::Mode::DefaultFirstOrAll
+  };
+  ui::SettingsNavigationController m_navController;
   std::string m_creatingBarName;
   std::string m_renamingBarName;
   std::string m_pendingDeleteBarName;
@@ -447,6 +447,10 @@ private:
   std::string m_selectedBarName;
   std::string m_selectedMonitorOverride;
   std::string m_selectedSection;
+  std::string m_selectedSubsection;
+  std::string m_targetGroup;
+  std::string m_targetSettingKey;
+  std::string m_compositorName;
   std::string m_reopenAfterWidgetEditorSection;
   std::string m_statusMessage;
   std::string m_pendingResetPageScope;

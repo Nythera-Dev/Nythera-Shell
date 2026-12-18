@@ -77,7 +77,7 @@ namespace settings {
         }
       }
       return {};
-    }
+    };
 
     [[nodiscard]] SliderSetting
     barReservedSlider(double value, double maxValue, double step, bool integer) {
@@ -92,33 +92,111 @@ namespace settings {
       return defaultKeybindSet(action);
     }
 
-    constexpr std::array<SettingsSectionDescriptor, 26> kSettingsSections{{
-        {SettingsSection::Appearance, "appearance", "adjustments-horizontal"},
-        {SettingsSection::Wallpaper, "wallpaper", "paint"},
-        {SettingsSection::Templates, "templates", "color-swatch"},
-        {SettingsSection::Desktop, "desktop", "layout-board"},
-        {SettingsSection::LockScreen, "lock-screen", "lock"},
-        {SettingsSection::Dock, "dock", "layout-bottombar-inactive"},
-        {SettingsSection::Panels, "panels", "layout-bottombar"},
-        {SettingsSection::Haze, "haze", "cloud-fog"},
-        {SettingsSection::Launcher, "launcher", "rocket"},
-        {SettingsSection::ControlCenter, "control-center", "adjustments"},
-        {SettingsSection::Notifications, "notifications", "bell"},
-        {SettingsSection::Osd, "osd", "message-circle"},
-        {SettingsSection::Screenshot, "screenshot", "screenshot"},
-        {SettingsSection::Shell, "shell", "app-window"},
-        {SettingsSection::Keybinds, "keybinds", "keyboard"},
-        {SettingsSection::Security, "security", "shield-lock"},
-        {SettingsSection::System, "system", "activity-heartbeat"},
-        {SettingsSection::Services, "services", "stack-2"},
-        {SettingsSection::Location, "location", "map-pin"},
-        {SettingsSection::Calendar, "calendar", "calendar"},
-        {SettingsSection::Power, "power", "bolt"},
-        {SettingsSection::Hooks, "hooks", "link"},
-        {SettingsSection::Niri, "niri", "niri"},
-        {SettingsSection::Umbriel, "umbriel", "umbriel"},
-        {SettingsSection::Bar, "bar", "crop-3-2", false},
-        {SettingsSection::Plugins, "plugins", "puzzle", true, true},
+    constexpr std::array<SettingsSidebarGroupId, 6> kSidebarGroups{{
+        SettingsSidebarGroupId::Personalisation,
+        SettingsSidebarGroupId::DesktopAndInterface,
+        SettingsSidebarGroupId::Tools,
+        SettingsSidebarGroupId::System,
+        SettingsSidebarGroupId::PrivacyAndSecurity,
+        SettingsSidebarGroupId::Advanced,
+    }};
+
+    constexpr std::array<SettingsSectionDescriptor, 30> kSettingsSections{{
+        // Personalisation
+        {SettingsSection::Appearance,
+         SettingsSidebarGroupId::Personalisation,
+         "appearance",
+         "adjustments-horizontal"},
+        {SettingsSection::Wallpaper,
+         SettingsSidebarGroupId::Personalisation,
+         "wallpaper",
+         "paint"},
+        {SettingsSection::Templates,
+         SettingsSidebarGroupId::Personalisation,
+         "templates",
+         "color-swatch"},
+        // Desktop & Interface
+        {SettingsSection::Desktop,
+         SettingsSidebarGroupId::DesktopAndInterface,
+         "desktop",
+         "layout-board"},
+        {SettingsSection::Bar, SettingsSidebarGroupId::DesktopAndInterface, "bar", "crop-3-2"},
+        {SettingsSection::Dock,
+         SettingsSidebarGroupId::DesktopAndInterface,
+         "dock",
+         "layout-bottombar-inactive"},
+        {SettingsSection::Panels,
+         SettingsSidebarGroupId::DesktopAndInterface,
+         "panels",
+         "layout-bottombar"},
+        {SettingsSection::Launcher,
+         SettingsSidebarGroupId::DesktopAndInterface,
+         "launcher",
+         "rocket"},
+        {SettingsSection::ControlCenter,
+         SettingsSidebarGroupId::DesktopAndInterface,
+         "control-center",
+         "adjustments"},
+        {SettingsSection::LockScreen,
+         SettingsSidebarGroupId::DesktopAndInterface,
+         "lock-screen",
+         "lock"},
+        {SettingsSection::Notifications,
+         SettingsSidebarGroupId::DesktopAndInterface,
+         "notifications",
+         "bell"},
+        {SettingsSection::Osd,
+         SettingsSidebarGroupId::DesktopAndInterface,
+         "osd",
+         "message-circle"},
+        // Tools
+        {SettingsSection::Clipboard,
+         SettingsSidebarGroupId::Tools,
+         "clipboard",
+         "clipboard"},
+        {SettingsSection::WindowSwitcher,
+         SettingsSidebarGroupId::Tools,
+         "window-switcher",
+         "app-window"},
+        {SettingsSection::Screenshot,
+         SettingsSidebarGroupId::Tools,
+         "screenshot",
+         "screenshot"},
+        {SettingsSection::Calendar, SettingsSidebarGroupId::Tools, "calendar", "calendar"},
+        {SettingsSection::Weather, SettingsSidebarGroupId::Tools, "weather", "cloud-sun"},
+        // System
+        {SettingsSection::General, SettingsSidebarGroupId::System, "general", "settings"},
+        {SettingsSection::Audio, SettingsSidebarGroupId::System, "audio", "volume"},
+        {SettingsSection::Display, SettingsSidebarGroupId::System, "display", "sun"},
+        {SettingsSection::Power, SettingsSidebarGroupId::System, "power", "bolt"},
+        {SettingsSection::Bluetooth, SettingsSidebarGroupId::System, "bluetooth", "bluetooth"},
+        {SettingsSection::Location, SettingsSidebarGroupId::System, "location", "map-pin"},
+        {SettingsSection::SystemMonitor,
+         SettingsSidebarGroupId::System,
+         "system-monitor",
+         "activity-heartbeat"},
+        // Privacy & Security
+        {SettingsSection::Privacy,
+         SettingsSidebarGroupId::PrivacyAndSecurity,
+         "privacy",
+         "shield-lock"},
+        {SettingsSection::Authentication,
+         SettingsSidebarGroupId::PrivacyAndSecurity,
+         "authentication",
+         "key"},
+        // Advanced
+        {SettingsSection::Keybinds, SettingsSidebarGroupId::Advanced, "keybinds", "keyboard"},
+        {SettingsSection::Hooks, SettingsSidebarGroupId::Advanced, "hooks", "link"},
+        {SettingsSection::Compositor,
+         SettingsSidebarGroupId::Advanced,
+         "compositor",
+         "layout"},
+        {SettingsSection::Plugins,
+         SettingsSidebarGroupId::Advanced,
+         "plugins",
+         "puzzle",
+         true,
+         true},
     }};
 
     const SettingsSectionDescriptor& descriptorFor(SettingsSection section) {
@@ -502,6 +580,34 @@ namespace settings {
     return kSettingsSections;
   }
 
+  std::span<const SettingsSidebarGroupId> settingsSidebarGroups() { return kSidebarGroups; }
+
+  std::string_view settingsSidebarGroupId(SettingsSidebarGroupId group) {
+    switch (group) {
+    case SettingsSidebarGroupId::Personalisation:
+      return "personalisation";
+    case SettingsSidebarGroupId::DesktopAndInterface:
+      return "desktop-interface";
+    case SettingsSidebarGroupId::Tools:
+      return "tools";
+    case SettingsSidebarGroupId::System:
+      return "system";
+    case SettingsSidebarGroupId::PrivacyAndSecurity:
+      return "privacy-security";
+    case SettingsSidebarGroupId::Advanced:
+      return "advanced";
+    }
+    return "personalisation";
+  }
+
+  std::string settingsSidebarGroupLabelKey(SettingsSidebarGroupId group) {
+    return "settings.navigation.sidebar-groups." + std::string(settingsSidebarGroupId(group));
+  }
+
+  SettingsSidebarGroupId settingsSectionSidebarGroup(SettingsSection section) {
+    return descriptorFor(section).sidebarGroup;
+  }
+
   std::string_view settingsSectionId(SettingsSection section) { return descriptorFor(section).id; }
 
   std::string settingsSectionLabelKey(SettingsSection section) {
@@ -516,6 +622,273 @@ namespace settings {
       return std::nullopt;
     }
     return it->section;
+  }
+
+  std::string effectiveCompositorName(const RegistryEnvironment& env) {
+    if (!env.compositorName.empty()) {
+      return env.compositorName;
+    }
+    if (env.umbrielOverviewTypeToLaunchSupported || env.umbrielOverviewCloseOnLaunchSupported) {
+      return "Umbriel";
+    }
+    if (env.niriBackdropSupported
+        || env.niriOverviewTypeToLaunchSupported
+        || env.niriOverviewCloseOnLaunchSupported) {
+      return "Niri";
+    }
+    return {};
+  }
+
+  std::vector<SettingsSubsectionDescriptor>
+  settingsSubsectionsFor(SettingsSection section, const RegistryEnvironment& env) {
+    switch (section) {
+    case SettingsSection::Appearance:
+      return {
+          {"theme", "settings.navigation.subsections.theme"},
+          {"interface", "settings.navigation.subsections.interface"},
+          {"motion", "settings.navigation.subsections.motion"},
+          {"borders-shadows", "settings.navigation.subsections.borders-shadows"},
+          {"transparency", "settings.navigation.subsections.transparency"},
+          {"nebula-haze", "settings.navigation.subsections.nebula-haze"},
+      };
+    case SettingsSection::Wallpaper:
+      return {
+          {"general", "settings.navigation.subsections.general"},
+          {"directories", "settings.navigation.subsections.directories"},
+          {"transitions", "settings.navigation.subsections.transitions"},
+          {"automation", "settings.navigation.subsections.automation"},
+      };
+    case SettingsSection::Templates:
+      return {
+          {"built-in", "settings.navigation.subsections.built-in"},
+          {"community", "settings.navigation.subsections.community"},
+      };
+    case SettingsSection::Desktop:
+      return {
+          {"widgets", "settings.navigation.subsections.widgets"},
+          {"screen-corners", "settings.navigation.subsections.screen-corners"},
+          {"screen-wrap", "settings.navigation.subsections.screen-wrap"},
+          {"hot-corners", "settings.navigation.subsections.hot-corners"},
+      };
+    case SettingsSection::Bar:
+      return {
+          {"general", "settings.navigation.subsections.general"},
+          {"behaviour", "settings.navigation.subsections.behaviour"},
+          {"layout", "settings.navigation.subsections.layout"},
+          {"shape", "settings.navigation.subsections.shape"},
+          {"effects", "settings.navigation.subsections.effects"},
+          {"widgets", "settings.navigation.subsections.widgets"},
+      };
+    case SettingsSection::Dock:
+      return {
+          {"general", "settings.navigation.subsections.general"},
+          {"behaviour", "settings.navigation.subsections.behaviour"},
+          {"layout", "settings.navigation.subsections.layout"},
+          {"shape", "settings.navigation.subsections.shape"},
+          {"effects", "settings.navigation.subsections.effects"},
+          {"focus-styling", "settings.navigation.subsections.focus-styling"},
+          {"pinned-apps", "settings.navigation.subsections.pinned-apps"},
+      };
+    case SettingsSection::Panels:
+      return {
+          {"general", "settings.navigation.subsections.general"},
+          {"placement", "settings.navigation.subsections.placement"},
+          {"effects", "settings.navigation.subsections.effects"},
+      };
+    case SettingsSection::Launcher:
+      return {
+          {"layout", "settings.navigation.subsections.layout"},
+          {"appearance", "settings.navigation.subsections.appearance"},
+          {"behaviour", "settings.navigation.subsections.behaviour"},
+          {"history", "settings.navigation.subsections.history"},
+          {"pinned-apps", "settings.navigation.subsections.pinned-apps"},
+          {"providers", "settings.navigation.subsections.providers"},
+      };
+    case SettingsSection::ControlCenter:
+      return {
+          {"layout", "settings.navigation.subsections.layout"},
+          {"navigation", "settings.navigation.subsections.navigation"},
+          {"home", "settings.navigation.subsections.home"},
+      };
+    case SettingsSection::LockScreen:
+      return {
+          {"general", "settings.navigation.subsections.general"},
+          {"authentication", "settings.navigation.subsections.authentication"},
+          {"background", "settings.navigation.subsections.background"},
+          {"transitions", "settings.navigation.subsections.transitions"},
+          {"widgets", "settings.navigation.subsections.widgets"},
+          {"greeter", "settings.navigation.subsections.greeter"},
+      };
+    case SettingsSection::Notifications:
+      return {
+          {"general", "settings.navigation.subsections.general"},
+          {"appearance", "settings.navigation.subsections.appearance"},
+          {"behaviour", "settings.navigation.subsections.behaviour"},
+          {"history", "settings.navigation.subsections.history"},
+          {"filtering", "settings.navigation.subsections.filtering"},
+      };
+    case SettingsSection::Osd:
+      return {
+          {"general", "settings.navigation.subsections.general"},
+          {"layout", "settings.navigation.subsections.layout"},
+          {"appearance", "settings.navigation.subsections.appearance"},
+          {"indicators", "settings.navigation.subsections.indicators"},
+      };
+    case SettingsSection::Clipboard:
+      return {
+          {"general", "settings.navigation.subsections.general"},
+          {"history", "settings.navigation.subsections.history"},
+          {"behaviour", "settings.navigation.subsections.behaviour"},
+          {"placement", "settings.navigation.subsections.placement"},
+      };
+    case SettingsSection::WindowSwitcher:
+      return {
+          {"appearance", "settings.navigation.subsections.appearance"},
+          {"behaviour", "settings.navigation.subsections.behaviour"},
+      };
+    case SettingsSection::Screenshot:
+      return {
+          {"screenshots", "settings.navigation.subsections.screenshots"},
+          {"annotation", "settings.navigation.subsections.annotation"},
+          {"recording", "settings.navigation.subsections.recording"},
+      };
+    case SettingsSection::Calendar:
+      return {
+          {"general", "settings.navigation.subsections.general"},
+          {"events", "settings.navigation.subsections.events"},
+          {"reminders", "settings.navigation.subsections.reminders"},
+          {"accounts", "settings.navigation.subsections.accounts"},
+      };
+    case SettingsSection::Weather:
+      return {
+          {"general", "settings.navigation.subsections.general"},
+          {"appearance", "settings.navigation.subsections.appearance"},
+      };
+    case SettingsSection::General:
+      return {
+          {"language-regional", "settings.navigation.subsections.language-regional"},
+          {"user-profile", "settings.navigation.subsections.user-profile"},
+          {"settings-behaviour", "settings.navigation.subsections.settings-behaviour"},
+          {"application-launching", "settings.navigation.subsections.application-launching"},
+      };
+    case SettingsSection::Audio:
+      return {
+          {"volume", "settings.navigation.subsections.volume"},
+          {"sound-effects", "settings.navigation.subsections.sound-effects"},
+          {"media", "settings.navigation.subsections.media"},
+      };
+    case SettingsSection::Display:
+      return {
+          {"brightness", "settings.navigation.subsections.brightness"},
+          {"night-light", "settings.navigation.subsections.night-light"},
+          {"scheduled-brightness", "settings.navigation.subsections.scheduled-brightness"},
+      };
+    case SettingsSection::Power:
+      return {
+          {"session-panel", "settings.navigation.subsections.session-panel"},
+          {"idle-behaviour", "settings.navigation.subsections.idle-behaviour"},
+          {"battery", "settings.navigation.subsections.battery"},
+      };
+    case SettingsSection::Bluetooth:
+      return {
+          {"general", "settings.navigation.subsections.general"},
+      };
+    case SettingsSection::Location:
+      return {
+          {"geographical-location", "settings.navigation.subsections.geographical-location"},
+          {"sunrise-sunset", "settings.navigation.subsections.sunrise-sunset"},
+      };
+    case SettingsSection::SystemMonitor:
+      return {
+          {"monitoring", "settings.navigation.subsections.monitoring"},
+          {"polling", "settings.navigation.subsections.polling"},
+          {"screen-time", "settings.navigation.subsections.screen-time"},
+      };
+    case SettingsSection::Privacy:
+      return {
+          {"network-privacy", "settings.navigation.subsections.network-privacy"},
+          {"device-privacy", "settings.navigation.subsections.device-privacy"},
+      };
+    case SettingsSection::Authentication:
+      return {
+          {"polkit", "settings.navigation.subsections.polkit"},
+          {"appearance", "settings.navigation.subsections.appearance"},
+          {"placement", "settings.navigation.subsections.placement"},
+      };
+    case SettingsSection::Keybinds:
+      return {
+          {"keyboard-shortcuts", "settings.navigation.subsections.keyboard-shortcuts"},
+      };
+    case SettingsSection::Hooks:
+    case SettingsSection::Plugins:
+      return {};
+    case SettingsSection::Compositor: {
+      const std::string compositor = effectiveCompositorName(env);
+      if (compositor == "Umbriel") {
+        return {
+            {"audio", "settings.navigation.subsections.audio"},
+            {"overview", "settings.navigation.subsections.overview"},
+        };
+      }
+      if (compositor == "Niri") {
+        std::vector<SettingsSubsectionDescriptor> subs{
+            {"overview", "settings.navigation.subsections.overview"},
+        };
+        if (env.niriBackdropSupported) {
+          subs.push_back({"backdrop", "settings.navigation.subsections.backdrop"});
+        }
+        return subs;
+      }
+      return {};
+    };
+    }
+    return {};
+  }
+
+  std::string settingsSubsectionLabel(SettingsSection section, std::string_view subsectionId) {
+    const auto subs = settingsSubsectionsFor(section);
+    for (const auto& sub : subs) {
+      if (sub.id == subsectionId) {
+        return tr(sub.labelKey);
+      }
+    }
+    if (section == SettingsSection::Compositor) {
+      if (subsectionId == "audio") {
+        return tr("settings.navigation.subsections.audio");
+      }
+      if (subsectionId == "overview") {
+        return tr("settings.navigation.subsections.overview");
+      }
+      if (subsectionId == "backdrop") {
+        return tr("settings.navigation.subsections.backdrop");
+      }
+    }
+    return std::string(subsectionId);
+  }
+
+  std::pair<std::string, std::string> resolveLegacySettingsContext(std::string_view context) {
+    if (context == "screenshot/screen-recorder") {
+      return {"screenshot", "recording"};
+    }
+    if (context == "shell") {
+      return {"general", "settings-behaviour"};
+    }
+    if (context == "security") {
+      return {"privacy", ""};
+    }
+    if (context == "haze") {
+      return {"appearance", "nebula-haze"};
+    }
+    if (context == "niri" || context == "umbriel") {
+      return {"compositor", ""};
+    }
+    if (context == "bar" || context == "plugins") {
+      return {std::string(context), ""};
+    }
+    if (const auto slash = context.find('/'); slash != std::string_view::npos) {
+      return {std::string(context.substr(0, slash)), std::string(context.substr(slash + 1))};
+    }
+    return {std::string(context), ""};
   }
 
   std::vector<SettingEntry> buildSettingsRegistry(
@@ -1737,7 +2110,7 @@ namespace settings {
         "glass alpha transparency translucent opacity cards blur"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Haze,
+        SettingsSection::Appearance,
         "general",
         tr("settings.schema.panels.haze-enabled.label"),
         tr("settings.schema.panels.haze-enabled.description"),
@@ -1746,7 +2119,7 @@ namespace settings {
         "nebula haze background enable disable off"
     ));
     auto hazeMode = makeEntry(
-        SettingsSection::Haze,
+        SettingsSection::Appearance,
         "general",
         tr("settings.schema.panels.haze-mode.label"),
         tr("settings.schema.panels.haze-mode.description"),
@@ -1779,7 +2152,7 @@ namespace settings {
     for (const auto& [id, label] : hazeProfiles) {
       const auto configured = cfg.shell.panel.hazeSurfaces.find(id);
       auto entry = makeEntry(
-          SettingsSection::Haze,
+          SettingsSection::Appearance,
           "haze-surfaces",
           label,
           tr("settings.haze.surface-description"),
@@ -2279,7 +2652,7 @@ namespace settings {
       }
     }
     entries.push_back(makeEntry(
-        SettingsSection::Panels,
+        SettingsSection::Clipboard,
         "clipboard",
         tr("settings.schema.panels.placement-clipboard.label"),
         tr("settings.schema.panels.placement-clipboard.description"),
@@ -2288,7 +2661,7 @@ namespace settings {
         "attached floating bar panel position"
     ));
     entries.push_back(panelPositionEntry(
-        SettingsSection::Panels,
+        SettingsSection::Clipboard,
         "clipboard",
         "clipboard",
         "settings.schema.panels.position-clipboard.label",
@@ -2296,7 +2669,7 @@ namespace settings {
         cfg.shell.panel.clipboardPosition
     ));
     entries.push_back(panelOpenNearClickEntry(
-        SettingsSection::Panels,
+        SettingsSection::Clipboard,
         "clipboard",
         "clipboard",
         "settings.schema.panels.open-near-click-clipboard.label",
@@ -2306,7 +2679,7 @@ namespace settings {
         &ShellConfig::PanelConfig::clipboardPosition
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Panels,
+        SettingsSection::Authentication,
         "polkit",
         tr("settings.schema.panels.placement-polkit.label"),
         tr("settings.schema.panels.placement-polkit.description"),
@@ -2315,7 +2688,7 @@ namespace settings {
         "attached floating bar panel polkit auth password"
     ));
     entries.push_back(panelPositionEntry(
-        SettingsSection::Panels,
+        SettingsSection::Authentication,
         "polkit",
         "polkit",
         "settings.schema.panels.position-polkit.label",
@@ -2323,7 +2696,7 @@ namespace settings {
         cfg.shell.panel.polkitPosition
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Panels,
+        SettingsSection::Wallpaper,
         "wallpaper",
         tr("settings.schema.panels.wallpaper-show-names.label"),
         tr("settings.schema.panels.wallpaper-show-names.description"),
@@ -2332,7 +2705,7 @@ namespace settings {
         "picker grid caption file name label thumbnail"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Panels,
+        SettingsSection::Wallpaper,
         "wallpaper",
         tr("settings.schema.panels.placement-wallpaper.label"),
         tr("settings.schema.panels.placement-wallpaper.description"),
@@ -2341,7 +2714,7 @@ namespace settings {
         "attached floating bar panel position"
     ));
     entries.push_back(panelPositionEntry(
-        SettingsSection::Panels,
+        SettingsSection::Wallpaper,
         "wallpaper",
         "wallpaper",
         "settings.schema.panels.position-wallpaper.label",
@@ -2349,7 +2722,7 @@ namespace settings {
         cfg.shell.panel.wallpaperPosition
     ));
     entries.push_back(panelOpenNearClickEntry(
-        SettingsSection::Panels,
+        SettingsSection::Wallpaper,
         "wallpaper",
         "wallpaper",
         "settings.schema.panels.open-near-click-wallpaper.label",
@@ -2780,7 +3153,7 @@ namespace settings {
 
     // Security
     entries.push_back(makeEntry(
-        SettingsSection::Security,
+        SettingsSection::Privacy,
         "network",
         tr("settings.schema.shell.offline-mode.label"),
         tr("settings.schema.shell.offline-mode.description"),
@@ -2789,7 +3162,7 @@ namespace settings {
         "network http fetch download"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Security,
+        SettingsSection::Privacy,
         "network",
         tr("settings.schema.shell.external-ip.label"),
         tr("settings.schema.shell.external-ip.description"),
@@ -2798,7 +3171,7 @@ namespace settings {
         "wan external ip public address network resolve"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Security,
+        SettingsSection::Privacy,
         "network",
         tr("settings.schema.shell.telemetry.label"),
         tr("settings.schema.shell.telemetry.description"),
@@ -2807,7 +3180,7 @@ namespace settings {
         "analytics ping privacy"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Security,
+        SettingsSection::Authentication,
         "authentication",
         tr("settings.schema.shell.polkit-agent.label"),
         tr("settings.schema.shell.polkit-agent.description"),
@@ -2816,7 +3189,7 @@ namespace settings {
         "auth password"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Security,
+        SettingsSection::Authentication,
         "authentication",
         tr("settings.schema.shared.colorize-icons.label"),
         tr("settings.schema.shared.colorize-icons.description"),
@@ -2825,7 +3198,7 @@ namespace settings {
         "authentication application icons colorize tint"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Security,
+        SettingsSection::Authentication,
         "authentication",
         tr("settings.schema.shell.password-style.label"),
         tr("settings.schema.shell.password-style.description"),
@@ -2834,7 +3207,7 @@ namespace settings {
         "polkit lock mask"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Security,
+        SettingsSection::Privacy,
         "privacy",
         tr("settings.schema.shell.privacy-mic-filter-regex.label"),
         tr("settings.schema.shell.privacy-mic-filter-regex.description"),
@@ -2847,7 +3220,7 @@ namespace settings {
         "privacy microphone mic app process regex filter ignore"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Security,
+        SettingsSection::Privacy,
         "privacy",
         tr("settings.schema.shell.privacy-cam-filter-regex.label"),
         tr("settings.schema.shell.privacy-cam-filter-regex.description"),
@@ -2860,7 +3233,7 @@ namespace settings {
         "privacy camera webcam app process regex filter ignore"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Security,
+        SettingsSection::Privacy,
         "privacy",
         tr("settings.schema.shell.privacy-screen-filter-regex.label"),
         tr("settings.schema.shell.privacy-screen-filter-regex.description"),
@@ -3130,7 +3503,7 @@ namespace settings {
 
     // Shell
     entries.push_back(makeEntry(
-        SettingsSection::Shell,
+        SettingsSection::General,
         "general",
         tr("settings.schema.shell.avatar-path.label"),
         tr("settings.schema.shell.avatar-path.description"),
@@ -3144,7 +3517,7 @@ namespace settings {
         "image picture"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Shell,
+        SettingsSection::General,
         "general",
         tr("settings.schema.shell.circular-avatar.label"),
         tr("settings.schema.shell.circular-avatar.description"),
@@ -3153,7 +3526,7 @@ namespace settings {
         "avatar profile picture launcher control center circle radius roundness"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Shell,
+        SettingsSection::General,
         "general",
         tr("settings.schema.shell.settings-window-translucent.label"),
         tr("settings.schema.shell.settings-window-translucent.description"),
@@ -3162,7 +3535,7 @@ namespace settings {
         "settings window background alpha transparency translucent opacity"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Shell,
+        SettingsSection::General,
         "general",
         tr("settings.schema.shell.settings-expand-all-groups.label"),
         tr("settings.schema.shell.settings-expand-all-groups.description"),
@@ -3171,7 +3544,7 @@ namespace settings {
         "settings window groups expand collapse expanded"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Shell,
+        SettingsSection::General,
         "general",
         tr("settings.schema.shell.time-format.label"),
         tr("settings.schema.shell.time-format.description"),
@@ -3184,7 +3557,7 @@ namespace settings {
         "clock time format strftime chrono"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Shell,
+        SettingsSection::General,
         "general",
         tr("settings.schema.shell.date-format.label"),
         tr("settings.schema.shell.date-format.description"),
@@ -3197,7 +3570,7 @@ namespace settings {
         "calendar date format strftime chrono"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Shell,
+        SettingsSection::General,
         "general",
         tr("settings.schema.shell.readline-shortcuts.label"),
         tr("settings.schema.shell.readline-shortcuts.description"),
@@ -3206,7 +3579,7 @@ namespace settings {
         "readline emacs keyboard shortcuts text input line editing"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Shell,
+        SettingsSection::General,
         "keyboard-layout",
         tr("settings.schema.shell.keyboard-layout-custom-labels.label"),
         tr("settings.schema.shell.keyboard-layout-custom-labels.description"),
@@ -3220,7 +3593,7 @@ namespace settings {
         "keyboard layout nickname alias label"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Shell,
+        SettingsSection::General,
         "general",
         tr("settings.schema.shell.launch-apps-as-systemd-services.label"),
         env.systemdUserManaged
@@ -3235,7 +3608,7 @@ namespace settings {
     ));
     {
       auto e = makeEntry(
-          SettingsSection::Shell,
+          SettingsSection::General,
           "general",
           tr("settings.schema.shell.launch-apps-custom-command.label"),
           tr("settings.schema.shell.launch-apps-custom-command.description"),
@@ -3255,7 +3628,7 @@ namespace settings {
     }
     const SettingVisibility clipboardOn = [](const Config& c) { return c.shell.clipboardEnabled; };
     entries.push_back(makeEntry(
-        SettingsSection::Shell,
+        SettingsSection::Clipboard,
         "clipboard",
         tr("settings.schema.shell.clipboard-enabled.label"),
         tr("settings.schema.shell.clipboard-enabled.description"),
@@ -3267,7 +3640,7 @@ namespace settings {
     // alive, which is part of the transport that stays active when history
     // retention is turned off.
     entries.push_back(makeEntry(
-        SettingsSection::Shell,
+        SettingsSection::Clipboard,
         "clipboard",
         tr("settings.schema.shell.clipboard-keep-from-closed-apps.label"),
         tr("settings.schema.shell.clipboard-keep-from-closed-apps.description"),
@@ -3277,7 +3650,7 @@ namespace settings {
     ));
     {
       auto e = makeEntry(
-          SettingsSection::Shell,
+          SettingsSection::Clipboard,
           "clipboard",
           tr("settings.schema.shell.clipboard-history-max-entries.label"),
           tr("settings.schema.shell.clipboard-history-max-entries.description"),
@@ -3301,7 +3674,7 @@ namespace settings {
     }
     {
       auto e = makeEntry(
-          SettingsSection::Shell,
+          SettingsSection::Clipboard,
           "clipboard",
           tr("settings.schema.shell.clipboard-confirm-clear-history.label"),
           tr("settings.schema.shell.clipboard-confirm-clear-history.description"),
@@ -3314,7 +3687,7 @@ namespace settings {
     }
     {
       auto e = makeEntry(
-          SettingsSection::Shell,
+          SettingsSection::Clipboard,
           "clipboard",
           tr("settings.schema.shell.clipboard-auto-paste.label"),
           tr("settings.schema.shell.clipboard-auto-paste.description"),
@@ -3327,7 +3700,7 @@ namespace settings {
     }
     {
       auto e = makeEntry(
-          SettingsSection::Shell,
+          SettingsSection::Clipboard,
           "clipboard",
           tr("settings.schema.shell.clipboard-image-action.label"),
           tr("settings.schema.shell.clipboard-image-action.description"),
@@ -3972,7 +4345,7 @@ namespace settings {
     ));
 
     entries.push_back(makeEntry(
-        SettingsSection::Shell,
+        SettingsSection::WindowSwitcher,
         "window-switcher",
         tr("settings.schema.shell.window-switcher-style.label"),
         tr("settings.schema.shell.window-switcher-style.description"),
@@ -3981,7 +4354,7 @@ namespace settings {
         "window switcher alt tab style carousel compact icons"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Shell,
+        SettingsSection::WindowSwitcher,
         "window-switcher",
         tr("settings.schema.shell.window-switcher-mru.label"),
         tr("settings.schema.shell.window-switcher-mru.description"),
@@ -3990,7 +4363,7 @@ namespace settings {
         "window switcher alt tab mru most recently used"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Shell,
+        SettingsSection::WindowSwitcher,
         "window-switcher",
         tr("settings.schema.shell.window-switcher-show-caption.label"),
         tr("settings.schema.shell.window-switcher-show-caption.description"),
@@ -3999,7 +4372,7 @@ namespace settings {
         "window switcher alt tab caption title application name"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Shell,
+        SettingsSection::WindowSwitcher,
         "window-switcher",
         tr("settings.schema.shell.window-switcher-show-count.label"),
         tr("settings.schema.shell.window-switcher-show-count.description"),
@@ -4008,7 +4381,7 @@ namespace settings {
         "window switcher alt tab count position total"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Shell,
+        SettingsSection::WindowSwitcher,
         "window-switcher",
         tr("settings.schema.shell.window-switcher-show-app-icon.label"),
         tr("settings.schema.shell.window-switcher-show-app-icon.description"),
@@ -4017,7 +4390,7 @@ namespace settings {
         "window switcher alt tab application app icon"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Shell,
+        SettingsSection::WindowSwitcher,
         "window-switcher",
         tr("settings.schema.shared.colorize-icons.label"),
         tr("settings.schema.shared.colorize-icons.description"),
@@ -4026,7 +4399,7 @@ namespace settings {
         "window switcher colorize tint application icons"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Shell,
+        SettingsSection::WindowSwitcher,
         "window-switcher",
         tr("settings.schema.shell.window-switcher-show-all-outputs.label"),
         tr("settings.schema.shell.window-switcher-show-all-outputs.description"),
@@ -4035,7 +4408,7 @@ namespace settings {
         "window switcher alt tab monitor display output screen all current"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Shell,
+        SettingsSection::WindowSwitcher,
         "window-switcher",
         tr("settings.schema.shell.window-switcher-current-workspace-only.label"),
         tr("settings.schema.shell.window-switcher-current-workspace-only.description"),
@@ -4573,7 +4946,7 @@ namespace settings {
     if (env.niriOverviewTypeToLaunchSupported || env.niriBackdropSupported) {
       if (env.niriOverviewTypeToLaunchSupported) {
         entries.push_back(makeEntry(
-            SettingsSection::Niri,
+            SettingsSection::Compositor,
             "overview",
             tr("settings.schema.shell.niri-overview-type-to-launch.label"),
             tr("settings.schema.shell.niri-overview-type-to-launch.description"),
@@ -4584,7 +4957,7 @@ namespace settings {
       }
       if (env.niriOverviewCloseOnLaunchSupported) {
         entries.push_back(makeEntry(
-            SettingsSection::Niri,
+            SettingsSection::Compositor,
             "overview",
             tr("settings.schema.shell.niri-overview-close-on-launch.label"),
             tr("settings.schema.shell.niri-overview-close-on-launch.description"),
@@ -4595,7 +4968,7 @@ namespace settings {
       }
       if (env.niriBackdropSupported) {
         entries.push_back(makeEntry(
-            SettingsSection::Niri,
+            SettingsSection::Compositor,
             "backdrop",
             tr("settings.schema.shared.enabled.label"),
             tr("settings.schema.backdrop.enabled.description"),
@@ -4604,7 +4977,7 @@ namespace settings {
             "wallpaper backdrop"
         ));
         entries.push_back(makeEntry(
-            SettingsSection::Niri,
+            SettingsSection::Compositor,
             "backdrop",
             tr("settings.schema.backdrop.blur-intensity.label"),
             tr("settings.schema.backdrop.blur-intensity.description"),
@@ -4613,7 +4986,7 @@ namespace settings {
             "wallpaper"
         ));
         entries.push_back(makeEntry(
-            SettingsSection::Niri,
+            SettingsSection::Compositor,
             "backdrop",
             tr("settings.schema.backdrop.tint-intensity.label"),
             tr("settings.schema.backdrop.tint-intensity.description"),
@@ -4627,7 +5000,7 @@ namespace settings {
     // Umbriel-specific integrations
     if (env.umbrielOverviewTypeToLaunchSupported) {
       entries.push_back(makeEntry(
-          SettingsSection::Umbriel,
+          SettingsSection::Compositor,
           "audio",
           tr("settings.schema.shell.umbriel-audio-provider.label"),
           tr("settings.schema.shell.umbriel-audio-provider.description"),
@@ -4636,7 +5009,7 @@ namespace settings {
           "umbriel audio spectrum shader effects provider"
       ));
       entries.push_back(makeEntry(
-          SettingsSection::Umbriel,
+          SettingsSection::Compositor,
           "overview",
           tr("settings.schema.shell.umbriel-overview-type-to-launch.label"),
           tr("settings.schema.shell.umbriel-overview-type-to-launch.description"),
@@ -4647,7 +5020,7 @@ namespace settings {
     }
     if (env.umbrielOverviewCloseOnLaunchSupported) {
       entries.push_back(makeEntry(
-          SettingsSection::Umbriel,
+          SettingsSection::Compositor,
           "overview",
           tr("settings.schema.shell.umbriel-overview-close-on-launch.label"),
           tr("settings.schema.shell.umbriel-overview-close-on-launch.description"),
@@ -4661,7 +5034,7 @@ namespace settings {
     if (env.batteryAvailable) {
       if (env.systemBatteryAvailable) {
         entries.push_back(makeEntry(
-            SettingsSection::System,
+            SettingsSection::Power,
             "battery",
             tr("settings.schema.system.battery-warning-threshold.label"),
             tr("settings.schema.system.battery-warning-threshold.description"),
@@ -4681,7 +5054,7 @@ namespace settings {
           value = it->second;
         }
         entries.push_back(makeEntry(
-            SettingsSection::System,
+            SettingsSection::Power,
             "battery",
             tr("settings.schema.system.battery-device-warning-threshold.label",
                "device",
@@ -4697,7 +5070,7 @@ namespace settings {
       }
     }
     entries.push_back(makeEntry(
-        SettingsSection::System,
+        SettingsSection::SystemMonitor,
         "screen-time",
         tr("settings.schema.shell.screen-time-enabled.label"),
         tr("settings.schema.shell.screen-time-enabled.description"),
@@ -4707,7 +5080,7 @@ namespace settings {
     ));
     const SettingVisibility monitorOn = [](const Config& c) { return c.system.monitor.enabled; };
     entries.push_back(makeEntry(
-        SettingsSection::System,
+        SettingsSection::SystemMonitor,
         "screen-time",
         tr("settings.schema.shared.colorize-icons.label"),
         tr("settings.schema.shared.colorize-icons.description"),
@@ -4716,7 +5089,7 @@ namespace settings {
         "screen time application icons colorize tint"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::System,
+        SettingsSection::SystemMonitor,
         "monitor",
         tr("settings.schema.services.system-monitor.label"),
         tr("settings.schema.services.system-monitor.description"),
@@ -4738,7 +5111,7 @@ namespace settings {
         SliderSetting slider{clampedValue, kPollMin, kPollMax, kPollStep, true};
         slider.valueSuffix = "s";
         auto entry = makeEntry(
-            SettingsSection::System,
+            SettingsSection::SystemMonitor,
             "monitor-polling",
             tr(labelKey),
             tr(descKey),
@@ -4806,7 +5179,7 @@ namespace settings {
         range.highPath = criticalPath;
 
         auto entry = makeEntry(
-            SettingsSection::System,
+            SettingsSection::SystemMonitor,
             "monitor-thresholds",
             tr("settings.schema.services.system-monitor.threshold.label", "stat", statLabel),
             tr("settings.schema.services.system-monitor.threshold.description"),
@@ -5060,7 +5433,7 @@ namespace settings {
 
     // Weather: consumes the resolved location.
     entries.push_back(makeEntry(
-        SettingsSection::Location,
+        SettingsSection::Weather,
         "weather",
         tr("settings.schema.services.weather.label"),
         tr("settings.schema.services.weather.description"),
@@ -5132,7 +5505,7 @@ namespace settings {
 
     if (!env.gammaControlAvailable) {
       entries.push_back(makeEntry(
-          SettingsSection::Location,
+          SettingsSection::Display,
           "night-light",
           tr("settings.schema.services.night-light.label"),
           tr("settings.schema.services.night-light.requires-gamma-control"),
@@ -5142,7 +5515,7 @@ namespace settings {
       ));
     } else {
       entries.push_back(makeEntry(
-          SettingsSection::Location,
+          SettingsSection::Display,
           "night-light",
           tr("settings.schema.services.night-light.label"),
           tr("settings.schema.services.night-light.description"),
@@ -5346,7 +5719,7 @@ namespace settings {
     // Scheduled brightness is independent of night light, it follows the [location] schedule.
     {
       auto e = makeEntry(
-          SettingsSection::Location,
+          SettingsSection::Display,
           "night-light",
           tr("settings.schema.services.scheduled-brightness.label"),
           tr("settings.schema.services.scheduled-brightness.description"),
@@ -5363,7 +5736,7 @@ namespace settings {
     // Scheduled brightness sliders
     {
       auto e = makeEntry(
-          SettingsSection::Location,
+          SettingsSection::Display,
           "night-light",
           tr("settings.schema.services.scheduled-day-brightness.label"),
           tr("settings.schema.services.scheduled-day-brightness.description"),
@@ -5380,7 +5753,7 @@ namespace settings {
     }
     {
       auto e = makeEntry(
-          SettingsSection::Location,
+          SettingsSection::Display,
           "night-light",
           tr("settings.schema.services.scheduled-night-brightness.label"),
           tr("settings.schema.services.scheduled-night-brightness.description"),
@@ -5575,7 +5948,7 @@ namespace settings {
     }
 
     entries.push_back(makeEntry(
-        SettingsSection::Services,
+        SettingsSection::Audio,
         "audio",
         tr("settings.schema.services.audio-overdrive.label"),
         tr("settings.schema.services.audio-overdrive.description"),
@@ -5584,7 +5957,7 @@ namespace settings {
         "volume"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Services,
+        SettingsSection::Audio,
         "audio",
         tr("settings.schema.shared.colorize-icons.label"),
         tr("settings.schema.shared.colorize-icons.description"),
@@ -5593,7 +5966,7 @@ namespace settings {
         "audio mixer application icons colorize tint"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Services,
+        SettingsSection::Audio,
         "audio",
         tr("settings.schema.services.shell-sounds.label"),
         tr("settings.schema.services.shell-sounds.description"),
@@ -5603,7 +5976,7 @@ namespace settings {
     ));
     const std::size_t soundsGatedStart = entries.size();
     entries.push_back(makeEntry(
-        SettingsSection::Services,
+        SettingsSection::Audio,
         "audio",
         tr("settings.schema.services.volume-sounds.label"),
         tr("settings.schema.services.volume-sounds.description"),
@@ -5612,7 +5985,7 @@ namespace settings {
         "sound"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Services,
+        SettingsSection::Audio,
         "audio",
         tr("settings.schema.services.notification-sounds.label"),
         tr("settings.schema.services.notification-sounds.description"),
@@ -5621,7 +5994,7 @@ namespace settings {
         "sound"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Services,
+        SettingsSection::Audio,
         "audio",
         tr("settings.schema.services.power-sounds.label"),
         tr("settings.schema.services.power-sounds.description"),
@@ -5630,7 +6003,7 @@ namespace settings {
         "sound"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Services,
+        SettingsSection::Audio,
         "audio",
         tr("settings.schema.services.screenshot-sounds.label"),
         tr("settings.schema.services.screenshot-sounds.description"),
@@ -5639,7 +6012,7 @@ namespace settings {
         "sound"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Services,
+        SettingsSection::Audio,
         "audio",
         tr("settings.schema.services.sound-volume.label"),
         tr("settings.schema.services.sound-volume.description"),
@@ -5657,7 +6030,7 @@ namespace settings {
       );
     }
     entries.push_back(makeEntry(
-        SettingsSection::Services,
+        SettingsSection::Audio,
         "audio",
         tr("settings.schema.services.sound-theme.label"),
         tr("settings.schema.services.sound-theme.description"),
@@ -5698,7 +6071,7 @@ namespace settings {
       };
       frameRateSelect.valueType = SelectValueType::Integer;
       entries.push_back(makeEntry(
-          SettingsSection::Services,
+          SettingsSection::Audio,
           "audio",
           tr("settings.schema.services.spectrum-frame-rate.label"),
           tr("settings.schema.services.spectrum-frame-rate.description"),
@@ -5708,7 +6081,7 @@ namespace settings {
       ));
     }
     entries.push_back(makeEntry(
-        SettingsSection::Services,
+        SettingsSection::Display,
         "brightness",
         tr("settings.schema.services.ddcutil.label"),
         env.ddcutilAvailable ? tr("settings.schema.services.ddcutil.description")
@@ -5718,7 +6091,7 @@ namespace settings {
         "monitor ddcutil"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Services,
+        SettingsSection::Display,
         "brightness",
         tr("settings.schema.services.minimum-brightness.label"),
         tr("settings.schema.services.minimum-brightness.description"),
@@ -5727,7 +6100,7 @@ namespace settings {
         "floor clamp"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Services,
+        SettingsSection::Display,
         "brightness",
         tr("settings.schema.services.sync-monitor-brightness.label"),
         tr("settings.schema.services.sync-monitor-brightness.description"),
@@ -5736,7 +6109,7 @@ namespace settings {
         "monitor brightness"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Services,
+        SettingsSection::Bluetooth,
         "bluetooth",
         tr("settings.schema.services.bluetooth-connect-when-enabled.label"),
         tr("settings.schema.services.bluetooth-connect-when-enabled.description"),
@@ -5745,7 +6118,7 @@ namespace settings {
         "bluetooth reconnect connect trusted paired devices startup resume"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Services,
+        SettingsSection::Bluetooth,
         "bluetooth",
         tr("settings.schema.services.bluetooth-connection-notifications.label"),
         tr("settings.schema.services.bluetooth-connection-notifications.description"),
@@ -5754,7 +6127,7 @@ namespace settings {
         "bluetooth device connect disconnect notification"
     ));
     entries.push_back(makeEntry(
-        SettingsSection::Services,
+        SettingsSection::Audio,
         "media",
         tr("settings.schema.services.mpris-blacklist.label"),
         tr("settings.schema.services.mpris-blacklist.description"),
@@ -7967,6 +8340,231 @@ namespace settings {
         }
         return !previous || previous(current);
       };
+    }
+
+    const auto subsectionForEntry = [](const SettingEntry& entry) -> std::string {
+      const auto hasLast = [&](std::string_view key) {
+        return !entry.path.empty() && entry.path.back() == key;
+      };
+      switch (entry.section) {
+      case SettingsSection::Appearance:
+        if (entry.group == "theme") {
+          return "theme";
+        }
+        if (entry.group == "accessibility") {
+          return hasLast("high_contrast") ? "theme" : "interface";
+        }
+        if (entry.group == "interface") {
+          return "interface";
+        }
+        if (entry.group == "motion") {
+          return "motion";
+        }
+        if (entry.group == "borders" || entry.group == "effects") {
+          return "borders-shadows";
+        }
+        if (entry.group == "general" || entry.group == "haze-surfaces") {
+          return "nebula-haze";
+        }
+        return "theme";
+      case SettingsSection::Wallpaper:
+        if (entry.group == "directories" || entry.group == "monitors") {
+          return "directories";
+        }
+        if (entry.group == "transition") {
+          return "transitions";
+        }
+        if (entry.group == "automation") {
+          return "automation";
+        }
+        return "general";
+      case SettingsSection::Templates:
+        return entry.group == "community" ? "community" : "built-in";
+      case SettingsSection::Desktop:
+        return entry.group;
+      case SettingsSection::Bar:
+        if (entry.group == "behavior" || entry.group == "dead-zone") {
+          return "behaviour";
+        }
+        if (entry.group == "capsules" || entry.group == "widget-list" || entry.group == "widgets") {
+          return "widgets";
+        }
+        return entry.group;
+      case SettingsSection::Dock:
+        return entry.group == "behavior" ? "behaviour" : entry.group;
+      case SettingsSection::Panels:
+        if (entry.group == "effects") {
+          return "effects";
+        }
+        if (entry.group == "workspace-map") {
+          return "placement";
+        }
+        return "general";
+      case SettingsSection::Launcher:
+        if (entry.group == "launcher" || entry.group == "display") {
+          return "layout";
+        }
+        if (entry.group == "behavior") {
+          return "behaviour";
+        }
+        return entry.group;
+      case SettingsSection::ControlCenter:
+        return entry.group;
+      case SettingsSection::LockScreen:
+        return entry.group == "transition" ? "transitions" : entry.group;
+      case SettingsSection::Notifications:
+        if (entry.group == "toasts") {
+          if (hasLast("background_opacity")
+              || hasLast("border")
+              || hasLast("border_color")
+              || hasLast("border_width")
+              || hasLast("scale")
+              || hasLast("width")) {
+            return "appearance";
+          }
+          return "behaviour";
+        }
+        return entry.group;
+      case SettingsSection::Osd:
+        if (entry.group == "kinds") {
+          return "indicators";
+        }
+        if (hasLast("enabled") || hasLast("hide_delay_ms")) {
+          return "general";
+        }
+        if (hasLast("orientation")
+            || hasLast("position")
+            || hasLast("position_vertical")
+            || hasLast("offset_x")
+            || hasLast("offset_y")
+            || hasLast("follow_focused_output")
+            || hasLast("monitors")) {
+          return "layout";
+        }
+        return "appearance";
+      case SettingsSection::Clipboard:
+        if (hasLast("clipboard_keep_from_closed_apps")
+            || hasLast("clipboard_history_max_entries")
+            || hasLast("clipboard_confirm_clear_history")) {
+          return "history";
+        }
+        if (hasLast("clipboard_auto_paste")) {
+          return "behaviour";
+        }
+        if (hasLast("clipboard_placement")
+            || hasLast("clipboard_position")
+            || hasLast("open_near_click_clipboard")) {
+          return "placement";
+        }
+        return "general";
+      case SettingsSection::WindowSwitcher:
+        if (hasLast("mru") || hasLast("show_all_outputs") || hasLast("current_workspace_only")) {
+          return "behaviour";
+        }
+        return "appearance";
+      case SettingsSection::Screenshot:
+        if (entry.group == "screenshot-annotation") {
+          return "annotation";
+        }
+        if (entry.group == "screen-recorder") {
+          return "recording";
+        }
+        return "screenshots";
+      case SettingsSection::Calendar:
+        if (entry.group == "calendar-reminders") {
+          return "reminders";
+        }
+        if (entry.group == "calendar-accounts") {
+          return "accounts";
+        }
+        if (!entry.path.empty() && entry.path[0] == "control_center") {
+          return "events";
+        }
+        return "general";
+      case SettingsSection::Weather:
+        return hasLast("effects") ? "appearance" : "general";
+      case SettingsSection::General:
+        if (entry.group == "keyboard-layout"
+            || hasLast("lang")
+            || hasLast("time_format")
+            || hasLast("date_format")) {
+          return "language-regional";
+        }
+        if (hasLast("avatar_path") || hasLast("circular_avatar")) {
+          return "user-profile";
+        }
+        if (hasLast("launch_apps_as_systemd_services") || hasLast("launch_apps_custom_command")) {
+          return "application-launching";
+        }
+        return "settings-behaviour";
+      case SettingsSection::Audio:
+        if (entry.group == "media" || hasLast("spectrum_frame_rate")) {
+          return "media";
+        }
+        if (hasLast("enable_overdrive") || hasLast("colorize_icons")) {
+          return "volume";
+        }
+        return "sound-effects";
+      case SettingsSection::Display:
+        if (entry.group == "brightness") {
+          return "brightness";
+        }
+        if (entry.group == "monitors"
+            || hasLast("enable_scheduled_brightness")
+            || hasLast("scheduled_day_brightness")
+            || hasLast("scheduled_night_brightness")) {
+          return "scheduled-brightness";
+        }
+        return "night-light";
+      case SettingsSection::Power:
+        if (entry.group == "session-panel") {
+          return "session-panel";
+        }
+        if (entry.group == "idle") {
+          return "idle-behaviour";
+        }
+        return "battery";
+      case SettingsSection::Bluetooth:
+        return "general";
+      case SettingsSection::Location:
+        if (hasLast("custom_schedule") || hasLast("sunset") || hasLast("sunrise")) {
+          return "sunrise-sunset";
+        }
+        return "geographical-location";
+      case SettingsSection::SystemMonitor:
+        if (entry.group == "monitor-polling") {
+          return "polling";
+        }
+        if (entry.group == "screen-time") {
+          return "screen-time";
+        }
+        return "monitoring";
+      case SettingsSection::Privacy:
+        return entry.group == "network" ? "network-privacy" : "device-privacy";
+      case SettingsSection::Authentication:
+        if (hasLast("polkit_placement") || hasLast("polkit_position")) {
+          return "placement";
+        }
+        if (hasLast("polkit_colorize_icons") || hasLast("password_style")) {
+          return "appearance";
+        }
+        return "polkit";
+      case SettingsSection::Keybinds:
+        return "keyboard-shortcuts";
+      case SettingsSection::Hooks:
+      case SettingsSection::Plugins:
+        return {};
+      case SettingsSection::Compositor:
+        return entry.group;
+      }
+      return {};
+    };
+
+    for (auto& entry : entries) {
+      entry.subsection = subsectionForEntry(entry);
+      if (!entry.subsection.empty()) {
+        entry.searchText += " " + StringUtils::normalizeForSearch(entry.subsection);
+      }
     }
 
     // Integrity guard: every override path must resolve to a real schema key, else

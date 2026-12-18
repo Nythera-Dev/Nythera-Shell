@@ -32,7 +32,7 @@ Before editing, check `git status --short` and inspect the owning code and relev
 
 Follow the mandatory [shared architectural guardrails](../nythera-knowledge-base/shared/engineering.md#architectural-guardrails) for new features and extensions to existing features. Use the [Shell architecture](ARCHITECTURE.md) for Shell-specific boundaries alongside the compositor integration and ownership rules above.
 
-Shell is **not** part of the general Files/Resonance embedded-control rollout (`Style::setEmbeddedControls(true)` remains disabled by default for Shell); wider Shell adoption of the shared UI controls and typography requires a separate decision.
+Follow the [shared UI consolidation plan](../nythera-knowledge-base/shared/ui-consolidation.md) for complete component ownership, reference consumers, intrinsic behaviour and per-stage documentation. Use [surface inheritance and shared control APIs](../nythera-knowledge-base/shared/ui-controls.md#scene-binding-and-motion) without application-local animation setup. Shell adoption is approved. Preserve the [specialised interfaces and scripting behaviour](../nythera-knowledge-base/shell/ui-consolidation.md) before switching process-wide defaults.
 
 ## Shell development
 
