@@ -19,7 +19,7 @@ class Label;
 class Slider;
 class Spinner;
 class Stepper;
-class Toggle;
+class StandardToggle;
 class ScrollView;
 
 class TestPanel : public Panel {
@@ -54,7 +54,7 @@ private:
   Box* m_transformBadgeBox = nullptr;
   Label* m_transformBadgeLabel = nullptr;
   Slider* m_slider = nullptr;
-  Toggle* m_toggle = nullptr;
+  StandardToggle* m_toggle = nullptr;
   Checkbox* m_checkbox = nullptr;
   RadioButton* m_radioA = nullptr;
   RadioButton* m_radioB = nullptr;
@@ -81,6 +81,6 @@ private:
   Input* m_fontFamilyInput = nullptr;
   Label* m_fontStatusLabel = nullptr;
   Label* m_baselineModeLabel = nullptr;
-  Toggle* m_baselineModeToggle = nullptr;
+  StandardToggle* m_baselineModeToggle = nullptr;
   std::vector<Button*> m_gridTileButtons;
 };

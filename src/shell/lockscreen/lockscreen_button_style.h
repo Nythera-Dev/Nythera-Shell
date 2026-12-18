@@ -17,8 +17,7 @@ namespace lockscreen {
     };
   }
 
-  // Pre-embedded Ghost palette with Primary foreground hover so Lock Screen
-  // icon controls remain unaffected when Style::setEmbeddedControls(true).
+  // Ghost palette with Primary foreground hover for Lock Screen icon controls.
   inline Button::ButtonPalette lockscreenGhostButtonPalette() {
     return {
         .borderWidth = 0.0F,
@@ -50,8 +49,8 @@ namespace lockscreen {
     };
   }
 
-  // Pre-embedded Primary palette so Lock Screen primary actions keep their
-  // existing fill, hover, and disabled states under embeddedControls.
+  // Primary palette so Lock Screen primary actions keep their
+  // existing fill, hover, and disabled states.
   inline Button::ButtonPalette lockscreenPrimaryButtonPalette() {
     return {
         .borderWidth = 0.0F,

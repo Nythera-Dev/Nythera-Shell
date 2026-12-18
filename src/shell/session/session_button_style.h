@@ -15,8 +15,8 @@ namespace session_panel {
     };
   }
 
-  // Pre-embedded Default palette so Session Panel action tiles keep their
-  // card fill, border, and pressed state when Style::setEmbeddedControls(true).
+  // Default palette so Session Panel action tiles keep their
+  // card fill, border, and pressed state.
   inline Button::ButtonPalette defaultButtonPalette() {
     return {
         .borderWidth = Style::borderWidth,

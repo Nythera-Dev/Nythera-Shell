@@ -39,8 +39,8 @@ namespace {
         2.0F * std::min(static_cast<float>(c.radius), static_cast<float>(c.thickness) / 2)
     );
   }
-  // Pre-embedded Ghost palette with Primary hover foreground so DynamicIsland
-  // action buttons keep their bar-owned hover/pressed look under embeddedControls.
+  // Ghost palette with Primary hover foreground so DynamicIsland
+  // action buttons keep their bar-owned hover/pressed look.
   Button::ButtonPalette dynamicIslandActionPalette() {
     Button::ButtonPalette palette = Button::defaultPalette(ButtonVariant::Ghost);
     palette.hover = {

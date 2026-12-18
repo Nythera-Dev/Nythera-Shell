@@ -688,73 +688,32 @@ void SettingsWindow::openMonitorOverrideCreateDialog(std::optional<std::string> 
     inputPtr->setOnSubmit([doCreate](const std::string& /*text*/) mutable { doCreate(); });
 
     if (!outputs.empty()) {
-      // Wrapping, fill-width pill row (same idiom as the settings group-jump pills): one pill per
-      // detected output plus a trailing "Custom" pill. A fill-width wrapping row breaks onto the
-      // next line for many-monitor setups; a single Segmented cannot, since it keeps every segment
-      // on one line (its surface background would trail past the last segment when given room to
-      // wrap).
-      Flex* pickerRow = nullptr;
-      body.addChild(
-          ui::row({
-              .out = &pickerRow,
-              .align = FlexAlign::Center,
-              .wrap = true,
-              .gap = Style::spaceXs * scale,
-              .fillWidth = true,
-          })
-      );
-
-      const auto addPill = [&](std::string text,
-                               std::string tooltip,
-                               bool selected,
-                               std::function<void()> onSelect) {
-        pickerRow->addChild(
-            ui::button({
-                .text = std::move(text),
-                .fontSize = Style::fontSizeBody * scale,
-                .variant = selected ? ButtonVariant::Primary : ButtonVariant::Default,
-                .tooltip =
-                    tooltip.empty() ? std::nullopt : std::optional<std::string>{std::move(tooltip)},
-                .minHeight = Style::controlHeight * scale,
-                .paddingV = Style::spaceXs * scale,
-                .paddingH = Style::spaceMd * scale,
-                .styleRadius = Style::radiusMd,
-                .styleRadiusScale = scale,
-                .onClick = std::move(onSelect),
-            })
-        );
-      };
-
+      auto seg = std::make_unique<Segmented>();
+      seg->setScale(scale);
       for (std::size_t i = 0; i < outputs.size(); ++i) {
-        // Connector name only on the pill (e.g. "DP-1"); the fuller "DP-1 (description)" label is
-        // the tooltip and would make the pills too wide.
-        addPill(
-            outputs[i].value,
-            outputs[i].label,
-            !customSelected && i == selectedOutput,
-            [this, matchState, value = outputs[i].value] {
-              *matchState = value;
-              if (m_editorSheetModal != nullptr) {
-                m_editorSheetModal->clearStatusMessage();
-                m_editorSheetModal->rebuildBody();
-              }
-            }
-        );
+        // Connector name only on the segment (e.g. "DP-1"); the fuller "DP-1 (description)" label
+        // is the tooltip and would make the segments too wide.
+        const std::size_t idx = seg->addOption(outputs[i].value);
+        if (!outputs[i].label.empty()) {
+          seg->setOptionTooltip(idx, outputs[i].label);
+        }
       }
-      // Trailing "Custom": clear the match so the free-text input takes over. Rebuild re-derives
-      // the selection and the input's visibility.
-      addPill(
-          i18n::tr("settings.entities.monitor-override.custom"),
-          {},
-          customSelected,
-          [this, matchState] {
-            matchState->clear();
-            if (m_editorSheetModal != nullptr) {
-              m_editorSheetModal->clearStatusMessage();
-              m_editorSheetModal->rebuildBody();
-            }
-          }
-      );
+      // Trailing "Custom": clear the match so the free-text input takes over.
+      seg->addOption(i18n::tr("settings.entities.monitor-override.custom"));
+      seg->setSelectedIndexSilently(customSelected ? outputs.size() : selectedOutput);
+      seg->setOnChange([this, matchState, outputs, inputPtr](std::size_t index) {
+        *matchState = (index < outputs.size()) ? outputs[index].value : std::string{};
+        const bool isCustom = index >= outputs.size();
+        inputPtr->setValue(*matchState);
+        inputPtr->setInvalid(false);
+        inputPtr->setVisible(isCustom);
+        inputPtr->setParticipatesInLayout(isCustom);
+        if (m_editorSheetModal != nullptr) {
+          m_editorSheetModal->clearStatusMessage();
+          m_editorSheetModal->requestLayout();
+        }
+      });
+      body.addChild(std::move(seg));
     }
 
     body.addChild(std::move(input));

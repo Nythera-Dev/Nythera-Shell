@@ -2525,9 +2525,6 @@ void SettingsWindow::buildScene(std::uint32_t width, std::uint32_t height) {
       .openDockMonitorOverrideCreate = [this] { openMonitorOverrideCreateDialog(std::nullopt); },
   };
   m_frame.setSidebarGroups(settings::buildSettingsSidebarGroups(sidebarCtx));
-  if (m_frame.sidebarFooter() != nullptr) {
-    settings::populateSettingsSidebarFooter(*m_frame.sidebarFooter(), sidebarCtx);
-  }
   rebuildHeaderActions(scale);
   syncStatusBanner();
   logSettingsProfile("buildScene chrome", phaseProfileWatch);

@@ -26,8 +26,7 @@ namespace control_center {
 
   } // namespace detail
 
-  // Control Centre quick-setting tiles keep their dedicated surface/primary tile palettes
-  // regardless of the global Style::embeddedControls() setting.
+  // Control Centre quick-setting tiles keep their dedicated surface/primary tile palettes.
   inline Button::ButtonPalette inactiveQuickTilePalette() {
     constexpr float kDisabledAlpha = 0.55F;
     return Button::ButtonPalette{

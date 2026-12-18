@@ -7,6 +7,7 @@
 #include "shell/panel/panel_manager.h"
 #include "ui/builders.h"
 #include "ui/controls/grid_view.h"
+#include "ui/controls/standard_toggle.h"
 #include "ui/dialogs/color_picker_dialog.h"
 #include "ui/dialogs/file_dialog.h"
 #include "ui/dialogs/glyph_picker_dialog.h"
@@ -300,16 +301,16 @@ void TestPanel::create() {
 
   // ── Column B: Toggles, Segmented, Checkbox, Radio, Spinner ──────────────
   {
-    auto toggle = ui::toggle({
-        .out = &m_toggle,
-        .checked = false,
-        .toggleSize = ToggleSize::Medium,
-        .scale = scale,
-        .onChange = [this](bool checked) {
-          if (m_toggleValueLabel != nullptr) {
-            m_toggleValueLabel->setText(checked ? "true" : "false");
-          }
-        },
+    auto toggle = std::make_unique<StandardToggle>(
+        StandardToggleVariant::Horizontal,
+        StandardToggleSize::Compact
+    );
+    m_toggle = toggle.get();
+    toggle->setCheckedImmediate(false);
+    toggle->setOnChange([this](bool checked) {
+      if (m_toggleValueLabel != nullptr) {
+        m_toggleValueLabel->setText(checked ? "true" : "false");
+      }
     });
 
     auto valueLabel = ui::label({
@@ -1170,21 +1171,20 @@ std::unique_ptr<Flex> TestPanel::buildTextLabSection(float scale) {
         })
     );
 
-    toggleRow->addChild(
-        ui::toggle({
-            .out = &m_baselineModeToggle,
-            .checked = false,
-            .toggleSize = ToggleSize::Small,
-            .scale = scale,
-            .onChange = [this](bool checked) {
-              if (m_baselineModeLabel != nullptr) {
-                m_baselineModeLabel->setBaselineMode(
-                    checked ? LabelBaselineMode::InkCentered : LabelBaselineMode::Text
-                );
-              }
-            },
-        })
+    auto baselineToggle = std::make_unique<StandardToggle>(
+        StandardToggleVariant::Horizontal,
+        StandardToggleSize::Compact
     );
+    m_baselineModeToggle = baselineToggle.get();
+    baselineToggle->setCheckedImmediate(false);
+    baselineToggle->setOnChange([this](bool checked) {
+      if (m_baselineModeLabel != nullptr) {
+        m_baselineModeLabel->setBaselineMode(
+            checked ? LabelBaselineMode::InkCentered : LabelBaselineMode::Text
+        );
+      }
+    });
+    toggleRow->addChild(std::move(baselineToggle));
 
     col->addChild(std::move(row));
     col->addChild(std::move(toggleRow));

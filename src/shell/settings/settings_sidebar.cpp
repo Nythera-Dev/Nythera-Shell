@@ -82,6 +82,7 @@ namespace settings {
 
   std::vector<ui::SettingsSidebarGroup> buildSettingsSidebarGroups(SettingsSidebarContext ctx) {
     const Config& cfg = ctx.config;
+    const float scale = ctx.scale;
     std::vector<std::string> existingBarNames = ctx.availableBars;
 
     auto* scroll = &ctx.contentScrollState;
@@ -89,12 +90,14 @@ namespace settings {
     auto* selectedSubsection = &ctx.selectedSubsection;
     auto* selectedBarName = &ctx.selectedBarName;
     auto* selectedMonitorOverride = &ctx.selectedMonitorOverride;
+    auto* creatingBarName = &ctx.creatingBarName;
     auto* expandedSidebarGroups = &ctx.expandedSidebarGroups;
 
     const auto clearTransientState = std::move(ctx.clearTransientState);
     const auto clearTemporaryReveal = std::move(ctx.clearTemporaryReveal);
     const auto clearSearchQuery = std::move(ctx.clearSearchQuery);
     const auto requestRebuild = std::move(ctx.requestRebuild);
+    const auto createBar = std::move(ctx.createBar);
     const auto openMonitorOverrideCreate = std::move(ctx.openMonitorOverrideCreate);
     const auto openDockMonitorOverrideCreate = std::move(ctx.openDockMonitorOverrideCreate);
     const bool searchActive = ctx.globalSearchActive;
@@ -373,6 +376,85 @@ namespace settings {
               );
             }
           }
+
+          const std::string nextBarName = nextAvailableBarName(existingBarNames);
+          ui::SettingsSidebarItem newBarItem{
+              .id = "bar.new",
+              .label = i18n::tr("settings.entities.bar.new"),
+              .glyph = "add",
+              .tabFocusKey = "settings.sidebar.bar.new",
+              .indented = true,
+              .muted = true,
+              .onSelect =
+                  [creatingBarName, nextBarName, clearTransientState, requestRebuild] {
+                    clearTransientState();
+                    *creatingBarName = nextBarName;
+                    requestRebuild();
+                  },
+          };
+          if (!creatingBarName->empty()) {
+            newBarItem.afterItem =
+                [scale, existingBarNames, creatingBarName, createBar, requestRebuild](Flex& parent) {
+                  auto createPanel = ui::column({
+                      .align = FlexAlign::Stretch,
+                      .gap = Style::spaceXs * scale,
+                      .configure =
+                          [scale](Flex& panel) { panel.setPadding(0.0F, Style::spaceXs * scale); },
+                  });
+
+                  Input* inputPtr = nullptr;
+                  auto input = ui::input({
+                      .out = &inputPtr,
+                      .value = *creatingBarName,
+                      .placeholder = i18n::tr("settings.entities.bar.id-placeholder"),
+                      .fontSize = Style::fontSizeCaption * scale,
+                      .controlHeight = Style::controlHeightSm * scale,
+                      .horizontalPadding = Style::spaceXs * scale,
+                      .width = 120.0F * scale,
+                      .height = Style::controlHeightSm * scale,
+                  });
+
+                  auto doCreate =
+                      [existingBarNames, createBar, inputPtr](const std::string& rawName) {
+                        const std::string name = normalizedConfigId(rawName);
+                        if (!isValidConfigId(name) || barNameExists(existingBarNames, name)) {
+                          inputPtr->setInvalid(true);
+                          return;
+                        }
+                        inputPtr->setInvalid(false);
+                        createBar(name);
+                      };
+
+                  inputPtr->setOnChange([creatingBarName, inputPtr](const std::string& value) {
+                    *creatingBarName = value;
+                    inputPtr->setInvalid(false);
+                  });
+                  inputPtr->setOnSubmit(
+                      [doCreate](const std::string& text) mutable { doCreate(text); }
+                  );
+
+                  createPanel->addChild(std::move(input));
+                  createPanel->addChild(
+                      ui::row(
+                          {
+                              .align = FlexAlign::Center,
+                              .gap = Style::spaceXs * scale,
+                          },
+                          makeCreateButton(
+                              i18n::tr("settings.entities.bar.create"),
+                              scale,
+                              [doCreate, inputPtr] mutable { doCreate(inputPtr->value()); }
+                          ),
+                          makeCreateCancelButton(scale, [creatingBarName, requestRebuild] {
+                            creatingBarName->clear();
+                            requestRebuild();
+                          })
+                      )
+                  );
+                  parent.addChild(std::move(createPanel));
+                };
+          }
+          group.items.push_back(std::move(newBarItem));
         }
       }
 
@@ -380,96 +462,6 @@ namespace settings {
     }
 
     return groups;
-  }
-
-  void populateSettingsSidebarFooter(Flex& footer, const SettingsSidebarContext& ctx) {
-    while (!footer.children().empty()) {
-      footer.removeChild(footer.children().back().get());
-    }
-
-    const float scale = ctx.scale;
-    const std::vector<std::string>& existingBarNames = ctx.availableBars;
-    const std::string nextBarName = nextAvailableBarName(existingBarNames);
-    auto* creatingBarName = &ctx.creatingBarName;
-    const auto clearTransientState = ctx.clearTransientState;
-    const auto requestRebuild = ctx.requestRebuild;
-    const auto createBar = ctx.createBar;
-
-    footer.addChild(
-        ui::makeSidebarNavRow({
-            .label = i18n::tr("settings.entities.bar.new"),
-            .icon = "add",
-            .tabFocusKey = "settings.sidebar.bar.new",
-            .muted = true,
-            .submenu = false,
-            .scale = scale,
-            .onClick =
-                [creatingBarName, nextBarName, clearTransientState, requestRebuild] {
-                  clearTransientState();
-                  *creatingBarName = nextBarName;
-                  requestRebuild();
-                },
-        })
-    );
-
-    if (!creatingBarName->empty()) {
-      auto createPanel = ui::column({
-          .align = FlexAlign::Stretch,
-          .gap = Style::spaceXs * scale,
-          .configure = [scale](Flex& panel) { panel.setPadding(0.0F, Style::spaceXs * scale); },
-      });
-
-      Input* inputPtr = nullptr;
-      auto input = ui::input({
-          .out = &inputPtr,
-          .value = *creatingBarName,
-          .placeholder = i18n::tr("settings.entities.bar.id-placeholder"),
-          .fontSize = Style::fontSizeCaption * scale,
-          .controlHeight = Style::controlHeightSm * scale,
-          .horizontalPadding = Style::spaceXs * scale,
-          .width = 120.0F * scale,
-          .height = Style::controlHeightSm * scale,
-      });
-
-      auto doCreate = [existingBarNames, createBar, inputPtr](const std::string& rawName) {
-        const std::string name = normalizedConfigId(rawName);
-        if (!isValidConfigId(name) || barNameExists(existingBarNames, name)) {
-          inputPtr->setInvalid(true);
-          return;
-        }
-        inputPtr->setInvalid(false);
-        createBar(name);
-      };
-
-      inputPtr->setOnChange([creatingBarName, inputPtr](const std::string& value) {
-        *creatingBarName = value;
-        inputPtr->setInvalid(false);
-      });
-      inputPtr->setOnSubmit([doCreate](const std::string& text) mutable { doCreate(text); });
-
-      createPanel->addChild(std::move(input));
-      createPanel->addChild(
-          ui::row(
-              {
-                  .align = FlexAlign::Center,
-                  .gap = Style::spaceXs * scale,
-              },
-              makeCreateButton(
-                  i18n::tr("settings.entities.bar.create"),
-                  scale,
-                  [doCreate, inputPtr] mutable { doCreate(inputPtr->value()); }
-              ),
-              makeCreateCancelButton(scale, [creatingBarName, requestRebuild] {
-                creatingBarName->clear();
-                requestRebuild();
-              })
-          )
-      );
-      footer.addChild(std::move(createPanel));
-    }
-
-    footer.setVisible(true);
-    footer.setParticipatesInLayout(true);
   }
 
 } // namespace settings

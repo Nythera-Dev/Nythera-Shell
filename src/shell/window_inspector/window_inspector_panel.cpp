@@ -9,6 +9,7 @@
 #include "system/app_identity.h"
 #include "system/desktop_entry.h"
 #include "ui/builders.h"
+#include "ui/controls/joined_action_row.h"
 #include "util/string_utils.h"
 
 #include <algorithm>
@@ -203,19 +204,35 @@ void WindowInspectorPanel::create() {
        .wrap = true,
        .gap = scaled(Style::spaceSm)}
   );
-  actions->addChild(
-      button(m_focus, i18n::tr("window-inspector.focus"), ButtonVariant::Primary, [this] {
-        act(false, false);
-      })
+  auto joinedRow = std::make_unique<JoinedActionRow>(JoinedActionRow::EndCap::Trailing);
+  m_focus = joinedRow->addAction(
+      ui::button(
+          {.text = i18n::tr("window-inspector.focus"),
+           .fontSize = scaled(Style::fontSizeCaption),
+           .onClick = [this] { act(false, false); }}
+      ),
+      JoinedActionRow::Action::Secondary
   );
-  actions->addChild(button(m_minimize, i18n::tr("common.minimize"), ButtonVariant::Default, [this] {
-    act(true, false);
-  }));
-  actions->addChild(
-      button(m_close, i18n::tr("window-inspector.close"), ButtonVariant::Destructive, [this] {
-        act(false, true);
-      })
+  m_buttons.push_back(m_focus);
+  m_minimize = joinedRow->addAction(
+      ui::button(
+          {.text = i18n::tr("common.minimize"),
+           .fontSize = scaled(Style::fontSizeCaption),
+           .onClick = [this] { act(true, false); }}
+      ),
+      JoinedActionRow::Action::Secondary
   );
+  m_buttons.push_back(m_minimize);
+  m_close = joinedRow->addAction(
+      ui::button(
+          {.text = i18n::tr("window-inspector.close"),
+           .fontSize = scaled(Style::fontSizeCaption),
+           .onClick = [this] { act(false, true); }}
+      ),
+      JoinedActionRow::Action::DestructiveEndCap
+  );
+  m_buttons.push_back(m_close);
+  actions->addChild(std::move(joinedRow));
   auto states = ui::row(
       {.out = &m_stateActions,
        .align = FlexAlign::Center,

@@ -129,7 +129,6 @@ Application::Application()
       m_thumbnailService(shellThumbnailCacheDir()),
       m_locationService(m_configService, m_httpClient),
       m_weatherService(m_configService, m_httpClient) {
-  Style::setEmbeddedControls(true);
   m_notificationManager.loadPersistedHistory();
   notify::setInstance(&m_notificationManager);
 

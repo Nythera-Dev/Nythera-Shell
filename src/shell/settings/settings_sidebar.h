@@ -10,7 +10,6 @@
 
 struct Config;
 struct ScrollViewState;
-class Flex;
 
 namespace settings {
   enum class SettingsSection : std::uint8_t;
@@ -43,7 +42,5 @@ namespace settings {
 
   [[nodiscard]] std::vector<ui::SettingsSidebarGroup>
   buildSettingsSidebarGroups(SettingsSidebarContext ctx);
-
-  void populateSettingsSidebarFooter(Flex& footer, const SettingsSidebarContext& ctx);
 
 } // namespace settings
