@@ -213,13 +213,13 @@ void DesktopAudioVisualizerWidget::doUpdate(Renderer& renderer) {
 }
 
 void DesktopAudioVisualizerWidget::subscribeSpectrum() {
-  if (m_spectrum == nullptr) {
+  if (m_spectrum == nullptr || m_visualizer == nullptr) {
     return;
   }
   if (m_listenerId != 0) {
     m_spectrum->removeChangeListener(m_listenerId);
   }
-  m_listenerId = m_spectrum->addChangeListener(m_wave ? kAudioSpectrumWaveBands : m_bands, [this] {
+  m_listenerId = m_spectrum->addChangeListener(m_visualizer->requestedBands(m_bands), [this] {
     m_pendingSpectrumUpdate = true;
     requestFrameTick();
   });

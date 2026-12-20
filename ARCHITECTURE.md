@@ -12,6 +12,10 @@ The main loop is poll based (`MainLoop` plus the `PollSource` interface). Every 
 
 A new service implements `PollSource`, is added as an `Application` member, and is returned from `buildPollSources()`. Each application supplies its own stop predicate, poll-source provider and shutdown callback. Shell owns bar shutdown.
 
+## Audio spectrum
+
+Shell’s PipeWire service owns monitor capture, source selection and listener lifetime. NytheraLib owns the FFT, band mapping, adaptive response, display interpolation and visualiser rendering. The bar and desktop widgets supply their existing orientation, mirroring, display preferences and host visibility policy. Resonance configures the same component for a horizontal played stroke.
+
 ## Screen Recording
 
 `Application` owns `ScreenRecorderService` for the Shell session. The recorder widget, Control Centre shortcut and native IPC commands share the service. It uses the existing timer and deferred-call poll sources for backend process checks and asynchronous picker results.

@@ -46,11 +46,10 @@ void AudioVisualizerWidget::create() {
   root->addChild(std::move(visualizer));
 
   if (m_spectrum != nullptr) {
-    m_listenerId =
-        m_spectrum->addChangeListener(m_wave ? kAudioSpectrumWaveBands : m_bands, [this] {
-          m_pendingSpectrumUpdate = true;
-          requestFrameTick();
-        });
+    m_listenerId = m_spectrum->addChangeListener(m_visualizer->requestedBands(m_bands), [this] {
+      m_pendingSpectrumUpdate = true;
+      requestFrameTick();
+    });
   }
 
   setRoot(std::move(root));

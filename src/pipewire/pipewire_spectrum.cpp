@@ -7,7 +7,6 @@
 #include <array>
 #include <cmath>
 #include <cstdlib>
-#include <numbers>
 #include <pipewire/core.h>
 #include <pipewire/keys.h>
 #include <pipewire/properties.h>
@@ -26,9 +25,6 @@ namespace {
   constexpr Logger kLog{"pipewire_spectrum"};
   constexpr int kDefaultViewBandCount = 32;
   constexpr int kMaxSpectrumBands = 4096 / 2;
-  constexpr float kMinSensitivity = 0.001F;
-  constexpr float kMaxSensitivity = 30.0F;
-  constexpr float kMaxBandLevel = 0.9F;
 
   int clampBandCount(int count) { return std::clamp(count, 1, kMaxSpectrumBands); }
 
@@ -46,35 +42,6 @@ namespace {
     pw_buffer* m_buffer = nullptr;
   };
 
-  void fft(std::complex<float>* data, int n) {
-    for (int i = 1, j = 0; i < n; ++i) {
-      int bit = n >> 1;
-      for (; j & bit; bit >>= 1) {
-        j ^= bit;
-      }
-      j ^= bit;
-      if (i < j) {
-        std::swap(data[i], data[j]);
-      }
-    }
-
-    for (int len = 2; len <= n; len <<= 1) {
-      const auto angle = -2.0F * std::numbers::pi_v<float> / static_cast<float>(len);
-      const std::complex<float> wn(std::cos(angle), std::sin(angle));
-      for (int i = 0; i < n; i += len) {
-        std::complex<float> w(1.0F, 0.0F);
-        const int half = len / 2;
-        for (int j = 0; j < half; ++j) {
-          const auto u = data[i + j];
-          const auto v = data[i + j + half] * w;
-          data[i + j] = u + v;
-          data[i + j + half] = u - v;
-          w *= wn;
-        }
-      }
-    }
-  }
-
 } // namespace
 
 const std::vector<float>& PipeWireSpectrum::values(ListenerId id) const noexcept {
@@ -84,7 +51,7 @@ const std::vector<float>& PipeWireSpectrum::values(ListenerId id) const noexcept
   if (it == m_listeners.end()) {
     return kEmptyValues;
   }
-  return it->second.values;
+  return it->second.view.values();
 }
 
 PipeWireSpectrum::ListenerId
@@ -482,12 +449,11 @@ void PipeWireSpectrum::rebuildStream() {
   m_ringFull = false;
   m_idleFrames = 0;
   m_samplesReceived = false;
-  m_sensitivity = 0.01F;
-  m_sensInit = true;
+  m_response.reset(0.01F);
   std::ranges::fill(m_analysisBands, 0.0F);
   for (auto& [id, state] : m_listeners) {
     (void)id;
-    resetListenerState(state, false);
+    state.view.reset(false);
   }
   m_nextFrameAt = std::chrono::steady_clock::now();
 }
@@ -522,9 +488,9 @@ void PipeWireSpectrum::clearValues(bool notify) {
   changedListeners.reserve(m_listeners.size());
   for (auto& [id, state] : m_listeners) {
     const bool hadNonZero =
-        std::ranges::any_of(state.values, [](float value) { return value > 0.0F; });
-    const bool hadValues = !state.values.empty();
-    resetListenerState(state, true);
+        std::ranges::any_of(state.view.values(), [](float value) { return value > 0.0F; });
+    const bool hadValues = !state.view.values().empty();
+    state.view.reset();
     if (notify && (hadNonZero || hadValues)) {
       changedListeners.push_back(id);
     }
@@ -552,23 +518,9 @@ void PipeWireSpectrum::emitChanged(ListenerId id) {
 }
 
 void PipeWireSpectrum::initProcessing() {
-  m_ringBuffer.assign(kFftSize, 0.0F);
+  m_ringBuffer.fill(0.0F);
   m_ringPos = 0;
   m_ringFull = false;
-  m_fftBuf.resize(kFftSize);
-
-  m_window.resize(kFftSize);
-  for (std::size_t i = 0; i < m_window.size(); ++i) {
-    m_window[i] = 0.5F
-        * (1.0F
-           - std::cos(
-               2.0F
-               * std::numbers::pi_v<float>
-               * static_cast<float>(i)
-               / static_cast<float>(kFftSize - 1)
-           ));
-  }
-
   reconfigureAnalysisLayout();
 }
 
@@ -600,125 +552,18 @@ bool PipeWireSpectrum::reconfigureAnalysisLayout() {
 
 void PipeWireSpectrum::configureListenerState(ListenerState& state, bool resetState) {
   state.bandCount = clampBandCount(state.bandCount);
-  const auto bandCountSize = static_cast<std::size_t>(state.bandCount);
-  state.analysisBandLow.resize(bandCountSize);
-  state.analysisBandHigh.resize(bandCountSize);
-
-  const std::int64_t analysisBandCount = std::max(1, m_analysisBandCount);
-  const std::int64_t listenerBandCount = std::max(1, state.bandCount);
-  for (std::size_t i = 0; i < bandCountSize; ++i) {
-    const std::int64_t low = (static_cast<std::int64_t>(i) * analysisBandCount) / listenerBandCount;
-    const std::int64_t high =
-        ((static_cast<std::int64_t>(i + 1) * analysisBandCount) + listenerBandCount - 1)
-            / listenerBandCount
-        - 1;
-    state.analysisBandLow[i] = std::clamp<int>(static_cast<int>(low), 0, m_analysisBandCount - 1);
-    state.analysisBandHigh[i] =
-        std::clamp<int>(static_cast<int>(high), state.analysisBandLow[i], m_analysisBandCount - 1);
-  }
-
-  const bool sizeMismatch = static_cast<int>(state.values.size()) != state.bandCount;
-  if (resetState || sizeMismatch) {
-    resetListenerState(state, true);
-  }
-}
-
-void PipeWireSpectrum::resetListenerState(ListenerState& state, bool clearValues) {
-  const auto bandCountSize = static_cast<std::size_t>(state.bandCount);
-  state.workBands.assign(bandCountSize, 0.0F);
-  state.prevBands.assign(bandCountSize, 0.0F);
-  state.peak.assign(bandCountSize, 0.0F);
-  state.fall.assign(bandCountSize, 0.0F);
-  state.mem.assign(bandCountSize, 0.0F);
-  if (clearValues || static_cast<int>(state.values.size()) != state.bandCount) {
-    state.values.assign(bandCountSize, 0.0F);
-  }
+  state.view.configure(m_analysisBandCount, state.bandCount, resetState);
 }
 
 void PipeWireSpectrum::computeAnalysisBandBins() {
-  const auto analysisBandCountSize = static_cast<std::size_t>(m_analysisBandCount);
-  m_analysisBandBins.resize(analysisBandCountSize);
-
-  const auto fLow = static_cast<float>(m_lowerCutoff);
-  const float fHigh = static_cast<float>(std::min(m_upperCutoff, m_sampleRate / 2));
-  const float ratio = fHigh / fLow;
-  const int fftBins = kFftSize / 2;
-  const auto sampleRate = static_cast<float>(std::max(1, m_sampleRate));
-  const float denominator = static_cast<float>(std::max(1, m_analysisBandCount - 1));
-
-  for (std::size_t i = 0; i < analysisBandCountSize; ++i) {
-    const float t = static_cast<float>(i) / denominator;
-    const float freq = fLow * std::pow(ratio, t);
-    m_analysisBandBins[i] = std::clamp(
-        freq * static_cast<float>(kFftSize) / sampleRate,
-        1.0F,
-        static_cast<float>(fftBins)
-    );
-  }
-}
-
-bool PipeWireSpectrum::processListenerView(
-    ListenerState& state,
-    float nrFactor,
-    double gravityMod
-) {
-  auto& bands = state.workBands;
-  const auto bandCountSize = static_cast<std::size_t>(state.bandCount);
-  for (std::size_t i = 0; i < bandCountSize; ++i) {
-    float maxBand = 0.0F;
-    for (int band = state.analysisBandLow[i]; band <= state.analysisBandHigh[i]; ++band) {
-      maxBand = std::max(maxBand, m_analysisBands[static_cast<std::size_t>(band)]);
-    }
-    bands[i] = maxBand;
-  }
-
-  for (std::size_t i = 0; i < bandCountSize; ++i) {
-    if (bands[i] < state.prevBands[i] && m_noiseReduction > 0.1F) {
-      bands[i] = static_cast<float>(
-          static_cast<double>(state.peak[i])
-          * (1.0
-             - static_cast<double>(state.fall[i]) * static_cast<double>(state.fall[i]) * gravityMod)
-      );
-      bands[i] = std::max(bands[i], 0.0F);
-      state.fall[i] += 0.04F;
-    } else {
-      state.peak[i] = bands[i];
-      state.fall[i] = 0.0F;
-    }
-    state.prevBands[i] = bands[i];
-
-    bands[i] =
-        std::clamp(state.mem[i] * nrFactor + bands[i] * (1.0F - nrFactor), 0.0F, kMaxBandLevel);
-    state.mem[i] = bands[i];
-  }
-
-  if (m_smoothing) {
-    constexpr float kMonstercatFactor = 1.5F;
-    constexpr float kMinSpread = 0.01F;
-    for (std::size_t z = 0; z < bandCountSize; ++z) {
-      float spread = bands[z] / kMonstercatFactor;
-      for (std::size_t m = z; m > 0 && spread > kMinSpread;) {
-        --m;
-        bands[m] = std::max(bands[m], spread);
-        spread /= kMonstercatFactor;
-      }
-      spread = bands[z] / kMonstercatFactor;
-      for (std::size_t m = z + 1; m < bandCountSize && spread > kMinSpread; ++m) {
-        bands[m] = std::max(bands[m], spread);
-        spread /= kMonstercatFactor;
-      }
-    }
-  }
-
-  bool changed = false;
-  for (std::size_t i = 0; i < bandCountSize; ++i) {
-    const float clamped = std::clamp(bands[i], 0.0F, kMaxBandLevel);
-    if (state.values[i] != clamped) {
-      state.values[i] = clamped;
-      changed = true;
-    }
-  }
-  return changed;
+  m_analysisBandBins.resize(static_cast<std::size_t>(m_analysisBandCount));
+  nythera::audio::spectrumBandBins(
+      m_analysisBandBins,
+      kFftSize,
+      m_sampleRate,
+      static_cast<float>(m_lowerCutoff),
+      static_cast<float>(m_upperCutoff)
+  );
 }
 
 std::chrono::nanoseconds PipeWireSpectrum::frameInterval() const noexcept {
@@ -778,71 +623,14 @@ void PipeWireSpectrum::processFrame() {
   }
   m_samplesReceived = false;
 
-  for (std::size_t i = 0; i < m_fftBuf.size(); ++i) {
-    const auto idx = (static_cast<std::size_t>(m_ringPos) + i) % static_cast<std::size_t>(kFftSize);
-    m_fftBuf[i] = {m_ringBuffer[idx] * m_window[i], 0.0F};
-  }
-
-  fft(m_fftBuf.data(), kFftSize);
+  m_transform.process(m_ringBuffer, static_cast<std::size_t>(m_ringPos));
 
   auto& bands = m_analysisBands;
-  const auto analysisBandCountSize = static_cast<std::size_t>(m_analysisBandCount);
-  for (std::size_t i = 0; i < analysisBandCountSize; ++i) {
-    const float sampleBin = i < m_analysisBandBins.size() ? m_analysisBandBins[i] : 1.0F;
-    const int binLow = std::clamp(static_cast<int>(std::floor(sampleBin)), 1, kFftSize / 2);
-    const int binHigh = std::clamp(binLow + 1, binLow, kFftSize / 2);
-    const float t = std::clamp(sampleBin - static_cast<float>(binLow), 0.0F, 1.0F);
-    const float low = std::abs(m_fftBuf[static_cast<std::size_t>(binLow)]);
-    const float high = std::abs(m_fftBuf[static_cast<std::size_t>(binHigh)]);
-    bands[i] = low + (high - low) * t;
-  }
+  nythera::audio::sampleSpectrumMagnitude(bands, m_analysisBandBins, kFftSize / 2, [this](int bin) {
+    return m_transform.magnitude(bin);
+  });
 
-  const float nrFactor = m_noiseReduction;
-  const float noiseGate = nrFactor * static_cast<float>(kFftSize) * 0.00005F;
-  constexpr float kMagnitudeCompression = 0.15F;
-  for (auto& band : bands) {
-    band = std::max(0.0F, band - noiseGate);
-    // Log compression keeps quiet treble visible next to loud bass: a large linear
-    // magnitude ratio collapses to a small additive offset, so one band can't crush the rest.
-    band = std::log1p(band * kMagnitudeCompression) / kMagnitudeCompression;
-    band *= m_sensitivity;
-  }
-
-  // Gravity is tuned for 60 fps; other frame rates rescale it the way cava does.
-  const double gravityMod = std::max(
-      1.0,
-      std::pow(60.0 / static_cast<double>(m_frameRateHz), 2.5)
-          * 1.54
-          / std::max(static_cast<double>(m_noiseReduction), 0.01)
-  );
-
-  bool overshoot = false;
-  bool silence = true;
-
-  for (std::size_t i = 0; i < analysisBandCountSize; ++i) {
-    if (bands[i] > kMaxBandLevel) {
-      overshoot = true;
-      bands[i] = kMaxBandLevel;
-    }
-    if (bands[i] > 0.01F) {
-      silence = false;
-    }
-  }
-
-  if (overshoot) {
-    m_sensitivity *= 0.98F;
-    m_sensInit = false;
-  } else if (!silence) {
-    m_sensitivity *= 1.001F;
-    if (m_sensInit) {
-      m_sensitivity *= 1.1F;
-    }
-  }
-  m_sensitivity = std::clamp(m_sensitivity, kMinSensitivity, kMaxSensitivity);
-
-  for (auto& band : bands) {
-    band = std::clamp(band, 0.0F, kMaxBandLevel);
-  }
+  const bool silence = m_response.process(bands, m_noiseReduction);
 
   if (m_diagEnabled) {
     const auto now = std::chrono::steady_clock::now();
@@ -855,7 +643,7 @@ void PipeWireSpectrum::processFrame() {
       kLog.debug(
           "frame: maxBand={:.4F} sensitivity={:.4F} silence={} idleFrames={} idle={} hadSamples={}",
           maxBand,
-          m_sensitivity,
+          m_response.sensitivity(),
           silence,
           m_idleFrames,
           m_idle,
@@ -884,7 +672,7 @@ void PipeWireSpectrum::processFrame() {
   std::vector<ListenerId> changedListeners;
   changedListeners.reserve(m_listeners.size());
   for (auto& [id, state] : m_listeners) {
-    if (processListenerView(state, nrFactor, gravityMod)) {
+    if (state.view.process(m_analysisBands, m_frameRateHz, m_noiseReduction, m_smoothing)) {
       changedListeners.push_back(id);
     }
   }

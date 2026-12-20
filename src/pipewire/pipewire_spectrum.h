@@ -1,7 +1,9 @@
 #pragma once
 
+#include "core/audio/spectrum_response.h"
+
+#include <array>
 #include <chrono>
-#include <complex>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -49,14 +51,7 @@ private:
   struct ListenerState {
     int bandCount = 32;
     ChangeCallback callback;
-    std::vector<int> analysisBandLow;
-    std::vector<int> analysisBandHigh;
-    std::vector<float> values;
-    std::vector<float> workBands;
-    std::vector<float> prevBands;
-    std::vector<float> peak;
-    std::vector<float> fall;
-    std::vector<float> mem;
+    nythera::audio::SpectrumBandView view;
   };
 
   class Stream;
@@ -73,8 +68,6 @@ private:
   // Returns true when every listener was notified because the analysis layout changed.
   bool reconfigureAnalysisLayout();
   void configureListenerState(ListenerState& state, bool resetState);
-  void resetListenerState(ListenerState& state, bool clearValues);
-  bool processListenerView(ListenerState& state, float nrFactor, double gravityMod);
   std::chrono::nanoseconds frameInterval() const noexcept;
   void computeAnalysisBandBins();
   void feedSamples(const float* monoSamples, int count);
@@ -99,8 +92,8 @@ private:
   std::unique_ptr<Stream> m_stream;
   std::chrono::steady_clock::time_point m_nextFrameAt;
 
-  static constexpr int kFftSize = 4096;
-  std::vector<float> m_ringBuffer;
+  static constexpr int kFftSize = nythera::audio::kSpectrumReferenceFftSize;
+  std::array<float, kFftSize> m_ringBuffer{};
   int m_ringPos = 0;
   bool m_ringFull = false;
   int m_sampleRate = 48000;
@@ -116,9 +109,7 @@ private:
   int m_diagBatches = 0;
   int m_diagFrames = 0;
 
-  std::vector<float> m_window;
   std::vector<float> m_analysisBandBins;
-  float m_sensitivity = 1.0F;
-  bool m_sensInit = true;
-  std::vector<std::complex<float>> m_fftBuf;
+  nythera::audio::SpectrumResponse m_response;
+  nythera::audio::SpectrumTransform m_transform;
 };
