@@ -6,15 +6,10 @@ pkgdesc='Nythera Wayland Shell'
 arch=(x86_64 aarch64)
 url='https://github.com/Nythera-Dev/Nythera'
 license=(MIT)
-depends=('nythera-lib-core>=0.7.0' libnythera_core.so
-         'nythera-lib-config>=0.7.0' libnythera_config.so
-         'nythera-lib-filesystem>=0.7.0' libnythera_filesystem.so
-         'nythera-lib-network>=0.7.0' libnythera_network.so
-         'nythera-lib-imaging>=0.7.0' libnythera_imaging.so
-         'nythera-lib-theme>=0.7.0' libnythera_theme.so
-         'nythera-lib-gui>=0.7.0' libnythera_gui.so
-         'nythera-lib-widgets>=0.7.0' libnythera_widgets.so
-         'nythera-lib-filedialogs>=0.7.0' libnythera_filedialogs.so
+depends=('nythera-lib>=0.9.0'
+         libnythera_core.so libnythera_config.so libnythera_filesystem.so libnythera_network.so
+         libnythera_imaging.so libnythera_theme.so libnythera_gui.so libnythera_widgets.so
+         libnythera_filedialogs.so
          cairo curl glib2 glibc libglvnd libwireplumber jemalloc libgcc libical libpipewire libqalculate
          libsecret libsndfile libsodium libstdc++ libwebp libxkbcommon libxml2
          nlohmann-json pam pango polkit sdbus-cpp tomlplusplus wayland
