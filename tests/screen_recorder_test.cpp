@@ -8,6 +8,7 @@
 #include "core/deferred_call.h"
 #include "core/process/process.h"
 #include "core/toml.h"
+#include "i18n/i18n.h"
 #include "ipc/ipc_service.h"
 #include "notification/notification_manager.h"
 #include "render/render_context.h"
@@ -82,6 +83,12 @@ namespace {
       }
       std::println("{} gpu-screen-recorder", pid);
       return EXIT_SUCCESS;
+    }
+
+    std::string backendError;
+    if (std::ifstream failure(root / "backend-error"); std::getline(failure, backendError)) {
+      std::println(stderr, "{}", backendError);
+      return EXIT_FAILURE;
     }
 
     sigset_t signals;
@@ -298,6 +305,27 @@ namespace {
     TEST_CHECK(!fs::exists(root / "backend.pid"));
     waitUntil([] { return false; }, 150ms);
 
+    std::ofstream(root / "selection") << "114x51+100+100";
+    const auto checkStartupFailure = [&](std::string_view error, std::string_view key) {
+      std::ofstream(root / "backend-error") << error;
+      TEST_CHECK(ipc.execute("screen-recorder-start region") == "ok\n");
+      TEST_CHECK(waitUntil([&] {
+        return recorder.state() == State::Idle
+            && !notifications.all().empty()
+            && notifications.all().back().body == i18n::tr(key);
+      }));
+    };
+    checkStartupFailure(
+        "[h264_nvenc] InitializeEncoder failed: invalid param (8): "
+        "Frame Dimension less than the minimum supported value.",
+        "screen-recorder.notify.region-too-small"
+    );
+    checkStartupFailure(
+        "gsr error: Could not open video codec: Invalid argument",
+        "screen-recorder.notify.recording-stopped-early"
+    );
+    fs::remove(root / "backend-error");
+
     std::ofstream(root / "selection") << "400x300+-20+120";
     TEST_CHECK(ipc.execute("screen-recorder-toggle region") == "ok\n");
     TEST_CHECK(waitUntil([&] { return recorder.state() == State::Recording; }));
@@ -308,9 +336,11 @@ namespace {
     TEST_CHECK(ipc.execute("screen-recorder-stop") == "ok\n");
     TEST_CHECK(recorder.state() == State::Idle);
     TEST_CHECK(recorder.recordingElapsed() == 0ms);
-    TEST_CHECK(waitUntil([&] { return !notifications.all().empty(); }));
+    TEST_CHECK(waitUntil([&] {
+      return !notifications.all().empty()
+          && notifications.all().back().body == (videos / "recording.mp4").string();
+    }));
     TEST_CHECK(fs::file_size(videos / "recording.mp4") > 0);
-    TEST_CHECK(notifications.all().back().body == (videos / "recording.mp4").string());
 
     TEST_CHECK(ipc.execute("screen-recorder-replay-toggle region") == "ok\n");
     TEST_CHECK(waitUntil([&] { return recorder.state() == State::Replaying; }));

@@ -66,6 +66,13 @@ namespace {
   std::string notificationText(std::string_view key) {
     return i18n::tr(std::format("screen-recorder.notify.{}", key));
   }
+
+  std::string_view recordingFailureKey(bool region, std::string_view log) {
+    if (region && log.contains("Frame Dimension less than the minimum supported value")) {
+      return "region-too-small";
+    }
+    return "recording-stopped-early";
+  }
 } // namespace
 
 ScreenRecorderService::ScreenRecorderService(
@@ -583,20 +590,22 @@ void ScreenRecorderService::applyProcesses(std::string_view matches) {
         notify("replay-active");
       }
     } else {
+      const bool region = m_region.has_value();
       setState(State::Idle);
       if (portalCancelled()) {
         kLog.info("portal selection cancelled");
       } else {
-        kLog.warn("capture failed to start: {}", logTail());
-        notifyError(replay, "recording-stopped-early");
+        const auto log = logTail();
+        kLog.warn("capture failed to start: {}", log);
+        notifyError(replay, recordingFailureKey(region, log));
       }
     }
     break;
   }
   case State::Recording:
     if (detected != State::Recording) {
-      setState(State::Idle);
       recordingEnded(true);
+      setState(State::Idle);
     }
     break;
   case State::Replaying:
@@ -632,46 +641,51 @@ void ScreenRecorderService::recordingEnded(bool unexpected) {
   if (path.empty()) {
     return;
   }
-  const bool cancelled = unexpected && portalCancelled();
-  m_recordingSavedTimer.start(500ms, [this, path = std::move(path), unexpected, cancelled] {
-    std::error_code error;
-    const auto size = std::filesystem::file_size(path, error);
-    if (error || size == 0) {
-      if (unexpected && !cancelled) {
-        kLog.warn("recording ended without an output file: {}", logTail());
-        notifyError(false, "recording-stopped-early");
-      }
-      return;
-    }
-    kLog.info("recording saved: {}", path.string());
-    m_notifications.addOrReplace({
-        .appName = "Nythera",
-        .summary = notificationText("recording-saved"),
-        .body = path.string(),
-        .origin = NotificationOrigin::Internal,
-        .actions =
-            {"open",
-             notificationText("action-open"),
-             "reveal",
-             notificationText("action-show-in-folder")},
-        .actionHandler = [path](const std::string& action, const std::string& token) {
-          if (action == "open") {
-            (void)net::openFile(path, token);
-          } else if (action == "reveal") {
-            (void)net::revealFile(path, token);
+  const bool reportFailure = unexpected && !portalCancelled();
+  const bool region = m_region.has_value();
+  auto log = reportFailure ? logTail() : std::string{};
+  m_recordingSavedTimer.start(
+      500ms,
+      [this, path = std::move(path), reportFailure, region, log = std::move(log)] {
+        std::error_code error;
+        const auto size = std::filesystem::file_size(path, error);
+        if (error || size == 0) {
+          if (reportFailure) {
+            kLog.warn("recording ended without an output file: {}", log);
+            notifyError(false, recordingFailureKey(region, log));
           }
-        },
-    });
-    if (settings().copyToClipboard) {
-      const auto absolutePath = std::filesystem::absolute(path, error);
-      if (!error) {
-        g_autofree char* uri = g_filename_to_uri(absolutePath.c_str(), nullptr, nullptr);
-        if (uri != nullptr) {
-          m_clipboard.copyText(uri, "text/uri-list");
+          return;
+        }
+        kLog.info("recording saved: {}", path.string());
+        m_notifications.addOrReplace({
+            .appName = "Nythera",
+            .summary = notificationText("recording-saved"),
+            .body = path.string(),
+            .origin = NotificationOrigin::Internal,
+            .actions =
+                {"open",
+                 notificationText("action-open"),
+                 "reveal",
+                 notificationText("action-show-in-folder")},
+            .actionHandler = [path](const std::string& action, const std::string& token) {
+              if (action == "open") {
+                (void)net::openFile(path, token);
+              } else if (action == "reveal") {
+                (void)net::revealFile(path, token);
+              }
+            },
+        });
+        if (settings().copyToClipboard) {
+          const auto absolutePath = std::filesystem::absolute(path, error);
+          if (!error) {
+            g_autofree char* uri = g_filename_to_uri(absolutePath.c_str(), nullptr, nullptr);
+            if (uri != nullptr) {
+              m_clipboard.copyText(uri, "text/uri-list");
+            }
+          }
         }
       }
-    }
-  });
+  );
 }
 
 bool ScreenRecorderService::portalCancelled() const {
