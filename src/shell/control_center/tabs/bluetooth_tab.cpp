@@ -201,13 +201,20 @@ public:
     const auto bucket = bucketFor(m_device);
 
     if (m_device.connecting) {
-      header->addChild(
+      auto slot = ui::row({
+          .align = FlexAlign::Center,
+          .justify = FlexJustify::Center,
+          .minWidth = Style::controlHeightSm * scale,
+          .minHeight = Style::controlHeightSm * scale,
+      });
+      slot->addChild(
           ui::spinner({
               .out = &m_connectingSpinner,
               .color = colorSpecFromRole(ColorRole::Primary),
               .spinnerSize = Style::baseGlyphSize * scale,
           })
       );
+      header->addChild(std::move(slot));
     } else {
       ButtonVariant primaryVariant = ButtonVariant::Default;
       std::string primaryGlyph;
@@ -259,12 +266,11 @@ public:
       auto autoReconnectToggle = ui::makeSettingsToggle({
           .checked = m_device.trusted,
           .size = StandardToggleSize::Compact,
-          .onChange =
-              [this](bool checked) {
-                if (m_service != nullptr) {
-                  m_service->setTrusted(m_device.path, checked);
-                }
-              },
+          .onChange = [this](bool checked) {
+            if (m_service != nullptr) {
+              m_service->setTrusted(m_device.path, checked);
+            }
+          },
       });
       autoReconnectToggle->setScale(scale);
       bodyColumn->addChild(makeExpandableRowDetail(
@@ -897,7 +903,13 @@ void BluetoothTab::rebuildDeviceList(Renderer& renderer) {
         })
     );
 
-    powerRow->addChild(
+    auto scanSlot = ui::row({
+        .align = FlexAlign::Center,
+        .justify = FlexJustify::Center,
+        .minWidth = Style::controlHeightSm * scale,
+        .minHeight = Style::controlHeightSm * scale,
+    });
+    scanSlot->addChild(
         ui::spinner({
             .out = &m_scanSpinner,
             .color = colorSpecFromRole(ColorRole::Primary),
@@ -905,6 +917,7 @@ void BluetoothTab::rebuildDeviceList(Renderer& renderer) {
             .visible = false,
         })
     );
+    powerRow->addChild(std::move(scanSlot));
 
     powerRow->addChild(
         ui::button({
@@ -937,12 +950,11 @@ void BluetoothTab::rebuildDeviceList(Renderer& renderer) {
         .checked = s.powered,
         .enabled = s.adapterPresent,
         .size = StandardToggleSize::Compact,
-        .onChange =
-            [this](bool checked) {
-              if (m_service != nullptr) {
-                m_service->setPowered(checked);
-              }
-            },
+        .onChange = [this](bool checked) {
+          if (m_service != nullptr) {
+            m_service->setPowered(checked);
+          }
+        },
     });
     powerToggle->setScale(scale);
     m_powerToggle = powerToggle.get();
@@ -954,12 +966,11 @@ void BluetoothTab::rebuildDeviceList(Renderer& renderer) {
         .checked = s.discoverable,
         .enabled = s.adapterPresent && s.powered,
         .size = StandardToggleSize::Compact,
-        .onChange =
-            [this](bool checked) {
-              if (m_service != nullptr) {
-                m_service->setDiscoverable(checked);
-              }
-            },
+        .onChange = [this](bool checked) {
+          if (m_service != nullptr) {
+            m_service->setDiscoverable(checked);
+          }
+        },
     });
     discoverableToggle->setScale(scale);
     m_discoverableToggle = discoverableToggle.get();

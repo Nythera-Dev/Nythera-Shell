@@ -1025,7 +1025,7 @@ if build_tests
       'calendar_reminder_monitor', 'calendar_reminders', 'event_link', 'event_merge',
       'format_units', 'greeter_appearance_sync', 'hook_manager', 'i18n_supported_languages',
       'ipc_service', 'job_progress', 'math_provider', 'night_light_temperature_override',
-      'privacy_capture_classification', 'tray_identifier', 'tray_theme_path_index', 'ui_tree_reconciler',
+      'privacy_capture_classification', 'shell_cache_dir', 'tray_identifier', 'tray_theme_path_index', 'ui_tree_reconciler',
     ],
     'audio': [
       'audio_desktop_entry_match', 'audio_glyphs', 'audio_media_class', 'audio_route_selection',

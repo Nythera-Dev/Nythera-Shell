@@ -1477,24 +1477,24 @@ void Wallpaper::createInstance(const WaylandOutput& output) {
   instance->surface->setSceneRoot(instance->sceneRoot.get());
 
   auto* inst = instance.get();
-  instance->surface->setConfigureCallback(
-      [this, inst, wallpaperPath](std::uint32_t width, std::uint32_t height) {
-        const auto sw = static_cast<float>(width);
-        const auto sh = static_cast<float>(height);
-        inst->sceneRoot->setSize(sw, sh);
-        inst->fillNode->setPosition(0.0F, 0.0F);
-        inst->fillNode->setSize(sw, sh);
-        inst->wallpaperNode->setPosition(0.0F, 0.0F);
-        inst->wallpaperNode->setSize(sw, sh);
+  instance->surface->setConfigureCallback([this, inst](std::uint32_t width, std::uint32_t height) {
+    const auto sw = static_cast<float>(width);
+    const auto sh = static_cast<float>(height);
+    inst->sceneRoot->setSize(sw, sh);
+    inst->fillNode->setPosition(0.0F, 0.0F);
+    inst->fillNode->setSize(sw, sh);
+    inst->wallpaperNode->setPosition(0.0F, 0.0F);
+    inst->wallpaperNode->setSize(sw, sh);
 
-        refreshTextureCoverage(*inst);
-        if (inst->currentPath.empty() && !wallpaperPath.empty()) {
-          loadWallpaper(*inst, wallpaperPath);
-        } else {
-          updateRendererState(*inst);
-        }
-      }
-  );
+    refreshTextureCoverage(*inst);
+    const std::string path =
+        (m_config != nullptr) ? m_config->getWallpaperPath(inst->connectorName) : std::string{};
+    if (inst->currentPath.empty() && !path.empty()) {
+      loadWallpaper(*inst, path);
+    } else {
+      updateRendererState(*inst);
+    }
+  });
 
   instance->surface->setAnimationManager(&instance->animations);
 

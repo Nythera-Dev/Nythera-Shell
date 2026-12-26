@@ -1,5 +1,6 @@
 #include "shell/control_center/tabs/notifications_tab.h"
 
+#include "app/shell_identity.h"
 #include "compositors/compositor_platform.h"
 #include "config/config_service.h"
 #include "core/input/keybind_matcher.h"
@@ -138,10 +139,12 @@ namespace {
   constexpr int kBodyMaxLines = 3;
   constexpr int kExpandedMaxLines = 500;
 
-  std::filesystem::path remoteNotificationIconCachePath(std::string_view url) {
-    return std::filesystem::path("/tmp")
-        / "nythera-notification-icons"
-        / (std::to_string(std::hash<std::string_view>{}(url)) + ".img");
+  std::optional<std::filesystem::path> remoteNotificationIconCachePath(std::string_view url) {
+    return shellPerUserCacheDir().transform([&](const auto& cacheDir) {
+      return cacheDir
+          / "notification-icons"
+          / (std::to_string(std::hash<std::string_view>{}(url)) + ".img");
+    });
   }
 
   std::string normalizeLocalIconPath(std::string_view iconValue) {
@@ -155,7 +158,11 @@ namespace {
     }
     const std::string& iconValue = *n.icon;
     if (uri::isRemoteUrl(iconValue)) {
-      const auto cached = remoteNotificationIconCachePath(iconValue);
+      const auto ocached = remoteNotificationIconCachePath(iconValue);
+      if (!ocached) {
+        return {};
+      }
+      const auto& cached = *ocached;
       std::error_code ec;
       if (std::filesystem::exists(cached, ec) && std::filesystem::file_size(cached, ec) > 0) {
         return cached.string();

@@ -2343,6 +2343,9 @@ void Bar::reload() {
 }
 
 void Bar::closeAllInstances() {
+  m_workspaceRevealDebounce.stop();
+  m_workspacePeekHideTimer.stop();
+  m_pendingWorkspaceRevealOutputs.clear();
   m_surfaceMap.clear();
   m_hoveredInstance = nullptr;
   m_instances.clear();
@@ -2449,8 +2452,8 @@ void Bar::applyPendingWorkspaceReveal() {
   const auto pendingOutputs = std::move(m_pendingWorkspaceRevealOutputs);
   m_pendingWorkspaceRevealOutputs.clear();
 
-  std::vector<BarInstance*> peeked;
-  peeked.reserve(m_instances.size());
+  std::vector<std::uint64_t> peekedIds;
+  peekedIds.reserve(m_instances.size());
   for (const std::uint32_t outputName : pendingOutputs) {
     for (const auto& instanceUp : m_instances) {
       auto* instance = instanceUp.get();
@@ -2471,20 +2474,25 @@ void Bar::applyPendingWorkspaceReveal() {
           ? m_autoHideSuppressionCallback(*instance)
           : false;
       if (!suppressAutoHide) {
-        peeked.push_back(instance);
+        peekedIds.push_back(instance->instanceId);
       }
     }
   }
 
-  if (peeked.empty()) {
+  if (peekedIds.empty()) {
     return;
   }
 
-  m_workspacePeekHideTimer.start(kWorkspacePeekHold, [this, peeked = std::move(peeked)] {
-    for (BarInstance* instance : peeked) {
-      if (instance == nullptr
-          || !instance->barConfig.isAutoHideEnabled()
-          || instance->pointerInside) {
+  m_workspacePeekHideTimer.start(kWorkspacePeekHold, [this, peekedIds = std::move(peekedIds)] {
+    for (const std::uint64_t id : peekedIds) {
+      const auto it = std::ranges::find_if(m_instances, [id](const auto& up) {
+        return up != nullptr && up->instanceId == id;
+      });
+      if (it == m_instances.end()) {
+        continue;
+      }
+      BarInstance* instance = it->get();
+      if (!instance->barConfig.isAutoHideEnabled() || instance->pointerInside) {
         continue;
       }
       if (instance->barConfig.smartAutoHide && instance->smartAutoHidePinnedVisible) {
@@ -3264,6 +3272,7 @@ void Bar::createInstance(
     const BarConfig& barConfig
 ) {
   auto instance = std::make_unique<BarInstance>();
+  instance->instanceId = m_nextInstanceId++;
   instance->outputName = output.name;
   instance->output = output.output;
   instance->scale = output.scale;

@@ -107,6 +107,20 @@ namespace {
     TEST_CHECK(path->target == "~/My Pictures/x.png");
   }
 
+  void checkBusyErrors() {
+    TEST_CHECK(!screenshotIpcBusyError(false, false).has_value());
+    TEST_CHECK(
+        screenshotIpcBusyError(true, false) == "error: a screenshot overlay is already active\n"
+    );
+    TEST_CHECK(
+        screenshotIpcBusyError(true, true) == "error: a screenshot overlay is already active\n"
+    );
+    TEST_CHECK(
+        screenshotIpcBusyError(false, true)
+        == "error: a screenshot capture is already in progress\n"
+    );
+  }
+
 } // namespace
 
 int main() {
@@ -115,5 +129,6 @@ int main() {
   checkErrors();
   checkValues();
   checkTargets();
+  checkBusyErrors();
   return EXIT_SUCCESS;
 }

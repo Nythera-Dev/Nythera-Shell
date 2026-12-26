@@ -97,5 +97,54 @@ int main() {
   TEST_CHECK(!capture::isRegionConfirmKey(XKB_KEY_space, true));
   TEST_CHECK(!capture::isRegionConfirmKey(XKB_KEY_a, false));
 
+  // Normal press -> release blocks re-entrant presses until deferred completion resets state.
+  {
+    capture::RegionSelectionDragState state;
+    TEST_CHECK(state.canStartPress());
+    TEST_CHECK(state.beginDrag(1, DragMode::NewSelection));
+    TEST_CHECK(!state.canStartPress());
+    TEST_CHECK(!state.beginDrag(1, DragMode::NewSelection));
+    TEST_CHECK(!state.releaseDrag(2).has_value());
+    const auto token = state.releaseDrag(1);
+    TEST_CHECK(token.has_value());
+    TEST_CHECK(!state.dragging);
+    TEST_CHECK(state.selectionPending);
+    TEST_CHECK(!state.canStartPress());
+    TEST_CHECK(state.canCompleteDeferred(*token));
+    state.reset();
+    TEST_CHECK(!state.canCompleteDeferred(*token));
+    TEST_CHECK(state.canStartPress());
+  }
+
+  // Interrupting a drag via reset() (e.g. output change / destroySurfaces()) clears both
+  // dragging and selectionPending so subsequent presses are not blocked.
+  {
+    capture::RegionSelectionDragState state;
+    TEST_CHECK(state.beginDrag(1, DragMode::NewSelection));
+    state.reset();
+    TEST_CHECK(!state.dragging);
+    TEST_CHECK(!state.selectionPending);
+    TEST_CHECK(state.dragButton == 0);
+    TEST_CHECK(state.dragMode == DragMode::None);
+    TEST_CHECK(state.canStartPress());
+    TEST_CHECK(state.beginDrag(1, DragMode::Move));
+  }
+
+  // A stale deferred completion token from before reset() cannot complete a subsequent drag.
+  {
+    capture::RegionSelectionDragState state;
+    TEST_CHECK(state.beginDrag(1, DragMode::NewSelection));
+    const auto staleToken = state.releaseDrag(1);
+    TEST_CHECK(staleToken.has_value());
+    state.reset();
+    TEST_CHECK(state.beginDrag(1, DragMode::NewSelection));
+    TEST_CHECK(!state.canCompleteDeferred(*staleToken));
+    const auto freshToken = state.releaseDrag(1);
+    TEST_CHECK(freshToken.has_value());
+    TEST_CHECK(*freshToken != *staleToken);
+    TEST_CHECK(!state.canCompleteDeferred(*staleToken));
+    TEST_CHECK(state.canCompleteDeferred(*freshToken));
+  }
+
   return 0;
 }

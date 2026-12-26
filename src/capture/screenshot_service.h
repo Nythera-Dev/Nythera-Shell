@@ -162,10 +162,13 @@ private:
       const OutputOptions& options,
       int pathSuffix = 0
   );
+  bool captureBusy() const noexcept;
+  std::optional<std::string> ipcBusyError() const;
   void captureWindow(ext_foreign_toplevel_handle_v1* handle, const OutputOptions& options);
   void ensureRegionOverlay();
   void startRegionOverlay(RenderContext& renderContext);
   void startFullscreenOverlay(RenderContext& renderContext);
+  void scheduleFreezeCapture();
   void beginFreezeCapture();
   void startNextFreezeCapture();
   void onFreezeFrameCaptured(
@@ -279,6 +282,8 @@ struct ScreenshotIpcRequest {
   ScreenshotService::OutputOptions options;
   std::string target; // screenshot-fullscreen target / annotate path; empty when omitted
 };
+
+[[nodiscard]] std::optional<std::string> screenshotIpcBusyError(bool overlayBusy, bool captureBusy);
 
 // Applies `nythera msg <command>` flags on top of `base` (the [shell.screenshot] snapshot).
 // The error string is the complete IPC response: an "error: ...\n" line, or the help text.

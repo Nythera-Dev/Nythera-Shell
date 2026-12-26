@@ -56,6 +56,7 @@ struct BarCapsuleRun {
 class ScreenFrameNode;
 
 struct BarInstance {
+  std::uint64_t instanceId = 0;
   std::uint32_t outputName = 0;
   wl_output* output = nullptr;
   std::int32_t scale = 1;

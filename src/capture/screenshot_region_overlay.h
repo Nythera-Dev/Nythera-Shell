@@ -64,7 +64,6 @@ namespace capture {
   private:
     struct Instance;
 
-    DragMode m_dragMode = DragMode::None;
     double m_moveOffsetX = 0.0;
     double m_moveOffsetY = 0.0;
     // Edge-to-pointer grab offset at press, so modifier resize follows the pointer relatively.
@@ -112,8 +111,7 @@ namespace capture {
     bool m_fullscreenPick = false;
     bool m_confirmRegion = false;
     bool m_confirming = false;
-    bool m_dragging = false;
-    std::uint32_t m_dragButton = 0;
+    RegionSelectionDragState m_dragState;
     double m_startGlobalX = 0.0;
     double m_startGlobalY = 0.0;
     double m_currentGlobalX = 0.0;

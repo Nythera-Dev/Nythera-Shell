@@ -1,5 +1,6 @@
 #include "shell/notification/notification_toast.h"
 
+#include "app/shell_identity.h"
 #include "compositors/compositor_platform.h"
 #include "config/config_service.h"
 #include "config/config_types.h"
@@ -709,14 +710,15 @@ namespace {
             .align = FlexAlign::Center,
             .gap = iconTextGap(scale),
             .width = cardW,
-            .configure = [scale](Flex& row) {
-              row.setPadding(
-                  cardInnerPad(scale),
-                  cardInnerPad(scale),
-                  Style::spaceXs * scale,
-                  cardInnerPad(scale)
-              );
-            },
+            .configure =
+                [scale](Flex& row) {
+                  row.setPadding(
+                      cardInnerPad(scale),
+                      cardInnerPad(scale),
+                      Style::spaceXs * scale,
+                      cardInnerPad(scale)
+                  );
+                },
         },
         ui::node({
             .width = iconSize,
@@ -744,14 +746,15 @@ namespace {
             .align = FlexAlign::Stretch,
             .gap = Style::spaceXs * scale,
             .width = cardW,
-            .configure = [scale](Flex& column) {
-              column.setPadding(
-                  0.0F,
-                  cardInnerPad(scale),
-                  cardInnerPad(scale),
-                  cardInnerPad(scale)
-              );
-            },
+            .configure =
+                [scale](Flex& column) {
+                  column.setPadding(
+                      0.0F,
+                      cardInnerPad(scale),
+                      cardInnerPad(scale),
+                      cardInnerPad(scale)
+                  );
+                },
         },
         ui::label({
             .text = StringUtils::trimLeadingBlankLines(summary),
@@ -838,11 +841,11 @@ namespace {
     return margins;
   }
 
-  std::filesystem::path remoteIconCachePath(std::string_view url) {
-    const std::filesystem::path cacheDir =
-        std::filesystem::path("/tmp") / "nythera-notification-icons";
-    const std::size_t hash = std::hash<std::string_view>{}(url);
-    return cacheDir / (std::to_string(hash) + ".img");
+  std::optional<std::filesystem::path> remoteIconCachePath(std::string_view url) {
+    return shellPerUserCacheDir().transform([&](const auto& cacheDir) {
+      const std::size_t hash = std::hash<std::string_view>{}(url);
+      return cacheDir / "notification-icons" / (std::to_string(hash) + ".img");
+    });
   }
 
 } // namespace
@@ -3800,8 +3803,8 @@ InputArea* NotificationToast::buildCard(
             .text = entry.appName,
             .fontSize = metaFontSize(scale),
             .color = colorSpecFromRole(ColorRole::OnSurfaceVariant),
-            .maxWidth =
-                entry.job ? std::max(0.0F, headerTextMaxWidth - 110.0F * scale) : headerTextMaxWidth,
+            .maxWidth = entry.job ? std::max(0.0F, headerTextMaxWidth - 110.0F * scale)
+                                  : headerTextMaxWidth,
             .maxLines = 1,
             .flexGrow = 1.0F,
         })
@@ -3976,20 +3979,17 @@ InputArea* NotificationToast::buildCard(
               },
       });
 
-      inlineReplySendButton =
-          nythera::shell::makeNotificationControlButton({}, "send", scale);
+      inlineReplySendButton = nythera::shell::makeNotificationControlButton({}, "send", scale);
       inlineReplySendButton->setGlyphSize(Style::fontSizeBody * scale);
       inlineReplySendButton->setMinWidth(kInlineReplySendButtonSize * scale);
       inlineReplySendButton->setMinHeight(kInlineReplySendButtonSize * scale);
       inlineReplySendButton->setPadding(Style::spaceXs * scale);
-      inlineReplySendButton->setOnClick(
-          [this, id = entry.notificationId, sourceSurface] {
-            submitInlineReply(id, {}, sourceSurface);
-          }
-      );
-      inlineReplySendButton->setOnEnter(
-          [this, notificationId = entry.notificationId] { beginPopupHover(notificationId); }
-      );
+      inlineReplySendButton->setOnClick([this, id = entry.notificationId, sourceSurface] {
+        submitInlineReply(id, {}, sourceSurface);
+      });
+      inlineReplySendButton->setOnEnter([this, notificationId = entry.notificationId] {
+        beginPopupHover(notificationId);
+      });
       inlineReplySendButton->setOnLeave(
           [this, notificationId = entry.notificationId, totalDuration = entry.displayDurationMs] {
             endPopupHover(notificationId, totalDuration);
@@ -4600,7 +4600,11 @@ std::string NotificationToast::resolveNotificationIconPath(const PopupEntry& ent
       return {};
     }
 
-    const auto cached = remoteIconCachePath(iconValue);
+    const auto ocached = remoteIconCachePath(iconValue);
+    if (!ocached) {
+      return {};
+    }
+    const auto& cached = *ocached;
     std::error_code ec;
     if (std::filesystem::exists(cached, ec) && std::filesystem::file_size(cached, ec) > 0) {
       const std::string cachedPath = cached.string();

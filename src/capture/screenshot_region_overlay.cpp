@@ -280,7 +280,7 @@ namespace capture {
   }
 
   void ScreenshotRegionOverlay::onModifiersChanged() {
-    if (!modifierMode() || m_dragging || !m_confirming) {
+    if (!modifierMode() || m_dragState.dragging || !m_confirming) {
       return;
     }
     applyCursorShape(
@@ -306,11 +306,10 @@ namespace capture {
       return;
     }
     m_spaceHeld = held;
-    if (!held && m_dragging && m_dragMode != DragMode::NewSelection) {
+    if (!held && m_dragState.dragging && m_dragState.dragMode != DragMode::NewSelection) {
       // Releasing Space ends the move/resize it started; the button release that follows is
       // ignored.
-      m_dragging = false;
-      m_dragButton = 0;
+      m_dragState.reset();
       applyCursorShape(WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_CROSSHAIR);
       completeSelection();
       return;
@@ -344,7 +343,7 @@ namespace capture {
     m_confirmRegion = confirmRegion && !fullscreenPick;
     m_confirming = false;
     m_active = true;
-    m_dragging = false;
+    m_dragState.reset();
     m_spaceHeld = false;
     if (!fullscreenPick
         && initialRegion.has_value()
@@ -370,7 +369,7 @@ namespace capture {
 
   void ScreenshotRegionOverlay::cancel() {
     m_active = false;
-    m_dragging = false;
+    m_dragState.reset();
     m_confirming = false;
     m_freezeScreen = false;
     m_fullscreenPick = false;
@@ -507,7 +506,7 @@ namespace capture {
       }
     }
     m_instances.clear();
-    m_dragging = false;
+    m_dragState.reset();
   }
 
   void ScreenshotRegionOverlay::
@@ -582,17 +581,21 @@ namespace capture {
         }
 
         if (!data.pressed) {
-          if (!m_dragging || data.button != m_dragButton) {
+          const auto generation = m_dragState.releaseDrag(data.button);
+          if (!generation.has_value()) {
             return;
           }
-          m_dragging = false;
-          m_dragButton = 0;
           // completeSelection() tears down surfaces; defer past InputDispatcher::pointerButton.
-          DeferredCall::callLater([this] { completeSelection(); });
+          DeferredCall::callLater([this, token = *generation] {
+            if (!m_active || !m_dragState.canCompleteDeferred(token)) {
+              return;
+            }
+            completeSelection();
+          });
           return;
         }
 
-        if (m_dragging) {
+        if (!m_dragState.canStartPress()) {
           return;
         }
 
@@ -623,11 +626,11 @@ namespace capture {
           return;
         }
 
-        m_dragging = true;
-        m_dragButton = data.button;
-        m_dragMode = pressMode;
+        if (!m_dragState.beginDrag(data.button, pressMode)) {
+          return;
+        }
 
-        if (m_dragMode == DragMode::NewSelection) {
+        if (m_dragState.dragMode == DragMode::NewSelection) {
           m_confirming = false;
           m_startGlobalX = globalX;
           m_startGlobalY = globalY;
@@ -638,7 +641,7 @@ namespace capture {
           m_cursorGlobalY = globalY;
           m_resizeBaseX = 0.0;
           m_resizeBaseY = 0.0;
-        } else if (m_dragMode == DragMode::Move) {
+        } else if (m_dragState.dragMode == DragMode::Move) {
           m_moveOffsetX = globalX;
           m_moveOffsetY = globalY;
         } else {
@@ -651,33 +654,33 @@ namespace capture {
           m_resizeBaseX = 0.0;
           m_resizeBaseY = 0.0;
 
-          if (m_dragMode == DragMode::LeftEdge
-              || m_dragMode == DragMode::TopLeftCorner
-              || m_dragMode == DragMode::BottomLeftCorner) {
+          if (m_dragState.dragMode == DragMode::LeftEdge
+              || m_dragState.dragMode == DragMode::TopLeftCorner
+              || m_dragState.dragMode == DragMode::BottomLeftCorner) {
             m_startGlobalX = x1;
             m_resizeBaseX = x0 - globalX;
             // Modifier resize keeps the edge relative to the grab point; plain drag snaps to it.
             m_currentGlobalX = modifierMode() ? x0 : globalX;
           } else if (
-              m_dragMode == DragMode::RightEdge
-              || m_dragMode == DragMode::TopRightCorner
-              || m_dragMode == DragMode::BottomRightCorner
+              m_dragState.dragMode == DragMode::RightEdge
+              || m_dragState.dragMode == DragMode::TopRightCorner
+              || m_dragState.dragMode == DragMode::BottomRightCorner
           ) {
             m_startGlobalX = x0;
             m_resizeBaseX = x1 - globalX;
             m_currentGlobalX = modifierMode() ? x1 : globalX;
           }
 
-          if (m_dragMode == DragMode::TopEdge
-              || m_dragMode == DragMode::TopLeftCorner
-              || m_dragMode == DragMode::TopRightCorner) {
+          if (m_dragState.dragMode == DragMode::TopEdge
+              || m_dragState.dragMode == DragMode::TopLeftCorner
+              || m_dragState.dragMode == DragMode::TopRightCorner) {
             m_startGlobalY = y1;
             m_resizeBaseY = y0 - globalY;
             m_currentGlobalY = modifierMode() ? y0 : globalY;
           } else if (
-              m_dragMode == DragMode::BottomEdge
-              || m_dragMode == DragMode::BottomLeftCorner
-              || m_dragMode == DragMode::BottomRightCorner
+              m_dragState.dragMode == DragMode::BottomEdge
+              || m_dragState.dragMode == DragMode::BottomLeftCorner
+              || m_dragState.dragMode == DragMode::BottomRightCorner
           ) {
             m_startGlobalY = y0;
             m_resizeBaseY = y1 - globalY;
@@ -689,7 +692,7 @@ namespace capture {
         }
 
         // Set the gesture cursor on press, without waiting for motion.
-        applyCursorShape(cursorShapeForDragMode(m_dragMode));
+        applyCursorShape(cursorShapeForDragMode(m_dragState.dragMode));
         updateSelectionVisuals();
         for (auto& instance : m_instances) {
           if (instance->surface != nullptr) {
@@ -710,7 +713,7 @@ namespace capture {
             const double globalY =
                 static_cast<double>(out->logicalY) + static_cast<double>(data.localY);
 
-            if (!m_dragging) {
+            if (!m_dragState.dragging) {
               if (m_confirming) {
                 if (modifierMode()) {
                   // Modifier drives the gesture: move cursor while held, crosshair otherwise.
@@ -742,7 +745,7 @@ namespace capture {
               return;
             }
 
-            if (m_dragMode == DragMode::Move) {
+            if (m_dragState.dragMode == DragMode::Move) {
               const double deltaX = globalX - m_moveOffsetX;
               const double deltaY = globalY - m_moveOffsetY;
 
@@ -754,10 +757,10 @@ namespace capture {
               m_moveOffsetX = globalX;
               m_moveOffsetY = globalY;
             } else {
-              const bool resizeX =
-                  m_dragMode != DragMode::TopEdge && m_dragMode != DragMode::BottomEdge;
-              const bool resizeY =
-                  m_dragMode != DragMode::LeftEdge && m_dragMode != DragMode::RightEdge;
+              const bool resizeX = m_dragState.dragMode != DragMode::TopEdge
+                  && m_dragState.dragMode != DragMode::BottomEdge;
+              const bool resizeY = m_dragState.dragMode != DragMode::LeftEdge
+                  && m_dragState.dragMode != DragMode::RightEdge;
               if (resizeX) {
                 // Relative resize keeps the grabbed edge; other modes track the pointer.
                 m_currentGlobalX = globalX + (modifierMode() ? m_resizeBaseX : 0.0);
@@ -1104,7 +1107,7 @@ namespace capture {
       }
     };
 
-    if (!m_dragging && !m_confirming) {
+    if (!m_dragState.dragging && !m_confirming) {
       for (auto& inst : m_instances) {
         if (inst->surface != nullptr) {
           layoutDimFrame(
@@ -1237,7 +1240,7 @@ namespace capture {
       if (inst->dimensionsBadge != nullptr
           && inst->dimensionsLabel != nullptr
           && m_renderContext != nullptr) {
-        const bool showBadge = m_dragging && m_dragMode != DragMode::Move;
+        const bool showBadge = m_dragState.dragging && m_dragState.dragMode != DragMode::Move;
         const double targetX = m_cursorGlobalX;
         const double targetY = m_cursorGlobalY;
         const bool badgeOnOutput =
@@ -1307,7 +1310,7 @@ namespace capture {
   }
 
   void ScreenshotRegionOverlay::completeSelection() {
-    m_dragging = false;
+    m_dragState.reset();
     const int globalX0 = static_cast<int>(std::floor(std::min(m_startGlobalX, m_currentGlobalX)));
     const int globalY0 = static_cast<int>(std::floor(std::min(m_startGlobalY, m_currentGlobalY)));
     const int globalX1 = static_cast<int>(std::ceil(std::max(m_startGlobalX, m_currentGlobalX)));
@@ -1361,8 +1364,7 @@ namespace capture {
     if (!bounds.has_value() || bounds->width < 2 || bounds->height < 2) {
       return;
     }
-    m_dragging = false;
-    m_dragMode = DragMode::None;
+    m_dragState.reset();
     m_startGlobalX = static_cast<double>(bounds->x);
     m_startGlobalY = static_cast<double>(bounds->y);
     m_currentGlobalX = static_cast<double>(bounds->x + bounds->width);

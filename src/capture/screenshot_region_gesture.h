@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 
 namespace capture {
 
@@ -43,6 +44,50 @@ namespace capture {
 
   // Gesture a button press starts; None ignores the press.
   DragMode regionPressGesture(const RegionPress& press);
+
+  // Drag and deferred-completion state for region selection. Resetting increments `generation`
+  // so stale queued completions cannot fire against a later drag after surface recreation.
+  struct RegionSelectionDragState {
+    bool dragging = false;
+    bool selectionPending = false;
+    std::uint32_t dragButton = 0;
+    DragMode dragMode = DragMode::None;
+    std::uint64_t generation = 0;
+
+    [[nodiscard]] bool canStartPress() const noexcept { return !dragging && !selectionPending; }
+
+    bool beginDrag(std::uint32_t button, DragMode mode) noexcept {
+      if (!canStartPress()) {
+        return false;
+      }
+      dragging = true;
+      selectionPending = true;
+      dragButton = button;
+      dragMode = mode;
+      return true;
+    }
+
+    [[nodiscard]] std::optional<std::uint64_t> releaseDrag(std::uint32_t button) noexcept {
+      if (!dragging || button != dragButton) {
+        return std::nullopt;
+      }
+      dragging = false;
+      dragButton = 0;
+      return generation;
+    }
+
+    [[nodiscard]] bool canCompleteDeferred(std::uint64_t token) const noexcept {
+      return selectionPending && token == generation;
+    }
+
+    void reset() noexcept {
+      dragging = false;
+      selectionPending = false;
+      dragButton = 0;
+      dragMode = DragMode::None;
+      ++generation;
+    }
+  };
 
   // Whether a key press confirms a region with the default outputs. Space stops confirming
   // while it is the move/resize modifier.
