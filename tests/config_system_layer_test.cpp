@@ -114,6 +114,38 @@ namespace {
     TEST_CHECK(config.getWallpaperPath("DP-1") == "/user.png");
   }
 
+  void checkConfigSymlinkLookupFailure() {
+    const TestRoot root("nythera-config-symlink");
+    const nythera::test::ScopedEnvVar dirs("XDG_CONFIG_DIRS", root.base("vendor").string());
+    const auto target = root.base("dots") / "wallpaper.toml";
+    const auto link = root.userDir() / "extra.toml";
+    writeWallpaper(target, "/original.png");
+    std::filesystem::create_directories(root.userDir());
+    std::filesystem::create_symlink(target, link);
+
+    ConfigService config;
+    TEST_CHECK(config.getWallpaperPath("DP-1") == "/original.png");
+
+    // A loop makes status fail even when the test runs as root.
+    std::filesystem::remove(target);
+    std::filesystem::create_symlink(target.filename(), target);
+    config.forceReload();
+    TEST_CHECK(config.getWallpaperPath("DP-1") == "/original.png");
+
+    writeWallpaper(root.userDir() / "config.toml", "/other.png");
+    config.forceReload();
+    TEST_CHECK(config.getWallpaperPath("DP-1") == "/original.png");
+    TEST_CHECK(config.buildSupportReport().contains("config.toml"));
+
+    std::filesystem::remove(target);
+    config.forceReload();
+    TEST_CHECK(config.getWallpaperPath("DP-1") == "/other.png");
+
+    writeWallpaper(target, "/restored.png");
+    config.forceReload();
+    TEST_CHECK(config.getWallpaperPath("DP-1") == "/restored.png");
+  }
+
 } // namespace
 
 int main(const int argc, char** argv) {
@@ -124,6 +156,7 @@ int main(const int argc, char** argv) {
     checkFirstSystemBaseIsMostImportant();
     checkRepeatedSystemBaseKeepsFirstPosition();
     checkUserAndSettingsOutrankSystem();
+    checkConfigSymlinkLookupFailure();
     checkUserAutoloadOptOutKeepsSystemLayer();
     checkUserDirListedAsSystemBaseKeepsUserPrecedence();
   });

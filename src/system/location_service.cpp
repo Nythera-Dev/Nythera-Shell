@@ -303,7 +303,7 @@ bool LocationService::coordinatesValid(double latitude, double longitude) noexce
 
 std::filesystem::path LocationService::transportCacheDir() {
   // Per-user: other users cannot write into a shared /tmp directory created by the first user.
-  if (const auto cache = FileUtils::applicationCacheDir(kShellApplicationPathScope);
+  if (const auto cache = FileUtils::applicationCacheDir(kShellApplicationPathScope, true);
       !cache.empty()) {
     return std::filesystem::path(cache) / "location";
   }
@@ -311,7 +311,7 @@ std::filesystem::path LocationService::transportCacheDir() {
 }
 
 std::filesystem::path LocationService::stateCacheFilePath() {
-  if (const auto cache = FileUtils::applicationCacheDir(kShellApplicationPathScope);
+  if (const auto cache = FileUtils::applicationCacheDir(kShellApplicationPathScope, true);
       !cache.empty()) {
     return std::filesystem::path(cache) / "location.json";
   }

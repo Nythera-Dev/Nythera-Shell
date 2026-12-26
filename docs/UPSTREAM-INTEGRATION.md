@@ -53,28 +53,32 @@ See [NYTHERA-CUSTOMISATIONS.md](NYTHERA-CUSTOMISATIONS.md), [../ARCHITECTURE.md]
 - **Original fork divergence:** `03b9e9a0649c90485c16a6dc2a67db7105cf4d72`.
 - **First controlled integration:** Shell merge `586c8dd2a` records upstream target `2ddbb8b640534d74821305731b39848ed922d26f`.
 - **Latest accepted baseline:** `16e4fbe501dfc93813905a981a6b9e8724870577`, recorded by Shell merge `dab7b684c`. The shared glyph-picker fix is in NytheraLib commit `95577684857c34d7395673490ef0e7459a648606`. The 11 December evidence run used this baseline.
-- **Selective partial imports (baseline unchanged):** The following 24 individual Noctalia upstream change sets from the 2026-12-25 Stage 2 monitoring report (`4990542c2812b4edc6da6148cc95446eeb444096`) were selectively adapted in Shell on `dev` without advancing the overall upstream baseline:
+- **Selective partial imports (baseline unchanged):** The following individual Noctalia upstream change sets from the 2026-12-25 Stage 2 monitoring report (`4990542c2812b4edc6da6148cc95446eeb444096`) and the related cache-helper consolidation were selectively adapted on `dev` without advancing the overall upstream baseline:
   - **08** (`1ccc641158e5`): Refresh analogue desktop clock hand and hub colours on `paletteChanged()`.
   - **09** (`1c560d1e325d`): Resolve the current effective wallpaper path for the output inside the first configure callback instead of capturing an earlier path in `Wallpaper::createInstance`.
   - **10** (`184d2a156e1c`): Guard `Bar::reload()` against null `m_config`.
   - **12** (`63988d77e713`): Exclude reserved blocks from Shell disk usage percentage calculations (`df` semantics).
   - **14** (`8c11839ba377`): Fall back to `scrollmsg` for `m_msgCommand` and fall through when compositor logout dispatch fails in `requestSessionExit()`, preserving Sway/i3 precedence.
   - **16** (`4c0efff165a5`): Retry keyboard LED sysfs discovery on a 5 s monotonic interval when no LEDs are cached.
-  - **19** (`6025fe656ae5`): Move location transport cache into `FileUtils::applicationCacheDir(kShellApplicationPathScope) / "location"`.
+  - **19** (`6025fe656ae5`): Move location transport cache into `FileUtils::applicationCacheDir(kShellApplicationPathScope, true) / "location"`.
+  - **26** (`eb26a8620ca4`, NytheraLib): Mirror `Segmented` outer-corner radii for RTL layouts and refresh on layout-direction changes while preserving Nythera selection styling and keyboard behaviour.
   - **27** (`e72ec4ffa8ca`): Remove invalid `"ui.background" = "none"` from `assets/templates/helix/helix.toml`.
   - **28** (`2be6fa3ff3ad`): Use exactly representable dyadic float literals in `tests/config_schema_roundtrip_test.cpp` (plugin file-cache test already isolated `HOME`).
   - **32** (`3de8094d7c4f`): Clip graphic `BatteryWidget` fill to the body shape via `m_fillClip`, square inner terminal nub corners, and light the nub at 100% charge.
   - **38** (`bfa487e69ada`): Format calendar reminder lead times through `formatDuration` (`calendar-reminder-in-duration` in `assets/translations/en.json`), keeping due-now wording and scheduling intact.
   - **39** (`eaef23adfb2a`): Size `control_center::makeRowActionButton` to a square `Style::controlHeightSm * scale` slot and centre Bluetooth scanning and connecting spinners within matching fixed-size slots.
   - **40** (`40243c90be04`): Propagate `output.configuredScaleNumerator` through `BrightnessDisplay::scaleNumerator` so `MonitorTab` reports accurate scale on rotated outputs.
-  - **54** (`a7117a5f4906`): Move MPRIS artwork, weather transport/state caches, and notification icon caches to `shellPerUserCacheDir()` (rejecting relative env values with no `/tmp` fallback).
+  - **54** (`a7117a5f4906`): Move MPRIS artwork, weather transport/state caches, and notification icon caches to per-user cache dirs (rejecting relative env values with no `/tmp` fallback). Follow-up consolidated `shellPerUserCacheDir()` into NytheraLib's `FileUtils::cacheDir(bool requireAbsolute)`, `applicationCacheDir(scope, bool requireAbsolute)`, and `sharedCacheDir(bool requireAbsolute)`, and updated Shell callers (`weather_service`, `mpris_art`, `notifications_tab`, `notification_toast`, `location_service`) and `shell_cache_dir_test` to use the shared resolver.
   - **58** (`193d8644a0b0`): Fall back to `CompositorPlatform::closeToplevelInfo` with exact window identity when closing switcher windows without a wlr handle.
   - **60** (`262048187914`): Track monotonic `BarInstance::instanceId` values so `m_workspacePeekHideTimer` skips destroyed or recreated bar instances and stop peek timers in `Bar::closeAllInstances()`.
+  - **69** (`54fe4b43c1df`, NytheraLib): Remove cross-dispatch 100 ms `FileWatcher` drop so consecutive changes across separate dispatches fire while keeping per-dispatch coalescing and safe unwatch inside callbacks.
   - **74** (`a20b4c797e3c`): Add missing btop `followed_bg`, `followed_fg`, `proc_follow_bg`, `proc_pause_bg`, `proc_banner_bg`, and `proc_banner_fg` theme entries using existing palette roles.
   - **75** (`2ceac56ddfa5`, `71d8fa4c04d8`): Guard `ScreenshotRegionOverlay` against re-entrant presses during deferred selection completion and stale completions across surface recreation (`RegionSelectionDragState` with generation token), and unify `ScreenshotService` entry/freeze/IPC busy guards (`scheduleFreezeCapture()`, `captureBusy()`, `screenshotIpcBusyError()`).
+  - **76** (`991d07a53522`, NytheraLib): Unset full-buffer `wp_viewport` source rectangles in `Surface::applyViewportSource` and pass `commit = false` from `TooltipManager::syncAnchor`.
   - **77** (`5f21f1c7e4a0`): Always pass font-derived row height to `m_listGrid->setCellHeight(...)` in `ClipboardPanel::doLayout`.
   - **83** (`1de664eb09ee`): Prioritise exact ID, exact name, and exact reverse-DNS app suffix before token fallback in `AudioTab::matchDesktopEntryByTerm`.
   - **87** (`e349be694ce7`): Avoid touching an existing `kitty.conf` in `assets/templates/kitty/apply.sh` (adapted test to `themes/nythera.conf`).
+  - **89** (`d6293993094f`, NytheraLib + Shell): Distinguish inaccessible symlink lookup failures (`!status_known`) from dangling links in `config_merge.cpp` and record `firstError` so the last good config is preserved; added regression tests in Lib and Shell.
   - **90** (`55820981800a`): Unescape and enforce executable regular-file `TryExec` checks in `src/system/desktop_entry.cpp`.
   - **92** (`1087960d61e1`): Propagate `PowerSupply` through `UPowerState`, `batteryStatePlugged`, `batteryGlyphName`, `BatteryHookState`, `BatteryWidget`, `BatteryWarningMonitor`, and `PowerTab` so `FullyCharged` on non-system peripherals reports unknown plugged state.
   - **97** (`98966b3fbdb0`): Recover omitted CalDAV `calendar-data` in batched `calendar-multiget` requests, distinguishing unresolved omissions from empty/deleted resources and failing refreshes to preserve cached events.

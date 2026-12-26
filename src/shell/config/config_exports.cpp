@@ -139,7 +139,8 @@ namespace {
       return files;
     }
     for (const auto& entry : std::filesystem::directory_iterator(configDir, ec)) {
-      if (entry.is_regular_file() && entry.path().extension() == ".toml") {
+      std::error_code fileEc;
+      if (entry.path().extension() == ".toml" && entry.is_regular_file(fileEc) && !fileEc) {
         files.push_back(entry.path());
       }
     }

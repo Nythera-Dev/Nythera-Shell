@@ -2,6 +2,7 @@
 
 #include "app/shell_identity.h"
 #include "compositors/compositor_platform.h"
+#include "config/application_paths.h"
 #include "config/config_service.h"
 #include "core/input/keybind_matcher.h"
 #include "core/log.h"
@@ -140,11 +141,13 @@ namespace {
   constexpr int kExpandedMaxLines = 500;
 
   std::optional<std::filesystem::path> remoteNotificationIconCachePath(std::string_view url) {
-    return shellPerUserCacheDir().transform([&](const auto& cacheDir) {
-      return cacheDir
-          / "notification-icons"
-          / (std::to_string(std::hash<std::string_view>{}(url)) + ".img");
-    });
+    const auto cacheDir = FileUtils::applicationCacheDir(kShellApplicationPathScope, true);
+    if (cacheDir.empty()) {
+      return std::nullopt;
+    }
+    return std::filesystem::path(cacheDir)
+        / "notification-icons"
+        / (std::to_string(std::hash<std::string_view>{}(url)) + ".img");
   }
 
   std::string normalizeLocalIconPath(std::string_view iconValue) {

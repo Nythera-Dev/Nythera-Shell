@@ -734,11 +734,19 @@ bool WeatherService::coordinatesValid() const noexcept {
 }
 
 std::optional<std::filesystem::path> WeatherService::transportCacheDir() {
-  return shellPerUserCacheDir().transform([](const auto& cache) { return cache / "weather"; });
+  const auto cache = FileUtils::applicationCacheDir(kShellApplicationPathScope, true);
+  if (cache.empty()) {
+    return std::nullopt;
+  }
+  return std::filesystem::path(cache) / "weather";
 }
 
 std::optional<std::filesystem::path> WeatherService::stateCacheFilePath() {
-  return shellPerUserCacheDir().transform([](const auto& cache) { return cache / "weather.json"; });
+  const auto cache = FileUtils::applicationCacheDir(kShellApplicationPathScope, true);
+  if (cache.empty()) {
+    return std::nullopt;
+  }
+  return std::filesystem::path(cache) / "weather.json";
 }
 
 std::string WeatherService::formatCoordinate(double value) { return std::format("{:.4F}", value); }

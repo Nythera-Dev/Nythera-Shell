@@ -2,6 +2,7 @@
 
 #include "app/shell_identity.h"
 #include "compositors/compositor_platform.h"
+#include "config/application_paths.h"
 #include "config/config_service.h"
 #include "config/config_types.h"
 #include "core/deferred_call.h"
@@ -842,10 +843,12 @@ namespace {
   }
 
   std::optional<std::filesystem::path> remoteIconCachePath(std::string_view url) {
-    return shellPerUserCacheDir().transform([&](const auto& cacheDir) {
-      const std::size_t hash = std::hash<std::string_view>{}(url);
-      return cacheDir / "notification-icons" / (std::to_string(hash) + ".img");
-    });
+    const auto cacheDir = FileUtils::applicationCacheDir(kShellApplicationPathScope, true);
+    if (cacheDir.empty()) {
+      return std::nullopt;
+    }
+    const std::size_t hash = std::hash<std::string_view>{}(url);
+    return std::filesystem::path(cacheDir) / "notification-icons" / (std::to_string(hash) + ".img");
   }
 
 } // namespace
