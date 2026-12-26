@@ -336,7 +336,8 @@ namespace nythera::theme {
         && a.templates == b.templates
         && a.defaultMode == b.defaultMode
         && a.imagePath == b.imagePath
-        && a.schemeType == b.schemeType;
+        && a.schemeType == b.schemeType
+        && a.communityCacheStates == b.communityCacheStates;
   }
 
   void TemplateApplyService::registerIpc(IpcService& ipc) {
@@ -357,6 +358,14 @@ namespace nythera::theme {
   ) const {
     const Config& config = m_config.config();
     const ThemeConfig& theme = config.theme;
+    std::vector<std::string> communityCacheStates;
+    if (theme.templates.enableCommunityTemplates) {
+      for (const auto& id : theme.templates.communityIds) {
+        communityCacheStates.push_back(
+            isSafeCommunityTemplateId(id) ? communityTemplateCacheState(id) : std::string{}
+        );
+      }
+    }
     return ApplyRequest{
         .palette = palette,
         .templates = theme.templates,
@@ -364,6 +373,7 @@ namespace nythera::theme {
         .defaultMode = std::string(defaultMode),
         .imagePath = m_config.getPaletteWallpaperPath(),
         .schemeType = schemeTypeFromConfig(theme),
+        .communityCacheStates = std::move(communityCacheStates),
     };
   }
 

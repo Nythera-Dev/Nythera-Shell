@@ -9,6 +9,7 @@
 #include "core/ui_phase.h"
 #include "ipc/ipc_arg_parse.h"
 #include "ipc/ipc_service.h"
+#include "render/core/render_math.h"
 #include "render/core/renderer.h"
 #include "render/render_context.h"
 #include "render/render_target.h"
@@ -202,16 +203,21 @@ namespace {
 
   bool isRightPosition(const std::string& position) { return position.ends_with("_right"); }
 
-  float cardBaseX(float surfaceWidth, float cardW) {
-    return std::round((surfaceWidth - cardW) * 0.5F);
+  float cardBaseX(float surfaceWidth, float cardW, float pixelScale) {
+    return snapToBufferPixel((surfaceWidth - cardW) * 0.5F, pixelScale);
   }
 
-  float cardBaseYForPosition(const std::string& position, float surfaceHeight, float cardH) {
+  float cardBaseYForPosition(
+      const std::string& position,
+      float surfaceHeight,
+      float cardH,
+      float pixelScale
+  ) {
     if (isBottomPosition(position)) {
       return std::max(0.0F, surfaceHeight - cardH);
     }
     if (isCenterPosition(position)) {
-      return std::round((surfaceHeight - cardH) * 0.5F);
+      return snapToBufferPixel((surfaceHeight - cardH) * 0.5F, pixelScale);
     }
     return 0.0F;
   }
@@ -833,8 +839,9 @@ void OsdOverlay::buildScene(Instance& inst, std::uint32_t width, std::uint32_t h
   inst.sceneRoot->setOpacity(1.0F);
   inst.surface->setSceneRoot(inst.sceneRoot.get());
 
-  const float cardX = cardBaseX(w, cw);
-  const float cardY = cardBaseYForPosition(m_lastPosition, h, ch);
+  const float pixelScale = renderer.renderScale();
+  const float cardX = cardBaseX(w, cw, pixelScale);
+  const float cardY = cardBaseYForPosition(m_lastPosition, h, ch, pixelScale);
   const float backgroundOpacity = osdBackgroundOpacity(m_config);
   const ColorSpec borderColor = osdBorderColor(m_config);
   const float border = osdBorderWidth(m_config, s);
@@ -998,8 +1005,9 @@ void OsdOverlay::updateInstanceContent(Instance& inst) {
   inst.progress->setProgress(m_content.progress);
   Renderer& renderer = inst.surface->renderTarget().renderer();
   inst.row->layout(renderer);
-  const float rowX = std::round((cw - inst.row->width()) * 0.5F);
-  const float rowY = std::round((ch - inst.row->height()) * 0.5F);
+  const float pixelScale = renderer.renderScale();
+  const float rowX = snapToBufferPixel((cw - inst.row->width()) * 0.5F, pixelScale);
+  const float rowY = snapToBufferPixel((ch - inst.row->height()) * 0.5F, pixelScale);
   inst.rowBaseX = vertical ? rowX : cardPadding(s);
   inst.rowBaseY = rowY;
   inst.row->setPosition(inst.rowBaseX, inst.rowBaseY);
@@ -1037,8 +1045,11 @@ void OsdOverlay::applyReveal(Instance& inst, float reveal) {
 
   const float cw = inst.cardWidth;
   const float ch = inst.cardHeight;
-  const float baseX = cardBaseX(inst.sceneRoot->width(), cw);
-  const float baseY = cardBaseYForPosition(m_lastPosition, inst.sceneRoot->height(), ch);
+  const float pixelScale =
+      inst.surface != nullptr ? inst.surface->renderTarget().renderer().renderScale() : 1.0F;
+  const float baseX = cardBaseX(inst.sceneRoot->width(), cw, pixelScale);
+  const float baseY =
+      cardBaseYForPosition(m_lastPosition, inst.sceneRoot->height(), ch, pixelScale);
   const float r = std::clamp(reveal, 0.0F, 1.0F);
 
   if (inst.row != nullptr) {

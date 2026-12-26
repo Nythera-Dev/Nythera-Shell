@@ -180,6 +180,7 @@ UmbrielWorkspaceBackend::workspaceWindows(const std::string& outputName) const {
             .y = window.y,
             .outputName = window.output,
             .minimizeState = window.minimizeState,
+            .tabIndex = window.details.tabIndex,
         }
     );
   }

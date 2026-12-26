@@ -78,6 +78,7 @@ public:
   [[nodiscard]] bool hasXdgShell() const noexcept;
   [[nodiscard]] bool hasXdgActivation() const noexcept;
   [[nodiscard]] std::string requestActivationToken(wl_surface* surface) const;
+  [[nodiscard]] std::string requestActivationToken(wl_surface* surface, std::uint32_t serial) const;
   [[nodiscard]] bool hasGammaControl() const noexcept;
   [[nodiscard]] const std::vector<WaylandOutput>& outputs() const noexcept;
   [[nodiscard]] const WaylandOutput* findOutputByWl(wl_output* output) const;
@@ -250,6 +251,9 @@ public:
   bool requestSessionExit() const;
   bool setOutputPower(bool on) const;
   void setOutputPowerOffPending(bool pending) noexcept { m_outputPowerOffPending = pending; }
+  /// Connector name to powered-on state, for outputs the compositor reports. Empty without
+  /// compositor feedback.
+  std::unordered_map<std::string, bool> outputPowerStates() const;
   bool shouldSuppressLockTransition() const;
   void setOutputPowerChangeCallback(const ChangeCallback& callback);
 

@@ -29,7 +29,7 @@
   "bar": {
     "screenshot": {
       "choose-display": "Vyberte displej",
-      "confirm-region": "Enter nebo Space pro zachycení · Esc pro zrušení · označit tažením",
+      "confirm-region": "{copy} pro kopírování · {save} pro uložení · Enter nebo Mezerník pro výchozí hodnoty · {cancel} pro zrušení · Přetažením znovu vyberete",
       "fullscreen": "Celá obrazovka",
       "region": "Vybrat oblast"
     },
@@ -109,7 +109,7 @@
       "weather": {
         "default": "Počasí",
         "error": "Chyba počasí",
-        "loading": "Načítání počasí…",
+        "loading": "Počasí…",
         "no-location": "Žádná poloha",
         "off": "Počasí vypnuto"
       }
@@ -160,7 +160,7 @@
       "choose-effects-profile": "Vyberte profil",
       "effects-profile": "Efekty",
       "input-device-prefix": "Vstup",
-      "no-application-audio": "Žádný zvuk z aplikací",
+      "no-application-audio": "Žádný zvuk aplikací",
       "no-application-audio-body": "Momentálně nejsou k dispozici žádné přehrávací streamy aplikací.",
       "no-input-devices": "Žádná vstupní zařízení",
       "no-input-devices-body": "Momentálně nejsou k dispozici žádné zdroje záznamu.",
@@ -190,7 +190,7 @@
         "pin-code": "Zadejte PIN zobrazený na zařízení:"
       },
       "reject": "Odmítnout",
-      "rfkill-blocked": "Bluetooth je blokován systémem. Zapněte jej pro odstranění blokace.",
+      "rfkill-blocked": "Bluetooth je blokován systémem. Zapněte jej pro zrušení blokování.",
       "sections": {
         "available": "Dostupná",
         "connected": "Připojená",
@@ -250,7 +250,7 @@
       "wired-connection": "Drátové připojení"
     },
     "notifications": {
-      "clear-all": "Smazat všechny oznámení",
+      "clear-all": "Smazat všechna oznámení",
       "dnd-off": "Vypnout režim Nerušit",
       "dnd-on": "Zapnout režim Nerušit",
       "empty-body": "Zde se zobrazí nedávná oznámení.",
@@ -278,7 +278,7 @@
     },
     "screen-time": {
       "disabled": "Sledování času u obrazovky je vypnuté. Povolte jej v Nastavení pro zaznamenávání použití aplikací.",
-      "empty": "Zatím nebylo zaznamenáno žádné použití aplikací. Zaměřte okno pro zahájení sledování.",
+      "empty": "Zatím nebylo zaznamenáno žádné použití aplikací. Pro zahájení sledování aktivujte okno.",
       "hour-0": "0:00",
       "hour-12": "12:00",
       "hour-18": "18:00",
@@ -300,7 +300,7 @@
         "dark": "Tmavý režim",
         "light": "Světlý režim"
       },
-      "keyboard-layout": "Rozložení",
+      "keyboard-layout": "Rozložení klávesnice",
       "media": "Média",
       "mic-mute": "Mikrofon",
       "nightlight": "Noční osvětlení",
@@ -379,7 +379,7 @@
       "forecast-placeholder": {
         "day": "Neděle",
         "description": "Počasí",
-        "temperature": "10 / 4 °C"
+        "temperature": "10 / 4°C"
       },
       "forecast-view": {
         "daily": "Denně",
@@ -397,7 +397,7 @@
       "location-unavailable": "Poloha není k dispozici",
       "no-location-body": "Přidej svou adresu nebo povol automatické určení polohy v nastavení Polohy.",
       "no-location-title": "Žádná poloha nenastavena",
-      "refreshing": "Obnovování počasí…",
+      "refreshing": "Aktualizace počasí…",
       "waiting": "Čekání na údaje o počasí"
     }
   },
@@ -424,7 +424,7 @@
         "background": "Pozadí",
         "background-color": "Barva",
         "background-opacity": "Průhlednost",
-        "background-padding": "Odsazení",
+        "background-padding": "Vnitřní odsazení",
         "background-radius": "Zaoblení",
         "background-section": "Pozadí",
         "bands": "Pásy",
@@ -442,17 +442,17 @@
         "color-2": "Barva dvě",
         "color2": "Barva 2",
         "command": "Příkaz",
-        "custom-color": "Vlastní…",
+        "custom-color": "Vlastní",
         "description": "Popis",
         "display": "Zobrazení",
-        "display-gauge": "Gauge",
+        "display-gauge": "Ukazatel",
         "display-graph": "Graf",
         "fade-when-idle": "Při nečinnosti ztlumit",
         "font-family": "Písmo",
         "font-family-default": "Výchozí systémové",
         "forecast-days": "Dny předpovědi",
         "format": "Formát",
-        "gauge-layout": "Rozložení Gauge",
+        "gauge-layout": "Rozložení ukazatele",
         "glyph": "Symbol",
         "hide-when-no-media": "Skrýt, když se nic nepřehrává",
         "highlight-color": "Barva zvýraznění",
@@ -503,7 +503,7 @@
         "variant": "Styl",
         "variant-default": "Výchozí",
         "variant-destructive": "Destruktivní",
-        "variant-ghost": "Ghost",
+        "variant-ghost": "Průhledný",
         "variant-outline": "Obrys",
         "variant-primary": "Primární",
         "variant-secondary": "Sekundární",
@@ -520,7 +520,7 @@
       },
       "title": "Desktopové widgety",
       "types": {
-        "audio-visualizer": "Zvukový vizualizér",
+        "audio-visualizer": "Zvuková vizualizace",
         "button": "Tlačítko",
         "clock": "Hodiny",
         "fancy-audio-visualizer": "Pokročilý zvukový vizualizér",
@@ -537,7 +537,7 @@
     },
     "weather": {
       "error": "Chyba",
-      "loading": "Načítání",
+      "loading": "Načítání...",
       "no-location": "Žádná poloha",
       "off": "Počasí vypnuto"
     }
@@ -667,7 +667,7 @@
       "calendar-google-connect-timeout": "Autorizace Google vypršela. Spusťte připojení znovu, až budete připraveni se přihlásit.",
       "dbus-disabled": "DBus oznámení jsou vypnuta",
       "desktop-widgets-editor": "Editor widgetů",
-      "desktop-widgets-editor-enabled": "Editor desktopových widgetů je zapnutý. Přepněte na prázdnou plochu pro zobrazení překryvu editoru.",
+      "desktop-widgets-editor-enabled": "Editor widgetů je zapnutý. Přepněte na prázdnou pracovní plochu, aby otevřená okna editor nezakrývala.",
       "greeter-sync": "Nythera Greeter",
       "greeter-sync-pending": "Čeká se na schválení administrátorem pro zápis do greetera.",
       "greeter-sync-pending-console": "Čeká se na schválení administrátorem. Potvrď polkit výzvu v Nythera, na TTY nebo konzoli, nebo spusť pkexec ručně.",
@@ -679,7 +679,7 @@
       "launcher-usage-reset-success": "Údaje o použití byly vymazány.",
       "lockscreen-widgets-editor": "Editor widgetů zamykací obrazovky",
       "lockscreen-widgets-editor-blocked-locked": "Odemkněte relaci před úpravou widgetů zamykací obrazovky.",
-      "lockscreen-widgets-editor-enabled": "Editor widgetů zamykací obrazovky je zapnutý. Uspořádejte widgety v náhledu a poté uzamkněte relaci pro ověření rozvržení.",
+      "lockscreen-widgets-editor-enabled": "Editor widgetů zamykací obrazovky je zapnutý. Přepněte na prázdnou pracovní plochu, aby otevřená okna nezakrývala editor.",
       "mpris-disabled": "MPRIS vypnutý",
       "polkit-agent": "Polkit Agent",
       "polkit-no-session": "Polkit agent vyžaduje logind, elogind nebo XDG_SESSION_ID. Na seatd-only sestavách se nemůže registrovat pro grafické výzvy. Pro synchronizaci greetera použij pkexec v terminálu, nebo nainstaluj elogind pro autentizaci v rámci sezení.",
@@ -754,7 +754,7 @@
       "tooltip": {
         "device": "Baterie",
         "device-numbered": "Baterie {index}",
-        "health": "Stav",
+        "health": "Kondice",
         "rate": "Rychlost",
         "status": "Stav",
         "time-left": "Zbývající čas",
@@ -847,13 +847,13 @@
       "bar": {
         "create": "Vytvořit",
         "delete": "Smazat",
-        "delete-confirm-desc": "Tento panelem vytvořený přes GUI bude odstraněn ze settings.toml.",
+        "delete-confirm-desc": "Tato lišta vytvořená přes GUI bude odstraněna ze settings.toml.",
         "delete-confirm-title": "Smazat „{name}“?",
         "id-placeholder": "ID panelu",
         "management": "Panel",
         "move-down": "Posunout dolů",
         "move-up": "Posunout nahoru",
-        "new": "Nový panel",
+        "new": "Nová lišta",
         "rename": "Přejmenovat",
         "rename-save": "Uložit"
       },
@@ -893,10 +893,10 @@
           "opacity": "Průhlednost",
           "opacity-description": "Průhlednost pozadí kapsle",
           "orphan": "Neznámá skupina",
-          "padding": "Odsazení",
+          "padding": "Vnitřní odsazení",
           "padding-description": "Vnitřní odsazení mezi okrajem kapsle a widgety v pixelech",
           "radius": "Zaoblení",
-          "radius-description": "Poloměr zaoblení rohů kapsle v pixelech; Auto dědí zaoblení panelu",
+          "radius-description": "Poloměr zaoblení rohů kapsle v pixelech; Auto dědí zaoblení lišty",
           "selected": "Vybráno: {count}",
           "style": "Styl",
           "title": "Kapslová skupina",
@@ -910,7 +910,7 @@
         "instance": {
           "create-save": "Vytvořit",
           "delete": "Smazat",
-          "delete-confirm-desc": "Tento pojmenovaný widget bude odstraněn ze všech panelů a jeho nastavení bude zahozeno.",
+          "delete-confirm-desc": "Tento pojmenovaný widget bude odstraněn ze všech lišt a jeho nastavení bude zahozeno.",
           "delete-confirm-title": "Smazat „{name}“?",
           "id-description": "Používejte pouze písmena, čísla, podtržítka nebo pomlčky. Bez mezer; musí být jedinečné.",
           "id-placeholder": "ID widgetu",
@@ -967,7 +967,7 @@
         "rename": "Nepodařilo se přejmenovat přepsání monitoru."
       },
       "reset-page": "Nepodařilo se resetovat některá nastavení.",
-      "support-report": "Nepodařilo se uložit podpůrnou zprávu.",
+      "support-report": "Nepodařilo se uložit zprávu pro podporu.",
       "sync-greeter": "Nepodařilo se synchronizovat vzhled s Nythera Greeter.",
       "sync-greeter-timeout": "Synchronizace uvítací obrazovky stále čeká na schválení správcem. Zkontrolujte TTY nebo konzoli, zda se nezobrazila výzva polkit, povolte agenta polkit v nastavení Zabezpečení, nebo spusťte pkexec ručně.",
       "sync-greeter-timeout-manual": "Synchronizace uvítací obrazovky stále vyžaduje schválení správcem. Spusťte v terminálu: pkexec nythera-greeter-apply-appearance \"$XDG_RUNTIME_DIR/nythera-greeter-sync\"",
@@ -1026,7 +1026,7 @@
         "built-in": "Vestavěné",
         "capsules": "Kapsle",
         "clipboard": "Schránka",
-        "community": "Komunita",
+        "community": "Komunitní",
         "control-center": "Ovládací centrum",
         "dead-zone": "Mrtvá zóna",
         "directories": "Složky",
@@ -1046,7 +1046,7 @@
         "layout": "Rozvržení",
         "lifecycle": "Životní cyklus",
         "location": "Poloha",
-        "lock-screen": "Uzamykací obrazovka",
+        "lock-screen": "Zamykací obrazovka",
         "media": "Média",
         "monitor": "Sledování systému",
         "monitor-polling": "Intervaly kontroly",
@@ -1066,7 +1066,7 @@
         "screen-time": "Doba u obrazovky",
         "screenshot": "Snímek obrazovky",
         "security": "Zabezpečení",
-        "session-panel": "Relace",
+        "session-panel": "Panel relace",
         "shape": "Tvar",
         "system": "Systém",
         "theme": "Motiv",
@@ -1117,7 +1117,7 @@
         },
         "flags-label": "Při shodě",
         "match-label": "Aplikace",
-        "match-placeholder": "Název aplikace, desktop entry nebo kategorie…",
+        "match-placeholder": "Název aplikace, desktopová položka nebo kategorie…",
         "play-sound": "Přehrát zvuk",
         "save-history": "Uložit do historie",
         "show-toast": "Zobrazit bublinu",
@@ -1178,7 +1178,7 @@
         "top-right": "Nahoře vpravo"
       },
       "theme-role": {
-        "custom": "Vlastní…",
+        "custom": "Vlastní",
         "default": "Výchozí"
       },
       "weather": {
@@ -1196,11 +1196,11 @@
           "label": "Otevřít u kliknutí"
         },
         "placement": {
-          "description": "Připojit panel k liště nebo jej vznášet poblíž jejího okraje",
+          "description": "Připojit panel k liště nebo jej zobrazit jako plovoucí poblíž jejího okraje",
           "label": "Umístění"
         },
         "position": {
-          "description": "Pozice na obrazovce, když panel plovoucí",
+          "description": "Plovoucí: Určuje, kde se panel zobrazí na obrazovce; volba „Sledovat lištu“ jej udržuje v její blízkosti. Připojený: Pozice podél okraje lišty jej zarovná k příslušnému konci lišty",
           "label": "Pozice"
         }
       },
@@ -1240,7 +1240,7 @@
         "remove": "Odebrat zdroj",
         "save": "Uložit",
         "title": "Zdroje",
-        "update": "Aktualizovat"
+        "update": "Aktualizovat zdroj"
       },
       "store": {
         "add": "Přidat do Noctalie",
@@ -1265,7 +1265,7 @@
           "label": "Animace"
         },
         "app-icon-color": {
-          "description": "Barva palety použitá při obarvování ikon aplikací",
+          "description": "Sdílená barva palety pro komponenty s povolenou funkcí Barvení ikon aplikací",
           "label": "Barva ikon aplikací"
         },
         "app-icon-colorize": {
@@ -1314,7 +1314,7 @@
           "label": "Zdroj palety"
         },
         "theme-mode": {
-          "description": "Vybrat tmavý, světlý nebo automatický režim podle denní doby",
+          "description": "Zvolit tmavý nebo světlý režim, případně automatické přepínání podle denní doby. Nastavení se prostřednictvím šablon použije také v aplikacích.",
           "label": "Režim motivu"
         },
         "ui-scale": {
@@ -1341,7 +1341,7 @@
       },
       "bar": {
         "auto-hide": {
-          "description": "Automaticky skrýt lištu, když se nepoužívá"
+          "description": "Vypnuto ponechá lištu viditelnou; Zapnuto ji skryje, dokud nepřesunete ukazatel k okraji obrazovky; Chytrý zobrazí lištu na prázdné pracovní ploše a skryje ji, když jsou otevřená okna"
         },
         "background-opacity": {
           "description": "Průhlednost pozadí lišty"
@@ -1375,7 +1375,7 @@
           "label": "Vnitřní odsazení kapsle"
         },
         "capsule-radius": {
-          "description": "Výchozí poloměr rohů pro kapsle widgetů, pilulky ploch a skupiny ploch hlavního panelu; ponechte prázdné pro automatický tvar pilulky nebo nastavte 0 pro pravé úhly",
+          "description": "Výchozí poloměr rohů pro kapsle widgetů, pilulky pracovních ploch a skupiny pracovních ploch hlavního panelu; ponechte prázdné pro automatický tvar pilulky nebo nastavte 0 pro ostré rohy",
           "label": "Poloměr kapsle"
         },
         "capsule-thickness": {
@@ -1398,22 +1398,22 @@
           "label": "Měřítko obsahu"
         },
         "corner-bottom-left": {
-          "description": "Poloměr dolního levého rohu lišty; záporné hodnoty vytvoří konkávní roh, pokud tento roh nesměřuje k okraji obrazovky"
+          "description": "Poloměr levého dolního rohu lišty"
         },
         "corner-bottom-right": {
-          "description": "Poloměr dolního pravého rohu lišty; záporné hodnoty vytvoří konkávní roh, pokud tento roh nesměřuje k okraji obrazovky"
+          "description": "Poloměr pravého dolního rohu lišty"
         },
         "corner-radius": {
           "description": "Poloměr rohů lišty"
         },
         "corner-top-left": {
-          "description": "Poloměr horního levého rohu lišty; záporné hodnoty vytvoří konkávní roh, pokud tento roh nesměřuje k okraji obrazovky"
+          "description": "Poloměr levého horního rohu pro lištu"
         },
         "corner-top-right": {
-          "description": "Poloměr horního pravého rohu lišty; záporné hodnoty vytvoří konkávní roh, pokud tento roh nesměřuje k okraji obrazovky"
+          "description": "Poloměr pravého horního rohu pro lištu"
         },
         "edge-margin": {
-          "description": "Mezera mezi lištou a okrajem obrazovky, na kterém sedí. Nastavením na 0 px ji přisadíte přímo k okraji."
+          "description": "Mezera mezi lištou a okrajem obrazovky, u kterého leží; nastavte na 0 px, aby přiléhala přímo k tomuto okraji"
         },
         "enabled": {
           "description": "Zobrazit nebo skrýt tuto lištu"
@@ -1423,10 +1423,10 @@
           "label": "Widgety na konci"
         },
         "ends-margin": {
-          "description": "Zkracuje lištu z obou konců po její délce. Nastavením na 0 px získáte lištu přes celou šířku nebo výšku."
+          "description": "Zkracuje lištu v pixelech, nebo v procentech z obrazovky z obou konců po její délce. Nastavením na 0px získáte lištu v její plné šířce nebo výšce"
         },
         "font-family": {
-          "description": "Písmo pro widgety této lišty; ponechte prázdné pro zdědění globálního písma. Rodina písma jednotlivého widgetu toto přepíše.",
+          "description": "Písmo pro widgety této lišty; ponechte prázdné pro zdědění globálního písma (nastavení Rodina písma u jednotlivých widgetů má přednost)",
           "label": "Rodina písma"
         },
         "font-weight": {
@@ -1434,7 +1434,7 @@
           "label": "Řez písma"
         },
         "layer": {
-          "description": "Použijte Overlay pro zobrazení lišty nad aplikacemi na celou obrazovku. Připojené panely lištu následují.",
+          "description": "Nahoře zůstává pod celoobrazovkovými aplikacemi, Překryv zůstává nad nimi a Automaticky se přesune nad ně pouze tehdy, když je připojený panel otevřený",
           "label": "Vrstva Wayland"
         },
         "opposite-edge-margin": {
@@ -1445,7 +1445,7 @@
           "label": "Přesah panelu"
         },
         "position": {
-          "description": "Na kterém okraji obrazovky lišta sedí"
+          "description": "Na kterém okraji obrazovky je lišta umístěna"
         },
         "reserve-space": {
           "description": "Odsunout okna od okraje lišty"
@@ -1520,7 +1520,7 @@
           "label": "Příkaz"
         },
         "screen-corners-enabled": {
-          "description": "Zaoblit rohy obrazovky černým překrytím",
+          "description": "Zaoblit rohy obrazovky černým překryvem",
           "label": "Zaoblené rohy obrazovky"
         },
         "screen-corners-size": {
@@ -1539,11 +1539,11 @@
       },
       "dock": {
         "active-icon-opacity": {
-          "description": "Průhlednost zaměřené ikony docku",
+          "description": "Průhlednost zaměřené ikony doku",
           "label": "Průhlednost aktivní ikony"
         },
         "active-icon-scale": {
-          "description": "Velikost zaměřené ikony docku",
+          "description": "Velikost zaměřené ikony doku",
           "label": "Měřítko aktivní ikony"
         },
         "active-monitor-only": {
@@ -1551,64 +1551,64 @@
           "label": "Pouze aktivní monitor"
         },
         "auto-hide": {
-          "description": "Automaticky skrýt dock, když se nepoužívá"
+          "description": "Vypnuto ponechá dok viditelný; Zapnuto jej skryje, dokud nepřesunete ukazatel k okraji obrazovky; Chytrý zobrazí dok na prázdné pracovní ploše a skryje jej, když jsou otevřená okna"
         },
         "background-opacity": {
-          "description": "Průhlednost pozadí docku"
+          "description": "Průhlednost pozadí doku"
         },
         "corner-bottom-left": {
-          "description": "Poloměr dolního levého rohu docku"
+          "description": "Poloměr dolního levého rohu doku"
         },
         "corner-bottom-right": {
-          "description": "Poloměr dolního pravého rohu docku"
+          "description": "Poloměr dolního pravého rohu doku"
         },
         "corner-radius": {
-          "description": "Poloměr rohů docku"
+          "description": "Poloměr rohů doku"
         },
         "corner-top-left": {
-          "description": "Poloměr horního levého rohu docku"
+          "description": "Poloměr horního levého rohu doku"
         },
         "corner-top-right": {
-          "description": "Poloměr horního pravého rohu docku"
+          "description": "Poloměr horního pravého rohu doku"
         },
         "cross-axis-padding": {
-          "description": "Vnitřní odsazení podél příčné osy docku (mezi ikonami a okrajem obrazovky)"
+          "description": "Vnitřní odsazení podél příčné osy doku (mezi ikonami a okrajem obrazovky)"
         },
         "edge-margin": {
-          "description": "Vzdálenost od nejbližšího okraje obrazovky; kladné hodnoty odsunou dock plovoucím způsobem od okraje"
+          "description": "Vzdálenost od nejbližšího okraje obrazovky; kladné hodnoty odsunou dok plovoucím způsobem od okraje"
         },
         "enabled": {
-          "description": "Zobrazit nebo skrýt dock"
+          "description": "Zobrazit nebo skrýt dok"
         },
         "ends-margin": {
-          "description": "Odsazení od každého konce docku podél jeho hlavní osy"
+          "description": "Odsazení od každého konce doku podél jeho hlavní osy"
         },
         "icon-size": {
-          "description": "Velikost ikon docku v pixelech",
+          "description": "Velikost ikon doku v pixelech",
           "label": "Velikost ikon"
         },
         "inactive-icon-opacity": {
-          "description": "Průhlednost nezaměřených ikon docku",
+          "description": "Průhlednost neaktivních ikon doku",
           "label": "Průhlednost neaktivní ikony"
         },
         "inactive-icon-scale": {
-          "description": "Velikost nezaměřených ikon docku",
+          "description": "Měřítko neaktivních ikon doku",
           "label": "Měřítko neaktivní ikony"
         },
         "item-spacing": {
-          "description": "Rozestup mezi položkami docku",
+          "description": "Rozestup mezi položkami doku",
           "label": "Rozestup položek"
         },
         "launcher-icon": {
-          "description": "Ikona Tabler zobrazená na tlačítku spouštěče docku",
+          "description": "Ikona Tabler zobrazená na tlačítku spouštěče doku",
           "label": "Ikona spouštěče"
         },
         "launcher-position": {
-          "description": "Zobrazit tlačítko spouštěče na začátku nebo na konci docku",
+          "description": "Zobrazit tlačítko spouštěče na začátku nebo na konci doku",
           "label": "Tlačítko spouštěče"
         },
         "magnification": {
-          "description": "Zvětšovat ikony docku poblíž ukazatele ve stylu macOS",
+          "description": "Zvětšovat ikony doku poblíž ukazatele ve stylu macOS",
           "label": "Zvětšování"
         },
         "magnification-scale": {
@@ -1616,23 +1616,23 @@
           "label": "Míra zvětšování"
         },
         "main-axis-padding": {
-          "description": "Vnitřní odsazení podél hlavní osy docku (mezi ikonami a krátkými konci kapsle)"
+          "description": "Vnitřní odsazení na koncích řady ikon (před první a za poslední ikonou)"
         },
         "pinned-apps": {
-          "description": "ID desktop entry aplikací připnutých k docku",
+          "description": "ID desktop entry aplikací připnutých k doku",
           "label": "Připnuté aplikace"
         },
         "position": {
-          "description": "Na kterém okraji obrazovky dock sedí"
+          "description": "Na kterém okraji obrazovky se dok nachází"
         },
         "reserve-space": {
-          "description": "Odsunout okna od okraje docku"
+          "description": "Odsunout okna od okraje doku"
         },
         "shadow": {
-          "description": "Vrhat globální stín povrchu z docku"
+          "description": "Vrhat globální stín povrchu z doku"
         },
         "show-dots": {
-          "description": "Zobrazit tečky běžících oken vedle ikon docku",
+          "description": "Zobrazit tečky spuštěných oken pod ikonami v doku",
           "label": "Zobrazit tečky"
         },
         "show-instance-count": {
@@ -1723,11 +1723,11 @@
       },
       "idle": {
         "behaviors": {
-          "description": "Pojmenované akce nečinnosti s přednastaveními (zamknout, vypnout displeje, uspat) nebo vlastními příkazy, časovými limity, párováním obnovení a pořadím",
+          "description": "Pojmenované akce při nečinnosti s předvolbami (uzamknout, vypnout obrazovku, uspat) nebo vlastními příkazy, časovými limity, párováním obnovení a pořadím",
           "label": "Chování"
         },
         "pre-action-fade": {
-          "description": "Počet sekund ztmavení celé obrazovky před příkazem nečinnosti; použijte 0 pro vypnutí",
+          "description": "Sekundy celoobrazovkového ztlumení před příkazem nečinnosti (0 vypne)",
           "label": "Ztmavení při nečinnosti"
         }
       },
@@ -1767,7 +1767,7 @@
       },
       "lockscreen": {
         "allow-empty-password": {
-          "description": "Umožnit potvrzení prázdného hesla klávesou Enter. Povolte pro bezpečnostní klíč nebo jiné bezheslové PAM zásobníky; ponechte vypnuté, abyste předešli náhodnému uzamčení probouzecí klávesou.",
+          "description": "Povolit odeslání prázdného hesla klávesou Enter (zapněte pro bezpečnostní klíče nebo jiné bezheslové PAM sestavy; nechte vypnuté, abyste předešli nechtěnému uzamčení při probuzení klávesou)",
           "label": "Potvrzení prázdného hesla"
         },
         "blur-intensity": {
@@ -1775,27 +1775,27 @@
           "label": "Intenzita rozostření"
         },
         "blurred-desktop": {
-          "description": "Použít snímek plochy jako pozadí uzamykací obrazovky",
+          "description": "Použít snímek plochy jako pozadí zamykací obrazovky",
           "label": "Snímek plochy"
         },
         "enabled": {
           "description": "Povolit uzamčení relace, integraci logind a akce zamykání",
-          "label": "Uzamykací obrazovka"
+          "label": "Zamykací obrazovka"
         },
         "fingerprint": {
           "description": "Odemknout otiskem prstu přes fprintd, spolu se zadáním hesla",
           "label": "Odemknutí otiskem prstu"
         },
         "monitors": {
-          "description": "Vybrat, které monitory zobrazují uzamykací obrazovku; ponechte prázdné pro zobrazení na všech monitorech",
+          "description": "Vybrat, které monitory zobrazují zamykací obrazovku; ponechte prázdné pro zobrazení na všech monitorech",
           "label": "Monitory"
         },
         "tint-intensity": {
-          "description": "Zabarvení povrchovou barvou přes pozadí uzamykací obrazovky",
+          "description": "Intenzita odstínu na pozadí zamykací obrazovky",
           "label": "Intenzita zabarvení"
         },
         "wallpaper": {
-          "description": "Vlastní obrázek pro pozadí uzamykací obrazovky. Ponechte prázdné pro použití tapety plochy.",
+          "description": "Vlastní obrázek pro pozadí zamykací obrazovky; ponechte prázdné pro použití tapety plochy",
           "label": "Tapeta",
           "placeholder": "Použít tapetu plochy"
         },
@@ -1834,11 +1834,11 @@
           "label": "Filtry oznámení"
         },
         "layer": {
-          "description": "Použijte Overlay pro zobrazení bublin oznámení nad aplikacemi na celou obrazovku.",
+          "description": "Použít překryvnou vrstvu k zobrazení vyskakovacích oznámení nad aplikacemi na celou obrazovku",
           "label": "Vrstva Wayland"
         },
         "monitors": {
-          "description": "Vybrat, které monitory zobrazují bubliny oznámení; ponechte prázdné pro zobrazení na všech monitorech",
+          "description": "Vyberte, které monitory zobrazují bubliny oznámení; ponechte prázdné pro zobrazení na všech monitorech",
           "label": "Monitory"
         },
         "offset-x": {
@@ -1872,7 +1872,7 @@
       },
       "panels": {
         "borders": {
-          "description": "Vykreslit obrys na panelech a kartách sekcí uvnitř panelů",
+          "description": "Vykreslit obrys na plovoucích panelech",
           "label": "Obrysy"
         },
         "control-center-sidebar": {
@@ -1884,11 +1884,11 @@
           "label": "Boční panel při otevírání karty"
         },
         "control-center-tabs": {
-          "description": "Vybrat, které karty se zobrazí v ovládacím centru; nezaškrtnuté karty jsou skryté",
+          "description": "Vyberte, které karty se zobrazí v Ovládacím centru; nezaškrtnuté karty budou skryté",
           "label": "Karty ovládacího centra"
         },
         "control-center-width": {
-          "description": "Šířka panelu ovládacího centra v pixelech (kompaktní a bezpanelové režimy se z ní zmenšují)",
+          "description": "Šířka panelu Ovládacího centra v pixelech (kompaktní režim a režim bez postranního panelu používají menší hodnoty)",
           "label": "Šířka ovládacího centra"
         },
         "floating-offset": {
@@ -1900,7 +1900,7 @@
           "label": "Domovské zkratky"
         },
         "launcher-categories": {
-          "description": "Zobrazit filtry kategorií ve spouštěči; odhalte klávesou F6, poté procházejte pomocí F6 a Shift+F6",
+          "description": "Zobrazovat pod vyhledávacím polem filtry „Vše“, „Nedávno použité“ a jednotlivé kategorie",
           "label": "Zobrazit kategorie"
         },
         "launcher-compact": {
@@ -1913,7 +1913,7 @@
         },
         "launcher-reset-usage": {
           "button": "Obnovit",
-          "description": "Vymazat počty spuštění a historii nedávno použitých, používané pro řazení spouštěče",
+          "description": "Vymazat historii spouštěče používanou pro seznam nedávno použitých aplikací a řazení podle četnosti používání",
           "label": "Obnovit data o používání"
         },
         "launcher-session-search": {
@@ -1925,7 +1925,7 @@
           "label": "Zobrazit ikony aplikací"
         },
         "launcher-sort-by-usage": {
-          "description": "Posunout často používané aplikace nahoru a zobrazit filtr kategorie Nedávno použité",
+          "description": "Upřednostňovat často používané položky při běžném procházení i vyhledávání",
           "label": "Řadit podle používání"
         },
         "open-near-click-clipboard": {
@@ -1965,7 +1965,7 @@
           "label": "Umístění"
         },
         "placement-session": {
-          "description": "Vybrat, zda se nabídka relace připojí k liště nebo bude plovoucí na zvolené pozici obrazovky",
+          "description": "Zvolte, zda se panel relace připojí k liště, nebo bude plovoucí na zvolené pozici obrazovky",
           "label": "Umístění"
         },
         "placement-wallpaper": {
@@ -1973,27 +1973,27 @@
           "label": "Umístění"
         },
         "position-clipboard": {
-          "description": "Kde se schránka na obrazovce vznáší; Sledovat lištu ji udrží poblíž lišty",
+          "description": "Plovoucí: Určuje umístění schránky na obrazovce. Volba „Sledovat lištu“ ji udržuje v její blízkosti. Připojené: Zvolená pozice podél okraje lišty zarovná schránku k příslušnému konci lišty",
           "label": "Pozice"
         },
         "position-control-center": {
-          "description": "Kde se Ovládací centrum na obrazovce vznáší; Sledovat lištu ho udrží poblíž lišty",
+          "description": "Plovoucí: Určuje umístění Ovládacího centra na obrazovce. Volba „Sledovat lištu“ jej udržuje v její blízkosti. Připojené: Zvolená pozice podél okraje lišty zarovná Ovládací centrum k příslušnému konci lišty",
           "label": "Pozice"
         },
         "position-launcher": {
-          "description": "Kde se spouštěč na obrazovce vznáší; Sledovat lištu ho udrží poblíž lišty",
+          "description": "Plovoucí: Určuje umístění spouštěče na obrazovce. Volba „Sledovat lištu“ jej udržuje v blízkosti lišty. Připojené: Zvolená pozice podél okraje lišty zarovná spouštěč k příslušnému konci lišty",
           "label": "Pozice"
         },
         "position-polkit": {
-          "description": "Kde se výzva polkit na obrazovce vznáší; Sledovat lištu ji udrží poblíž lišty",
+          "description": "Plovoucí: Určuje umístění autorizačního dialogu Polkit na obrazovce. Volba „Sledovat lištu“ jej udržuje v blízkosti lišty. Připojené: Zvolená pozice podél okraje lišty zarovná autorizační dialog k příslušnému konci lišty",
           "label": "Pozice"
         },
         "position-session": {
-          "description": "Kde se nabídka relace na obrazovce vznáší; Sledovat lištu ji udrží poblíž lišty",
+          "description": "Plovoucí: Určuje umístění panelu relací na obrazovce. Volba „Sledovat lištu“ jej udržuje v blízkosti lišty. Připojené: Zvolená pozice podél okraje lišty zarovná panel relací k příslušnému konci lišty",
           "label": "Pozice"
         },
         "position-wallpaper": {
-          "description": "Kde se výběr tapety na obrazovce vznáší; Sledovat lištu ho udrží poblíž lišty",
+          "description": "Plovoucí: Určuje umístění výběru tapety na obrazovce. Volba „Sledovat lištu“ jej udržuje v blízkosti lišty. Připojené: Zvolená pozice podél okraje lišty zarovná výběr tapety k příslušnému konci lišty",
           "label": "Pozice"
         },
         "shadow": {
@@ -2006,7 +2006,7 @@
       },
       "power": {
         "session-actions": {
-          "description": "Položky nabídky napájení, jejich pořadí, vlastní příkazy a ikony",
+          "description": "Položky panelu relace, pořadí, vlastní příkazy a ikony",
           "label": "Položky"
         }
       },
@@ -2021,7 +2021,7 @@
         },
         "calendar-add": {
           "button": "Přidat účet",
-          "description": "Přidat účty iCloud, CalDAV nebo Google",
+          "description": "Přidat účet iCloud, CalDAV, Google nebo adresu URL kalendáře ICS",
           "label": "Kalendářní účty"
         },
         "calendar-edit": {
@@ -2084,7 +2084,7 @@
           "placeholder": "/cesta/ke/zvuku.wav"
         },
         "shell-sounds": {
-          "description": "Přehrávat zvukové efekty pro události shellu",
+          "description": "Hlavní přepínač zvukových efektů prostředí",
           "label": "Zvuky shellu"
         },
         "sound-volume": {
@@ -2101,11 +2101,11 @@
         },
         "sync-monitor-brightness": {
           "description": "Synchronizovat jas všech monitorů",
-          "label": "Synchronizovat jas monitorů"
+          "label": "Synchronizovat jas monitoru"
         },
         "system-monitor": {
           "cpu-poll": {
-            "description": "Sekund mezi vzorky vytížení procesoru, teploty procesoru a průměrné zátěže (0 vypíná)",
+            "description": "Sekundy mezi vzorky využití CPU, teploty CPU a průměrného zatížení (0 zakáže)",
             "label": "Interval kontroly CPU"
           },
           "description": "Vzorkovat statistiky procesoru, paměti, sítě, zátěže, teploty a disku",
@@ -2114,7 +2114,7 @@
             "label": "Interval kontroly disku"
           },
           "gpu-poll": {
-            "description": "Sekund mezi vzorky teploty GPU a VRAM. 0 to vypíná (výchozí), čímž se zabrání probuzení dedikované GPU; 5 je dobrý interval, pokud jej povolíte",
+            "description": "Interval v sekundách mezi měřeními teploty, vytížení a využití VRAM grafické karty; GPU se měří pouze tehdy, když některý prvek zobrazuje její statistiky, takže nečinný počítač se nikdy neprobouzí (0 zcela vypíná měření)",
             "label": "Interval kontroly GPU"
           },
           "label": "Sledování systému",
@@ -2194,7 +2194,7 @@
           "label": "Odsazení příčné osy"
         },
         "edge-margin": {
-          "label": "Okraj lišty"
+          "label": "Vnější okraj hrany"
         },
         "enabled": {
           "label": "Povoleno"
@@ -2226,7 +2226,7 @@
       },
       "shell": {
         "avatar-path": {
-          "description": "Cesta k vlastnímu obrázku avatara. Velké obrázky se automaticky oříznou a změní jim velikost.",
+          "description": "Cesta k vlastnímu obrázku avataru; velké obrázky se automaticky oříznou a změní se jejich velikost",
           "label": "Cesta k avataru",
           "placeholder": "/cesta/k/avataru.png"
         },
@@ -2247,7 +2247,7 @@
           "label": "Velikost historie"
         },
         "clipboard-image-action": {
-          "description": "Příkaz spuštěný z obrázkových položek schránky; použijte {path} pro cestu k souboru, {stdin} pro označení pozice stdin, nebo vynechte {path} pro automatické roury",
+          "description": "Příkaz spuštěný z obrázkových položek schránky; použijte {path} pro cestu k souboru, {stdin} pro označení pozice stdin, nebo vynechte {path} pro automatické předání přes rouru",
           "label": "Příkaz akce pro obrázek",
           "placeholder": "gimp {path} nebo satty -f -"
         },
@@ -2256,11 +2256,11 @@
           "label": "Formát data"
         },
         "greeter-sync-auto": {
-          "description": "Automaticky synchronizovat uvítací obrazovku při každé změně tapety, barev nebo režimu motivu",
+          "description": "Automaticky synchronizovat přihlašovací obrazovku při každé změně tapety, barev, režimu motivu nebo písma prostředí. Autorizace se i nadále řídí systémovými zásadami. Toto nastavení nepovoluje synchronizaci bez hesla.",
           "label": "Automatická synchronizace uvítací obrazovky"
         },
         "greeter-sync-privilege-command": {
-          "description": "Nahradit pkexec/run0 pro Synchronizovat nyní uvítací obrazovky. Cesta pomocníka pro aplikaci a staging adresář se přidají automaticky. Příklad: ghostty -e pkexec",
+          "description": "Přepsat způsob spouštění s oprávněním správce pro akci „Synchronizovat přihlašovací obrazovku nyní“. Režim Legacy (starší pomocný skript nebo vlastní adresář se stavem přihlašovací obrazovky) umožňuje použít jiný nástroj pro získání oprávnění správce. Omezená synchronizace automaticky přidává parametr `--sync` a vyžaduje, aby výsledný příkaz nakonec spouštěl `pkexec` (například `ghostty -e pkexec`)",
           "label": "Příkaz oprávnění pro synchronizaci uvítací obrazovky"
         },
         "launch-apps-as-systemd-services": {
@@ -2273,7 +2273,7 @@
           "placeholder": "$CMD"
         },
         "niri-overview-type-to-launch": {
-          "description": "Otevřít spouštěč při psaní v přehledu niri; používá malý povrch pro klávesové zaměření, dokud je přehled otevřený",
+          "description": "Otevřít spouštěč při psaní v přehledu niri; dokud je přehled otevřený, používá malou vrstvu pro zaměření klávesnice",
           "label": "Psaním spustit"
         },
         "offline-mode": {
@@ -2394,7 +2394,7 @@
           "label": "Obnovit data o době u obrazovky"
         },
         "screenshot-confirm-region": {
-          "description": "Po vykreslení oblasti ponechat překrytí otevřené, dokud nepotvrdíte klávesou Enter nebo mezerníkem",
+          "description": "Po vykreslení oblasti ponechat překryv otevřený, dokud nepotvrdíte klávesou Enter nebo mezerníkem",
           "label": "Potvrdit oblast"
         },
         "screenshot-copy-to-clipboard": {
@@ -2402,12 +2402,12 @@
           "label": "Kopírovat do schránky"
         },
         "screenshot-directory": {
-          "description": "Složka pro uložené soubory PNG; ponechte prázdné pro použití ~/Pictures",
+          "description": "Složka pro ukládání snímků obrazovky. Pokud ji ponecháte prázdnou, použije se výchozí adresář XDG Pictures",
           "label": "Výstupní složka",
-          "placeholder": "~/Pictures"
+          "placeholder": "Adresář XDG Pictures"
         },
         "screenshot-filename-pattern": {
-          "description": "Vzor strftime bez přípony (.png se přidá automaticky); použijte %s pro unixový čas",
+          "description": "Formátovací řetězec strftime bez přípony (přípona se doplní automaticky podle formátu). Pro unixový časový údaj použijte %s",
           "label": "Vzor názvu souboru"
         },
         "screenshot-freeze-screen": {
@@ -2424,7 +2424,7 @@
           "label": "Předat do příkazu"
         },
         "screenshot-save-to-file": {
-          "description": "Zapisovat snímky obrazovky jako soubory PNG do výstupní složky",
+          "description": "Ukládat snímky obrazovky do výstupní složky ve zvoleném formátu souboru",
           "label": "Uložit do souboru"
         },
         "show-location": {
@@ -2447,11 +2447,11 @@
       },
       "system": {
         "battery-device-warning-threshold": {
-          "description": "Přepsat práh varování baterie pro toto zařízení. Nastavením na 0 vypnete varování pro toto zařízení.",
+          "description": "Přepsat práh upozornění na baterii pro toto zařízení (0 vypne upozornění pro toto zařízení)",
           "label": "Práh varování {device}"
         },
         "battery-warning-threshold": {
-          "description": "Procento systémové baterie, při kterém nebo pod kterým shell odešle oznámení o nízkém stavu baterie a widgety baterie použijí svou varovnou barvu. Nastavením na 0 vypnete.",
+          "description": "Procento baterie systému, při kterém nebo pod kterým shell odešle oznámení o nízkém stavu baterie a widgety baterie použijí svou varovnou barvu (0 vypne)",
           "label": "Práh varování baterie"
         }
       },
@@ -2462,7 +2462,7 @@
           "label": "Vestavěné šablony"
         },
         "community-ids": {
-          "description": "Přepnout uložené komunitní šablony pro vykreslení při každé změně motivu",
+          "description": "Procházet a povolit komunitní šablony aplikované při každé změně motivu",
           "empty": "Zatím nejsou k dispozici žádné komunitní šablony. Nejprve povolte komunitní šablony a obnovte katalog.",
           "label": "Komunitní šablony"
         },
@@ -2489,11 +2489,11 @@
           "label": "Pořadí"
         },
         "automation-recursive": {
-          "description": "Prohledat vnořené složky pro tapety",
+          "description": "Hledat tapety ve vnořených složkách",
           "label": "Zahrnout podsložky"
         },
         "directory": {
-          "description": "Složka obsahující tapety",
+          "description": "Složka obsahující tapety; pokud ji ponecháte prázdnou, použije se výchozí adresář XDG Pictures",
           "label": "Složka s tapetami"
         },
         "directory-dark": {
@@ -2612,12 +2612,12 @@
         "ram-used": "Využitá RAM",
         "shared": "Sdílené",
         "short": "Krátký",
-        "swap-percent": "Procento odkládacího prostoru",
+        "swap-percent": "Swap %",
         "text": "Text",
         "text-only": "Pouze text",
         "workspace-label-centered": "Na střed",
         "workspace-label-corner": "V rohu",
-        "workspace-label-inside": "Uvnitř pilulky"
+        "workspace-label-inside": "Uvnitř kapsle"
       },
       "settings": {
         "active-color": {
@@ -2625,16 +2625,16 @@
           "label": "Aktivní barva"
         },
         "active-opacity": {
-          "description": "Průhlednost ikony aktivního (zaměřeného) okna.",
+          "description": "Průhlednost ikony pro aktivní (zaměřené) okno",
           "label": "Průhlednost aktivní ikony"
         },
         "active-pill-size": {
-          "description": "Minimální délka pilulky aktivní plochy podél lišty, jako násobek tloušťky pilulky",
+          "description": "Minimální délka pilulky aktivní pracovní plochy podél lišty jako násobek tloušťky pilulky",
           "label": "Velikost aktivní pilulky",
-          "workspaces-description": "Minimální délka pilulky aktivní plochy podél lišty, jako násobek tloušťky pilulky; popisky mohou přesáhnout tuto hodnotu"
+          "workspaces-description": "Minimální délka pilulky aktivní pracovní plochy podél lišty jako násobek tloušťky pilulky; popisky mohou přesáhnout tuto hodnotu"
         },
         "album-art-only": {
-          "description": "Zobrazit pouze kruhovou obálku alba bez názvu skladby",
+          "description": "Zobrazovat pouze obal alba bez názvu skladby",
           "label": "Pouze obálka alba"
         },
         "anchor": {
@@ -2693,23 +2693,23 @@
         },
         "color-1": {
           "description": "První barva přechodu ve vizualizéru",
-          "label": "Barva jedna"
+          "label": "Barva 1"
         },
         "color-2": {
           "description": "Druhá barva přechodu ve vizualizéru",
-          "label": "Barva dva"
+          "label": "Barva 2"
         },
         "custom-image": {
-          "description": "Cesta k vlastnímu obrázku. Ponechte prázdné pro použití ikony.",
+          "description": "Cesta k vlastnímu obrázku; ponechte prázdné pro použití glyfu ikony",
           "dialog-title": "Vybrat vlastní obrázek",
           "label": "Vlastní obrázek"
         },
         "custom-image-colorize": {
           "description": "Obarvit vlastní obrázek podle nastavení barvy ikony widgetu",
-          "label": "Obarvit vlastní obrázek"
+          "label": "Barevně upravit vlastní obrázek"
         },
         "detached-panel": {
-          "description": "Otevřít zásuvku jako plovoucí panel s vlastním pozadím místo sloučení s lištou",
+          "description": "Otevírat vysouvací panel jako plovoucí panel namísto jeho ukotvení k okraji lišty",
           "label": "Oddělený panel"
         },
         "device": {
@@ -2717,12 +2717,12 @@
           "label": "Zařízení"
         },
         "display": {
-          "active-window-description": "Ikona, název nebo obojí na vodorovných lištách. Svislé lišty zůstávají pouze s ikonou.",
+          "active-window-description": "Ikona, název nebo obojí na vodorovných lištách; svislé lišty zůstávají pouze s ikonami",
           "description": "Režim zobrazení tohoto widgetu",
           "label": "Zobrazení"
         },
         "display-mode": {
-          "description": "Vykreslit baterii jako grafický tvar nebo jako ikonu Tabler",
+          "description": "Zobrazit baterii jako grafický symbol, ikonu Tabler nebo pouze textový popisek",
           "label": "Režim zobrazení"
         },
         "drawer": {
@@ -2738,11 +2738,11 @@
           "label": "Barva prázdné plochy"
         },
         "focused-color": {
-          "description": "Barevná role použitá pro zaměřenou plochu; podporovány jsou i pevné hex barvy",
+          "description": "Barevná role použitá pro zaměřenou pracovní plochu; podporovány jsou i pevné hex barvy",
           "label": "Barva zaměřené plochy"
         },
         "focused-output-only": {
-          "description": "Zvýraznit aktivní plochu pouze na zaměřeném monitoru",
+          "description": "Zvýraznit aktivní pracovní plochu pouze na zaměřeném monitoru",
           "label": "Zvýraznit pouze zaměřený monitor",
           "taskbar-description": "Použít barvu zaměření pouze pro aktivní plochu na monitoru s klávesovým nebo ukazatelovým zaměřením; ostatní monitory používají barvu obsazené plochy",
           "workspaces-description": "Zvýraznit aktivní plochu pouze na monitoru s klávesovým nebo ukazatelovým zaměřením; ostatní monitory zobrazí svou aktivní plochu jako obsazenou"
@@ -2770,7 +2770,7 @@
           "label": "Seskupit podle plochy"
         },
         "group-single-icon-per-app": {
-          "description": "Při seskupování podle plochy sloučit více oken stejné aplikace do jedné ikony s odznakem počtu.",
+          "description": "Při seskupování podle pracovní plochy s ikonami sloučit více oken stejné aplikace do jedné ikony s odznakem počtu",
           "label": "Jedna ikona na aplikaci"
         },
         "height": {
@@ -2778,7 +2778,7 @@
           "label": "Výška"
         },
         "hidden": {
-          "description": "ID položek systémové lišty, které se mají skrýt",
+          "description": "ID položek oznamovací oblasti, které se mají skrýt",
           "label": "Skryté položky"
         },
         "hide-album-art": {
@@ -2803,7 +2803,7 @@
           "label": "Skrýt při plném nabití"
         },
         "hide-when-no-connected-device": {
-          "description": "Skrýt widget bluetooth, když není připojeno žádné zařízení",
+          "description": "Skrýt widget Bluetooth, když není připojeno žádné zařízení",
           "label": "Skrýt bez připojeného zařízení"
         },
         "hide-when-no-media": {
@@ -2827,7 +2827,7 @@
           "label": "Skrýt při jednom rozložení"
         },
         "highlight-color": {
-          "description": "Barva dosažená při dosažení nebo překročení kritického prahu",
+          "description": "Barva při dosažení nebo překročení kritického prahu",
           "label": "Zvýrazňovací barva"
         },
         "hot-reload": {
@@ -2851,16 +2851,16 @@
           "label": "Neaktivní barva"
         },
         "inactive-opacity": {
-          "description": "Průhlednost ikon neaktivních (nezaměřených) oken.",
+          "description": "Průhlednost ikon pro neaktivní (nezaměřená) okna",
           "label": "Průhlednost neaktivní ikony"
         },
         "inactive-pill-size": {
-          "description": "Minimální délka pilulky neaktivní plochy podél lišty, jako násobek tloušťky pilulky",
+          "description": "Minimální délka pilulky neaktivní pracovní plochy podél lišty, jako násobek tloušťky pilulky",
           "label": "Velikost neaktivní pilulky",
-          "workspaces-description": "Minimální délka pilulky neaktivní plochy podél lišty, jako násobek tloušťky pilulky; popisky mohou přesáhnout tuto hodnotu"
+          "workspaces-description": "Minimální délka pilulky neaktivní pracovní plochy podél lišty, jako násobek tloušťky pilulky; popisky mohou přesáhnout tuto hodnotu"
         },
         "interface": {
-          "description": "Síťové rozhraní ke sledování; ponechte prázdné pro celkový součet všech rozhraní",
+          "description": "Síťové rozhraní ke sledování; ponechte prázdné pro celkový součet přes fyzická rozhraní",
           "label": "Rozhraní"
         },
         "label": {
@@ -2874,20 +2874,20 @@
         "labels-only-when-occupied": {
           "description": "Skrýt popisky ploch na prázdných, neaktivních plochách",
           "label": "Popisky jen u obsazených",
-          "workspaces-description": "Zobrazit popisky id nebo názvu na plochách s otevřenými okny a na aktivní ploše i když je prázdná; ostatní prázdné štítky zůstanou bez popisku"
+          "workspaces-description": "Zobrazit popisky ID nebo názvů pracovních ploch na pracovních plochách s otevřenými okny a na aktivní pracovní ploše, i když je prázdná; ostatní prázdné štítky zůstanou bez popisku"
         },
         "length": {
           "description": "Délka mezery v pixelech",
           "label": "Délka"
         },
         "match-adjacent-spacing": {
-          "description": "Rozšířit mezery mezi vloženými ikonami systémové lišty tak, aby odpovídaly rozestupu sousedních widgetů lišty (včetně vnitřního odsazení kapsle)",
+          "description": "Rozšířit mezery mezi vloženými ikonami oznamovací oblasti tak, aby odpovídaly rozestupu sousedních widgetů lišty (včetně vnitřního odsazení kapsle)",
           "label": "Přizpůsobit rozestup sousedním widgetům"
         },
         "max-label-chars": {
           "description": "Maximální počet znaků zobrazených u názvů ploch",
           "label": "Max. znaků popisku",
-          "workspaces-description": "Maximální počet znaků pro popisky názvů ploch"
+          "workspaces-description": "Maximální počet znaků pro nečíselné názvy pracovních ploch"
         },
         "max-length": {
           "description": "Maximální délka widgetu v pixelech",
@@ -2914,7 +2914,7 @@
           "label": "Barva ztlumení"
         },
         "mute-glyph": {
-          "description": "Ikona použitá při ztlumení nebo hlasitosti 0 %. Ponechte prázdné pro použití vestavěné ikony ztlumení.",
+          "description": "Glyf ikony použitý při ztlumení nebo 0% hlasitosti; ponechte prázdné pro použití vestavěné ikony ztlumení",
           "label": "Ikona ztlumení"
         },
         "network-speed-compact": {
@@ -2926,7 +2926,7 @@
           "label": "Jednotka rychlosti sítě"
         },
         "occupied-color": {
-          "description": "Barevná role použitá pro obsazené plochy; podporovány jsou i pevné hex barvy",
+          "description": "Barevná role použitá pro obsazené pracovní plochy; podporovány jsou i pevné hex barvy",
           "label": "Barva obsazené plochy"
         },
         "only-active-workspace": {
@@ -2938,9 +2938,9 @@
           "label": "Cesta"
         },
         "pill-scale": {
-          "description": "Upravit velikost pilulek ploch",
+          "description": "Upravit velikost pilulek pracovních ploch",
           "label": "Velikost pilulky",
-          "workspaces-description": "Upravit velikost pilulek ploch"
+          "workspaces-description": "Upravit velikost pilulek pracovních ploch"
         },
         "pinned": {
           "description": "ID položek systémové lišty, které zůstávají viditelné v liště, když je povolen režim zásuvky",
@@ -2951,7 +2951,7 @@
           "label": "Měřítko"
         },
         "scope": {
-          "description": "Spustit jedno běhové prostředí skriptu na každé živé umístění widgetu, nebo sdílet jedno běhové prostředí napříč lištami se stejným id widgetu",
+          "description": "Spustit jedno běhové prostředí skriptu pro každé aktivní umístění widgetu, nebo sdílet jedno běhové prostředí napříč lištami se stejným ID widgetu",
           "label": "Rozsah běhového prostředí"
         },
         "script": {
@@ -2959,11 +2959,11 @@
           "label": "Skript"
         },
         "show-active-indicator": {
-          "description": "Zobrazit malou tečku pod ikonou aktivního okna v hlavním panelu.",
+          "description": "Zobrazit malou tečku pod ikonou aktivního okna na hlavním panelu",
           "label": "Indikátor aktivního okna"
         },
         "show-all-outputs": {
-          "description": "Zahrnout okna ze všech displejů do tohoto widgetu.",
+          "description": "Zahrnout do tohoto widgetu okna ze všech monitorů",
           "label": "Zobrazit všechny monitory"
         },
         "show-caps-lock": {
@@ -2979,7 +2979,7 @@
           "label": "Zobrazit prázdný popisek"
         },
         "show-label": {
-          "description": "Zobrazit text vedle ikony",
+          "description": "Zobrazit textový popisek widgetu",
           "label": "Zobrazit popisek"
         },
         "show-num-lock": {
@@ -2995,7 +2995,7 @@
           "label": "Zobrazit teplotu"
         },
         "show-when-idle": {
-          "description": "Zachovat vizualizér viditelný i když nic nehraje",
+          "description": "Zachovat vizualizér viditelný, i když nic nehraje",
           "label": "Zobrazit při nečinnosti"
         },
         "show-window-title": {
@@ -3003,7 +3003,7 @@
           "label": "Zobrazit název okna"
         },
         "show-workspace-label": {
-          "description": "Zobrazit malý štítek plochy na seskupených kapslích hlavního panelu. Vypněte pro skupiny pouze s ikonami.",
+          "description": "Zobrazit malý štítek pracovní plochy na seskupených kapslích hlavního panelu; vypněte pro skupiny pouze s ikonami",
           "label": "Popisek kapsle plochy"
         },
         "stat": {
@@ -3020,7 +3020,7 @@
         },
         "tooltip": {
           "description": "Popisek zobrazený při najetí myší na toto tlačítko",
-          "label": "Popisek nástroje"
+          "label": "Popisek"
         },
         "tooltip-format": {
           "description": "Volitelný formát pro popisek nástroje",
@@ -3047,11 +3047,11 @@
           "label": "Max. šířka názvu okna"
         },
         "workspace-group-capsule": {
-          "description": "Vykreslit pozadí a obrys kolem každé seskupené plochy. Vypněte pro zachování pouze seskupení ikon a popisků kruhových indikátorů plochy.",
+          "description": "Vykreslit pozadí a obrys kolem každé seskupené pracovní plochy. Vypněte, chcete-li zachovat pouze seskupení ikon a popisky kruhových indikátorů pracovních ploch.",
           "label": "Kapsle skupiny ploch"
         },
         "workspace-label-placement": {
-          "description": "V rohu, na střed okraje, nebo uvnitř pilulky.",
+          "description": "V rohu, vycentrované na okraji nebo uvnitř pilulky",
           "label": "Umístění popisku plochy"
         }
       },
@@ -3084,11 +3084,11 @@
         "taskbar": "Hlavní panel",
         "test": "Test",
         "theme-mode": "Režim motivu",
-        "tray": "Systémová lišta",
+        "tray": "Oznamovací oblast",
         "volume": "Hlasitost",
         "wallpaper": "Tapeta",
         "weather": "Počasí",
-        "workspaces": "Plochy"
+        "workspaces": "Pracovní plochy"
       }
     },
     "window": {
@@ -3166,7 +3166,7 @@
       "color-title": "Barva tapety",
       "filter-placeholder": "Filtrovat...",
       "flatten": "Sloučit",
-      "loading": "Načítání tapet...",
+      "loading": "Načítání tapet…",
       "sort-date-asc": "Seřadit podle data (nejstarší první)",
       "sort-date-desc": "Seřadit podle data (nejnovější první)",
       "sort-name-asc": "Seřadit podle názvu (A-Z)",
@@ -3210,7 +3210,7 @@
   },
   "window-switcher": {
     "empty": "Žádná otevřená okna",
-    "hint": "Tab · Shift+Tab · Šipky · Uvolněním Alt přepnete · Esc pro zrušení",
+    "hint": "Tab · Shift+Tab · Šipky · Uvolněním modifikační klávesy přepnete · Esc pro zrušení",
     "title": "Okna"
   }
 }

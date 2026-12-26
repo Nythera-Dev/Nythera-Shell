@@ -754,6 +754,7 @@ namespace scripting {
       event.functionName = std::move(functionName);
       event.args = std::move(args);
       event.snapshot.activationToken = std::move(activationToken);
+      event.hostOriginated = true;
       event.budget = kCallBudget;
       event.coalesceKey = event.functionName;
       return enqueue(std::move(event));
@@ -865,7 +866,7 @@ namespace scripting {
         if (event.hostId != host->hostId() || !host->hasAsyncCommandCallback(event.callbackRef)) {
           return std::nullopt;
         }
-        bindingContext.beginCall(event.snapshot);
+        bindingContext.beginCallback();
         const bool ok =
             host->callAsyncCommandCallback(event.callbackRef, event.commandResult, event.budget);
         return collectResult(event, "async command callback", ok);
@@ -875,7 +876,7 @@ namespace scripting {
         if (event.hostId != host->hostId() || !host->hasAsyncFileCallback(event.callbackRef)) {
           return std::nullopt;
         }
-        bindingContext.beginCall(event.snapshot);
+        bindingContext.beginCallback();
         const bool ok = host->callAsyncFileCallback(
             event.callbackRef,
             event.fileOk,
@@ -891,7 +892,7 @@ namespace scripting {
             || !host->hasAsyncProcessMatchCallback(event.callbackRef)) {
           return std::nullopt;
         }
-        bindingContext.beginCall(event.snapshot);
+        bindingContext.beginCallback();
         const bool ok = host->callAsyncProcessMatchCallback(
             event.callbackRef,
             event.processMatchResult,
@@ -904,7 +905,7 @@ namespace scripting {
         if (event.hostId != host->hostId() || !host->hasAsyncHttpCallback(event.callbackRef)) {
           return std::nullopt;
         }
-        bindingContext.beginCall(event.snapshot);
+        bindingContext.beginCallback();
         const bool ok = event.httpIsDownload
             ? host->callAsyncDownloadCallback(event.callbackRef, event.httpOk, event.budget)
             : host->callAsyncHttpCallback(
@@ -921,7 +922,7 @@ namespace scripting {
         if (event.hostId != host->hostId() || !host->hasSoundLoadCallback(event.callbackRef)) {
           return std::nullopt;
         }
-        bindingContext.beginCall(event.snapshot);
+        bindingContext.beginCallback();
         const bool ok = host->callSoundLoadCallback(
             event.callbackRef,
             event.soundLoadOk,
@@ -935,7 +936,7 @@ namespace scripting {
         if (event.hostId != host->hostId() || !host->hasColorPickerCallback(event.callbackRef)) {
           return std::nullopt;
         }
-        bindingContext.beginCall(event.snapshot);
+        bindingContext.beginCallback();
         const bool ok =
             host->callColorPickerCallback(event.callbackRef, event.colorPickerResult, event.budget);
         return collectResult(event, "color picker callback", ok);
@@ -945,7 +946,7 @@ namespace scripting {
         if (event.hostId != host->hostId() || !host->hasUmbrielActionCallback(event.callbackRef)) {
           return std::nullopt;
         }
-        bindingContext.beginCall(event.snapshot);
+        bindingContext.beginCallback();
         const bool ok = host->callUmbrielActionCallback(
             event.callbackRef,
             event.umbrielActionError,
@@ -958,7 +959,7 @@ namespace scripting {
         if (!host->hasStateWatchCallback(event.callbackRef)) {
           return std::nullopt;
         }
-        bindingContext.beginCall(event.snapshot);
+        bindingContext.beginCallback();
         const bool ok =
             host->callStateWatchCallback(event.callbackRef, event.stateJson, event.budget);
         return collectResult(event, "state watch callback", ok);
@@ -968,7 +969,7 @@ namespace scripting {
         if (event.hostId != host->hostId() || !host->hasIdleWatchCallback(event.callbackRef)) {
           return std::nullopt;
         }
-        bindingContext.beginCall(event.snapshot);
+        bindingContext.beginCallback();
         const bool ok = host->callIdleWatchCallback(event.callbackRef, event.idle, event.budget);
         return collectResult(event, "idle watch callback", ok);
       }
@@ -978,7 +979,7 @@ namespace scripting {
             || !host->hasNightLightWatchCallback(event.callbackRef)) {
           return std::nullopt;
         }
-        bindingContext.beginCall(event.snapshot);
+        bindingContext.beginCallback();
         const bool ok = host->callNightLightWatchCallback(
             event.callbackRef,
             event.nightLightState,
@@ -992,7 +993,7 @@ namespace scripting {
             || !host->hasCompositorSubscriptionCallback(event.callbackRef)) {
           return std::nullopt;
         }
-        bindingContext.beginCall(event.snapshot);
+        bindingContext.beginCallback();
         const bool ok = host->callCompositorEventCallback(
             event.callbackRef,
             event.compositorEvent,
@@ -1006,7 +1007,7 @@ namespace scripting {
         if (event.hostId != host->hostId() || !host->hasStreamCallback(event.callbackRef)) {
           return std::nullopt; // stale (reloaded host) or unregistered
         }
-        bindingContext.beginCall(event.snapshot);
+        bindingContext.beginCallback();
         const bool ok = host->callStreamCallback(event.callbackRef, event.first, event.budget);
         return collectResult(event, "stream callback", ok);
       }
@@ -1015,7 +1016,7 @@ namespace scripting {
         if (event.hostId != host->hostId() || !host->hasHttpStream(event.callbackRef)) {
           return std::nullopt; // stale (reloaded host) or stopped stream
         }
-        bindingContext.beginCall(event.snapshot);
+        bindingContext.beginCallback();
         const bool ok =
             host->callHttpStreamLineCallback(event.callbackRef, event.first, event.budget);
         return collectResult(event, "http stream callback", ok);
@@ -1025,7 +1026,7 @@ namespace scripting {
         if (event.hostId != host->hostId() || !host->hasHttpStream(event.callbackRef)) {
           return std::nullopt;
         }
-        bindingContext.beginCall(event.snapshot);
+        bindingContext.beginCallback();
         const bool ok = host->callHttpStreamCloseCallback(
             event.callbackRef,
             event.httpOk,
@@ -1044,12 +1045,17 @@ namespace scripting {
         if (!host->hasGlobal("onConfigChanged")) {
           return std::nullopt;
         }
-        bindingContext.beginCall(event.snapshot);
+        bindingContext.beginCallback();
         const bool ok = host->callGlobalWithBudget("onConfigChanged", event.budget);
         return collectResult(event, "onConfigChanged", ok);
       }
 
-      bindingContext.beginCall(event.snapshot);
+      if (event.hostOriginated) {
+        bindingContext.beginCallback();
+        bindingContext.snapshot.activationToken = event.snapshot.activationToken;
+      } else {
+        bindingContext.beginCall(event.snapshot);
+      }
       bool ok = false;
       switch (event.kind) {
       case ScriptEventKind::Update:

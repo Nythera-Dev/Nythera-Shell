@@ -4,15 +4,15 @@ Most `nythera.*` functions are synchronous. Methods that start subprocesses, HTT
 
 ## Runtime and settings
 
-| Method                          | Returns                | Description                                                                                                                                                                                                                               |
-| ------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `nythera.setUpdateInterval(ms)` | nothing                | Sets how often this entry's `update()` function runs. Values below 16 ms are clamped.                                                                                                                                                     |
-| `nythera.log(msg)`              | nothing                | Writes a message to Nythera's log with this plugin's script context.                                                                                                                                                                      |
-| `nythera.isDarkMode()`          | bool                   | Returns whether the palette Nythera renders with is dark, so it tracks [`[theme].shell_mode`](../../theming/index.md#shell_mode) when that is pinned.                                                                                          |
-| `nythera.getColor(role)`        | hex string or `nil`    | Returns the active theme palette's `#RRGGBB` hex colour for a role name (for example `"primary"`, `"surface"`, `"on_surface"`). Returns `nil` for unknown role names. Requires `get-colour`.                     |
+| Method                          | Returns                | Description                                                                                                                                                                                                                                        |
+| ------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nythera.setUpdateInterval(ms)` | nothing                | Sets how often this entry's `update()` function runs. Values below 16 ms are clamped.                                                                                                                                                              |
+| `nythera.log(msg)`              | nothing                | Writes a message to Nythera's log with this plugin's script context.                                                                                                                                                                               |
+| `nythera.isDarkMode()`          | bool                   | Returns whether the palette Nythera renders with is dark, so it tracks [`[theme].shell_mode`](../../theming/index.md#shell_mode) when that is pinned.                                                                                              |
+| `nythera.getColor(role)`        | hex string or `nil`    | Returns the active theme palette's `#RRGGBB` hex colour for a role name (for example `"primary"`, `"surface"`, `"on_surface"`). Returns `nil` for unknown role names. Requires `get-colour`.                                                       |
 | `nythera.getSetting(path)`      | config value or `nil`  | Reads any effective shell config value by TOML dotted path. Tables and arrays become Luau tables; array indices in paths are zero-based. Missing paths log a warning and return `nil`. Requires [`plugin_api >= 26`](plugin-api.md) (get-setting). |
-| `nythera.focusedOutputName()`   | string or `nil`        | Returns the focused output's connector name, falling back to the preferred interactive output when needed.                                                                                                                                |
-| `nythera.getConfig(key)`        | setting value or `nil` | Reads a declared plugin or entry setting. Undeclared keys log a warning and return `nil`.                                                                                                                                                 |
+| `nythera.focusedOutputName()`   | string or `nil`        | Returns the focused output's connector name, falling back to the preferred interactive output when needed.                                                                                                                                         |
+| `nythera.getConfig(key)`        | setting value or `nil` | Reads a declared plugin or entry setting. Undeclared keys log a warning and return `nil`.                                                                                                                                                          |
 
 `getColor(role)` reads a colour role from Nythera's current [palette](../../theming/palette.md). For example, `nythera.getColor("primary")` returns the primary accent colour as `#RRGGBB`.
 
@@ -22,17 +22,17 @@ When a value an entry read through `getSetting` changes, the entry's `onConfigCh
 
 ## Outputs, wallpaper, and panels
 
-| Method                                                         | Returns         | Description                                                                                                                                            |
-| -------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `nythera.outputs()`                                            | array           | Returns connected outputs as `{ name, description, width, height, x, y, scale, focused }` tables.                                                      |
-| `nythera.setWallpaperEnabled(connector, enabled)`              | nothing         | Enables or disables Nythera's own wallpaper surface on one output. This is runtime-only and clears on restart.                                         |
-| `nythera.setWallpaper(path)`                                   | nothing         | Applies and persists a wallpaper image on every output.                                                                                                |
-| `nythera.setWallpaper(connector, path)`                        | nothing         | Applies and persists a wallpaper image on one output.                                                                                                  |
-| `nythera.wallpaperDirectory()`                                 | string or `nil` | Returns the resolved wallpaper folder for the current theme mode, or `nil` when unset.                                                                 |
+| Method                                                         | Returns         | Description                                                                                                                                                     |
+| -------------------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nythera.outputs()`                                            | array           | Returns connected outputs as `{ name, description, width, height, x, y, scale, focused }` tables.                                                               |
+| `nythera.setWallpaperEnabled(connector, enabled)`              | nothing         | Enables or disables Nythera's own wallpaper surface on one output. This is runtime-only and clears on restart.                                                  |
+| `nythera.setWallpaper(path)`                                   | nothing         | Applies and persists a wallpaper image on every output.                                                                                                         |
+| `nythera.setWallpaper(connector, path)`                        | nothing         | Applies and persists a wallpaper image on one output.                                                                                                           |
+| `nythera.wallpaperDirectory()`                                 | string or `nil` | Returns the resolved wallpaper folder for the current theme mode, or `nil` when unset.                                                                          |
 | `nythera.wallpaperPath(connector)`                             | string or `nil` | Returns the exact wallpaper source configured for an output, or `nil` for an unknown output. Requires [`plugin_api >= 25`](plugin-api.md) (wallpaper-mask).     |
 | `nythera.setWallpaperMask(connector, { path, wallpaperPath })` | nothing         | Applies a source-aligned grayscale occlusion mask to every desktop-widget surface on the output. Requires [`plugin_api >= 25`](plugin-api.md) (wallpaper-mask). |
 | `nythera.setWallpaperMask(connector, nil)`                     | nothing         | Clears this plugin runtime's mask from the output. Requires [`plugin_api >= 25`](plugin-api.md) (wallpaper-mask).                                               |
-| `nythera.togglePanel("author/plugin:panel")`                   | nothing         | Opens or closes a plugin panel by full entry id.                                                                                                       |
+| `nythera.togglePanel("author/plugin:panel")`                   | nothing         | Opens or closes a plugin panel by full entry id.                                                                                                                |
 | `nythera.openSettings()`                                       | nothing         | Opens the settings window at this plugin's own settings, closing any open panel. Requires [`plugin_api >= 15`](plugin-api.md) (open-settings).                  |
 
 `outputs()` uses the DRM connector name in `name`; that is the same connector string expected by compositor tools such as `mpvpaper`. A `[[service]]` may also define `onOutputsChanged()`, which Nythera calls whenever the output set or geometry changes.
@@ -47,8 +47,8 @@ Wallpaper masks use the wallpaper source's intrinsic pixel dimensions and Nyther
 
 ## Dialogs
 
-| Method                                           | Returns | Description                                                                                                                                   |
-| ------------------------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Method                                           | Returns | Description                                                                                                                                     |
+| ------------------------------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `nythera.openColorPicker(initialColor, onClose)` | bool    | Opens the colour picker with a `#RRGGBB` initial colour. The callback receives the selected canonical `#RRGGBB` value, or `nil` when cancelled. |
 
 The return value says whether the request was accepted. An entry can have one colour picker callback pending at a time.
@@ -79,23 +79,23 @@ The returned path plugs straight into a `ui.image` `path` prop. Resolution scans
 
 ## Time, notifications, and clipboard
 
-| Method                                               | Returns         | Description                                                                                                                                                                                                                       |
-| ---------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `nythera.formatTime(pattern)`                        | string          | Formats the current local time with the same tokens as Nythera clock and filename settings.                                                                                                                                       |
-| `nythera.formatTime(pattern, unixSeconds)`           | string          | Formats a specific Unix timestamp in local time.                                                                                                                                                                                  |
+| Method                                               | Returns         | Description                                                                                                                                                                                                                                |
+| ---------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `nythera.formatTime(pattern)`                        | string          | Formats the current local time with the same tokens as Nythera clock and filename settings.                                                                                                                                                |
+| `nythera.formatTime(pattern, unixSeconds)`           | string          | Formats a specific Unix timestamp in local time.                                                                                                                                                                                           |
 | `nythera.formatTime(pattern, unixSeconds, timezone)` | string          | Formats a Unix timestamp in an IANA timezone (for example `"Europe/Berlin"`). Omit or pass `nil` for `unixSeconds` to use now. Invalid zones fall back to local time. Requires [`plugin_api >= 19`](plugin-api.md) (format-time-timezone). |
 | `nythera.timeFormat()`                               | string          | Current `[shell].time_format` (for example `"{:%H:%M}"`). Requires [`plugin_api >= 19`](plugin-api.md) (format-time-timezone).                                                                                                             |
 | `nythera.dateFormat()`                               | string          | Current `[shell].date_format` (for example `"%A, %x"`). Requires [`plugin_api >= 19`](plugin-api.md) (format-time-timezone).                                                                                                               |
 | `nythera.isValidTimezone(name)`                      | bool            | True when `name` is empty (system local) or a known IANA timezone. Requires [`plugin_api >= 19`](plugin-api.md) (format-time-timezone).                                                                                                    |
 | `nythera.nowMs()`                                    | number          | Wall-clock milliseconds since the Unix epoch. Requires [`plugin_api >= 12`](plugin-api.md) (system-stats).                                                                                                                                 |
-| `nythera.notify(title, body, options)`               | nothing         | Shows an informational notification. `body` and `options` are optional; `options` adds buttons, see [Notification buttons](#notification-buttons).                                                                                |
-| `nythera.notifyError(title, body, options)`          | nothing         | Shows an error notification. `body` and `options` are optional.                                                                                                                                                                   |
+| `nythera.notify(title, body, options)`               | nothing         | Shows an informational notification. `body` and `options` are optional; `options` adds buttons, see [Notification buttons](#notification-buttons).                                                                                         |
+| `nythera.notifyError(title, body, options)`          | nothing         | Shows an error notification. `body` and `options` are optional.                                                                                                                                                                            |
 | `nythera.openPath(path)`                             | nothing         | Opens a file or folder with its default application. Requires [`plugin_api >= 56`](plugin-api.md) (notification-actions).                                                                                                                  |
 | `nythera.revealPath(path)`                           | nothing         | Opens the file manager with the file selected, or its parent folder when no file manager supports selection. Requires [`plugin_api >= 56`](plugin-api.md) (notification-actions).                                                          |
-| `nythera.copyToClipboard(text, mime)`                | bool            | Copies text to the clipboard with an explicit MIME type, for example `"text/plain"` or `"text/uri-list"`.                                                                                                                         |
-| `nythera.clipboardText()`                            | string or `nil` | Latest text clipboard content (`nil` when empty or non-text).                                                                                                                                                                     |
+| `nythera.copyToClipboard(text, mime)`                | bool            | Copies text to the clipboard with an explicit MIME type, for example `"text/plain"` or `"text/uri-list"`.                                                                                                                                  |
+| `nythera.clipboardText()`                            | string or `nil` | Latest text clipboard content (`nil` when empty or non-text).                                                                                                                                                                              |
 | `nythera.calendarEvents()`                           | table or `nil`  | Synced calendar events, or `nil` before the first successful sync. Requires [`plugin_api >= 37`](plugin-api.md) (calendar-events).                                                                                                         |
-| `nythera.mediaPlayer()`                              | table or `nil`  | `nil` in current Nythera builds. See [Media player](#media-player). Requires [`plugin_api >= 51`](plugin-api.md) (media-player).                                                        |
+| `nythera.mediaPlayer()`                              | table or `nil`  | `nil` in current Nythera builds. See [Media player](#media-player). Requires [`plugin_api >= 51`](plugin-api.md) (media-player).                                                                                                           |
 
 `%s` in `formatTime()` expands to Unix epoch seconds.
 
@@ -145,7 +145,7 @@ Each entry is one concrete event instance. Recurring events are expanded by the 
 | `id`           | string | iCal UID / provider event id, stable across syncs. The same meeting on two calendars (for example a shared team calendar and your own) arrives as separate entries with different ids unless the user enables `[calendar] dedupe_events`. |
 | `title`        | string | Event summary.                                                                                                                                                                                                                            |
 | `calendarName` | string | Display name of the owning calendar.                                                                                                                                                                                                      |
-| `colorHex`     | string | Owning calendar's colour, for example `"#3367d6"`. Empty when unknown.                                                                                                                                                                     |
+| `colorHex`     | string | Owning calendar's colour, for example `"#3367d6"`. Empty when unknown.                                                                                                                                                                    |
 | `location`     | string | Raw `LOCATION`, may be empty.                                                                                                                                                                                                             |
 | `url`          | string | Resolved http(s) meeting link, or empty. Already scheme-filtered host-side, so it is safe to hand to `xdg-open`.                                                                                                                          |
 | `startMs`      | number | Start in wall-clock milliseconds, same base as `nowMs()`.                                                                                                                                                                                 |
@@ -174,8 +174,8 @@ The view is read-only: an entry observes the shell's calendar but cannot add, ed
 
 ## System stats
 
-| Method                    | Returns        | Description                                                                                                                                                          |
-| ------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Method                    | Returns        | Description                                                                                                                                                                   |
+| ------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `nythera.systemStats()`   | table or `nil` | Snapshot of the host's system monitor. `nil` when `[system.monitor]` is disabled. Requires [`plugin_api >= 12`](plugin-api.md) (system-stats).                                |
 | `nythera.cpuCores()`      | array or `nil` | Per-core CPU usage percentages. `nil` when the monitor is disabled or no sample is ready yet. Requires [`plugin_api >= 12`](plugin-api.md) (system-stats).                    |
 | `nythera.diskMounts()`    | array          | Physical block-device-backed filesystems available to `diskStats()`. Requires [`plugin_api >= 16`](plugin-api.md) (extended-system-stats).                                    |
@@ -190,19 +190,19 @@ if stats ~= nil then
 end
 ```
 
-| Field                                                                      | Type   | Notes                                                                                                                                                                                                                                                          |
-| -------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Field                                                                      | Type   | Notes                                                                                                                                                                                                                                                                   |
+| -------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `sampledAtMs`                                                              | number | Unix epoch milliseconds for the latest aggregate sample. Absent until the first sample. It advances whenever any metric group is sampled, so it does not show whether the `gpu` fields are fresh. Requires [`plugin_api >= 16`](plugin-api.md) (extended-system-stats). |
-| `cpu.usagePercent`                                                         | number | Aggregate CPU busy percentage, 0-100.                                                                                                                                                                                                                          |
-| `cpu.tempC`                                                                | number | Absent when no CPU temperature sensor was found.                                                                                                                                                                                                               |
-| `cpu.freqMhz`                                                              | number | Average current CPU frequency in MHz. Absent when CPU frequency data is unavailable.                                                                                                                                                                           |
-| `cpu.maxFreqMhz`                                                           | number | Highest detected CPU frequency ceiling in MHz. Absent when unavailable.                                                                                                                                                                                        |
-| `ram.usagePercent`, `ram.usedMb`, `ram.totalMb`                            | number |                                                                                                                                                                                                                                                                |
-| `swap.usedMb`, `swap.totalMb`                                              | number |                                                                                                                                                                                                                                                                |
-| `gpu.tempC`, `gpu.usagePercent`, `gpu.vramUsedBytes`, `gpu.vramTotalBytes` | number | Each is absent when that GPU probe is unavailable.                                                                                                                                                                                                             |
-| `net.rxBytesPerSec`, `net.txBytesPerSec`                                   | number | Totalled across physical interfaces, or all non-loopback ones when there are none.                                                                                                                                                                             |
+| `cpu.usagePercent`                                                         | number | Aggregate CPU busy percentage, 0-100.                                                                                                                                                                                                                                   |
+| `cpu.tempC`                                                                | number | Absent when no CPU temperature sensor was found.                                                                                                                                                                                                                        |
+| `cpu.freqMhz`                                                              | number | Average current CPU frequency in MHz. Absent when CPU frequency data is unavailable.                                                                                                                                                                                    |
+| `cpu.maxFreqMhz`                                                           | number | Highest detected CPU frequency ceiling in MHz. Absent when unavailable.                                                                                                                                                                                                 |
+| `ram.usagePercent`, `ram.usedMb`, `ram.totalMb`                            | number |                                                                                                                                                                                                                                                                         |
+| `swap.usedMb`, `swap.totalMb`                                              | number |                                                                                                                                                                                                                                                                         |
+| `gpu.tempC`, `gpu.usagePercent`, `gpu.vramUsedBytes`, `gpu.vramTotalBytes` | number | Each is absent when that GPU probe is unavailable.                                                                                                                                                                                                                      |
+| `net.rxBytesPerSec`, `net.txBytesPerSec`                                   | number | Totalled across physical interfaces, or all non-loopback ones when there are none.                                                                                                                                                                                      |
 | `net.interfaces`                                                           | table  | Receive/transmit rates keyed by interface name. Requires [`plugin_api >= 16`](plugin-api.md) (extended-system-stats).                                                                                                                                                   |
-| `loadAvg`                                                                  | array  | The 1, 5, and 15 minute load averages.                                                                                                                                                                                                                         |
+| `loadAvg`                                                                  | array  | The 1, 5, and 15 minute load averages.                                                                                                                                                                                                                                  |
 
 Absent sensors are `nil` rather than `0`, so a plugin can tell "no probe" from "idle". Test with `if stats.gpu.tempC ~= nil then` before using an optional field. A newly enabled probe may remain `nil` until its first configured poll.
 
@@ -262,18 +262,19 @@ Cores are in `/proc/stat` order. Offline cores are absent from that file, so the
 
 ## Subprocesses and environment
 
-| Method                                   | Returns         | Description                                                                                                                                                                                           |
-| ---------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `nythera.runAsync(cmdOrArgv)`            | bool            | Starts a detached process and returns whether it launched. No output is captured.                                                                                                                     |
-| `nythera.runAsync(cmdOrArgv, cb)`        | bool            | Runs a process with output capture, then calls `cb(result)`.                                                                                                                                          |
-| `nythera.runStream(cmd, onLine)`         | bool            | Runs a long-lived shell command and calls `onLine(line)` for each stdout line.                                                                                                                        |
-| `nythera.runInTerminal(cmd)`             | bool            | Starts a shell command in a terminal. Uses `$TERMINAL` when set (no `-e` in the value), otherwise discovers a terminal on `PATH`. See [Shell settings](../../configuration/shell.md#shell-settings). |
-| `nythera.commandExists(name)`            | bool            | Checks whether an executable is available on `PATH`.                                                                                                                                                  |
-| `nythera.processMatches(cb, ...needles)` | bool            | Asynchronously checks running processes; `cb(matched)` receives a boolean.                                                                                                                            |
-| `nythera.flatpakAppInstalled(id)`        | bool            | Checks whether a Flatpak app id is installed.                                                                                                                                                         |
-| `nythera.portalAvailable()`              | bool            | Checks whether the desktop portal is available.                                                                                                                                                       |
-| `nythera.getenv(name)`                   | string or `nil` | Reads an environment variable.                                                                                                                                                                        |
-| `nythera.expandPath(path)`               | string          | Expands a path such as `~/Pictures` to an absolute user path.                                                                                                                                         |
+| Method                                       | Returns         | Description                                                                                                                                                                                          |
+| -------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nythera.runAsync(cmdOrArgv)`                | bool            | Starts a detached process and returns whether it launched. No output is captured.                                                                                                                    |
+| `nythera.runAsync(cmdOrArgv, cb)`            | bool            | Runs a process with output capture, then calls `cb(result)`.                                                                                                                                         |
+| `nythera.runAsync(cmdOrArgv, cb, timeoutMs)` | bool            | Same as above with an explicit timeout in milliseconds.                                                                                                                                              |
+| `nythera.runStream(cmd, onLine)`             | bool            | Runs a long-lived shell command and calls `onLine(line)` for each stdout line.                                                                                                                       |
+| `nythera.runInTerminal(cmd)`                 | bool            | Starts a shell command in a terminal. Uses `$TERMINAL` when set (no `-e` in the value), otherwise discovers a terminal on `PATH`. See [Shell settings](../../configuration/shell.md#shell-settings). |
+| `nythera.commandExists(name)`                | bool            | Checks whether an executable is available on `PATH`.                                                                                                                                                 |
+| `nythera.processMatches(cb, ...needles)`     | bool            | Asynchronously checks running processes; `cb(matched)` receives a boolean.                                                                                                                           |
+| `nythera.flatpakAppInstalled(id)`            | bool            | Checks whether a Flatpak app id is installed.                                                                                                                                                        |
+| `nythera.portalAvailable()`                  | bool            | Checks whether the desktop portal is available.                                                                                                                                                      |
+| `nythera.getenv(name)`                       | string or `nil` | Reads an environment variable.                                                                                                                                                                       |
+| `nythera.expandPath(path)`                   | string          | Expands a path such as `~/Pictures` to an absolute user path.                                                                                                                                        |
 
 `runAsync()` accepts either a shell command string or an argument array. The argument-array form requires [`plugin_api >= 24`](plugin-api.md) (direct-argv). A string runs through `/bin/sh -c`. An argument array executes the program directly and passes every later value as one argument, without shell parsing. Use the argument-array form whenever settings, user input, paths, URLs, or other dynamic values are involved:
 
@@ -299,6 +300,8 @@ Shell operators such as pipes, redirections, variable expansion, and command sub
   stderrTruncated = false,
 }
 ```
+
+`runAsync(cmdOrArgv, cb, timeoutMs)` defaults to `5000` ms when `timeoutMs` is omitted and clamps explicit values to `50`–`60000` ms. On timeout, Nythera sends `SIGTERM` followed by `SIGKILL` if the process has not exited within \~100 ms, and sets `result.timedOut = true`.
 
 `runStream()` is meant for long-running processes. The runtime terminates active streams when the script reloads, the entry is removed, or Nythera stops the plugin.
 
@@ -343,8 +346,8 @@ if raw then myTable = nythera.json.decode(raw) end
 
 ## Sound
 
-| Method                                                                                          | Returns | Description                                                                                                          |
-| ----------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------- |
+| Method                                                                                          | Returns | Description                                                                                                                   |
+| ----------------------------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `nythera.sound.load(name: string, path: string, onLoaded: (ok: boolean, error: string?) -> ())` | boolean | Accepts an asynchronous sound load and calls `onLoaded` after decoding. Requires [`plugin_api >= 20`](plugin-api.md) (sound). |
 | `nythera.sound.play(name: string)`                                                              | nothing | Plays a loaded sound from this runtime's sound bank. Requires [`plugin_api >= 20`](plugin-api.md) (sound).                    |
 
@@ -371,8 +374,8 @@ Sound names are scoped to one runtime instance. Reloading or stopping it cancels
 
 ## Idle
 
-| Method                                                                                                           | Returns | Description                                                                                                                                                              |
-| ---------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Method                                                                                                           | Returns | Description                                                                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `nythera.idle.watch(seconds: number, callback: (idle: boolean) -> (), options: { ignoreInhibitors: boolean? }?)` | number  | Calls `callback(true)` after `seconds` without user input and `callback(false)` on the next input. Returns a watch id. Requires [`plugin_api >= 35`](plugin-api.md) (idle-watch). |
 | `nythera.idle.unwatch(id: number)`                                                                               | boolean | Removes a watch. Returns `false` for an unknown id. Requires [`plugin_api >= 35`](plugin-api.md) (idle-watch).                                                                    |
 
@@ -392,8 +395,8 @@ The level 58 binding `nythera.nightlight.setTemperature()` is present, but curre
 
 ## Umbriel
 
-| Method                                                                                   | Returns | Description                                                                                                                   |
-| ---------------------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Method                                                                                   | Returns | Description                                                                                                                            |
+| ---------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `nythera.umbriel.action(request: table, callback: ((ok: boolean, err: string?) -> ())?)` | boolean | Sends one action to the running Umbriel compositor over its IPC socket. Requires [`plugin_api >= 45`](plugin-api.md) (umbriel-action). |
 
 `request` is the typed action request from Umbriel's IPC reference without `cmd`: an `action` name plus one field per argument. Nythera adds `cmd = "action"`; a table that sets `cmd` itself, or has no non-empty `action` string, is a Lua error. Umbriel validates the fields and rejects unknown, missing, or mistyped ones.
@@ -420,8 +423,8 @@ The `subscribe()` and `unsubscribe()` bindings are present in Nythera developmen
 
 ## Layers
 
-| Method                                                        | Returns | Description                                                                                                                         |
-| ------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Method                                                        | Returns | Description                                                                                                                                  |
+| ------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `nythera.layer.show(entryId: string)`                         | nothing | Shows one of this plugin's `[[layer]]` entries. Requires [`plugin_api >= 36`](plugin-api.md) (layer-entry).                                  |
 | `nythera.layer.hide(entryId: string)`                         | nothing | Hides the layer and destroys its surfaces and runtimes. Requires [`plugin_api >= 36`](plugin-api.md) (layer-entry).                          |
 | `nythera.layer.configure(entryId: string, props: LayerProps)` | nothing | Changes layer properties on every live instance immediately and on future shows. Requires [`plugin_api >= 36`](plugin-api.md) (layer-entry). |
@@ -432,8 +435,8 @@ The `subscribe()` and `unsubscribe()` bindings are present in Nythera developmen
 
 ## OSD
 
-| Method                                                         | Returns | Description                                                           |
-| -------------------------------------------------------------- | ------- | --------------------------------------------------------------------- |
+| Method                                                         | Returns | Description                                                                    |
+| -------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------ |
 | `nythera.osd.show(icon: string, value: string?, opts: table?)` | nothing | Shows the shell OSD popup. Requires [`plugin_api >= 39`](plugin-api.md) (osd). |
 
 `icon` is a glyph name, the same names `ui.glyph` accepts, and must not be empty. `value` is the text shown next to the icon; it defaults to empty. `opts` is an optional table:
@@ -441,7 +444,7 @@ The `subscribe()` and `unsubscribe()` bindings are present in Nythera developmen
 | Field      | Type     | Description                                                                                                    |
 | ---------- | -------- | -------------------------------------------------------------------------------------------------------------- |
 | `progress` | number?  | Fill level from `0` to `1`; values outside are clamped and NaN raises an error. Omit it for a text-only popup. |
-| `inactive` | boolean? | Draws the icon and text in the muted colour, as the built-in popups do for "off" states.                        |
+| `inactive` | boolean? | Draws the icon and text in the muted colour, as the built-in popups do for "off" states.                       |
 
 ```lua
 nythera.osd.show("wifi", "VPN connected")
@@ -477,7 +480,9 @@ A wrong `opts` type, or a wrong `progress` or `inactive` type, raises an error a
 
 `allow_insecure_tls` requires [`plugin_api >= 7`](plugin-api.md) (allow-insecure-tls). When true, it disables certificate-chain and hostname verification for the request, including any HTTPS redirects. Keep it false unless the endpoint is explicitly trusted and cannot use a publicly trusted certificate. The option applies to both `http()` and `httpStream()` and does not disable HTTPS proxy certificate verification.
 
-Only `url` is required. `http()` calls `cb(response)` once with:
+Only `url` is required. With `method = "POST"`, both `http()` and `httpStream()` send a zero-length body if you omit `body` or set it to `""`.
+
+`http()` calls `cb(response)` once with:
 
 ```lua
 {

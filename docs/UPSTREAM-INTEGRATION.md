@@ -51,8 +51,11 @@ See [NYTHERA-CUSTOMISATIONS.md](NYTHERA-CUSTOMISATIONS.md), [../ARCHITECTURE.md]
 ## Baseline tracking
 
 - **Original fork divergence:** `03b9e9a0649c90485c16a6dc2a67db7105cf4d72`.
+
 - **First controlled integration:** Shell merge `586c8dd2a` records upstream target `2ddbb8b640534d74821305731b39848ed922d26f`.
+
 - **Latest accepted baseline:** `16e4fbe501dfc93813905a981a6b9e8724870577`, recorded by Shell merge `dab7b684c`. The shared glyph-picker fix is in NytheraLib commit `95577684857c34d7395673490ef0e7459a648606`. The 11 December evidence run used this baseline.
+
 - **Selective partial imports (baseline unchanged):** The following individual Noctalia upstream change sets from the 2026-12-25 Stage 2 monitoring report (`4990542c2812b4edc6da6148cc95446eeb444096`) and the related cache-helper consolidation were selectively adapted on `dev` without advancing the overall upstream baseline:
   - **08** (`1ccc641158e5`): Refresh analogue desktop clock hand and hub colours on `paletteChanged()`.
   - **09** (`1c560d1e325d`): Resolve the current effective wallpaper path for the output inside the first configure callback instead of capturing an earlier path in `Wallpaper::createInstance`.
@@ -82,6 +85,69 @@ See [NYTHERA-CUSTOMISATIONS.md](NYTHERA-CUSTOMISATIONS.md), [../ARCHITECTURE.md]
   - **90** (`55820981800a`): Unescape and enforce executable regular-file `TryExec` checks in `src/system/desktop_entry.cpp`.
   - **92** (`1087960d61e1`): Propagate `PowerSupply` through `UPowerState`, `batteryStatePlugged`, `batteryGlyphName`, `BatteryHookState`, `BatteryWidget`, `BatteryWarningMonitor`, and `PowerTab` so `FullyCharged` on non-system peripherals reports unknown plugged state.
   - **97** (`98966b3fbdb0`): Recover omitted CalDAV `calendar-data` in batched `calendar-multiget` requests, distinguishing unresolved omissions from empty/deleted resources and failing refreshes to preserve cached events.
+
+- **Reconciled `Maintainer input: NONE` batch (52 sets, baseline unchanged):**
+  - **Implemented (Shell):**
+    - **02**: Shrink dock input region to non-hovered dock geometry (`pointerInside` tracking with immediate `wl_surface_commit`).
+    - **11**: Refresh Hyprland monitors on `moveworkspacev2` and before clearing urgent state on monitor focus change.
+    - **15**: Guard `PanelManager::closePanel()` motion with `MotionService::instance().enabled()` and update `panel.h` comment.
+    - **29**: Selectively merged 387 non-English translation entries present in `assets/translations/en.json` across 11 files (skipped Lib keys, unported/removed keys, ambiguous hunks, and `Noctalia`-branded additions).
+    - **33**: Unified built-in and community template cards into `TemplateTile` (`settings_content.cpp`, `template_store_content.{h,cpp}`, `meson.build`) adapted to Nythera theme/role-alpha conventions.
+    - **34**: Updated Hyprland Workspace Rules doc link.
+    - **36**: Removed avatar shadow helpers on `HomeTab` and switched to 4-stop horizontal `ImageScrim`.
+    - **37 (Shell)**: Relaxed `PanelManager` focus grab when `LayerShellKeyboard::OnDemand`.
+    - **41**: Removed dead focus/key handler from `ScreenshotRegionOverlay`.
+    - **42**: Added `WorkspaceWindow::tabIndex` / `WorkspaceWindowAssignment::tabIndex` propagation from Umbriel and tie-breaking in taskbar and window switcher.
+    - **44**: Added output-name filtering to `KwinActiveWindow` wired via `CompositorPlatform`.
+    - **46**: Added `while-playing` media title scroll mode (`media_widget.{h,cpp}`, definition, `en.json`, docs).
+    - **47 (docs)**: Documented empty-body POST behaviour in `docs/user/plugins/development/runtime-api.md`.
+    - **49**: Added Qalculate 5.10.0 `init_randstate()` guard in `math_provider.cpp` and test coverage.
+    - **50**: Published focused output connector from main thread into `ScriptApiContext`, used `beginCallback()` for host-originated plugin callbacks, and propagated `focusedOutputName` in IPC dispatch.
+    - **51**: Adapted custom-command launch wrapping (`wrapCommand`) in `desktop_entry_launch.{h,cpp}` using local `tokenize()` and `StringUtils::shellQuote` (left `terminal_launch.cpp` untouched).
+    - **53**: Documented `nythera.runAsync(cmdOrArgv, cb, timeoutMs)` in `runtime-api.md`.
+    - **56**: Added rate-limited `FingerprintAuthenticator::retryOnActivity()` for thermal disconnects on lock screen input/wake, docs, and integration tests.
+    - **64 (Shell)**: Owned `const std::string lang` copy in `plugin_i18n.cpp`.
+    - **73**: Changed `Workspace::index` to `std::optional<std::uint32_t>` and updated backends, services, widgets, docs, and tests.
+    - **82 (Shell)**: Buffer-pixel snapping via `snapToBufferPixel`/`floorToBufferPixel`/`ceilToBufferPixel` in `bar.cpp` and `osd_overlay.cpp`.
+    - **84**: Added `warp-taskbar` `UnknownMethod` fallback (`activateWarpWindow`) in `TrayService` and updated tray docs.
+    - **85**: Off-main-loop screenshot delivery worker (`DeliveryProgress` adapted to `copiedToClipboard`/`clipboardError` + `notifySaved(*savedPath)`) and concurrent `CaptureBatch` preserving `captureBusy()`/`ipcBusyError()`.
+    - **86**: Added `TextInputClient` IME support to `AnnotationOverlay` and optional UTF-8 byte-offset caret measurement in `annotation_raster.{h,cpp}`.
+    - **91**: Added `CompositorPlatform::outputPowerStates()` and lock-screen powered-off readiness tracking + docs.
+    - **93**: Added `takeReplyFd()` ownership helper in `pam_helper_main.cpp`.
+    - **94 (Shell)**: Deferred tray activation-token forwarding (`ProvideXdgActivationToken` before `Activate`/`Event("clicked")`) across `compositor_platform`, `tray_service` (preserving Set 84 `activateWarpWindow` fallback), `tray_menu`, `tray_widget`, `application_services`, and `tests/tray_activation_token_integration_test.cpp`.
+    - **96**: Tracked `communityCacheStates` in `TemplateApplyService` and unified `outstanding` download counter in `CommunityTemplateService`.
+    - **98**: Guarded `m_backdrop.onThemeChanged()` during transitions unless overview is open; removed redundant `requestFrame()`.
+    - **99**: Added route-change debounced `auto_locate` refresh in `LocationService` (preserving `FileUtils::applicationCacheDir` and `ScopedTestEnv`), using `HttpRequest::freshConnection`.
+  - **Implemented in NytheraLib (installed into `/home/kangy/.local/opt/nythera-lib-clang`; rebuilt and verified across Shell, Files, and Resonance):**
+    - **03**: `TextSelectionLayout`, `SelectableLabel`, `ui::selectableLabel`, and `selectable_label_test`.
+    - **37 (Lib)**: `MotionService::resumed()` and `Spinner` resume listener.
+    - **47 (Lib)**: `applyMethodAndBody()` ensuring zero-length POST bodies in `HttpClient` + `http_client_test`.
+    - **61**: Removed bufferless `wl_surface_commit` from `TextInputService`.
+    - **62**: Cancellation-safe `AnimationManager::tick()` and `Surface` queues (preserving `AnimationManager` tick deduplication).
+    - **63**: Generation-guarded `ContextMenuPopup` and unified `PopupSurface::initializePopup`.
+    - **64 (Lib)**: Mutex-protected `i18n::Service::language()` returning `std::string`.
+    - **65**: `AsyncTextureCache` reload serial & persistent `ReadySubscription` and `Image` reload updates.
+    - **66**: `ThumbnailService` `sourceStillCurrent` guards and requeue on `PrivateWebP` cache-hit/encode paths.
+    - **67**: Separate touch coordinates and compose cancel handling in `WaylandSeat`, `InputDispatcher`, `Input`, and `key_chord`.
+    - **68**: Dual-width `VirtualListView` height cache, press cancel on recycle/unbind, and `setOnClick` activation (preserving `VirtualListInputAdapter`).
+    - **70**: Removed stale `m_lastToplevelWidth`/`m_lastToplevelHeight` overrides in `ToplevelSurface`.
+    - **78**: Deferred `SharedTextureCache` eviction of resident shared-context textures until `dispatch()`.
+    - **80**: `PangoCaretMap` linear caret/edge lookup and `splitLongWords` in `CairoTextRenderer` + tests.
+    - **82 (Lib)**: `render_math.h` (`floorToBufferPixel`/`ceilToBufferPixel`) and buffer-pixel snapping in `Flex` and `Separator` (preserving max-clamped growth redistribution).
+    - **94 (Lib)**: Two-argument `WaylandConnection::requestActivationToken(wl_surface*, std::uint32_t serial)`.
+  - **Already present (5):**
+    - **06**: Mango docs intentionally keep `layer_shadows=1`.
+    - **20**: Umbriel output transfer and plugin example already present.
+    - **21**: `Select` / `SelectDropdownPopup` / `SelectPopupContext` `inputSerial` already present in `nythera-lib`.
+    - **25**: Umbriel switcher `follows_focus` already present.
+    - **31**: `ToplevelSurface` suspended state already present.
+  - **Not applicable / skipped (6):**
+    - **01**: Upstream merge commits.
+    - **07**: Upstream copyright update; `000019` protocol absent.
+    - **13**: Nix-only packaging changes.
+    - **30**: Upstream version / openSUSE Leap 16.1 changes.
+    - **71**: Comments-only upstream toolkit cleanup.
+    - **72**: Discord → GitHub link changes.
 
 After each accepted integration, record the upstream target, ancestry, method and dispositions. Future reviews must carry deferred items forward even when the target is already an ancestor. Scheduled evidence collection does not advance the accepted baseline.
 

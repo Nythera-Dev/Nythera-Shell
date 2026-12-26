@@ -9,6 +9,7 @@
 #include "core/ui_phase.h"
 #include "ipc/ipc_arg_parse.h"
 #include "ipc/ipc_service.h"
+#include "render/animation/motion_service.h"
 #include "render/animation/surface_haze.h"
 #include "render/render_context.h"
 #include "render/scene/input_area.h"
@@ -80,9 +81,10 @@ namespace {
       return {.initial = LayerShellKeyboard::None, .relaxed = std::nullopt};
     }
     if (hasFocusGrab) {
+      const bool relax = grabWillActivate || mode == LayerShellKeyboard::OnDemand;
       return {
           .initial = LayerShellKeyboard::Exclusive,
-          .relaxed = grabWillActivate ? std::optional{LayerShellKeyboard::OnDemand} : std::nullopt
+          .relaxed = relax ? std::optional{LayerShellKeyboard::OnDemand} : std::nullopt
       };
     }
     if (attached) {
@@ -1943,6 +1945,7 @@ void PanelManager::closePanel(bool animateClose) {
   m_attachedOpenAnimationPending = false;
 
   if (animateClose
+      && MotionService::instance().enabled()
       && m_sceneRoot != nullptr
       && m_activePanel != nullptr
       && m_activePanel->wantsCloseAnimation()) {

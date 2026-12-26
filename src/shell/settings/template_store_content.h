@@ -63,7 +63,6 @@ namespace settings {
     );
 
     void toggleAtFilteredIndex(std::size_t filteredIndex);
-    void setEnabledAtFilteredIndex(std::size_t filteredIndex, bool enabled);
     [[nodiscard]] bool openDocumentationAtFilteredIndex(std::size_t filteredIndex);
 
   private:

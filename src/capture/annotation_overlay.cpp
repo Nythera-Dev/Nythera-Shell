@@ -3,6 +3,7 @@
 #include "capture/annotation_raster.h"
 #include "capture/annotation_view.h"
 #include "core/deferred_call.h"
+#include "core/input/key_chord.h"
 #include "core/input/key_modifiers.h"
 #include "core/input/key_symbols.h"
 #include "core/input/keybind_matcher.h"
@@ -34,6 +35,7 @@
 #include "ui/style.h"
 #include "ui/tooltip/tooltip_manager.h"
 #include "util/string_utils.h"
+#include "wayland/text_input_service.h"
 #include "wayland/wayland_connection.h"
 #include "wayland/wayland_seat.h"
 
@@ -677,6 +679,7 @@ namespace capture {
   }
 
   void AnnotationOverlay::setFrozenScreenshots(std::vector<FrozenScreenshot> frozen) {
+    ++m_viewRevision;
     m_frozen = std::move(frozen);
     m_mode = m_frozen.empty() ? AnnotationMode::Live : AnnotationMode::Frozen;
     if (m_mode == AnnotationMode::Live
@@ -802,6 +805,9 @@ namespace capture {
       return;
     }
     syncToolbarPositionsForConnectedOutputs();
+    if (m_textInstance != nullptr && m_wayland->findOutputByWl(m_textInstance->output) == nullptr) {
+      cancelTextEdit();
+    }
     const auto outputGone = [this](const auto& entry) {
       return m_wayland->findOutputByWl(entry.first) == nullptr;
     };
@@ -898,6 +904,7 @@ namespace capture {
   }
 
   void AnnotationOverlay::destroySurfaces() {
+    clearTextInput();
     // A gesture cut short by the teardown (Freeze mid-drag, an output going away) has a
     // snapshot pushed and a half-drawn annotation appended; roll it back rather than leave the
     // document with an interaction nobody can close.
@@ -939,8 +946,6 @@ namespace capture {
     m_gestureInstance = nullptr;
     m_gestureActive = false;
     m_panInstance = nullptr;
-    m_textInstance = nullptr;
-    m_textIndex.reset();
     m_moveIndex.reset();
     m_toolbarDragInstance = nullptr;
     m_cropDragging = false;
@@ -992,6 +997,14 @@ namespace capture {
       return "bar.annotate.cursor-not-captured";
     }
     return "bar.annotate.cursor-not-captured";
+  }
+
+  std::uint64_t AnnotationOverlay::contentRevision() const noexcept {
+    std::uint64_t generations = 0;
+    for (const auto& [output, document] : m_documents) {
+      generations += document.generation();
+    }
+    return (m_viewRevision << 32U) + generations;
   }
 
   AnnotationDocument& AnnotationOverlay::documentFor(const Instance& instance) {
@@ -1117,6 +1130,9 @@ namespace capture {
       inst.imageOutline->setPosition(x, y);
     }
     updateCropVisuals(inst);
+    if (m_textInstance == &inst) {
+      syncTextInputState();
+    }
     if (inst.surface == nullptr || inst.sceneRoot == nullptr) {
       return;
     }
@@ -1452,6 +1468,9 @@ namespace capture {
       }
     });
     inst.inputDispatcher.setFocus(inst.canvas);
+    if (m_textInstance == &inst) {
+      syncTextInputState();
+    }
 
     inst.committedNeedsFullRedraw = true;
     // createEmpty leaves texture contents undefined, and drivers hand back recycled memory, so
@@ -2094,12 +2113,17 @@ namespace capture {
       }
       if (target != nullptr) {
         const bool editingText = m_textIndex.has_value() && m_textInstance == &inst;
+        std::optional<Annotation> preview;
+        if (editingText && !m_textPreedit.empty()) {
+          preview = textEditPreview(*target);
+          target = &*preview;
+        }
         bounds = annotationBounds(*target);
         cairo_save(cr);
         cairo_scale(cr, inst.canvasScale, inst.canvasScale);
         renderAnnotation(cr, *target, inst.backgroundSurface, inst.canvasScale);
-        if (editingText) {
-          const AnnotationRect caret = measureTextCaret(*target, kCaretWidth);
+        if (editingText && (m_textPreedit.empty() || m_textPreeditCursor >= 0)) {
+          const AnnotationRect caret = textEditCaret(*target);
           cairo_set_source_rgba(
               cr,
               target->stroke.r,
@@ -2440,6 +2464,9 @@ namespace capture {
       );
       m_textInstance = &inst;
       m_textIndex = doc.annotations().size() - 1;
+      if (auto* service = m_wayland->textInputService(); service != nullptr) {
+        service->setFocusedClient(inst.surface->wlSurface(), this);
+      }
       redrawActive(inst);
       break;
     }
@@ -2652,6 +2679,7 @@ namespace capture {
     Annotation* target = doc.active();
     const bool discard = target == nullptr || target->text.empty();
 
+    clearTextInput();
     m_textIndex.reset();
     m_textInstance = nullptr;
     if (discard) {
@@ -2675,6 +2703,7 @@ namespace capture {
     }
     Instance& inst = *m_textInstance;
     AnnotationDocument& doc = documentFor(inst);
+    clearTextInput();
     m_textIndex.reset();
     m_textInstance = nullptr;
     doc.discardInteraction();
@@ -2687,9 +2716,131 @@ namespace capture {
     }
   }
 
+  void AnnotationOverlay::clearTextInput() {
+    m_textPreedit.clear();
+    if (m_textInputService != nullptr) {
+      m_textInputService->clearFocusedClient(this);
+    }
+  }
+
+  void AnnotationOverlay::syncTextInputState() {
+    if (m_textInputService != nullptr) {
+      m_textInputService->notifyClientStateChanged(this, TextInputChangeCause::Other);
+    }
+  }
+
+  Annotation AnnotationOverlay::textEditPreview(const Annotation& target) const {
+    Annotation preview = target;
+    preview.text += m_textPreedit;
+    return preview;
+  }
+
+  AnnotationRect AnnotationOverlay::textEditCaret(const Annotation& preview) const {
+    if (m_textPreedit.empty() || m_textPreeditCursor < 0) {
+      return measureTextCaret(preview, kCaretWidth);
+    }
+    const std::size_t offset =
+        std::min(static_cast<std::size_t>(m_textPreeditCursor), m_textPreedit.size());
+    return measureTextCaret(
+        preview,
+        kCaretWidth,
+        preview.text.size() - m_textPreedit.size() + offset
+    );
+  }
+
+  TextInputState AnnotationOverlay::textInputState() const {
+    if (m_textInstance == nullptr || !m_textIndex.has_value()) {
+      return {};
+    }
+    const Instance& inst = *m_textInstance;
+    const Annotation& target = m_documents.at(inst.output).annotations()[*m_textIndex];
+    const AnnotationRect caret = textEditCaret(textEditPreview(target));
+    const AnnotationPoint position =
+        canvasToSurface(inst.view, inst.canvasRect, {.x = caret.x, .y = caret.y});
+    const auto cursor = static_cast<std::int32_t>(target.text.size());
+    return {
+        .surroundingText = target.text,
+        .cursor = cursor,
+        .anchor = cursor,
+        .cursorRectX = static_cast<std::int32_t>(std::floor(position.x)),
+        .cursorRectY = static_cast<std::int32_t>(std::floor(position.y)),
+        .cursorRectWidth = static_cast<std::int32_t>(std::ceil(caret.width * inst.view.zoom)),
+        .cursorRectHeight = static_cast<std::int32_t>(std::ceil(caret.height * inst.view.zoom)),
+    };
+  }
+
+  void AnnotationOverlay::textInputApplyEdit(const TextInputEdit& edit) {
+    if (m_textInstance == nullptr || !m_textIndex.has_value()) {
+      return;
+    }
+    Annotation* target = documentFor(*m_textInstance).active();
+    if (target == nullptr) {
+      return;
+    }
+
+    bool committedChanged = false;
+    if (edit.hasDelete && edit.deleteBeforeLength != 0 && !target->text.empty()) {
+      const std::size_t bytes = std::min<std::size_t>(edit.deleteBeforeLength, target->text.size());
+      const std::size_t end = target->text.size() - bytes;
+      while (target->text.size() > end) {
+        popUtf8(target->text);
+      }
+      committedChanged = true;
+    }
+    if (edit.hasCommitText && !edit.commitText.empty()) {
+      target->text += edit.commitText;
+      committedChanged = true;
+    }
+    const std::string_view preedit =
+        edit.hasPreedit ? std::string_view(edit.preeditText) : std::string_view{};
+    const std::int32_t preeditCursor = preedit.empty()
+        ? 0
+        : (edit.preeditCursorEnd >= 0 ? edit.preeditCursorEnd : edit.preeditCursorBegin);
+    if (committedChanged || m_textPreedit != preedit || m_textPreeditCursor != preeditCursor) {
+      m_textPreedit = preedit;
+      m_textPreeditCursor = preeditCursor;
+      refreshTextEdit(committedChanged);
+    }
+    if (edit.submit && m_textPreedit.empty()) {
+      commitTextEdit();
+    }
+  }
+
+  void AnnotationOverlay::textInputResetPreedit() {
+    if (!m_textPreedit.empty()) {
+      m_textPreedit.clear();
+      refreshTextEdit(false);
+    }
+  }
+
+  void AnnotationOverlay::textInputActivated(TextInputService& service) {
+    m_textInputService = &service;
+  }
+
+  void AnnotationOverlay::textInputDeactivated(TextInputService& service) {
+    if (m_textInputService == &service) {
+      m_textInputService = nullptr;
+    }
+  }
+
+  void AnnotationOverlay::refreshTextEdit(bool committedChanged) {
+    Instance& inst = *m_textInstance;
+    if (committedChanged) {
+      AnnotationDocument& doc = documentFor(inst);
+      doc.touch();
+      inst.renderedGeneration = doc.generation();
+    }
+    queueActiveRedraw(inst, std::nullopt);
+    inst.surface->requestUpdateOnly();
+  }
+
   bool AnnotationOverlay::handleTextKey(const KeyboardEvent& event) {
     if (!m_textIndex.has_value() || m_textInstance == nullptr) {
       return false;
+    }
+    // An IME composition owns editing keys until it commits or clears its preedit.
+    if (!m_textPreedit.empty() || event.preedit) {
+      return true;
     }
     if (KeySymbol::isEnter(event.sym)) {
       commitTextEdit();
@@ -2700,9 +2851,7 @@ namespace capture {
       return true;
     }
 
-    Instance& inst = *m_textInstance;
-    AnnotationDocument& doc = documentFor(inst);
-    Annotation* target = doc.active();
+    Annotation* target = documentFor(*m_textInstance).active();
     if (target == nullptr) {
       cancelTextEdit();
       return true;
@@ -2710,18 +2859,14 @@ namespace capture {
 
     if (KeySymbol::isBackspace(event.sym)) {
       popUtf8(target->text);
-    } else if (event.utf32 != 0 && !event.preedit) {
+    } else if (isPlainPrintableKey(event.utf32, event.modifiers, event.preedit)) {
       appendUtf8(target->text, event.utf32);
     } else {
       // Every other key is swallowed so shortcuts cannot fire mid-word.
       return true;
     }
-    doc.touch();
-    inst.renderedGeneration = doc.generation();
-    redrawActive(inst);
-    if (inst.surface != nullptr) {
-      inst.surface->requestUpdateOnly();
-    }
+    refreshTextEdit(true);
+    syncTextInputState();
     return true;
   }
 
@@ -2825,6 +2970,9 @@ namespace capture {
       if (event.pressed
           && KeybindMatcher::matches(KeybindAction::Cancel, event.sym, event.modifiers)) {
         inst.inputDispatcher.setFocus(inst.canvas);
+        if (m_textInstance == &inst) {
+          syncTextInputState();
+        }
       } else {
         inst.inputDispatcher
             .keyEvent(event.sym, event.utf32, event.modifiers, event.pressed, event.preedit);
@@ -2969,12 +3117,8 @@ namespace capture {
     const std::size_t index = toolIndex(AnnotationTool::Text);
     target->width = m_tools.width[index];
     target->stroke = m_tools.color[index];
-    doc.touch();
-    inst.renderedGeneration = doc.generation();
-    redrawActive(inst);
-    if (inst.surface != nullptr) {
-      inst.surface->requestUpdateOnly();
-    }
+    refreshTextEdit(true);
+    syncTextInputState();
   }
 
   void AnnotationOverlay::selectTool(AnnotationTool tool) {
@@ -3104,6 +3248,7 @@ namespace capture {
     }
     commitPendingText();
     m_cursorVisible = !m_cursorVisible;
+    ++m_viewRevision;
     requestRedrawAll();
   }
 
@@ -3134,10 +3279,8 @@ namespace capture {
       }
       return;
     }
-    if (m_onExport) {
-      m_onExport(std::move(image), action);
-    }
-    if (action == AnnotationExport::Done) {
+    const bool accepted = !m_onExport || m_onExport(std::move(image), action);
+    if (accepted && action == AnnotationExport::Done) {
       closeOverlay();
     }
   }
@@ -3169,28 +3312,27 @@ namespace capture {
     panel->setSurfaceBackground();
 
     // Label on the left, switch flush with the panel's right edge.
-    const auto toggleRow = [](const char* key,
-                              bool checked,
-                              bool strong,
-                              std::function<void(bool)> onChange) {
-      auto row = ui::row({.align = FlexAlign::Center, .gap = Style::spaceSm});
-      row->addChild(
-          ui::label({
-              .text = i18n::tr(key),
-              .fontSize = strong ? Style::fontSizeBody : Style::fontSizeCaption,
-              .fontWeight = strong ? FontWeight::Bold : FontWeight::Normal,
-              .color = colorSpecFromRole(ColorRole::OnSurface),
-              .flexGrow = 1.0F,
-          })
-      );
-      auto toggle = std::make_unique<StandardToggle>(
-          StandardToggleVariant::Horizontal, StandardToggleSize::Compact
-      );
-      toggle->setCheckedImmediate(checked);
-      toggle->setOnChange(std::move(onChange));
-      row->addChild(std::move(toggle));
-      return row;
-    };
+    const auto toggleRow =
+        [](const char* key, bool checked, bool strong, std::function<void(bool)> onChange) {
+          auto row = ui::row({.align = FlexAlign::Center, .gap = Style::spaceSm});
+          row->addChild(
+              ui::label({
+                  .text = i18n::tr(key),
+                  .fontSize = strong ? Style::fontSizeBody : Style::fontSizeCaption,
+                  .fontWeight = strong ? FontWeight::Bold : FontWeight::Normal,
+                  .color = colorSpecFromRole(ColorRole::OnSurface),
+                  .flexGrow = 1.0F,
+              })
+          );
+          auto toggle = std::make_unique<StandardToggle>(
+              StandardToggleVariant::Horizontal,
+              StandardToggleSize::Compact
+          );
+          toggle->setCheckedImmediate(checked);
+          toggle->setOnChange(std::move(onChange));
+          row->addChild(std::move(toggle));
+          return row;
+        };
 
     // Same cluster as a settings slider: track plus editable value box.
     const auto sliderRow = [this, &inst](BackdropSlider which) {
@@ -3517,6 +3659,7 @@ namespace capture {
   void AnnotationOverlay::editBackdrop(const std::function<void(BackdropConfig&)>& edit) {
     edit(m_backdrop);
     m_backdropEdited = true;
+    ++m_viewRevision;
     requestRedrawAll();
   }
 

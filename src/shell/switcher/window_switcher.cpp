@@ -352,6 +352,7 @@ namespace {
     std::string workspaceKey;
     std::int32_t sortX = 0;
     std::int32_t sortY = 0;
+    std::optional<std::int32_t> sortTabIndex;
     std::uint64_t toplevelOrder = 0;
     // Windows with no MRU rank sort after every ranked window.
     std::size_t mruIndex = std::numeric_limits<std::size_t>::max();
@@ -586,6 +587,7 @@ namespace {
       candidate.workspaceKey = assignment.workspaceKey;
       candidate.sortX = assignment.x;
       candidate.sortY = assignment.y;
+      candidate.sortTabIndex = assignment.tabIndex;
       if (const auto live = liveToplevelByIdentity.find(key);
           live != liveToplevelByIdentity.end()) {
         candidate.entry.minimizeState = live->second.minimizeState;
@@ -640,6 +642,12 @@ namespace {
           }
           if (a.sortX != b.sortX) {
             return a.sortX < b.sortX;
+          }
+          if (a.sortTabIndex.has_value() != b.sortTabIndex.has_value()) {
+            return a.sortTabIndex.has_value();
+          }
+          if (a.sortTabIndex != b.sortTabIndex) {
+            return a.sortTabIndex < b.sortTabIndex;
           }
           if (a.toplevelOrder != b.toplevelOrder) {
             return a.toplevelOrder < b.toplevelOrder;

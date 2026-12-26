@@ -7,11 +7,11 @@ namespace {
 
   // A token matches a workspace if it equals any of the workspace's
   // user-addressable identifiers. Backends populate different ones, so all
-  // three are considered (empty/zero values never match).
+  // three are considered (empty/unset values never match).
   bool identifierMatches(const Workspace& workspace, std::string_view token) {
     return (!workspace.id.empty() && workspace.id == token)
         || (!workspace.name.empty() && workspace.name == token)
-        || (workspace.index > 0 && std::to_string(workspace.index) == token);
+        || (workspace.index.has_value() && std::to_string(*workspace.index) == token);
   }
 
 } // namespace
@@ -50,7 +50,7 @@ std::vector<std::string> WorkspaceAlertService::tokens() const {
 bool WorkspaceAlertService::isAlerted(const Workspace& workspace) const {
   return (!workspace.id.empty() && m_alerts.contains(workspace.id))
       || (!workspace.name.empty() && m_alerts.contains(workspace.name))
-      || (workspace.index > 0 && m_alerts.contains(std::to_string(workspace.index)));
+      || (workspace.index.has_value() && m_alerts.contains(std::to_string(*workspace.index)));
 }
 
 void WorkspaceAlertService::applyOverlay(std::vector<Workspace>& workspaces) const {
@@ -80,7 +80,7 @@ std::size_t WorkspaceAlertService::clearActive(const std::vector<Workspace>& wor
     if (!workspace.name.empty() && clear(workspace.name)) {
       ++cleared;
     }
-    if (workspace.index > 0 && clear(std::to_string(workspace.index))) {
+    if (workspace.index.has_value() && clear(std::to_string(*workspace.index))) {
       ++cleared;
     }
   }

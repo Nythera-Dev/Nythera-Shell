@@ -31,10 +31,8 @@ A custom schedule **overrides coordinates**: when it is on and both times are va
 
 Turning on `custom_schedule` without a valid `sunset` **and** `sunrise` is a configuration error: Nythera reports it (`nythera config validate` flags it, Settings shows a banner) rather than silently falling back to coordinates.
 
-!!! note "Upgrading from an earlier version"
-    `sunset`/`sunrise` used to schedule day and night on their own whenever coordinates were unavailable. They now require `custom_schedule = true`. Nythera migrates existing configs that relied on the old behaviour (times set and no coordinate source) by turning `custom_schedule` on for you. For your own config file it warns and asks you to add the key; times saved from Settings get the key written for you once.
+!!! note "Upgrading from an earlier version" `sunset`/`sunrise` used to schedule day and night on their own whenever coordinates were unavailable. They now require `custom_schedule = true`. Nythera migrates existing configs that relied on the old behaviour (times set and no coordinate source) by turning `custom_schedule` on for you. For your own config file it warns and asks you to add the key; times saved from Settings get the key written for you once.
 
-
-When `auto_locate = true`, location lookup goes through `nythera.dev` to resolve approximate coordinates from your IP address. See the [Nythera privacy policy](https://noctalia.dev/privacy) for how this service is handled.
+When `auto_locate = true`, location lookup goes through `nythera.dev` to resolve approximate coordinates from your IP address. See the [Nythera privacy policy](https://noctalia.dev/privacy) for how this service is handled. With `auto_locate = true`, coordinates are also re-resolved when your network route changes (for example a VPN connects or disconnects, or you switch networks), and otherwise every six hours.
 
 Location resolution runs independently of Weather - `auto_locate` and `address` work even when Weather is disabled, so Night Light and Theme `auto` get real coordinates on their own.

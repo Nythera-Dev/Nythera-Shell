@@ -355,7 +355,8 @@ int main() {
                     before.surfaceW,
                     before.surfaceH,
                     false,
-                    false
+                    false,
+                    /*pointerInside=*/true
                 );
                 cfg.iconShadow = true;
                 const auto surface =
@@ -432,7 +433,8 @@ int main() {
                     surface.surfaceW,
                     surface.surfaceH,
                     false,
-                    false
+                    false,
+                    /*pointerInside=*/true
                 );
                 TEST_CHECK(input.size() == 1);
                 TEST_CHECK(beforeInput.size() == 1);

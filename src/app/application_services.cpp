@@ -749,6 +749,10 @@ void Application::initStyleThemeAndWayland() {
           m_configService.getWallpaperPath(out.connectorName)
       );
     }
+    const auto* focusedInfo = m_compositorPlatform.findOutputByWl(focused);
+    m_scriptApi.setFocusedOutputName(
+        focusedInfo != nullptr ? focusedInfo->connectorName : std::string{}
+    );
     m_scriptApi.setOutputs(std::move(infos));
     m_scriptApi.setWallpaperPaths(std::move(wallpaperPaths));
   };
@@ -1002,11 +1006,17 @@ void Application::initWaylandCallbacks() {
     // Clear alerts for the workspace the user just switched to. Limit to the
     // focused output so activity on one monitor doesn't dismiss alerts on
     // another; fall back to all outputs when no focused output is known.
-    if (wl_output* output = m_compositorPlatform.preferredInteractiveOutput(); output != nullptr) {
+    wl_output* const output = m_compositorPlatform.preferredInteractiveOutput();
+    if (output != nullptr) {
       (void)m_compositorPlatform.clearActiveWorkspaceAlerts(output);
     } else {
       (void)m_compositorPlatform.clearActiveWorkspaceAlerts();
     }
+    // Workspace switches follow focus moves across outputs; reuse the lookup for scripts.
+    const auto* focusedInfo = m_compositorPlatform.findOutputByWl(output);
+    m_scriptApi.setFocusedOutputName(
+        focusedInfo != nullptr ? focusedInfo->connectorName : std::string{}
+    );
     m_bar.onWorkspaceChanged();
     m_dock.onWorkspaceChanged();
     m_bar.refresh();
@@ -1157,7 +1167,9 @@ void Application::initAuxServicesAndHooks() {
     m_bar.refresh();
     m_lockScreen.onThemeChanged();
     m_trayMenu.onThemeChanged();
-    m_backdrop.onThemeChanged();
+    if (!m_themeService.transitioning() || m_compositorPlatform.isOverviewOpen()) {
+      m_backdrop.onThemeChanged();
+    }
     m_settingsWindow.onThemeChanged();
     scheduleGreeterAutoSync();
   });
@@ -1490,6 +1502,7 @@ void Application::initSystemBusServices() {
               onNetworkStateChangedForEvents(state, origin);
             }
             m_externalIpService.onNetworkChanged();
+            m_locationService.onNetworkChanged(state);
             m_bar.refresh();
             if (shouldRefreshControlCenter()) {
               m_panelManager.refresh();
@@ -1815,6 +1828,54 @@ void Application::initEarlySessionBusAndTray() {
   m_trayService->setMenuToggleCallback([this](const std::string& itemId) {
     m_trayMenu.toggleForItem(itemId);
   });
+  m_trayService->setActivationTokenProvider([this](std::uint32_t serial) {
+    if (!m_compositorPlatform.hasXdgActivation()) {
+      return std::string{};
+    }
+    wl_surface* drawerSurface = nullptr;
+    if (const auto drawer = m_panelManager.popupParentContextForPanel("tray-drawer");
+        drawer.has_value() && drawer->surface != nullptr) {
+      drawerSurface = drawer->surface;
+    }
+
+    // Track the surface the click actually originated from. A click on a tray
+    // menu popup counts as a click on the bar or drawer surface the menu was
+    // anchored to, not on the transient popup itself.
+    wl_surface* sourceSurface = m_compositorPlatform.lastPointerSurface();
+    if (m_trayMenu.ownsSurface(sourceSurface)) {
+      sourceSurface = m_trayMenu.parentSurface();
+    }
+    const bool clickFromDrawer = drawerSurface != nullptr && sourceSurface == drawerSurface;
+
+    // A drawer popup (menu/submenu) can own the keyboard instead of the drawer
+    // surface itself; both count as the drawer owning focus.
+    wl_surface* keyboardSurface = m_compositorPlatform.lastKeyboardSurface();
+    const bool drawerOwnsFocus = drawerSurface != nullptr
+        && (keyboardSurface == drawerSurface
+            || (m_trayMenu.ownsSurface(keyboardSurface)
+                && m_trayMenu.parentSurface() == drawerSurface));
+
+    if (clickFromDrawer && drawerOwnsFocus) {
+      sourceSurface = drawerSurface;
+    } else if (
+        sourceSurface == nullptr || !m_bar.popupParentContextForSurface(sourceSurface).has_value()
+    ) {
+      // Transient surfaces (tray menu popups, tray drawer without focus) are
+      // destroyed right after dispatching the D-Bus event. On wlroots
+      // compositors, destroying a token's source surface clears
+      // `token->surface` before the app can redeem it, so prefer the surviving
+      // bar surface on that output.
+      wl_output* output = m_trayMenu.output();
+      if (output == nullptr) {
+        output = m_compositorPlatform.wayland().lastPointerOutput();
+      }
+      if (auto bar = m_bar.preferredPopupParentContext(output);
+          bar.has_value() && bar->surface != nullptr) {
+        sourceSurface = bar->surface;
+      }
+    }
+    return m_compositorPlatform.requestActivationToken(sourceSurface, serial);
+  });
   startTrayService();
 }
 
@@ -1881,6 +1942,10 @@ void Application::initSessionBusServices() {
   }
 
   m_locationService.initialize();
+  if (m_networkService != nullptr && m_networkService->hasStateSnapshot()) {
+    // Record the route the shell started on as the auto_locate baseline.
+    m_locationService.onNetworkChanged(m_networkService->state());
+  }
   m_weatherService.initialize();
 
   // Mirror the calendar snapshot into the script API so plugins can read it through

@@ -150,8 +150,8 @@ namespace {
 
   std::string
   resolveProgramPath(std::string_view name, std::initializer_list<const char*> fallbackPaths) {
-    if (name.find('/')
-        != std::string_view::npos) { // NOLINT(readability-container-contains): C++20-compatible.
+    // NOLINTNEXTLINE(readability-container-contains): C++20-compatible.
+    if (name.find('/') != std::string_view::npos) {
       return canonicalExecutablePath(std::filesystem::path(name));
     }
 

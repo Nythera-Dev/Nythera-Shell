@@ -28,7 +28,7 @@ date_format = "%A, %x"
 | --------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `lang`                                  | `""`         | UI language. Empty follows `$LC_ALL`, `$LC_MESSAGES`, then `$LANG`. Accepts BCP-47 tags (`pt-BR`, `zh-Hans`) or POSIX locales (`pt_BR.UTF-8`, `zh_CN.UTF-8`).                                                                                   |
 | `time_format`                           | `"{:%H:%M}"` | Fallback time format for shell-owned displays (home tab, calendar tab, lock screen). Clock widgets use their own setting.                                                                                                                       |
-| `date_format`                           | `"%A, %x"`   | Fallback date format for the same displays. See [Date format tokens](date-format-tokens.md).                                                                                                                              |
+| `date_format`                           | `"%A, %x"`   | Fallback date format for the same displays. See [Date format tokens](date-format-tokens.md).                                                                                                                                                    |
 | `[shell.keyboard_layout.custom_labels]` | `{}`         | Maps exact compositor layout names (or fcitx5 input method names such as `Mozc`) to aliases. Used by keyboard-layout widgets, the layout OSD, the lock screen and the Control Centre shortcut. Unmatched or empty aliases use the normal label. |
 
 Settings → Shell → Keyboard Layout holds the layout aliases.
@@ -39,12 +39,12 @@ Settings → Shell → Keyboard Layout holds the layout aliases.
 
 ## Privacy and network
 
-| Key                   | Default | Description                                                                                                                                                                                                           |
-| --------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `offline_mode`        | `false` | Block all outgoing HTTP requests: weather, community palettes and templates, album art, remote notification icons, currency rates, plugin recommendation metrics and changes. Packagers may default it to `true`.     |
-| `external_ip_enabled` | `false` | Resolve your public WAN IP via `api.noctalia.dev/ip` and show it in the Control Centre network tab and network widget tooltip. Re-resolves after connection or VPN changes. Honors `offline_mode`.                    |
+| Key                   | Default | Description                                                                                                                                                                                                          |
+| --------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `offline_mode`        | `false` | Block all outgoing HTTP requests: weather, community palettes and templates, album art, remote notification icons, currency rates, plugin recommendation metrics and changes. Packagers may default it to `true`.    |
+| `external_ip_enabled` | `false` | Resolve your public WAN IP via `api.noctalia.dev/ip` and show it in the Control Centre network tab and network widget tooltip. Re-resolves after connection or VPN changes. Honors `offline_mode`.                   |
 | `telemetry_enabled`   | `false` | Send one anonymous POST to `api.noctalia.dev/ping` at startup: a random instance ID, shell version, compositor, OS, RAM, monitor resolutions and UI scale. The ID is stored in `~/.local/state/nythera/instance.id`. |
-| `show_location`       | `true`  | When `false`, weather location text and coordinates are hidden in shell surfaces.                                                                                                                                     |
+| `show_location`       | `true`  | When `false`, weather location text and coordinates are hidden in shell surfaces.                                                                                                                                    |
 
 ### Privacy capture filters
 
@@ -85,6 +85,7 @@ Settings → Shell → General holds these toggles, including **Circular Avatar*
 - Nythera uses `$TERMINAL` when set. Give only the executable name or path, without `-e`; Nythera adds `-e` (or `--` for gnome-terminal, kgx and ptyxis).
 - If `$TERMINAL` is unset or not on `PATH`, it tries `x-terminal-emulator`, then common emulators such as Ghostty, Kitty, Alacritty, WezTerm, Foot and Konsole.
 - Plugins' `nythera.runInTerminal()` uses the same discovery. `launch_apps_custom_command` and dmenu `exec` lines never open a terminal on their own.
+- For terminal apps, `launch_apps_custom_command` wraps the terminal: `niri msg action spawn -- $CMD` runs `niri msg action spawn -- ghostty -e sh -lc btop`. A quoted `$CMD`, as in `sh -c "$CMD"`, receives the whole command as one shell-quoted string.
 
 ## Settings window and setup
 
@@ -97,12 +98,12 @@ Settings → Shell → General holds these toggles, including **Circular Avatar*
 
 ## Text fields and authentication
 
-| Key                     | Default     | Description                                                                                                                                                                                                  |
-| ----------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Key                     | Default     | Description                                                                                                                                                                            |
+| ----------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `readline_shortcuts`    | `false`     | Readline-style shortcuts in every text field: `Ctrl+A` moves to the start instead of selecting all, `Ctrl+U` deletes to the start. See [Text editing shortcuts](../launcher/index.md). |
-| `password_style`        | `"default"` | `default` uses `circle-filled`; `random` cycles through filled glyph shapes on polkit and lock screen inputs.                                                                                                |
-| `polkit_agent`          | `false`     | Register Nythera's native polkit agent on `org.freedesktop.PolicyKit1`. Keep it off if another agent handles prompts.                                                                                       |
-| `polkit_colorize_icons` | `false`     | Tint application icons in authentication prompts. See [App icon colourisation](appearance.md#app-icon-colourisation).                                                                    |
+| `password_style`        | `"default"` | `default` uses `circle-filled`; `random` cycles through filled glyph shapes on polkit and lock screen inputs.                                                                          |
+| `polkit_agent`          | `false`     | Register Nythera's native polkit agent on `org.freedesktop.PolicyKit1`. Keep it off if another agent handles prompts.                                                                  |
+| `polkit_colorize_icons` | `false`     | Tint application icons in authentication prompts. See [App icon colourisation](appearance.md#app-icon-colourisation).                                                                  |
 
 Settings → Shell → General holds `readline_shortcuts`. The prompt's position is set by `polkit_placement` and `polkit_position`; see [Panels](panels.md#placement). The notification daemon switch is `[notification].enable_daemon` in [Notifications](../services/notifications.md).
 
@@ -164,7 +165,7 @@ key_file   = ""               # absolute path, file mode only
 
 | Key          | Default            | Description                                                                                                                                                         |
 | ------------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `key_source` | `"secret-service"` | `secret-service` keeps the key in the desktop Secret Service. `file` makes `key_file` authoritative; Nythera never touches Secret Service then.                    |
+| `key_source` | `"secret-service"` | `secret-service` keeps the key in the desktop Secret Service. `file` makes `key_file` authoritative; Nythera never touches Secret Service then.                     |
 | `key_file`   | `""`               | Absolute path to a regular file with exactly 64 lowercase hex characters (32 random bytes), optional final LF. Works with agenix, sops-nix and systemd credentials. |
 
 With `secret-service`, storage reopens after boot only when the keyring holding the key is unlocked at login. See [Secret Service & keyrings](secret-service.md) for the `default`-collection requirement and the GNOME Keyring multiple-keyrings fix.
@@ -182,10 +183,9 @@ head -c 32 /dev/urandom | xxd -p -c 64 > nythera-storage-key
 
 ## Performance
 
-| Key                 | Default | Description                                                                                                                                                                                               |
-| ------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `shared_gl_context` | `true`  | Share GPU textures across surfaces so wallpapers and icons load once. Set `false` if older GPUs show corrupted textures (such as vertical stripes); uses more VRAM on multi-monitor setups.               |
+| Key                 | Default | Description                                                                                                                                                                                          |
+| ------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shared_gl_context` | `true`  | Share GPU textures across surfaces so wallpapers and icons load once. Set `false` if older GPUs show corrupted textures (such as vertical stripes); uses more VRAM on multi-monitor setups.          |
 | `disable_mipmaps`   | `false` | Skip mipmaps. Try it if downscaled icons or wallpapers look blurry or show artifacts. Also keeps oversized wallpapers at full resolution (see [Large images](../desktop/wallpaper.md#large-images)). |
 
-!!! note
-    Both settings apply at startup only. Restart Nythera after changing them.
+!!! note Both settings apply at startup only. Restart Nythera after changing them.

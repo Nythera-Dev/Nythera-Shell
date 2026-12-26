@@ -36,7 +36,7 @@
       "backdrop-padding": "Espaçamento Interno",
       "backdrop-radius": "Cantos",
       "backdrop-shadow": "Sombra",
-      "backdrop-shadow-blur": "Borrar",
+      "backdrop-shadow-blur": "Desfocar",
       "backdrop-shadow-offset-x": "Deslocamento X",
       "backdrop-shadow-offset-y": "Deslocamento Y",
       "backdrop-shadow-opacity": "Opacidade",
@@ -79,7 +79,7 @@
       "size-small": "Pequeno",
       "stroke": "Cor e espessura",
       "tool-arrow": "Seta (a) · segure Shift para ajustar o ângulo",
-      "tool-blur": "Borrar uma região (u)",
+      "tool-blur": "Desfocar uma região (u)",
       "tool-brush": "Pincel (b)",
       "tool-circle": "Elipse (o) · segure Shift para um círculo",
       "tool-crop": "Cortar a exportação (c)",
@@ -369,7 +369,7 @@
       "active-player": "Player ativo",
       "nothing-playing": "Nada Reproduzindo",
       "now-playing": "Reproduzindo agora",
-      "start-playback": "Iniciar reprodução em um aplicativo MPRIS",
+      "start-playback": "Iniciar reprodução em um app MPRIS",
       "toggle-visualizer": "Alternar Visualizador"
     },
     "network": {
@@ -493,7 +493,7 @@
         "dark": "Modo Escuro",
         "light": "Modo Claro"
       },
-      "keyboard-layout": "Layout de Teclado",
+      "keyboard-layout": "Leiaute de Teclado",
       "media": "Mídia",
       "mic-mute": "Microfone",
       "nightlight": "Luz Noturna",
@@ -652,7 +652,7 @@
         "font-family-default": "Padrão do sistema",
         "forecast-days": "Dias de Previsão do Tempo",
         "format": "Formato",
-        "gauge-layout": "Layout do Medidor",
+        "gauge-layout": "Leiaute do Medidor",
         "glyph": "Símbolo",
         "hide-when-no-media": "Ocultar Quando Não Houver Mídia",
         "highlight-color": "Cor de Destaque",
@@ -666,7 +666,7 @@
         "interface": "Interface",
         "label": "Rótulo",
         "label-min-width": "Largura Mínima do Rótulo",
-        "layout": "Layout",
+        "layout": "Leiaute",
         "mirrored": "Espelhado",
         "network-speed-compact": "Velocidade de Rede Compacta",
         "network-speed-decimal-places": "Velocidade de Rede Casas Decimais",
@@ -689,7 +689,7 @@
         "show-events": "Exibir Eventos",
         "show-events-location": "Mostrar Local do Evento",
         "show-forecast": "Mostrar Previsão do Tempo",
-        "show-keyboard-layout": "Layout do Teclado",
+        "show-keyboard-layout": "Leiaute do Teclado",
         "show-label": "Exibir Rótulo",
         "show-login-button": "Botão de Login",
         "show-media": "Mídia",
@@ -972,7 +972,7 @@
       "desktop-widgets-editor": "Editor de Widget",
       "desktop-widgets-editor-enabled": "O editor de widgets da área de trabalho está ligado. Mude para um espaço de trabalho vazio para que as janelas abertas não cubram o editor.",
       "greeter-sync": "Nythera Greeter",
-      "greeter-sync-pending": "Sincronizando aparência para o greeter. Se uma caixa de diálogo de autorização aparecer, aprove-o; autorização sem senha segue políticas do sistema.",
+      "greeter-sync-pending": "Sincronizando aparência para o Greeter. Se uma caixa de diálogo de autorização aparecer, aprove-a; autorização sem senha segue políticas do sistema.",
       "greeter-sync-pending-console": "Sincronizando aparência para o greeter. Se autorização é necessária, aprove a caixa de diálogo do polkit no Nythera, em um TTY ou em um console.",
       "greeter-sync-pending-legacy": "Sincronizando através do utilitário legado. Aprovação do administrador é necessária.",
       "greeter-sync-pending-manual": "Os arquivos estão preparados para a sincronização legada autenticada. Execute o auxiliar de aplicação posicional em um terminal, mantendo o NYTHERA_GREETER_STATE_DIR caso utilize um caminho personalizado, ou configure o shell.greeter_sync.privilege_command e sincronize novamente.",
@@ -1279,7 +1279,7 @@
           "title": "Grupo de cápsula",
           "ungroup": "Desagrupar",
           "widget-spacing": "Espaçamento",
-          "widget-spacing-description": "Espaço entre widgets neste grupo em pixels; Herda automaticamente o espaçamento de widget da barra"
+          "widget-spacing-description": "Lacuna entre widgets neste grupo em pixels; Herda automaticamente o espaçamento de widget da barra"
         },
         "inspector": {
           "add-instance-title": "Adicionar novo widget nomeado {widget} a {lane}",
@@ -1468,7 +1468,7 @@
         "keyboard-layout": "Layout de Teclado",
         "kinds": "Tipos",
         "launcher": "Launcher",
-        "layout": "Layout",
+        "layout": "Leiaute",
         "lifecycle": "Ciclo de Vida",
         "location": "Localização",
         "lock-screen": "Tela de Bloqueio",
@@ -1892,7 +1892,7 @@
         },
         "show-close-buttons": {
           "description": "Mostrar botões de fechar em painéis, lâminas de notificações, popups, diálogos e na janela de configurações",
-          "label": "Mostrar botões de Fechar"
+          "label": "Mostrar Botões de Fechar"
         },
         "sync-color-scheme": {
           "description": "Definir a preferência de sistema para mode escuro/claro lido por navegadores e outros apps para seguir o Modo do Tema",
@@ -2029,7 +2029,7 @@
           "label": "Clicar Através"
         },
         "edge-margin": {
-          "description": "Espaço entre a barra e a borda da tela em que ela está; defina como 0 px para alinhar exatamente com a borda"
+          "description": "Lacuna entre a barra e a borda da tela em que ela está; defina como 0 px para alinhar exatamente com a borda"
         },
         "enabled": {
           "description": "Exibir ou ocultar esta barra"
@@ -2110,7 +2110,7 @@
           "label": "Espaçamento dos Widgets"
         },
         "auto-hide-reserve-space": {
-          "description": "Com auto-ocultação ou auto-ocultação inteligente, reserve o layout somente enquanto a barra estiver visível, assim janelas ocultas usarão toda a tela",
+          "description": "Com auto-ocultação ou auto-ocultação inteligente, reserve o leiaute somente enquanto a barra estiver visível, assim janelas ocultas usarão toda a tela",
           "label": "Reservar Espaço Enquanto Visível"
         }
       },
@@ -2317,7 +2317,7 @@
           "label": "Saturação de Ícone"
         },
         "icon-shadow": {
-          "description": "Projetar uma sombra suave seguindo a forma do ícone de cada aplicação",
+          "description": "Projetar uma sombra suave seguindo a forma do ícone de cada aplicativo",
           "label": "Sombra de Ícone"
         }
       },
@@ -2544,7 +2544,7 @@
           "label": "Urgências Permitidas"
         },
         "blacklist": {
-          "description": "Ocultar remetentes correspondentes (nome do aplicativo, entrada na área de trabalho ou categoria)",
+          "description": "Ocultar remetentes correspondentes (nome do app, entrada na área de trabalho ou categoria)",
           "label": "Lista Negra de Notificações"
         },
         "blacklist-allow-critical": {
@@ -2776,7 +2776,7 @@
         },
         "launcher-layout": {
           "description": "A versão “Completa” inclui abas de visualização e uma barra de ferramentas com seu perfil e atalhos; a versão “Simples” exibe um campo de pesquisa, pastilhas de categoria opcionais e resultados",
-          "label": "Layout"
+          "label": "Leiaute"
         },
         "launcher-pinned-apps": {
           "description": "IDs de entradas na área de trabalho mostrados em ordem manual na Visão Fixada",
@@ -2949,7 +2949,7 @@
           "label": "Layout de Grade"
         },
         "session-grid-columns": {
-          "description": "Número de colunas para o layout em grade",
+          "description": "Número de colunas para o leiaute em grade",
           "label": "Colunas"
         },
         "session-show-shortcuts": {
@@ -3331,7 +3331,7 @@
         },
         "clipboard-keep-from-closed-apps": {
           "description": "Mantém o último item copiado para ser colado após o fechamento do aplicativo de onde foi copiado",
-          "label": "Manter Área de Transferência de Aplicativos Fechados"
+          "label": "Manter Área de Transferência de Apps Fechados"
         },
         "clipboard-storage": {
           "button": "Tentar Novamente",
@@ -3376,7 +3376,7 @@
           "placeholder": "$CMD"
         },
         "niri-overview-close-on-launch": {
-          "description": "Fechar a overview quando uma aplicação for executada do launcher enquanto a overview do Niri estiver aberta",
+          "description": "Fechar a overview quando um app for executado do launcher enquanto a overview do Niri estiver aberta",
           "label": "Fechar para Executar"
         },
         "niri-overview-type-to-launch": {
@@ -3496,7 +3496,7 @@
           "label": "Margem Vertical"
         },
         "osd-orientation": {
-          "description": "Direção do layout para os OSDs",
+          "description": "Direção do leiaute para os OSDs",
           "label": "Orientação"
         },
         "osd-position": {
@@ -3536,7 +3536,7 @@
           "label": "Atalhos Readline"
         },
         "screen-time-enabled": {
-          "description": "Monitora o uso por aplicativo e visualize-o na Central de Controle",
+          "description": "Monitora o uso por app e visualize-o na Central de Controle",
           "label": "Tempo de Tela"
         },
         "screen-time-reset": {
@@ -3667,7 +3667,7 @@
           "label": "Prover Áudio para Umbriel"
         },
         "umbriel-overview-close-on-launch": {
-          "description": "Fechar a overview quando uma aplicação executa do launcher enquanto a overview do Umbriel está aberta",
+          "description": "Fechar a overview quando um app for executado do launcher enquanto a overview do Umbriel está aberta",
           "label": "Fechar ao Executar"
         },
         "umbriel-overview-type-to-launch": {
@@ -3676,10 +3676,10 @@
         },
         "window-switcher-current-workspace-only": {
           "description": "Listar somente janelas no espaço de trabalho ativo; desligue para incluir janelas de todos espaços de trabalho",
-          "label": "Espaço de Trabalho Atual Somente"
+          "label": "Somente Espaço de Trabalho Atual"
         },
         "window-switcher-mru": {
-          "description": "Organizar janelas no alternador por mais recentemente usadas ao invés de espaço de trabalho e layout de tela",
+          "description": "Organizar janelas no alternador por mais recentemente usadas ao invés de espaço de trabalho e leiaute de tela",
           "label": "Ordem Mais Recentemente Usada"
         },
         "window-switcher-show-all-outputs": {
@@ -3723,7 +3723,7 @@
       },
       "templates": {
         "builtin-ids": {
-          "description": "Ativa a opção para exibir os modelos de aplicativos incluídos a cada alteração de tema.",
+          "description": "Ativa a opção para exibir os modelos de app incluídos a cada alteração de tema.",
           "empty": "Nenhum modelo integrado disponível.",
           "label": "Modelos Integrados"
         },
@@ -3881,7 +3881,7 @@
         "command-placeholder": "Comando do shell",
         "commands": {
           "annotate": {
-            "description": "Desenhar na tela sobre os aplicativos em execução; pressione Z ou o botão Congelar para capturar o fundo",
+            "description": "Desenhar na tela sobre os apps em execução; pressione Z ou o botão Congelar para capturar o fundo",
             "label": "Anotar tela"
           },
           "bar-auto-hide-set": {
@@ -3889,7 +3889,7 @@
             "label": "Definir auto-ocultar para a barra"
           },
           "bar-hide": {
-            "description": "Ocultar uma ou todas barras e liberas suas lacunas de layout",
+            "description": "Ocultar uma ou todas barras e liberas suas lacunas de leiaute",
             "label": "Ocultar barra"
           },
           "bar-layer-set": {
@@ -4388,7 +4388,7 @@
         "glyph-name": "Nome do símbolo",
         "key": "Chave",
         "label": "Rótulo",
-        "layout-name": "Nome do layout",
+        "layout-name": "Nome do leiaute",
         "value": "Valor"
       },
       "options": {
@@ -4704,7 +4704,7 @@
           "label": "Ocultar Quando Ocioso"
         },
         "hide-when-inactive": {
-          "description": "Ocultar o widget de microfone enquanto não houver aplicação capturando áudio",
+          "description": "Ocultar o widget de microfone enquanto não houver aplicativo capturando áudio",
           "label": "Ocultar Quando Inativo"
         },
         "hide-when-no-connected-device": {
@@ -4810,7 +4810,7 @@
           "label": "Comprimento"
         },
         "match-adjacent-spacing": {
-          "description": "Aumentar o espaçamento entre os ícones da bandeja para alinhar com o espaçamento dos widgets adjacentes da barra (inclui o espaçamento interno da cápsula)",
+          "description": "Aumentar a lacuna entre os ícones da bandeja para alinhar com o espaçamento dos widgets adjacentes da barra (inclui o espaçamento interno da cápsula)",
           "label": "Combinar o Espaçamento Entre Widgets Adjacentes"
         },
         "max-label-chars": {
@@ -5088,7 +5088,7 @@
           "label": "Cápsula do grupo de Espaço de Trabalho"
         },
         "workspace-group-content": {
-          "description": "O que cada grupo de espaços de trabalho exibe: ícones de aplicativos, o número de janelas ou pontos (até cinco, e depois +N para o restante)",
+          "description": "O que cada grupo de espaços de trabalho exibe: ícones de apps, o número de janelas ou pontos (até cinco, e depois +N para o restante)",
           "label": "Agrupar Conteúdo"
         },
         "workspace-group-inactive-border-color": {
@@ -5164,7 +5164,7 @@
         "clock": "Relógio",
         "control-center": "Central de Controle",
         "custom-button": "Botão Personalizado",
-        "keyboard-layout": "Layout do Teclado",
+        "keyboard-layout": "Leiaute do Teclado",
         "launcher": "Launcher",
         "lock-keys": "Botões de Travar",
         "media": "Mídia",

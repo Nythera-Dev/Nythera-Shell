@@ -88,7 +88,8 @@ namespace shell::dock {
       int surfaceW,
       int surfaceH,
       bool hidden,
-      bool fractionalScale
+      bool fractionalScale,
+      bool pointerInside = false
   );
 
 } // namespace shell::dock

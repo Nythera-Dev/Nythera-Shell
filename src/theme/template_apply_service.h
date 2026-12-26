@@ -80,6 +80,9 @@ namespace nythera::theme {
       std::string defaultMode;
       std::string imagePath;
       std::string schemeType;
+      // Cache state of each enabled community template, so one that finishes downloading
+      // after an application is rendered by the next one.
+      std::vector<std::string> communityCacheStates;
       // Templates Nythera has applied and that are no longer enabled: their undo hooks
       // run before this request's templates.
       std::vector<std::string> undoBuiltinIds;

@@ -584,7 +584,7 @@ _nythera_shell_sources = files(
   'src/shell/settings/plugin_store_content.cpp',
   'src/shell/settings/plugin_store_tile.cpp',
   'src/shell/settings/template_store_content.cpp',
-  'src/shell/settings/template_store_tile.cpp',
+  'src/shell/settings/template_tile.cpp',
   'src/shell/settings/settings_control_factory.cpp',
   'src/shell/settings/settings_content_idle_behavior.cpp',
   'src/shell/settings/settings_content_notification_filter.cpp',
@@ -1173,6 +1173,11 @@ if build_tests
     dependencies: shell_test_dep,
     override_options: ['b_ndebug=false'],
   )
+  tray_activation_token_integration_exe = executable('tray_activation_token_integration_test',
+    sources: files('tests/tray_activation_token_integration_test.cpp'),
+    dependencies: shell_test_dep,
+    override_options: ['b_ndebug=false'],
+  )
   fingerprint_integration_exe = executable('fingerprint_authenticator_integration_test',
     sources: files('tests/fingerprint_authenticator_integration_test.cpp'),
     dependencies: shell_test_dep,
@@ -1235,6 +1240,12 @@ if build_tests
       dbus_run_session,
       args: ['--', tray_signal_sender_integration_exe.full_path()],
       depends: tray_signal_sender_integration_exe,
+      suite: 'widgets',
+    )
+    test('tray_activation_token_integration',
+      dbus_run_session,
+      args: ['--', tray_activation_token_integration_exe.full_path()],
+      depends: tray_activation_token_integration_exe,
       suite: 'widgets',
     )
     test('fingerprint_authenticator_integration',

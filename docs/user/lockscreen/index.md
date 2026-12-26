@@ -22,35 +22,33 @@ wallpaper             = ""
 monitors              = []
 ```
 
-| Field                  | Type   | Default     | Description                                                                                                                                                                                    |
-| ---------------------- | ------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Field                  | Type   | Default     | Description                                                                                                                                                                                   |
+| ---------------------- | ------ | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `enabled`              | bool   | `true`      | Master switch. `false` disables session lock and logind integration and hides lock actions (idle lock, session menu, launcher, `nythera msg session lock`); `lock-and-suspend` only suspends. |
-| `lock_before_suspend`  | bool   | `true`      | Lock on logind `PrepareForSleep` before suspend, hibernate or lid-close sleep. `false` allows external suspend without locking; **Lock and Suspend** still locks.                              |
-| `dnd`                  | bool   | `false`     | Enable Do Not Disturb while locked and restore it on unlock. DND already on before locking stays on.                                                                                           |
-| `grace_period_seconds` | int    | `0`         | Passwordless unlock window after locking (`0` off, `1` to `60`). See [Passwordless grace period](#passwordless-grace-period).                                                                  |
-| `fingerprint`          | bool   | `true`      | Offer fingerprint (PAM) authentication next to the password field.                                                                                                                             |
-| `allow_empty_password` | bool   | `false`     | Let Enter submit an empty password (some security-key PAM stacks). Off avoids `pam_faillock` lockouts from wake keys.                                                                          |
-| `blurred_desktop`      | bool   | `false`     | Capture each output before locking and use it as the background.                                                                                                                               |
-| `transition`           | array  | all effects | Pool of lock/unlock effects: `fade`, `wipe`, `disc`, `stripes`, `zoom`, `honeycomb`, `vortex`, `pixel`, `diamond`, `golden`, `melt`, `crt`. `[]` disables transitions.                         |
-| `transition_duration`  | float  | `1500`      | Animation duration in milliseconds (`100` to `30000`).                                                                                                                                         |
-| `edge_smoothness`      | float  | `0.3`       | Feathering at transition edges (`0.0` to `1.0`).                                                                                                                                               |
-| `blur_intensity`       | float  | `0.5`       | Background blur (`0.0` to `1.0`).                                                                                                                                                              |
-| `tint_intensity`       | float  | `0.3`       | Tint strength over the background (`0.0` to `1.0`).                                                                                                                                            |
-| `tint_color`           | string | `"surface"` | Theme colour role (`primary`) or hex (`#RRGGBB` / `#RRGGBBAA`). A hex alpha is multiplied by `tint_intensity`.                                                                                  |
-| `wallpaper`            | string | `""`        | Custom lock screen image. Empty uses each output's desktop wallpaper. Ignored when desktop capture is active.                                                                                  |
-| `monitors`             | array  | `[]`        | Connectors that show the lock screen. Empty shows all; others stay black.                                                                                                                      |
+| `lock_before_suspend`  | bool   | `true`      | Lock on logind `PrepareForSleep` before suspend, hibernate or lid-close sleep. `false` allows external suspend without locking; **Lock and Suspend** still locks.                             |
+| `dnd`                  | bool   | `false`     | Enable Do Not Disturb while locked and restore it on unlock. DND already on before locking stays on.                                                                                          |
+| `grace_period_seconds` | int    | `0`         | Passwordless unlock window after locking (`0` off, `1` to `60`). See [Passwordless grace period](#passwordless-grace-period).                                                                 |
+| `fingerprint`          | bool   | `true`      | Offer fingerprint (PAM) authentication next to the password field.                                                                                                                            |
+| `allow_empty_password` | bool   | `false`     | Let Enter submit an empty password (some security-key PAM stacks). Off avoids `pam_faillock` lockouts from wake keys.                                                                         |
+| `blurred_desktop`      | bool   | `false`     | Capture each output before locking and use it as the background.                                                                                                                              |
+| `transition`           | array  | all effects | Pool of lock/unlock effects: `fade`, `wipe`, `disc`, `stripes`, `zoom`, `honeycomb`, `vortex`, `pixel`, `diamond`, `golden`, `melt`, `crt`. `[]` disables transitions.                        |
+| `transition_duration`  | float  | `1500`      | Animation duration in milliseconds (`100` to `30000`).                                                                                                                                        |
+| `edge_smoothness`      | float  | `0.3`       | Feathering at transition edges (`0.0` to `1.0`).                                                                                                                                              |
+| `blur_intensity`       | float  | `0.5`       | Background blur (`0.0` to `1.0`).                                                                                                                                                             |
+| `tint_intensity`       | float  | `0.3`       | Tint strength over the background (`0.0` to `1.0`).                                                                                                                                           |
+| `tint_color`           | string | `"surface"` | Theme colour role (`primary`) or hex (`#RRGGBB` / `#RRGGBBAA`). A hex alpha is multiplied by `tint_intensity`.                                                                                |
+| `wallpaper`            | string | `""`        | Custom lock screen image. Empty uses each output's desktop wallpaper. Ignored when desktop capture is active.                                                                                 |
+| `monitors`             | array  | `[]`        | Connectors that show the lock screen. Empty shows all; others stay black.                                                                                                                     |
 
 Blur and tint can be adjusted live from Settings while locked. For widgets on the lock screen, see [Lockscreen widgets](widgets.md).
 
 ## Suspend and sleep
 
 - With `lock_before_suspend`, you don't need a separate idle daemon to lock before sleep.
-- **Lock and Suspend** waits until the lock screen is fully shown on every output before suspending. If rendering stalls, it proceeds after the transition duration plus three seconds.
+- **Lock and Suspend** waits until the lock screen is fully shown on every output before suspending. Outputs that Sway, Hyprland or Umbriel report as powered off are not awaited, since they cannot show a frame. If rendering stalls, it proceeds after the transition duration plus three seconds.
 - Unlocking, aborting the lock or resuming from an external sleep cancels a pending **Lock and Suspend**.
 
-!!! note
-    External sleep with `lock_before_suspend = true` waits for the lock screen to show, bounded by logind's [`InhibitDelayMaxSec`](https://www.freedesktop.org/software/systemd/man/latest/logind.conf.html#InhibitDelayMaxSec=) (five seconds by default). A longer transition can exceed that limit.
-
+!!! note External sleep with `lock_before_suspend = true` waits for the lock screen to show, bounded by logind's [`InhibitDelayMaxSec`](https://www.freedesktop.org/software/systemd/man/latest/logind.conf.html#InhibitDelayMaxSec=) (five seconds by default). A longer transition can exceed that limit.
 
 ## Passwordless grace period
 
@@ -58,6 +56,10 @@ With `grace_period_seconds` set to `1` to `60`, any key press or mouse movement 
 
 - It is opt-in; the default `0` always requires authentication.
 - Locks from `PrepareForSleep` or **Lock and Suspend** never allow passwordless unlock, and resuming revokes any remaining window. Time suspended counts toward expiry.
+
+## Fingerprint unlock
+
+If the lock screen says "Fingerprint reader disconnected" after a long idle period, the reader may have stopped scanning to prevent overheating. Once it cools down, wake the display, press a key, or click to retry. Nythera limits these retries to one every 30 seconds.
 
 ## Background and transitions
 
@@ -76,11 +78,11 @@ The lock screen's power buttons come from the session actions. To run one from t
 
 Nythera can copy its appearance, wallpaper and output settings to Nythera Greeter. It needs the greeter, `nythera-greeter-apply-appearance` and an administrator privilege tool. Without them, auto-sync stays off, the **Greeter** settings are hidden and the `greeter-sync` IPC command is not registered.
 
-!!! warning "Passwordless version requirement"
-    Passwordless sync requires **Nythera Greeter 1.5.0 or newer** together with **the next Nythera release after 5.0.1**. Current `-git` packages or manual builds from `main` also work when both are up to date.
+!!! warning "Passwordless version requirement" Passwordless sync requires **Nythera Greeter 1.5.0 or newer** together with **the next Nythera release after 5.0.1**. Current `-git` packages or manual builds from `main` also work when both are up to date.
 
-    If either is older, Nythera keeps the administrator-authenticated sync. It does not grant passwordless access to that path.
-
+```
+If either is older, Nythera keeps the administrator-authenticated sync. It does not grant passwordless access to that path.
+```
 
 - Nythera uses the passwordless-capable sync when the installed greeter is 1.5.0 or newer, and the administrator-authenticated path otherwise.
 - The helper must be a root-owned install; helpers in build directories are rejected, so install manual builds with `--prefix=/usr`.
@@ -112,7 +114,7 @@ privilege_command = "ghostty -e pkexec"
 
 | Key                 | Type     | Default | Description                                                                                                                                                                                                               |
 | ------------------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `auto_sync`         | `bool`   | `false` | Sync whenever wallpaper, colours, theme mode or shell font change. Ignored when the greeter is not installed. Does not change how Polkit authorizes.                                                                       |
+| `auto_sync`         | `bool`   | `false` | Sync whenever wallpaper, colours, theme mode or shell font change. Ignored when the greeter is not installed. Does not change how Polkit authorizes.                                                                      |
 | `privilege_command` | `string` | `""`    | Wraps or replaces the privilege tool for **Sync Now**. Passwordless sync must end in `pkexec` (such as `ghostty -e pkexec`); the legacy path also accepts `run0` or terminal-wrapped `sudo`. Leave empty for the default. |
 
 Settings → Lock Screen → Auto-Sync Greeter and **Greeter Sync Privilege Command** set these.

@@ -303,6 +303,7 @@ void TrayMenu::toggleForItem(const std::string& itemId) {
   }
 
   m_activeItemId = itemId;
+  m_lastButtonSerial = 0;
 
   // Some dbusmenu servers only materialize menu rows after receiving "opened".
   // Emit this before the first fetch so we don't render a persistent empty menu.
@@ -329,6 +330,7 @@ void TrayMenu::close() {
   m_lastClosedItemId = m_activeItemId;
   m_lastCloseTime = std::chrono::steady_clock::now();
   m_visible = false;
+  m_lastButtonSerial = 0;
   // Stop any in-flight retry: continuing to hit GetLayout while the user is
   // spam-clicking the tray is what wedges Electron's dbusmenu handler.
   m_retryTimer.stop();
@@ -426,6 +428,9 @@ bool TrayMenu::onPointerEvent(const PointerEvent& event) {
         if (onSub) {
           sub->pointerInside = true;
         }
+        if (event.serial != 0) {
+          m_lastButtonSerial = event.serial;
+        }
         const bool pressed = event.pressed;
         sub->inputDispatcher.pointerButton(
             static_cast<float>(event.sx),
@@ -505,6 +510,9 @@ bool TrayMenu::onPointerEvent(const PointerEvent& event) {
     if (onThisSurface || inst->pointerInside) {
       if (onThisSurface) {
         inst->pointerInside = true;
+      }
+      if (event.serial != 0) {
+        m_lastButtonSerial = event.serial;
       }
       const bool pressed = event.pressed;
       inst->inputDispatcher.pointerButton(
@@ -708,8 +716,16 @@ uint32_t TrayMenu::surfaceHeightPx() const {
   ));
 }
 
-bool TrayMenu::ownsSurface(wl_surface* surface) const {
-  return m_instance != nullptr && surface != nullptr && m_instance->wlSurface == surface;
+bool TrayMenu::ownsSurface(wl_surface* surface) const noexcept {
+  if (surface == nullptr) {
+    return false;
+  }
+  if (m_instance != nullptr && m_instance->wlSurface == surface) {
+    return true;
+  }
+  return std::ranges::any_of(m_submenuLevels, [surface](const SubmenuLevel& level) {
+    return level.instance != nullptr && level.instance->wlSurface == surface;
+  });
 }
 
 // Follows ui_scale like panels, not the bar's widget scale.
@@ -829,6 +845,7 @@ void TrayMenu::ensureSurface() {
 
   popup_chrome::setContentInputRegion(*inst->surface, inst->chrome);
   inst->wlSurface = inst->surface->wlSurface();
+  m_parentWlSurface = parentWlSurface;
   m_instance = std::move(inst);
 
   // Hyprland: without an active focus grab covering the popup, the compositor
@@ -902,6 +919,7 @@ void TrayMenu::destroySurface() {
     m_instance->inputDispatcher.setSceneRoot(nullptr);
   }
   m_instance.reset();
+  m_parentWlSurface = nullptr;
   m_focusGrab.reset();
   restoreBarKeyboardInteractivity();
 }
@@ -1035,16 +1053,7 @@ void TrayMenu::buildScene(MenuInstance& inst, uint32_t width, uint32_t height) {
       });
       return;
     }
-    if (m_tray == nullptr || m_activeItemId.empty()) {
-      return;
-    }
-    DeferredCall::callLater([this, entry] {
-      if (m_tray != nullptr) {
-        (void)m_tray->activateMenuEntry(m_activeItemId, entry.id);
-      }
-      close();
-      closeTrayDrawerPanelIfOpen();
-    });
+    activateEntryDeferred(entry.id);
   });
   menu->setOnSubmenuOpen([this](const ContextMenuControlEntry& entry, float rowCenterY) {
     openSubmenuAtLevel(0, entry.id, rowCenterY);
@@ -1431,16 +1440,7 @@ void TrayMenu::buildSubmenuScene(
     }
   });
   menu->setOnActivate([this](const ContextMenuControlEntry& entry) {
-    if (m_tray == nullptr || m_activeItemId.empty()) {
-      return;
-    }
-    DeferredCall::callLater([this, entry] {
-      if (m_tray != nullptr) {
-        (void)m_tray->activateMenuEntry(m_activeItemId, entry.id);
-      }
-      close();
-      closeTrayDrawerPanelIfOpen();
-    });
+    activateEntryDeferred(entry.id);
   });
   menu->setOnSubmenuOpen([this,
                           levelIndex](const ContextMenuControlEntry& entry, float rowCenterY) {
@@ -1455,4 +1455,19 @@ void TrayMenu::buildSubmenuScene(
     m_wayland->setCursorShape(serial, shape);
   });
   inst.surface->setSceneRoot(inst.sceneRoot.get());
+}
+
+void TrayMenu::activateEntryDeferred(std::int32_t entryId) {
+  if (m_tray == nullptr || m_activeItemId.empty()) {
+    return;
+  }
+  const std::string itemId = m_activeItemId;
+  const std::uint32_t activationSerial = m_lastButtonSerial;
+  DeferredCall::callLater([this, itemId, entryId, activationSerial] {
+    if (m_tray != nullptr) {
+      (void)m_tray->activateMenuEntry(itemId, entryId, activationSerial);
+    }
+    close();
+    closeTrayDrawerPanelIfOpen();
+  });
 }

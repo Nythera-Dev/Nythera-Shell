@@ -532,12 +532,12 @@ namespace {
     if (numeric) {
       const auto value = std::stoul(rawKey);
       for (const auto& workspace : workspaces) {
-        if (workspace.index == value) {
+        if (workspace.index.has_value() && *workspace.index == value) {
           return workspace.id;
         }
       }
       for (const auto& workspace : workspaces) {
-        if (workspace.index == value + 1) {
+        if (workspace.index.has_value() && *workspace.index == value + 1) {
           return workspace.id;
         }
       }
@@ -583,6 +583,7 @@ namespace {
                   .x = window.x,
                   .y = window.y,
                   .minimizeState = window.minimizeState,
+                  .tabIndex = window.tabIndex,
               }
           );
           continue;
@@ -597,6 +598,7 @@ namespace {
                   .x = window.x,
                   .y = window.y,
                   .minimizeState = window.minimizeState,
+                  .tabIndex = window.tabIndex,
               }
           );
         }
@@ -612,6 +614,7 @@ namespace {
               .x = window.x,
               .y = window.y,
               .minimizeState = window.minimizeState,
+              .tabIndex = window.tabIndex,
           }
       );
     }
@@ -814,6 +817,11 @@ bool CompositorPlatform::hasXdgActivation() const noexcept { return m_wayland.ha
 
 std::string CompositorPlatform::requestActivationToken(wl_surface* surface) const {
   return m_wayland.requestActivationToken(surface);
+}
+
+std::string
+CompositorPlatform::requestActivationToken(wl_surface* surface, std::uint32_t serial) const {
+  return m_wayland.requestActivationToken(surface, serial);
 }
 
 bool CompositorPlatform::hasGammaControl() const noexcept {
@@ -1032,9 +1040,12 @@ std::vector<std::string> CompositorPlatform::runningAppIds(wl_output* outputFilt
     return ids;
   }
   if (compositors::isKde() && m_kwinActiveWindow != nullptr && m_kwinActiveWindow->isAvailable()) {
-    const auto ids = m_kwinActiveWindow->runningAppIds();
-    if (!ids.empty()) {
-      (void)outputFilter;
+    // Per-monitor taskbar: KWin tags every window with its output, so filter here. When a filter is
+    // set the (possibly empty) KWin answer is authoritative; falling through would list every
+    // window.
+    const std::string outputName = connectorNameForOutput(outputFilter);
+    const auto ids = m_kwinActiveWindow->runningAppIds(outputName);
+    if (!ids.empty() || !outputName.empty()) {
       return ids;
     }
   }
@@ -1050,9 +1061,9 @@ std::vector<ToplevelInfo> CompositorPlatform::windowsForApp(
     return enrichedWindowsForApp(idLower, wmClassLower, outputFilter);
   }
   if (compositors::isKde() && m_kwinActiveWindow != nullptr && m_kwinActiveWindow->isAvailable()) {
-    const auto kdeWindows = m_kwinActiveWindow->windowsForApp(idLower, wmClassLower);
-    if (!kdeWindows.empty()) {
-      (void)outputFilter;
+    const std::string outputName = connectorNameForOutput(outputFilter);
+    const auto kdeWindows = m_kwinActiveWindow->windowsForApp(idLower, wmClassLower, outputName);
+    if (!kdeWindows.empty() || !outputName.empty()) {
       return kdeWindows;
     }
   }
@@ -1782,6 +1793,7 @@ CompositorPlatform::workspaceWindowAssignments(wl_output* outputFilter) const {
             .x = window.x,
             .y = window.y,
             .minimizeState = window.minimizeState,
+            .tabIndex = window.tabIndex,
         }
     );
   }
@@ -2066,14 +2078,19 @@ bool CompositorPlatform::setOutputPower(bool on) const {
   return true;
 }
 
-bool CompositorPlatform::shouldSuppressLockTransition() const {
-  if (m_outputPowerOffPending) {
-    return true;
-  }
+std::unordered_map<std::string, bool> CompositorPlatform::outputPowerStates() const {
   std::unordered_map<std::string, bool> states;
   for (const auto& backend : m_focusedOutputBackends) {
     states = backend->outputPowerStates();
   }
+  return states;
+}
+
+bool CompositorPlatform::shouldSuppressLockTransition() const {
+  if (m_outputPowerOffPending) {
+    return true;
+  }
+  const auto states = outputPowerStates();
   bool hasOutput = false;
   bool allKnown = true;
   for (const auto& output : m_wayland.outputs()) {
@@ -2240,6 +2257,7 @@ bool CompositorPlatform::sameWorkspaceModelSnapshot(
   auto sameWorkspace = [](const Workspace& a, const Workspace& b) {
     return a.id == b.id
         && a.name == b.name
+        && a.index == b.index
         && a.coordinates == b.coordinates
         && a.active == b.active
         && a.urgent == b.urgent
@@ -2251,7 +2269,8 @@ bool CompositorPlatform::sameWorkspaceModelSnapshot(
         && a.appId == b.appId
         && a.title == b.title
         && a.x == b.x
-        && a.y == b.y;
+        && a.y == b.y
+        && a.tabIndex == b.tabIndex;
   };
 
   if (lhs.size() != rhs.size()) {

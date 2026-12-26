@@ -72,6 +72,11 @@ int main() {
   TEST_CHECK(firstTitle(provider, "nytheraprobe*2") != "= 200");
   TEST_CHECK(!commandRuns(provider, marker));
 
+  // Reopening after reset rebuilds the calculator cleanly.
+  provider.reset();
+  provider.onLauncherOpened();
+  TEST_CHECK(!provider.query("2 + 2").empty());
+
   std::error_code ec;
   fs::remove_all(root, ec);
   return 0;

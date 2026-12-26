@@ -552,7 +552,6 @@ namespace capture {
         .acceptedButtons = modifierMode() ? InputArea::buttonMask({BTN_LEFT, BTN_RIGHT})
                                           : InputArea::buttonMask(BTN_LEFT),
         .cursorShape = WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_CROSSHAIR,
-        .focusable = true,
     });
 
     if (m_fullscreenPick) {
@@ -783,35 +782,6 @@ namespace capture {
       );
     }
 
-    input->setOnKeyDown([this](const InputArea::KeyData& key) {
-      if (!key.pressed) {
-        return;
-      }
-      if (KeybindMatcher::matches(KeybindAction::Cancel, key.sym, key.modifiers)) {
-        cancelSelection();
-        return;
-      }
-      if (m_confirming) {
-        if (KeybindMatcher::matches(KeybindAction::Copy, key.sym, key.modifiers)) {
-          DeferredCall::callLater([this] {
-            confirmPendingSelection(ConfirmAction::ForceClipboard);
-          });
-          return;
-        }
-        if (KeybindMatcher::matches(KeybindAction::Save, key.sym, key.modifiers)) {
-          DeferredCall::callLater([this] { confirmPendingSelection(ConfirmAction::ForceSave); });
-          return;
-        }
-        if (isRegionConfirmKey(key.sym, m_regionModifierSpace)) {
-          DeferredCall::callLater([this] { confirmPendingSelection(ConfirmAction::None); });
-          return;
-        }
-      }
-      if (KeybindMatcher::matches(KeybindAction::SelectAll, key.sym, key.modifiers)) {
-        DeferredCall::callLater([this] { selectEntireDesktop(); });
-      }
-    });
-
     const auto* frozen =
         m_freezeScreen ? frozenImageForOutput(m_frozenScreenshots, inst.output) : nullptr;
     if (frozen != nullptr) {
@@ -910,9 +880,6 @@ namespace capture {
         m_wayland->setCursorShape(serial, shape);
       }
     });
-    if (inst.input != nullptr) {
-      inst.inputDispatcher.setFocus(inst.input);
-    }
 
     updateSelectionVisuals();
   }

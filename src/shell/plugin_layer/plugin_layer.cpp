@@ -415,18 +415,19 @@ PluginLayer::DispatchResult PluginLayer::dispatchIpc(
     std::string_view payload,
     const scripting::ScriptSnapshot& snapshot
 ) {
-  (void)snapshot;
   if (m_runtime == nullptr) {
     return DispatchResult::MissingHost;
   }
   if (m_hasOnIpcKnown && !m_hasOnIpc) {
     return DispatchResult::MissingCallback;
   }
+  auto ipcSnapshot = makeScriptSnapshot();
+  ipcSnapshot.focusedOutputName = snapshot.focusedOutputName;
   if (!m_runtime->enqueueCallStrings(
           "onIpc",
           std::string(event),
           std::string(payload),
-          makeScriptSnapshot()
+          std::move(ipcSnapshot)
       )) {
     return DispatchResult::Failed;
   }

@@ -2307,6 +2307,12 @@ void TaskbarWidget::updateModels() {
       if (a.y != b.y) {
         return a.y < b.y;
       }
+      if (a.tabIndex.has_value() != b.tabIndex.has_value()) {
+        return a.tabIndex.has_value();
+      }
+      if (a.tabIndex != b.tabIndex) {
+        return a.tabIndex < b.tabIndex;
+      }
       return a.windowId < b.windowId;
     });
   }
@@ -3857,7 +3863,8 @@ std::string TaskbarWidget::workspaceGroupLabel(
     TaskbarLabelSource source
 ) {
   if (source == TaskbarLabelSource::Id) {
-    return workspace.index > 0 ? std::to_string(workspace.index) : workspaceLabel(workspace, index);
+    return workspace.index.has_value() ? std::to_string(*workspace.index)
+                                       : workspaceLabel(workspace, index);
   }
   if (!displayKey.empty()) {
     return std::string(displayKey);

@@ -322,7 +322,7 @@
       "mic-mute": "Microfoon",
       "nightlight": "Nachtlicht",
       "nightlight-states": {
-        "forced": "Altijd aan",
+        "forced": "Altijd Aan",
         "off": "Nachtlicht",
         "scheduled-day": "Gepland",
         "scheduled-night": "Actief"
@@ -846,7 +846,7 @@
         "rename-save": "Opslaan"
       },
       "widget": {
-        "add": "Widget toevoegen",
+        "add": "Widget Toevoegen",
         "detail": {
           "custom": "aangepaste widget"
         },
@@ -880,7 +880,7 @@
         },
         "inspector": {
           "add-instance-title": "Nieuwe benoemde {widget}-widget toevoegen aan {lane}",
-          "add-title": "Widget toevoegen aan {lane}",
+          "add-title": "Widget Toevoegen aan {lane}",
           "move-to-lane": "Verplaatsen naar {lane}"
         },
         "instance": {
@@ -958,7 +958,7 @@
     },
     "idle": {
       "behavior": {
-        "add": "Gedrag toevoegen",
+        "add": "Gedrag Toevoegen",
         "command-label": "Opdracht bij inactiviteit",
         "command-placeholder": "notify-send \"Inactief\"",
         "kind": {
@@ -1169,7 +1169,7 @@
         "remove": "Verwijder bron",
         "save": "Opslaan",
         "title": "Bronnen",
-        "update": "Update"
+        "update": "Update bron"
       }
     },
     "schema": {
@@ -1722,7 +1722,7 @@
       },
       "panels": {
         "borders": {
-          "description": "Teken een omtrek op panelen en sectiekaarten binnen panelen",
+          "description": "Teken een omtrek op zwevende panelen",
           "label": "Randen"
         },
         "control-center-sidebar": {
@@ -2309,7 +2309,7 @@
       }
     },
     "session-actions": {
-      "add": "Actie toevoegen",
+      "add": "Actie Toevoegen",
       "clear-glyph": "Wissen",
       "command-label": "Shell-commando",
       "command-placeholder": "Optioneel bash-commando, laat leeg voor ingebouwd gedrag",
@@ -2365,7 +2365,7 @@
         "text-only": "Alleen tekst",
         "workspace-label-centered": "Gecentreerd",
         "workspace-label-corner": "Hoek",
-        "workspace-label-inside": "Binnen de pill"
+        "workspace-label-inside": "Binnen de Pill"
       },
       "settings": {
         "active-color": {

@@ -59,10 +59,10 @@ Default step is 5% when not specified. Output volume is clamped to 100% unless `
 | ------------------------ | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Set current brightness   | <IpcCommand command="brightness-set 65" />        | Set brightness on the current monitor.                                                                                      |
 | Set one monitor          | <IpcCommand command="brightness-set DP-1 0.65" /> | Set brightness for a specific monitor or monitor selector.                                                                  |
-| Set all monitors         | <IpcCommand command="brightness-set '*' 40%" />     | Set brightness on every monitor.                                                                                            |
+| Set all monitors         | <IpcCommand command="brightness-set '*' 40%" />   | Set brightness on every monitor.                                                                                            |
 | Raise current brightness | <IpcCommand command="brightness-up" />            | Raise brightness by the default step.                                                                                       |
 | Raise one monitor        | <IpcCommand command="brightness-up DP-1 10" />    | Raise brightness for one monitor.                                                                                           |
-| Lower all monitors       | <IpcCommand command="brightness-down '*' 5%" />     | Lower brightness on every monitor.                                                                                          |
+| Lower all monitors       | <IpcCommand command="brightness-down '*' 5%" />   | Lower brightness on every monitor.                                                                                          |
 | Show brightness OSD      | <IpcCommand command="brightness-osd 72" />        | Show the brightness OSD at the given value without changing brightness. Useful when an external script controls brightness. |
 
 Targets can be `current`, `all`, `*`, a monitor connector name such as `eDP-1` or `DP-1`, or a monitor selector token. Values accept normalized `0.0` to `1.0` or percentage form such as `65`, `65%`, and `5%`.
@@ -71,12 +71,12 @@ Targets can be `current`, `all`, `*`, a monitor connector name such as `eDP-1` o
 
 ## Night light
 
-| Action             | Command                                                  | Description                                                   |
-| ------------------ | -------------------------------------------------------- | ------------------------------------------------------------- |
-| Enable schedule    | <IpcCommand command="nightlight-enable" />               | Enable scheduled night light.                                 |
-| Disable schedule   | <IpcCommand command="nightlight-disable" />              | Disable scheduled night light.                                |
-| Toggle schedule    | <IpcCommand command="nightlight-toggle" />               | Toggle scheduled night light.                                 |
-| Toggle forced mode | <IpcCommand command="nightlight-force-toggle" />         | Force night light on or return to schedule behaviour.          |
+| Action             | Command                                          | Description                                           |
+| ------------------ | ------------------------------------------------ | ----------------------------------------------------- |
+| Enable schedule    | <IpcCommand command="nightlight-enable" />       | Enable scheduled night light.                         |
+| Disable schedule   | <IpcCommand command="nightlight-disable" />      | Disable scheduled night light.                        |
+| Toggle schedule    | <IpcCommand command="nightlight-toggle" />       | Toggle scheduled night light.                         |
+| Toggle forced mode | <IpcCommand command="nightlight-force-toggle" /> | Force night light on or return to schedule behaviour. |
 
 ## Wireless
 
@@ -121,4 +121,4 @@ When another app or an IPC command changes the active profile, Nythera shows a s
 | Turn monitors on  | <IpcCommand command="dpms-on" />  | Turn monitors on.  |
 | Turn monitors off | <IpcCommand command="dpms-off" /> | Turn monitors off. |
 
-If a lock transition is entering, `dpms-off` completes the lock screen and waits for its safe frame before powering off. The command can return `ok` while this work is queued. A subsequent `dpms-on`, unlock, or resume cancels the queued request. If no safe frame is acknowledged within three seconds, power-off is cancelled and a warning is logged.
+If a lock transition is entering, `dpms-off` completes the lock screen and waits for its safe frame before powering off. Outputs that the compositor reports as already powered off are not awaited. The command can return `ok` while this work is queued. A subsequent `dpms-on`, unlock, or resume cancels the queued request. If a powered-on output acknowledges no safe frame within three seconds, power-off is cancelled and a warning is logged.

@@ -1,6 +1,7 @@
 #include "compositors/workspace_alert_service.h"
 #include "tests/test_check.h"
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -38,7 +39,7 @@ namespace {
         Workspace{
             .id = "web",
             .name = "web",
-            .index = 0,
+            .index = std::nullopt,
             .active = false,
             .urgent = true,
             .occupied = true

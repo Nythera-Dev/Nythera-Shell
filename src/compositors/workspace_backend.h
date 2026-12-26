@@ -21,7 +21,7 @@ struct Workspace {
   std::string id;
   std::string name;
   std::vector<std::uint32_t> coordinates;
-  std::uint32_t index = 0;
+  std::optional<std::uint32_t> index;
   bool active = false;
   bool urgent = false;
   bool occupied = false;
@@ -36,6 +36,7 @@ struct WorkspaceWindow {
   std::int32_t y = 0;
   std::string outputName;
   std::optional<WindowMinimizeState> minimizeState;
+  std::optional<std::int32_t> tabIndex;
 };
 
 struct WorkspaceWindowAssignment {
@@ -46,6 +47,7 @@ struct WorkspaceWindowAssignment {
   std::int32_t x = 0;
   std::int32_t y = 0;
   std::optional<WindowMinimizeState> minimizeState;
+  std::optional<std::int32_t> tabIndex;
 };
 
 struct TaskbarWindowCandidate {

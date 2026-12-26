@@ -5,7 +5,7 @@
 #include "core/input/keybind_matcher.h"
 #include "cursor-shape-v1-client-protocol.h"
 #include "i18n/i18n.h"
-#include "shell/settings/template_store_tile.h"
+#include "shell/settings/template_tile.h"
 #include "ui/builders.h"
 #include "ui/controls/button.h"
 #include "ui/controls/input.h"
@@ -52,28 +52,20 @@ namespace settings {
       }
 
       [[nodiscard]] std::unique_ptr<Node> createTile() override {
-        return std::make_unique<TemplateStoreTile>(m_scale);
+        return std::make_unique<TemplateTile>(m_scale);
       }
 
       void bindTile(Node& tile, std::size_t index, bool selected, bool hovered) override {
         if (m_indices == nullptr || m_catalog == nullptr || index >= m_indices->size()) {
           return;
         }
-        auto* t = static_cast<TemplateStoreTile*>(&tile);
+        auto& t = static_cast<TemplateTile&>(tile);
         const auto& entry = (*m_catalog)[(*m_indices)[index]];
-        const bool enabled = m_selectedIds != nullptr && m_selectedIds->contains(entry.id);
-        t->bind(
-            entry.displayName,
-            entry.category,
-            enabled,
+        t.setContent(entry.displayName, entry.category, !entry.documentationUrl.empty());
+        t.setState(
+            m_selectedIds != nullptr && m_selectedIds->contains(entry.id),
             selected,
-            hovered,
-            !entry.documentationUrl.empty(),
-            [this, index](bool nextEnabled) {
-              if (m_content != nullptr) {
-                m_content->setEnabledAtFilteredIndex(index, nextEnabled);
-              }
-            }
+            hovered
         );
       }
 
@@ -114,11 +106,11 @@ namespace settings {
             && m_catalog != nullptr
             && index < m_indices->size()
             && !(*m_catalog)[(*m_indices)[index]].documentationUrl.empty()
-            && TemplateStoreTile::hitTestReadme(cellWidth, cellHeight, m_scale, localX, localY);
+            && TemplateTile::hitTestReadme(cellWidth, cellHeight, m_scale, localX, localY);
       }
 
       void applyOverlayHover(Node& tile, bool hovered) override {
-        static_cast<TemplateStoreTile&>(tile).setReadmeHovered(hovered);
+        static_cast<TemplateTile&>(tile).setReadmeHovered(hovered);
       }
 
       std::string overlayTooltip(std::size_t /*index*/) const override {
@@ -134,7 +126,7 @@ namespace settings {
         if (!overlayHovered) {
           return std::nullopt;
         }
-        return TemplateStoreTile::readmeTooltipAnchorInsets(cellWidth, cellHeight, m_scale);
+        return TemplateTile::readmeTooltipAnchorInsets(cellWidth, cellHeight, m_scale);
       }
 
     private:
@@ -347,21 +339,8 @@ namespace settings {
       return;
     }
     const auto& entry = m_catalog[m_filteredIndices[filteredIndex]];
-    setEnabledAtFilteredIndex(filteredIndex, !m_selectedIds.contains(entry.id));
-  }
-
-  void TemplateStoreContent::setEnabledAtFilteredIndex(std::size_t filteredIndex, bool enabled) {
-    if (filteredIndex >= m_filteredIndices.size()) {
-      return;
-    }
-    const auto& entry = m_catalog[m_filteredIndices[filteredIndex]];
-    if (enabled == m_selectedIds.contains(entry.id)) {
-      return;
-    }
-    if (enabled) {
+    if (m_selectedIds.erase(entry.id) == 0) {
       m_selectedIds.insert(entry.id);
-    } else {
-      m_selectedIds.erase(entry.id);
     }
     m_selectedTemplateId = entry.id;
     commitSelection();
@@ -551,16 +530,16 @@ namespace settings {
     adapterPtr->setSelectedIds(&m_selectedIds);
     m_adapter = std::move(adapter);
 
-    // Intrinsic height of the same card layout as built-in templates (padding + checkbox/text).
-    auto probe = std::make_unique<TemplateStoreTile>(scale);
-    probe->bind("Mg", "category", false, false, false, true, {});
+    // Intrinsic card height (padding + checkbox/text).
+    auto probe = std::make_unique<TemplateTile>(scale);
+    probe->setContent("Mg", "category", true);
     const float cardHeight = std::ceil(probe->measure(renderer, LayoutConstraints{}).height);
     // Floor above checkbox+tight padding — two caption lines need more than controlHeightSm alone.
     const float minCardHeight = (Style::controlHeightSm + Style::spaceSm * 2.0F) * scale;
     auto grid = ui::virtualGridView({
         .out = &m_grid,
         .contentScale = scale,
-        .minCellWidth = 152.0F * scale,
+        .columns = 4,
         .cellHeight = std::max(cardHeight, minCardHeight),
         .squareCells = false,
         .columnGap = Style::spaceSm * scale,

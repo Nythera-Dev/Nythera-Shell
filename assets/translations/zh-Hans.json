@@ -752,7 +752,7 @@
   "dock": {
     "actions": {
       "close": "关闭",
-      "close-all": "全部关闭"
+      "close-all": "关闭全部"
     },
     "launcher": "启动器"
   },
@@ -935,7 +935,7 @@
       "calendar-google-connect-rate-limited": "Google 授权暂时受到频率限制。请稍等片刻后重试。",
       "calendar-google-connect-result-failed": "无法完成 Google 授权。请重新发起连接。",
       "calendar-google-connect-start-failed": "无法启动 Google 授权。请检查网络连接并重试。",
-      "calendar-google-connect-start-http": "无法启动 Google 授权。OAuth 代理返回了 HTTP {status}。",
+      "calendar-google-connect-start-http": "无法启动 Google 授权。OAuth 代理返回 HTTP {status}。",
       "calendar-google-connect-timeout": "Google 授权超时。准备好登录时，请重新发起连接。",
       "calendar-reminder-catchup-body": "另有 {count} 个日程即将开始",
       "calendar-reminder-catchup-title": "更多即将开始的日程",
@@ -3679,7 +3679,7 @@
           "label": "媒体音量"
         },
         "screenshot-append-mode-suffix": {
-          "description": "在保存的文件名后追加截图模式后缀，例如 -region、-annotated、-window 或 -desktop",
+          "description": "在保存的文件名末尾添加截图模式后缀，例如 -region、-annotated、-window 或 -desktop",
           "label": "追加模式后缀"
         }
       },

@@ -122,5 +122,20 @@ int main() {
 
   TEST_CHECK(!desktop_entry_launch::prepareCommand(" %f %U ", false).has_value());
 
+  const std::vector<std::string> terminalArgs{"ghostty", "-e", "sh", "-lc", R"(echo "a b" 'c')"};
+  checkArgs(
+      desktop_entry_launch::wrapCommand("niri msg action spawn -- $CMD", terminalArgs),
+      {"niri", "msg", "action", "spawn", "--", "ghostty", "-e", "sh", "-lc", R"(echo "a b" 'c')"}
+  );
+  // Quoted placeholders hand the shell a string that re-parses to the same argv.
+  checkArgs(
+      desktop_entry_launch::wrapCommand(R"(sh -c "exec $CMD")", terminalArgs),
+      {"sh", "-c", R"(exec 'ghostty' '-e' 'sh' '-lc' 'echo "a b" '\''c'\''')"}
+  );
+  checkArgs(
+      desktop_entry_launch::wrapCommand("sh -c 'exec $CMD'", terminalArgs),
+      {"sh", "-c", R"(exec 'ghostty' '-e' 'sh' '-lc' 'echo "a b" '\''c'\''')"}
+  );
+
   return 0;
 }

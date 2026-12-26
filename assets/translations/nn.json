@@ -739,7 +739,7 @@
     },
     "internal": {
       "battery": "Batteri",
-      "battery-critical-body": "{device}: {percent} % - datamaskina di slår seg av snart",
+      "battery-critical-body": "{device}: {percent} %; datamaskina di slår seg av snart",
       "battery-critical-title": "Batteri svært lågt",
       "battery-device": "Batterieining",
       "battery-low-body": "{device}: {percent} % att",
@@ -1377,7 +1377,7 @@
           "label": "Stadsetjing"
         },
         "position": {
-          "description": "Stad på skjermen når fjøla flyt",
+          "description": "Flytande: der fjøla flyt på skjermen; Fylg stonga held henne nær stonga. Bunden: ein stad langsmed stongranda held henne på den enden av stonga",
           "label": "Stad"
         }
       },
@@ -1473,7 +1473,7 @@
           "label": "Animasjonar"
         },
         "app-icon-color": {
-          "description": "Palettlet bruka for å leta appmerke",
+          "description": "Palettlet bruka for å leta ting som har \"Leta appmerke\" påslege",
           "label": "Appmerkelet"
         },
         "app-icon-colorize": {
@@ -1546,7 +1546,7 @@
           "label": "Heilsvart"
         },
         "theme-mode": {
-          "description": "Vel Mørk, Ljos eller Automatisk alt etter tida",
+          "description": "Vel Mørk, Ljos eller Automatisk alt etter tida om døgere; gjeld for appar gjennom malar au",
           "label": "Hammodus"
         },
         "ui-scale": {
@@ -1662,7 +1662,7 @@
           "label": "Endenøytlar"
         },
         "ends-margin": {
-          "description": "Styttar stonga frå kvar ende; set til 0 px for full-breidde eller full-høgd"
+          "description": "Styttar stonga frå kvar ende, i piksel eller som prosentdel av skjermen; set til 0 px for full-breidde eller full-høgd"
         },
         "font-family": {
           "description": "Skrifttype for nøytlane på denne stonga; haldt dette tomt for å erva standardskrifttypen (skriftætt per-nøytel overstyrer dette)",
@@ -1677,7 +1677,7 @@
           "label": "Framheving ved sviv"
         },
         "layer": {
-          "description": "Bruk Overlag for å visa stonga over appar i fullskjerm; bundne fjøler fylgjer stonga.",
+          "description": "Topp held seg under appar i fullskjerm, Overlag held seg over dei, og Auto flytter seg over dei berre når ei bunden fjøl er open.",
           "label": "Wayland-lag"
         },
         "opposite-edge-margin": {
@@ -2079,7 +2079,7 @@
           "label": "Skjermar"
         },
         "tint-intensity": {
-          "description": "Flateleting på låseskjermsbakgrunnen",
+          "description": "Letingsstyrken på låseskjermsbakgrunnen",
           "label": "Letingsstyrke"
         },
         "wallpaper": {
@@ -2216,7 +2216,7 @@
           "label": "Auto-lim"
         },
         "launcher-categories": {
-          "description": "Vis klassevilkår i programveljaren; openberr med F6, og vel neste eller førre med F6 og Shift+F6",
+          "description": "Vis Alle, Nylege og klasser under søkjefeltet",
           "label": "Vis klasse"
         },
         "launcher-compact": {
@@ -2252,7 +2252,7 @@
           "label": "Apprutenett"
         },
         "launcher-pinned-apps": {
-          "description": "Skriverbords-IDar til appane feste til veljaren; desse viser seg fyrst når veljaren opnar",
+          "description": "Skrivebords-IDar som vert viste i sjølvvald rekkjefylgje i Feste-visinga",
           "label": "Feste appar"
         },
         "launcher-prefix-calculator": {
@@ -2281,7 +2281,7 @@
         },
         "launcher-reset-usage": {
           "button": "Nullstill",
-          "description": "Nullstill brukstal og nyleg historikk bruka til veljarsortering",
+          "description": "Nullstill veljarhistorikk som vert bruka av Nylege og sortering etter bruk",
           "label": "Nullstill bruksdata"
         },
         "launcher-session-search": {
@@ -2293,7 +2293,7 @@
           "label": "Vis appmerke"
         },
         "launcher-sort-by-usage": {
-          "description": "Før nylege appar oppetter i lista og vis eit klassevilkår med namn \"Nyleg bruka\"",
+          "description": "Før ofte bruka appar oppetter i lista med vanleg blading og søk",
           "label": "Sorter med bruk"
         },
         "list-item-background": {
@@ -2349,27 +2349,27 @@
           "label": "Stad"
         },
         "position-clipboard": {
-          "description": "Det utklippstavla flyt på skjermen; Fylg stonga held henne nær stonga",
+          "description": "Flytande: der utklippstavla flyt på skjermen; Fylg stonga held henne nær stonga. Bunden: ein stad langsmed stongranda held henne på den enden av stonga",
           "label": "Stad"
         },
         "position-control-center": {
-          "description": "Der Styreromet flyt på skjermen; Fylg stonga held det nært stonga",
+          "description": "Flytande: der Styreromet flyt på skjermen; Fylg stonga held det nær stonga. Bunden: ein stad langsmed stongranda held det på den enden av stonga",
           "label": "Stad"
         },
         "position-launcher": {
-          "description": "Der programveljaren flyt på skjermen; Fylg stonga held han nær stonga",
+          "description": "Flytande: der programveljaren flyt på skjermen; Fylg stonga held han nær stonga. Bunden: ein stad langsmed stongranda held han på den enden av stonga",
           "label": "Stad"
         },
         "position-polkit": {
-          "description": "Der polkitleietekst flyt på skjermen; Fylg stonga held han nær stonga",
+          "description": "Flytande: der polkitleietekst flyt på skjermen; Fylg stonga held han nær stonga. Bunden: ein stad langsmed stongranda held han på den enden av stonga",
           "label": "Stad"
         },
         "position-session": {
-          "description": "Der øyktefjøla flyt på skjermen; Fylg stonga held henne nær stonga",
+          "description": "Flytande: der øyktefjøla flyt på skjermen; Fylg stonga held henne nær stonga. Bunden: ein stad langsmed stongranda held henne på den enden av stonga",
           "label": "Stad"
         },
         "position-wallpaper": {
-          "description": "Der veljaren for bakgrunnsbilete flyt på skjermen; Fylg stonga held han nær stonga",
+          "description": "Flytande: der fjøla for bakgrunnsbileteval flyt på skjermen; Fylg stonga held henne nær stonga. Bunden: ein stad langsmed stongranda held henne på den enden av stonga",
           "label": "Stad"
         },
         "shadow": {
@@ -2428,11 +2428,11 @@
           "button-retry": "Prøv att"
         },
         "calendar-event-date-format": {
-          "description": "Datoformatet vist på arrangementskortet på dagen du vel",
+          "description": "Datoformatet vist over arrangementlista i kalendervisingar",
           "label": "Datoformat for arrangement"
         },
         "calendar-event-time-format": {
-          "description": "Tidsformatet vist for kalenderarrangement",
+          "description": "Tidsformatet vist for kalenderarrangement i kalendervisingar",
           "label": "Tidsformat for arrangement"
         },
         "calendar-refresh-interval": {
@@ -2512,7 +2512,7 @@
           "placeholder": "/bane/til/ljod.wav"
         },
         "shell-sounds": {
-          "description": "Spel av ljodverknader med skalhende",
+          "description": "Hovudbrytar for av ljodverknader med skalhende",
           "label": "Skalljod"
         },
         "sound-volume": {
@@ -2709,11 +2709,11 @@
           "label": "Vis WAN IP"
         },
         "greeter-sync-auto": {
-          "description": "Synkorniser helsaren automatisk når bakgrunn, leter eller ham vert brigda",
+          "description": "Synkroniser helsaren automatisk når bakgrunn, leter, ham eller skalskrift vert brigda. Godkjenninga fylgjer enno systemreglane; denne innstillinga slår ikkje på synkronisering utan passord.",
           "label": "Synkroniser Helsaren automatisk"
         },
         "greeter-sync-privilege-command": {
-          "description": "Byt ut pkexec/run0 med Synkro no i helsaren; banen for godkjenningshjelparen og ventemappa vert lagt til automatisk. (døme: ghostty -e pkexec)",
+          "description": "Overstyr prioritetsstart for helsar Synkro No. Utdatert modus (gamal hjelpar eller sjølvvald helsarsynkromappe) godtek fleire stjornarsendingar. Vilkårsynkro legg til --sync og krev førefestet for å kunna starta pkexec (døme: ghostty -e pkexec)",
           "label": "Helsarsynkro rettskommando"
         },
         "keyboard-layout-custom-labels": {
@@ -2876,12 +2876,12 @@
           "label": "Rita av til utklippstavla"
         },
         "screenshot-directory": {
-          "description": "Mappe for lagra PNG-filer; haldt dette tomt for ~/Bilete",
+          "description": "Mappe for lagra skjermbiletefiler; haldt dette tomt for å bruka den vanlege XDG-Biletemappa ",
           "label": "Utdatamappe",
-          "placeholder": "~/Bilete"
+          "placeholder": "XDG-Biletemappa"
         },
         "screenshot-filename-pattern": {
-          "description": "strftime-mønster utan filtype (.png er lagt til); bruk %s for unix-epok",
+          "description": "strftime-mønster utan filtype (formatutvidinga er lagt til); bruk %s for unix-epok",
           "label": "Mønster for filnamn"
         },
         "screenshot-freeze-screen": {
@@ -2902,7 +2902,7 @@
           "label": "Hugsa førre område"
         },
         "screenshot-save-to-file": {
-          "description": "Skriv skjermbilete som PNG-filer til utdatamappa",
+          "description": "Skriv skjermbilete til utdatamappa som den valde filtypen.",
           "label": "Lagra til fil"
         },
         "screenshot-show-cursor": {
@@ -2980,7 +2980,7 @@
           "label": "Tak med undermapper"
         },
         "directory": {
-          "description": "Mappa med bakgrunnsbilete",
+          "description": "Mappa med bakgrunnsbilete i; haldt dette tomt for å bruka den ålmenne XDG-Biletemappa",
           "label": "Bakgrunnsbiletemappe"
         },
         "directory-dark": {
@@ -3061,7 +3061,7 @@
     "storage-recovery": {
       "button": "Nullstill privat lagring",
       "button-confirm": "Stadfest nullstilling",
-      "description": "Sletta lagra tavlehistorikk og kalenderarrangement i all æve, og opna privat lagring å nyo (ei tilmåta lykelfil vert aldri brigda)",
+      "description": "Sletta lagra tavlehistorikk og varselhistorikk, varselbilete og mellomlageret for kalenderarrangement i all æve, og opna privat lagring å nyo (ei tilmåta lykelfil vert aldri brigda)",
       "error-delete": "Nokre filer i privat lagring kunne ikkje slettast. Lagringslykene var berga.",
       "error-key": "Filer i privat lagring var sletta, men Nythera kunne ikkje opna trygg lagring å nyo. Ordna tilgang og prøv att.",
       "label": "Berga privat lagring",
@@ -3204,7 +3204,7 @@
           "workspaces-description": "Minste tillaten arbeidsrompillelengd lagns med stonga, som multiplikator av pilletjukn; merkelappar kan gå utover dette"
         },
         "album-art-only": {
-          "description": "Vis berre den runde albumkunsten utan spornamn",
+          "description": "Vis berre platekunsten utan spornamn",
           "label": "Berre albumkunst"
         },
         "anchor": {
@@ -3334,7 +3334,7 @@
         "focused-output-only": {
           "description": "Framheva einast arbeidsromet med åtgaum på skjermen med åtgaum",
           "label": "Framheva einast skjermen med åtgaum",
-          "taskbar-description": "Bruk åtgaumsleten einast for arbeidsromet med åtgaum på skjermen med mus- eller knappefjølsåtgaum; andre skjermar brukar innhaldsleten",
+          "taskbar-description": "Bruk åtgaumsleten einast for arbeidsromet med åtgaum på skjermen med mus- eller knappefjølsåtgaum; arbeidsrom med åtgaum på andre skjermar brukar innhaldsleten og Inaktiv-pillestilen",
           "workspaces-description": "Framheva arbeidsromet med åtgaum einast på skjermen med mus- eller knappefjølsåtgaum; andre skjermar viser arbeidsroma sine med innhald"
         },
         "font-family": {
@@ -3356,7 +3356,7 @@
           "volume-description": "Sjølvvalt merkesymbol. Haldt dette tomt for å bruka dei innebygde dynamiske merka."
         },
         "glyph-position": {
-          "description": "Rekkefylgja for symbol i høve til tekst / graf / målar",
+          "description": "Set symbolet før eller etter verdet; når Kik er på, syner verdet seg på hi sida",
           "label": "Symbolstad"
         },
         "group-by-workspace": {
@@ -3462,7 +3462,7 @@
           "label": "Interaktiv"
         },
         "interface": {
-          "description": "Nettverkgrensesnitt til skjerm; haldt dette tomt for å bruka summen over alle grensesnitt",
+          "description": "Nettverkgrensesnitt for å røkta; haldt dette tomt for å bruka summen over alle grensesnitta",
           "label": "Grensesnitt"
         },
         "label": {
@@ -3911,7 +3911,7 @@
   },
   "window-switcher": {
     "empty": "Ingen opne ruter",
-    "hint": "Tab · Shift+Tab · Piler · Lyft frå Alt for å skifta · Esc for å bryta av",
+    "hint": "Tab · Shift+Tab · Piler · Lyft frå snarvegbrigdaren for å skifta · Esc for å bryta av",
     "title": "Ruter"
   }
 }

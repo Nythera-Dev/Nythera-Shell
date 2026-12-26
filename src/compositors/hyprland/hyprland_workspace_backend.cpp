@@ -901,6 +901,8 @@ void HyprlandWorkspaceBackend::handleEvent(std::string_view event, std::string_v
     auto* workspace = findWorkspaceByKey(identity->key);
     if (workspace != nullptr && !monitor.empty()) {
       workspace->monitor = monitor;
+      // The source monitor activates a fallback workspace without a workspacev2 event.
+      refreshMonitors();
       recomputeWorkspaceFlags();
       notifyChanged();
     }
@@ -1006,8 +1008,16 @@ void HyprlandWorkspaceBackend::handleFocusedMonitor(
   if (monitorName.empty() || workspaceKey.empty()) {
     return;
   }
-  m_activeWorkspaceByMonitor[std::string(monitorName)] = workspaceKey;
-  clearUrgentForWorkspace(workspaceKey);
+  // The payload can name a stale workspace after a workspace move, so it is only a fallback for the
+  // refresh.
+  const std::string monitor(monitorName);
+  m_activeWorkspaceByMonitor[monitor] = workspaceKey;
+  (void)refreshWorkspaces();
+  refreshMonitors();
+  if (const auto it = m_activeWorkspaceByMonitor.find(monitor);
+      it != m_activeWorkspaceByMonitor.end()) {
+    clearUrgentForWorkspace(it->second);
+  }
   recomputeWorkspaceFlags();
   notifyChanged();
 }

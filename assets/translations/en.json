@@ -4955,6 +4955,7 @@
         "net-tx": "Network TX",
         "none": "None",
         "on-hover": "On Hover",
+        "while-playing": "While Playing",
         "output": "Output",
         "percent": "Percent",
         "ram-percent": "RAM %",

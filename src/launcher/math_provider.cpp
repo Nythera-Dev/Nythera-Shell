@@ -114,6 +114,12 @@ void MathProvider::rebuildCalculator() const {
   // new one sets.
   m_calc.reset();
   m_calc = std::make_unique<Calculator>();
+#if QALCULATE_MAJOR_VERSION == 5 && QALCULATE_MINOR_VERSION == 10 && QALCULATE_MICRO_VERSION == 0
+  // libqalculate 5.10.0 calls gmp_randclear(randstate) during ~Calculator() even when
+  // init_randstate() was never invoked. Ensure it is initialized before destruction.
+  extern void init_randstate();
+  init_randstate();
+#endif
   // Load any cached rates before definitions so currency units pick them up.
   m_calc->loadExchangeRates();
   m_calc->loadGlobalDefinitions();

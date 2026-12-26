@@ -49,7 +49,7 @@ hl.config({
 
 For the best workspace indicator behaviour, make your regular Hyprland workspaces persistent. This keeps empty workspaces visible in Nythera instead of only showing workspaces that currently contain windows.
 
-Update the monitor name and workspace list to match your setup. You can find more syntax and examples in the official [Workspace Rules](https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/) documentation.
+Update the monitor name and workspace list to match your setup. You can find more syntax and examples in the official [Workspace Rules](https://wiki.hypr.land/configuring/core/rules/workspace-rules/) documentation.
 
 ```lua
 hl.workspace_rule({ workspace = "1", monitor = "DP-1", persistent = true, default_name = "web" })
