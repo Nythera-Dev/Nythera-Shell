@@ -114,6 +114,7 @@ namespace nythera::config::schema {
 
   const Schema<AudioConfig>& audioSchema() {
     static const Schema<AudioConfig> s = {
+        field(&AudioConfig::applicationVolumeSinks, "application_volume_sinks"),
         field(&AudioConfig::enableOverdrive, "enable_overdrive"),
         field(&AudioConfig::enableSounds, "enable_sounds"),
         field(&AudioConfig::enableVolumeSounds, "enable_volume_sounds"),
@@ -1940,6 +1941,7 @@ namespace nythera::config::schema {
           field(&ShellConfig::ScreenshotConfig::freezeScreen, "freeze_screen"),
           field(&ShellConfig::ScreenshotConfig::confirmRegion, "confirm_region"),
           field(&ShellConfig::ScreenshotConfig::rememberLastRegion, "remember_last_region"),
+          field(&ShellConfig::ScreenshotConfig::useNativeCapture, "use_native_capture"),
           enumField(
               &ShellConfig::ScreenshotConfig::regionModifier,
               "region_modifier",
@@ -2200,6 +2202,7 @@ namespace nythera::config::schema {
         field(&ShellConfig::settingsExpandAllGroups, "settings_expand_all_groups"),
         field(&ShellConfig::settingsWindowTranslucent, "settings_window_translucent"),
         field(&ShellConfig::showLocation, "show_location"),
+        enumField(&ShellConfig::appIconSource, "app_icon_source", kAppIconSources),
         field(&ShellConfig::appIconColorize, "app_icon_colorize"),
         colorSpecField(&ShellConfig::appIconColor, "app_icon_color", /*alwaysEmit=*/false),
         field(&ShellConfig::launchAppsAsSystemdServices, "launch_apps_as_systemd_services"),

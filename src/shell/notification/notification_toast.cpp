@@ -67,6 +67,54 @@ namespace {
   constexpr float kNotificationHeaderIconSize = 24.0F;
   constexpr float kNotificationHeaderGlyphSize = 24.0F;
   constexpr float kNotificationIconReferenceSize = 36.0F;
+  constexpr float kPreviewMaxHeight = 140.0F;
+
+  // Preview size inside the text column: full width at the image's aspect, capped in height.
+  std::pair<float, float>
+  previewSize(const NotificationPreview& preview, float maxWidth, float scale) {
+    if (preview.width <= 0 || preview.height <= 0 || maxWidth <= 0.0F) {
+      return {0.0F, 0.0F};
+    }
+    const float aspect = static_cast<float>(preview.width) / static_cast<float>(preview.height);
+    float height = maxWidth / aspect;
+    float width = maxWidth;
+    const float maxHeight = kPreviewMaxHeight * scale;
+    if (height > maxHeight) {
+      height = maxHeight;
+      width = height * aspect;
+    }
+    return {std::round(width), std::round(height)};
+  }
+
+  std::unique_ptr<Flex> makePreviewRow(
+      Renderer& renderer,
+      const NotificationPreview& preview,
+      float maxWidth,
+      float scale,
+      bool load
+  ) {
+    const auto [width, height] = previewSize(preview, maxWidth, scale);
+    auto row = ui::row({
+        .align = FlexAlign::Start,
+        .paddingV = Style::spaceXs * scale,
+        .width = maxWidth,
+    });
+    auto image = ui::image({
+        .fit = ImageFit::Cover,
+        .radius = Style::scaledRadius(Style::radiusMd, scale),
+        .width = width,
+        .height = height,
+    });
+    if (load) {
+      image->setSourceFile(
+          renderer,
+          preview.path,
+          {.targetSize = static_cast<int>(std::ceil(std::max(width, height)))}
+      );
+    }
+    row->addChild(std::move(image));
+    return row;
+  }
   constexpr float kTopProgressInset = Style::spaceMd;
   constexpr auto kExitFallbackGrace = std::chrono::milliseconds(50);
 
@@ -674,6 +722,7 @@ namespace {
       std::string_view summary,
       std::string_view body,
       const std::vector<std::string>& actions,
+      const std::optional<NotificationPreview>& preview,
       Urgency urgency,
       int displayDurationMs,
       int summaryLines,
@@ -783,6 +832,10 @@ namespace {
       if (!split.statusLine.empty()) {
         bodyColumn->addChild(makeStatusLineRow(split.statusLine, hints, bodyMaxWidth, scale));
       }
+    }
+
+    if (preview.has_value()) {
+      bodyColumn->addChild(makePreviewRow(renderer, *preview, bodyMaxWidth, scale, false));
     }
 
     auto buttons = shouldShowNotificationActions(config)
@@ -1044,7 +1097,8 @@ void NotificationToast::onNotificationEvent(const Notification& n, NotificationE
             || m_entries[i].presentationHints != nextHints;
         const bool actionSetChanged =
             (m_entries[i].actions != n.actions) || (m_entries[i].icon != n.icon);
-        const bool imageDataChanged = (m_entries[i].imageData != n.imageData);
+        const bool imageDataChanged =
+            (m_entries[i].imageData != n.imageData) || (m_entries[i].preview != n.preview);
         const float previousHeight = m_entries[i].height;
         const int prevToastBodyLines = m_entries[i].toastBodyLines;
         const bool previouslyPlaced = hasPlacement(m_entries[i]);
@@ -1057,6 +1111,7 @@ void NotificationToast::onNotificationEvent(const Notification& n, NotificationE
         m_entries[i].icon = n.icon;
         m_entries[i].iconIsAppIcon = n.iconIsAppIcon;
         m_entries[i].imageData = n.imageData;
+        m_entries[i].preview = n.preview;
         m_entries[i].urgency = n.urgency;
         m_entries[i].dndPolicy = n.dndPolicy;
         m_entries[i].presentationHints = nextHints;
@@ -1632,6 +1687,7 @@ void NotificationToast::addPopup(const Notification& n) {
   entry.icon = n.icon;
   entry.iconIsAppIcon = n.iconIsAppIcon;
   entry.imageData = n.imageData;
+  entry.preview = n.preview;
   entry.urgency = n.urgency;
   entry.dndPolicy = n.dndPolicy;
   entry.displayDurationMs = resolveDisplayDuration(n.timeout);
@@ -2676,6 +2732,7 @@ void NotificationToast::refreshEntryGeometry(PopupEntry& entry) const {
           entry.summary,
           entry.body,
           entry.actions,
+          entry.preview,
           entry.urgency,
           entry.displayDurationMs,
           kMaxSummaryLines,
@@ -4222,6 +4279,10 @@ InputArea* NotificationToast::buildCard(
       };
     }
     textColumn->addChild(std::move(controls));
+  }
+
+  if (entry.preview.has_value()) {
+    textColumn->addChild(makePreviewRow(renderer, *entry.preview, textMaxWidth, scale, true));
   }
 
   if (actionsRow != nullptr) {

@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <poll.h>
 #include <string>
@@ -39,6 +40,8 @@ struct WorkspaceWindow {
   std::optional<std::int32_t> tabIndex;
 };
 
+struct ToplevelIconPixels;
+
 struct WorkspaceWindowAssignment {
   std::string windowId;
   std::string workspaceKey;
@@ -46,6 +49,8 @@ struct WorkspaceWindowAssignment {
   std::string title;
   std::int32_t x = 0;
   std::int32_t y = 0;
+  std::string iconName;
+  std::shared_ptr<const ToplevelIconPixels> iconPixels;
   std::optional<WindowMinimizeState> minimizeState;
   std::optional<std::int32_t> tabIndex;
 };

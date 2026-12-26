@@ -24,7 +24,7 @@ flip_y   = false
 format = "{:%H:%M}"
 ```
 
-When enabled, Nythera renders each desktop widget as its own tightly-sized layer-shell surface on the `Bottom` layer. The current implementation ships `button`, `calendar`, `clock`, `label`, `audio_visualizer`, `fancy_audio_visualizer`, `sticker`, `weather`, `media_player`, `volume`, and `sysmon` widget types plus an interactive edit mode.
+When enabled, Nythera renders each desktop widget as its own tightly-sized layer-shell surface on the `Bottom` layer. The current implementation ships `button`, `calendar`, `clock`, `label`, `audio_visualizer`, `fancy_audio_visualizer`, `sticker`, `weather`, `media_player`, `volume`, `sysmon`, and optional `welcome` widget types plus an interactive edit mode. `welcome` is not added automatically to existing configurations.
 
 ---
 
@@ -129,13 +129,13 @@ The editor preserves a description or serial selector when moving, resizing, or 
 
 All desktop widget types support an optional rounded background rectangle:
 
-| Setting              | Type   | Default                                       | Description                                                     |
-| -------------------- | ------ | --------------------------------------------- | --------------------------------------------------------------- |
-| `background`         | bool   | `true` (`false` for `fancy_audio_visualizer`) | Show a filled rounded rectangle behind the widget               |
+| Setting              | Type   | Default                                       | Description                                                       |
+| -------------------- | ------ | --------------------------------------------- | ----------------------------------------------------------------- |
+| `background`         | bool   | `true` (`false` for `fancy_audio_visualizer`) | Show a filled rounded rectangle behind the widget                 |
 | `background_color`   | string | `"surface"`                                   | Background fill colour role; fixed hex colours are also supported |
-| `background_opacity` | float  | `0.8`                                         | Background fill opacity from `0.0` to `1.0`                     |
-| `background_radius`  | float  | `12.0`                                        | Corner radius in logical pixels                                 |
-| `background_padding` | float  | `10.0`                                        | Padding between content and background edge                     |
+| `background_opacity` | float  | `0.8`                                         | Background fill opacity from `0.0` to `1.0`                       |
+| `background_radius`  | float  | `12.0`                                        | Corner radius in logical pixels                                   |
+| `background_padding` | float  | `10.0`                                        | Padding between content and background edge                       |
 
 Prefer colour role names so desktop widgets follow the active palette. Fixed hex colours (`#RGB`, `#RGBA`, `#RRGGBB`, `#RRGGBBAA`) are supported when a non-palette colour is intentional. Invalid role names or malformed hex colours are treated as config errors.
 
@@ -149,7 +149,7 @@ The `clock`, `weather`, `media_player`, `label`, and `sysmon` widget types addit
 
 | Setting       | Type   | Default          | Description                                                             |
 | ------------- | ------ | ---------------- | ----------------------------------------------------------------------- |
-| `color`       | string | *(type default)* | Text/glyph colour role; fixed hex colours are also supported              |
+| `color`       | string | *(type default)* | Text/glyph colour role; fixed hex colours are also supported            |
 | `font_family` | string | `""`             | Typeface for this widget; empty inherits the global shell font          |
 | `shadow`      | bool   | `true`           | Draw a drop shadow behind text and glyphs for readability on wallpapers |
 
@@ -185,14 +185,14 @@ circle = true
 show_seconds = true
 ```
 
-| Setting        | Type   | Default      | Description                                                                                                                                                                                              |
-| -------------- | ------ | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `clock_style`  | string | `"digital"`  | `"digital"` renders a formatted text clock; `"analog"` renders a circular clock with hands.                                                                                                              |
+| Setting        | Type   | Default      | Description                                                                                                                                                                                          |
+| -------------- | ------ | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `clock_style`  | string | `"digital"`  | `"digital"` renders a formatted text clock; `"analog"` renders a circular clock with hands.                                                                                                          |
 | `format`       | string | `"{:%H:%M}"` | Digital clock format string. Ignored when `clock_style = "analog"`. Supports the same syntax and tokens as the bar clock `format`; see [Date format tokens](../configuration/date-format-tokens.md). |
-| `center_text`  | bool   | `false`      | Digital only. Centre-aligns the formatted time inside the clock box. When `false`, the clock keeps the leading edge stable as digits change width.                                                       |
-| `circle`       | bool   | `true`       | Analog only. Shows the outer ring and minute tick marks around the dial. When disabled, only the hands are drawn.                                                                                        |
-| `show_seconds` | bool   | `true`       | Analog only. Shows the second hand. Disable it for a clock that updates once per minute.                                                                                                                 |
-| `timezone`     | string | `""`         | Optional timezone identifier (e.g. `Europe/Berlin`, `UTC`) to use for this clock. If empty, uses the system's local time.                                                                                |
+| `center_text`  | bool   | `false`      | Digital only. Centre-aligns the formatted time inside the clock box. When `false`, the clock keeps the leading edge stable as digits change width.                                                   |
+| `circle`       | bool   | `true`       | Analog only. Shows the outer ring and minute tick marks around the dial. When disabled, only the hands are drawn.                                                                                    |
+| `show_seconds` | bool   | `true`       | Analog only. Shows the second hand. Disable it for a clock that updates once per minute.                                                                                                             |
+| `timezone`     | string | `""`         | Optional timezone identifier (e.g. `Europe/Berlin`, `UTC`) to use for this clock. If empty, uses the system's local time.                                                                            |
 
 ---
 
@@ -259,8 +259,8 @@ color_2      = "secondary"
 | `centered`       | bool   | `true`      | Centre bars vertically instead of aligning them to the bottom edge; no effect when `show_wave` is enabled   |
 | `show_wave`      | bool   | `false`     | Render the spectrum as a smooth filled wave instead of discrete bars, with a smaller echo wave in `color_2` |
 | `show_when_idle` | bool   | `true`      | Keep the widget visible even when no media is playing                                                       |
-| `color_1`        | string | `"primary"` | First gradient colour role; fixed hex colours are also supported                                              |
-| `color_2`        | string | `"primary"` | Second gradient colour role; fixed hex colours are also supported                                             |
+| `color_1`        | string | `"primary"` | First gradient colour role; fixed hex colours are also supported                                            |
+| `color_2`        | string | `"primary"` | Second gradient colour role; fixed hex colours are also supported                                           |
 
 ---
 
@@ -302,8 +302,8 @@ secondary_color    = "secondary"
 | `inner_diameter`     | float  | `0.7`          | Diameter of the inner circular area                                              |
 | `bloom_intensity`    | float  | `0.5`          | Glow intensity around active bars, waves, and rings                              |
 | `fade_when_idle`     | bool   | `true`         | Fade the widget out when no audio is active                                      |
-| `primary_color`      | string | `"primary"`    | Primary colour role; fixed hex colours are also supported                          |
-| `secondary_color`    | string | `"secondary"`  | Secondary colour role; fixed hex colours are also supported                        |
+| `primary_color`      | string | `"primary"`    | Primary colour role; fixed hex colours are also supported                        |
+| `secondary_color`    | string | `"secondary"`  | Secondary colour role; fixed hex colours are also supported                      |
 
 ---
 
@@ -399,8 +399,8 @@ background       = true
 | `command`          | string | `""`                | Shell command run on left click                                                         |
 | `background`       | bool   | `true`              | Show the button's own fill and border; when `false`, only the label and glyph are drawn |
 | `variant`          | string | `"default"`         | Button style: `default`, `primary`, `secondary`, `outline`, `ghost`, `destructive`      |
-| `color`            | string | *(variant default)* | Label and glyph colour role or fixed hex; omit to use the variant's default foreground   |
-| `hover_background` | string | `"hover"`           | Background colour role on hover; fixed hex colours are also supported                     |
+| `color`            | string | *(variant default)* | Label and glyph colour role or fixed hex; omit to use the variant's default foreground  |
+| `hover_background` | string | `"hover"`           | Background colour role on hover; fixed hex colours are also supported                   |
 
 ---
 
@@ -455,13 +455,13 @@ shadow      = true
 background  = true
 ```
 
-| Setting       | Type   | Default        | Description                                                         |
-| ------------- | ------ | -------------- | ------------------------------------------------------------------- |
-| `title`       | string | `"Title"`      | Primary heading text                                                |
-| `description` | string | `""`           | Body text under the title (omitted from layout when empty)          |
+| Setting       | Type   | Default        | Description                                                           |
+| ------------- | ------ | -------------- | --------------------------------------------------------------------- |
+| `title`       | string | `"Title"`      | Primary heading text                                                  |
+| `description` | string | `""`           | Body text under the title (omitted from layout when empty)            |
 | `color`       | string | `"on_surface"` | Text colour role for both lines; fixed hex colours are also supported |
-| `opacity`     | float  | `1.0`          | Text opacity from `0.0` to `1.0`                                    |
-| `shadow`      | bool   | `true`         | Drop shadow on the text                                             |
+| `opacity`     | float  | `1.0`          | Text opacity from `0.0` to `1.0`                                      |
+| `shadow`      | bool   | `true`         | Drop shadow on the text                                               |
 
 ---
 
@@ -494,8 +494,8 @@ background   = true
 | ------------- | ------ | ---------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `device`      | string | `"output"`             | `"output"` for the default sink, `"input"` for the default source (mic). Same key as the bar volume widget. |
 | `glyph`       | string | `""`                   | Optional glyph override. Empty uses the same dynamic volume/mic glyphs as the bar.                          |
-| `fill_color`  | string | `"primary"`            | Accent colour for the percentage and the filled portion of the glyph                                         |
-| `track_color` | string | `"on_surface_variant"` | Dim base glyph colour (shown at reduced opacity)                                                             |
+| `fill_color`  | string | `"primary"`            | Accent colour for the percentage and the filled portion of the glyph                                        |
+| `track_color` | string | `"on_surface_variant"` | Dim base glyph colour (shown at reduced opacity)                                                            |
 | `show_device` | bool   | `true`                 | Show the default sink/source name under the status line                                                     |
 | `scroll_step` | int    | `5`                    | Percent change per scroll step                                                                              |
 | `shadow`      | bool   | `true`                 | Drop shadow on text and the track glyph                                                                     |
@@ -537,16 +537,16 @@ background     = true
 | Setting                        | Type   | Default        | Description                                                                                                                                        |
 | ------------------------------ | ------ | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `display`                      | string | `"graph"`      | `"graph"` shows a scrolling history chart; `"gauge"` shows a compact pill gauge like the bar sysmon widget                                         |
-| `stat`                         | string | `"cpu_usage"`  | Primary stat. See [Available stats](../services/system-monitor.md#available-stats)                                                             |
+| `stat`                         | string | `"cpu_usage"`  | Primary stat. See [Available stats](../services/system-monitor.md#available-stats)                                                                 |
 | `stat2`                        | string | -              | Graph mode only. Optional secondary stat (same values as `stat`). Omit for single curve.                                                           |
 | `gauge_layout`                 | string | `"horizontal"` | Gauge mode only. `"horizontal"` lays out icon, vertical pill gauge, and value in a row; `"vertical"` stacks icon, horizontal pill gauge, and value |
 | `interface`                    | string | `""`           | Network interface to monitor for `net_rx`/`net_tx`; empty uses the total across physical interfaces, or all non-loopback ones when there are none  |
 | `network_speed_unit`           | string | `"auto"`       | Unit for `net_rx`/`net_tx`: `"auto"` (scales between B/s, kB/s, MB/s, GB/s), `"kb"` (always kB/s), or `"mb"` (always MB/s)                         |
 | `network_speed_compact`        | bool   | `false`        | Use short unit suffixes such as `1.2M` instead of `1.2 MB/s` for `net_rx`/`net_tx`                                                                 |
 | `network_speed_decimal_places` | int    | `1`            | Number of decimal places for compact `net_rx`/`net_tx` values, from `0` to `3`                                                                     |
-| `color`                        | string | `"primary"`    | Primary colour role (graph line or gauge fill); fixed hex colours are also supported                                                                 |
-| `color2`                       | string | `"secondary"`  | Graph mode only. Secondary line colour role when `stat2` is set                                                                                     |
-| `highlight_color`              | string | `"error"`      | Gauge mode only. Colour role used when the stat crosses activity/critical thresholds from `[system.monitor]`                                        |
+| `color`                        | string | `"primary"`    | Primary colour role (graph line or gauge fill); fixed hex colours are also supported                                                               |
+| `color2`                       | string | `"secondary"`  | Graph mode only. Secondary line colour role when `stat2` is set                                                                                    |
+| `highlight_color`              | string | `"error"`      | Gauge mode only. Colour role used when the stat crosses activity/critical thresholds from `[system.monitor]`                                       |
 | `show_label`                   | bool   | `true`         | Show the current value as text                                                                                                                     |
 | `label_min_width`              | int    | `0`            | Gauge mode only. Minimum width for the value label in logical pixels (`0` = auto)                                                                  |
 

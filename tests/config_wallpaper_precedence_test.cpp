@@ -195,12 +195,16 @@ namespace {
     ConfigService config;
     TEST_CHECK(config.config().theme.mode == ThemeMode::Dark);
 
-    config.addWallpaperFavorite("/tmp/bookmark.png");
+    config.setWallpaperFavorite("/tmp/bookmark.png");
     config.forceReload();
     const WallpaperFavorite* bookmark = config.wallpaperFavorite("/tmp/bookmark.png");
     TEST_CHECK(bookmark != nullptr && !bookmark->themeMode.has_value());
 
-    config.applyWallpaperSelection(std::nullopt, "/tmp/bookmark.png", bookmark, {});
+    config.setWallpaperPath(std::nullopt, "/tmp/bookmark.png");
+    expect(
+        config.activeTheme().mode == ThemeMode::Dark,
+        "path-only favorite changed the active theme mode"
+    );
     expect(
         config.config().theme.mode == ThemeMode::Dark,
         "path-only favorite changed the global theme mode"
@@ -210,21 +214,20 @@ namespace {
         "bookmark wallpaper did not persist to state"
     );
 
-    config.applyWallpaperSelection(
-        std::nullopt,
-        "/tmp/explicit.png",
-        config.wallpaperFavorite("/tmp/explicit.png"),
-        {}
+    config.setWallpaperPath(std::nullopt, "/tmp/explicit.png");
+    expect(config.activeTheme().mode == ThemeMode::Light, "favorite theme_mode was not applied");
+    expect(
+        config.config().theme.mode == ThemeMode::Dark,
+        "per-wallpaper theme_mode leaked into global config().theme.mode"
     );
-    expect(config.config().theme.mode == ThemeMode::Light, "favorite theme_mode was not applied");
     expect(
         toml::parse_file(shellStatePath.string())["wallpaper"]["default"].value<std::string>()
             == "/tmp/explicit.png",
-        "applyWallpaperSelection did not persist default wallpaper in shell/state.toml"
+        "setWallpaperPath did not persist default wallpaper in shell/state.toml"
     );
     expect(
         !toml::parse_file(configPath.string())["wallpaper"]["default"],
-        "applyWallpaperSelection leaked wallpaper.default into shell/config.toml"
+        "setWallpaperPath leaked wallpaper.default into shell/config.toml"
     );
     expect(
         !std::filesystem::exists(env.state() / "nythera" / "settings.toml"),
@@ -248,7 +251,7 @@ namespace {
     const auto* formerScarlet = config.wallpaperFavorite((pictures / "env.png").string());
     TEST_CHECK(formerScarlet != nullptr && formerScarlet->paletteSource == PaletteSource::Builtin);
     TEST_CHECK(formerScarlet->builtinPalette == "nythera");
-    config.addWallpaperFavorite((pictures / "starred.png").string());
+    config.setWallpaperFavorite((pictures / "starred.png").string());
     const auto saved = toml::parse_file(configPath.string());
     const auto* favorites = saved["wallpaper"]["favorite"].as_array();
     TEST_CHECK(favorites != nullptr && favorites->size() == 3);

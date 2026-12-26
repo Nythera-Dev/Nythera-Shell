@@ -149,6 +149,30 @@ See [NYTHERA-CUSTOMISATIONS.md](NYTHERA-CUSTOMISATIONS.md), [../ARCHITECTURE.md]
     - **71**: Comments-only upstream toolkit cleanup.
     - **72**: Discord → GitHub link changes.
 
+- **Reconciled maintainer-approved batch (20 sets, baseline unchanged):**
+  - **Implemented (16):**
+    - **17** (Shell): Skip redundant template hooks when generated outputs are unchanged; preserve forced reapply, first enable/re-enable, and hooks with no output files.
+    - **18** (NytheraLib): Opt-in Super chord recording/parsing in `key_chord`; default restriction preserved in Shell, Files, and Resonance.
+    - **22** (NytheraLib + Shell): Keyboard-vs-pointer modality and independent selection/focus/hover state across shared controls and Shell consumers (taskbar, clipboard, control centre, launcher, session, plugins, settings, switcher, wallpaper).
+    - **23** (Shell): Optional Umbriel per-window icons (`umbriel-toplevel-icon-v1.xml`, `[shell].app_icon_source`, default `"desktop"`) across Dock, Taskbar, and Window Switcher, preserving custom icon overrides.
+    - **24** (NytheraLib + Shell docs): Use `tertiary_container`/`on_tertiary_container` for wallpaper-generated hover colours; fixed palettes and unrelated hover styling preserved.
+    - **35** (NytheraLib + Shell): Black shadow role, `scrim` for dimmed backdrops and Umbriel overview tint, and desktop-widget text shadows (omitted on painted widget backgrounds).
+    - **43** (NytheraLib + Shell): Declarative plugin capabilities — creation-only `selectAll` for inputs, optional image tint, and glyph/image node content for buttons and segmented controls (plugin API 61/62/63).
+    - **48** (Shell): Favourites as bookmarks, separate **Remember theme** per-wallpaper preset, active wallpaper overrides global defaults, and Settings **Edit** / **Use global** notice (`themeConfig()` returns `m_activeTheme`, no Lib changes required).
+    - **52** (Shell): Screenshot notification inline preview thumbnail with **Annotate** and **Delete** (moves saved file to Wastebin without touching clipboard), retaining **Open** and **Show in Folder** and Nythera notification styling.
+    - **55** (Shell): Optional PipeWire grouping of playback streams belonging to one attributable application onto a dedicated virtual audio sink; ordinary stream controls preserved when disabled or ambiguous.
+    - **59** (Shell): Optional `startmenu` launcher layout (category sidebar, list/grid views, profile/settings/power footer), retaining `full` as default.
+    - **79** (NytheraLib + Shell): Adopted upstream custom Material colour engine (`src/theme/material/`) with the corrected `std::abs(double)` implementation from comparison C (5,880/5,880 exact parity vs previous vendored MCU with `std::abs(double)` fix; see `../upstream-monitoring/comparisons/set79-material/`). Removed vendored `third_party/material_color_utilities/` and adapted Shell's `template_engine.cpp`, preserving existing theme roles, hover/shadow decisions, and matugen seed extraction.
+    - **81** (NytheraLib + Shell): Multilingual launcher alias ranking preferring active/default/English fallback locale over unrelated-language aliases, preserving existing fuzzy matcher.
+    - **88** (NytheraLib): Adopted upstream device-pixel shape coverage antialiasing (`sdf_coverage_glsl.h`, `snapSpanToBufferPixels`, `isUnitAxisAligned`, viewport-aware `rect_program`, `image_program`, `spinner_program`, and `ring_program`), preserving Nythera's `u_haze` (`nebula_glsl.h`), `alignImageDrawToBufferPixels`, and accepted control styling. Comparison gallery retained at `../upstream-monitoring/comparisons/set88-coverage/`.
+    - **95** (Shell): Optional final Umbriel native screen-capture protocol (`umbriel-screen-capture-v1.xml`, `[shell.screenshot].use_native_capture`), falling back to screencopy when disabled or unavailable without retrying a rejected grab.
+    - **100** (Shell): Optional `welcome` (Welcome Back) widget for desktop and lockscreen, not added automatically to existing configurations.
+  - **Excluded (4):**
+    - **04**: Retained Nythera CI configuration.
+    - **05**: Retained Nythera commit authorship policy.
+    - **45**: Retained Nythera default notification layer.
+    - **57**: Retained Nythera development warning policy.
+
 After each accepted integration, record the upstream target, ancestry, method and dispositions. Future reviews must carry deferred items forward even when the target is already an ancestor. Scheduled evidence collection does not advance the accepted baseline.
 
 ## Completion criteria

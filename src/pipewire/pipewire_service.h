@@ -139,6 +139,7 @@ public:
   void emitVolumePreview(bool isInput, std::uint32_t id, float volume) const;
 
   // Program/application streams (PipeWire "Stream/*/Audio")
+  void setApplicationVolumeSinks(const std::vector<std::string>& names);
   void setProgramOutputVolume(std::uint32_t id, float volume);
   void setProgramOutputMuted(std::uint32_t id, bool muted);
   void moveProgramOutput(std::uint32_t programStreamId, std::uint32_t targetSinkId);
@@ -174,7 +175,12 @@ public:
     std::string mediaClass;
     std::string linkGroup;
     std::string targetObject;
+    std::string nodeTarget;
+    bool nodeVirtual = false;
     bool nodePassive = false;
+    [[nodiscard]] const std::string& requestedTarget() const {
+      return targetObject.empty() ? nodeTarget : targetObject;
+    }
     bool streamCaptureSink = false;
     bool streamClassificationReady = false;
     bool hasReadablePropsParam = false;
@@ -272,8 +278,11 @@ private:
   void rebuildState();
   void requestCameraScan(std::chrono::steady_clock::time_point now);
   void pollCameraApps();
-  // Resolves a metadata "target.object" value to a sink node id, or 0 when no sink matches.
-  std::uint32_t resolveTargetObjectSink(const std::string& target) const;
+  enum class NumericTarget : std::uint8_t { ObjectSerial, NodeId };
+  void groupApplicationVolumeSinks(AudioState& state) const;
+  // Resolves a target value to a sink node id, or 0 when no sink matches.
+  std::uint32_t resolveTargetSink(const std::string& target, NumericTarget numericTarget) const;
+  std::vector<std::string> m_applicationVolumeSinks;
   void refreshNodeIdentity(NodeData& nd);
   void applyVolumePropsFromDict(
       NodeData& nd,

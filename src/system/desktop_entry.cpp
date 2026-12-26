@@ -485,22 +485,40 @@ namespace {
     entry.comment = localizedValue(language, localizedComments, entry.comment);
     entry.keywords = localizedValue(language, localizedKeywords, entry.keywords);
 
-    entry.localizedNamesLower.reserve(localizedNames.size() + 1);
-    auto appendNameAlias = [&](std::string_view name) {
+    // Two alias tiers: localizedNamesLower holds names a user of the active language
+    // could plausibly be typing (untranslated default + active-language fallback chain
+    // + English), scored like the displayed name. otherLocalizedNamesLower holds every
+    // remaining translation - still searchable (e.g. a multilingual user typing an
+    // app's name in a language they know, unrelated to the active UI language), but
+    // scored far lower by the caller so a coincidental match in an unrelated,
+    // irrelevant translation can't outrank a real match elsewhere.
+    entry.nameLower = StringUtils::toLower(entry.name);
+    entry.localizedNamesLower.reserve(4);
+    std::vector<std::string> primaryLocales = i18n::detail::catalogLanguageCandidates(language);
+    primaryLocales.emplace_back("en");
+
+    auto appendAlias = [&](std::vector<std::string>& target, std::string_view name) {
       const std::string lower = StringUtils::toLower(name);
       if (!lower.empty()
-          && lower != StringUtils::toLower(entry.name)
-          && !std::ranges::contains(entry.localizedNamesLower, lower)) {
-        entry.localizedNamesLower.push_back(lower);
+          && lower != entry.nameLower
+          && !std::ranges::contains(entry.localizedNamesLower, lower)
+          && !std::ranges::contains(entry.otherLocalizedNamesLower, lower)) {
+        target.push_back(lower);
       }
     };
-    appendNameAlias(defaultName);
-    for (const auto& [_, name] : localizedNames) {
-      appendNameAlias(name);
+    appendAlias(entry.localizedNamesLower, defaultName);
+    // Two passes so a primary-locale name always claims the high-score tier before any
+    // other-locale name with an identical string can claim it instead.
+    for (const auto& [locale, name] : localizedNames) {
+      if (std::ranges::contains(primaryLocales, locale)) {
+        appendAlias(entry.localizedNamesLower, name);
+      }
     }
-
-    // Pre-lowercase for matching
-    entry.nameLower = StringUtils::toLower(entry.name);
+    for (const auto& [locale, name] : localizedNames) {
+      if (!std::ranges::contains(primaryLocales, locale)) {
+        appendAlias(entry.otherLocalizedNamesLower, name);
+      }
+    }
     entry.genericNameLower = StringUtils::toLower(entry.genericName);
     entry.keywordsLower = StringUtils::toLower(entry.keywords);
     entry.categoriesLower = StringUtils::toLower(entry.categories);

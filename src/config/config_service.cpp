@@ -350,9 +350,7 @@ ConfigService::WallpaperBatch::~WallpaperBatch() {
   --m_config.m_wallpaperBatchDepth;
   if (m_config.m_wallpaperBatchDepth == 0 && m_config.m_wallpaperBatchDirty) {
     m_config.m_wallpaperBatchDirty = false;
-    if (m_config.m_wallpaperChangeCallback) {
-      m_config.m_wallpaperChangeCallback();
-    }
+    m_config.notifyWallpaperChange();
   }
 }
 
@@ -1412,6 +1410,7 @@ void ConfigService::loadAll() {
     m_sourceMap = std::move(loaded.sources);
     m_mergedUserTable = toml::table{};
     extractWallpaperFromTable(toml::table{});
+    m_activeTheme = m_config.theme;
     updateLegacyConfigIssues({});
     setConfigParseError({});
     m_configTable = std::make_shared<const toml::table>(config_export::serialize(m_config));
@@ -1480,6 +1479,9 @@ void ConfigService::loadAll() {
     m_sourceMap = std::move(loaded.sources);
     m_mergedUserTable = std::move(userTable);
     extractWallpaperFromTable(merged);
+    ThemeConfig activeTheme = themeForWallpaper(getPaletteWallpaperPath());
+    m_lastChange.theme = m_lastChange.theme || m_activeTheme != activeTheme;
+    m_activeTheme = std::move(activeTheme);
     updateLegacyConfigIssues(std::move(legacyIssues));
     if (inheritanceOnly) {
       kInheritanceLog.info("Loaded Shell settings for appearance inheritance");
@@ -1491,6 +1493,7 @@ void ConfigService::loadAll() {
     m_sourceMap = nythera::config::ConfigSourceMap{};
     m_mergedUserTable = toml::table{};
     extractWallpaperFromTable(toml::table{});
+    m_activeTheme = m_config.theme;
   } else {
     // Parse error with a usable previous config retained — fan out conservatively.
     m_lastChange = ConfigChangeSet{};

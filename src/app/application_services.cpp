@@ -1122,6 +1122,11 @@ void Application::initAuxServicesAndHooks() {
     m_backdrop.onStateChange();
     m_lockScreen.onWallpaperChanged();
     m_themeService.onWallpaperChange();
+    m_settingsWindow.onWallpaperChanged();
+    if (m_panelManager.isOpenPanel("wallpaper") && m_wallpaperPanel != nullptr) {
+      m_wallpaperPanel->onWallpaperChanged();
+      m_panelManager.refresh();
+    }
     if (m_panelManager.isOpenPanel("control-center")) {
       m_panelManager.refresh();
     }
@@ -1363,6 +1368,7 @@ void Application::initSystemBusServices() {
     try {
       m_accountsService = std::make_unique<AccountsService>(*m_systemBus);
       m_accountsService->setChangeCallback([this] {
+        m_desktopWidgetsController.requestUpdate();
         m_panelManager.refresh();
         m_settingsWindow.onExternalOptionsChanged();
       });
@@ -1747,20 +1753,22 @@ void Application::initBrightnessAndPipewire() {
         "sound"
     );
 
-    auto applySpectrumConfig = [this] {
-      if (m_pipewireSpectrum == nullptr) {
+    auto applyPipeWireConfig = [this] {
+      if (m_pipewireService == nullptr || m_pipewireSpectrum == nullptr) {
         return;
       }
-      m_pipewireSpectrum->setFrameRate(m_configService.config().audio.spectrumFrameRate);
+      const auto& audio = m_configService.config().audio;
+      m_pipewireService->setApplicationVolumeSinks(audio.applicationVolumeSinks);
+      m_pipewireSpectrum->setFrameRate(audio.spectrumFrameRate);
     };
-    applySpectrumConfig();
+    applyPipeWireConfig();
     m_configService.addReloadCallback(
-        [this, applySpectrumConfig] {
+        [this, applyPipeWireConfig] {
           if (m_configService.lastChange().audio) {
-            applySpectrumConfig();
+            applyPipeWireConfig();
           }
         },
-        "spectrum"
+        "pipewire"
     );
   } catch (const std::exception& e) {
     kLog.warn("pipewire disabled: {}", e.what());

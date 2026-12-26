@@ -163,33 +163,30 @@ public:
   [[nodiscard]] std::string getDefaultWallpaperPath() const;
   // Last applied wallpaper, else default. Drives palette generation and template previews.
   [[nodiscard]] std::string getPaletteWallpaperPath() const override;
-  const ThemeConfig& themeConfig() const override { return m_config.theme; }
+  const ThemeConfig& themeConfig() const override { return m_activeTheme; }
   const LocationConfig& locationConfig() const override { return m_config.location; }
   const AccessibilityConfig& accessibilityConfig() const override { return m_config.accessibility; }
   const ShadowConfig& shadowConfig() const override { return m_config.shell.shadow; }
   // Greeter sync fallback when no monitor-specific path is chosen.
   [[nodiscard]] std::string getGreeterSyncWallpaperPath() const;
-  void setWallpaperPath(const std::optional<std::string>& connectorName, const std::string& path);
+  void setWallpaperPath(
+      const std::optional<std::string>& connectorName,
+      const std::string& path,
+      const std::vector<std::string>& allConnectors = {}
+  );
   void setWallpaperChangeCallback(ChangeCallback callback);
 
+  // Settings edits the global config().theme. Runtime consumers use the palette wallpaper's theme.
+  [[nodiscard]] const ThemeConfig& activeTheme() const noexcept { return m_activeTheme; }
+  [[nodiscard]] ThemeConfig themeForWallpaper(std::string_view path) const;
   [[nodiscard]] const std::vector<WallpaperFavorite>& wallpaperFavorites() const noexcept;
   [[nodiscard]] bool isWallpaperFavorite(std::string_view path) const;
   [[nodiscard]] const WallpaperFavorite* wallpaperFavorite(std::string_view path) const;
-  void addWallpaperFavorite(
+  void setWallpaperFavorite(
       std::string path,
       const std::optional<WallpaperFavorite>& preset = std::nullopt
   );
   void removeWallpaperFavorite(std::string_view path);
-  void setWallpaperFavoriteThemeMode(std::string_view path, ThemeMode themeMode);
-  void
-  setWallpaperFavoritePaletteSource(std::string_view path, std::optional<PaletteSource> source);
-  void setWallpaperFavoritePaletteSelection(std::string_view path, std::string_view value);
-  void applyWallpaperSelection(
-      const std::optional<std::string>& connectorName,
-      const std::string& path,
-      const WallpaperFavorite* applyTheme,
-      const std::vector<std::string>& allConnectors
-  );
 
   // Add/remove a plugin id ("author/plugin") from the effective [plugins].enabled
   // list. Persists directly to user configuration and triggers the reload pipeline.
@@ -409,10 +406,13 @@ private:
   // Marker file (state dir): its existence means onboarding has been completed
   // or dismissed. Single canonical signal for the setup wizard.
   std::string m_setupMarkerPath;
+  void notifyWallpaperChange();
+  void saveWallpaperFavorites();
   std::string m_defaultWallpaperPath;
   std::string m_lastWallpaperPath;
   std::unordered_map<std::string, std::string> m_monitorWallpaperPaths;
   std::vector<WallpaperFavorite> m_wallpaperFavorites;
+  ThemeConfig m_activeTheme;
   mutable std::unordered_map<std::string, bool> m_effectiveOverrideCache;
 
   ConfigProblem

@@ -16,7 +16,7 @@ terminal_colors   = "palette"     # palette | standard, ANSI colors when source 
 sync_color_scheme = true          # sync the GNOME color-scheme preference with mode
 ```
 
-In the example, `"MyPalette"` is a placeholder for a custom palette name. The built-in default for `custom_palette` is an empty string. Palette changes apply live through Settings and manual edits. Wallpaper-derived themes re-resolve when the default wallpaper changes. See [Palette](palette.md) for colour roles, custom palette files, and terminal colours.
+In the example, `"MyPalette"` is a placeholder for a custom palette name. The built-in default for `custom_palette` is an empty string. Palette changes apply live through Settings and manual edits. Wallpaper-derived themes re-resolve when the default wallpaper changes. When the active wallpaper has a remembered per-wallpaper theme (see [Wallpaper → Favorites](../desktop/wallpaper.md#favorites)), it overrides these global defaults until you switch wallpapers or choose **Use global** in Settings. See [Palette](palette.md) for colour roles, custom palette files, and terminal colours.
 
 ---
 
@@ -46,8 +46,8 @@ When `true`, replaces dark-mode background roles with pure black while preservin
 
 Chooses how wallpaper-generated themes fill the 16 ANSI colours that [terminal templates](app-theming.md) write. Built-in, community, and custom palettes keep their own terminal colours.
 
-| Value      | Description                                                                                                                                                                        |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Value      | Description                                                                                                                                                                         |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `palette`  | Take ANSI colours from the scheme's accent roles, so the terminal matches the wallpaper (default). "Red" or "green" may not look red or green, which can make diffs harder to read. |
 | `standard` | Keep the standard red, green, yellow, blue, magenta, and cyan hues, nudged slightly toward the primary colour, so diffs, warnings, and errors stay recognizable.                    |
 
@@ -110,18 +110,18 @@ See [Palette](palette.md) for the custom palette JSON format.
 
 Picks the generator when `source = "wallpaper"`:
 
-| Value            | Description                                            |
-| ---------------- | ------------------------------------------------------ |
+| Value            | Description                                             |
+| ---------------- | ------------------------------------------------------- |
 | `m3-tonal-spot`  | M3 default - balanced tones anchored on the seed colour |
-| `m3-content`     | M3 for content-forward UIs - higher chroma             |
-| `m3-fruit-salad` | M3 with playful cross-hue accents                      |
-| `m3-rainbow`     | M3 spanning the full wheel for multi-accent layouts    |
-| `m3-monochrome`  | M3 collapsed to a single hue                           |
-| `vibrant`        | Custom - saturated and high-contrast                   |
-| `faithful`       | Custom - stays close to the source image               |
-| `soft`           | Custom - source-faithful with gentler saturation       |
-| `dysfunctional`  | Custom - deliberately off-kilter                       |
-| `muted`          | Custom - low-saturation                                |
+| `m3-content`     | M3 for content-forward UIs - higher chroma              |
+| `m3-fruit-salad` | M3 with playful cross-hue accents                       |
+| `m3-rainbow`     | M3 spanning the full wheel for multi-accent layouts     |
+| `m3-monochrome`  | M3 collapsed to a single hue                            |
+| `vibrant`        | Custom - saturated and high-contrast                    |
+| `faithful`       | Custom - stays close to the source image                |
+| `soft`           | Custom - source-faithful with gentler saturation        |
+| `dysfunctional`  | Custom - deliberately off-kilter                        |
+| `muted`          | Custom - low-saturation                                 |
 
 ## Where next?
 

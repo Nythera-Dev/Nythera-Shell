@@ -126,8 +126,19 @@ namespace {
     return ThumbnailTarget{.width = width, .height = height};
   }
 
-  std::string
-  resolveWindowIconPath(const std::string& appId, IconResolver& iconResolver, int iconSize) {
+  std::string resolveWindowIconPath(
+      const std::string& appId,
+      const std::string& customIconName,
+      IconResolver& iconResolver,
+      int iconSize
+  ) {
+    if (!customIconName.empty()) {
+      if (const std::string resolved = iconResolver.resolve(customIconName, iconSize);
+          !resolved.empty()) {
+        return resolved;
+      }
+    }
+
     if (appId.empty()) {
       return {};
     }
@@ -331,7 +342,8 @@ namespace {
       IconResolver& iconResolver,
       int iconSize,
       const std::string& appId,
-      const ToplevelInfo& info
+      const ToplevelInfo& info,
+      bool preferWindowIcon
   ) {
     WindowSwitcherEntry entry;
     if (const auto windowId = windowIdForToplevelInfo(platform, info); windowId.has_value()) {
@@ -343,7 +355,15 @@ namespace {
     entry.appId = info.appId.empty() ? appId : info.appId;
     entry.appLabel = resolveWindowAppLabel(entry.appId);
     entry.title = info.title.empty() ? entry.appLabel : info.title;
-    entry.iconPath = resolveWindowIconPath(entry.appId, iconResolver, iconSize);
+    entry.iconPath = resolveWindowIconPath(
+        entry.appId,
+        preferWindowIcon ? info.iconName : std::string{},
+        iconResolver,
+        iconSize
+    );
+    if (preferWindowIcon) {
+      entry.iconPixels = info.iconPixels;
+    }
     return entry;
   }
 
@@ -362,7 +382,8 @@ namespace {
       const CompositorPlatform& platform,
       IconResolver& iconResolver,
       int iconSize,
-      const WorkspaceWindowAssignment& assignment
+      const WorkspaceWindowAssignment& assignment,
+      bool preferWindowIcon
   ) {
     WindowSwitcherEntry entry;
     if (!toplevel_identity::isWlr(assignment.windowId)) {
@@ -372,7 +393,15 @@ namespace {
     entry.minimizeState = assignment.minimizeState;
     entry.appLabel = resolveWindowAppLabel(entry.appId);
     entry.title = !assignment.title.empty() ? assignment.title : entry.appLabel;
-    entry.iconPath = resolveWindowIconPath(entry.appId, iconResolver, iconSize);
+    entry.iconPath = resolveWindowIconPath(
+        entry.appId,
+        preferWindowIcon ? assignment.iconName : std::string{},
+        iconResolver,
+        iconSize
+    );
+    if (preferWindowIcon) {
+      entry.iconPixels = assignment.iconPixels;
+    }
     entry.closeHandle = resolveCloseHandle(platform, entry.windowId, entry.appId, entry.title);
     entry.captureHandle =
         resolveCaptureHandle(platform.foreignToplevels(), entry.appId, entry.title);
@@ -532,7 +561,8 @@ namespace {
       std::vector<WindowSwitcherEntry>& out,
       const std::string& focusedKey,
       const std::deque<std::string>* mruKeys,
-      bool currentWorkspaceOnly
+      bool currentWorkspaceOnly,
+      bool preferWindowIcon
   ) {
     bool membershipFilterApplied = false;
     const std::vector<WorkspaceWindowAssignment> assignments = collectSwitcherAssignments(
@@ -583,7 +613,8 @@ namespace {
 
     for (const auto& [key, assignment] : assignmentByIdentity) {
       WindowSwitcherCandidate candidate;
-      candidate.entry = makeEntryFromAssignment(platform, iconResolver, iconSize, assignment);
+      candidate.entry =
+          makeEntryFromAssignment(platform, iconResolver, iconSize, assignment, preferWindowIcon);
       candidate.workspaceKey = assignment.workspaceKey;
       candidate.sortX = assignment.x;
       candidate.sortY = assignment.y;
@@ -614,7 +645,14 @@ namespace {
         continue;
       }
       WindowSwitcherCandidate candidate;
-      candidate.entry = makeEntryFromToplevel(platform, iconResolver, iconSize, info.appId, info);
+      candidate.entry = makeEntryFromToplevel(
+          platform,
+          iconResolver,
+          iconSize,
+          info.appId,
+          info,
+          preferWindowIcon
+      );
       // wlr toplevels carry no ext handle; only a unique exact app id + title match is trusted.
       if (candidate.entry.captureHandle == 0 && !info.title.empty()) {
         const std::string idLower = StringUtils::toLower(info.appId);
@@ -1031,7 +1069,8 @@ void WindowSwitcher::refreshWindows() {
       m_windows,
       currentFocusedWindowKey(*m_platform),
       mruEnabled() ? &m_mruKeys : nullptr,
-      currentWorkspaceOnly
+      currentWorkspaceOnly,
+      m_config != nullptr && m_config->config().shell.appIconSource == AppIconSource::WINDOW
   );
 
   for (auto& entry : m_windows) {
@@ -2218,7 +2257,7 @@ void WindowSwitcher::buildScene(Instance& instance, std::uint32_t width, std::ui
 
   input->addChild(
       ui::box({
-          .fill = colorSpecFromRole(ColorRole::Shadow),
+          .fill = colorSpecFromRole(ColorRole::Scrim),
           .width = w,
           .height = h,
           .opacity = Style::windowSwitcherDimOpacity,

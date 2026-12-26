@@ -14,11 +14,13 @@ namespace nythera::theme {
 
     void toggleLightDark();
     void cycleMode();
+    void onWallpaperChange();
     void registerIpc(IpcService& ipc);
     [[nodiscard]] bool
     saveWallpaperPaletteAsCustom(std::string* paletteNameOut, std::string* errorOut = nullptr);
 
   private:
+    void setActiveMode(ThemeMode mode);
     ConfigService& m_shellConfig;
   };
 

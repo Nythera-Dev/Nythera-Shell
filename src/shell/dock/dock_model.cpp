@@ -222,6 +222,12 @@ namespace shell::dock {
         if (window.minimizeState.has_value() && window.minimizeState->minimized) {
           ++dockItem.minimizedCount;
         }
+        if (dockItem.customIconName.empty() && !window.iconName.empty()) {
+          dockItem.customIconName = window.iconName;
+        }
+        if (dockItem.customIconPixels == nullptr && window.iconPixels != nullptr) {
+          dockItem.customIconPixels = window.iconPixels;
+        }
       }
       dockItem.allMinimized = !windows.empty() && dockItem.minimizedCount == windows.size();
       if (dockItem.allMinimized) {
@@ -262,6 +268,16 @@ namespace shell::dock {
         return false;
       }
       if (a.items[i].startupWmClassLower != b.items[i].startupWmClassLower) {
+        return false;
+      }
+      if (a.items[i].customIconName != b.items[i].customIconName) {
+        return false;
+      }
+      const std::uint64_t aSerial =
+          a.items[i].customIconPixels != nullptr ? a.items[i].customIconPixels->serial : 0;
+      const std::uint64_t bSerial =
+          b.items[i].customIconPixels != nullptr ? b.items[i].customIconPixels->serial : 0;
+      if (aSerial != bSerial) {
         return false;
       }
     }

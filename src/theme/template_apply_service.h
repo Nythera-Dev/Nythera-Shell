@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -69,7 +70,9 @@ namespace nythera::theme {
     struct AppliedTemplateIds {
       std::string_view stateKey;
       std::set<std::string> applied;
-      std::set<std::string> owed;
+      // Owed id -> generation that disabled it, so a late undo completion cannot settle a
+      // newer disable of the same id.
+      std::map<std::string, std::uint64_t> owed;
       bool loaded = false;
     };
 
@@ -88,6 +91,8 @@ namespace nythera::theme {
       std::vector<std::string> undoBuiltinIds;
       std::vector<std::string> undoCommunityIds;
       std::uint64_t generation = 0;
+      // Forced requests run hooks even for entries whose outputs did not change.
+      bool force = false;
     };
 
     [[nodiscard]] bool reapplyLast() const;
@@ -95,11 +100,21 @@ namespace nythera::theme {
     makeRequest(const GeneratedPalette& palette, std::string_view defaultMode) const;
     [[nodiscard]] static bool sameInputs(const ApplyRequest& a, const ApplyRequest& b);
     // Diffs `enabled` against the ids Nythera has applied and returns the ids that still
-    // owe an undo.
-    [[nodiscard]] std::vector<std::string>
-    syncAppliedIds(AppliedTemplateIds& ids, const std::set<std::string>& enabled) const;
-    // Clears ids whose undo hook has run from the applied/owed sets.
-    void forgetAppliedIds(AppliedTemplateIds& ids, const std::vector<std::string>& resolved) const;
+    // owe an undo; ids newly owed are stamped with `generation`. Sets `newlyEnabled` when
+    // `enabled` holds an id not applied before or still owed.
+    [[nodiscard]] std::vector<std::string> syncAppliedIds(
+        AppliedTemplateIds& ids,
+        const std::set<std::string>& enabled,
+        std::uint64_t generation,
+        bool& newlyEnabled
+    ) const;
+    // Clears ids whose undo hook ran in `generation` from the applied/owed sets, unless a
+    // later generation disabled them again.
+    void forgetAppliedIds(
+        AppliedTemplateIds& ids,
+        const std::vector<std::string>& resolved,
+        std::uint64_t generation
+    ) const;
     void persistAppliedIds(const AppliedTemplateIds& ids) const;
     // Run the undo hooks of request.undoBuiltinIds / request.undoCommunityIds and return
     // the ids they resolved.

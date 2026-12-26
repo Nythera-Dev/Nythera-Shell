@@ -114,7 +114,7 @@ The built-in Material colour tokens are:
 | Background          | `background`, `on_background`                                                                                                                                                                                                      |
 | Hover               | `hover`, `on_hover`                                                                                                                                                                                                                |
 
-This list covers the 48 Material colour tokens plus the two hover roles exposed through `colors`. `hover` and `on_hover` carry the palette's [`mHover` and `mOnHover`](palette.md#colour-roles); wallpaper-generated palettes set them to `tertiary` and `on_tertiary`. Terminal tokens are listed in [Terminal Tokens](#terminal-tokens). Custom colours add their generated token names at render time; see [Custom Colours](#custom-colours).
+This list covers the 48 Material colour tokens plus the two hover roles exposed through `colors`. `hover` and `on_hover` carry the palette's [`mHover` and `mOnHover`](palette.md#colour-roles); wallpaper-generated palettes set them to `tertiary_container` and `on_tertiary_container`. Terminal tokens are listed in [Terminal Tokens](#terminal-tokens). Custom colours add their generated token names at render time; see [Custom Colours](#custom-colours).
 
 ### Modes
 
@@ -299,9 +299,7 @@ Supported iterable expressions:
 - numeric ranges like `0..10` and `-5..5` (end-exclusive)
 - arrays and maps from the current scope (e.g. TOML data bound via `[config]`)
 
-!!! note
-    Nythera uses `<* *>` for block tags and `{{ }}` for expressions. This is different from matugen, which uses Tera syntax (`{% %}` / `{{ }}`). The two are not interchangeable: a matugen template must be adapted to use `<* *>` blocks.
-
+!!! note Nythera uses `<* *>` for block tags and `{{ }}` for expressions. This is different from matugen, which uses Tera syntax (`{% %}` / `{{ }}`). The two are not interchangeable: a matugen template must be adapted to use `<* *>` blocks.
 
 ### `colors`
 
@@ -522,6 +520,8 @@ Relative `input_path` and `output_path` values are resolved from the config file
 A leading `$XDG_CONFIG_HOME`, `$XDG_DATA_HOME`, `$XDG_STATE_HOME`, or `$XDG_CACHE_HOME` token in `input_path`/`output_path` is expanded per the [XDG Base Directory spec](https://specifications.freedesktop.org/basedir/latest/): the environment variable when it is set, otherwise the spec default (`~/.config`, `~/.local/share`, `~/.local/state`, `~/.cache`). Prefer these tokens over a hardcoded `~/.config` so output lands in the right place when a config/data/cache home is relocated. A leading `~` still expands to `$HOME` only.
 
 `index` controls processing order and defaults to `0`. Entries are processed in ascending index order.
+
+`post_hook` and `post_action` run only when at least one of the entry's outputs changed on disk, or when the entry has no outputs. Re-applying an unchanged palette, for example at every shell start, leaves them alone. They still run for every entry right after a template is enabled, and on the `templates-apply` IPC command.
 
 `hook_async` controls how this entry's `post_hook` runs and defaults to `true`. A background hook lets the remaining templates render without waiting for it, which is what makes a slow hook (a browser or player patcher, a full application restart) stop holding up everything behind it.
 

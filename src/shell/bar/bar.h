@@ -240,6 +240,7 @@ private:
   std::vector<BarConfig> m_lastBars;
   std::unordered_map<std::string, WidgetConfig> m_lastWidgets;
   ShellConfig::ShadowConfig m_lastShadow;
+  AppIconSource m_lastAppIconSource = AppIconSource::DESKTOP;
   ScreenWrapConfig m_lastScreenWrap;
   // Plugin enable/disable changes which widget types resolve, so a plugins-only
   // config change must also rebuild widgets.

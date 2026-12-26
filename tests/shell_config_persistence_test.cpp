@@ -639,9 +639,8 @@ enabled = true
       TEST_CHECK(!config.config().theme.pureBlackDark);
     }
 
-    // 3. Cross-file selection: applyWallpaperSelection with preset writes [theme] to theme.toml
-    //    and active wallpaper paths to state/nythera/shell/state.toml without creating
-    //    shell/config.toml.
+    // 3. Per-wallpaper favorite theme overrides activeTheme() without modifying shared
+    //    theme.toml, and active wallpaper paths persist to state/nythera/shell/state.toml.
     {
       const nythera::test::ScopedTestEnv env({.prefix = "nythera-shell-shared-theme-crossfile"});
       const fs::path nytheraDir = env.config() / "nythera";
@@ -659,18 +658,21 @@ enabled = true
           .paletteSource = PaletteSource::Builtin,
           .builtinPalette = "Ayu",
       };
-      config.applyWallpaperSelection(std::nullopt, "/tmp/wp.png", &preset, {});
-      TEST_CHECK(config.config().theme.mode == ThemeMode::Light);
-      TEST_CHECK(config.config().theme.builtinPalette == "Ayu");
+      config.setWallpaperFavorite("/tmp/wp.png", preset);
+      config.setWallpaperPath(std::nullopt, "/tmp/wp.png", {});
+      TEST_CHECK(config.config().theme.mode == ThemeMode::Dark);
+      TEST_CHECK(config.activeTheme().mode == ThemeMode::Light);
+      TEST_CHECK(config.activeTheme().builtinPalette == "Ayu");
       TEST_CHECK(config.getWallpaperPath("DP-1") == "/tmp/wp.png");
-      const auto themeTbl = toml::parse_file(themePath.string());
+      TEST_CHECK(!fs::exists(themePath));
+      TEST_CHECK(fs::exists(shellConfig));
       const auto stateTbl = toml::parse_file(shellState.string());
-      TEST_CHECK(themeTbl["theme"]["mode"].value<std::string>() == "light");
-      TEST_CHECK(themeTbl["theme"]["builtin"].value<std::string>() == "Ayu");
-      TEST_CHECK(!themeTbl.contains("wallpaper"));
-      TEST_CHECK(!fs::exists(shellConfig));
       TEST_CHECK(stateTbl["wallpaper"]["default"].value<std::string>() == "/tmp/wp.png");
       TEST_CHECK(stateTbl["wallpaper"]["last"].value<std::string>() == "/tmp/wp.png");
+      // Clearing the preset keeps the bookmark and reverts activeTheme() to global defaults.
+      config.setWallpaperFavorite("/tmp/wp.png");
+      TEST_CHECK(config.isWallpaperFavorite("/tmp/wp.png"));
+      TEST_CHECK(config.activeTheme().mode == ThemeMode::Dark);
     }
   }
 

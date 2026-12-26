@@ -26,6 +26,7 @@
 #include "shell/settings/settings_content_plugins.h"
 #include "shell/settings/settings_sidebar.h"
 #include "shell/settings/settings_window.h"
+#include "shell/wallpaper/favorite_theme.h"
 #include "shell/wayland/background_effect_globals.h"
 #include "shell/wayland/capture_globals.h"
 #include "shell/wayland/clipboard_service.h"
@@ -68,6 +69,16 @@ namespace {
   constexpr Logger kLog("settings");
 
   constexpr auto kSearchDebounceInterval = std::chrono::milliseconds(120);
+
+  std::optional<WallpaperFavorite> activeWallpaperTheme(const ConfigService* config) {
+    if (config != nullptr) {
+      const auto* favorite = config->wallpaperFavorite(config->getPaletteWallpaperPath());
+      if (wallpaper::hasSavedTheme(favorite)) {
+        return *favorite;
+      }
+    }
+    return std::nullopt;
+  }
 
   // The IPC command set is closed (IpcService::bind takes a static cli::Command), so a missing key
   // means en.json drifted from the schema; tr() surfaces that as !!key!! instead of hiding it.
@@ -1025,7 +1036,9 @@ settings::SettingsContentContext SettingsWindow::makeContentContext(
       .setScrollTarget =
           [this](Node* target) {
             m_pendingContentScrollTarget = target;
-            if (m_pendingRecorderSettings || !m_targetGroup.empty() || !m_targetSettingKey.empty()) {
+            if (m_pendingRecorderSettings
+                || !m_targetGroup.empty()
+                || !m_targetSettingKey.empty()) {
               m_pendingRecorderSettings = false;
               m_scrollToPendingContentTarget = true;
             }
@@ -1038,6 +1051,7 @@ settings::SettingsContentContext SettingsWindow::makeContentContext(
           },
       .focusArea = [this](InputArea* area) { m_inputDispatcher.setFocus(area); },
       .openBrowserUrl = [this](const std::string& url) { openBrowserUrl(url); },
+      .openWallpaperPanel = m_openWallpaperPanel,
       .openBarWidgetAddPopup =
           [this](const std::vector<std::string>& lanePath) { openBarWidgetAddPopup(lanePath); },
       .openSearchPickerPopup = [this](
@@ -1111,6 +1125,14 @@ void SettingsWindow::syncSessionActionInlineSummary(
     return;
   }
   label->setText(settings::sessionActionDisplayTitle(row));
+}
+
+void SettingsWindow::onWallpaperChanged(bool themeChanged) {
+  if (isOpen()
+      && (m_selectedSection == "appearance" || !m_searchQuery.empty())
+      && (themeChanged || m_activeWallpaperTheme != activeWallpaperTheme(m_config))) {
+    requestContentRebuild(/*refreshRegistry=*/themeChanged);
+  }
 }
 
 void SettingsWindow::rebuildSettingsContent() {
@@ -1213,6 +1235,7 @@ void SettingsWindow::rebuildSettingsContent() {
   logSettingsProfile("rebuildContent barManagement", phaseProfileWatch);
   phaseProfileWatch.reset();
 
+  m_activeWallpaperTheme = activeWallpaperTheme(m_config);
   const std::size_t visibleEntries = settings::addSettingsContentSections(
       *m_contentContainer,
       m_settingsRegistry,
@@ -1357,14 +1380,12 @@ void SettingsWindow::rebuildHeaderActions(float scale) {
 
   static const bool translatorMode = SysUtils::isEnvFlagOn("NYTHERA_TRANSLATOR");
   if (translatorMode) {
-    actions->addChild(
-        makeLabel(
-            "en",
-            Style::fontSizeBody * scale,
-            colorSpecFromRole(ColorRole::Error),
-            FontWeight::Normal
-        )
-    );
+    actions->addChild(makeLabel(
+        "en",
+        Style::fontSizeBody * scale,
+        colorSpecFromRole(ColorRole::Error),
+        FontWeight::Normal
+    ));
 
     actions->addChild(
         ui::makeSettingsToggle({
@@ -1383,14 +1404,12 @@ void SettingsWindow::rebuildHeaderActions(float scale) {
     );
   }
 
-  actions->addChild(
-      makeLabel(
-          i18n::tr("settings.badges.advanced"),
-          Style::fontSizeBody * scale,
-          colorSpecFromRole(ColorRole::OnSurfaceVariant),
-          FontWeight::Normal
-      )
-  );
+  actions->addChild(makeLabel(
+      i18n::tr("settings.badges.advanced"),
+      Style::fontSizeBody * scale,
+      colorSpecFromRole(ColorRole::OnSurfaceVariant),
+      FontWeight::Normal
+  ));
 
   actions->addChild(
       ui::makeSettingsToggle({
@@ -1422,14 +1441,12 @@ void SettingsWindow::rebuildHeaderActions(float scale) {
       })
   );
 
-  actions->addChild(
-      makeLabel(
-          i18n::tr("settings.window.filter-overridden"),
-          Style::fontSizeBody * scale,
-          colorSpecFromRole(ColorRole::OnSurfaceVariant),
-          FontWeight::Normal
-      )
-  );
+  actions->addChild(makeLabel(
+      i18n::tr("settings.window.filter-overridden"),
+      Style::fontSizeBody * scale,
+      colorSpecFromRole(ColorRole::OnSurfaceVariant),
+      FontWeight::Normal
+  ));
 
   actions->addChild(
       ui::makeSettingsToggle({
@@ -1575,25 +1592,21 @@ void SettingsWindow::syncSectionSelector(float scale) {
       );
     }
 
-    m_frame.setSectionTabs(
-        tabs,
-        activeIdx,
-        [this](std::size_t idx, std::string_view /*id*/) {
-          if (idx >= m_sectionSelectorIds.size()) {
-            return;
-          }
-          const std::string& nextSub = m_sectionSelectorIds[idx];
-          if (m_selectedSubsection == nextSub) {
-            return;
-          }
-          m_selectedSubsection = nextSub;
-          m_targetGroup.clear();
-          m_targetSettingKey.clear();
-          m_contentScrollState.offset = 0.0F;
-          (void)m_navController.clearTemporaryReveal();
-          requestContentRebuild(/*refreshRegistry=*/false, /*refreshFilterRow=*/false);
-        }
-    );
+    m_frame.setSectionTabs(tabs, activeIdx, [this](std::size_t idx, std::string_view /*id*/) {
+      if (idx >= m_sectionSelectorIds.size()) {
+        return;
+      }
+      const std::string& nextSub = m_sectionSelectorIds[idx];
+      if (m_selectedSubsection == nextSub) {
+        return;
+      }
+      m_selectedSubsection = nextSub;
+      m_targetGroup.clear();
+      m_targetSettingKey.clear();
+      m_contentScrollState.offset = 0.0F;
+      (void)m_navController.clearTemporaryReveal();
+      requestContentRebuild(/*refreshRegistry=*/false, /*refreshFilterRow=*/false);
+    });
 
     if (auto* selector = m_frame.sectionSelector()) {
       selector->setAnimationManager(&m_animations);
@@ -1884,35 +1897,35 @@ void SettingsWindow::refreshSettingsRegistry(const Config& cfg) {
             .section = section,
             .subsection = std::move(subsection),
             .group = std::move(group),
-        .title = i18n::tr("settings.storage-recovery.label"),
-        .subtitle = i18n::tr("settings.storage-recovery.description"),
-        .path = {},
-        .control =
-            settings::ButtonSetting{
-                .label = i18n::tr(
-                    pendingConfirmation ? "settings.storage-recovery.button-confirm"
-                                        : "settings.storage-recovery.button"
-                ),
-                .action =
-                    [this, pendingConfirmation] {
-                      if (!pendingConfirmation) {
-                        m_pendingEncryptedStorageReset = true;
-                        onExternalOptionsChanged();
-                        return;
-                      }
-                      m_pendingEncryptedStorageReset = false;
-                      if (m_resetEncryptedStorage) {
-                        m_resetEncryptedStorage();
-                      }
-                    },
-                .glyph = pendingConfirmation ? "warning" : "trash",
-                .variant =
-                    pendingConfirmation ? ButtonVariant::Destructive : ButtonVariant::Default,
-            },
-        .searchText = "reset recover encrypted private storage clipboard calendar key",
-    };
-    m_settingsRegistry.insert(it, std::move(recovery));
-  };
+            .title = i18n::tr("settings.storage-recovery.label"),
+            .subtitle = i18n::tr("settings.storage-recovery.description"),
+            .path = {},
+            .control =
+                settings::ButtonSetting{
+                    .label = i18n::tr(
+                        pendingConfirmation ? "settings.storage-recovery.button-confirm"
+                                            : "settings.storage-recovery.button"
+                    ),
+                    .action =
+                        [this, pendingConfirmation] {
+                          if (!pendingConfirmation) {
+                            m_pendingEncryptedStorageReset = true;
+                            onExternalOptionsChanged();
+                            return;
+                          }
+                          m_pendingEncryptedStorageReset = false;
+                          if (m_resetEncryptedStorage) {
+                            m_resetEncryptedStorage();
+                          }
+                        },
+                    .glyph = pendingConfirmation ? "warning" : "trash",
+                    .variant =
+                        pendingConfirmation ? ButtonVariant::Destructive : ButtonVariant::Default,
+                },
+            .searchText = "reset recover encrypted private storage clipboard calendar key",
+        };
+        m_settingsRegistry.insert(it, std::move(recovery));
+      };
 
   if (calendarStorageRecovery && m_resetEncryptedStorage) {
     insertStorageRecovery(settings::SettingsSection::Calendar, "general", "general");
@@ -2058,7 +2071,7 @@ void SettingsWindow::refreshSettingsRegistry(const Config& cfg) {
         .control =
             settings::ButtonSetting{
                 .label = i18n::tr("settings.schema.wallpaper.panel.button"),
-                .action = m_openWallpaperPanel,
+                .action = [this] { m_openWallpaperPanel({}); },
                 .glyph = "wallpaper-selector"
             },
         .searchText = "wallpaper panel open selector browse",
@@ -2402,8 +2415,10 @@ void SettingsWindow::buildScene(std::uint32_t width, std::uint32_t height) {
         dockOvr != nullptr ? dockOvr->match : m_selectedMonitorOverride
     );
     pageGlyph = "device-desktop";
-  } else if (const auto sectionOpt = settings::settingsSectionFromId(m_selectedSection);
-             sectionOpt.has_value()) {
+  } else if (
+      const auto sectionOpt = settings::settingsSectionFromId(m_selectedSection);
+      sectionOpt.has_value()
+  ) {
     pageTitle = i18n::tr(settings::settingsSectionLabelKey(*sectionOpt));
     pageGlyph = std::string(settings::sectionGlyph(*sectionOpt));
   }

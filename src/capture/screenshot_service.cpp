@@ -51,6 +51,7 @@
 #include <filesystem>
 #include <format>
 #include <fstream>
+#include <gio/gio.h>
 #include <nlohmann/json.hpp>
 #include <sstream>
 #include <sys/wait.h>
@@ -226,6 +227,18 @@ namespace {
       stem += labelBase;
     }
     return stem;
+  }
+
+  void
+  applyConfirmAction(ScreenshotService::OutputOptions& options, capture::ConfirmAction action) {
+    if (action == capture::ConfirmAction::None) {
+      return;
+    }
+    options.copyToClipboard = action == capture::ConfirmAction::ForceClipboard;
+    options.saveToFile = action == capture::ConfirmAction::ForceSave;
+    if (options.skipAnnotateOnCopySave) {
+      options.annotate = false;
+    }
   }
 
   bool hasAnyOutput(const ScreenshotService::OutputOptions& options) {
@@ -973,9 +986,18 @@ ScreenshotService::ScreenshotService(
       m_configService(configService),
       m_clipboard(clipboard),
       m_capture(wayland),
-      m_toplevelCapture(wayland) {}
+      m_toplevelCapture(wayland) {
+  m_wayland.extension<UmbrielScreenshots>().setCompletion([this](
+                                                              UmbrielScreenshots::Result result,
+                                                              UmbrielScreenshots::Kind kind,
+                                                              UmbrielScreenshots::Frame frame
+                                                          ) {
+    finishNativeCapture(result, kind, std::move(frame));
+  });
+}
 
 ScreenshotService::~ScreenshotService() {
+  m_wayland.extension<UmbrielScreenshots>().setCompletion({});
   {
     std::scoped_lock lock(m_deliveryMutex);
     m_deliveryShutdown = true;
@@ -1037,7 +1059,100 @@ std::optional<LogicalRect> ScreenshotService::loadRememberedRegion() const {
   return region;
 }
 
-bool ScreenshotService::available() const noexcept { return m_capture.available(); }
+bool ScreenshotService::available() const noexcept {
+  return m_capture.available() || useNativeCaptureEnabled();
+}
+
+bool ScreenshotService::useNativeCaptureEnabled() const noexcept {
+  return m_configService.config().shell.screenshot.useNativeCapture
+      && m_wayland.extension<UmbrielScreenshots>().enabled();
+}
+
+bool ScreenshotService::requestNativeCapture(
+    UmbrielScreenshots::Kind kind,
+    const OutputOptions& options,
+    const std::string& connector,
+    ext_foreign_toplevel_handle_v1* window
+) {
+  if (!useNativeCaptureEnabled()) {
+    return false;
+  }
+  auto& native = m_wayland.extension<UmbrielScreenshots>();
+  LogicalRect initial{};
+  if (kind == UmbrielScreenshots::Kind::Region && options.rememberLastRegion) {
+    initial = loadRememberedRegion().value_or(LogicalRect{});
+  }
+  // Fall back only if disabled or the compositor has no native interface. Never retry a rejected
+  // grab.
+  if (!native.request(
+          kind,
+          connector,
+          options.confirmRegion,
+          options.freezeScreen,
+          m_configService.config().shell.screenshot,
+          initial,
+          window
+      )) {
+    notifyError("Screenshot failed");
+    if (kind == UmbrielScreenshots::Kind::Outputs) {
+      finishFreezeCapture();
+    }
+    return true;
+  }
+  m_nativeCapture = options;
+  return true;
+}
+
+void ScreenshotService::finishNativeCapture(
+    UmbrielScreenshots::Result result,
+    UmbrielScreenshots::Kind kind,
+    UmbrielScreenshots::Frame frame
+) {
+  auto options = std::exchange(m_nativeCapture, std::nullopt);
+  if (!options) {
+    return;
+  }
+  if (kind == UmbrielScreenshots::Kind::Outputs) {
+    if (result == UmbrielScreenshots::Result::Ready) {
+      m_frozenScreenshots = std::move(frame.frozen);
+    }
+    finishFreezeCapture();
+    return;
+  }
+  if (options->rememberLastRegion && frame.region) {
+    rememberRegion(*frame.region);
+  }
+  if (result == UmbrielScreenshots::Result::Cancelled) {
+    return;
+  }
+  if (result != UmbrielScreenshots::Result::Ready) {
+    notifyError("Screenshot failed");
+    return;
+  }
+  if (kind == UmbrielScreenshots::Kind::PickColor) {
+    deliverPickedColor(
+        {static_cast<std::uint8_t>(frame.rgb >> 16),
+         static_cast<std::uint8_t>(frame.rgb >> 8),
+         static_cast<std::uint8_t>(frame.rgb)}
+    );
+    return;
+  }
+  applyConfirmAction(*options, frame.action);
+  if (!options->annotate && !hasAnyOutput(*options)) {
+    notifyError("No screenshot output enabled");
+    return;
+  }
+  const char* mode = UmbrielScreenshots::fileLabel(kind);
+  playCaptureSound();
+  const auto path = needsScreenshotPath(*options)
+      ? std::optional(makeScreenshotPath(*options, mode))
+      : std::nullopt;
+  capture::ScreenshotImage image{.image = std::move(frame.image)};
+  if (!frame.cursor.image.rgba.empty()) {
+    image = capture::composeCapturedCursor(std::move(image.image), std::move(frame.cursor));
+  }
+  deliverCaptureResult(std::move(image), *options, path);
+}
 
 void ScreenshotService::onOutputChange() {
   if (m_regionOverlay != nullptr) {
@@ -1110,7 +1225,7 @@ bool ScreenshotService::overlayBusy() const noexcept {
 }
 
 bool ScreenshotService::captureBusy() const noexcept {
-  return m_capture.busy() || m_captureBatch != nullptr;
+  return m_capture.busy() || m_captureBatch != nullptr || m_nativeCapture.has_value();
 }
 
 std::optional<std::string> ScreenshotService::ipcBusyError() const {
@@ -1256,13 +1371,13 @@ void ScreenshotService::registerIpc(IpcService& ipc, const ConfigService& config
         if (!request) {
           return request.error();
         }
-        if (!m_toplevelCapture.available()) {
+        if (!m_toplevelCapture.available() && !useNativeCaptureEnabled()) {
           return "error: window capture is not available on this compositor\n";
         }
         if (overlayBusy()) {
           return "error: a screenshot overlay is already active\n";
         }
-        if (m_toplevelCapture.busy()) {
+        if (m_toplevelCapture.busy() || m_nativeCapture.has_value()) {
           return "error: a window capture is already in progress\n";
         }
         const auto& options = request->options;
@@ -1274,7 +1389,9 @@ void ScreenshotService::registerIpc(IpcService& ipc, const ConfigService& config
           return "error: " + target.error() + "\n";
         }
         rememberAnnotationCaptureTarget();
-        captureWindow(*target, options);
+        if (!requestNativeCapture(UmbrielScreenshots::Kind::Window, options, {}, *target)) {
+          captureWindow(*target, options);
+        }
         return "ok\n";
       }
   );
@@ -1453,7 +1570,7 @@ void ScreenshotService::captureFullscreen(const OutputOptions& options, wl_outpu
     notifyError("Screen capture is not available on this compositor");
     return;
   }
-  if (!hasAnyOutput(options)) {
+  if (!options.annotate && !hasAnyOutput(options)) {
     notifyError("No screenshot output enabled");
     return;
   }
@@ -1465,6 +1582,15 @@ void ScreenshotService::captureFullscreen(const OutputOptions& options, wl_outpu
     return;
   }
   rememberAnnotationCaptureTarget();
+  const auto* out = m_wayland.findOutputByWl(output);
+  if (useNativeCaptureEnabled() && (!out || out->connectorName.empty())) {
+    notifyError("No outputs available");
+    return;
+  }
+  if (out != nullptr
+      && requestNativeCapture(UmbrielScreenshots::Kind::Output, options, out->connectorName)) {
+    return;
+  }
   playCaptureSound();
   captureOutput(output, std::nullopt, "screenshot", options);
 }
@@ -1477,7 +1603,7 @@ void ScreenshotService::captureFullscreenInteractive(
     notifyError("Screen capture is not available on this compositor");
     return;
   }
-  if (!hasAnyOutput(options)) {
+  if (!options.annotate && !hasAnyOutput(options)) {
     notifyError("No screenshot output enabled");
     return;
   }
@@ -1512,6 +1638,9 @@ void ScreenshotService::beginRegionCapture(
   if (rememberTarget) {
     rememberAnnotationCaptureTarget();
   }
+  if (requestNativeCapture(UmbrielScreenshots::Kind::Region, options)) {
+    return;
+  }
 
   if (options.freezeScreen) {
     scheduleFreezeCapture();
@@ -1533,7 +1662,7 @@ void ScreenshotService::beginFullscreenCapture(
     notifyError("Screen capture is not available on this compositor");
     return;
   }
-  if (!hasAnyOutput(options)) {
+  if (!options.annotate && !hasAnyOutput(options)) {
     notifyError("No screenshot output enabled");
     return;
   }
@@ -1542,6 +1671,9 @@ void ScreenshotService::beginFullscreenCapture(
   m_regionRenderContext = &renderContext;
   m_regionFullscreenPick = true;
   rememberAnnotationCaptureTarget();
+  if (requestNativeCapture(UmbrielScreenshots::Kind::PickOutput, options)) {
+    return;
+  }
 
   if (options.freezeScreen) {
     scheduleFreezeCapture();
@@ -1618,16 +1750,7 @@ void ScreenshotService::ensureRegionOverlay() {
         }
 
         OutputOptions options = m_regionOutputOptions;
-        if (action != capture::ConfirmAction::None && options.skipAnnotateOnCopySave) {
-          options.annotate = false;
-        }
-        if (action == capture::ConfirmAction::ForceClipboard) {
-          options.copyToClipboard = true;
-          options.saveToFile = false;
-        } else if (action == capture::ConfirmAction::ForceSave) {
-          options.copyToClipboard = false;
-          options.saveToFile = true;
-        }
+        applyConfirmAction(options, action);
 
         if (options.freezeScreen && m_regionOverlay != nullptr) {
           m_frozenScreenshots = m_regionOverlay->takeFrozenScreenshots();
@@ -1678,6 +1801,11 @@ void ScreenshotService::beginFreezeCapture() {
   }
 
   m_frozenScreenshots.clear();
+  if (m_freezeTarget == FreezeTarget::Annotation
+      && requestNativeCapture(UmbrielScreenshots::Kind::Outputs, m_regionOutputOptions)) {
+    m_freezeCaptureActive = false;
+    return;
+  }
   CaptureBatch batch{.kind = CaptureBatch::Kind::Freeze, .options = m_regionOutputOptions};
   batch.addOutputs(validCaptureOutputs(m_wayland));
   if (batch.frames.empty()) {
@@ -1992,7 +2120,7 @@ void ScreenshotService::ensureAnnotationOverlay() {
     if (m_annotationOverlay == nullptr || !m_annotationOverlay->isActive()) {
       return;
     }
-    if (!m_toplevelCapture.available()) {
+    if (!m_toplevelCapture.available() && !useNativeCaptureEnabled()) {
       notifyError("Window capture is not available on this compositor");
       return;
     }
@@ -2013,7 +2141,9 @@ void ScreenshotService::ensureAnnotationOverlay() {
       return;
     }
     m_annotationOverlay->cancel();
-    captureWindow(target, options);
+    if (!requestNativeCapture(UmbrielScreenshots::Kind::Window, options, {}, target)) {
+      captureWindow(target, options);
+    }
   });
   // Done applies the policy captured before the editor opened; Copy and Save apply it too, adding
   // their own output. Without one (frozen annotator) Copy and Save deliver only their own output.
@@ -2123,6 +2253,9 @@ void ScreenshotService::beginColorPick(RenderContext& renderContext) {
     return;
   }
   if (overlayBusy() || captureBusy()) {
+    return;
+  }
+  if (requestNativeCapture(UmbrielScreenshots::Kind::PickColor, {})) {
     return;
   }
   m_regionRenderContext = &renderContext;
@@ -2435,7 +2568,18 @@ void ScreenshotService::captureAllOutputs(const OutputOptions& options) {
   if (overlayBusy() || captureBusy()) {
     return;
   }
+  if (!available()) {
+    notifyError("Screen capture is not available on this compositor");
+    return;
+  }
+  if (!options.annotate && !hasAnyOutput(options)) {
+    notifyError("No screenshot output enabled");
+    return;
+  }
   rememberAnnotationCaptureTarget();
+  if (requestNativeCapture(UmbrielScreenshots::Kind::Desktop, options)) {
+    return;
+  }
   const auto outputs = validCaptureOutputs(m_wayland);
   if (outputs.empty()) {
     notifyError("No outputs available");
@@ -2574,6 +2718,8 @@ void ScreenshotService::finishDelivery(
     if (options.backdrop.has_value()) {
       image = capture::applyScreenshotBackdrop(image, *options.backdrop);
     }
+    const int previewWidth = image.width;
+    const int previewHeight = image.height;
 
     const bool saveFile = options.saveToFile && destPath.has_value();
     const bool pipe = options.pipeToCommand && !options.pipeCommand.empty();
@@ -2661,12 +2807,22 @@ void ScreenshotService::finishDelivery(
                              destPath = std::move(destPath),
                              savedPath = std::move(savedPath),
                              saveError = std::move(saveError),
+                             previewWidth,
+                             previewHeight,
                              onDone = std::move(onDone)] mutable {
       if (alive.expired()) {
         return;
       }
       releaseScreenshotPath(destPath);
-      const bool delivered = completeDelivery(*progress, options, destPath, savedPath, saveError);
+      const bool delivered = completeDelivery(
+          *progress,
+          options,
+          destPath,
+          savedPath,
+          saveError,
+          previewWidth,
+          previewHeight
+      );
       if (onDone) {
         onDone(delivered);
       }
@@ -2700,13 +2856,15 @@ bool ScreenshotService::completeDelivery(
     const OutputOptions& options,
     const std::optional<std::filesystem::path>& destPath,
     const std::optional<std::filesystem::path>& savedPath,
-    const std::string& saveError
+    const std::string& saveError,
+    int previewWidth,
+    int previewHeight
 ) {
   bool delivered = savedPath.has_value() || progress.copiedToClipboard;
   const std::string& failureMessage = saveError.empty() ? progress.clipboardError : saveError;
 
   if (savedPath.has_value()) {
-    notifySaved(*savedPath);
+    notifySaved(*savedPath, previewWidth, previewHeight);
   }
 
   if (options.pipeToCommand && !options.pipeCommand.empty()) {
@@ -2774,28 +2932,80 @@ std::filesystem::path ScreenshotService::makeScreenshotPath(
   return dir / filename;
 }
 
-void ScreenshotService::notifySaved(const std::filesystem::path& path) {
+void ScreenshotService::notifySaved(const std::filesystem::path& path, int width, int height) {
+  std::optional<NotificationPreview> preview;
+  if (width > 0 && height > 0) {
+    preview = NotificationPreview{.path = path.string(), .width = width, .height = height};
+  }
   m_notifications.addOrReplace(
       NotificationRequest{
           .appName = "Nythera",
           .summary = "Screenshot saved",
-          .body = path.string(),
+          .body = path.filename().string(),
           .origin = NotificationOrigin::Internal,
           .actions =
-              {"open",
+              {"default",
+               i18n::tr("notifications.actions.open"),
+               "open",
                i18n::tr("notifications.actions.open"),
                "reveal",
-               i18n::tr("notifications.actions.show-in-folder")},
+               i18n::tr("notifications.actions.show-in-folder"),
+               "annotate",
+               i18n::tr("notifications.actions.annotate"),
+               "delete",
+               i18n::tr("notifications.actions.delete")},
           .actionHandler =
-              [path](const std::string& actionKey, const std::string& activationToken) {
-                if (actionKey == "open") {
+              [this, path](const std::string& actionKey, const std::string& activationToken) {
+                if (actionKey == "default" || actionKey == "open") {
                   (void)net::openFile(path, activationToken);
                 } else if (actionKey == "reveal") {
                   (void)net::revealFile(path, activationToken);
+                } else if (actionKey == "annotate") {
+                  annotateSavedScreenshot(path);
+                } else if (actionKey == "delete") {
+                  trashSavedScreenshot(path);
                 }
               },
+          .icon = std::string("nythera-glyph:screenshot"),
+          .preview = std::move(preview),
       }
   );
+}
+
+void ScreenshotService::annotateSavedScreenshot(const std::filesystem::path& path) {
+  if (overlayBusy()) {
+    notifyError("A screenshot overlay is already active");
+    return;
+  }
+  auto* renderContext = PanelManager::instance().renderContext();
+  if (renderContext == nullptr) {
+    notifyError("Render context unavailable");
+    return;
+  }
+  if (const auto started = beginImageFileAnnotation(
+          *renderContext,
+          path.string(),
+          outputOptionsFromConfig(m_configService.config())
+      );
+      !started) {
+    notifyError(started.error());
+  }
+}
+
+void ScreenshotService::trashSavedScreenshot(const std::filesystem::path& path) {
+  GFile* file = g_file_new_for_path(path.c_str());
+  GError* error = nullptr;
+  const bool trashed = g_file_trash(file, nullptr, &error) != FALSE;
+  g_object_unref(file);
+  if (!trashed) {
+    const std::string message =
+        error != nullptr ? error->message : "Failed to move screenshot to wastebin";
+    if (error != nullptr) {
+      g_error_free(error);
+    }
+    kLog.warn("screenshot wastebin move failed for {}: {}", path.string(), message);
+    notifyError(message);
+  }
 }
 
 void ScreenshotService::notifyError(const std::string& message) {

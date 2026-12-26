@@ -1,6 +1,20 @@
+#include "capture/pointer_cursor_capture.h"
+#include "capture/screenshot_image.h"
+#include "config/config_types.h"
+#include "wayland/wayland_extension.h"
+
+#define private public
+#include "capture/umbriel_screenshots.h"
+#undef private
+
 #include "capture/screenshot_service.h"
 #include "cli/schema_msg.h"
+#include "compositors/compositor_platform.h"
+#include "config/config_service.h"
+#include "notification/notification_manager.h"
+#include "test_isolation.h"
 #include "tests/test_check.h"
+#include "wayland/wayland_connection.h"
 
 #include <cstdlib>
 #include <optional>
@@ -121,6 +135,26 @@ namespace {
     );
   }
 
+  void checkNativeCallbackDisconnectedOnDestroy() {
+    const nythera::test::ScopedTestEnv env({.prefix = "nythera-screenshot-teardown"});
+    WaylandConnection wayland;
+    CompositorPlatform platform(wayland);
+    ConfigService configService;
+    NotificationManager notifications;
+    auto& native = wayland.extension<UmbrielScreenshots>();
+
+    {
+      ScreenshotService service(wayland, platform, configService, notifications);
+      TEST_CHECK(static_cast<bool>(native.m_completion));
+      native.m_pending = true;
+      native.m_serial = 1;
+    }
+
+    TEST_CHECK(!native.m_completion);
+    native.releaseGlobals();
+    TEST_CHECK(!native.m_pending);
+  }
+
 } // namespace
 
 int main() {
@@ -130,5 +164,6 @@ int main() {
   checkValues();
   checkTargets();
   checkBusyErrors();
+  checkNativeCallbackDisconnectedOnDestroy();
   return EXIT_SUCCESS;
 }

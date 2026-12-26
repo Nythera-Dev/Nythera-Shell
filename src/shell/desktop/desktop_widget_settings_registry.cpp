@@ -33,6 +33,7 @@ namespace desktop_settings {
         {.type = "sysmon", .labelKey = "desktop-widgets.editor.types.system-monitor"},
         {.type = "volume", .labelKey = "desktop-widgets.editor.types.volume"},
         {.type = "weather", .labelKey = "desktop-widgets.editor.types.weather"},
+        {.type = "welcome", .labelKey = "desktop-widgets.editor.types.welcome"},
     };
 
     WidgetSettingSpec
@@ -273,6 +274,13 @@ namespace desktop_settings {
 
     std::vector<WidgetSettingSpec> specs;
     auto add = [&](WidgetSettingSpec spec) { specs.push_back(std::move(spec)); };
+    // A text shadow only helps on bare wallpaper; the background card already gives the text its
+    // contrast.
+    auto shadowSpec = [] {
+      auto spec = boolSpec("shadow", true);
+      spec.visibleWhen = WidgetSettingVisibility{"background", {"false"}};
+      return spec;
+    };
 
     if (type == "calendar") {
       add(boolSpec("show_events", true));
@@ -301,8 +309,8 @@ namespace desktop_settings {
       add(colorSpec("color", "on_surface"));
       add(fontFamilySpec());
       // Shadow is a text shadow on the digital label; analog mode has no shadow.
-      auto shadow = boolSpec("shadow", true);
-      shadow.visibleWhen = digitalOnly;
+      auto shadow = shadowSpec();
+      shadow.visibleWhen->all.push_back({"clock_style", {"digital"}});
       add(std::move(shadow));
       auto circle = boolSpec("circle", true);
       circle.visibleWhen = analogOnly;
@@ -369,7 +377,7 @@ namespace desktop_settings {
     } else if (type == "weather") {
       add(colorSpec("color", "on_surface"));
       add(fontFamilySpec());
-      add(boolSpec("shadow", true));
+      add(shadowSpec());
       add(boolSpec("show_forecast", false));
       auto forecastDays = stepperIntSpec("forecast_days", 3, 1.0, 6.0, 1.0);
       forecastDays.visibleWhen = WidgetSettingVisibility{"show_forecast", {"true"}};
@@ -383,7 +391,7 @@ namespace desktop_settings {
       ));
       add(colorSpec("color", "on_surface"));
       add(fontFamilySpec());
-      add(boolSpec("shadow", true));
+      add(shadowSpec());
       add(boolSpec("album_art_background", false));
       auto albumArtBlur = intSpec("album_art_blur", 24, 0.0, 96.0, 4.0);
       albumArtBlur.visibleWhen = WidgetSettingVisibility{"album_art_background", {"true"}};
@@ -396,7 +404,7 @@ namespace desktop_settings {
       add(colorSpec("color", "on_surface"));
       add(doubleSpec("opacity", 1.0, 0.0, 1.0, 0.01));
       add(fontFamilySpec());
-      add(boolSpec("shadow", true));
+      add(shadowSpec());
     } else if (type == "button") {
       add(boolSpec("background", true));
       add(glyphSpec("glyph", "heart"));
@@ -501,7 +509,7 @@ namespace desktop_settings {
         minW.visibleWhen = showLabelGauge;
         add(std::move(minW));
       }
-      add(boolSpec("shadow", true));
+      add(shadowSpec());
     } else if (type == "volume") {
       add(segmentedSpec(
           "device",
@@ -515,7 +523,7 @@ namespace desktop_settings {
       add(boolSpec("show_device", true));
       add(stepperIntSpec("scroll_step", 5, 1.0, 25.0, 1.0));
       add(fontFamilySpec());
-      add(boolSpec("shadow", true));
+      add(shadowSpec());
     } else if (type == "login_box") {
       add(segmentedSpec(
           "layout",
@@ -549,6 +557,30 @@ namespace desktop_settings {
       add(doubleSpec("input_opacity", 1.0, 0.0, 1.0, 0.01));
       add(intSpec("input_radius", 6.0, 0.0, 32.0, 1.0));
       add(boolSpec("center_password_text", false));
+    } else if (type == "welcome") {
+      add(stringSpec("greeting_text"));
+      add(boolSpec("show_avatar", true));
+      auto avatarSize = stepperIntSpec("avatar_size", 96, 48.0, 192.0, 8.0);
+      avatarSize.visibleWhen = WidgetSettingVisibility{"show_avatar", {"true"}};
+      add(std::move(avatarSize));
+      auto avatarShape = segmentedSpec(
+          "avatar_shape",
+          "circular",
+          {{"circular", "desktop-widgets.editor.settings.avatar-shape-circular"},
+           {"square", "desktop-widgets.editor.settings.avatar-shape-square"}}
+      );
+      avatarShape.visibleWhen = WidgetSettingVisibility{"show_avatar", {"true"}};
+      add(std::move(avatarShape));
+      auto showAvatarBorder = boolSpec("show_avatar_border", false);
+      showAvatarBorder.visibleWhen = WidgetSettingVisibility{"show_avatar", {"true"}};
+      add(std::move(showAvatarBorder));
+      add(boolSpec("show_name", true));
+      auto nameText = stringSpec("name_text");
+      nameText.visibleWhen = WidgetSettingVisibility{"show_name", {"true"}};
+      add(std::move(nameText));
+      add(colorSpec("color", "on_surface"));
+      add(fontFamilySpec());
+      add(shadowSpec());
     }
 
     return specs;

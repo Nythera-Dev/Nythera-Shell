@@ -107,10 +107,7 @@ namespace settings {
          SettingsSidebarGroupId::Personalisation,
          "appearance",
          "adjustments-horizontal"},
-        {SettingsSection::Wallpaper,
-         SettingsSidebarGroupId::Personalisation,
-         "wallpaper",
-         "paint"},
+        {SettingsSection::Wallpaper, SettingsSidebarGroupId::Personalisation, "wallpaper", "paint"},
         {SettingsSection::Templates,
          SettingsSidebarGroupId::Personalisation,
          "templates",
@@ -150,18 +147,12 @@ namespace settings {
          "osd",
          "message-circle"},
         // Tools
-        {SettingsSection::Clipboard,
-         SettingsSidebarGroupId::Tools,
-         "clipboard",
-         "clipboard"},
+        {SettingsSection::Clipboard, SettingsSidebarGroupId::Tools, "clipboard", "clipboard"},
         {SettingsSection::WindowSwitcher,
          SettingsSidebarGroupId::Tools,
          "window-switcher",
          "app-window"},
-        {SettingsSection::Screenshot,
-         SettingsSidebarGroupId::Tools,
-         "screenshot",
-         "screenshot"},
+        {SettingsSection::Screenshot, SettingsSidebarGroupId::Tools, "screenshot", "screenshot"},
         {SettingsSection::Calendar, SettingsSidebarGroupId::Tools, "calendar", "calendar"},
         {SettingsSection::Weather, SettingsSidebarGroupId::Tools, "weather", "cloud-sun"},
         // System
@@ -187,10 +178,7 @@ namespace settings {
         // Advanced
         {SettingsSection::Keybinds, SettingsSidebarGroupId::Advanced, "keybinds", "keyboard"},
         {SettingsSection::Hooks, SettingsSidebarGroupId::Advanced, "hooks", "link"},
-        {SettingsSection::Compositor,
-         SettingsSidebarGroupId::Advanced,
-         "compositor",
-         "layout"},
+        {SettingsSection::Compositor, SettingsSidebarGroupId::Advanced, "compositor", "layout"},
         {SettingsSection::Plugins,
          SettingsSidebarGroupId::Advanced,
          "plugins",
@@ -1117,6 +1105,15 @@ namespace settings {
       e.visibleWhen = colorizeOn;
       entries.push_back(std::move(e));
     }
+    entries.push_back(makeEntry(
+        SettingsSection::Appearance,
+        "interface",
+        tr("settings.schema.appearance.app-icon-source.label"),
+        tr("settings.schema.appearance.app-icon-source.description"),
+        {"shell", "app_icon_source"},
+        asSegmented(enumSelect(kAppIconSources, cfg.shell.appIconSource)),
+        "app icon source desktop entry window taskbar dock switcher umbriel"
+    ));
     entries.push_back(makeEntry(
         SettingsSection::Appearance,
         "interface",
@@ -2340,6 +2337,9 @@ namespace settings {
     const SettingVisibility launcherFull = [](const Config& c) {
       return c.shell.launcher.layout == ShellConfig::LauncherLayout::Full;
     };
+    const SettingVisibility launcherBrowser = [](const Config& c) {
+      return c.shell.launcher.layout != ShellConfig::LauncherLayout::Simple;
+    };
     const SettingVisibility launcherSimple = [](const Config& c) {
       return c.shell.launcher.layout == ShellConfig::LauncherLayout::Simple;
     };
@@ -2350,7 +2350,8 @@ namespace settings {
         tr("settings.schema.panels.launcher-layout.description"),
         {"shell", "launcher", "layout"},
         asSegmented(enumSelect(ShellConfig::kLauncherLayouts, cfg.shell.launcher.layout)),
-        "launcher layout simple full classic minimal compact toolbar tabs"
+        "launcher layout simple full startmenu start menu sidebar classic minimal compact toolbar "
+        "tabs"
     ));
     {
       auto width =
@@ -2365,7 +2366,7 @@ namespace settings {
           std::move(width),
           "launcher panel width size"
       );
-      e.visibleWhen = launcherFull;
+      e.visibleWhen = launcherBrowser;
       entries.push_back(std::move(e));
     }
     {
@@ -2433,7 +2434,7 @@ namespace settings {
           "launcher app category icons labels text"
       );
       e.visibleWhen = [](const Config& c) {
-        return c.shell.launcher.layout == ShellConfig::LauncherLayout::Full
+        return c.shell.launcher.layout != ShellConfig::LauncherLayout::Simple
             || c.shell.launcher.categories;
       };
       entries.push_back(std::move(e));
@@ -2461,7 +2462,7 @@ namespace settings {
           ToggleSetting{cfg.shell.launcher.showSettingsButton},
           "launcher settings shortcut button"
       );
-      e.visibleWhen = launcherFull;
+      e.visibleWhen = launcherBrowser;
       entries.push_back(std::move(e));
     }
     {
@@ -2474,7 +2475,7 @@ namespace settings {
           ToggleSetting{cfg.shell.launcher.showSessionButton},
           "launcher session power shortcut button"
       );
-      e.visibleWhen = launcherFull;
+      e.visibleWhen = launcherBrowser;
       entries.push_back(std::move(e));
     }
     entries.push_back(makeEntry(
@@ -3742,6 +3743,15 @@ namespace settings {
         {"shell", "screenshot", "remember_last_region"},
         ToggleSetting{cfg.shell.screenshot.rememberLastRegion},
         "screenshot capture remember last region selection"
+    ));
+    entries.push_back(makeEntry(
+        SettingsSection::Screenshot,
+        "screenshot-capture",
+        tr("settings.schema.shell.screenshot-use-native-capture.label"),
+        tr("settings.schema.shell.screenshot-use-native-capture.description"),
+        {"shell", "screenshot", "use_native_capture"},
+        ToggleSetting{cfg.shell.screenshot.useNativeCapture},
+        "screenshot capture native umbriel protocol"
     ));
     entries.push_back(makeEntry(
         SettingsSection::Screenshot,

@@ -18,7 +18,7 @@
 #include <vector>
 
 namespace {
-  constexpr float kSysmonShadowOpacity = 0.5F;
+  constexpr float kSysmonShadowOpacity = 0.3F;
 
   constexpr float kBaseWidth = 180.0F;
   constexpr float kBaseHeight = 80.0F;
@@ -196,7 +196,7 @@ void DesktopSysmonWidget::create() {
         .minWidth = m_labelMinWidth > 0.0F ? std::optional<float>{m_labelMinWidth} : std::nullopt,
     });
     if (m_shadow) {
-      label->setShadow(shadow, 0.0F, 1.0F);
+      label->setShadow(shadow, Style::textShadowOffsetX, Style::textShadowOffsetY);
     }
     rootNode->addChild(std::move(label));
 
@@ -206,7 +206,7 @@ void DesktopSysmonWidget::create() {
           .fontWeight = FontWeight::Medium,
       });
       if (m_shadow) {
-        label2->setShadow(shadow, 0.0F, 1.0F);
+        label2->setShadow(shadow, Style::textShadowOffsetX, Style::textShadowOffsetY);
       }
       rootNode->addChild(std::move(label2));
     }
@@ -366,7 +366,7 @@ bool DesktopSysmonWidget::applySetting(
       for (Glyph* glyph : {m_glyph, m_glyph2}) {
         if (glyph != nullptr) {
           if (m_shadow) {
-            glyph->setShadow(shadow, 0.0F, 1.0F);
+            glyph->setShadow(shadow, Style::textShadowOffsetX, Style::textShadowOffsetY);
           } else {
             glyph->clearShadow();
           }
@@ -375,7 +375,7 @@ bool DesktopSysmonWidget::applySetting(
       for (Label* label : {m_label, m_label2}) {
         if (label != nullptr) {
           if (m_shadow) {
-            label->setShadow(shadow, 0.0F, 1.0F);
+            label->setShadow(shadow, Style::textShadowOffsetX, Style::textShadowOffsetY);
           } else {
             label->clearShadow();
           }
@@ -416,7 +416,7 @@ void DesktopSysmonWidget::layoutGaugeMode(Renderer& renderer) {
 
   m_glyph->setGlyphSize(Style::baseGlyphSize * scale);
   if (m_shadow) {
-    m_glyph->setShadow(shadow, 0.0F, 1.0F);
+    m_glyph->setShadow(shadow, Style::textShadowOffsetX, Style::textShadowOffsetY);
   }
   m_glyph->measure(renderer);
   const float glyphH = m_glyph->height();
@@ -505,7 +505,7 @@ void DesktopSysmonWidget::layoutGraphMode(Renderer& renderer) {
         glyph->setGlyphSize(glyphSize);
         glyph->setColor(color);
         if (m_shadow) {
-          glyph->setShadow(shadow, 0.0F, 1.0F);
+          glyph->setShadow(shadow, Style::textShadowOffsetX, Style::textShadowOffsetY);
         }
         glyph->measure(renderer);
         width = glyph->width();

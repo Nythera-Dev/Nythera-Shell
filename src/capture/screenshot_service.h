@@ -6,6 +6,7 @@
 #include "capture/screenshot_capture.h"
 #include "capture/screenshot_region_overlay.h"
 #include "capture/toplevel_thumbnail_capture.h"
+#include "capture/umbriel_screenshots.h"
 #include "config/config_types.h"
 
 #include <condition_variable>
@@ -143,6 +144,18 @@ private:
       int pathSuffix = 0
   );
   bool captureBusy() const noexcept;
+  bool useNativeCaptureEnabled() const noexcept;
+  bool requestNativeCapture(
+      UmbrielScreenshots::Kind kind,
+      const OutputOptions& options,
+      const std::string& connector = {},
+      ext_foreign_toplevel_handle_v1* window = nullptr
+  );
+  void finishNativeCapture(
+      UmbrielScreenshots::Result result,
+      UmbrielScreenshots::Kind kind,
+      UmbrielScreenshots::Frame frame
+  );
   std::optional<std::string> ipcBusyError() const;
   void captureWindow(ext_foreign_toplevel_handle_v1* handle, const OutputOptions& options);
   void ensureRegionOverlay();
@@ -195,7 +208,9 @@ private:
       const OutputOptions& options,
       const std::optional<std::filesystem::path>& destPath,
       const std::optional<std::filesystem::path>& savedPath,
-      const std::string& saveError
+      const std::string& saveError,
+      int previewWidth = 0,
+      int previewHeight = 0
   );
   void runOnDeliveryWorker(std::function<void()> job);
   void deliveryWorkerLoop();
@@ -222,7 +237,9 @@ private:
       const std::string& labelBase,
       int suffix = 0
   ) const;
-  void notifySaved(const std::filesystem::path& path);
+  void notifySaved(const std::filesystem::path& path, int width = 0, int height = 0);
+  void annotateSavedScreenshot(const std::filesystem::path& path);
+  void trashSavedScreenshot(const std::filesystem::path& path);
   void notifyError(const std::string& message);
   void rememberRegion(const LogicalRect& region);
   std::optional<LogicalRect> loadRememberedRegion() const;
@@ -247,6 +264,7 @@ private:
   ext_foreign_toplevel_handle_v1* m_annotationCaptureTarget = nullptr;
   std::string m_annotationCaptureError;
   std::optional<PendingDelivery> m_pendingDelivery;
+  std::optional<OutputOptions> m_nativeCapture;
   FreezeTarget m_freezeTarget = FreezeTarget::Region;
   bool m_freezeCaptureActive = false;
   SoundPlayer* m_soundPlayer = nullptr;

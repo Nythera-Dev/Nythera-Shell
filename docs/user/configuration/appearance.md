@@ -87,8 +87,8 @@ size    = 32
 
 Application icons can be tinted with one shared colour. Turn it on per component with `colorize_icons = true` or its **Colorize App Icons** toggle.
 
-| Key              | Default        | Description                                                                                                                                                                                           |
-| ---------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Key              | Default        | Description                                                                                                                                                                                        |
+| ---------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `app_icon_color` | `"on_surface"` | Shared tint: a [colour role](../theming/palette.md#colour-roles) or hex (`#RGB`, `#RGBA`, `#RRGGBB`, `#RRGGBBAA`). When omitted, `on_surface` in light mode and `on_surface_variant` in dark mode. |
 
 Settings → Appearance → Interface → App Icon Colour sets the tint.
@@ -97,7 +97,7 @@ Settings → Appearance → Interface → App Icon Colour sets the tint.
 | -------------------------------- | --------------------------------------- | ----------------------------- |
 | Launcher results                 | `[shell.launcher]`                      | Launcher → Display            |
 | Dock apps                        | `[dock]` or `[dock.monitor.<name>]`     | Dock → Effects                |
-| Workspaces (Focus Hint app icon) | `[widget.<name>]`, type `workspaces`    | Workspace widget → Colours     |
+| Workspaces (Focus Hint app icon) | `[widget.<name>]`, type `workspaces`    | Workspace widget → Colours    |
 | Taskbar                          | `[widget.<name>]`, type `taskbar`       | Taskbar widget → Windows      |
 | Tray, including its drawer       | `[widget.<name>]`, type `tray`          | Tray widget → Icon Overrides  |
 | Active window                    | `[widget.<name>]`, type `active_window` | Active-window widget settings |
@@ -112,3 +112,7 @@ Settings → Appearance → Interface → App Icon Colour sets the tint.
 - Glyphs and symbolic tray or taskbar icons follow their own colour rules.
 - Custom images on launcher bar buttons and the dock launcher use `custom_image_colorize` / `launcher_custom_image_colorize` instead, with the widget **Colour** setting.
 - Toggle and tint changes apply on config reload; palette and light/dark changes update the tint.
+
+### App icon source
+
+`[shell].app_icon_source` controls whether the Dock, Taskbar, and Window Switcher prefer desktop-entry/theme icons (`"desktop"`, default) or compositor-provided per-window icons (`"window"`, when the compositor advertises `umbriel_toplevel_icon_manager_v1`). Existing custom icon overrides remain respected.

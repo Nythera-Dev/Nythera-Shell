@@ -284,7 +284,6 @@ tests/              Unit tests and config validation fixtures
 tools/              Developer and translation helper scripts
 third_party/
   luau/           Plugin scripting runtime (vendored)
-  material_color_utilities/ Material Design color generation (vendored)
 ```
 
 ## Debugging

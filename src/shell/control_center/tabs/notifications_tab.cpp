@@ -100,7 +100,7 @@ namespace {
     const std::size_t limit = std::min(actions.size(), kMaxNotificationActions * 2);
     for (std::size_t i = 0; i + 1 < limit; i += 2) {
       const std::string& actionKey = actions[i];
-      if (actionKey.empty()) {
+      if (actionKey.empty() || actionKey == "default") {
         continue;
       }
       const std::string actionLabel = historyActionLabel(actionKey, actions[i + 1]);
@@ -598,7 +598,7 @@ namespace {
               .align = FlexAlign::Center,
               .paddingV = kGroupBadgePaddingV * scale,
               .paddingH = Style::spaceXs * scale,
-              .fill = colorSpecFromRole(ColorRole::SecondaryContainer),
+              .fill = colorSpecFromRole(ColorRole::TertiaryContainer),
               .styleRadius = Style::radiusSm,
               .styleRadiusScale = scale,
               .visible = false,
@@ -609,7 +609,7 @@ namespace {
           ui::label({
               .fontSize = kGroupBadgeFontSize * scale,
               .fontWeight = FontWeight::Bold,
-              .color = colorSpecFromRole(ColorRole::OnSecondaryContainer),
+              .color = colorSpecFromRole(ColorRole::OnTertiaryContainer),
           })
       ));
     }
@@ -758,7 +758,7 @@ namespace {
             std::min(entry.notification.actions.size(), kMaxNotificationActions * 2);
         for (std::size_t i = 0; i + 1 < limit; i += 2) {
           const std::string& actionKey = entry.notification.actions[i];
-          if (actionKey.empty()) {
+          if (actionKey.empty() || actionKey == "default") {
             continue;
           }
           const std::string actionLabel =

@@ -1784,6 +1784,7 @@ CompositorPlatform::workspaceWindowAssignments(wl_output* outputFilter) const {
   std::vector<WorkspaceWindowAssignment> result;
   result.reserve(windows.size());
   for (const auto& window : windows) {
+    auto [iconName, iconPixels] = m_toplevels.iconForIdentifier(window.windowId);
     result.push_back(
         WorkspaceWindowAssignment{
             .windowId = window.windowId,
@@ -1792,6 +1793,8 @@ CompositorPlatform::workspaceWindowAssignments(wl_output* outputFilter) const {
             .title = window.title,
             .x = window.x,
             .y = window.y,
+            .iconName = std::move(iconName),
+            .iconPixels = std::move(iconPixels),
             .minimizeState = window.minimizeState,
             .tabIndex = window.tabIndex,
         }

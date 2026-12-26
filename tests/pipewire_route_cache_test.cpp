@@ -3,8 +3,10 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <filesystem>
+#include <limits>
 #include <optional>
 #include <pipewire/pipewire.h>
 #include <spa/param/props.h>
@@ -238,7 +240,7 @@ namespace {
       return source->muted;
     }
 
-  private:
+  public:
     void addNode(std::uint32_t id, const char* name, const char* mediaClass, const char* profile) {
       const auto cardId = std::to_string(kDeviceId);
       const spa_dict_item items[] = {
@@ -338,6 +340,147 @@ namespace {
     TEST_CHECK(!fixture.inputMuted());
   }
 
+  void
+  addLink(PipeWireService& service, std::uint32_t id, std::uint32_t outNode, std::uint32_t inNode) {
+    const auto outStr = std::to_string(outNode);
+    const auto inStr = std::to_string(inNode);
+    const spa_dict_item items[] = {
+        {PW_KEY_LINK_OUTPUT_NODE, outStr.c_str()},
+        {PW_KEY_LINK_INPUT_NODE, inStr.c_str()},
+    };
+    const spa_dict props = SPA_DICT_INIT_ARRAY(items);
+    service.onRegistryGlobal(id, PW_TYPE_INTERFACE_Link, PW_VERSION_LINK, &props);
+  }
+
+  void updateNodeProp(
+      PipeWireService& service,
+      std::uint32_t id,
+      std::initializer_list<spa_dict_item> items
+  ) {
+    std::vector<spa_dict_item> props(items);
+    spa_dict dict{
+        .flags = 0,
+        .n_items = static_cast<std::uint32_t>(props.size()),
+        .items = props.data()
+    };
+    pw_node_info info{.change_mask = PW_NODE_CHANGE_MASK_PROPS, .props = &dict};
+    service.onNodeInfo(id, &info);
+  }
+
+  void addSinkWithSerial(
+      PipeWireService& service,
+      std::uint32_t id,
+      const char* name,
+      const char* serial,
+      const char* nodeVirtual = nullptr
+  ) {
+    std::vector<spa_dict_item> items{
+        {PW_KEY_NODE_NAME, name},
+        {PW_KEY_MEDIA_CLASS, "Audio/Sink"},
+        {PW_KEY_OBJECT_SERIAL, serial},
+    };
+    if (nodeVirtual != nullptr) {
+      items.push_back({PW_KEY_NODE_VIRTUAL, nodeVirtual});
+    }
+    const spa_dict props{
+        .flags = 0,
+        .n_items = static_cast<std::uint32_t>(items.size()),
+        .items = items.data(),
+    };
+    service.onRegistryGlobal(id, PW_TYPE_INTERFACE_Node, PW_VERSION_NODE, &props);
+  }
+
+  void verifyApplicationVolumeTargetCollision() {
+    Fixture fixture;
+    auto& service = fixture.service;
+    const auto& outputs = service.state().programOutputs;
+    constexpr std::uint32_t kSerialSinkId = 45;
+    addSinkWithSerial(service, kSerialSinkId, "serial-output", "52", "true");
+    service.setApplicationVolumeSinks({"serial-output"});
+    fixture.addNode(52, "other-output", "Audio/Sink", "0");
+    updateNodeProp(service, 52, {{PW_KEY_NODE_VIRTUAL, "true"}});
+    fixture.addNode(50, "player", "Stream/Output/Audio", "0");
+    addLink(service, 60, 50, 52);
+
+    // The same number identifies different sinks depending on which property supplied it.
+    updateNodeProp(
+        service,
+        50,
+        {{PW_KEY_CLIENT_ID, "10"}, {PW_KEY_APP_NAME, "Player"}, {"node.target", "52"}}
+    );
+    TEST_CHECK(outputs.size() == 1 && outputs.front().id == 50);
+    service.onRegistryGlobalRemove(60);
+    TEST_CHECK(outputs.size() == 1 && outputs.front().id == 50);
+    service.setApplicationVolumeSinks({"serial-output", "other-output"});
+    TEST_CHECK(outputs.size() == 1 && outputs.front().id == 52);
+    updateNodeProp(
+        service,
+        50,
+        {{PW_KEY_CLIENT_ID, "10"}, {PW_KEY_APP_NAME, "Player"}, {PW_KEY_TARGET_OBJECT, "52"}}
+    );
+    TEST_CHECK(outputs.size() == 1 && outputs.front().id == kSerialSinkId);
+  }
+
+  void verifyApplicationVolumeSink() {
+    Fixture fixture;
+    auto& service = fixture.service;
+    const auto& outputs = service.state().programOutputs;
+    constexpr std::uint32_t kVirtualSinkId = 45;
+    addSinkWithSerial(service, kVirtualSinkId, "virtual-output", "1234");
+    for (const auto id : {50U, 51U}) {
+      fixture.addNode(id, "player", "Stream/Output/Audio", "0");
+      updateNodeProp(
+          service,
+          id,
+          {{PW_KEY_CLIENT_ID, "10"},
+           {PW_KEY_APP_NAME, "Player"},
+           {PW_KEY_TARGET_OBJECT, "virtual-output"}}
+      );
+    }
+    // Stereo playback plus a suspended sibling with only a requested target.
+    addLink(service, 60, 50, kVirtualSinkId);
+    addLink(service, 61, 50, kVirtualSinkId);
+    TEST_CHECK(outputs.size() == 2);
+    service.setApplicationVolumeSinks({"virtual-output"});
+    TEST_CHECK(outputs.size() == 2); // Physical sinks are never grouped.
+
+    updateNodeProp(service, kVirtualSinkId, {{PW_KEY_FACTORY_NAME, "support.null-audio-sink"}});
+    TEST_CHECK(outputs.size() == 1 && outputs.front().id == kVirtualSinkId);
+    updateNodeProp(service, kVirtualSinkId, {{PW_KEY_NODE_VIRTUAL, "false"}});
+    TEST_CHECK(outputs.size() == 2);
+    updateNodeProp(service, kVirtualSinkId, {{PW_KEY_NODE_VIRTUAL, "true"}});
+    TEST_CHECK(outputs.size() == 1 && outputs.front().id == kVirtualSinkId);
+    service.onMixerVolumeChanged(kVirtualSinkId, 0.4F, true);
+    TEST_CHECK(
+        outputs.front().muted
+        && std::abs(outputs.front().volume - 0.4F) <= std::numeric_limits<float>::epsilon()
+    );
+
+    service.onTargetObjectMetadata(51, "other-sink");
+    TEST_CHECK(outputs.size() == 2 && outputs.back().id == 51);
+    service.onTargetObjectMetadata(51, "1234");
+    TEST_CHECK(outputs.size() == 1);
+    service.onTargetObjectMetadata(51, "-1");
+    TEST_CHECK(outputs.size() == 2);
+    service.onTargetObjectMetadata(PW_ID_ANY, {});
+    TEST_CHECK(outputs.size() == 1 && outputs.front().id == kVirtualSinkId);
+    addLink(service, 62, 50, 99);
+    TEST_CHECK(outputs.size() == 2 && outputs.front().id == 50);
+    service.onRegistryGlobalRemove(62);
+    TEST_CHECK(outputs.size() == 1 && outputs.front().id == kVirtualSinkId);
+    updateNodeProp(service, 51, {{PW_KEY_CLIENT_ID, "11"}});
+    TEST_CHECK(outputs.size() == 2 && outputs.front().id == 50);
+
+    service.onRegistryGlobalRemove(51);
+    TEST_CHECK(outputs.size() == 1 && outputs.front().id == kVirtualSinkId);
+    updateNodeProp(service, kVirtualSinkId, {{PW_KEY_NODE_NAME, "unrelated-sink"}});
+    TEST_CHECK(outputs.size() == 1 && outputs.front().id == 50);
+    service.setApplicationVolumeSinks({"unrelated-sink"});
+    TEST_CHECK(outputs.size() == 1 && outputs.front().id == kVirtualSinkId);
+    service.setApplicationVolumeSinks({});
+    TEST_CHECK(outputs.size() == 1 && outputs.front().id == 50);
+  }
+
 } // namespace
 
 // These handles are SPA interfaces owned by Remote, never daemon connections.
@@ -357,5 +500,7 @@ int main() {
     );
     verifyDeviceRoutes();
     verifyNodeRoutes();
+    verifyApplicationVolumeTargetCollision();
+    verifyApplicationVolumeSink();
   });
 }

@@ -118,6 +118,7 @@ public:
   bool onPointerEvent(const PointerEvent& event);
   void onKeyboardEvent(const KeyboardEvent& event);
   void onThemeChanged();
+  void onWallpaperChanged(bool themeChanged = false);
   void setResolvedPalette(const nythera::theme::GeneratedPalette& generated, std::string_view mode);
   void onFontChanged();
   // Text size multiplier for the settings window and the popups it opens (its own, not the
@@ -134,7 +135,7 @@ public:
   void setOpenLockscreenWidgetEditor(std::function<void()> callback) {
     m_openLockscreenWidgetEditor = std::move(callback);
   }
-  void setOpenWallpaperPanel(std::function<void()> callback) {
+  void setOpenWallpaperPanel(std::function<void(std::string_view)> callback) {
     m_openWallpaperPanel = std::move(callback);
   }
   void setPluginRecommendations(scripting::PluginRecommendations* recommendations) {
@@ -463,7 +464,8 @@ private:
   nythera::settings::ExternalReloadGate m_externalReloadGate;
   std::function<void()> m_openDesktopWidgetEditor;
   std::function<void()> m_openLockscreenWidgetEditor;
-  std::function<void()> m_openWallpaperPanel;
+  std::function<void(std::string_view)> m_openWallpaperPanel;
+  std::optional<WallpaperFavorite> m_activeWallpaperTheme;
   std::function<void()> m_syncGreeterAppearance;
   std::function<void()> m_resetLauncherUsage;
   std::function<void()> m_resetScreenTime;

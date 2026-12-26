@@ -15,12 +15,21 @@ namespace nythera::theme {
       : ThemeService(config, httpClient.downloader(), decodeWallpaperPalette),
         m_shellConfig(config) {}
 
+  void ShellThemeService::onWallpaperChange() { onConfigReload(); }
+
+  void ShellThemeService::setActiveMode(ThemeMode mode) {
+    const auto* favorite = m_shellConfig.wallpaperFavorite(m_shellConfig.getPaletteWallpaperPath());
+    if (favorite != nullptr && favorite->themeMode.has_value()) {
+      WallpaperFavorite preset = *favorite;
+      preset.themeMode = mode;
+      m_shellConfig.setWallpaperFavorite(preset.path, preset);
+    } else {
+      m_shellConfig.setThemeMode(mode);
+    }
+  }
+
   void ShellThemeService::toggleLightDark() {
-    const auto next = isLightMode() ? ThemeMode::Dark : ThemeMode::Light;
-    // Persist via ConfigService → StateService. The resulting overrides-change
-    // callback rebuilds the Config and fires the reload callbacks, which call
-    // ThemeService::onConfigReload() to transition to the new palette.
-    m_shellConfig.setThemeMode(next);
+    setActiveMode(isLightMode() ? ThemeMode::Dark : ThemeMode::Light);
   }
 
   void ShellThemeService::cycleMode() {
@@ -36,7 +45,7 @@ namespace nythera::theme {
       next = ThemeMode::Dark;
       break;
     }
-    m_shellConfig.setThemeMode(next);
+    setActiveMode(next);
   }
 
   bool ShellThemeService::saveWallpaperPaletteAsCustom(

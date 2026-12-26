@@ -217,9 +217,9 @@ namespace settings {
     } else if (source == "community") {
       m_badge->setVisible(true);
       m_badge->setParticipatesInLayout(true);
-      m_badge->setFill(colorSpecFromRole(ColorRole::SecondaryContainer));
+      m_badge->setFill(colorSpecFromRole(ColorRole::TertiaryContainer));
       m_badgeLabel->setText(i18n::tr("settings.badges.community"));
-      m_badgeLabel->setColor(colorSpecFromRole(ColorRole::OnSecondaryContainer));
+      m_badgeLabel->setColor(colorSpecFromRole(ColorRole::OnTertiaryContainer));
     } else {
       m_badge->setVisible(true);
       m_badge->setParticipatesInLayout(true);
@@ -267,11 +267,10 @@ namespace settings {
     m_addedGlyph->setVisible(onDisk);
     m_addedGlyph->setParticipatesInLayout(onDisk);
 
-    const ColorRole borderRole =
-        selected ? ColorRole::Primary : (hovered ? ColorRole::Hover : ColorRole::OutlineVariant);
+    // A click opens the plugin's detail page, so the grid selection marks where Enter acts: focus.
     setBorder(
-        colorSpecFromRole(borderRole),
-        selected ? Style::borderWidth * 2.0F : Style::borderWidth
+        itemStateBorder(false, selected, hovered),
+        selected ? Style::focusRingWidth : Style::borderWidth
     );
   }
 

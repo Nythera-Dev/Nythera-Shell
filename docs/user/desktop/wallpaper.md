@@ -53,9 +53,9 @@ directory_dark = "/home/user/Wallpapers/Vertical/Dark"
 
 ## Fill and formats
 
-| Key          | Default     | Description                                                                                                                                                                                                                                                                         |
-| ------------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fill_mode`  | `"crop"`    | How each wallpaper is framed: `center`, `crop`, `fit`, `stretch`, `repeat`, or `span`. See [Fill modes](#fill-modes).                                                                                                                                                               |
+| Key          | Default     | Description                                                                                                                                                                                                                                                                          |
+| ------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `fill_mode`  | `"crop"`    | How each wallpaper is framed: `center`, `crop`, `fit`, `stretch`, `repeat`, or `span`. See [Fill modes](#fill-modes).                                                                                                                                                                |
 | `fill_color` | `"#111111"` | Colour behind image wallpapers and in uncovered areas for `center` and `fit`. Accepts a palette role such as `surface` or `primary` (preferred, follows the palette) or `#RGB`, `#RGBA`, `#RRGGBB`, `#RRGGBBAA`. Invalid values are config errors. Monitor overrides may set it too. |
 
 ### Image formats
@@ -77,9 +77,7 @@ Wallpapers can be PNG, JPEG, WebP, JPEG XL, BMP, GIF, HEIC, HEIF, or AVIF files.
 
 ### Large images
 
-!!! note
-    Wallpapers decode in the background, so a huge file never freezes the shell; the previous wallpaper stays until the new one is ready. For `crop`, `fit`, `stretch` and `span`, an image much larger than the output is downscaled in halves with no visible difference, saving VRAM (a 16384×9216 image on 1080p is kept at 2048×1152). `center`, `repeat`, and `shell.disable_mipmaps = true` keep full resolution.
-
+!!! note Wallpapers decode in the background, so a huge file never freezes the shell; the previous wallpaper stays until the new one is ready. For `crop`, `fit`, `stretch` and `span`, an image much larger than the output is downscaled in halves with no visible difference, saving VRAM (a 16384×9216 image on 1080p is kept at 2048×1152). `center`, `repeat`, and `shell.disable_mipmaps = true` keep full resolution.
 
 `wallpaper.default.path` sets the initial/default wallpaper for every output. Declare it under `~/.config/nythera/shell/` as a fallback. The active selection saved by the UI or IPC in `~/.local/state/nythera/shell/state.toml` takes precedence.
 
@@ -100,7 +98,7 @@ sync_transitions = true
 | `transition`            | all effects | Effects picked at random each change: `fade`, `wipe`, `disc`, `stripes`, `zoom`, `honeycomb`, `vortex`, `pixel`, `diamond`, `golden`, `melt`, `crt`. Omit to use all. |
 | `transition_duration`   | `1500`      | Transition length in milliseconds.                                                                                                                                    |
 | `edge_smoothness`       | `0.3`       | Softness of effect edges, `0.0`–`1.0`.                                                                                                                                |
-| `transition_on_startup` | `false`     | Animate in the first wallpaper from black at shell startup (v4 behaviour). When `false` it appears immediately; later changes always transition.                       |
+| `transition_on_startup` | `false`     | Animate in the first wallpaper from black at shell startup (v4 behaviour). When `false` it appears immediately; later changes always transition.                      |
 | `sync_transitions`      | `true`      | All monitors use the same effect and parameters per change. `false` lets each monitor pick its own.                                                                   |
 
 ## Automatic rotation
@@ -168,9 +166,9 @@ builtin_palette = "Nythera"
 - Image paths may start with `~/` and use `$NAME` or `${NAME}` from Nythera's environment; unset variables expand to nothing.
 - `XDG_PICTURES_DIR` is usually not exported, so prefer `~/Pictures/...` unless you set it yourself as an absolute path.
 - Paths expand at load and stay as written when the panel saves; images starred in the panel are saved with absolute paths.
-- The **Theme** and **Colours** row under the toolbar sets a live global theme override when no favourite is selected. With a favourite selected, it updates that favourite's preset and re-applies it.
-- Starring an image saves only its path, unless it is the current wallpaper on the selected monitor: then the active `theme_mode`, `palette_source`, and palette are saved too.
-- Clicking a favourite applies its stored theme settings; a favourite without `theme_mode` or `palette_source` leaves those unchanged.
+- Favourites act as bookmarks. To attach or clear a wallpaper-specific theme preset (`theme_mode`, `palette_source`, and palette), use **Remember theme** in the wallpaper panel.
+- When an active wallpaper has a remembered theme, it overrides the global `[theme]` defaults; Settings displays a notice with **Edit** and **Use global** actions.
+- Clicking a favourite applies its stored theme settings if present; a favourite without `theme_mode` or `palette_source` leaves those unchanged.
 
 ## Backdrop
 

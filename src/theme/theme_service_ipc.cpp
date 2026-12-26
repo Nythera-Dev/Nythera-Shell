@@ -96,7 +96,7 @@ namespace nythera::theme {
     ipc.bind(
         nythera::cli::msg::colorSchemeGet,
         [this](const std::string&) -> std::string {
-          return formatColorSchemeLine(m_shellConfig.config().theme);
+          return formatColorSchemeLine(m_shellConfig.activeTheme());
         },
         IpcService::HandlerOptions{
             .actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden

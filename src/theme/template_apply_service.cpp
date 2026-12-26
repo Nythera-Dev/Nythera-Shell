@@ -21,8 +21,9 @@
 #include <condition_variable>
 #include <filesystem>
 #include <format>
-#include <iterator>
+#include <map>
 #include <mutex>
+#include <ranges>
 #include <set>
 #include <string>
 #include <thread>
@@ -271,6 +272,7 @@ namespace nythera::theme {
       bool paletteChanged
   ) const {
     ApplyRequest request = makeRequest(palette, defaultMode);
+    request.force = force;
     bool queued = false;
     std::function<void()> undeliverable;
     {
@@ -295,10 +297,26 @@ namespace nythera::theme {
           }
         }
       } else {
-        request.undoBuiltinIds = syncAppliedIds(m_builtinIds, enabledBuiltinIds(request.templates));
-        request.undoCommunityIds =
-            syncAppliedIds(m_communityIds, enabledCommunityIds(request.templates));
+        bool newlyEnabled = false;
         request.generation = ++m_nextGeneration;
+        request.undoBuiltinIds = syncAppliedIds(
+            m_builtinIds,
+            enabledBuiltinIds(request.templates),
+            request.generation,
+            newlyEnabled
+        );
+        request.undoCommunityIds = syncAppliedIds(
+            m_communityIds,
+            enabledCommunityIds(request.templates),
+            request.generation,
+            newlyEnabled
+        );
+        // Hooks may not have run for unchanged outputs when an undo hook kept the output of a
+        // re-enabled template, or when this request supersedes or coalesces another one.
+        request.force = request.force
+            || newlyEnabled
+            || m_inFlight
+            || (m_pendingRequest.has_value() && m_pendingRequest->force);
         m_warningGeneration->store(request.generation);
         m_lastAppliedRequest = request;
         m_pendingRequest = std::move(request);
@@ -357,7 +375,7 @@ namespace nythera::theme {
       std::string_view defaultMode
   ) const {
     const Config& config = m_config.config();
-    const ThemeConfig& theme = config.theme;
+    const ThemeConfig& theme = m_config.activeTheme();
     std::vector<std::string> communityCacheStates;
     if (theme.templates.enableCommunityTemplates) {
       for (const auto& id : theme.templates.communityIds) {
@@ -399,6 +417,7 @@ namespace nythera::theme {
     options.hookRunner = &hookRunner;
     options.generation = request.generation;
     options.hookCancel = m_hookCancel;
+    options.skipHooksWhenUnchanged = !request.force;
     options.hookWarningCallback = [this, generation = request.generation](std::string warning) {
       recordHookWarning(generation, std::move(warning));
     };
@@ -411,10 +430,11 @@ namespace nythera::theme {
     std::vector<std::string> undoneCommunity = undoCommunityTemplates(request);
     if (!undoneBuiltin.empty() || !undoneCommunity.empty()) {
       DeferredCall::callLater([this,
+                               generation = request.generation,
                                undoneBuiltin = std::move(undoneBuiltin),
                                undoneCommunity = std::move(undoneCommunity)] {
-        forgetAppliedIds(m_builtinIds, undoneBuiltin);
-        forgetAppliedIds(m_communityIds, undoneCommunity);
+        forgetAppliedIds(m_builtinIds, undoneBuiltin, generation);
+        forgetAppliedIds(m_communityIds, undoneCommunity, generation);
       });
     }
 
@@ -523,7 +543,9 @@ namespace nythera::theme {
 
   std::vector<std::string> TemplateApplyService::syncAppliedIds(
       AppliedTemplateIds& ids,
-      const std::set<std::string>& enabled
+      const std::set<std::string>& enabled,
+      std::uint64_t generation,
+      bool& newlyEnabled
   ) const {
     if (!ids.loaded) {
       if (const auto encoded = m_config.stateString(kStateOwner, ids.stateKey)) {
@@ -534,30 +556,54 @@ namespace nythera::theme {
       ids.loaded = true;
     }
 
+    // An id still owed an undo counts as new: its undo hook may already have run.
+    newlyEnabled = newlyEnabled || std::ranges::any_of(enabled, [&ids](const std::string& id) {
+                     return !ids.applied.contains(id) || ids.owed.contains(id);
+                   });
+
     // Everything applied or still owing an undo, minus what is enabled again now. Owed ids
     // survive a request that never ran (coalesced away, superseded) and a restart.
-    std::set<std::string> owed;
-    ids.owed.insert(ids.applied.begin(), ids.applied.end());
-    std::ranges::set_difference(ids.owed, enabled, std::inserter(owed, owed.end()));
+    std::map<std::string, std::uint64_t> owed;
+    for (const auto& [id, since] : ids.owed) {
+      if (!enabled.contains(id)) {
+        owed.emplace(id, since);
+      }
+    }
+    for (const auto& id : ids.applied) {
+      if (!enabled.contains(id)) {
+        owed.try_emplace(id, generation);
+      }
+    }
     ids.owed = std::move(owed);
 
     ids.applied = enabled;
-    ids.applied.insert(ids.owed.begin(), ids.owed.end());
+    std::vector<std::string> owedIds;
+    owedIds.reserve(ids.owed.size());
+    for (const auto& id : ids.owed | std::views::keys) {
+      ids.applied.insert(id);
+      owedIds.push_back(id);
+    }
     persistAppliedIds(ids);
 
-    return {ids.owed.begin(), ids.owed.end()};
+    return owedIds;
   }
 
   void TemplateApplyService::forgetAppliedIds(
       AppliedTemplateIds& ids,
-      const std::vector<std::string>& resolved
+      const std::vector<std::string>& resolved,
+      std::uint64_t generation
   ) const {
     if (resolved.empty()) {
       return;
     }
     for (const auto& id : resolved) {
-      ids.owed.erase(id);
-      ids.applied.erase(id);
+      // An id re-enabled since this undo is no longer owed; one disabled again later owes a new
+      // undo.
+      const auto it = ids.owed.find(id);
+      if (it != ids.owed.end() && it->second <= generation) {
+        ids.owed.erase(it);
+        ids.applied.erase(id);
+      }
     }
     persistAppliedIds(ids);
   }
