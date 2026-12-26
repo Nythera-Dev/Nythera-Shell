@@ -302,6 +302,11 @@ bool LocationService::coordinatesValid(double latitude, double longitude) noexce
 }
 
 std::filesystem::path LocationService::transportCacheDir() {
+  // Per-user: other users cannot write into a shared /tmp directory created by the first user.
+  if (const auto cache = FileUtils::applicationCacheDir(kShellApplicationPathScope);
+      !cache.empty()) {
+    return std::filesystem::path(cache) / "location";
+  }
   return std::filesystem::path("/tmp") / "nythera-location";
 }
 

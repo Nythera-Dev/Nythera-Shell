@@ -3,6 +3,7 @@
 #include "core/inotify/inotify.h"
 #include "core/log.h"
 #include "i18n/language_tag.h"
+#include "system/freedesktop_key_file.h"
 #include "util/file_utils.h"
 #include "util/string_utils.h"
 
@@ -45,6 +46,11 @@ namespace {
     return mismatch.in1 == applications.end();
   }
 
+  bool isExecutableFile(const fs::path& path) {
+    std::error_code ec;
+    return ::access(path.c_str(), X_OK) == 0 && fs::is_regular_file(path, ec) && !ec;
+  }
+
   fs::path resolveExecutable(std::string_view executable) {
     fs::path path(executable);
     if (path.has_parent_path()) {
@@ -64,8 +70,7 @@ namespace {
           ? searchPath.substr(start)
           : searchPath.substr(start, end - start);
       const fs::path candidate = directory.empty() ? path : fs::path(directory) / path;
-      std::error_code ec;
-      if (::access(candidate.c_str(), X_OK) == 0 && fs::is_regular_file(candidate, ec)) {
+      if (isExecutableFile(candidate)) {
         return candidate;
       }
       if (end == std::string_view::npos) {
@@ -74,6 +79,17 @@ namespace {
       start = end + 1;
     }
     return {};
+  }
+
+  bool tryExecAvailable(std::string_view tryExec) {
+    if (tryExec.empty()) {
+      return true;
+    }
+    const fs::path path(tryExec);
+    if (path.has_parent_path()) {
+      return isExecutableFile(path);
+    }
+    return !resolveExecutable(tryExec).empty();
   }
 
   // Returns the next whitespace-separated Exec token, honoring double-quoted arguments.
@@ -419,7 +435,7 @@ namespace {
       } else if (key == "Exec") {
         entry.exec = std::string(value);
       } else if (key == "TryExec") {
-        tryExec = std::string(value);
+        tryExec = freedesktop::unescapeValue(value);
       } else if (key == "Icon") {
         entry.icon = std::string(value);
       } else if (key == "Categories") {
@@ -458,7 +474,8 @@ namespace {
         || entry.noDisplay
         || entry.hidden
         || entry.name.empty()
-        || !shouldShowOnCurrentDesktop(onlyShowIn, notShowIn)) {
+        || !shouldShowOnCurrentDesktop(onlyShowIn, notShowIn)
+        || !tryExecAvailable(tryExec)) {
       return;
     }
 

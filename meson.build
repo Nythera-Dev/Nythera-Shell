@@ -1028,13 +1028,13 @@ if build_tests
       'privacy_capture_classification', 'tray_identifier', 'tray_theme_path_index', 'ui_tree_reconciler',
     ],
     'audio': [
-      'audio_glyphs', 'audio_media_class', 'audio_route_selection', 'pipewire_error',
-      'umbriel_audio_provider',
+      'audio_desktop_entry_match', 'audio_glyphs', 'audio_media_class', 'audio_route_selection',
+      'pipewire_error', 'umbriel_audio_provider',
     ],
     'power': [
       'battery_health', 'battery_hook_state', 'battery_warning_threshold', 'cpu_freq',
       'cpu_stat', 'cpu_temp_sensor', 'disk_mounts', 'system_monitor_service',
-      'upower_charge_limit', 'upower_device_catalog',
+      'upower_battery_state', 'upower_charge_limit', 'upower_device_catalog',
     ],
     'network': [
       'bluetooth_uuid_names', 'caldav_client', 'google_client_calendar_list', 'google_client_reminders',
@@ -1061,7 +1061,8 @@ if build_tests
       'config_wallpaper_precedence', 'legacy_profile_migration', 'settings_search', 'shell_config_persistence',
     ],
     'filesystem': [
-      'desktop_entry_launch', 'desktop_entry_localization', 'desktop_entry_symlink', 'desktop_entry_watch',
+      'desktop_entry_launch', 'desktop_entry_localization', 'desktop_entry_symlink',
+      'desktop_entry_try_exec', 'desktop_entry_watch',
       'firefox_theme_manifest', 'gtk_extensions', 'path_browse', 'v4l2_camera',
       'wallpaper_scan_symlink', 'wallpaper_shuffle_state',
     ],
@@ -1361,6 +1362,12 @@ if build_tests
   test('compositor_template_config',
     bash_program,
     args: ['tests/compositor_template_config_test.sh', meson.current_source_dir() / 'assets/templates'],
+    workdir: meson.current_source_dir(),
+    suite: 'templates',
+  )
+  test('kitty_apply',
+    bash_program,
+    args: ['tests/kitty_apply_test.sh', meson.current_source_dir() / 'assets/templates/kitty/apply.sh'],
     workdir: meson.current_source_dir(),
     suite: 'templates',
   )

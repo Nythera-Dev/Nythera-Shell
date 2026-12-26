@@ -690,12 +690,12 @@ void SettingsWindow::openMonitorOverrideCreateDialog(std::optional<std::string> 
     if (!outputs.empty()) {
       auto seg = std::make_unique<Segmented>();
       seg->setScale(scale);
-      for (std::size_t i = 0; i < outputs.size(); ++i) {
+      for (const auto& output : outputs) {
         // Connector name only on the segment (e.g. "DP-1"); the fuller "DP-1 (description)" label
         // is the tooltip and would make the segments too wide.
-        const std::size_t idx = seg->addOption(outputs[i].value);
-        if (!outputs[i].label.empty()) {
-          seg->setOptionTooltip(idx, outputs[i].label);
+        const std::size_t idx = seg->addOption(output.value);
+        if (!output.label.empty()) {
+          seg->setOptionTooltip(idx, output.label);
         }
       }
       // Trailing "Custom": clear the match so the free-text input takes over.

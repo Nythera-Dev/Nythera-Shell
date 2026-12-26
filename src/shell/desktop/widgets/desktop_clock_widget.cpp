@@ -311,6 +311,10 @@ void DesktopClockWidget::create() {
   syncSecondHandVisibility();
   applyShadow();
   syncAnalogColors();
+  m_paletteConn = paletteChanged().connect([this] {
+    syncAnalogColors();
+    requestRedraw();
+  });
   updateAnalogHands();
 }
 
@@ -381,6 +385,12 @@ void DesktopClockWidget::syncAnalogColors() {
   applyHandColor(m_hourPivot, handColor);
   applyHandColor(m_minutePivot, handColor);
   applyHandColor(m_secondPivot, secondColor);
+
+  if (m_hub != nullptr) {
+    RoundedRectStyle hubStyle = m_hub->style();
+    hubStyle.fill = handColor;
+    m_hub->setStyle(hubStyle);
+  }
 
   if (m_ticksRoot != nullptr && m_showCircle) {
     layoutAnalogTicks(*m_ticksRoot, metrics, handColor);

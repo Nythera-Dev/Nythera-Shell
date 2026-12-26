@@ -138,5 +138,33 @@ int main() {
       // Disabling reminders left the monitor waking up.
       TEST_CHECK(monitor.pollTimeoutMs() == -1);
     }
+
+    // ---- hour/day lead times format through formatDuration while due-now stays "Starts now" ----
+    {
+      {
+        std::ofstream enabled(configDir / "config.toml");
+        enabled << "[calendar]\nenabled = true\n\n[calendar.reminders]\nenabled = "
+                   "true\nall_day_digest_time = \"\"\n";
+      }
+
+      ConfigService config;
+      NotificationManager notifications;
+      CalendarReminderMonitor monitor(config, notifications);
+      monitor.initialize();
+
+      const auto startTwoHours = system_clock::now() + minutes{120};
+      const CalendarSnapshot hourSnapshot =
+          snapshotWithEvent("uid-two-hours", startTwoHours, 120 * 60);
+      monitor.onSnapshotChanged(hourSnapshot);
+      TEST_CHECK(!notifications.all().empty());
+      const std::string hourBody = notifications.all().back().body;
+      TEST_CHECK(hourBody.contains("2h") || hourBody.contains("2 h"));
+      TEST_CHECK(!hourBody.contains("120 min"));
+
+      const CalendarSnapshot nowSnapshot =
+          snapshotWithEvent("uid-now-check", system_clock::now() - seconds{5}, 0);
+      monitor.onSnapshotChanged(nowSnapshot);
+      TEST_CHECK(notifications.all().back().body.contains("Starts now"));
+    }
   });
 }

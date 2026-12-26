@@ -542,12 +542,11 @@ void PowerTab::rebuildChargeLimits() {
       auto chargeLimitToggle = ui::makeSettingsToggle({
           .checked = battery.chargeLimit.enabled,
           .size = StandardToggleSize::Compact,
-          .onChange =
-              [this, path = battery.path](bool checked) {
-                if (m_upower != nullptr) {
-                  (void)m_upower->enableChargeThreshold(path, checked);
-                }
-              },
+          .onChange = [this, path = battery.path](bool checked) {
+            if (m_upower != nullptr) {
+              (void)m_upower->enableChargeThreshold(path, checked);
+            }
+          },
       });
       chargeLimitToggle->setScale(scale);
       entry.toggle = chargeLimitToggle.get();
@@ -695,7 +694,7 @@ void PowerTab::syncBatteryStatus() {
   }
 
   if (m_statusGlyph != nullptr) {
-    m_statusGlyph->setGlyph(batteryGlyphName(state.percentage, state.state));
+    m_statusGlyph->setGlyph(batteryGlyphName(state.percentage, state.state, state.powerSupply));
   }
   if (m_percentLabel != nullptr) {
     m_percentLabel->setText(std::format("{:.0F}%", state.percentage));

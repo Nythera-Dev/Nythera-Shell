@@ -43,9 +43,9 @@ namespace {
     std::string when = minutes <= 0
         ? i18n::tr("notifications.internal.calendar-reminder-now", "time", timeText)
         : i18n::tr(
-              "notifications.internal.calendar-reminder-in",
-              "minutes",
-              minutes,
+              "notifications.internal.calendar-reminder-in-duration",
+              "duration",
+              formatDuration(std::chrono::minutes{minutes}),
               "time",
               timeText
           );

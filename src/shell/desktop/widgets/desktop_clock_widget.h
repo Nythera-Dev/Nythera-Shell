@@ -2,6 +2,7 @@
 
 #include "shell/desktop/desktop_widget.h"
 #include "ui/palette.h"
+#include "ui/signal.h"
 
 #include <cstdint>
 #include <string>
@@ -62,6 +63,7 @@ private:
   Style m_style;
   std::string m_format;
   ColorSpec m_color;
+  Signal<>::ScopedConnection m_paletteConn;
   bool m_shadow;
   bool m_showCircle;
   bool m_showSeconds;

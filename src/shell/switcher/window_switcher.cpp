@@ -1303,6 +1303,15 @@ void WindowSwitcher::closeWindowAt(std::size_t index) {
   }
   if (handle != nullptr) {
     m_platform->closeToplevel(handle);
+  } else {
+    m_platform->closeToplevelInfo(
+        ToplevelInfo{
+            .title = entry.title,
+            .appId = entry.appId,
+            .identifier = entry.windowId,
+            .exactIdentity = m_platform->hasExactWindowIdentity(),
+        }
+    );
   }
 
   const std::size_t previousCount = m_windows.size();
